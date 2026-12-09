@@ -37,3 +37,16 @@ menu.hostlost.leave = Odejít
 menu.reconnecting.leave = Zrušit a odejít
 menu.shift.end = Ukončit směnu
 menu.shift.leave = Opustit směnu
+
+hud.driver.limit = Limit: {0} km/h
+hud.driver.over_limit = Překročena povolená rychlost!
+hud.driver.near_limit = Blížíte se k rychlostnímu limitu
+hud.driver.degraded = Ztráta ovládání - Rozvrzaný autopilot
+hud.driver.no_stop = Žádná zastávka před vámi
+hud.driver.profile = Řízení: {0}
+hud.driver.profile.unknown = Neznámé
+hud.driver.profile.minibus = Minibus
+hud.driver.profile.city = Městský autobus
+hud.driver.profile.regional = Regionální autokar
+hud.driver.profile.highway = Dálkový autokar
+hud.driver.profile.party = Párty bus

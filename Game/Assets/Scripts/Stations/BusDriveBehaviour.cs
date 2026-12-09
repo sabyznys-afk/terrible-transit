@@ -16,8 +16,11 @@ namespace TerribleTransit.Stations
         public DriverStation Station;
         DriverCommand _cmd;
 
+        public IRouteSource Route { get; private set; }
+
         public void Init(IRouteSource route, HandlingProfile profile)
         {
+            Route = route;
             Controller = new DrivingController(new BusRouteFollower(route, profile.Type, profile.Id), profile); Apply();
         }
 

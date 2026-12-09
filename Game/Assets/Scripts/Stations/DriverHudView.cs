@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using TerribleTransit.Contracts;
+using TerribleTransit.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TerribleTransit.Stations
+{
+    /// <summary>uGUI view bound to DriverHudModel. Built from code (no assets), 1280x800 reference layout, colours and font sizes from UiTokens, every string via ILocalization keys.</summary>
+    public sealed class DriverHudView : MonoBehaviour
+    {
+        public static readonly Vector2 Reference = new Vector2(1280f, 800f);
+        public sealed class Element { public Text Text; public Func<DriverHudModel, HudLine> Source; public HudLine Current; }
+
+        ILocalization _loc; readonly List<Element> _elements = new List<Element>();
+        public Canvas Canvas { get; private set; }
+        public IReadOnlyList<Element> Elements => _elements;
+
+        static Color Tok(uint argb) => new Color32((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb, (byte)(argb >> 24));
+
+        /// <param name="overlay">true: screen-space overlay scaled to 1280x800 reference. false: world-space canvas of exactly 1280x800 units (dashboard / tests).</param>
+        public static DriverHudView Create(ILocalization loc, Transform parent = null, bool overlay = true)
+        {
+            var go = new GameObject("DriverHud", typeof(RectTransform)); if (parent != null) go.transform.SetParent(parent, false);
+            var v = go.AddComponent<DriverHudView>(); v._loc = loc ?? throw new ArgumentNullException(nameof(loc));
+            var c = go.AddComponent<Canvas>(); v.Canvas = c;
+            var rt = (RectTransform)go.transform;
+            if (overlay)
+            {
+                c.renderMode = RenderMode.ScreenSpaceOverlay; var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = Reference; s.matchWidthOrHeight = 0.5f;
+            }
+            else { c.renderMode = RenderMode.WorldSpace; rt.sizeDelta = Reference; rt.localScale = Vector3.one * 0.001f; }
+            v.Build(rt); return v;
+        }
+
+        void Build(RectTransform root)
+        {
+            int[] f = UiTokens.FontSizes; int[] sp = UiTokens.Spacing;
+            // bottom-left: speed (big) and limit
+            Add(root, new Vector2(0, 0), new Vector2(sp[6], sp[6] + 40), new Vector2(360, 56), f[5], UiTokens.Text, TextAnchor.LowerLeft, m => m.SpeedLine);
+            Add(root, new Vector2(0, 0), new Vector2(sp[6], sp[6]), new Vector2(360, 32), f[3], UiTokens.TextMuted, TextAnchor.LowerLeft, m => m.LimitLine);
+            // top-left: handling profile; top-right: next stop
+            Add(root, new Vector2(0, 1), new Vector2(sp[6], -sp[6]), new Vector2(420, 32), f[3], UiTokens.TextMuted, TextAnchor.UpperLeft, m => m.ProfileLine);
+            Add(root, new Vector2(1, 1), new Vector2(-sp[6], -sp[6]), new Vector2(420, 32), f[3], UiTokens.Accent, TextAnchor.UpperRight, m => m.NextStopLine);
+            // top-centre warnings
+            Add(root, new Vector2(0.5f, 1), new Vector2(0, -sp[7] - sp[6]), new Vector2(560, 40), f[4], UiTokens.Danger, TextAnchor.UpperCenter, m => m.OverLimitLine);
+            Add(root, new Vector2(0.5f, 1), new Vector2(0, -sp[7] - sp[6]), new Vector2(560, 40), f[4], UiTokens.Accent, TextAnchor.UpperCenter, m => m.NearLimitLine);
+            Add(root, new Vector2(0.5f, 1), new Vector2(0, -sp[7] - sp[6] - 44), new Vector2(560, 40), f[4], UiTokens.Danger, TextAnchor.UpperCenter, m => m.DegradedLine);
+        }
+
+        void Add(RectTransform root, Vector2 anchor, Vector2 pos, Vector2 size, int fontSize, uint color, TextAnchor align, Func<DriverHudModel, HudLine> src)
+        {
+            var go = new GameObject("t" + _elements.Count, typeof(RectTransform)); var rt = (RectTransform)go.transform; rt.SetParent(root, false);
+            rt.anchorMin = rt.anchorMax = anchor; rt.pivot = anchor; rt.anchoredPosition = pos; rt.sizeDelta = size;
+            var t = go.AddComponent<Text>(); t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = fontSize; t.color = Tok(color); t.alignment = align;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false;
+            _elements.Add(new Element { Text = t, Source = src });
+        }
+
+        string Format(HudLine l)
+        {
+            if (l.IsEmpty) return "";
+            var args = (object[])l.Args.Clone();
+            if (l.Key == "hud.driver.profile") for (int i = 0; i < args.Length; i++) if (args[i] is string k) args[i] = _loc.T(k);   // profile arg is itself a key
+            try { return string.Format(_loc.T(l.Key), args); } catch (FormatException) { return "[" + l.Key + "]"; }
+        }
+
+        /// <summary>Refresh from the model. Lines with an empty source (inactive warnings) are hidden.</summary>
+        public void Render(DriverHudModel m)
+        {
+            foreach (var e in _elements)
+            {
+                e.Current = e.Source(m); bool on = !e.Current.IsEmpty; e.Text.gameObject.SetActive(on);
+                if (on) { var s = Format(e.Current); if (e.Text.text != s) e.Text.text = s; }
+            }
+        }
+    }
+}

@@ -37,3 +37,16 @@ menu.hostlost.leave = Leave
 menu.reconnecting.leave = Cancel and leave
 menu.shift.end = End shift
 menu.shift.leave = Leave shift
+
+hud.driver.limit = Limit: {0} km/h
+hud.driver.over_limit = Over the speed limit!
+hud.driver.near_limit = Approaching the speed limit
+hud.driver.degraded = Driver input lost - Clunky Auto
+hud.driver.no_stop = No stop ahead
+hud.driver.profile = Handling: {0}
+hud.driver.profile.unknown = Unknown
+hud.driver.profile.minibus = Minibus
+hud.driver.profile.city = City bus
+hud.driver.profile.regional = Regional coach
+hud.driver.profile.highway = Highway coach
+hud.driver.profile.party = Party bus
