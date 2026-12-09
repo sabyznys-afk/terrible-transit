@@ -38,3 +38,21 @@ Not yet covered (later K tasks): collision, nav and body-budget checks, spawn ta
 ## Commands
 Headless bake of `Assets/Routes/Samples/*.yaml` into `Samples/baked/`:
 `Tools\Build\run_unity.ps1` does not yet have an execute-method mode; run `Unity.exe -batchmode -nographics -projectPath Game -executeMethod TerribleTransit.Routes.Editor.RouteTool.BakeSamples -quit`.
+
+## Spawn tables (K04)
+One optional `<chunk file name>.spawns.yml` per chunk, next to the chunk YAML (extension `.spawns.yml` so the chunk loaders' `*.yaml` globs never pick it up). Parser: `SpawnYaml` (never throws, returns `Result`). Validator: `SpawnValidator.Validate(route, tables, assetRegistry, issues)`; each issue carries rule, chunk id and spawn index (-1 = chunk level).
+```yaml
+chunk: s1a_c00          # chunk id (required)
+half_width: 8           # playable half-width in m; |lateral| above this is out of bounds (default 8)
+road_half_width: 4      # drivable surface; [road_half_width, half_width] each side is sidewalk (default 4)
+lane_center: 0          # drive lane the bus must pass through (default 0)
+lane_half_width: 1.75   # (default 1.75)
+collision: [0, 150]     # declared collision coverage in m along the chunk; repeat the key for several spans
+spawns:
+  - {kind: stop, t: 0.5, lateral: 5.5, radius: 1.5, asset: stop_shelter}
+  - {kind: obstacle, t: 0.2, lateral: -3.2, radius: 1.0, asset: car_parked, bypass: true}
+```
+Spawn keys: `kind` (stop | pedestrian | obstacle | prop | hazard), `t` (0..1 along the chunk), `lateral` (m, + = right of centerline), `radius` (m, default 0.5), optional `asset` (id checked against `ISpawnAssetRegistry`), `class` (exclusion class, default = kind), `blocking` (default true for obstacle, false otherwise), `bypass` (author promise that the bus can drive around a blocking spawn in the drive lane).
+
+Validator rules: unknown kind / asset; non-finite numbers; t outside 0..1; |lateral| beyond half_width; same-class spawns closer than the sum of their radii; blocking spawn touching the drive lane without `bypass`; stop spawns not matching `ChunkInfo.StopCount` / `StopPositions` (t within 0.001); chunk transitions (gap > 1 cm, tangent break > 2 degrees); collision spans not covering the full chunk length; no continuous drivable corridor (>= 3 m wide, swept every 0.5 m, blocking spawns subtracted) or no walkable corridor (>= 1 m wide on at least one sidewalk); chunk without a pedestrian spawn (content bible: every chunk has station and passenger spawn data); missing, duplicate or unknown-chunk tables; > 500 spawns per chunk.
+Asset ids are checked against `SpawnAssetRegistry.Placeholder()` until the real asset registry exists (pass `null` to skip asset checks). Scene collider contents are not verified, only the declared metadata.

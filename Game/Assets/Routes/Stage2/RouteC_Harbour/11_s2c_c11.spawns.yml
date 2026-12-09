@@ -1,0 +1,13 @@
+# Spawn table for s2c_c11 (K04, authored by script; edit freely). Positions: t along chunk, lateral metres (+ = right).
+chunk: s2c_c11
+half_width: 8
+road_half_width: 4
+lane_center: 0
+lane_half_width: 1.75
+collision: [0, 150]
+spawns:
+  - {kind: stop, t: 0.600, lateral: 5.50, radius: 1.50, asset: stop_dock}
+  - {kind: pedestrian, t: 0.560, lateral: 6.30, radius: 0.50, asset: ped_commuter}
+  - {kind: pedestrian, t: 0.640, lateral: 5.20, radius: 0.50, asset: ped_dockworker}
+  - {kind: prop, t: 0.100, lateral: -6.80, radius: 0.30, asset: lamp_post}
+  - {kind: prop, t: 0.900, lateral: -6.80, radius: 0.30, asset: bollard}
