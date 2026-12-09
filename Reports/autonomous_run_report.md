@@ -4,7 +4,7 @@ All measurements below were observed this session on i5-12400F / Unity 6000.4.0f
 
 ## Result
 - Unity EditMode: **406/406 passed** (was 53 at the start of task work). un_all.py: 7/7 PASS. .NET contracts: 52/52.
-- 17 commits on local main (no remote exists, nothing pushed). Every task ran on its own gent/<lane>/<TASK>-<slug> branch, fast-forward merged.
+- 26 commits on local main (no remote exists, nothing pushed). Every task ran on its own gent/<lane>/<TASK>-<slug> branch, fast-forward merged.
 
 ## Registry state (AI/Registry/state.json)
 | task | status |
