@@ -1,7 +1,7 @@
 {
   "name": "TerribleTransit.Stations.EditModeTests",
   "rootNamespace": "TerribleTransit.Stations.EditModeTests",
-  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Stations", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Routes", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
   "includePlatforms": [ "Editor" ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

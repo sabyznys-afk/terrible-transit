@@ -19,14 +19,14 @@ namespace TerribleTransit.Stations
     public sealed class DriverLogic
     {
         public const float MaxSpeedMps = 50f;
-        public int SpeedingSeconds10; // tenths of seconds spent above limit while manned
+        float _speeding; public int SpeedingSeconds10 => (int)Math.Round(_speeding * 10f);   // tenths of seconds above the limit while manned
         public DriverOutput Compute(DriverInput i, float speedLimitMps, float efficiency, float dt = 0f)
         {
             float lim = Num.Clamp(speedLimitMps, 0f, MaxSpeedMps), eff = Num.Clamp(efficiency, 0f, 1f);
             if (eff >= 0.999f)
             {
                 float t = Num.Clamp01(i.Throttle) * MaxSpeedMps * (1f - Num.Clamp01(i.Brake));
-                if (t > lim && dt > 0f) SpeedingSeconds10 += (int)Math.Round(dt * 10f);
+                if (t > lim && dt > 0f) _speeding += dt;
                 return new DriverOutput { TargetSpeedMps = Math.Min(MaxSpeedMps, t), Steer = Num.Clamp(i.Steer, -1f, 1f) };
             }
             return new DriverOutput { TargetSpeedMps = lim * eff, Steer = 0f };      // Clunky Auto: follows the route, no player steering
