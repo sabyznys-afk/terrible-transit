@@ -72,3 +72,6 @@ The K02 chaos monkey found that a NaN `TargetSpeedMps` teleported the bus back t
 - 945afbd C04: Clunky Auto verified - all 8 stations run unmanned at 60 percent (+-5), return to it when the operator leaves; crew-of-2 case
 - c815c33 B05: 5 bus handling profiles (accel, brake, top speed, lurch k) applied through BusRouteFollower.ApplyProfile
 - f2d9c84 D03: boarding/seat/fare flow model (door -> conductor -> seat), efficiency-scaled, capacity and refusal
+
+## Session 2 (2026-12-09)
+See Reports/autonomous_development_progress.md. Highlights: C02 done with real PhysX evidence (CCD 0/100 tunnelled vs Discrete 30/100), stations C10-C17 / A02 / H03 / F02 logic layers added and left in_progress, EditMode 464/464, PlayMode 10/10.

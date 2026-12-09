@@ -1,0 +1,65 @@
+# Autonomous development progress (resume file)
+
+Branch: main (local only, no remote) | HEAD at start of this section: 512652d | Unity 6000.4.0f1 | host i5-12400F
+
+## Test evidence this session (all executed)
+- EditMode: **464/464** passed (was 406). PlayMode: **10/10** passed (first real-PhysX run). run_all.py 7/7. .NET contracts 52/52.
+
+## Registry (AI/Registry/state.json)
+| task | status |
+|---|---|
+| A02 | in_progress |
+| A09 | done |
+| B01 | in_progress |
+| B02 | done |
+| B03 | done |
+| B04 | done |
+| B05 | done |
+| C01 | done |
+| C02 | done |
+| C04 | done |
+| C10 | in_progress |
+| C11 | in_progress |
+| C12 | in_progress |
+| C13 | in_progress |
+| C14 | in_progress |
+| C15 | in_progress |
+| C16 | in_progress |
+| C17 | in_progress |
+| D01 | done |
+| D02 | done |
+| D03 | done |
+| F01 | done |
+| F02 | in_progress |
+| H01 | done |
+| H03 | in_progress |
+| K01 | done |
+| K02 | done |
+| K03 | done |
+| L01 | done |
+| T002 | in_progress |
+| T003 | done |
+
+Dependencies this session were respected (no --ignore-deps): C10-C17 (C01,B02,D01,D03 done), A02 (T003,A09), H03 (H01), F02 (F01,L01), C02 and the earlier tasks used deps already done. Caveat: tasks claimed earlier with --ignore-deps are listed in autonomous_run_report.md.
+
+## Completed this session
+- **C02 done**: 10 PlayMode PhysX tests. MEASURED: 100 throws at a 5 cm wall, ContinuousDynamic -> 0 tunnelled, Discrete -> 30/100 tunnelled. Friction on a decelerating platform grips up to ~9 m/s2, slips from 15 m/s2. Ragdoll is a capsule stand-in (no humanoid rig yet).
+
+## In progress (logic exists, acceptance NOT met)
+- **C10-C17** stations: 8 distinct logic cores + 25 tests (driver, navigator, conductor, door, mechanic, roof, entertainer, supervisor). Missing: scenes/prefabs, wiring to StationBase/bus/passengers, HUD+audio feedback, PlayMode tests, playtest. All numbers PLACEHOLDER.
+- **A02** lobby: SessionService on ITransportAdapter, 19 tests on LoopbackTransport (8 players, 9th refused, version mismatch, kick, leave, host loss, timeout->token->rejoin identity, hostile packets, rate limit). Missing: Steam/UTP transport swap, host migration, lobby UI, late-join snapshot.
+- **H03** adaptive music: MusicDirector (chaos layers, bar-quantised crossfade, missing-clip fallback), 6 tests, caught a crossfade-restart bug. Missing: all music assets, AudioMixer asset, AudioSource binding.
+- **F02** menus: MenuFlow 10 screens controller-navigable, 7 tests, 17 loc keys en+cs. Missing: Unity UI scenes, real controls on Garage/Settings, link to SessionService.
+- **T002, B01** unchanged: no CI; no profiler capture.
+
+## Blocked / needs owner
+- T002/J01 CI: needs a GitHub remote + runner (outward-facing, not done). C: drive space. Sculta not installed.
+
+## Tuning list (values that are placeholders)
+Station constants in StationLogic.cs, handling profiles, boarding times, music thresholds (0/.25/.5/.75), Rule Cards, UI tokens.
+
+## Exact next task
+1. C10 Driver: bind DriverLogic to BusRouteFollower + HandlingProfiles in an integration EditMode test, then a PlayMode scene test.
+2. A02: lobby <-> MenuFlow wiring test (SessionService events drive MenuFlow screens).
+3. B01 profiler capture via unityMCP manage_profiler (needs editor open) or headless -profiler-log-file.
+4. E01 economy port, K-lane spawn tables + chunk collision validator, D04 archetype behaviours.
