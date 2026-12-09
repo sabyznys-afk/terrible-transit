@@ -1,4 +1,8 @@
 {
+ "B01": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
  "C01": {
   "agent": "claude-code",
   "status": "done"
