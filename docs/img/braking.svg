@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="248" viewBox="0 0 760 248" font-family="Segoe UI,Arial,sans-serif">
+<rect width="760" height="248" fill="#fcfcfb"/>
+<text x="16" y="28" font-size="17" fill="#0b0b0b" font-weight="600">Braking distance per bus (SIMULATED)</text>
+<text x="16" y="48" font-size="12" fill="#52514e" >Game driving code at 60 Hz, recorded during task C10.</text>
+<text x="180" y="85.0" font-size="13" fill="#0b0b0b" text-anchor="end">Minibus</text>
+<rect x="190" y="72" width="271.0" height="16" rx="3" fill="#2a78d6"><title>Minibus braking: 18 m</title></rect>
+<text x="467.0" y="84" font-size="12" fill="#52514e" >18 m</text>
+<text x="180" y="117.0" font-size="13" fill="#0b0b0b" text-anchor="end">City</text>
+<rect x="190" y="104" width="331.2" height="16" rx="3" fill="#2a78d6"><title>City braking: 22 m</title></rect>
+<text x="527.2" y="116" font-size="12" fill="#52514e" >22 m</text>
+<text x="180" y="149.0" font-size="13" fill="#0b0b0b" text-anchor="end">Regional</text>
+<rect x="190" y="136" width="376.3" height="16" rx="3" fill="#2a78d6"><title>Regional braking: 25 m</title></rect>
+<text x="572.3" y="148" font-size="12" fill="#52514e" >25 m</text>
+<text x="180" y="181.0" font-size="13" fill="#0b0b0b" text-anchor="end">Highway</text>
+<rect x="190" y="168" width="421.5" height="16" rx="3" fill="#2a78d6"><title>Highway braking: 28 m</title></rect>
+<text x="617.5" y="180" font-size="12" fill="#52514e" >28 m</text>
+<text x="180" y="213.0" font-size="13" fill="#0b0b0b" text-anchor="end">Party</text>
+<rect x="190" y="200" width="466.7" height="16" rx="3" fill="#2a78d6"><title>Party braking: 31 m</title></rect>
+<text x="662.7" y="212" font-size="12" fill="#52514e" >31 m</text>
+<line x1="190" y1="66" x2="190" y2="232" stroke="#e4e3df"/>
+</svg>

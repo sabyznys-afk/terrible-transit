@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="248" viewBox="0 0 760 248" font-family="Segoe UI,Arial,sans-serif">
+<rect width="760" height="248" fill="#fcfcfb"/>
+<text x="16" y="28" font-size="17" fill="#0b0b0b" font-weight="600">Time from 0 to 15 m/s (SIMULATED)</text>
+<text x="16" y="48" font-size="12" fill="#52514e" >Game driving code at 60 Hz, recorded during task C10.</text>
+<text x="180" y="85.0" font-size="13" fill="#0b0b0b" text-anchor="end">Minibus</text>
+<rect x="190" y="72" width="259.9" height="16" rx="3" fill="#2a78d6"><title>Minibus time: 4.4 s</title></rect>
+<text x="455.9" y="84" font-size="12" fill="#52514e" >4.4 s</text>
+<text x="180" y="117.0" font-size="13" fill="#0b0b0b" text-anchor="end">City</text>
+<rect x="190" y="104" width="342.6" height="16" rx="3" fill="#2a78d6"><title>City time: 5.8 s</title></rect>
+<text x="538.6" y="116" font-size="12" fill="#52514e" >5.8 s</text>
+<text x="180" y="149.0" font-size="13" fill="#0b0b0b" text-anchor="end">Regional</text>
+<rect x="190" y="136" width="401.7" height="16" rx="3" fill="#2a78d6"><title>Regional time: 6.8 s</title></rect>
+<text x="597.7" y="148" font-size="12" fill="#52514e" >6.8 s</text>
+<text x="180" y="181.0" font-size="13" fill="#0b0b0b" text-anchor="end">Highway</text>
+<rect x="190" y="168" width="466.7" height="16" rx="3" fill="#2a78d6"><title>Highway time: 7.9 s</title></rect>
+<text x="662.7" y="180" font-size="12" fill="#52514e" >7.9 s</text>
+<text x="180" y="213.0" font-size="13" fill="#0b0b0b" text-anchor="end">Party</text>
+<rect x="190" y="200" width="443.0" height="16" rx="3" fill="#2a78d6"><title>Party time: 7.5 s</title></rect>
+<text x="639.0" y="212" font-size="12" fill="#52514e" >7.5 s</text>
+<line x1="190" y1="66" x2="190" y2="232" stroke="#e4e3df"/>
+</svg>

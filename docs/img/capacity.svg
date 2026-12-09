@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1048" viewBox="0 0 760 1048" font-family="Segoe UI,Arial,sans-serif">
+<rect width="760" height="1048" fill="#fcfcfb"/>
+<text x="16" y="28" font-size="17" fill="#0b0b0b" font-weight="600">Agent slots needed per production day (MODEL)</text>
+<text x="16" y="48" font-size="12" fill="#52514e" >Planning model with assumed productivity. Cap: 12 slots.</text>
+<text x="180" y="85.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 1</text>
+<rect x="190" y="72" width="140.6" height="16" rx="3" fill="#2a78d6"><title>Day 1 slots: 7.2 </title></rect>
+<text x="336.6" y="84" font-size="12" fill="#52514e" >7.2 </text>
+<text x="180" y="117.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 2</text>
+<rect x="190" y="104" width="185.5" height="16" rx="3" fill="#2a78d6"><title>Day 2 slots: 9.5 </title></rect>
+<text x="381.5" y="116" font-size="12" fill="#52514e" >9.5 </text>
+<text x="180" y="149.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 3</text>
+<rect x="190" y="136" width="228.5" height="16" rx="3" fill="#2a78d6"><title>Day 3 slots: 11.7 </title></rect>
+<text x="424.5" y="148" font-size="12" fill="#52514e" >11.7 </text>
+<text x="180" y="181.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 4</text>
+<rect x="190" y="168" width="238.2" height="16" rx="3" fill="#2a78d6"><title>Day 4 slots: 12.2 </title></rect>
+<text x="434.2" y="180" font-size="12" fill="#52514e" >12.2 </text>
+<text x="180" y="213.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 5</text>
+<rect x="190" y="200" width="298.7" height="16" rx="3" fill="#2a78d6"><title>Day 5 slots: 15.3 </title></rect>
+<text x="494.7" y="212" font-size="12" fill="#52514e" >15.3 </text>
+<text x="180" y="245.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 6</text>
+<rect x="190" y="232" width="351.5" height="16" rx="3" fill="#2a78d6"><title>Day 6 slots: 18.0 </title></rect>
+<text x="547.5" y="244" font-size="12" fill="#52514e" >18 </text>
+<text x="180" y="277.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 7</text>
+<rect x="190" y="264" width="316.3" height="16" rx="3" fill="#2a78d6"><title>Day 7 slots: 16.2 </title></rect>
+<text x="512.3" y="276" font-size="12" fill="#52514e" >16.2 </text>
+<text x="180" y="309.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 8</text>
+<rect x="190" y="296" width="404.2" height="16" rx="3" fill="#2a78d6"><title>Day 8 slots: 20.7 </title></rect>
+<text x="600.2" y="308" font-size="12" fill="#52514e" >20.7 </text>
+<text x="180" y="341.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 9</text>
+<rect x="190" y="328" width="369.0" height="16" rx="3" fill="#2a78d6"><title>Day 9 slots: 18.9 </title></rect>
+<text x="565.0" y="340" font-size="12" fill="#52514e" >18.9 </text>
+<text x="180" y="373.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 10</text>
+<rect x="190" y="360" width="466.7" height="16" rx="3" fill="#2a78d6"><title>Day 10 slots: 23.9 </title></rect>
+<text x="662.7" y="372" font-size="12" fill="#52514e" >23.9 </text>
+<text x="180" y="405.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 11</text>
+<rect x="190" y="392" width="359.3" height="16" rx="3" fill="#2a78d6"><title>Day 11 slots: 18.4 </title></rect>
+<text x="555.3" y="404" font-size="12" fill="#52514e" >18.4 </text>
+<text x="180" y="437.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 12</text>
+<rect x="190" y="424" width="394.4" height="16" rx="3" fill="#2a78d6"><title>Day 12 slots: 20.2 </title></rect>
+<text x="590.4" y="436" font-size="12" fill="#52514e" >20.2 </text>
+<text x="180" y="469.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 13</text>
+<rect x="190" y="456" width="369.0" height="16" rx="3" fill="#2a78d6"><title>Day 13 slots: 18.9 </title></rect>
+<text x="565.0" y="468" font-size="12" fill="#52514e" >18.9 </text>
+<text x="180" y="501.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 14</text>
+<rect x="190" y="488" width="404.2" height="16" rx="3" fill="#2a78d6"><title>Day 14 slots: 20.7 </title></rect>
+<text x="600.2" y="500" font-size="12" fill="#52514e" >20.7 </text>
+<text x="180" y="533.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 15</text>
+<rect x="190" y="520" width="326.1" height="16" rx="3" fill="#2a78d6"><title>Day 15 slots: 16.7 </title></rect>
+<text x="522.1" y="532" font-size="12" fill="#52514e" >16.7 </text>
+<text x="180" y="565.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 16</text>
+<rect x="190" y="552" width="316.3" height="16" rx="3" fill="#2a78d6"><title>Day 16 slots: 16.2 </title></rect>
+<text x="512.3" y="564" font-size="12" fill="#52514e" >16.2 </text>
+<text x="180" y="597.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 17</text>
+<rect x="190" y="584" width="263.6" height="16" rx="3" fill="#2a78d6"><title>Day 17 slots: 13.5 </title></rect>
+<text x="459.6" y="596" font-size="12" fill="#52514e" >13.5 </text>
+<text x="180" y="629.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 18</text>
+<rect x="190" y="616" width="308.5" height="16" rx="3" fill="#2a78d6"><title>Day 18 slots: 15.8 </title></rect>
+<text x="504.5" y="628" font-size="12" fill="#52514e" >15.8 </text>
+<text x="180" y="661.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 19</text>
+<rect x="190" y="648" width="246.0" height="16" rx="3" fill="#2a78d6"><title>Day 19 slots: 12.6 </title></rect>
+<text x="442.0" y="660" font-size="12" fill="#52514e" >12.6 </text>
+<text x="180" y="693.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 20</text>
+<rect x="190" y="680" width="298.7" height="16" rx="3" fill="#2a78d6"><title>Day 20 slots: 15.3 </title></rect>
+<text x="494.7" y="692" font-size="12" fill="#52514e" >15.3 </text>
+<text x="180" y="725.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 21</text>
+<rect x="190" y="712" width="218.7" height="16" rx="3" fill="#2a78d6"><title>Day 21 slots: 11.2 </title></rect>
+<text x="414.7" y="724" font-size="12" fill="#52514e" >11.2 </text>
+<text x="180" y="757.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 22</text>
+<rect x="190" y="744" width="246.0" height="16" rx="3" fill="#2a78d6"><title>Day 22 slots: 12.6 </title></rect>
+<text x="442.0" y="756" font-size="12" fill="#52514e" >12.6 </text>
+<text x="180" y="789.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 23</text>
+<rect x="190" y="776" width="193.3" height="16" rx="3" fill="#2a78d6"><title>Day 23 slots: 9.9 </title></rect>
+<text x="389.3" y="788" font-size="12" fill="#52514e" >9.9 </text>
+<text x="180" y="821.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 24</text>
+<rect x="190" y="808" width="201.1" height="16" rx="3" fill="#2a78d6"><title>Day 24 slots: 10.3 </title></rect>
+<text x="397.1" y="820" font-size="12" fill="#52514e" >10.3 </text>
+<text x="180" y="853.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 25</text>
+<rect x="190" y="840" width="150.3" height="16" rx="3" fill="#2a78d6"><title>Day 25 slots: 7.7 </title></rect>
+<text x="346.3" y="852" font-size="12" fill="#52514e" >7.7 </text>
+<text x="180" y="885.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 26</text>
+<rect x="190" y="872" width="167.9" height="16" rx="3" fill="#2a78d6"><title>Day 26 slots: 8.6 </title></rect>
+<text x="363.9" y="884" font-size="12" fill="#52514e" >8.6 </text>
+<text x="180" y="917.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 27</text>
+<rect x="190" y="904" width="87.9" height="16" rx="3" fill="#2a78d6"><title>Day 27 slots: 4.5 </title></rect>
+<text x="283.9" y="916" font-size="12" fill="#52514e" >4.5 </text>
+<text x="180" y="949.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 28</text>
+<rect x="190" y="936" width="52.7" height="16" rx="3" fill="#2a78d6"><title>Day 28 slots: 2.7 </title></rect>
+<text x="248.7" y="948" font-size="12" fill="#52514e" >2.7 </text>
+<text x="180" y="981.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 29</text>
+<rect x="190" y="968" width="35.1" height="16" rx="3" fill="#2a78d6"><title>Day 29 slots: 1.8 </title></rect>
+<text x="231.1" y="980" font-size="12" fill="#52514e" >1.8 </text>
+<text x="180" y="1013.0" font-size="13" fill="#0b0b0b" text-anchor="end">Day 30</text>
+<rect x="190" y="1000" width="17.6" height="16" rx="3" fill="#2a78d6"><title>Day 30 slots: 0.9 </title></rect>
+<text x="213.6" y="1012" font-size="12" fill="#52514e" >0.9 </text>
+<line x1="190" y1="66" x2="190" y2="1032" stroke="#e4e3df"/>
+<line x1="424.3" y1="66" x2="424.3" y2="1032" stroke="#0b0b0b" stroke-dasharray="4 3"/>
+<text x="424.3" y="62" font-size="11" fill="#0b0b0b" text-anchor="end">cap 12</text>
+</svg>
