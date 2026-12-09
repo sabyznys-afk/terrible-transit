@@ -67,3 +67,9 @@ Station constants in StationLogic.cs, handling profiles, boarding times, music t
 ## Session 3 (2026-12-09) - C10 integration
 - **C10** (in_progress): DrivingController wires DriverLogic -> BusRouteFollower through HandlingProfile (no second controller); lateral steering inside the lane (+-1.5 m, rate from profile); stale/invalid command (>0.5 s, NaN, invalid) degrades to Clunky Auto; BusDriveBehaviour hosts it in FixedUpdate; DriverStation.Efficiency selects manned/auto. Tests: EditMode 475/475, PlayMode 17/17 (7 new real-scene tests). MEASURED (sim, 60 Hz): 0->15 m/s 4.4/5.8/6.8/7.9/7.5 s, 15->0 m 18/22/25/28/31, top 25/22/28/33/20 m/s, lane steer 0.95-1.9 s for Minibus/City/Regional/Highway/Party. Found+fixed: DriverLogic speeding counter rounded to 0 each step. Missing for done: player input binding (IInputService), Driver HUD, cockpit prefab, audio, playtest. Steering is lane offset on rails.
 - Parallel agents (worktrees, one Unity each) launched for A02 bridge, K04 spawn validator, D04 archetypes, B01 profiler; their results are merged only after I check them.
+
+---
+## Session 3 end state (usage limit reached)
+- In main and verified in Unity: C10 core integration (EditMode 475 / PlayMode 17), K04 spawn validator (511), D04 archetype behaviours (534), A02 SessionMenuBridge (545/545 EditMode).
+- Delivered by agents, NOT yet merged or run in Unity (one Unity at a time, parallel Unity instances hang): worktree-agent-aad4d678d0de54c71 (C10 input/HUD/cockpit; merge conflicts in en.txt/cs.txt - keep both appended blocks), worktree-agent-ad14898a894c290ee (C02 humanoid ragdoll, never compiled), worktree-agent-aa04da15fdbea3b93 (B01 profiler benchmarks + Tools/Build/b01_report.py, nothing measured).
+- Next: merge those 3 branches one by one, run editmode+playmode after each, fix compile/test failures, then run b01_report.py. Registry: C10, A02, C02, B01 stay in_progress.
