@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Audio.EditModeTests",
+  "rootNamespace": "TerribleTransit.Audio.Tests",
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Audio", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "includePlatforms": [ "Editor" ], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": true, "precompiledReferences": [ "nunit.framework.dll" ],
+  "autoReferenced": false, "defineConstraints": [ "UNITY_INCLUDE_TESTS" ], "versionDefines": [], "noEngineReferences": false
+}
