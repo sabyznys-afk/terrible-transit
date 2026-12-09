@@ -21,7 +21,7 @@ namespace TerribleTransit.UI.Tests
                 seen.Add(m.Current); if (path.Count >= 4 || !ok) continue;
                 for (int i = 0; i < m.ItemsOf(m.Current).Count; i++) { var np = new List<int>(path) { i }; q.Enqueue(np); }
             }
-            foreach (Screen s in Enum.GetValues(typeof(Screen))) Assert.IsTrue(seen.Contains(s), "unreachable: " + s);
+            foreach (Screen s in Enum.GetValues(typeof(Screen))) { if (MenuFlow.IsSessionDriven(s)) continue; /* shown by SessionMenuBridge; covered in SessionMenuBridgeTests */ Assert.IsTrue(seen.Contains(s), "unreachable: " + s); }
         }
 
         [Test] public void Full_Session_Flow_Title_Lobby_Route_Ready_Results_And_Back_Completes_With_D_Pad_And_Confirm_Back_Only()
