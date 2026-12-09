@@ -234,7 +234,11 @@ namespace TerribleTransit.Net
             }
             if (Role == SessionRole.Client && peer == _hostAddress)
             {
-                if (State == SessionState.None || State == SessionState.Reconnecting && _pendingRejoin != null && reason != DisconnectReason.HostShutdown) { _pendingRejoin = null; Role = SessionRole.None; SetState(SessionState.Closed); SetState(SessionState.None); return; }
+                if (State == SessionState.None || State == SessionState.Reconnecting && _pendingRejoin != null && reason != DisconnectReason.HostShutdown)
+                {
+                    // A02 (menu bridge): a join refused at transport level (host peer table full => Remote) or never completed must not leave a stale LastLeaveReason. Reject-message reasons (version/full/kicked) are kept.
+                    if (State == SessionState.None) { if (reason == DisconnectReason.Remote) LastLeaveReason = LeaveReason.FullSession; else if (reason == DisconnectReason.Timeout) LastLeaveReason = LeaveReason.Timeout; else if (reason == DisconnectReason.TransportError) LastLeaveReason = LeaveReason.TransportError; }
+                    _pendingRejoin = null; Role = SessionRole.None; SetState(SessionState.Closed); SetState(SessionState.None); return; }
                 if (State == SessionState.Closed) return;
                 if (reason == DisconnectReason.Local) return;
                 LastLeaveReason = reason == DisconnectReason.Kicked ? LeaveReason.Kicked : reason == DisconnectReason.VersionMismatch ? LeaveReason.VersionMismatch : reason == DisconnectReason.Timeout ? LeaveReason.Timeout : LeaveReason.HostLost;
