@@ -1,0 +1,6 @@
+# Stage 1, RouteB_HillRoad, chunk 11 (authored by script for K02; edit freely)
+id: s1b_c11
+stage: 1
+generate:
+  kind: straight
+stops: [0.6]
