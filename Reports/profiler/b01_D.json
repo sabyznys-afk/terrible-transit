@@ -20,52 +20,55 @@
     "visuals": false,
     "busAtEnd": false,
     "simSeconds": 600.0000312924385,
-    "wallSeconds": 14.2305795,
+    "wallSeconds": 14.1721937,
     "zeroGcFrameFraction": 0.0,
     "jitterCm": NaN,
-    "liveManagedMbStart": 530.5859375,
-    "liveManagedMbEnd": 531.25390625,
-    "monoUsedMbStart": 530.5859375,
-    "monoUsedMbEnd": 531.25390625,
-    "totalUsedMbStart": 739.6353855133057,
-    "totalUsedMbEnd": 740.4644718170166,
-    "gcUsedMbStart": 530.83203125,
-    "gcUsedMbEnd": 531.65625,
-    "liveSlopeKbPerMin": 48.07478876257877,
-    "totalUsedSlopeKbPerMin": 61.51762379099439,
+    "jitterAfter1sCm": NaN,
+    "jitterAfter5sCm": NaN,
+    "jitterOverShareAfter1s": NaN,
+    "liveManagedMbStart": 547.5546875,
+    "liveManagedMbEnd": 548.3203125,
+    "monoUsedMbStart": 547.5546875,
+    "monoUsedMbEnd": 548.3203125,
+    "totalUsedMbStart": 756.5821647644043,
+    "totalUsedMbEnd": 757.5056495666504,
+    "gcUsedMbStart": 547.8046875,
+    "gcUsedMbEnd": 548.72265625,
+    "liveSlopeKbPerMin": 60.802975389101607,
+    "totalUsedSlopeKbPerMin": 72.93745368046393,
     "netAllocLogicBytes": 0,
     "netAllocPhysBytes": 0,
     "physStepMs": {
-        "n": 0,
-        "mean": NaN,
-        "min": NaN,
-        "p50": NaN,
-        "p95": NaN,
-        "max": NaN
+        "n": 9000,
+        "mean": 0.15503769444444463,
+        "min": 0.07495,
+        "p50": 0.150025,
+        "p95": 0.21125,
+        "max": 1.167125
     },
     "simulateMs": {
-        "n": 0,
-        "mean": NaN,
-        "min": NaN,
-        "p50": NaN,
-        "p95": NaN,
-        "max": NaN
+        "n": 9000,
+        "mean": 0.15149824722222239,
+        "min": 0.072075,
+        "p50": 0.14654999999999999,
+        "p95": 0.20679999999999999,
+        "max": 1.1614
     },
     "logicMs": {
-        "n": 0,
-        "mean": NaN,
-        "min": NaN,
-        "p50": NaN,
-        "p95": NaN,
-        "max": NaN
+        "n": 9000,
+        "mean": 0.01925591111111107,
+        "min": 0.009899999999999999,
+        "p50": 0.018675,
+        "p95": 0.025349999999999999,
+        "max": 0.137725
     },
     "physicsSimulateInternalMs": {
-        "n": 0,
-        "mean": NaN,
-        "min": NaN,
-        "p50": NaN,
-        "p95": NaN,
-        "max": NaN
+        "n": 9000,
+        "mean": 0.13355474999999993,
+        "min": 0.06294999999999999,
+        "p50": 0.129275,
+        "p95": 0.18284999999999999,
+        "max": 1.1259249999999999
     },
     "physicsProcessingInternalMs": {
         "n": 0,
@@ -77,23 +80,23 @@
     },
     "mainThreadMs": {
         "n": 8989,
-        "mean": 0.982664122816776,
-        "min": 0.5277,
-        "p50": 0.9462999999999999,
-        "p95": 1.3901,
-        "max": 4.874499999999999
+        "mean": 0.9725786628101044,
+        "min": 0.5670999999999999,
+        "p50": 0.9351999999999999,
+        "p95": 1.3093,
+        "max": 5.3014
     },
     "frameWallMs": {
         "n": 8989,
-        "mean": 0.9853852931360532,
-        "min": 0.5268999999969992,
-        "p50": 0.9459999999990032,
-        "p95": 1.4177999999986924,
-        "max": 5.103800000000547
+        "mean": 0.9756908109912091,
+        "min": 0.5568999999994162,
+        "p50": 0.9356999999994287,
+        "p95": 1.3263999999963972,
+        "max": 5.411600000002181
     },
     "gcBytesFrame": {
         "n": 8989,
-        "mean": 636.8666147513628,
+        "mean": 636.8577149849816,
         "min": 458.0,
         "p50": 458.0,
         "p95": 494.0,
@@ -101,7 +104,7 @@
     },
     "gcAllocCountFrame": {
         "n": 8989,
-        "mean": 11.104016019579487,
+        "mean": 11.103793525419958,
         "min": 11.0,
         "p50": 11.0,
         "p95": 12.0,
@@ -158,80 +161,80 @@
     "checkpoints": [
         {
             "minute": 0.0011111111690600715,
-            "managedLiveMb": 530.5859375,
-            "managedRawMb": 530.5859375,
-            "totalUsedMb": 739.3935947418213,
-            "monoMb": 530.5859375
+            "managedLiveMb": 547.5546875,
+            "managedRawMb": 547.5546875,
+            "totalUsedMb": 756.3364677429199,
+            "monoMb": 547.5546875
         },
         {
             "minute": 1.0000000521540642,
-            "managedLiveMb": 530.65625,
-            "managedRawMb": 530.7265625,
-            "totalUsedMb": 739.5370578765869,
-            "monoMb": 530.65625
+            "managedLiveMb": 547.625,
+            "managedRawMb": 547.6953125,
+            "totalUsedMb": 756.4795417785645,
+            "monoMb": 547.625
         },
         {
             "minute": 2.0000001043081285,
-            "managedLiveMb": 530.703125,
-            "managedRawMb": 530.7734375,
-            "totalUsedMb": 739.5837879180908,
-            "monoMb": 530.703125
+            "managedLiveMb": 547.671875,
+            "managedRawMb": 547.7421875,
+            "totalUsedMb": 756.526294708252,
+            "monoMb": 547.671875
         },
         {
             "minute": 3.0000001564621927,
-            "managedLiveMb": 530.796875,
-            "managedRawMb": 530.9140625,
-            "totalUsedMb": 739.724100112915,
-            "monoMb": 530.796875
+            "managedLiveMb": 547.765625,
+            "managedRawMb": 547.8828125,
+            "totalUsedMb": 756.6666603088379,
+            "monoMb": 547.765625
         },
         {
             "minute": 4.000000208616257,
-            "managedLiveMb": 530.796875,
-            "managedRawMb": 530.796875,
-            "totalUsedMb": 739.6070880889893,
-            "monoMb": 530.796875
+            "managedLiveMb": 547.765625,
+            "managedRawMb": 547.765625,
+            "totalUsedMb": 756.5496711730957,
+            "monoMb": 547.765625
         },
         {
             "minute": 5.000000260770321,
-            "managedLiveMb": 530.984375,
-            "managedRawMb": 531.1953125,
-            "totalUsedMb": 740.0044956207275,
-            "monoMb": 530.984375
+            "managedLiveMb": 547.953125,
+            "managedRawMb": 548.1640625,
+            "totalUsedMb": 756.9431114196777,
+            "monoMb": 547.953125
         },
         {
             "minute": 6.000000312924385,
-            "managedLiveMb": 530.984375,
-            "managedRawMb": 530.984375,
-            "totalUsedMb": 739.7933216094971,
-            "monoMb": 530.984375
+            "managedLiveMb": 547.953125,
+            "managedRawMb": 547.953125,
+            "totalUsedMb": 756.7370185852051,
+            "monoMb": 547.953125
         },
         {
             "minute": 7.000000365078449,
-            "managedLiveMb": 530.8828125,
-            "managedRawMb": 530.984375,
-            "totalUsedMb": 739.7900485992432,
-            "monoMb": 530.8828125
+            "managedLiveMb": 547.953125,
+            "managedRawMb": 547.953125,
+            "totalUsedMb": 756.7370185852051,
+            "monoMb": 547.953125
         },
         {
             "minute": 8.000000417232514,
-            "managedLiveMb": 530.8828125,
-            "managedRawMb": 530.8828125,
-            "totalUsedMb": 739.69065284729,
-            "monoMb": 530.8828125
+            "managedLiveMb": 547.953125,
+            "managedRawMb": 547.953125,
+            "totalUsedMb": 756.7371025085449,
+            "monoMb": 547.953125
         },
         {
             "minute": 9.000000469386578,
-            "managedLiveMb": 530.8828125,
-            "managedRawMb": 530.8828125,
-            "totalUsedMb": 739.6907978057861,
-            "monoMb": 530.8828125
+            "managedLiveMb": 547.94921875,
+            "managedRawMb": 547.953125,
+            "totalUsedMb": 756.7366218566895,
+            "monoMb": 547.94921875
         },
         {
             "minute": 10.000000521540642,
-            "managedLiveMb": 531.2578125,
-            "managedRawMb": 531.65625,
-            "totalUsedMb": 740.4644718170166,
-            "monoMb": 531.2578125
+            "managedLiveMb": 548.3203125,
+            "managedRawMb": 548.72265625,
+            "totalUsedMb": 757.5056495666504,
+            "monoMb": 548.3203125
         }
     ]
 }

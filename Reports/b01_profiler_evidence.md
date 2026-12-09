@@ -11,45 +11,50 @@
 
 | workload | hardware | Unity / config | duration | host physics step mean / p95 / max (ms) | Main Thread mean / p95 (ms/frame) | GC bytes/frame mean / max | managed live MB start -> end | jitter (cm) | method |
 |---|---|---|---|---|---|---|---|---|---|
-| A. Normal gameplay | 12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM | Unity 6000.4.0f1, Editor PlayMode batchmode | 3000 steps / 50 sim s / 2999 frames | NOT MEASURED / NOT MEASURED / NOT MEASURED | 0.871 / 1.156 | 657 / 295658 | 530.46 -> 530.78 | NOT MEASURED | ProfilerRecorder |
-| B. High load, 60 dynamic bodies | 12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM | Unity 6000.4.0f1, Editor PlayMode batchmode | 3000 steps / 50 sim s / 2999 frames | NOT MEASURED / NOT MEASURED / NOT MEASURED | 1.082 / 1.494 | 660 / 295658 | 530.50 -> 530.82 | 52.19 | ProfilerRecorder |
-| C. Vehicle interaction stress (thrown crates) | 12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM | Unity 6000.4.0f1, Editor PlayMode batchmode | 3000 steps / 50 sim s / 2999 frames | NOT MEASURED / NOT MEASURED / NOT MEASURED | 0.714 / 1.009 | 591 / 197258 | 530.50 -> 530.71 | NOT MEASURED | ProfilerRecorder |
-| D. Long duration (10 simulated minutes) | 12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM | Unity 6000.4.0f1, Editor PlayMode batchmode | 36000 steps / 600 sim s / 8989 frames | NOT MEASURED / NOT MEASURED / NOT MEASURED | 0.983 / 1.390 | 637 / 787082 | 530.59 -> 531.25 | NOT MEASURED | ProfilerRecorder |
+| A. Normal gameplay | 12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM | Unity 6000.4.0f1, Editor PlayMode batchmode | 3000 steps / 50 sim s / 2999 frames | 0.199 / 0.285 / 0.553 | 0.895 / 1.240 | 657 / 295658 | 547.45 -> 547.77 | NOT MEASURED | ProfilerRecorder |
+| B. High load, 60 dynamic bodies | 12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM | Unity 6000.4.0f1, Editor PlayMode batchmode | 3000 steps / 50 sim s / 2999 frames | 0.290 / 0.364 / 0.737 | 1.003 / 1.249 | 660 / 295658 | 547.49 -> 547.81 | 38.83 | ProfilerRecorder |
+| C. Vehicle interaction stress (thrown crates) | 12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM | Unity 6000.4.0f1, Editor PlayMode batchmode | 3000 steps / 50 sim s / 2999 frames | 0.405 / 0.577 / 1.983 | 0.692 / 0.929 | 591 / 197258 | 547.48 -> 547.69 | NOT MEASURED | ProfilerRecorder |
+| D. Long duration (10 simulated minutes) | 12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM | Unity 6000.4.0f1, Editor PlayMode batchmode | 36000 steps / 600 sim s / 8989 frames | 0.155 / 0.211 / 1.167 | 0.973 / 1.309 | 637 / 787082 | 547.55 -> 548.32 | NOT MEASURED | ProfilerRecorder |
 
 ## Acceptance gates (design: host physics <= 4 ms at 60 bodies, no jitter > 2 cm)
 
-- Host physics gate: NOT MEASURED
-- Max bus-local jitter during constant-velocity straight cruise (1892 steps): 52.19 cm vs 2 cm: **FAIL**
+- Host physics step p95 at 60 dynamic roots (Editor, batchmode): 0.364 ms (mean 0.290, max 0.737) vs 4 ms: **PASS**. Physics.Simulate alone p95: 0.354 ms.
+- Max bus-local jitter during constant-velocity straight cruise (1892 steps): 38.83 cm vs 2 cm: **FAIL**
+  - Same run, ignoring the first 1 s of the cruise: max 22.57 cm; first 5 s ignored: max 2.64 cm; share of body samples over 2 cm after 1 s: 0.053 percent. Information only, the gate uses the whole cruise.
 - BodyBudget invariant: max dynamic roots 60 (cap 60), max active passengers 12 (cap 12)
-- Vehicle interaction stress: 500 throws, 6 crates left the bus-local volume.
+- Vehicle interaction stress: 530 throws, 5 crates left the bus-local volume.
 
 ## Bottleneck analysis (computed from the data above)
 
+- A. Normal gameplay: game logic 0.022 ms (9.7 percent) vs physics step 0.199 ms (90.3 percent) per step; Physics.Simulate is 96.7 percent of the physics step; Main Thread per frame 0.895 ms (1 step(s)/frame), so the sim steps explain 24.7 percent of it
+- B. High load, 60 dynamic bodies: game logic 0.039 ms (11.8 percent) vs physics step 0.290 ms (88.2 percent) per step; Physics.Simulate is 97.1 percent of the physics step; Main Thread per frame 1.003 ms (1 step(s)/frame), so the sim steps explain 32.8 percent of it
+- C. Vehicle interaction stress (thrown crates): game logic 0.022 ms (5.1 percent) vs physics step 0.405 ms (94.9 percent) per step; Physics.Simulate is 98.0 percent of the physics step; Main Thread per frame 0.692 ms (1 step(s)/frame), so the sim steps explain 61.7 percent of it
+- D. Long duration (10 simulated minutes): game logic 0.019 ms (11.0 percent) vs physics step 0.155 ms (89.0 percent) per step; Physics.Simulate is 97.7 percent of the physics step; Main Thread per frame 0.973 ms (4 step(s)/frame), so the sim steps explain 71.7 percent of it
 
 The per-step shares above identify which side dominates for each workload; no optimisation is applied unless a measured gate fails.
 
 ## GC and memory (leak check)
 
-- A. Normal gameplay: GC Allocated In Frame mean 657 B, p95 458 B, max 295658 B; frames with zero allocation 0.0 percent; .NET cross-check logic 0 B and physics 0 B total over 3000 steps; live managed 530.46 -> 530.78 MB; Total Used Memory 750.7 -> 745.4 MB
-- B. High load, 60 dynamic bodies: GC Allocated In Frame mean 660 B, p95 458 B, max 295658 B; frames with zero allocation 0.0 percent; .NET cross-check logic 0 B and physics 0 B total over 3000 steps; live managed 530.50 -> 530.82 MB; Total Used Memory 745.4 -> 745.7 MB
-- C. Vehicle interaction stress (thrown crates): GC Allocated In Frame mean 591 B, p95 458 B, max 197258 B; frames with zero allocation 0.0 percent; .NET cross-check logic 0 B and physics 0 B total over 3000 steps; live managed 530.50 -> 530.71 MB; Total Used Memory 734.7 -> 734.9 MB
-- D. Long duration (10 simulated minutes): GC Allocated In Frame mean 637 B, p95 494 B, max 787082 B; frames with zero allocation 0.0 percent; .NET cross-check logic 0 B and physics 0 B total over 36000 steps; live managed 530.59 -> 531.25 MB; Total Used Memory 739.6 -> 740.5 MB
+- A. Normal gameplay: GC Allocated In Frame mean 657 B, p95 458 B, max 295658 B; frames with zero allocation 0.0 percent; .NET cross-check logic 0 B and physics 0 B total over 3000 steps; live managed 547.45 -> 547.77 MB; Total Used Memory 767.6 -> 762.3 MB
+- B. High load, 60 dynamic bodies: GC Allocated In Frame mean 660 B, p95 458 B, max 295658 B; frames with zero allocation 0.0 percent; .NET cross-check logic 0 B and physics 0 B total over 3000 steps; live managed 547.49 -> 547.81 MB; Total Used Memory 762.3 -> 762.7 MB
+- C. Vehicle interaction stress (thrown crates): GC Allocated In Frame mean 591 B, p95 458 B, max 197258 B; frames with zero allocation 0.0 percent; .NET cross-check logic 0 B and physics 0 B total over 3000 steps; live managed 547.48 -> 547.69 MB; Total Used Memory 751.6 -> 751.8 MB
+- D. Long duration (10 simulated minutes): GC Allocated In Frame mean 637 B, p95 494 B, max 787082 B; frames with zero allocation 0.0 percent; .NET cross-check logic 0 B and physics 0 B total over 36000 steps; live managed 547.55 -> 548.32 MB; Total Used Memory 756.6 -> 757.5 MB
 
 | sim minute | live managed MB (after forced GC) | managed MB before GC | Profiler Total Used Memory MB | Mono used MB |
 |---|---|---|---|---|
-| 0.0 | 530.586 | 530.586 | 739.4 | 530.586 |
-| 1.0 | 530.656 | 530.727 | 739.5 | 530.656 |
-| 2.0 | 530.703 | 530.773 | 739.6 | 530.703 |
-| 3.0 | 530.797 | 530.914 | 739.7 | 530.797 |
-| 4.0 | 530.797 | 530.797 | 739.6 | 530.797 |
-| 5.0 | 530.984 | 531.195 | 740.0 | 530.984 |
-| 6.0 | 530.984 | 530.984 | 739.8 | 530.984 |
-| 7.0 | 530.883 | 530.984 | 739.8 | 530.883 |
-| 8.0 | 530.883 | 530.883 | 739.7 | 530.883 |
-| 9.0 | 530.883 | 530.883 | 739.7 | 530.883 |
-| 10.0 | 531.258 | 531.656 | 740.5 | 531.258 |
+| 0.0 | 547.555 | 547.555 | 756.3 | 547.555 |
+| 1.0 | 547.625 | 547.695 | 756.5 | 547.625 |
+| 2.0 | 547.672 | 547.742 | 756.5 | 547.672 |
+| 3.0 | 547.766 | 547.883 | 756.7 | 547.766 |
+| 4.0 | 547.766 | 547.766 | 756.5 | 547.766 |
+| 5.0 | 547.953 | 548.164 | 756.9 | 547.953 |
+| 6.0 | 547.953 | 547.953 | 756.7 | 547.953 |
+| 7.0 | 547.953 | 547.953 | 756.7 | 547.953 |
+| 8.0 | 547.953 | 547.953 | 756.7 | 547.953 |
+| 9.0 | 547.949 | 547.953 | 756.7 | 547.949 |
+| 10.0 | 548.320 | 548.723 | 757.5 | 548.320 |
 
-Least-squares slope over 11 checkpoints: live managed 48.1 KB per simulated minute; Total Used Memory 61.5 KB per simulated minute. Verdict (leak if live-managed slope > 100 KB/min): no managed leak detected in 10 simulated minutes.
+Least-squares slope over 11 checkpoints: live managed 60.8 KB per simulated minute; Total Used Memory 72.9 KB per simulated minute. Verdict (leak if live-managed slope > 100 KB/min): no managed leak detected in 10 simulated minutes.
 
 ## Per-workload detail
 
@@ -57,73 +62,73 @@ Least-squares slope over 11 checkpoints: live managed 48.1 KB per simulated minu
 
 Bus on a curved 144-chunk route driven by DrivingController (city profile, scripted throttle/brake/steer), 24 passengers with rule cards (PassengerSimulation + BodyBudget, agitated ones become dynamic), 8 StationCore (5 manned) with door/conductor/mechanic logic, 8 loose crates, rendered through a camera into a 1280x720 RenderTexture (rendering is real only if a GPU device exists, see hardware line).
 
-Window: 3000 steps (50.0 sim s), 2999 frames, warm-up 180 steps, 1 step(s)/frame, wall 4.2 s. Bodies: 24 passengers, 8 loose + 0 carry crates, 8 stations. Route chunk reached 5.
+Window: 3000 steps (50.0 sim s), 2999 frames, warm-up 180 steps, 1 step(s)/frame, wall 3.6 s. Bodies: 24 passengers, 8 loose + 0 carry crates, 8 stations. Route chunk reached 5.
 
 | metric | mean | p50 | p95 | max | unit | method | samples |
 |---|---|---|---|---|---|---|---|
-| host physics step (MovePosition + lurch + Simulate) | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep; recorder invalid or no samples | 0 |
-| Physics.Simulate call only | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.Simulate; recorder invalid or no samples | 0 |
-| Unity internal Physics.Simulate marker | NOT MEASURED | | | | ms | ProfilerRecorder(Physics, Physics.Simulate); recorder invalid or no samples | 0 |
+| host physics step (MovePosition + lurch + Simulate) | 0.199 | 0.194 | 0.285 | 0.553 | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep | 3000 |
+| Physics.Simulate call only | 0.193 | 0.188 | 0.275 | 0.545 | ms | ProfilerRecorder on ProfilerMarker B01.Simulate | 3000 |
+| Unity internal Physics.Simulate marker | 0.168 | 0.164 | 0.239 | 0.509 | ms | ProfilerRecorder(Physics, Physics.Simulate) | 3000 |
 | Unity internal Physics.Processing marker | NOT MEASURED | | | | ms | ProfilerRecorder(Physics, Physics.Processing); recorder invalid or no samples | 0 |
-| game logic step (driver, passengers, stations) | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.Logic; recorder invalid or no samples | 0 |
-| Main Thread frame time | 0.871 | 0.807 | 1.156 | 7.409 | ms/frame | ProfilerRecorder(Internal, Main Thread) | 2999 |
-| wall-clock frame time | 0.874 | 0.809 | 1.171 | 7.351 | ms/frame | Time.realtimeSinceStartup delta (incl. editor and test runner) | 2999 |
+| game logic step (driver, passengers, stations) | 0.022 | 0.020 | 0.031 | 0.935 | ms | ProfilerRecorder on ProfilerMarker B01.Logic | 3000 |
+| Main Thread frame time | 0.895 | 0.845 | 1.240 | 2.866 | ms/frame | ProfilerRecorder(Internal, Main Thread) | 2999 |
+| wall-clock frame time | 0.898 | 0.847 | 1.249 | 2.809 | ms/frame | Time.realtimeSinceStartup delta (incl. editor and test runner) | 2999 |
 | GC Allocated In Frame | 657 | 458 | 458 | 295658 | bytes/frame | ProfilerRecorder(Memory, GC Allocated In Frame) | 2999 |
 | GC allocation count | 11.1 | 11.0 | 11.0 | 22.0 | allocs/frame | ProfilerRecorder(Memory, GC Allocation In Frame Count) | 2999 |
 | Draw calls | NOT MEASURED | | | | count | ProfilerRecorder(Render, Draw Calls Count); recorder invalid or no samples | 0 |
 | SetPass calls | 1 | 1 | 1 | 1 | count | ProfilerRecorder(Render, SetPass Calls Count) | 2999 |
 | Triangles | 20088 | 20088 | 20088 | 20088 | count | ProfilerRecorder(Render, Triangles Count) | 2999 |
-| FrameTimingManager CPU main | 0.926 | 0.720 | 1.027 | 450.381 | ms | FrameTimingManager | 2999 |
+| FrameTimingManager CPU main | 0.950 | 0.752 | 1.098 | 467.297 | ms | FrameTimingManager | 2999 |
 | FrameTimingManager CPU render thread | 0.000 | 0.000 | 0.000 | 0.000 | ms | FrameTimingManager | 2999 |
 | FrameTimingManager GPU | 0.000 | 0.000 | 0.000 | 0.000 | ms | FrameTimingManager | 2999 |
 
-MonoUsed 530.46 -> 530.78 MB; GC Used Memory 532.82 -> 531.16 MB.
+MonoUsed 547.45 -> 547.77 MB; GC Used Memory 549.78 -> 548.15 MB.
 
 ### B. High load, 60 dynamic bodies
 
 Straight route (accelerate, long constant-speed cruise, brake). BodyBudget filled to its F-005 limits: 12 active passengers (forced agitated) + 40 loose + 8 carry proxies = 60 dynamic roots; 40 passengers total (28 kinematic); 8 stations. Used for the acceptance gate (host physics <= 4 ms, jitter <= 2 cm).
 
-Window: 3000 steps (50.0 sim s), 2999 frames, warm-up 180 steps, 1 step(s)/frame, wall 3.9 s. Bodies: 40 passengers, 40 loose + 8 carry crates, 8 stations. Route chunk reached 5.
+Window: 3000 steps (50.0 sim s), 2999 frames, warm-up 180 steps, 1 step(s)/frame, wall 3.6 s. Bodies: 40 passengers, 40 loose + 8 carry crates, 8 stations. Route chunk reached 5.
 
 | metric | mean | p50 | p95 | max | unit | method | samples |
 |---|---|---|---|---|---|---|---|
-| host physics step (MovePosition + lurch + Simulate) | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep; recorder invalid or no samples | 0 |
-| Physics.Simulate call only | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.Simulate; recorder invalid or no samples | 0 |
-| Unity internal Physics.Simulate marker | NOT MEASURED | | | | ms | ProfilerRecorder(Physics, Physics.Simulate); recorder invalid or no samples | 0 |
+| host physics step (MovePosition + lurch + Simulate) | 0.290 | 0.282 | 0.364 | 0.737 | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep | 3000 |
+| Physics.Simulate call only | 0.282 | 0.275 | 0.354 | 0.699 | ms | ProfilerRecorder on ProfilerMarker B01.Simulate | 3000 |
+| Unity internal Physics.Simulate marker | 0.244 | 0.238 | 0.305 | 0.616 | ms | ProfilerRecorder(Physics, Physics.Simulate) | 3000 |
 | Unity internal Physics.Processing marker | NOT MEASURED | | | | ms | ProfilerRecorder(Physics, Physics.Processing); recorder invalid or no samples | 0 |
-| game logic step (driver, passengers, stations) | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.Logic; recorder invalid or no samples | 0 |
-| Main Thread frame time | 1.082 | 1.023 | 1.494 | 3.502 | ms/frame | ProfilerRecorder(Internal, Main Thread) | 2999 |
-| wall-clock frame time | 1.085 | 1.023 | 1.493 | 3.959 | ms/frame | Time.realtimeSinceStartup delta (incl. editor and test runner) | 2999 |
+| game logic step (driver, passengers, stations) | 0.039 | 0.036 | 0.049 | 0.246 | ms | ProfilerRecorder on ProfilerMarker B01.Logic | 3000 |
+| Main Thread frame time | 1.003 | 0.960 | 1.249 | 2.761 | ms/frame | ProfilerRecorder(Internal, Main Thread) | 2999 |
+| wall-clock frame time | 1.007 | 0.963 | 1.269 | 2.581 | ms/frame | Time.realtimeSinceStartup delta (incl. editor and test runner) | 2999 |
 | GC Allocated In Frame | 660 | 458 | 458 | 295658 | bytes/frame | ProfilerRecorder(Memory, GC Allocated In Frame) | 2999 |
 | GC allocation count | 11.2 | 11.0 | 11.0 | 24.0 | allocs/frame | ProfilerRecorder(Memory, GC Allocation In Frame Count) | 2999 |
 | Draw calls | NOT MEASURED | | | | count | ProfilerRecorder(Render, Draw Calls Count); recorder invalid or no samples | 0 |
 | SetPass calls | 1 | 1 | 1 | 1 | count | ProfilerRecorder(Render, SetPass Calls Count) | 2999 |
-| Triangles | 32329 | 32216 | 33880 | 33880 | count | ProfilerRecorder(Render, Triangles Count) | 2999 |
-| FrameTimingManager CPU main | 1.123 | 0.922 | 1.344 | 442.884 | ms | FrameTimingManager | 2999 |
+| Triangles | 33127 | 33048 | 33880 | 33880 | count | ProfilerRecorder(Render, Triangles Count) | 2999 |
+| FrameTimingManager CPU main | 1.055 | 0.869 | 1.129 | 444.125 | ms | FrameTimingManager | 2999 |
 | FrameTimingManager CPU render thread | 0.000 | 0.000 | 0.000 | 0.000 | ms | FrameTimingManager | 2999 |
 | FrameTimingManager GPU | 0.000 | 0.000 | 0.000 | 0.000 | ms | FrameTimingManager | 2999 |
 
-MonoUsed 530.50 -> 530.82 MB; GC Used Memory 530.86 -> 531.21 MB.
+MonoUsed 547.49 -> 547.81 MB; GC Used Memory 547.84 -> 548.20 MB.
 
 ### C. Vehicle interaction stress (thrown crates)
 
 Curved route, 24 passengers, 48 crates (40 loose + 8 carry) thrown every 6 steps (10 per sim second) with GrabState.ThrowVelocity (up to 14 m/s, ContinuousDynamic) inside the moving bus-local volume, with lurch forces applied.
 
-Window: 3000 steps (50.0 sim s), 2999 frames, warm-up 180 steps, 1 step(s)/frame, wall 2.7 s. Bodies: 24 passengers, 40 loose + 8 carry crates, 8 stations. Route chunk reached 5.
+Window: 3000 steps (50.0 sim s), 2999 frames, warm-up 180 steps, 1 step(s)/frame, wall 2.6 s. Bodies: 24 passengers, 40 loose + 8 carry crates, 8 stations. Route chunk reached 5.
 
 | metric | mean | p50 | p95 | max | unit | method | samples |
 |---|---|---|---|---|---|---|---|
-| host physics step (MovePosition + lurch + Simulate) | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep; recorder invalid or no samples | 0 |
-| Physics.Simulate call only | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.Simulate; recorder invalid or no samples | 0 |
-| Unity internal Physics.Simulate marker | NOT MEASURED | | | | ms | ProfilerRecorder(Physics, Physics.Simulate); recorder invalid or no samples | 0 |
+| host physics step (MovePosition + lurch + Simulate) | 0.405 | 0.402 | 0.577 | 1.983 | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep | 3000 |
+| Physics.Simulate call only | 0.397 | 0.394 | 0.568 | 1.975 | ms | ProfilerRecorder on ProfilerMarker B01.Simulate | 3000 |
+| Unity internal Physics.Simulate marker | 0.362 | 0.360 | 0.527 | 1.313 | ms | ProfilerRecorder(Physics, Physics.Simulate) | 3000 |
 | Unity internal Physics.Processing marker | NOT MEASURED | | | | ms | ProfilerRecorder(Physics, Physics.Processing); recorder invalid or no samples | 0 |
-| game logic step (driver, passengers, stations) | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.Logic; recorder invalid or no samples | 0 |
-| Main Thread frame time | 0.714 | 0.691 | 1.009 | 3.185 | ms/frame | ProfilerRecorder(Internal, Main Thread) | 2999 |
-| wall-clock frame time | 0.717 | 0.693 | 1.019 | 3.376 | ms/frame | Time.realtimeSinceStartup delta (incl. editor and test runner) | 2999 |
+| game logic step (driver, passengers, stations) | 0.022 | 0.022 | 0.030 | 0.154 | ms | ProfilerRecorder on ProfilerMarker B01.Logic | 3000 |
+| Main Thread frame time | 0.692 | 0.678 | 0.929 | 3.480 | ms/frame | ProfilerRecorder(Internal, Main Thread) | 2999 |
+| wall-clock frame time | 0.695 | 0.678 | 0.936 | 3.567 | ms/frame | Time.realtimeSinceStartup delta (incl. editor and test runner) | 2999 |
 | GC Allocated In Frame | 591 | 458 | 458 | 197258 | bytes/frame | ProfilerRecorder(Memory, GC Allocated In Frame) | 2999 |
 | GC allocation count | 11.1 | 11.0 | 11.0 | 18.0 | allocs/frame | ProfilerRecorder(Memory, GC Allocation In Frame Count) | 2999 |
 
-MonoUsed 530.50 -> 530.71 MB; GC Used Memory 530.89 -> 530.97 MB.
+MonoUsed 547.48 -> 547.69 MB; GC Used Memory 547.87 -> 547.95 MB.
 
 ### D. Long duration (10 simulated minutes)
 
@@ -133,23 +138,23 @@ Window: 36000 steps (600.0 sim s), 8989 frames, warm-up 180 steps, 4 step(s)/fra
 
 | metric | mean | p50 | p95 | max | unit | method | samples |
 |---|---|---|---|---|---|---|---|
-| host physics step (MovePosition + lurch + Simulate) | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep; recorder invalid or no samples | 0 |
-| Physics.Simulate call only | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.Simulate; recorder invalid or no samples | 0 |
-| Unity internal Physics.Simulate marker | NOT MEASURED | | | | ms | ProfilerRecorder(Physics, Physics.Simulate); recorder invalid or no samples | 0 |
+| host physics step (MovePosition + lurch + Simulate) | 0.155 | 0.150 | 0.211 | 1.167 | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep | 9000 |
+| Physics.Simulate call only | 0.151 | 0.147 | 0.207 | 1.161 | ms | ProfilerRecorder on ProfilerMarker B01.Simulate | 9000 |
+| Unity internal Physics.Simulate marker | 0.134 | 0.129 | 0.183 | 1.126 | ms | ProfilerRecorder(Physics, Physics.Simulate) | 9000 |
 | Unity internal Physics.Processing marker | NOT MEASURED | | | | ms | ProfilerRecorder(Physics, Physics.Processing); recorder invalid or no samples | 0 |
-| game logic step (driver, passengers, stations) | NOT MEASURED | | | | ms | ProfilerRecorder on ProfilerMarker B01.Logic; recorder invalid or no samples | 0 |
-| Main Thread frame time | 0.983 | 0.946 | 1.390 | 4.874 | ms/frame | ProfilerRecorder(Internal, Main Thread) | 8989 |
-| wall-clock frame time | 0.985 | 0.946 | 1.418 | 5.104 | ms/frame | Time.realtimeSinceStartup delta (incl. editor and test runner) | 8989 |
+| game logic step (driver, passengers, stations) | 0.019 | 0.019 | 0.025 | 0.138 | ms | ProfilerRecorder on ProfilerMarker B01.Logic | 9000 |
+| Main Thread frame time | 0.973 | 0.935 | 1.309 | 5.301 | ms/frame | ProfilerRecorder(Internal, Main Thread) | 8989 |
+| wall-clock frame time | 0.976 | 0.936 | 1.326 | 5.412 | ms/frame | Time.realtimeSinceStartup delta (incl. editor and test runner) | 8989 |
 | GC Allocated In Frame | 637 | 458 | 494 | 787082 | bytes/frame | ProfilerRecorder(Memory, GC Allocated In Frame) | 8989 |
 | GC allocation count | 11.1 | 11.0 | 12.0 | 23.0 | allocs/frame | ProfilerRecorder(Memory, GC Allocation In Frame Count) | 8989 |
 
-MonoUsed 530.59 -> 531.25 MB; GC Used Memory 530.83 -> 531.66 MB.
+MonoUsed 547.55 -> 548.32 MB; GC Used Memory 547.80 -> 548.72 MB.
 
 ## Raw profiler captures
 
 - `Reports/profiler/b01_playmode_normal.data`: 4 bytes
-- `Reports/profiler/b01_playmode_normal.raw`: 16338006 bytes
-- Runtime API capture (UnityEngine.Profiling.Profiler.logFile + enableBinaryLog + enabled) of workload A, 360 steps: `Reports/profiler/b01_playmode_normal.raw` size 16338006 bytes; Profiler enabled adds overhead so its timing (phys p95 null ms) is NOT used in the tables
+- `Reports/profiler/b01_playmode_normal.raw`: 17189381 bytes
+- Runtime API capture (UnityEngine.Profiling.Profiler.logFile + enableBinaryLog + enabled) of workload A, 360 steps: `Reports/profiler/b01_playmode_normal.raw` size 17189381 bytes; Profiler enabled adds overhead so its timing (phys p95 0.209 ms) is NOT used in the tables
 - ProfilerDriver.SaveProfile (.data, editor profiler buffer): `Reports/profiler/b01_playmode_normal.data` size 4 bytes
 
 ## Limitations

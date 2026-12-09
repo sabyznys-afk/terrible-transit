@@ -44,7 +44,7 @@ namespace TerribleTransit.Stations.PlayModeTests
         public Stat PhysStepMs, SimulateMs, LogicMs, PhysSimulateInternalMs, PhysProcessingInternalMs, MainThreadMs, FrameWallMs, GcBytesFrame, GcCountFrame, DrawCalls, SetPass, Tris, FtMain, FtRender, FtGpu;
         public long NetAllocLogic, NetAllocPhys; public double ZeroGcFrameFraction;
         public double TotalUsedMbStart, TotalUsedMbEnd, GcUsedMbStart, GcUsedMbEnd, LiveManagedMbStart, LiveManagedMbEnd, MonoUsedMbStart, MonoUsedMbEnd;
-        public double JitterCm = double.NaN; public int JitterWindowSteps; public int MaxRoots, MaxActivePassengers, Throws, Escapes, ChunkReached; public bool BusAtEnd;
+        public double JitterCm = double.NaN, JitterAfter1sCm = double.NaN, JitterAfter5sCm = double.NaN, JitterOverShareAfter1s = double.NaN; public int JitterWindowSteps; public int MaxRoots, MaxActivePassengers, Throws, Escapes, ChunkReached; public bool BusAtEnd;
         public List<string> Notes = new List<string>(); public List<(double minute, double managedLiveMb, double managedRawMb, double totalUsedMb, double monoMb)> Checkpoints = new List<(double, double, double, double, double)>();
         public double LiveSlopeKbPerMin = double.NaN, TotalUsedSlopeKbPerMin = double.NaN; public double WallSeconds;
     }
@@ -63,7 +63,7 @@ namespace TerribleTransit.Stations.PlayModeTests
         readonly Dictionary<string, float> _world = new Dictionary<string, float> { { "speed", 0f }, { "lurch", 0f }, { "noise", 0f } };
         readonly LurchForce _lurch = new LurchForce(); System.Random _rnd; int _ticketId;
         float _prevSpeed, _prevYaw; public float Speed, AccelMps2, YawRateRad; Vector3 _localAccel; DriverInput _lastIn;
-        public int Step; Vector3[] _prev, _prev2; List<Rigidbody> _tracked = new List<Rigidbody>(); int _qualRun; public float MaxJitterM; public int JitterSteps;
+        public int Step; public float Max1sM, Max5sM; public int Over1s, Samples1s; Vector3[] _prev, _prev2; List<Rigidbody> _tracked = new List<Rigidbody>(); int _qualRun; public float MaxJitterM; public int JitterSteps;
         public int Throws, Escapes; public int MaxRoots, MaxActive; readonly HashSet<Rigidbody> _escaped = new HashSet<Rigidbody>();
         public IReadOnlyList<Rigidbody> Crates => _crates;
 
@@ -125,7 +125,7 @@ namespace TerribleTransit.Stations.PlayModeTests
 
         void OnTier(int id, SimTier t)
         {
-            var rb = _pass[id]; if (t == SimTier.Active) { rb.transform.SetParent(_root.transform, true); rb.isKinematic = false; rb.linearVelocity = Vector3.zero; }
+            var rb = _pass[id]; if (t == SimTier.Active) { rb.transform.SetParent(_root.transform, true); rb.isKinematic = false; rb.linearVelocity = Quaternion.Euler(0, Drive.Bus.YawDegrees, 0) * Vector3.forward * Speed; }   // a body leaving its seat keeps the bus velocity
             else { rb.isKinematic = true; rb.transform.SetParent(_bus, false); rb.transform.localPosition = _seat[id]; rb.transform.localRotation = Quaternion.identity; }
         }
 
@@ -195,7 +195,12 @@ namespace TerribleTransit.Stations.PlayModeTests
             for (int i = 0; i < _tracked.Count; i++)
             {
                 var l = _bus.InverseTransformPoint(_tracked[i].position);
-                if (_qualRun >= 3 && !_tracked[i].isKinematic) MaxJitterM = Mathf.Max(MaxJitterM, (l - 2f * _prev[i] + _prev2[i]).magnitude);
+                if (_qualRun >= 3 && !_tracked[i].isKinematic)
+                {
+                    float j = (l - 2f * _prev[i] + _prev2[i]).magnitude;
+                    if (_qualRun > 60) Max1sM = Mathf.Max(Max1sM, j); if (_qualRun > 300) Max5sM = Mathf.Max(Max5sM, j); if (_qualRun > 60 && j > 0.02f) Over1s++; if (_qualRun > 60) Samples1s++;
+                    MaxJitterM = Mathf.Max(MaxJitterM, j);
+                }
                 _prev2[i] = _prev[i]; _prev[i] = l;
             }
         }
@@ -238,7 +243,7 @@ namespace TerribleTransit.Stations.PlayModeTests
                 {
                     if (!measuring && w.Step >= s.WarmupSteps)
                     {
-                        measuring = true; rPhys.Reset(); rSim.Reset(); rLogic.Reset(); rPhysSim.Reset(); rPhysProc.Reset(); w.NetLogic = 0; w.NetPhys = 0; w.MaxJitterM = 0; w.JitterSteps = 0; w.Throws = 0; w.Escapes = 0; w.MaxRoots = 0; w.MaxActive = 0;
+                        measuring = true; rPhys.Reset(); rSim.Reset(); rLogic.Reset(); rPhysSim.Reset(); rPhysProc.Reset(); rPhys.Start(); rSim.Start(); rLogic.Start(); rPhysSim.Start(); rPhysProc.Start();   // Reset() also stops a recorder w.NetLogic = 0; w.NetPhys = 0; w.MaxJitterM = 0; w.Max1sM = 0; w.Max5sM = 0; w.Over1s = 0; w.Samples1s = 0; w.JitterSteps = 0; w.Throws = 0; w.Escapes = 0; w.MaxRoots = 0; w.MaxActive = 0;
                         Collect(); res.LiveManagedMbStart = GC.GetTotalMemory(true) * BToMb; res.MonoUsedMbStart = Profiler.GetMonoUsedSizeLong() * BToMb; res.TotalUsedMbStart = rTotal.Valid ? rTotal.LastValue * BToMb : double.NaN; res.GcUsedMbStart = rGcUsed.Valid ? rGcUsed.LastValue * BToMb : double.NaN; skip = true;
                     }
                     w.Logic(); if (s.Throwing && w.Step % 6 == 0) w.ThrowOne(); w.Physics(); if (measuring) { w.SampleJitter(); if (s.Throwing && w.Step % 6 == 0) w.CheckEscapes(); }
@@ -261,11 +266,12 @@ namespace TerribleTransit.Stations.PlayModeTests
                 }
             }
             res.WallSeconds = wallSw.Elapsed.TotalSeconds; res.Frames = framesMeasured; res.StepsMeasured = s.Steps; res.SimSeconds = s.Steps * (double)BusWorld.Dt;
-            res.PhysStepMs = new Stat(Samples(rPhys, NsToMs)); res.SimulateMs = new Stat(Samples(rSim, NsToMs)); res.LogicMs = new Stat(Samples(rLogic, NsToMs)); res.PhysSimulateInternalMs = new Stat(Samples(rPhysSim, NsToMs)); res.PhysProcessingInternalMs = new Stat(Samples(rPhysProc, NsToMs));
+            double perStep = NsToMs / s.StepsPerFrame;   // one recorder sample = sum over one frame
+            res.PhysStepMs = new Stat(Samples(rPhys, perStep)); res.SimulateMs = new Stat(Samples(rSim, perStep)); res.LogicMs = new Stat(Samples(rLogic, perStep)); res.PhysSimulateInternalMs = new Stat(Samples(rPhysSim, perStep)); res.PhysProcessingInternalMs = new Stat(Samples(rPhysProc, perStep));
             res.MainThreadMs = new Stat(main); res.FrameWallMs = new Stat(wall); res.GcBytesFrame = new Stat(gc); res.GcCountFrame = new Stat(gcN); res.DrawCalls = new Stat(dc); res.SetPass = new Stat(sp); res.Tris = new Stat(tri); res.FtMain = new Stat(ftM); res.FtRender = new Stat(ftR); res.FtGpu = new Stat(ftG);
             res.ZeroGcFrameFraction = gc.Count > 0 ? zero / (double)gc.Count : double.NaN; res.NetAllocLogic = w.NetLogic; res.NetAllocPhys = w.NetPhys;
             Collect(); res.LiveManagedMbEnd = GC.GetTotalMemory(true) * BToMb; res.MonoUsedMbEnd = Profiler.GetMonoUsedSizeLong() * BToMb; res.TotalUsedMbEnd = rTotal.Valid ? rTotal.LastValue * BToMb : double.NaN; res.GcUsedMbEnd = rGcUsed.Valid ? rGcUsed.LastValue * BToMb : double.NaN;
-            res.JitterCm = w.JitterSteps >= 10 ? w.MaxJitterM * 100.0 : double.NaN; res.JitterWindowSteps = w.JitterSteps; res.MaxRoots = w.MaxRoots; res.MaxActivePassengers = w.MaxActive; res.Throws = w.Throws; res.Escapes = w.Escapes; res.ChunkReached = w.Chunk; res.BusAtEnd = w.AtEnd;
+            res.JitterCm = w.JitterSteps >= 10 ? w.MaxJitterM * 100.0 : double.NaN; res.JitterWindowSteps = w.JitterSteps; bool jm = w.JitterSteps >= 10; res.JitterAfter1sCm = jm && w.Samples1s > 0 ? w.Max1sM * 100.0 : double.NaN; res.JitterAfter5sCm = jm && w.JitterSteps > 300 ? w.Max5sM * 100.0 : double.NaN; res.JitterOverShareAfter1s = w.Samples1s > 0 ? w.Over1s / (double)w.Samples1s : double.NaN; res.MaxRoots = w.MaxRoots; res.MaxActivePassengers = w.MaxActive; res.Throws = w.Throws; res.Escapes = w.Escapes; res.ChunkReached = w.Chunk; res.BusAtEnd = w.AtEnd;
             if (res.Checkpoints.Count >= 3) { res.LiveSlopeKbPerMin = Slope(res.Checkpoints, c => c.managedLiveMb) * 1024.0; res.TotalUsedSlopeKbPerMin = Slope(res.Checkpoints, c => c.totalUsedMb) * 1024.0; }
             foreach (var r in new[] { rPhys, rSim, rLogic, rPhysSim, rPhysProc, rMain, rGc, rGcN, rTotal, rGcUsed, rDraw, rSet, rTri }) r.Dispose();
             w.Dispose(); Physics.simulationMode = oldMode; QualitySettings.vSyncCount = oldV; Application.targetFrameRate = oldFps;

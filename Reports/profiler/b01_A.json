@@ -20,52 +20,55 @@
     "visuals": true,
     "busAtEnd": false,
     "simSeconds": 50.00000260770321,
-    "wallSeconds": 4.2050711,
+    "wallSeconds": 3.6388494,
     "zeroGcFrameFraction": 0.0,
     "jitterCm": NaN,
-    "liveManagedMbStart": 530.4609375,
-    "liveManagedMbEnd": 530.77734375,
-    "monoUsedMbStart": 530.4609375,
-    "monoUsedMbEnd": 530.77734375,
-    "totalUsedMbStart": 750.6914501190186,
-    "totalUsedMbEnd": 745.3652963638306,
-    "gcUsedMbStart": 532.82421875,
-    "gcUsedMbEnd": 531.1640625,
+    "jitterAfter1sCm": NaN,
+    "jitterAfter5sCm": NaN,
+    "jitterOverShareAfter1s": NaN,
+    "liveManagedMbStart": 547.44921875,
+    "liveManagedMbEnd": 547.765625,
+    "monoUsedMbStart": 547.44921875,
+    "monoUsedMbEnd": 547.765625,
+    "totalUsedMbStart": 767.6368141174316,
+    "totalUsedMbEnd": 762.3402242660522,
+    "gcUsedMbStart": 549.77734375,
+    "gcUsedMbEnd": 548.15234375,
     "liveSlopeKbPerMin": NaN,
     "totalUsedSlopeKbPerMin": NaN,
     "netAllocLogicBytes": 0,
     "netAllocPhysBytes": 0,
     "physStepMs": {
-        "n": 0,
-        "mean": NaN,
-        "min": NaN,
-        "p50": NaN,
-        "p95": NaN,
-        "max": NaN
+        "n": 3000,
+        "mean": 0.19921113333333316,
+        "min": 0.1128,
+        "p50": 0.19369999999999999,
+        "p95": 0.2848,
+        "max": 0.5529
     },
     "simulateMs": {
-        "n": 0,
-        "mean": NaN,
-        "min": NaN,
-        "p50": NaN,
-        "p95": NaN,
-        "max": NaN
+        "n": 3000,
+        "mean": 0.19259820000000014,
+        "min": 0.10769999999999999,
+        "p50": 0.1876,
+        "p95": 0.27499999999999999,
+        "max": 0.5447
     },
     "logicMs": {
-        "n": 0,
-        "mean": NaN,
-        "min": NaN,
-        "p50": NaN,
-        "p95": NaN,
-        "max": NaN
+        "n": 3000,
+        "mean": 0.02150029999999984,
+        "min": 0.0124,
+        "p50": 0.0201,
+        "p95": 0.030799999999999999,
+        "max": 0.9351999999999999
     },
     "physicsSimulateInternalMs": {
-        "n": 0,
-        "mean": NaN,
-        "min": NaN,
-        "p50": NaN,
-        "p95": NaN,
-        "max": NaN
+        "n": 3000,
+        "mean": 0.1679768000000001,
+        "min": 0.0925,
+        "p50": 0.1641,
+        "p95": 0.239,
+        "max": 0.5085999999999999
     },
     "physicsProcessingInternalMs": {
         "n": 0,
@@ -77,19 +80,19 @@
     },
     "mainThreadMs": {
         "n": 2999,
-        "mean": 0.8708434811603868,
-        "min": 0.6276999999999999,
-        "p50": 0.8067,
-        "p95": 1.1562,
-        "max": 7.4085
+        "mean": 0.8947664554851633,
+        "min": 0.6720999999999999,
+        "p50": 0.8445999999999999,
+        "p95": 1.2403,
+        "max": 2.8655999999999999
     },
     "frameWallMs": {
         "n": 2999,
-        "mean": 0.8736391130376775,
-        "min": 0.6300999999950818,
-        "p50": 0.8089000000026658,
-        "p95": 1.1714999999981047,
-        "max": 7.350500000001148
+        "mean": 0.8981820606868939,
+        "min": 0.6695000000007667,
+        "p50": 0.846799999997927,
+        "p95": 1.2489999999978352,
+        "max": 2.8086000000016044
     },
     "gcBytesFrame": {
         "n": 2999,
@@ -133,11 +136,11 @@
     },
     "ftCpuMainMs": {
         "n": 2999,
-        "mean": 0.9262454818272761,
-        "min": 0.5548,
-        "p50": 0.7203,
-        "p95": 1.0269,
-        "max": 450.3808
+        "mean": 0.9499634878292789,
+        "min": 0.5885,
+        "p50": 0.7521,
+        "p95": 1.0982,
+        "max": 467.2973
     },
     "ftCpuRenderMs": {
         "n": 2999,

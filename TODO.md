@@ -4,12 +4,11 @@ Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (1
 
 ## Next, in order
 
-- [ ] **B01 profiler:** custom physics timing markers recorded 0 samples, so physics step time is not measured by the new harness. Fix the recorders.
-- [ ] **B01 jitter:** the new benchmark reports 52 cm jitter against a 2 cm limit. Find out whether the physics or the measurement is wrong.
+- [ ] **B01 jitter:** host physics passes (p95 0.36 ms of 4 ms at 60 bodies), jitter fails: max 38.8 cm against 2 cm while cruising. Most of it is the pile against the back wall relaxing after acceleration (2.6 cm once the first 5 s are ignored). Decide whether the limit applies to that transient; if it does, tune the loose-body physics.
 - [ ] **Ragdoll:** two PlayMode tests fail (joint overshoots by 42 degrees on a hard hit, limit 15; a foot sinks 19 cm into a moving floor, limit 15). Candidates: TGS solver or a smaller physics step, both project-wide.
 - [ ] **First playable scene:** bus, one route, driver cockpit and HUD, keyboard or gamepad.
 
-The ragdoll and B01 work is on the branches `wip/c02-ragdoll` and `wip/b01-profiler`, not on `main`.
+The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence: [Reports/b01_profiler_evidence.md](Reports/b01_profiler_evidence.md).
 
 ## In progress
 
@@ -30,6 +29,7 @@ The ragdoll and B01 work is on the branches `wip/c02-ragdoll` and `wip/b01-profi
 
 ## Needs the owner
 
+- [ ] Decide the B01 jitter rule: whole cruise, or after a settling time
 - [ ] Allow switching Unity input handling to "Both", so gamepad and new Input System code can compile
 - [ ] Steamworks app and AppID (I01)
 - [ ] Art and audio assets

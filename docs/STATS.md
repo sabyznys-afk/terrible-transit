@@ -7,7 +7,7 @@ Every graph says how its numbers were made: **MEASURED** (timed on real hardware
 | Check | Result |
 |---|---|
 | Unity EditMode tests | **555 / 555** passed (last local run) |
-| Unity PlayMode tests | **19 / 19** passed (last run on main) |
+| Unity PlayMode tests | **24 / 24** passed (last local run) |
 
 ## Performance
 ![Physics cost](img/physics.svg)

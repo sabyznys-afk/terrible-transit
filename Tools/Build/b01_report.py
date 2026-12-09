@@ -56,6 +56,7 @@ if b:
         out.append(f"- Jitter gate: NOT MEASURED (cruise window only {b['jitterWindowSteps']} steps)\n")
     else:
         out.append(f"- Max bus-local jitter during constant-velocity straight cruise ({b['jitterWindowSteps']} steps): {f(j, '{:.2f}')} cm vs 2 cm: **{'PASS' if j <= 2.0 else 'FAIL'}**\n")
+        out.append(f"  - Same run, ignoring the first 1 s of the cruise: max {f(b['jitterAfter1sCm'], '{:.2f}')} cm; first 5 s ignored: max {f(b['jitterAfter5sCm'], '{:.2f}')} cm; share of body samples over 2 cm after 1 s: {f(100*b['jitterOverShareAfter1s'], '{:.3f}')} percent. Information only, the gate uses the whole cruise.\n")
     out.append(f"- BodyBudget invariant: max dynamic roots {b['maxRoots']} (cap 60), max active passengers {b['maxActivePassengers']} (cap 12)\n")
 else:
     out.append("- Workload B missing: NOT MEASURED\n")

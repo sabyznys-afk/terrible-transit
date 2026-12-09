@@ -22,7 +22,7 @@ A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone 
 | Check | Result on `main` |
 |---|---|
 | Unity EditMode | 555 / 555 passed |
-| Unity PlayMode | 19 / 19 passed |
+| Unity PlayMode | 24 / 24 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.
