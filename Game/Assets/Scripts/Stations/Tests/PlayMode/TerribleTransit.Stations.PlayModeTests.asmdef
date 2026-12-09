@@ -1,7 +1,7 @@
 {
   "name": "TerribleTransit.Stations.PlayModeTests",
   "rootNamespace": "TerribleTransit.Stations.PlayModeTests",
-  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Stations", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Routes", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
   "includePlatforms": [  ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

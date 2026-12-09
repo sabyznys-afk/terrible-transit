@@ -30,9 +30,11 @@ namespace TerribleTransit.Sim
         public float MaxAccelMps2 { get; set; } = 3f;
         public float MaxBrakeMps2 { get; set; } = 5f;
         public bool AtEnd { get; private set; }
+        /// <summary>Steering (-1 left .. +1 right) moves the bus laterally inside the lane around the route centreline (rails stay authoritative; the bus can never leave +-LaneHalfWidthM).</summary>
+        public const float LaneHalfWidthM = 1.5f; public float SteerCommand { get; set; } public float SteerRateMps { get; set; } = 1.2f; public float LateralOffsetM { get; private set; } float _latVel;
 
         /// <summary>Applies accel/brake/top speed of a handling profile (B05). Type/profile id on IBusState stay as constructed: use ForProfile to build.</summary>
-        public void ApplyProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); MaxAccelMps2 = p.MaxAccelMps2; MaxBrakeMps2 = p.MaxBrakeMps2; TopSpeedMps = p.MaxSpeedMps; }
+        public void ApplyProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); MaxAccelMps2 = p.MaxAccelMps2; MaxBrakeMps2 = p.MaxBrakeMps2; TopSpeedMps = p.MaxSpeedMps; SteerRateMps = p.SteerRateMps; }
         public static BusRouteFollower ForProfile(IRouteSource route, HandlingProfile p) { var b = new BusRouteFollower(route, p.Type, p.Id); b.ApplyProfile(p); return b; }
 
         // ---- IBusState ----
@@ -61,6 +63,8 @@ namespace TerribleTransit.Sim
                 if (RouteChunk >= _route.ChunkCount - 1) { _distInChunk = len; _speed = 0f; AtEnd = true; break; }
                 _distInChunk -= len; RouteChunk++;
             }
+            float steerWant = float.IsNaN(SteerCommand) ? 0f : Math.Min(1f, Math.Max(-1f, SteerCommand)) * LaneHalfWidthM; float rate = float.IsNaN(SteerRateMps) ? 0f : Math.Min(5f, Math.Max(0f, SteerRateMps));
+            float prevOff = LateralOffsetM, dOff = steerWant - LateralOffsetM, maxMove = rate * dt; LateralOffsetM += Math.Min(maxMove, Math.Max(-maxMove, dOff)); _latVel = (LateralOffsetM - prevOff) / dt;
             Tick++;
             Refresh(dt);
         }
@@ -70,8 +74,8 @@ namespace TerribleTransit.Sim
             var info = _route.GetChunk(RouteChunk); float len = info.IsOk && info.Value.LengthMeters > 0f ? info.Value.LengthMeters : 1f;
             RouteT = Math.Min(1f, _distInChunk / len);
             var p = _route.Sample(RouteChunk, RouteT);
-            Position = p.Position; var fwd = p.Tangent;
-            Velocity = fwd * _speed;
+            var fwd = p.Tangent; var rightV = new Float3(fwd.Z, 0f, -fwd.X); Position = p.Position + rightV * LateralOffsetM;
+            Velocity = fwd * _speed + rightV * _latVel;
             YawDegrees = MathF.Atan2(fwd.X, fwd.Z) * 180f / MathF.PI;
             // bus frame: forward = tangent, up = world up, right = up x forward
             var right = new Float3(fwd.Z, 0f, -fwd.X);

@@ -1,0 +1,38 @@
+using TerribleTransit.Contracts;
+using TerribleTransit.Sim;
+using UnityEngine;
+
+namespace TerribleTransit.Stations
+{
+    /// <summary>
+    /// Unity host for the driving stack: FixedUpdate ticks DrivingController (DriverLogic -> BusRouteFollower + HandlingProfile) and mirrors IBusState onto the transform.
+    /// Driver input arrives through PushInput (network layer or local input); its age is tracked here so late packets degrade to Clunky Auto.
+    /// </summary>
+    public sealed class BusDriveBehaviour : MonoBehaviour
+    {
+        public DrivingController Controller { get; private set; }
+        public float SpeedLimitMps = 30f; public float StationEfficiency = 1f;
+        /// <summary>When set, the station's real efficiency (1.0 manned / 0.6 Clunky Auto) overrides StationEfficiency.</summary>
+        public DriverStation Station;
+        DriverCommand _cmd;
+
+        public void Init(IRouteSource route, HandlingProfile profile)
+        {
+            Controller = new DrivingController(new BusRouteFollower(route, profile.Type, profile.Id), profile); Apply();
+        }
+
+        public void PushInput(DriverInput input) { _cmd = new DriverCommand { Input = input, AgeSec = 0f, Valid = true }; }
+        public void ClearInput() { _cmd = default; }
+
+        void FixedUpdate()
+        {
+            if (Controller == null) return;
+            _cmd.AgeSec += Time.fixedDeltaTime; Controller.Tick(Time.fixedDeltaTime, _cmd, SpeedLimitMps, Station != null ? Station.Efficiency : StationEfficiency); Apply();
+        }
+
+        void Apply()
+        {
+            var b = Controller.Bus; transform.SetPositionAndRotation(new Vector3(b.Position.X, b.Position.Y, b.Position.Z), Quaternion.Euler(0f, b.YawDegrees, 0f));
+        }
+    }
+}
