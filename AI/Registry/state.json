@@ -3,6 +3,10 @@
   "agent": "claude-code",
   "status": "in_progress"
  },
+ "B02": {
+  "agent": "claude-code",
+  "status": "done"
+ },
  "C01": {
   "agent": "claude-code",
   "status": "done"
