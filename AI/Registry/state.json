@@ -91,6 +91,10 @@
   "agent": "claude-code",
   "status": "done"
  },
+ "H03": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
  "K01": {
   "agent": "claude-code",
   "status": "done"
