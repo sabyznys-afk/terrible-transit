@@ -1,0 +1,13 @@
+{
+  "name": "TerribleTransit.Stations.InputBridge",
+  "rootNamespace": "TerribleTransit.Stations.InputBridge",
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Stations", "Unity.InputSystem" ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
