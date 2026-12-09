@@ -1,0 +1,159 @@
+{
+    "id": "A",
+    "title": "A. Normal gameplay",
+    "description": "Bus on a curved 144-chunk route driven by DrivingController (city profile, scripted throttle/brake/steer), 24 passengers with rule cards (PassengerSimulation + BodyBudget, agitated ones become dynamic), 8 StationCore (5 manned) with door/conductor/mechanic logic, 8 loose crates, rendered through a camera into a 1280x720 RenderTexture (rendering is real only if a GPU device exists, see hardware line).",
+    "hardware": "12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM; GPU NVIDIA GeForce RTX 4060 (Direct3D11); Windows 11  (10.0.26300); Unity 6000.4.0f1; Unity Editor PlayMode, Mono JIT, code optimization = Release, batchmode=True",
+    "unity": "6000.4.0f1",
+    "passengers": 24,
+    "loose": 8,
+    "carry": 0,
+    "warmupSteps": 180,
+    "stepsPerFrame": 1,
+    "stepsMeasured": 3000,
+    "frames": 2999,
+    "maxRoots": 20,
+    "maxActivePassengers": 12,
+    "throws": 0,
+    "escapes": 0,
+    "chunkReached": 5,
+    "jitterWindowSteps": 0,
+    "visuals": true,
+    "busAtEnd": false,
+    "simSeconds": 50.00000260770321,
+    "wallSeconds": 4.2050711,
+    "zeroGcFrameFraction": 0.0,
+    "jitterCm": NaN,
+    "liveManagedMbStart": 530.4609375,
+    "liveManagedMbEnd": 530.77734375,
+    "monoUsedMbStart": 530.4609375,
+    "monoUsedMbEnd": 530.77734375,
+    "totalUsedMbStart": 750.6914501190186,
+    "totalUsedMbEnd": 745.3652963638306,
+    "gcUsedMbStart": 532.82421875,
+    "gcUsedMbEnd": 531.1640625,
+    "liveSlopeKbPerMin": NaN,
+    "totalUsedSlopeKbPerMin": NaN,
+    "netAllocLogicBytes": 0,
+    "netAllocPhysBytes": 0,
+    "physStepMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "simulateMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "logicMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "physicsSimulateInternalMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "physicsProcessingInternalMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "mainThreadMs": {
+        "n": 2999,
+        "mean": 0.8708434811603868,
+        "min": 0.6276999999999999,
+        "p50": 0.8067,
+        "p95": 1.1562,
+        "max": 7.4085
+    },
+    "frameWallMs": {
+        "n": 2999,
+        "mean": 0.8736391130376775,
+        "min": 0.6300999999950818,
+        "p50": 0.8089000000026658,
+        "p95": 1.1714999999981047,
+        "max": 7.350500000001148
+    },
+    "gcBytesFrame": {
+        "n": 2999,
+        "mean": 657.3031010336779,
+        "min": 458.0,
+        "p50": 458.0,
+        "p95": 458.0,
+        "max": 295658.0
+    },
+    "gcAllocCountFrame": {
+        "n": 2999,
+        "mean": 11.070356785595198,
+        "min": 11.0,
+        "p50": 11.0,
+        "p95": 11.0,
+        "max": 22.0
+    },
+    "drawCalls": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "setPassCalls": {
+        "n": 2999,
+        "mean": 1.0,
+        "min": 1.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+    },
+    "triangles": {
+        "n": 2999,
+        "mean": 20088.0,
+        "min": 20088.0,
+        "p50": 20088.0,
+        "p95": 20088.0,
+        "max": 20088.0
+    },
+    "ftCpuMainMs": {
+        "n": 2999,
+        "mean": 0.9262454818272761,
+        "min": 0.5548,
+        "p50": 0.7203,
+        "p95": 1.0269,
+        "max": 450.3808
+    },
+    "ftCpuRenderMs": {
+        "n": 2999,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+    },
+    "ftGpuMs": {
+        "n": 2999,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+    },
+    "checkpoints": []
+}
