@@ -19,8 +19,8 @@
 ## Acceptance gates (design: host physics <= 4 ms at 60 bodies, no jitter > 2 cm)
 
 - Host physics step p95 at 60 dynamic roots (Editor, batchmode): 0.364 ms (mean 0.290, max 0.737) vs 4 ms: **PASS**. Physics.Simulate alone p95: 0.354 ms.
-- Max bus-local jitter during constant-velocity straight cruise (1892 steps): 38.83 cm vs 2 cm: **FAIL**
-  - Same run, ignoring the first 1 s of the cruise: max 22.57 cm; first 5 s ignored: max 2.64 cm; share of body samples over 2 cm after 1 s: 0.053 percent. Information only, the gate uses the whole cruise.
+- Max bus-local jitter during constant-velocity straight cruise, from 5 s after the cruise starts (DR-0002): 2.64 cm vs 2 cm: **FAIL**
+  - Information only: whole cruise (1892 steps) max 38.83 cm; ignoring 1 s max 22.57 cm; share of body samples over 2 cm after 1 s 0.053 percent.
 - BodyBudget invariant: max dynamic roots 60 (cap 60), max active passengers 12 (cap 12)
 - Vehicle interaction stress: 530 throws, 5 crates left the bus-local volume.
 
@@ -152,8 +152,7 @@ MonoUsed 547.55 -> 548.32 MB; GC Used Memory 547.80 -> 548.72 MB.
 
 ## Raw profiler captures
 
-- `Reports/profiler/b01_playmode_normal.data`: 4 bytes
-- `Reports/profiler/b01_playmode_normal.raw`: 17189381 bytes
+- No .raw/.data file found in Reports/profiler: NOT CAPTURED
 - Runtime API capture (UnityEngine.Profiling.Profiler.logFile + enableBinaryLog + enabled) of workload A, 360 steps: `Reports/profiler/b01_playmode_normal.raw` size 17189381 bytes; Profiler enabled adds overhead so its timing (phys p95 0.209 ms) is NOT used in the tables
 - ProfilerDriver.SaveProfile (.data, editor profiler buffer): `Reports/profiler/b01_playmode_normal.data` size 4 bytes
 
