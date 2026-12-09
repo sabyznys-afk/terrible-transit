@@ -35,6 +35,38 @@
   "agent": "claude-code",
   "status": "done"
  },
+ "C10": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "C11": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "C12": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "C13": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "C14": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "C15": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "C16": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "C17": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
  "D01": {
   "agent": "claude-code",
   "status": "done"
