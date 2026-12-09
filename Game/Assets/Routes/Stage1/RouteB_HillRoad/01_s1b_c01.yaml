@@ -1,0 +1,7 @@
+# Stage 1, RouteB_HillRoad, chunk 1 (authored by script for K02; edit freely)
+id: s1b_c01
+stage: 1
+generate:
+  kind: arc
+  turn_degrees: 15
+stops: [0.3, 0.8]

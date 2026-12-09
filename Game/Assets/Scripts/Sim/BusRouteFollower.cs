@@ -24,6 +24,7 @@ namespace TerribleTransit.Sim
         }
 
         // ---- control (host) ----
+        public const float MaxSpeedMps = 50f;
         public float TargetSpeedMps { get; set; }
         public float MaxAccelMps2 { get; set; } = 3f;
         public float MaxBrakeMps2 { get; set; } = 5f;
@@ -45,7 +46,7 @@ namespace TerribleTransit.Sim
         public void Step(float dt = FixedDt)
         {
             if (!(dt > 0f)) return;
-            float want = Math.Max(0f, TargetSpeedMps);
+            float want = float.IsNaN(TargetSpeedMps) ? 0f : Math.Min(MaxSpeedMps, Math.Max(0f, TargetSpeedMps));   // NaN/inf/negative commands are sanitised (found by the chaos monkey)
             _speed = want > _speed ? Math.Min(want, _speed + MaxAccelMps2 * dt) : Math.Max(want, _speed - MaxBrakeMps2 * dt);
             _distInChunk += _speed * dt;
             while (true)

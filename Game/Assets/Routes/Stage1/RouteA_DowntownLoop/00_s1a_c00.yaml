@@ -1,0 +1,8 @@
+# Stage 1, RouteA_DowntownLoop, chunk 0 (authored by script for K02; edit freely)
+id: s1a_c00
+stage: 1
+start: [0, 0, 0]
+heading_degrees: 0
+generate:
+  kind: straight
+stops: [0.5]

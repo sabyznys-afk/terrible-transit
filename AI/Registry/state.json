@@ -35,6 +35,10 @@
   "agent": "claude-code",
   "status": "done"
  },
+ "K02": {
+  "agent": "claude-code",
+  "status": "done"
+ },
  "L01": {
   "agent": "claude-code",
   "status": "done"

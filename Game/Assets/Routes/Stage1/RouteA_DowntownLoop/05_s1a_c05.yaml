@@ -1,0 +1,7 @@
+# Stage 1, RouteA_DowntownLoop, chunk 5 (authored by script for K02; edit freely)
+id: s1a_c05
+stage: 1
+generate:
+  kind: arc
+  turn_degrees: 45
+stops: [0.6]
