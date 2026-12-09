@@ -1,0 +1,63 @@
+{
+ "WS-0": [
+  "AI/",
+  "Tools/Setup/",
+  "Tools/Build/",
+  "Documentation/",
+  "*.md"
+ ],
+ "A": [
+  "Game/Assets/Scripts/Net/",
+  "Tests/Multiplayer/"
+ ],
+ "B": [
+  "Game/Assets/Scripts/Sim/",
+  "Game/Assets/Routes/"
+ ],
+ "C": [
+  "Game/Assets/Scripts/Stations/",
+  "Game/Assets/Scripts/Driving/"
+ ],
+ "C2": [
+  "Game/Assets/Scripts/Stations/"
+ ],
+ "D": [
+  "Game/Assets/Scripts/Passengers/",
+  "Game/Assets/Scripts/Events/"
+ ],
+ "E": [
+  "Game/Assets/Scripts/Economy/",
+  "Game/Assets/Scripts/Meta/"
+ ],
+ "E2": [
+  "Game/Assets/Scripts/Meta/"
+ ],
+ "F": [
+  "Game/Assets/UI/",
+  "Game/Assets/Scripts/UI/"
+ ],
+ "F2": [
+  "Game/Assets/UI/"
+ ],
+ "G": [
+  "Game/Assets/Art/",
+  "Game/Assets/VFX/",
+  "Game/Assets/Audio/"
+ ],
+ "H": [
+  "Documentation/Human/"
+ ],
+ "I": [
+  "Game/Assets/Scripts/Platform/",
+  "Documentation/Store/"
+ ],
+ "J": [
+  "Tests/",
+  "Tools/Validation/",
+  ".github/"
+ ],
+ "K": [
+  "Game/Assets/Routes/",
+  "Game/Assets/Content/"
+ ]
+}

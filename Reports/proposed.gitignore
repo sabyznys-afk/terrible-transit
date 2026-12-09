@@ -1,0 +1,87 @@
+# PROPOSAL ONLY - not active. Review, then (with owner approval) merge into the real .gitignore.
+# Changes vs the current .gitignore:
+#  - REMOVED global "*.csproj" / "*.sln": they would also ignore the hand-written
+#    Tests/Contracts.DotNet/Contracts.Tests.csproj. Unity-generated ones are ignored under Game/ only.
+#  - ADDED Unity extras, OS/IDE noise, Python envs, generated reports/logs, build outputs.
+
+# ---------- Unity (project root = Game/) ----------
+Game/[Ll]ibrary/
+Game/[Tt]emp/
+Game/[Oo]bj/
+Game/[Bb]uild/
+Game/[Bb]uilds/
+Game/[Ll]ogs/
+Game/[Uu]ser[Ss]ettings/
+Game/[Mm]emoryCaptures/
+Game/[Rr]ecordings/
+Game/Assets/Plugins/Editor/JetBrains*
+Game/.vs/
+Game/*.csproj
+Game/*.sln
+Game/*.suo
+Game/*.user
+Game/*.userprefs
+Game/*.pidb
+Game/*.booproj
+Game/*.svd
+Game/*.pdb
+Game/*.mdb
+Game/*.opendb
+Game/*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+Game/*.apk
+Game/*.aab
+Game/*.unitypackage
+Game/*.app
+Game/crashlytics-build.session.json
+# Do NOT ignore *.meta files - Unity needs them committed.
+
+# ---------- .NET ----------
+bin/
+obj/
+TestResults/
+*.trx
+*.nupkg
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- IDE / OS ----------
+.vs/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ---------- Generated artifacts (regenerable) ----------
+Reports/unity_*.log
+Reports/editmode.xml
+Reports/playmode.xml
+Reports/studio_audit_*.json
+Reports/studio_audit_*.md
+*.log
+
+# ---------- Secrets (never commit) ----------
+.env
+.env.*
+*.pfx
+*.key
+steam_appid.txt.local
+secrets/
+**/steamcmd_config*.vdf
+
+# ---------- Local agent state ----------
+AI/Registry/locks/
+AI/Registry/*.local.json
+*.local.*
+.claude/settings.local.json

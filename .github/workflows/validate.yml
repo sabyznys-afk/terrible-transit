@@ -1,0 +1,18 @@
+name: validate
+on: { pull_request: {}, push: { branches: [main] }, merge_group: {} }
+jobs:
+  plan-and-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: python Tools/Validation/run_all.py
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python Tools/Validation/secret_scan.py

@@ -1,0 +1,1445 @@
+{
+ "seed": 1,
+ "crews": 400,
+ "assumptions": "see header of economy_sim.py",
+ "stars_rules": {
+  "mean3": "mean of last 3 shift stars >= need - 0.5   (V2 v1 form)",
+  "mean5": "mean of last 5 shift stars >= need - 0.5",
+  "k_of_5": "at least 3 of the last 5 shifts scored >= need stars"
+ },
+ "grid": [
+  {
+   "rule": "mean3",
+   "cohort": "casual",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.48,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 5.78,
+     "p10_h": 4.4,
+     "p90_h": 8.25,
+     "completed": 389,
+     "stuck": 11
+    },
+    "S3": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 389
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 0
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "casual",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 4.12,
+     "p90_h": 5.78,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 9.62,
+     "p10_h": 6.88,
+     "p90_h": 12.93,
+     "completed": 17,
+     "stuck": 383
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 17
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "casual",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 7.15,
+     "p10_h": 4.95,
+     "p90_h": 11.28,
+     "completed": 243,
+     "stuck": 157
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 243
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "average",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 4.12,
+     "p90_h": 6.05,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 9.9,
+     "p10_h": 6.05,
+     "p90_h": 12.1,
+     "completed": 13,
+     "stuck": 387
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 13
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "average",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 7.42,
+     "p10_h": 5.22,
+     "p90_h": 11.82,
+     "completed": 271,
+     "stuck": 129
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 271
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "average",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.67,
+     "p10_h": 4.4,
+     "p90_h": 5.5,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S4": {
+     "median_h": 11.55,
+     "p10_h": 7.15,
+     "p90_h": 18.15,
+     "completed": 60,
+     "stuck": 340
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "skilled",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.95,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 8.8,
+     "p10_h": 6.33,
+     "p90_h": 11.82,
+     "completed": 103,
+     "stuck": 297
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 103
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "skilled",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.95,
+     "p10_h": 4.4,
+     "p90_h": 6.6,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 3,
+     "stuck": 397
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "skilled",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 3.85,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.4,
+     "p10_h": 4.4,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S4": {
+     "median_h": 7.7,
+     "p10_h": 6.6,
+     "p90_h": 11.55,
+     "completed": 394,
+     "stuck": 6
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "mixed",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.48,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 3.85,
+     "p90_h": 6.05,
+     "completed": 398,
+     "stuck": 2
+    },
+    "S3": {
+     "median_h": 8.25,
+     "p10_h": 5.78,
+     "p90_h": 12.1,
+     "completed": 19,
+     "stuck": 379
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 19
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "mixed",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 6.88,
+     "p10_h": 4.95,
+     "p90_h": 11.0,
+     "completed": 231,
+     "stuck": 169
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 231
+    }
+   }
+  },
+  {
+   "rule": "mean3",
+   "cohort": "mixed",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.67,
+     "p10_h": 4.4,
+     "p90_h": 5.78,
+     "completed": 398,
+     "stuck": 2
+    },
+    "S4": {
+     "median_h": 11.55,
+     "p10_h": 7.15,
+     "p90_h": 17.6,
+     "completed": 68,
+     "stuck": 330
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "casual",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.48,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 5.78,
+     "p10_h": 4.4,
+     "p90_h": 9.07,
+     "completed": 367,
+     "stuck": 33
+    },
+    "S3": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 367
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 0
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "casual",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.48,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 4.12,
+     "p90_h": 6.05,
+     "completed": 399,
+     "stuck": 1
+    },
+    "S3": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 4,
+     "stuck": 395
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 4
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "casual",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 7.7,
+     "p10_h": 5.22,
+     "p90_h": 12.65,
+     "completed": 122,
+     "stuck": 278
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 122
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "average",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.48,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 4.12,
+     "p90_h": 6.33,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 1,
+     "stuck": 399
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 1
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "average",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.4,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 7.15,
+     "p10_h": 5.22,
+     "p90_h": 11.55,
+     "completed": 129,
+     "stuck": 271
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 129
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "average",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.67,
+     "p10_h": 4.4,
+     "p90_h": 5.5,
+     "completed": 399,
+     "stuck": 1
+    },
+    "S4": {
+     "median_h": 9.35,
+     "p10_h": 6.6,
+     "p90_h": 18.15,
+     "completed": 18,
+     "stuck": 381
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "skilled",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.95,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 7.97,
+     "p10_h": 6.05,
+     "p90_h": 11.82,
+     "completed": 22,
+     "stuck": 378
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 22
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "skilled",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 5.22,
+     "p10_h": 4.4,
+     "p90_h": 7.7,
+     "completed": 395,
+     "stuck": 5
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 395
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "skilled",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 3.85,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.4,
+     "p10_h": 4.4,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S4": {
+     "median_h": 7.7,
+     "p10_h": 6.6,
+     "p90_h": 14.3,
+     "completed": 378,
+     "stuck": 22
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "mixed",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.48,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 4.12,
+     "p90_h": 6.6,
+     "completed": 395,
+     "stuck": 5
+    },
+    "S3": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 395
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 0
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "mixed",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 6.88,
+     "p10_h": 4.95,
+     "p90_h": 11.82,
+     "completed": 152,
+     "stuck": 248
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 152
+    }
+   }
+  },
+  {
+   "rule": "mean5",
+   "cohort": "mixed",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.67,
+     "p10_h": 4.4,
+     "p90_h": 5.78,
+     "completed": 398,
+     "stuck": 2
+    },
+    "S4": {
+     "median_h": 10.45,
+     "p10_h": 6.6,
+     "p90_h": 18.15,
+     "completed": 28,
+     "stuck": 370
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "casual",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.48,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 5.78,
+     "p10_h": 4.4,
+     "p90_h": 8.25,
+     "completed": 382,
+     "stuck": 18
+    },
+    "S3": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 1,
+     "stuck": 381
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 1
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "casual",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 4.12,
+     "p90_h": 6.05,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 2,
+     "stuck": 398
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 2
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "casual",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 7.84,
+     "p10_h": 4.95,
+     "p90_h": 11.82,
+     "completed": 168,
+     "stuck": 232
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 168
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "average",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.48,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 4.12,
+     "p90_h": 6.05,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 3,
+     "stuck": 397
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 3
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "average",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 7.7,
+     "p10_h": 5.22,
+     "p90_h": 11.55,
+     "completed": 192,
+     "stuck": 208
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 192
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "average",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.67,
+     "p10_h": 4.4,
+     "p90_h": 5.22,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S4": {
+     "median_h": 13.2,
+     "p10_h": 6.6,
+     "p90_h": 19.25,
+     "completed": 37,
+     "stuck": 363
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "skilled",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.95,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 9.07,
+     "p10_h": 5.78,
+     "p90_h": 12.65,
+     "completed": 45,
+     "stuck": 355
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 45
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "skilled",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.95,
+     "p10_h": 4.4,
+     "p90_h": 7.15,
+     "completed": 399,
+     "stuck": 1
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 2,
+     "stuck": 397
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "skilled",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 3.85,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.4,
+     "p10_h": 4.4,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S4": {
+     "median_h": 7.15,
+     "p10_h": 6.6,
+     "p90_h": 12.65,
+     "completed": 389,
+     "stuck": 11
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "mixed",
+   "players": 2,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.75,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.67,
+     "p10_h": 4.12,
+     "p90_h": 6.6,
+     "completed": 395,
+     "stuck": 5
+    },
+    "S3": {
+     "median_h": 8.11,
+     "p10_h": 6.33,
+     "p90_h": 11.55,
+     "completed": 10,
+     "stuck": 385
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 10
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "mixed",
+   "players": 4,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.48,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 4.12,
+     "p10_h": 3.85,
+     "p90_h": 4.67,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 7.15,
+     "p10_h": 4.95,
+     "p90_h": 11.0,
+     "completed": 178,
+     "stuck": 222
+    },
+    "S4": {
+     "median_h": null,
+     "p10_h": null,
+     "p90_h": null,
+     "completed": 0,
+     "stuck": 178
+    }
+   }
+  },
+  {
+   "rule": "k_of_5",
+   "cohort": "mixed",
+   "players": 8,
+   "stages": {
+    "S1": {
+     "median_h": 2.2,
+     "p10_h": 2.2,
+     "p90_h": 2.2,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S2": {
+     "median_h": 3.85,
+     "p10_h": 3.85,
+     "p90_h": 4.12,
+     "completed": 400,
+     "stuck": 0
+    },
+    "S3": {
+     "median_h": 4.67,
+     "p10_h": 4.4,
+     "p90_h": 5.78,
+     "completed": 397,
+     "stuck": 3
+    },
+    "S4": {
+     "median_h": 10.45,
+     "p10_h": 7.7,
+     "p90_h": 19.25,
+     "completed": 47,
+     "stuck": 350
+    }
+   }
+  }
+ ],
+ "exploits": [
+  {
+   "id": "X1",
+   "name": "AFK farm: 1 active player, 7 stations Clunky Auto",
+   "vs": "average 4-crew, stage S2",
+   "ratio": 0.75,
+   "cash_per_h": 1107,
+   "verdict": "FLAG: >0.6 of active income per hour for no effort"
+  },
+  {
+   "id": "X2",
+   "name": "Quit-before-fail (no abandon penalty), casual crew",
+   "vs": "honest play",
+   "ratio": 1.06,
+   "cash_per_h": 1322,
+   "verdict": "ok"
+  },
+  {
+   "id": "X3",
+   "name": "Duplicate reward on rejoin x3",
+   "vs": "single payout",
+   "ratio": 1.0,
+   "cash_per_h": "-",
+   "verdict": "Closed by IEconomyService.AwardFare(rewardId): repeated id pays once (unit-tested)"
+  },
+  {
+   "id": "X4",
+   "name": "Chaos Bonus stacking",
+   "vs": "base fare",
+   "ratio": 1.35,
+   "cash_per_h": "-",
+   "verdict": "Bounded: max 1.35x base per fare (property-tested 1e6 fares)"
+  },
+  {
+   "id": "X5",
+   "name": "Crew-size scaling if fare/shift does not depend on crew size",
+   "vs": "2-player crew",
+   "ratio": 1.42,
+   "cash_per_h": {
+    "2": 1236,
+    "4": 1467,
+    "8": 1761
+   },
+   "verdict": "INFO: 8-player crew earns this multiple of a 2-player crew per hour; per-player share is 1/n of it (see OD-02)"
+  }
+ ],
+ "sensitivity": {
+  "base_median_h": 4.12,
+  "rows": [
+   {
+    "knob": "S2.income",
+    "factor": 0.8,
+    "median_h": 4.4,
+    "delta_h": 0.28
+   },
+   {
+    "knob": "S2.income",
+    "factor": 1.2,
+    "median_h": 4.12,
+    "delta_h": 0.0
+   },
+   {
+    "knob": "S2.gate",
+    "factor": 0.8,
+    "median_h": 4.12,
+    "delta_h": 0.0
+   },
+   {
+    "knob": "S2.gate",
+    "factor": 1.2,
+    "median_h": 4.12,
+    "delta_h": 0.0
+   },
+   {
+    "knob": "S2.diff",
+    "factor": 0.8,
+    "median_h": 3.85,
+    "delta_h": -0.27
+   },
+   {
+    "knob": "S2.diff",
+    "factor": 1.2,
+    "median_h": 6.88,
+    "delta_h": 2.76
+   },
+   {
+    "knob": "S2.shifts",
+    "factor": 0.8,
+    "median_h": 3.58,
+    "delta_h": -0.54
+   },
+   {
+    "knob": "S2.shifts",
+    "factor": 1.2,
+    "median_h": 4.95,
+    "delta_h": 0.83
+   }
+  ]
+ },
+ "calibration": [
+  {
+   "cohort": "casual",
+   "stage": "S1",
+   "v2_need": 2,
+   "max_supported_need": 4
+  },
+  {
+   "cohort": "casual",
+   "stage": "S2",
+   "v2_need": 3,
+   "max_supported_need": 3
+  },
+  {
+   "cohort": "casual",
+   "stage": "S3",
+   "v2_need": 4,
+   "max_supported_need": 2
+  },
+  {
+   "cohort": "casual",
+   "stage": "S4",
+   "v2_need": 5,
+   "max_supported_need": null
+  },
+  {
+   "cohort": "average",
+   "stage": "S1",
+   "v2_need": 2,
+   "max_supported_need": 5
+  },
+  {
+   "cohort": "average",
+   "stage": "S2",
+   "v2_need": 3,
+   "max_supported_need": 4
+  },
+  {
+   "cohort": "average",
+   "stage": "S3",
+   "v2_need": 4,
+   "max_supported_need": 3
+  },
+  {
+   "cohort": "average",
+   "stage": "S4",
+   "v2_need": 5,
+   "max_supported_need": 2
+  },
+  {
+   "cohort": "skilled",
+   "stage": "S1",
+   "v2_need": 2,
+   "max_supported_need": 5
+  },
+  {
+   "cohort": "skilled",
+   "stage": "S2",
+   "v2_need": 3,
+   "max_supported_need": 5
+  },
+  {
+   "cohort": "skilled",
+   "stage": "S3",
+   "v2_need": 4,
+   "max_supported_need": 4
+  },
+  {
+   "cohort": "skilled",
+   "stage": "S4",
+   "v2_need": 5,
+   "max_supported_need": 3
+  }
+ ]
+}
