@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Net",
+  "rootNamespace": "TerribleTransit.Net",
+  "references": [ "TerribleTransit.Contracts" ],
+  "includePlatforms": [], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": false, "autoReferenced": true,
+  "defineConstraints": [], "versionDefines": [], "noEngineReferences": true
+}
