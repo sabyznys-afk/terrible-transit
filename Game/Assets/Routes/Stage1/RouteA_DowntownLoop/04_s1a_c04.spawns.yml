@@ -1,0 +1,18 @@
+# Spawn table for s1a_c04 (K04, authored by script; edit freely). Positions: t along chunk, lateral metres (+ = right).
+chunk: s1a_c04
+half_width: 8
+road_half_width: 4
+lane_center: 0
+lane_half_width: 1.75
+collision: [0, 150]
+spawns:
+  - {kind: stop, t: 0.300, lateral: 5.50, radius: 1.50, asset: stop_shelter}
+  - {kind: pedestrian, t: 0.260, lateral: 6.30, radius: 0.50, asset: ped_commuter}
+  - {kind: pedestrian, t: 0.340, lateral: 5.20, radius: 0.50, asset: ped_tourist}
+  - {kind: stop, t: 0.800, lateral: 5.50, radius: 1.50, asset: stop_shelter}
+  - {kind: pedestrian, t: 0.760, lateral: 6.30, radius: 0.50, asset: ped_commuter}
+  - {kind: pedestrian, t: 0.840, lateral: 5.20, radius: 0.50, asset: ped_tourist}
+  - {kind: prop, t: 0.100, lateral: -6.80, radius: 0.30, asset: lamp_post}
+  - {kind: prop, t: 0.900, lateral: -6.80, radius: 0.30, asset: bin}
+  - {kind: obstacle, t: 0.200, lateral: -3.20, radius: 1.00, asset: car_parked}
+  - {kind: hazard, t: 0.650, lateral: 0.60, radius: 0.60, asset: pothole}
