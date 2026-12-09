@@ -87,6 +87,10 @@
   "agent": "claude-code",
   "status": "done"
  },
+ "F02": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
  "H01": {
   "agent": "claude-code",
   "status": "done"
