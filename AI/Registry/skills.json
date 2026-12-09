@@ -1,0 +1,190 @@
+[
+ {
+  "name": "unity-batch-build",
+  "title": "Compile or build the Unity project headless on the runner",
+  "when": "Use for any task that must prove Unity compiles or produce a build.",
+  "tier": "small",
+  "paths": [
+   "Game/",
+   "Tools/Build/"
+  ]
+ },
+ {
+  "name": "contract-test-author",
+  "title": "Write tests against ITransportAdapter/ISessionService/etc via the abstract base fixtures",
+  "when": "Use when implementing or changing any interface implementation.",
+  "tier": "mid",
+  "paths": [
+   "Game/Packages/",
+   "Tests/"
+  ]
+ },
+ {
+  "name": "netcode-scenario-test",
+  "title": "Add or run multiplayer recovery scenarios",
+  "when": "Use for disconnects, host loss, late join, reconnect, duplicates.",
+  "tier": "strong",
+  "paths": [
+   "Tests/Multiplayer/",
+   "Game/Assets/Scripts/Net/"
+  ]
+ },
+ {
+  "name": "save-migration",
+  "title": "Add a save format version and migration with golden fixtures",
+  "when": "Use whenever persisted data changes.",
+  "tier": "strong",
+  "paths": [
+   "Game/Packages/",
+   "Tests/"
+  ]
+ },
+ {
+  "name": "economy-sim-run",
+  "title": "Run and interpret the economy simulation",
+  "when": "Use when tuning fares, gates, stars, upgrades.",
+  "tier": "mid",
+  "paths": [
+   "Tools/Simulation/",
+   "Reports/"
+  ]
+ },
+ {
+  "name": "bandwidth-capture",
+  "title": "Analyze a real bandwidth capture against the 40 KB/s p95 target",
+  "when": "Use for S-05 and F-028.",
+  "tier": "small",
+  "paths": [
+   "Tools/Simulation/",
+   "Reports/"
+  ]
+ },
+ {
+  "name": "task-packet-writer",
+  "title": "Write a task packet an agent can execute without asking",
+  "when": "Use when decomposing work.",
+  "tier": "mid",
+  "paths": [
+   "AI/",
+   "Documentation/"
+  ]
+ },
+ {
+  "name": "pr-review",
+  "title": "Review a PR against lane, contract, evidence and secret rules",
+  "when": "Use for every PR before merge queue.",
+  "tier": "mid",
+  "paths": [
+   "*"
+  ]
+ },
+ {
+  "name": "independent-verifier",
+  "title": "Verify another agent's claim without seeing its reasoning",
+  "when": "Use for high-stakes gates and security review.",
+  "tier": "strong",
+  "paths": [
+   "*"
+  ]
+ },
+ {
+  "name": "security-review",
+  "title": "Review RPC validation, rate limits, saves, telemetry",
+  "when": "Use for J10 and any net/save change.",
+  "tier": "strong",
+  "paths": [
+   "Game/",
+   "Tests/"
+  ]
+ },
+ {
+  "name": "steam-integration",
+  "title": "Work behind IPlatformService only",
+  "when": "Use for Steam Voice, Cloud, achievements, rich presence.",
+  "tier": "mid",
+  "paths": [
+   "Game/Assets/Scripts/Platform/"
+  ]
+ },
+ {
+  "name": "steam-store-page",
+  "title": "Prepare store page assets and submission checklist",
+  "when": "Use for I08.",
+  "tier": "small",
+  "paths": [
+   "Documentation/Store/"
+  ]
+ },
+ {
+  "name": "content-add",
+  "title": "Add events, passengers, rule cards, cosmetics with cross-references",
+  "when": "Use for any content wave.",
+  "tier": "small",
+  "paths": [
+   "Game/Assets/Content/"
+  ]
+ },
+ {
+  "name": "localization-keys",
+  "title": "Add or change localization keys safely",
+  "when": "Use for any player-facing text.",
+  "tier": "small",
+  "paths": [
+   "Game/Assets/Localization/"
+  ]
+ },
+ {
+  "name": "accessibility-check",
+  "title": "Run the accessibility checklist",
+  "when": "Use for F05/F07/J15.",
+  "tier": "mid",
+  "paths": [
+   "Game/Assets/UI/"
+  ]
+ },
+ {
+  "name": "perf-budget",
+  "title": "Check body budget, frame time and memory budgets",
+  "when": "Use for physics/perf work.",
+  "tier": "mid",
+  "paths": [
+   "Game/Assets/Scripts/Sim/"
+  ]
+ },
+ {
+  "name": "git-worktree",
+  "title": "Create and clean an isolated worktree for a task",
+  "when": "Use at the start and end of every task.",
+  "tier": "small",
+  "paths": [
+   "*"
+  ]
+ },
+ {
+  "name": "release-candidate-checklist",
+  "title": "Run the RC checklist for J08",
+  "when": "Use at D30.",
+  "tier": "strong",
+  "paths": [
+   "*"
+  ]
+ },
+ {
+  "name": "status-reporter",
+  "title": "Produce a short honest status update",
+  "when": "Use at end of day.",
+  "tier": "small",
+  "paths": [
+   "MASTER_STATUS.md"
+  ]
+ },
+ {
+  "name": "cost-tracker",
+  "title": "Record model tier and token/credit use per task",
+  "when": "Use after each task.",
+  "tier": "small",
+  "paths": [
+   "AI/Registry/"
+  ]
+ }
+]

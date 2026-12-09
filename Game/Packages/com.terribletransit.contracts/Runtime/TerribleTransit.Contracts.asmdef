@@ -1,0 +1,13 @@
+{
+  "name": "TerribleTransit.Contracts",
+  "rootNamespace": "TerribleTransit.Contracts",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

@@ -1,0 +1,242 @@
+[
+ {
+  "id": "MP-01",
+  "title": "simultaneous claim of one station by two clients same tick",
+  "setup": "2 clients, RTT 100",
+  "invariant": "exactly one owner; loser denied <= 1 RTT",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-02",
+  "title": "simultaneous grab of one physics object",
+  "setup": "3 clients",
+  "invariant": "single owner; no impulse double-applied",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-03",
+  "title": "two players enter one door/seat",
+  "setup": "2 clients",
+  "invariant": "one seated; other gets denial",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-04",
+  "title": "client disconnects mid-interaction with station",
+  "setup": "1 of 4",
+  "invariant": "station released within 2 s; state valid",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-05",
+  "title": "client disconnects while holding object",
+  "setup": "1 of 4",
+  "invariant": "object ownership returns to host; no teleport",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-06",
+  "title": "host disconnects mid-shift",
+  "setup": "host lost, 4 players",
+  "invariant": "session ends cleanly (no host migration); progress per save rules; no corrupt save",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-07",
+  "title": "host loss during save write",
+  "setup": "crash injected mid-write",
+  "invariant": "primary or bak1 loads; never partial file",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-08",
+  "title": "disconnect during passenger boarding (40 pax)",
+  "setup": "client leaves while boarding",
+  "invariant": "0 lost, 0 duplicated passengers",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-09",
+  "title": "late join while boarding",
+  "setup": "client joins mid-boarding",
+  "invariant": "snapshot+delta consistent; passenger counts match host",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-10",
+  "title": "late join during event",
+  "setup": "client joins during active event",
+  "invariant": "event state matches host within 1 s",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-11",
+  "title": "reconnect within 5 min with rejoin token",
+  "setup": "client drops 30 s",
+  "invariant": "same PlayerId, same seat, no duplicate reward",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-12",
+  "title": "reconnect after token expiry",
+  "setup": "client drops 6 min",
+  "invariant": "treated as new join; old state not resurrected",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-13",
+  "title": "stale-epoch message",
+  "setup": "replay of message from previous epoch",
+  "invariant": "rejected; counter incremented",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-14",
+  "title": "physics reconciliation after 400 ms stall",
+  "setup": "client stalls",
+  "invariant": "converges <= 1 s; no object tunnelling",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-15",
+  "title": "duplicate reward message x1000",
+  "setup": "forced duplicates",
+  "invariant": "reward paid once (rewardId ledger)",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-16",
+  "title": "malformed envelope fuzz",
+  "setup": "200k random inputs",
+  "invariant": "no exception; 3 strikes in 10 s => Malformed disconnect",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-17",
+  "title": "oversized / wrong-version / wrong-kind packets",
+  "setup": "crafted",
+  "invariant": "dropped with ErrorCode, no crash",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-18",
+  "title": "message flood from one client",
+  "setup": "> token bucket rate",
+  "invariant": "throttled then disconnected; others unaffected",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-19",
+  "title": "partial session recovery after crash of one client process",
+  "setup": "client process killed",
+  "invariant": "rejoin works; shift continues",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ },
+ {
+  "id": "MP-20",
+  "title": "8-player 30 min soak with 2% loss and 100 ms latency",
+  "setup": "emulated",
+  "invariant": "no desync > 2 s; p95 <= 40 KB/s",
+  "players": [
+   2,
+   4,
+   8
+  ],
+  "status": "NOT IMPLEMENTED (runner is task J14)"
+ }
+]

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CI check: contracts must compile against netstandard2.1 / C# 9 (Unity 6 API surface) with warnings as errors. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>TerribleTransit.Contracts</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" /></ItemGroup>
+</Project>

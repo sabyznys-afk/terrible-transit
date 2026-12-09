@@ -1,0 +1,16 @@
+name: unity
+# Runs on the owner's self-hosted Windows runner because Unity Personal licensing is tied to the owner's machine/seat.
+# Do not run on public forks. Keep the repo private or restrict workflows from forks (see GITHUB_AND_DEVOPS_GUIDE).
+on: { pull_request: { paths: ['Game/**', 'Tools/Build/**'] }, merge_group: {} }
+jobs:
+  compile-and-editmode:
+    runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - run: powershell -File Tools/Build/run_unity.ps1 -Mode compile
+      - run: powershell -File Tools/Build/run_unity.ps1 -Mode editmode
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: unity-reports, path: Reports/ }

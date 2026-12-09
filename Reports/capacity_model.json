@@ -1,0 +1,348 @@
+{
+ "params": {
+  "duty_factor": 0.45,
+  "agent_slots": 12,
+  "productivity_mult": 1.0,
+  "builds_per_task_day": 2.0,
+  "build_minutes": 9.0,
+  "runners": 2,
+  "human_hours_per_day": 4.0,
+  "human_task_hours": {
+   "human": 6.0,
+   "auto": 0.06
+  },
+  "holiday_human_hours": 0.0
+ },
+ "rows": [
+  {
+   "day": 1,
+   "tasks": 16,
+   "slots_needed": 7.2,
+   "agent_over": false,
+   "runner_hours": 2.4,
+   "runner_over": false,
+   "human_need": 9.7,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 2,
+   "tasks": 21,
+   "slots_needed": 9.5,
+   "agent_over": false,
+   "runner_hours": 3.1,
+   "runner_over": false,
+   "human_need": 11.2,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 3,
+   "tasks": 26,
+   "slots_needed": 11.7,
+   "agent_over": false,
+   "runner_hours": 3.9,
+   "runner_over": false,
+   "human_need": 10.4,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 4,
+   "tasks": 27,
+   "slots_needed": 12.2,
+   "agent_over": true,
+   "runner_hours": 4.0,
+   "runner_over": false,
+   "human_need": 6.2,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 5,
+   "tasks": 34,
+   "slots_needed": 15.3,
+   "agent_over": true,
+   "runner_hours": 5.1,
+   "runner_over": false,
+   "human_need": 6.7,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 6,
+   "tasks": 40,
+   "slots_needed": 18.0,
+   "agent_over": true,
+   "runner_hours": 6.0,
+   "runner_over": false,
+   "human_need": 7.3,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 7,
+   "tasks": 36,
+   "slots_needed": 16.2,
+   "agent_over": true,
+   "runner_hours": 5.4,
+   "runner_over": false,
+   "human_need": 5.9,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 8,
+   "tasks": 46,
+   "slots_needed": 20.7,
+   "agent_over": true,
+   "runner_hours": 6.9,
+   "runner_over": false,
+   "human_need": 8.8,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 9,
+   "tasks": 42,
+   "slots_needed": 18.9,
+   "agent_over": true,
+   "runner_hours": 6.3,
+   "runner_over": false,
+   "human_need": 6.6,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 10,
+   "tasks": 53,
+   "slots_needed": 23.9,
+   "agent_over": true,
+   "runner_hours": 8.0,
+   "runner_over": false,
+   "human_need": 15.4,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 11,
+   "tasks": 41,
+   "slots_needed": 18.4,
+   "agent_over": true,
+   "runner_hours": 6.2,
+   "runner_over": false,
+   "human_need": 7.2,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 12,
+   "tasks": 45,
+   "slots_needed": 20.2,
+   "agent_over": true,
+   "runner_hours": 6.8,
+   "runner_over": false,
+   "human_need": 9.4,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 13,
+   "tasks": 42,
+   "slots_needed": 18.9,
+   "agent_over": true,
+   "runner_hours": 6.3,
+   "runner_over": false,
+   "human_need": 9.2,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 14,
+   "tasks": 46,
+   "slots_needed": 20.7,
+   "agent_over": true,
+   "runner_hours": 6.9,
+   "runner_over": false,
+   "human_need": 16.2,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 15,
+   "tasks": 37,
+   "slots_needed": 16.7,
+   "agent_over": true,
+   "runner_hours": 5.5,
+   "runner_over": false,
+   "human_need": 8.1,
+   "human_cap": 0.0,
+   "human_over": true
+  },
+  {
+   "day": 16,
+   "tasks": 36,
+   "slots_needed": 16.2,
+   "agent_over": true,
+   "runner_hours": 5.4,
+   "runner_over": false,
+   "human_need": 8.9,
+   "human_cap": 0.0,
+   "human_over": true
+  },
+  {
+   "day": 17,
+   "tasks": 30,
+   "slots_needed": 13.5,
+   "agent_over": true,
+   "runner_hours": 4.5,
+   "runner_over": false,
+   "human_need": 6.9,
+   "human_cap": 0.0,
+   "human_over": true
+  },
+  {
+   "day": 18,
+   "tasks": 35,
+   "slots_needed": 15.8,
+   "agent_over": true,
+   "runner_hours": 5.2,
+   "runner_over": false,
+   "human_need": 8.0,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 19,
+   "tasks": 28,
+   "slots_needed": 12.6,
+   "agent_over": true,
+   "runner_hours": 4.2,
+   "runner_over": false,
+   "human_need": 11.3,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 20,
+   "tasks": 34,
+   "slots_needed": 15.3,
+   "agent_over": true,
+   "runner_hours": 5.1,
+   "runner_over": false,
+   "human_need": 7.6,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 21,
+   "tasks": 25,
+   "slots_needed": 11.2,
+   "agent_over": false,
+   "runner_hours": 3.8,
+   "runner_over": false,
+   "human_need": 12.2,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 22,
+   "tasks": 28,
+   "slots_needed": 12.6,
+   "agent_over": true,
+   "runner_hours": 4.2,
+   "runner_over": false,
+   "human_need": 7.4,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 23,
+   "tasks": 22,
+   "slots_needed": 9.9,
+   "agent_over": false,
+   "runner_hours": 3.3,
+   "runner_over": false,
+   "human_need": 5.5,
+   "human_cap": 0.0,
+   "human_over": true
+  },
+  {
+   "day": 24,
+   "tasks": 23,
+   "slots_needed": 10.3,
+   "agent_over": false,
+   "runner_hours": 3.5,
+   "runner_over": false,
+   "human_need": 5.6,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 25,
+   "tasks": 17,
+   "slots_needed": 7.7,
+   "agent_over": false,
+   "runner_hours": 2.5,
+   "runner_over": false,
+   "human_need": 2.7,
+   "human_cap": 4.0,
+   "human_over": false
+  },
+  {
+   "day": 26,
+   "tasks": 19,
+   "slots_needed": 8.6,
+   "agent_over": false,
+   "runner_hours": 2.9,
+   "runner_over": false,
+   "human_need": 10.6,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 27,
+   "tasks": 10,
+   "slots_needed": 4.5,
+   "agent_over": false,
+   "runner_hours": 1.5,
+   "runner_over": false,
+   "human_need": 4.2,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 28,
+   "tasks": 6,
+   "slots_needed": 2.7,
+   "agent_over": false,
+   "runner_hours": 0.9,
+   "runner_over": false,
+   "human_need": 2.3,
+   "human_cap": 4.0,
+   "human_over": false
+  },
+  {
+   "day": 29,
+   "tasks": 4,
+   "slots_needed": 1.8,
+   "agent_over": false,
+   "runner_hours": 0.6,
+   "runner_over": false,
+   "human_need": 6.2,
+   "human_cap": 4.0,
+   "human_over": true
+  },
+  {
+   "day": 30,
+   "tasks": 2,
+   "slots_needed": 0.9,
+   "agent_over": false,
+   "runner_hours": 0.3,
+   "runner_over": false,
+   "human_need": 0.1,
+   "human_cap": 4.0,
+   "human_over": false
+  }
+ ]
+}

@@ -1,0 +1,597 @@
+{
+ "seed": 1,
+ "criterion_kbs": 40.0,
+ "scenarios": [
+  {
+   "players": 8,
+   "loss": 0.0,
+   "levers": [],
+   "p50": 22.4,
+   "p95": 33.2,
+   "p99": 35.2,
+   "max": 36.1,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 232.0,
+   "host_upstream_mbit_p95": 1.86
+  },
+  {
+   "players": 8,
+   "loss": 0.0,
+   "levers": [
+    "L1_quantise"
+   ],
+   "p50": 19.4,
+   "p95": 27.7,
+   "p99": 29.1,
+   "max": 29.9,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 194.0,
+   "host_upstream_mbit_p95": 1.55
+  },
+  {
+   "players": 8,
+   "loss": 0.0,
+   "levers": [
+    "L2_delta"
+   ],
+   "p50": 20.8,
+   "p95": 28.9,
+   "p99": 30.2,
+   "max": 31.0,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 202.0,
+   "host_upstream_mbit_p95": 1.62
+  },
+  {
+   "players": 8,
+   "loss": 0.0,
+   "levers": [
+    "L3_rate_tier"
+   ],
+   "p50": 21.3,
+   "p95": 30.1,
+   "p99": 31.7,
+   "max": 32.5,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 211.0,
+   "host_upstream_mbit_p95": 1.69
+  },
+  {
+   "players": 8,
+   "loss": 0.0,
+   "levers": [
+    "L4_pax_tier"
+   ],
+   "p50": 21.0,
+   "p95": 31.8,
+   "p99": 33.8,
+   "max": 34.7,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 222.0,
+   "host_upstream_mbit_p95": 1.78
+  },
+  {
+   "players": 8,
+   "loss": 0.0,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p50": 18.7,
+   "p95": 25.6,
+   "p99": 26.7,
+   "max": 27.4,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 179.0,
+   "host_upstream_mbit_p95": 1.43
+  },
+  {
+   "players": 8,
+   "loss": 0.0,
+   "levers": [
+    "L1_quantise",
+    "L2_delta",
+    "L3_rate_tier",
+    "L4_pax_tier"
+   ],
+   "p50": 16.5,
+   "p95": 21.8,
+   "p99": 23.0,
+   "max": 23.5,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 152.0,
+   "host_upstream_mbit_p95": 1.22
+  },
+  {
+   "players": 8,
+   "loss": 0.02,
+   "levers": [],
+   "p50": 22.5,
+   "p95": 33.6,
+   "p99": 35.3,
+   "max": 36.2,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 235.0,
+   "host_upstream_mbit_p95": 1.88
+  },
+  {
+   "players": 8,
+   "loss": 0.02,
+   "levers": [
+    "L1_quantise"
+   ],
+   "p50": 19.5,
+   "p95": 27.8,
+   "p99": 29.2,
+   "max": 30.0,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 195.0,
+   "host_upstream_mbit_p95": 1.56
+  },
+  {
+   "players": 8,
+   "loss": 0.02,
+   "levers": [
+    "L2_delta"
+   ],
+   "p50": 20.8,
+   "p95": 29.3,
+   "p99": 30.5,
+   "max": 31.1,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 205.0,
+   "host_upstream_mbit_p95": 1.64
+  },
+  {
+   "players": 8,
+   "loss": 0.02,
+   "levers": [
+    "L3_rate_tier"
+   ],
+   "p50": 21.3,
+   "p95": 30.5,
+   "p99": 31.8,
+   "max": 32.6,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 213.0,
+   "host_upstream_mbit_p95": 1.71
+  },
+  {
+   "players": 8,
+   "loss": 0.02,
+   "levers": [
+    "L4_pax_tier"
+   ],
+   "p50": 21.0,
+   "p95": 32.2,
+   "p99": 33.9,
+   "max": 34.8,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 225.0,
+   "host_upstream_mbit_p95": 1.8
+  },
+  {
+   "players": 8,
+   "loss": 0.02,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p50": 18.7,
+   "p95": 25.4,
+   "p99": 26.8,
+   "max": 27.6,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 178.0,
+   "host_upstream_mbit_p95": 1.42
+  },
+  {
+   "players": 8,
+   "loss": 0.02,
+   "levers": [
+    "L1_quantise",
+    "L2_delta",
+    "L3_rate_tier",
+    "L4_pax_tier"
+   ],
+   "p50": 16.6,
+   "p95": 22.0,
+   "p99": 23.1,
+   "max": 23.6,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 154.0,
+   "host_upstream_mbit_p95": 1.23
+  },
+  {
+   "players": 8,
+   "loss": 0.05,
+   "levers": [],
+   "p50": 22.5,
+   "p95": 33.7,
+   "p99": 35.5,
+   "max": 36.3,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 236.0,
+   "host_upstream_mbit_p95": 1.88
+  },
+  {
+   "players": 8,
+   "loss": 0.05,
+   "levers": [
+    "L1_quantise"
+   ],
+   "p50": 19.5,
+   "p95": 27.9,
+   "p99": 29.3,
+   "max": 30.1,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 196.0,
+   "host_upstream_mbit_p95": 1.56
+  },
+  {
+   "players": 8,
+   "loss": 0.05,
+   "levers": [
+    "L2_delta"
+   ],
+   "p50": 20.9,
+   "p95": 29.1,
+   "p99": 30.5,
+   "max": 31.3,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 204.0,
+   "host_upstream_mbit_p95": 1.63
+  },
+  {
+   "players": 8,
+   "loss": 0.05,
+   "levers": [
+    "L3_rate_tier"
+   ],
+   "p50": 21.4,
+   "p95": 30.5,
+   "p99": 32.0,
+   "max": 32.8,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 213.0,
+   "host_upstream_mbit_p95": 1.71
+  },
+  {
+   "players": 8,
+   "loss": 0.05,
+   "levers": [
+    "L4_pax_tier"
+   ],
+   "p50": 21.0,
+   "p95": 32.2,
+   "p99": 34.1,
+   "max": 34.9,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 225.0,
+   "host_upstream_mbit_p95": 1.8
+  },
+  {
+   "players": 8,
+   "loss": 0.05,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p50": 18.8,
+   "p95": 25.8,
+   "p99": 27.1,
+   "max": 27.7,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 181.0,
+   "host_upstream_mbit_p95": 1.45
+  },
+  {
+   "players": 8,
+   "loss": 0.05,
+   "levers": [
+    "L1_quantise",
+    "L2_delta",
+    "L3_rate_tier",
+    "L4_pax_tier"
+   ],
+   "p50": 16.6,
+   "p95": 22.2,
+   "p99": 23.3,
+   "max": 23.8,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 155.0,
+   "host_upstream_mbit_p95": 1.24
+  },
+  {
+   "players": 8,
+   "loss": 0.1,
+   "levers": [],
+   "p50": 22.6,
+   "p95": 33.5,
+   "p99": 35.7,
+   "max": 36.7,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 234.0,
+   "host_upstream_mbit_p95": 1.87
+  },
+  {
+   "players": 8,
+   "loss": 0.1,
+   "levers": [
+    "L1_quantise"
+   ],
+   "p50": 19.6,
+   "p95": 28.0,
+   "p99": 29.6,
+   "max": 30.4,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 196.0,
+   "host_upstream_mbit_p95": 1.57
+  },
+  {
+   "players": 8,
+   "loss": 0.1,
+   "levers": [
+    "L2_delta"
+   ],
+   "p50": 21.0,
+   "p95": 29.4,
+   "p99": 30.9,
+   "max": 31.6,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 206.0,
+   "host_upstream_mbit_p95": 1.65
+  },
+  {
+   "players": 8,
+   "loss": 0.1,
+   "levers": [
+    "L3_rate_tier"
+   ],
+   "p50": 21.4,
+   "p95": 30.8,
+   "p99": 32.2,
+   "max": 33.1,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 215.0,
+   "host_upstream_mbit_p95": 1.72
+  },
+  {
+   "players": 8,
+   "loss": 0.1,
+   "levers": [
+    "L4_pax_tier"
+   ],
+   "p50": 21.1,
+   "p95": 32.0,
+   "p99": 34.2,
+   "max": 35.2,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 224.0,
+   "host_upstream_mbit_p95": 1.79
+  },
+  {
+   "players": 8,
+   "loss": 0.1,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p50": 18.9,
+   "p95": 26.0,
+   "p99": 27.3,
+   "max": 28.0,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 182.0,
+   "host_upstream_mbit_p95": 1.46
+  },
+  {
+   "players": 8,
+   "loss": 0.1,
+   "levers": [
+    "L1_quantise",
+    "L2_delta",
+    "L3_rate_tier",
+    "L4_pax_tier"
+   ],
+   "p50": 16.7,
+   "p95": 22.2,
+   "p99": 23.5,
+   "max": 24.1,
+   "pass_p95": true,
+   "host_upstream_kbs_p95": 155.0,
+   "host_upstream_mbit_p95": 1.24
+  }
+ ],
+ "levers": {
+  "L1_quantise": "object/root state 18 B -> 12 B (16-bit quantised pos/rot)",
+  "L2_delta": "skip unchanged awake objects: 35 percent of object updates suppressed",
+  "L3_rate_tier": "far objects (half of awake) at 10 Hz instead of 20 Hz",
+  "L4_pax_tier": "28 seated/kinematic passengers at 5 Hz instead of 10 Hz"
+ },
+ "sustained_worst": [
+  {
+   "levers": [],
+   "kbs": 35.6,
+   "pass_": true,
+   "kbs_no_agg": 41.9,
+   "pass_no_agg": false
+  },
+  {
+   "levers": [
+    "L1_quantise"
+   ],
+   "kbs": 29.4,
+   "pass_": true,
+   "kbs_no_agg": 35.6,
+   "pass_no_agg": true
+  },
+  {
+   "levers": [
+    "L2_delta"
+   ],
+   "kbs": 30.6,
+   "pass_": true,
+   "kbs_no_agg": 36.8,
+   "pass_no_agg": true
+  },
+  {
+   "levers": [
+    "L3_rate_tier"
+   ],
+   "kbs": 32.0,
+   "pass_": true,
+   "kbs_no_agg": 38.3,
+   "pass_no_agg": true
+  },
+  {
+   "levers": [
+    "L4_pax_tier"
+   ],
+   "kbs": 34.2,
+   "pass_": true,
+   "kbs_no_agg": 40.5,
+   "pass_no_agg": false
+  },
+  {
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "kbs": 27.0,
+   "pass_": true,
+   "kbs_no_agg": 33.2,
+   "pass_no_agg": true
+  },
+  {
+   "levers": [
+    "L1_quantise",
+    "L2_delta",
+    "L3_rate_tier",
+    "L4_pax_tier"
+   ],
+   "kbs": 23.1,
+   "pass_": true,
+   "kbs_no_agg": 29.3,
+   "pass_no_agg": true
+  }
+ ],
+ "burst_sweep": [
+  {
+   "burst_start_prob_per_s": 0.012,
+   "levers": [],
+   "p95": 33.7,
+   "p99": 35.3,
+   "time_in_burst_pct": 1.7
+  },
+  {
+   "burst_start_prob_per_s": 0.012,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p95": 25.1,
+   "p99": 26.7,
+   "time_in_burst_pct": 0.0
+  },
+  {
+   "burst_start_prob_per_s": 0.03,
+   "levers": [],
+   "p95": 34.7,
+   "p99": 35.8,
+   "time_in_burst_pct": 3.5
+  },
+  {
+   "burst_start_prob_per_s": 0.03,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p95": 26.5,
+   "p99": 27.2,
+   "time_in_burst_pct": 0.0
+  },
+  {
+   "burst_start_prob_per_s": 0.06,
+   "levers": [],
+   "p95": 35.2,
+   "p99": 35.9,
+   "time_in_burst_pct": 6.6
+  },
+  {
+   "burst_start_prob_per_s": 0.06,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p95": 26.9,
+   "p99": 27.4,
+   "time_in_burst_pct": 0.0
+  },
+  {
+   "burst_start_prob_per_s": 0.12,
+   "levers": [],
+   "p95": 35.5,
+   "p99": 36.0,
+   "time_in_burst_pct": 10.5
+  },
+  {
+   "burst_start_prob_per_s": 0.12,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p95": 27.0,
+   "p99": 27.4,
+   "time_in_burst_pct": 0.0
+  },
+  {
+   "burst_start_prob_per_s": 0.25,
+   "levers": [],
+   "p95": 35.6,
+   "p99": 36.1,
+   "time_in_burst_pct": 15.7
+  },
+  {
+   "burst_start_prob_per_s": 0.25,
+   "levers": [
+    "L1_quantise",
+    "L3_rate_tier"
+   ],
+   "p95": 27.1,
+   "p99": 27.5,
+   "time_in_burst_pct": 0.0
+  }
+ ],
+ "late_join": {
+  "snapshot_kb": 250,
+  "spread_seconds": {
+   "3": 83.3,
+   "5": 50.0,
+   "10": 25.0
+  },
+  "note": "Extra host upstream during a late join, KB/s, for one joiner; two simultaneous rejoiners double it. Snapshot must be chunked (SnapshotChunk <=1100 B) and rate-limited so steady-state clients are unaffected."
+ },
+ "players_scaling": [
+  {
+   "players": 2,
+   "p95": 29.9,
+   "max": 32.6
+  },
+  {
+   "players": 4,
+   "p95": 31.2,
+   "max": 33.8
+  },
+  {
+   "players": 6,
+   "p95": 32.7,
+   "max": 35.0
+  },
+  {
+   "players": 8,
+   "p95": 33.8,
+   "max": 36.2
+  }
+ ]
+}

@@ -1,0 +1,3604 @@
+{
+ "tasks": {
+  "A01": {
+   "id": "A01",
+   "name": "S-01 Steam transport spike (Facepunch vs community SteamNetworkingSockets vs thin wrapper)",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "T002"
+   ],
+   "start": 1,
+   "done": 4,
+   "output": "Spike report + ITransportAdapter impl candidates",
+   "accept": "Join/leave 20x; 8 clients 30 min; relay path",
+   "verify": "2+ real PCs over Steam; soak log; pass criteria in Architecture S-01",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D4 Sun 13 Dec"
+  },
+  "B01": {
+   "id": "B01",
+   "name": "S-02 bus-local physics spike (24/40/60 bodies in moving frame)",
+   "lane": "WS-B Bus and Physics: Claude-PHY-1 + AG-local (profiler)",
+   "deps": [
+    "T002"
+   ],
+   "start": 1,
+   "done": 3,
+   "output": "Spike scene + profile report",
+   "accept": "Host physics <=4 ms at 60 bodies; no jitter >2 cm",
+   "verify": "Unity profiler capture committed; batchmode benchmark",
+   "integ": "Implements IBusState/IBodyBudget; benchmark gate must pass",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D3 Sat 12 Dec"
+  },
+  "C01": {
+   "id": "C01",
+   "name": "Interaction framework (Interactable, StationBase, input abstraction)",
+   "lane": "WS-C Interaction: Claude-INT-1",
+   "deps": [
+    "T003"
+   ],
+   "start": 1,
+   "done": 4,
+   "output": "Interaction assembly",
+   "accept": "8 station stubs implement IStation",
+   "verify": "Contract tests + PlayMode smoke",
+   "integ": "Implements IStation base; PlayMode smoke green",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D4 Sun 13 Dec"
+  },
+  "D01": {
+   "id": "D01",
+   "name": "Rule Card data model and evaluator (Want/Peeve/Quirk) + schemas",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "T003"
+   ],
+   "start": 1,
+   "done": 5,
+   "output": "ScriptableObject schemas + evaluator",
+   "accept": "All 16 archetype cards expressible in data",
+   "verify": "Unit tests: 200+ rule evaluation cases",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D5 Mon 14 Dec"
+  },
+  "E01": {
+   "id": "E01",
+   "name": "Economy simulator and balance tables (Python tool exists, port to editor tool)",
+   "lane": "WS-E Economy, Progression and Save: Claude-ECO-1",
+   "deps": [
+    "T003"
+   ],
+   "start": 1,
+   "done": 4,
+   "output": "Sim + tables",
+   "accept": "Stage durations 1.5-2 / 3-4 / 4-5 h at med skill",
+   "verify": "Sim run in CI; failing gate prints table",
+   "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D4 Sun 13 Dec"
+  },
+  "F01": {
+   "id": "F01",
+   "name": "UI framework, style tokens, navigation, glyph system",
+   "lane": "WS-F UI/UX/Accessibility: Claude-UI-1 + AG-local (screens)",
+   "deps": [
+    "T003"
+   ],
+   "start": 1,
+   "done": 4,
+   "output": "UI assembly + prefab library",
+   "accept": "Controller+KBM navigation on test screen",
+   "verify": "PlayMode navigation tests",
+   "integ": "Talks only to contracts + UiBus; all text via ILocalization",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D4 Sun 13 Dec"
+  },
+  "G01": {
+   "id": "G01",
+   "name": "Toybox Transit style bible + test frame (bus, passenger, street)",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "T002"
+   ],
+   "start": 1,
+   "done": 3,
+   "output": "Style bible, reference frame",
+   "accept": "Human approval H-3",
+   "verify": "Visual diff against reference; owner sign-off",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D3 Sat 12 Dec"
+  },
+  "I01": {
+   "id": "I01",
+   "name": "Steamworks app and AppID, depots, branches (human step H-1)",
+   "lane": "WS-I Steam and Platform: Claude-STM-1 + human (account steps)",
+   "deps": [],
+   "start": 1,
+   "done": 3,
+   "output": "AppID, dev branch",
+   "accept": "Dev build uploadable",
+   "verify": "SteamCMD upload of empty build",
+   "integ": "Behind IPlatformService with mock; secrets only in CI vault",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D3 Sat 12 Dec"
+  },
+  "J01": {
+   "id": "J01",
+   "name": "CI pipeline: headless build, EditMode/PlayMode tests, lint, merge queue",
+   "lane": "WS-J QA/CI/Automation: Claude-QA-1/2 + AG-local (build farm)",
+   "deps": [
+    "T002"
+   ],
+   "start": 1,
+   "done": 3,
+   "output": "Pipeline on every PR + nightly",
+   "accept": "PR cannot merge red",
+   "verify": "Intentional-break PR is blocked",
+   "integ": "Jobs required on merge queue; flaky-test quarantine rule",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D3 Sat 12 Dec"
+  },
+  "K01": {
+   "id": "K01",
+   "name": "Route chunk format spec + greybox authoring tool (editor script)",
+   "lane": "WS-K Content and Routes: Claude-CT-1..3",
+   "deps": [
+    "T003"
+   ],
+   "start": 1,
+   "done": 3,
+   "output": "IRouteSource + chunk schema + tool",
+   "accept": "Author a chunk from YAML in <5 min",
+   "verify": "Generate 3 sample chunks headless",
+   "integ": "Chunk validator green; registered in IRouteSource index",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D3 Sat 12 Dec"
+  },
+  "T001": {
+   "id": "T001",
+   "name": "Repo, branching, LFS, folder layout, asset-naming lint",
+   "lane": "WS-0 Orchestration: Orchestrator (Claude lead)",
+   "deps": [],
+   "start": 1,
+   "done": 1,
+   "output": "Git repo + protected branches + lint script",
+   "accept": "Fresh clone builds lint green",
+   "verify": "CI lint job passes on empty project",
+   "integ": "Merge to main only via queue; contracts versioned (semver); breaking change needs lead approval",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D1 Thu 10 Dec"
+  },
+  "T002": {
+   "id": "T002",
+   "name": "Unity 6.3 LTS + URP project, resolve exact package versions (NGO, Input System, Localization)",
+   "lane": "WS-0 Orchestration: Orchestrator (Claude lead)",
+   "deps": [
+    "T001"
+   ],
+   "start": 1,
+   "done": 2,
+   "output": "Compiling Unity project, pinned manifest",
+   "accept": "Project opens headless and compiles",
+   "verify": "Unity batchmode compile exits 0 on CI",
+   "integ": "Merge to main only via queue; contracts versioned (semver); breaking change needs lead approval",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D2 Fri 11 Dec"
+  },
+  "T003": {
+   "id": "T003",
+   "name": "Integration contracts (C# interface assemblies) + contract tests",
+   "lane": "WS-0 Orchestration: Orchestrator (Claude lead)",
+   "deps": [
+    "T001"
+   ],
+   "start": 1,
+   "done": 2,
+   "output": "Contracts assembly (17 interfaces) with mocks/stubs",
+   "accept": "All lanes compile against stubs",
+   "verify": "Contract test suite green; no lane references another lane's implementation",
+   "integ": "Merge to main only via queue; contracts versioned (semver); breaking change needs lead approval",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D2 Fri 11 Dec"
+  },
+  "T004": {
+   "id": "T004",
+   "name": "Agent throughput calibration (reference task per lane)",
+   "lane": "WS-0 Orchestration: Orchestrator (Claude lead)",
+   "deps": [
+    "T003"
+   ],
+   "start": 1,
+   "done": 3,
+   "output": "Measured tasks/day per lane, revised schedule",
+   "accept": "Calibration table in board",
+   "verify": "Compare planned vs measured; reschedule if <50 percent",
+   "integ": "Merge to main only via queue; contracts versioned (semver); breaking change needs lead approval",
+   "start_txt": "D1 Thu 10 Dec",
+   "done_txt": "D3 Sat 12 Dec"
+  },
+  "A09": {
+   "id": "A09",
+   "name": "Latency/loss/jitter emulation harness + net debug overlay",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "T002"
+   ],
+   "start": 2,
+   "done": 5,
+   "output": "Harness + overlay",
+   "accept": "Inject RTT 20-250 ms, loss 0-10 percent",
+   "verify": "Measured packet stats match configured within 10 percent",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D2 Fri 11 Dec",
+   "done_txt": "D5 Mon 14 Dec"
+  },
+  "B02": {
+   "id": "B02",
+   "name": "Bus route follower along chunk splines + IBusState",
+   "lane": "WS-B Bus and Physics: Claude-PHY-1 + AG-local (profiler)",
+   "deps": [
+    "K01",
+    "B01"
+   ],
+   "start": 2,
+   "done": 6,
+   "output": "Kinematic bus on spline",
+   "accept": "Follows 3 sample chunks smoothly; accel exported",
+   "verify": "Deterministic replay of 10 runs equal within 1 cm",
+   "integ": "Implements IBusState/IBodyBudget; benchmark gate must pass",
+   "start_txt": "D2 Fri 11 Dec",
+   "done_txt": "D6 Tue 15 Dec"
+  },
+  "E06": {
+   "id": "E06",
+   "name": "Company save v1: atomic write, checksum, 3 backups, mirror blob, migration framework",
+   "lane": "WS-E Economy, Progression and Save: Claude-ECO-1",
+   "deps": [
+    "J01"
+   ],
+   "start": 2,
+   "done": 8,
+   "output": "ISaveService impl",
+   "accept": "0 corrupt in 200 forced-kill writes",
+   "verify": "Kill-during-write automation (S-10)",
+   "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
+   "start_txt": "D2 Fri 11 Dec",
+   "done_txt": "D8 Thu 17 Dec"
+  },
+  "G02": {
+   "id": "G02",
+   "name": "Material/shader kit (toon, comic FX), lighting presets",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G01"
+   ],
+   "start": 2,
+   "done": 6,
+   "output": "Shader library",
+   "accept": "60 fps budget on min-spec scene",
+   "verify": "Automated frame-time capture",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D2 Fri 11 Dec",
+   "done_txt": "D6 Tue 15 Dec"
+  },
+  "H01": {
+   "id": "H01",
+   "name": "Audio architecture: mixer groups, ducking, voice-limit, placeholder bank",
+   "lane": "WS-H Audio: Claude-AUD-1 + licensed/generated sources",
+   "deps": [
+    "T003"
+   ],
+   "start": 2,
+   "done": 6,
+   "output": "IAudioService impl",
+   "accept": "Ducking verified under voice chat",
+   "verify": "Automated loudness render of test scene",
+   "integ": "Registered by action ID; coverage script green",
+   "start_txt": "D2 Fri 11 Dec",
+   "done_txt": "D6 Tue 15 Dec"
+  },
+  "L01": {
+   "id": "L01",
+   "name": "String-table pipeline, key lint, no-hardcoded-text analyzer",
+   "lane": "WS-F2 Localization: Claude-LOC-1 + human reviewers",
+   "deps": [
+    "T002"
+   ],
+   "start": 2,
+   "done": 6,
+   "output": "ILocalization impl + lint",
+   "accept": "Lint fails on hardcoded UI text",
+   "verify": "CI lint job",
+   "integ": "Keys through string tables only; overflow diff reviewed",
+   "start_txt": "D2 Fri 11 Dec",
+   "done_txt": "D6 Tue 15 Dec"
+  },
+  "A02": {
+   "id": "A02",
+   "name": "Lobby/invite/join + version handshake (built on Unity Transport behind ITransportAdapter, swap to Steam after A01)",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "T003",
+    "A09"
+   ],
+   "start": 3,
+   "done": 6,
+   "output": "ISessionService impl",
+   "accept": "8-player lobby via loopback; Steam swap passes same tests",
+   "verify": "Same test suite on both transports",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D3 Sat 12 Dec",
+   "done_txt": "D6 Tue 15 Dec"
+  },
+  "B03": {
+   "id": "B03",
+   "name": "Lurch force and weight shift (F=-m*k*a_local, k=1.6 default) + k tuning UI",
+   "lane": "WS-B Bus and Physics: Claude-PHY-1 + AG-local (profiler)",
+   "deps": [
+    "B01"
+   ],
+   "start": 3,
+   "done": 7,
+   "output": "Force model + debug UI",
+   "accept": "Loose objects slide plausibly; tunable at runtime",
+   "verify": "Scripted run with recorded object trajectories",
+   "integ": "Implements IBusState/IBodyBudget; benchmark gate must pass",
+   "start_txt": "D3 Sat 12 Dec",
+   "done_txt": "D7 Wed 16 Dec"
+  },
+  "C02": {
+   "id": "C02",
+   "name": "Grab/carry/throw + cosmetic ragdoll (single-player first)",
+   "lane": "WS-C Interaction: Claude-INT-1",
+   "deps": [
+    "C01"
+   ],
+   "start": 3,
+   "done": 7,
+   "output": "Interaction module",
+   "accept": "100 throws no tunnelling; ragdoll blend-back <2 s",
+   "verify": "PlayMode throw bot",
+   "integ": "Implements IStation base; PlayMode smoke green",
+   "start_txt": "D3 Sat 12 Dec",
+   "done_txt": "D7 Wed 16 Dec"
+  },
+  "D02": {
+   "id": "D02",
+   "name": "Passenger AI state machine + tiered simulation (seated kinematic, <=12 active)",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "D01"
+   ],
+   "start": 3,
+   "done": 8,
+   "output": "IPassengerAgent impl",
+   "accept": "40 passengers AI <=1 ms (host)",
+   "verify": "Profiler benchmark in CI",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D3 Sat 12 Dec",
+   "done_txt": "D8 Thu 17 Dec"
+  },
+  "E02": {
+   "id": "E02",
+   "name": "Currencies, Chaos Bonus (35 percent cap, 100/50/25 diminishing), Stars rolling average",
+   "lane": "WS-E Economy, Progression and Save: Claude-ECO-1",
+   "deps": [
+    "E01"
+   ],
+   "start": 3,
+   "done": 8,
+   "output": "IEconomyService impl",
+   "accept": "Bonus never >35 percent in 1e6 random shifts",
+   "verify": "Property-based tests",
+   "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
+   "start_txt": "D3 Sat 12 Dec",
+   "done_txt": "D8 Thu 17 Dec"
+  },
+  "G03": {
+   "id": "G03",
+   "name": "Shared character rig + base passenger mesh + core animation set",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G01"
+   ],
+   "start": 3,
+   "done": 8,
+   "output": "Rig, retarget lib, 20 core animations",
+   "accept": "Rig validates on 3 meshes",
+   "verify": "Import validation script",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D3 Sat 12 Dec",
+   "done_txt": "D8 Thu 17 Dec"
+  },
+  "J02": {
+   "id": "J02",
+   "name": "Test harness + fixtures + golden-file save fixtures",
+   "lane": "WS-J QA/CI/Automation: Claude-QA-1/2 + AG-local (build farm)",
+   "deps": [
+    "J01"
+   ],
+   "start": 3,
+   "done": 8,
+   "output": "Shared test utils, fixtures",
+   "accept": "Used by 5+ lanes",
+   "verify": "Coverage report lists harness users",
+   "integ": "Jobs required on merge queue; flaky-test quarantine rule",
+   "start_txt": "D3 Sat 12 Dec",
+   "done_txt": "D8 Thu 17 Dec"
+  },
+  "A03": {
+   "id": "A03",
+   "name": "Player owner-auth movement in bus-local frame + host validation",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "A02",
+    "B02",
+    "C01"
+   ],
+   "start": 4,
+   "done": 9,
+   "output": "Movement replication",
+   "accept": "No teleport exploit in 100 attempts; interp 100 ms",
+   "verify": "Net harness at RTT 100/150",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D4 Sun 13 Dec",
+   "done_txt": "D9 Fri 18 Dec"
+  },
+  "F02": {
+   "id": "F02",
+   "name": "Menu architecture: Title, Garage, Lobby, Route select, Results, Settings",
+   "lane": "WS-F UI/UX/Accessibility: Claude-UI-1 + AG-local (screens)",
+   "deps": [
+    "F01",
+    "L01"
+   ],
+   "start": 4,
+   "done": 10,
+   "output": "Screens wired to contracts",
+   "accept": "Every flow completable controller-only",
+   "verify": "Scripted UI-flow test",
+   "integ": "Talks only to contracts + UiBus; all text via ILocalization",
+   "start_txt": "D4 Sun 13 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "G04": {
+   "id": "G04",
+   "name": "Minibus model, interior, damage states",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G01",
+    "G02"
+   ],
+   "start": 4,
+   "done": 10,
+   "output": "Minibus asset",
+   "accept": "Within tri/draw-call budget",
+   "verify": "Asset budget linter",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D4 Sun 13 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "H02": {
+   "id": "H02",
+   "name": "SFX production (~350 sounds): generate/license, process, tag, import",
+   "lane": "WS-H Audio: Claude-AUD-1 + licensed/generated sources",
+   "deps": [
+    "H01"
+   ],
+   "start": 4,
+   "done": 20,
+   "output": "SFX bank",
+   "accept": "Every event/station/UI action has sound",
+   "verify": "Coverage script maps action IDs to sounds",
+   "integ": "Registered by action ID; coverage script green",
+   "start_txt": "D4 Sun 13 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "I02": {
+   "id": "I02",
+   "name": "Steamworks wrapper behind IPlatformService: rich presence, achievements, Cloud, Timeline",
+   "lane": "WS-I Steam and Platform: Claude-STM-1 + human (account steps)",
+   "deps": [
+    "I01"
+   ],
+   "start": 4,
+   "done": 10,
+   "output": "IPlatformService impl + mock",
+   "accept": "All calls exercised against mock + real",
+   "verify": "Integration test with real AppID",
+   "integ": "Behind IPlatformService with mock; secrets only in CI vault",
+   "start_txt": "D4 Sun 13 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "J03": {
+   "id": "J03",
+   "name": "Headless network soak bots (8 players, loopback + Steam)",
+   "lane": "WS-J QA/CI/Automation: Claude-QA-1/2 + AG-local (build farm)",
+   "deps": [
+    "A02"
+   ],
+   "start": 4,
+   "done": 10,
+   "output": "Bot runner",
+   "accept": "30-min soak no desync >2 s",
+   "verify": "Nightly soak report",
+   "integ": "Jobs required on merge queue; flaky-test quarantine rule",
+   "start_txt": "D4 Sun 13 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "K02": {
+   "id": "K02",
+   "name": "Stage 1 routes: 12 chunks (layout, dressing hooks, spawn tables)",
+   "lane": "WS-K Content and Routes: Claude-CT-1..3",
+   "deps": [
+    "K01"
+   ],
+   "start": 4,
+   "done": 10,
+   "output": "Stage 1 content",
+   "accept": "2 routes end-to-end",
+   "verify": "Chaos-monkey completes route",
+   "integ": "Chunk validator green; registered in IRouteSource index",
+   "start_txt": "D4 Sun 13 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "A04": {
+   "id": "A04",
+   "name": "Bus replication + driver prediction/reconciliation (S-03)",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "B02",
+    "A02"
+   ],
+   "start": 5,
+   "done": 10,
+   "output": "Driver feel code",
+   "accept": "Recon error p95 <=0.3 m at 100 ms RTT",
+   "verify": "Automated driving bot + 6 human raters",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "C10": {
+   "id": "C10",
+   "name": "Station: Driver",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C01",
+    "B02"
+   ],
+   "start": 5,
+   "done": 10,
+   "output": "Driver station",
+   "accept": "Playable solo + at all counts",
+   "verify": "Station PlayMode test + manual",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "C11": {
+   "id": "C11",
+   "name": "Station: Navigator",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C01"
+   ],
+   "start": 5,
+   "done": 10,
+   "output": "Navigator station",
+   "accept": "Map, call-outs, detour choice",
+   "verify": "Station test",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "C12": {
+   "id": "C12",
+   "name": "Station: Conductor",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C01",
+    "D03"
+   ],
+   "start": 5,
+   "done": 13,
+   "output": "Conductor station",
+   "accept": "Fares, boarding order, disputes",
+   "verify": "Station test",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D13 Tue 22 Dec"
+  },
+  "C13": {
+   "id": "C13",
+   "name": "Station: Door Operator",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C01"
+   ],
+   "start": 5,
+   "done": 10,
+   "output": "Door station",
+   "accept": "Doors/ramp/jam",
+   "verify": "Station test",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "C14": {
+   "id": "C14",
+   "name": "Station: Mechanic",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C01"
+   ],
+   "start": 5,
+   "done": 11,
+   "output": "Mechanic station",
+   "accept": "Heat/fuel/tyres/fuse/repair",
+   "verify": "Station test",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D11 Sun 20 Dec"
+  },
+  "C15": {
+   "id": "C15",
+   "name": "Station: Roof Operator",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C01"
+   ],
+   "start": 5,
+   "done": 11,
+   "output": "Roof station",
+   "accept": "Rack luggage, overhead hazards",
+   "verify": "Station test",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D11 Sun 20 Dec"
+  },
+  "C16": {
+   "id": "C16",
+   "name": "Station: Entertainer",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C01",
+    "D01"
+   ],
+   "start": 5,
+   "done": 11,
+   "output": "Entertainer station",
+   "accept": "Radio/karaoke/PA moods",
+   "verify": "Station test",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D11 Sun 20 Dec"
+  },
+  "C17": {
+   "id": "C17",
+   "name": "Station: Supervisor",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C01",
+    "D01"
+   ],
+   "start": 5,
+   "done": 11,
+   "output": "Supervisor + Needs Board",
+   "accept": "Rule rulings, stamps, rest calls",
+   "verify": "Station test",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D11 Sun 20 Dec"
+  },
+  "E03": {
+   "id": "E03",
+   "name": "Event Director core: pacing budget, shiftSeed determinism, Chaos Dial, Friendly Force",
+   "lane": "WS-E2 Events and Director: Claude-EVT-1..4 (batches)",
+   "deps": [
+    "T003",
+    "E02"
+   ],
+   "start": 5,
+   "done": 10,
+   "output": "IEventDirector impl",
+   "accept": "Same seed -> same event stream",
+   "verify": "Determinism test x1000 seeds",
+   "integ": "Implements IEventDirector events via data; event test matrix green",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "E05": {
+   "id": "E05",
+   "name": "Progression: ranks 1-10, stage gates, garage/shop logic, contracts tiers",
+   "lane": "WS-E Economy, Progression and Save: Claude-ECO-1",
+   "deps": [
+    "E02"
+   ],
+   "start": 5,
+   "done": 12,
+   "output": "Progression module",
+   "accept": "Gates match Master 7.1/7.2 tables",
+   "verify": "Table-driven tests",
+   "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
+   "start_txt": "D5 Mon 14 Dec",
+   "done_txt": "D12 Mon 21 Dec"
+  },
+  "A05": {
+   "id": "A05",
+   "name": "Loose-object replication, grab/throw intent RPCs, host-validated impulse",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "C02",
+    "A02"
+   ],
+   "start": 6,
+   "done": 12,
+   "output": "Object sync",
+   "accept": "<=1 inconsistency per 200 throws (S-06)",
+   "verify": "8-bot throw spam",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D6 Tue 15 Dec",
+   "done_txt": "D12 Mon 21 Dec"
+  },
+  "B04": {
+   "id": "B04",
+   "name": "Body-budget manager: promotion/demotion, 60 dynamic roots cap",
+   "lane": "WS-B Bus and Physics: Claude-PHY-1 + AG-local (profiler)",
+   "deps": [
+    "B01",
+    "D02"
+   ],
+   "start": 6,
+   "done": 10,
+   "output": "IBodyBudget impl",
+   "accept": "Never >60 dynamic roots in 1h soak",
+   "verify": "Runtime assertion + soak",
+   "integ": "Implements IBusState/IBodyBudget; benchmark gate must pass",
+   "start_txt": "D6 Tue 15 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "C04": {
+   "id": "C04",
+   "name": "Clunky Auto framework (60 percent efficiency) for unmanned stations",
+   "lane": "WS-C Interaction: Claude-INT-1",
+   "deps": [
+    "C01"
+   ],
+   "start": 6,
+   "done": 10,
+   "output": "Auto-operator module",
+   "accept": "All 8 stations run unmanned at 60 pct +-5",
+   "verify": "Measured throughput vs manned",
+   "integ": "Implements IStation base; PlayMode smoke green",
+   "start_txt": "D6 Tue 15 Dec",
+   "done_txt": "D10 Sat 19 Dec"
+  },
+  "D03": {
+   "id": "D03",
+   "name": "Boarding/seat/fare flow with Conductor and Door contracts",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "D02",
+    "C01"
+   ],
+   "start": 6,
+   "done": 12,
+   "output": "Boarding system",
+   "accept": "Full boarding of 40 pax in <60 s sim",
+   "verify": "PlayMode scenario",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D6 Tue 15 Dec",
+   "done_txt": "D12 Mon 21 Dec"
+  },
+  "F03": {
+   "id": "F03",
+   "name": "HUD per station + ping wheel UI + Needs Board UI",
+   "lane": "WS-F UI/UX/Accessibility: Claude-UI-1 + AG-local (screens)",
+   "deps": [
+    "F02",
+    "C10"
+   ],
+   "start": 6,
+   "done": 14,
+   "output": "HUD",
+   "accept": "Each station HUD readable at 1280x800",
+   "verify": "Legibility script + review",
+   "integ": "Talks only to contracts + UiBus; all text via ILocalization",
+   "start_txt": "D6 Tue 15 Dec",
+   "done_txt": "D14 Wed 23 Dec"
+  },
+  "G06": {
+   "id": "G06",
+   "name": "Environment kit + chunk dressing for 56 chunks (kit-bash, batches by stage)",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G02",
+    "K01"
+   ],
+   "start": 6,
+   "done": 24,
+   "output": "Env kits + chunk dressing",
+   "accept": "56 chunks dressed",
+   "verify": "Chunk validator (collision, nav, budget)",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D6 Tue 15 Dec",
+   "done_txt": "D24 Sat 02 Jan"
+  },
+  "H03": {
+   "id": "H03",
+   "name": "Music: 3 regional themes + garage + results, adaptive layers",
+   "lane": "WS-H Audio: Claude-AUD-1 + licensed/generated sources",
+   "deps": [
+    "H01"
+   ],
+   "start": 6,
+   "done": 20,
+   "output": "Music set",
+   "accept": "Layers respond to Chaos level",
+   "verify": "Automated layer-trigger test",
+   "integ": "Registered by action ID; coverage script green",
+   "start_txt": "D6 Tue 15 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "A06": {
+   "id": "A06",
+   "name": "Tiered passenger replication (state 10 Hz, active roots 20 Hz)",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "D02",
+    "A02"
+   ],
+   "start": 8,
+   "done": 13,
+   "output": "Passenger sync",
+   "accept": "40 pax <=40 KB/s p95 target",
+   "verify": "Bandwidth capture (S-05)",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D13 Tue 22 Dec"
+  },
+  "B05": {
+   "id": "B05",
+   "name": "Bus handling profiles (Minibus, City, Regional, Highway, Party)",
+   "lane": "WS-B Bus and Physics: Claude-PHY-1 + AG-local (profiler)",
+   "deps": [
+    "B03"
+   ],
+   "start": 8,
+   "done": 14,
+   "output": "Data-driven handling",
+   "accept": "Each profile differs measurably",
+   "verify": "Handling test run",
+   "integ": "Implements IBusState/IBodyBudget; benchmark gate must pass",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D14 Wed 23 Dec"
+  },
+  "C05": {
+   "id": "C05",
+   "name": "Station assignment/swap/double-hatting matrix 2-8 players + Hot-Seat challenge",
+   "lane": "WS-C Interaction: Claude-INT-1",
+   "deps": [
+    "C04",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17"
+   ],
+   "start": 8,
+   "done": 14,
+   "output": "Assignment system",
+   "accept": "Matrix in Master 5.3 verified",
+   "verify": "Automated test per player count",
+   "integ": "Implements IStation base; PlayMode smoke green",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D14 Wed 23 Dec"
+  },
+  "D04a": {
+   "id": "D04a",
+   "name": "Archetypes 1-4 data+rules (Carl, Gertrude, Zed, Brad)",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "D01",
+    "G03"
+   ],
+   "start": 8,
+   "done": 12,
+   "output": "4 archetypes",
+   "accept": "Rules trigger/resolve in tests",
+   "verify": "Rule tests",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D12 Mon 21 Dec"
+  },
+  "E04a": {
+   "id": "E04a",
+   "name": "Events 1-9 (logic, VFX hooks, tuning, tells)",
+   "lane": "WS-E2 Events and Director: Claude-EVT-1..4 (batches)",
+   "deps": [
+    "E03"
+   ],
+   "start": 8,
+   "done": 14,
+   "output": "9 events",
+   "accept": "Each event startable+endable at 2-8 players",
+   "verify": "Event test matrix",
+   "integ": "Implements IEventDirector events via data; event test matrix green",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D14 Wed 23 Dec"
+  },
+  "F05": {
+   "id": "F05",
+   "name": "Accessibility + full remapping + subtitles/captions",
+   "lane": "WS-F UI/UX/Accessibility: Claude-UI-1 + AG-local (screens)",
+   "deps": [
+    "F02"
+   ],
+   "start": 8,
+   "done": 14,
+   "output": "Accessibility module",
+   "accept": "QA checklist 100 percent",
+   "verify": "Checklist run",
+   "integ": "Talks only to contracts + UiBus; all text via ILocalization",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D14 Wed 23 Dec"
+  },
+  "G05": {
+   "id": "G05",
+   "name": "City Bus asset",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G03",
+    "G04"
+   ],
+   "start": 8,
+   "done": 14,
+   "output": "City Bus",
+   "accept": "Budget linter pass",
+   "verify": "Linter + visual review",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D14 Wed 23 Dec"
+  },
+  "G07": {
+   "id": "G07",
+   "name": "Passenger variants: 12 (1.0) archetype meshes + 3 anims each",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G03"
+   ],
+   "start": 8,
+   "done": 22,
+   "output": "12 variants",
+   "accept": "Each archetype distinct silhouette",
+   "verify": "Silhouette test + anim import validator",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D22 Thu 31 Dec"
+  },
+  "G08": {
+   "id": "G08",
+   "name": "VFX: comic effects, damage, event tells",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G02"
+   ],
+   "start": 8,
+   "done": 22,
+   "output": "VFX library",
+   "accept": "Each event has a tell VFX",
+   "verify": "Event-VFX coverage script",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D22 Thu 31 Dec"
+  },
+  "J04": {
+   "id": "J04",
+   "name": "Network matrix automation (RTT/jitter/loss/NAT)",
+   "lane": "WS-J QA/CI/Automation: Claude-QA-1/2 + AG-local (build farm)",
+   "deps": [
+    "A09",
+    "J03"
+   ],
+   "start": 8,
+   "done": 14,
+   "output": "Matrix runner",
+   "accept": "All QA 3.2 cells run",
+   "verify": "Matrix report",
+   "integ": "Jobs required on merge queue; flaky-test quarantine rule",
+   "start_txt": "D8 Thu 17 Dec",
+   "done_txt": "D14 Wed 23 Dec"
+  },
+  "A07": {
+   "id": "A07",
+   "name": "Reconnect/rejoin token + late join at stops",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "A03",
+    "A05"
+   ],
+   "start": 9,
+   "done": 14,
+   "output": "Session resilience",
+   "accept": ">=95 percent of 50 cycles succeed (S-07)",
+   "verify": "Forced-disconnect automation",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D9 Fri 18 Dec",
+   "done_txt": "D14 Wed 23 Dec"
+  },
+  "E09": {
+   "id": "E09",
+   "name": "Recovery: Tow and Fine, Walk-of-Shame scooter, rest stops, night quiet mode, Needs Board logic",
+   "lane": "WS-E2 Events and Director: Claude-EVT-1..4 (batches)",
+   "deps": [
+    "E03",
+    "C17"
+   ],
+   "start": 9,
+   "done": 15,
+   "output": "No-softlock layer",
+   "accept": "Every forced stuck state recovers",
+   "verify": "Chaos-monkey 1000 shifts",
+   "integ": "Implements IEventDirector events via data; event test matrix green",
+   "start_txt": "D9 Fri 18 Dec",
+   "done_txt": "D15 Thu 24 Dec"
+  },
+  "A08": {
+   "id": "A08",
+   "name": "Host-loss recovery + checkpoint mirror (S-08)",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "E06",
+    "A07"
+   ],
+   "start": 10,
+   "done": 16,
+   "output": "Recovery flow",
+   "accept": "100 percent of 20 host kills recover",
+   "verify": "Host-kill automation",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D16 Fri 25 Dec"
+  },
+  "A11": {
+   "id": "A11",
+   "name": "Steam Voice + ping wheel network path",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "A02"
+   ],
+   "start": 10,
+   "done": 16,
+   "output": "Voice/pings",
+   "accept": "No dropout >3 s in 30 min (S-09)",
+   "verify": "8-bot + human test",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D16 Fri 25 Dec"
+  },
+  "B06": {
+   "id": "B06",
+   "name": "Bus damage/mechanical failure hooks for Mechanic",
+   "lane": "WS-B Bus and Physics: Claude-PHY-1 + AG-local (profiler)",
+   "deps": [
+    "B03",
+    "C14"
+   ],
+   "start": 10,
+   "done": 15,
+   "output": "Failure system",
+   "accept": "Each failure repairable",
+   "verify": "Failure test",
+   "integ": "Implements IBusState/IBodyBudget; benchmark gate must pass",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D15 Thu 24 Dec"
+  },
+  "D04b": {
+   "id": "D04b",
+   "name": "Archetypes 5-8 (Stan, Sally, Chad, Karen)",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "D01",
+    "G03"
+   ],
+   "start": 10,
+   "done": 15,
+   "output": "4 archetypes",
+   "accept": "As above",
+   "verify": "Rule tests",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D15 Thu 24 Dec"
+  },
+  "E07": {
+   "id": "E07",
+   "name": "Steam Cloud profile + conflict flow (S-11)",
+   "lane": "WS-E Economy, Progression and Save: Claude-ECO-1",
+   "deps": [
+    "E06",
+    "I02"
+   ],
+   "start": 10,
+   "done": 16,
+   "output": "Cloud sync",
+   "accept": "No silent overwrite",
+   "verify": "Two-machine conflict test",
+   "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D16 Fri 25 Dec"
+  },
+  "F04": {
+   "id": "F04",
+   "name": "Onboarding/tutorial",
+   "lane": "WS-F UI/UX/Accessibility: Claude-UI-1 + AG-local (screens)",
+   "deps": [
+    "F03",
+    "C05"
+   ],
+   "start": 10,
+   "done": 16,
+   "output": "Tutorial",
+   "accept": "Cold group of 4 playing in <=10 min",
+   "verify": "Human test H-5",
+   "integ": "Talks only to contracts + UiBus; all text via ILocalization",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D16 Fri 25 Dec"
+  },
+  "G10": {
+   "id": "G10",
+   "name": "Regional Coach asset",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G05"
+   ],
+   "start": 10,
+   "done": 16,
+   "output": "Regional Coach",
+   "accept": "Budget linter",
+   "verify": "Linter",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D16 Fri 25 Dec"
+  },
+  "H04": {
+   "id": "H04",
+   "name": "Passenger barks (stylised gibberish, per archetype)",
+   "lane": "WS-H Audio: Claude-AUD-1 + licensed/generated sources",
+   "deps": [
+    "H01",
+    "D01"
+   ],
+   "start": 10,
+   "done": 18,
+   "output": "Bark sets",
+   "accept": "One set per archetype",
+   "verify": "Coverage script",
+   "integ": "Registered by action ID; coverage script green",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D18 Sun 27 Dec"
+  },
+  "I03": {
+   "id": "I03",
+   "name": "Steam Input default config + Deck compat items",
+   "lane": "WS-I Steam and Platform: Claude-STM-1 + human (account steps)",
+   "deps": [
+    "I02",
+    "F03"
+   ],
+   "start": 10,
+   "done": 16,
+   "output": "Controller config",
+   "accept": "All actions reachable on default config",
+   "verify": "Controller-only automated run + real Deck H-6",
+   "integ": "Behind IPlatformService with mock; secrets only in CI vault",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D16 Fri 25 Dec"
+  },
+  "J05": {
+   "id": "J05",
+   "name": "Nightly benchmark flight + budget regression gate",
+   "lane": "WS-J QA/CI/Automation: Claude-QA-1/2 + AG-local (build farm)",
+   "deps": [
+    "J01",
+    "B02"
+   ],
+   "start": 10,
+   "done": 30,
+   "output": "Benchmark job",
+   "accept": ">10 percent regression fails build",
+   "verify": "Intentional-regression test",
+   "integ": "Jobs required on merge queue; flaky-test quarantine rule",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D30 Fri 08 Jan"
+  },
+  "K03": {
+   "id": "K03",
+   "name": "Stage 2 routes: 12 chunks",
+   "lane": "WS-K Content and Routes: Claude-CT-1..3",
+   "deps": [
+    "K02"
+   ],
+   "start": 10,
+   "done": 16,
+   "output": "Stage 2 content",
+   "accept": "Route completes",
+   "verify": "Chaos-monkey",
+   "integ": "Chunk validator green; registered in IRouteSource index",
+   "start_txt": "D10 Sat 19 Dec",
+   "done_txt": "D16 Fri 25 Dec"
+  },
+  "E04b": {
+   "id": "E04b",
+   "name": "Events 10-18",
+   "lane": "WS-E2 Events and Director: Claude-EVT-1..4 (batches)",
+   "deps": [
+    "E03"
+   ],
+   "start": 11,
+   "done": 17,
+   "output": "9 events",
+   "accept": "As above",
+   "verify": "Event test matrix",
+   "integ": "Implements IEventDirector events via data; event test matrix green",
+   "start_txt": "D11 Sun 20 Dec",
+   "done_txt": "D17 Sat 26 Dec"
+  },
+  "A10": {
+   "id": "A10",
+   "name": "Bandwidth optimisation to budget (worst case now estimated 41.3 KB/s)",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "A06",
+    "A05"
+   ],
+   "start": 12,
+   "done": 18,
+   "output": "Optimised sync",
+   "accept": "<=40 KB/s p95 at 8p worst",
+   "verify": "S-05 capture",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D12 Mon 21 Dec",
+   "done_txt": "D18 Sun 27 Dec"
+  },
+  "C06": {
+   "id": "C06",
+   "name": "Station polish + balance hooks",
+   "lane": "WS-C2 Stations (8 parallel agents): Claude-STN-1..8 (one per station)",
+   "deps": [
+    "C05"
+   ],
+   "start": 12,
+   "done": 18,
+   "output": "Polish",
+   "accept": "Playtest notes closed",
+   "verify": "Human test H-5",
+   "integ": "Implements IStation; Clunky Auto contract test; station HUD hook registered",
+   "start_txt": "D12 Mon 21 Dec",
+   "done_txt": "D18 Sun 27 Dec"
+  },
+  "E08": {
+   "id": "E08",
+   "name": "Achievements system + 50 definitions",
+   "lane": "WS-E Economy, Progression and Save: Claude-ECO-1",
+   "deps": [
+    "I02",
+    "E02"
+   ],
+   "start": 12,
+   "done": 18,
+   "output": "Achievements",
+   "accept": "Each triggers exactly once",
+   "verify": "Test-mode trigger of all 50",
+   "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
+   "start_txt": "D12 Mon 21 Dec",
+   "done_txt": "D18 Sun 27 Dec"
+  },
+  "G09": {
+   "id": "G09",
+   "name": "Cosmetics 60 + 8 emotes",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G03"
+   ],
+   "start": 12,
+   "done": 24,
+   "output": "Cosmetic set",
+   "accept": "60 items equip/unequip, persist",
+   "verify": "Cosmetic validator",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D12 Mon 21 Dec",
+   "done_txt": "D24 Sat 02 Jan"
+  },
+  "G11": {
+   "id": "G11",
+   "name": "Highway Coach asset",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G10"
+   ],
+   "start": 12,
+   "done": 18,
+   "output": "Highway Coach",
+   "accept": "Budget linter",
+   "verify": "Linter",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D12 Mon 21 Dec",
+   "done_txt": "D18 Sun 27 Dec"
+  },
+  "I04": {
+   "id": "I04",
+   "name": "Steam Playtest app + demo app configuration",
+   "lane": "WS-I Steam and Platform: Claude-STM-1 + human (account steps)",
+   "deps": [
+    "I01"
+   ],
+   "start": 12,
+   "done": 18,
+   "output": "Playtest/demo apps",
+   "accept": "Playtest build live to testers",
+   "verify": "SteamCMD + access test",
+   "integ": "Behind IPlatformService with mock; secrets only in CI vault",
+   "start_txt": "D12 Mon 21 Dec",
+   "done_txt": "D18 Sun 27 Dec"
+  },
+  "J06": {
+   "id": "J06",
+   "name": "Chaos-monkey bots for no-softlock",
+   "lane": "WS-J QA/CI/Automation: Claude-QA-1/2 + AG-local (build farm)",
+   "deps": [
+    "E09",
+    "J03"
+   ],
+   "start": 12,
+   "done": 20,
+   "output": "Bot suite",
+   "accept": "1000 shifts all end",
+   "verify": "Bot report",
+   "integ": "Jobs required on merge queue; flaky-test quarantine rule",
+   "start_txt": "D12 Mon 21 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "D04c": {
+   "id": "D04c",
+   "name": "Archetypes 9-12 (Ron and Rhonda, Tina, Ian, Sid)",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "D01",
+    "G03"
+   ],
+   "start": 13,
+   "done": 20,
+   "output": "4 archetypes",
+   "accept": "As above",
+   "verify": "Rule tests",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D13 Tue 22 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "B07": {
+   "id": "B07",
+   "name": "Physics perf pass (S-12)",
+   "lane": "WS-B Bus and Physics: Claude-PHY-1 + AG-local (profiler)",
+   "deps": [
+    "B04"
+   ],
+   "start": 14,
+   "done": 20,
+   "output": "Perf pass",
+   "accept": ">=60 fps min-spec at 24 pax",
+   "verify": "Benchmark",
+   "integ": "Implements IBusState/IBodyBudget; benchmark gate must pass",
+   "start_txt": "D14 Wed 23 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "D06": {
+   "id": "D06",
+   "name": "Mood/Boredom/Needs system + Needs Board data",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "D03"
+   ],
+   "start": 14,
+   "done": 22,
+   "output": "Mood system",
+   "accept": "Needs reflect Rule Cards",
+   "verify": "Rule tests",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D14 Wed 23 Dec",
+   "done_txt": "D22 Thu 31 Dec"
+  },
+  "E04c": {
+   "id": "E04c",
+   "name": "Events 19-27",
+   "lane": "WS-E2 Events and Director: Claude-EVT-1..4 (batches)",
+   "deps": [
+    "E03"
+   ],
+   "start": 14,
+   "done": 20,
+   "output": "9 events",
+   "accept": "As above",
+   "verify": "Event test matrix",
+   "integ": "Implements IEventDirector events via data; event test matrix green",
+   "start_txt": "D14 Wed 23 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "I05": {
+   "id": "I05",
+   "name": "Privacy/GDPR: policy, opt-in telemetry, data map, crash reporting integration",
+   "lane": "WS-I Steam and Platform: Claude-STM-1 + human (account steps)",
+   "deps": [
+    "T002"
+   ],
+   "start": 14,
+   "done": 20,
+   "output": "Privacy package",
+   "accept": "Telemetry opt-in default off",
+   "verify": "Policy checklist + network capture",
+   "integ": "Behind IPlatformService with mock; secrets only in CI vault",
+   "start_txt": "D14 Wed 23 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "K04": {
+   "id": "K04",
+   "name": "Stage 3 routes: 12 chunks",
+   "lane": "WS-K Content and Routes: Claude-CT-1..3",
+   "deps": [
+    "K03"
+   ],
+   "start": 14,
+   "done": 20,
+   "output": "Stage 3 content",
+   "accept": "Route completes",
+   "verify": "Chaos-monkey",
+   "integ": "Chunk validator green; registered in IRouteSource index",
+   "start_txt": "D14 Wed 23 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "A12": {
+   "id": "A12",
+   "name": "Security, anti-grief, vote-kick, rate limits, RPC validation",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "A02"
+   ],
+   "start": 15,
+   "done": 20,
+   "output": "Security layer",
+   "accept": "Clients cannot alter cash/rank in tests",
+   "verify": "Adversarial test suite",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D15 Thu 24 Dec",
+   "done_txt": "D20 Tue 29 Dec"
+  },
+  "A13": {
+   "id": "A13",
+   "name": "Desync detection + resync + production soak",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "J03",
+    "A10"
+   ],
+   "start": 16,
+   "done": 22,
+   "output": "Resync",
+   "accept": "No desync >2 s in 4 h soak",
+   "verify": "Soak",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D16 Fri 25 Dec",
+   "done_txt": "D22 Thu 31 Dec"
+  },
+  "F06": {
+   "id": "F06",
+   "name": "Machine-translate 6 languages (FR, DE, ES, PT-BR, ZH-Hans, RU), font fallback",
+   "lane": "WS-F UI/UX/Accessibility: Claude-UI-1 + AG-local (screens)",
+   "deps": [
+    "L01",
+    "F02"
+   ],
+   "start": 16,
+   "done": 22,
+   "output": "6 string tables",
+   "accept": "No overflow in 6 languages",
+   "verify": "Overflow screenshot diff",
+   "integ": "Talks only to contracts + UiBus; all text via ILocalization",
+   "start_txt": "D16 Fri 25 Dec",
+   "done_txt": "D22 Thu 31 Dec"
+  },
+  "I06": {
+   "id": "I06",
+   "name": "Steam page, trailer capture (scripted camera), capsules, AI disclosure text",
+   "lane": "WS-I Steam and Platform: Claude-STM-1 + human (account steps)",
+   "deps": [
+    "G04"
+   ],
+   "start": 16,
+   "done": 22,
+   "output": "Store assets",
+   "accept": "Page checklist",
+   "verify": "Review H-4",
+   "integ": "Behind IPlatformService with mock; secrets only in CI vault",
+   "start_txt": "D16 Fri 25 Dec",
+   "done_txt": "D22 Thu 31 Dec"
+  },
+  "E04d": {
+   "id": "E04d",
+   "name": "Events 28-36",
+   "lane": "WS-E2 Events and Director: Claude-EVT-1..4 (batches)",
+   "deps": [
+    "E03"
+   ],
+   "start": 17,
+   "done": 22,
+   "output": "9 events",
+   "accept": "As above",
+   "verify": "Event test matrix",
+   "integ": "Implements IEventDirector events via data; event test matrix green",
+   "start_txt": "D17 Sat 26 Dec",
+   "done_txt": "D22 Thu 31 Dec"
+  },
+  "C07": {
+   "id": "C07",
+   "name": "Player customization system + emotes",
+   "lane": "WS-C Interaction: Claude-INT-1",
+   "deps": [
+    "G09"
+   ],
+   "start": 18,
+   "done": 25,
+   "output": "Customization",
+   "accept": "Persist via profile save",
+   "verify": "Save test",
+   "integ": "Implements IStation base; PlayMode smoke green",
+   "start_txt": "D18 Sun 27 Dec",
+   "done_txt": "D25 Sun 03 Jan"
+  },
+  "D05": {
+   "id": "D05",
+   "name": "Archetypes 13-16 (Rita, Pete, Frank, Cathy) - post-launch lane",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "D01",
+    "G03"
+   ],
+   "start": 18,
+   "done": 26,
+   "output": "4 archetypes",
+   "accept": "As above",
+   "verify": "Rule tests",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D18 Sun 27 Dec",
+   "done_txt": "D26 Mon 04 Jan"
+  },
+  "F07": {
+   "id": "F07",
+   "name": "Controller + Steam Deck pass, text legibility",
+   "lane": "WS-F UI/UX/Accessibility: Claude-UI-1 + AG-local (screens)",
+   "deps": [
+    "I03",
+    "F03"
+   ],
+   "start": 18,
+   "done": 24,
+   "output": "Deck-ready UI",
+   "accept": "Smallest font >=9 px at 1280x800",
+   "verify": "Legibility script + Deck H-6",
+   "integ": "Talks only to contracts + UiBus; all text via ILocalization",
+   "start_txt": "D18 Sun 27 Dec",
+   "done_txt": "D24 Sat 02 Jan"
+  },
+  "K05": {
+   "id": "K05",
+   "name": "Stage 4 routes: 20 chunks",
+   "lane": "WS-K Content and Routes: Claude-CT-1..3",
+   "deps": [
+    "K04"
+   ],
+   "start": 18,
+   "done": 24,
+   "output": "Stage 4 content",
+   "accept": "Journey completes",
+   "verify": "Chaos-monkey",
+   "integ": "Chunk validator green; registered in IRouteSource index",
+   "start_txt": "D18 Sun 27 Dec",
+   "done_txt": "D24 Sat 02 Jan"
+  },
+  "A14": {
+   "id": "A14",
+   "name": "40-passenger scaling stress and fix",
+   "lane": "WS-A Netcode and Session: Claude-NET-1/2 + AG-local (2-PC tests)",
+   "deps": [
+    "A13",
+    "D04c"
+   ],
+   "start": 20,
+   "done": 26,
+   "output": "Scaled net",
+   "accept": "S-12 >=45 fps floor",
+   "verify": "Stress soak",
+   "integ": "Implements ISessionService/ITransportAdapter; must pass shared net harness; no direct references to other lanes",
+   "start_txt": "D20 Tue 29 Dec",
+   "done_txt": "D26 Mon 04 Jan"
+  },
+  "B08": {
+   "id": "B08",
+   "name": "Physics stress and tuning",
+   "lane": "WS-B Bus and Physics: Claude-PHY-1 + AG-local (profiler)",
+   "deps": [
+    "B07"
+   ],
+   "start": 20,
+   "done": 26,
+   "output": "Tuned physics",
+   "accept": "60 bodies stable 30 min",
+   "verify": "Stress soak",
+   "integ": "Implements IBusState/IBodyBudget; benchmark gate must pass",
+   "start_txt": "D20 Tue 29 Dec",
+   "done_txt": "D26 Mon 04 Jan"
+  },
+  "D07": {
+   "id": "D07",
+   "name": "AI performance/budget pass (<=1 ms at 40)",
+   "lane": "WS-D Passengers and AI: Claude-PAX-1/2",
+   "deps": [
+    "D04c"
+   ],
+   "start": 20,
+   "done": 26,
+   "output": "AI perf",
+   "accept": "Budget met",
+   "verify": "Benchmark",
+   "integ": "Implements IPassengerAgent/IRuleCard; AI budget test green",
+   "start_txt": "D20 Tue 29 Dec",
+   "done_txt": "D26 Mon 04 Jan"
+  },
+  "G12": {
+   "id": "G12",
+   "name": "Party Bus asset (post-launch lane, built last)",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G11"
+   ],
+   "start": 20,
+   "done": 24,
+   "output": "Party Bus",
+   "accept": "Budget linter",
+   "verify": "Linter",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D20 Tue 29 Dec",
+   "done_txt": "D24 Sat 02 Jan"
+  },
+  "G13": {
+   "id": "G13",
+   "name": "AI-asset licence log audit + human finishing pass",
+   "lane": "WS-G Art and Animation: AG-ART-1..3 + Meshy (human finish)",
+   "deps": [
+    "G06",
+    "G07",
+    "G09"
+   ],
+   "start": 20,
+   "done": 27,
+   "output": "Audited log",
+   "accept": "100 percent shipped assets logged",
+   "verify": "Log lint",
+   "integ": "Asset budget linter + naming lint green; entry in AI licence log",
+   "start_txt": "D20 Tue 29 Dec",
+   "done_txt": "D27 Tue 05 Jan"
+  },
+  "H05": {
+   "id": "H05",
+   "name": "Mix pass and loudness QA",
+   "lane": "WS-H Audio: Claude-AUD-1 + licensed/generated sources",
+   "deps": [
+    "H02",
+    "H03",
+    "H04"
+   ],
+   "start": 20,
+   "done": 26,
+   "output": "Final mix",
+   "accept": "Loudness within targets",
+   "verify": "Automated loudness render",
+   "integ": "Registered by action ID; coverage script green",
+   "start_txt": "D20 Tue 29 Dec",
+   "done_txt": "D26 Mon 04 Jan"
+  },
+  "K08": {
+   "id": "K08",
+   "name": "Public demo packaging (Stage 1, 5 shifts)",
+   "lane": "WS-K Content and Routes: Claude-CT-1..3",
+   "deps": [
+    "K02",
+    "I04"
+   ],
+   "start": 20,
+   "done": 26,
+   "output": "Demo build",
+   "accept": "Demo completes in ~60 min",
+   "verify": "Playthrough bot",
+   "integ": "Chunk validator green; registered in IRouteSource index",
+   "start_txt": "D20 Tue 29 Dec",
+   "done_txt": "D26 Mon 04 Jan"
+  },
+  "E10": {
+   "id": "E10",
+   "name": "Economy tuning from 50k simulated shifts + telemetry",
+   "lane": "WS-E Economy, Progression and Save: Claude-ECO-1",
+   "deps": [
+    "E05",
+    "E04d"
+   ],
+   "start": 22,
+   "done": 26,
+   "output": "Tuned tables",
+   "accept": "Stage durations in target bands",
+   "verify": "Sim + playtest",
+   "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
+   "start_txt": "D22 Thu 31 Dec",
+   "done_txt": "D26 Mon 04 Jan"
+  },
+  "F08": {
+   "id": "F08",
+   "name": "Localization in-context QA by native reviewers (human)",
+   "lane": "WS-F UI/UX/Accessibility: Claude-UI-1 + AG-local (screens)",
+   "deps": [
+    "F06"
+   ],
+   "start": 22,
+   "done": 27,
+   "output": "Reviewed strings",
+   "accept": "Zero blocking issues",
+   "verify": "Reviewer reports H-7",
+   "integ": "Talks only to contracts + UiBus; all text via ILocalization",
+   "start_txt": "D22 Thu 31 Dec",
+   "done_txt": "D27 Tue 05 Jan"
+  },
+  "J07": {
+   "id": "J07",
+   "name": "Full regression matrix pass 1 (2/3/4/6/8 players, saves, perf)",
+   "lane": "WS-J QA/CI/Automation: Claude-QA-1/2 + AG-local (build farm)",
+   "deps": [
+    "J04",
+    "J06",
+    "A14",
+    "E10"
+   ],
+   "start": 22,
+   "done": 27,
+   "output": "QA report",
+   "accept": "S1=0; S2<=25",
+   "verify": "Report vs QA doc thresholds",
+   "integ": "Jobs required on merge queue; flaky-test quarantine rule",
+   "start_txt": "D22 Thu 31 Dec",
+   "done_txt": "D27 Tue 05 Jan"
+  },
+  "K06": {
+   "id": "K06",
+   "name": "Stage 5 contracts content (open-ended generator)",
+   "lane": "WS-K Content and Routes: Claude-CT-1..3",
+   "deps": [
+    "K05",
+    "E05"
+   ],
+   "start": 22,
+   "done": 27,
+   "output": "Contracts",
+   "accept": "Generates valid endless contracts",
+   "verify": "Property tests",
+   "integ": "Chunk validator green; registered in IRouteSource index",
+   "start_txt": "D22 Thu 31 Dec",
+   "done_txt": "D27 Tue 05 Jan"
+  },
+  "I07": {
+   "id": "I07",
+   "name": "rc branch upload, Steam build review submission, Deck review submission",
+   "lane": "WS-I Steam and Platform: Claude-STM-1 + human (account steps)",
+   "deps": [
+    "J07",
+    "I03"
+   ],
+   "start": 26,
+   "done": 28,
+   "output": "Submitted builds",
+   "accept": "Builds on rc branch",
+   "verify": "SteamCMD + partner portal",
+   "integ": "Behind IPlatformService with mock; secrets only in CI vault",
+   "start_txt": "D26 Mon 04 Jan",
+   "done_txt": "D28 Wed 06 Jan"
+  },
+  "J08": {
+   "id": "J08",
+   "name": "Release-candidate checklist, go/no-go, final regression",
+   "lane": "WS-J QA/CI/Automation: Claude-QA-1/2 + AG-local (build farm)",
+   "deps": [
+    "J07",
+    "I07",
+    "F08",
+    "G13"
+   ],
+   "start": 27,
+   "done": 30,
+   "output": "RC build + report",
+   "accept": "Zero S1/S2 last 3 days",
+   "verify": "Checklist signed",
+   "integ": "Jobs required on merge queue; flaky-test quarantine rule",
+   "start_txt": "D27 Tue 05 Jan",
+   "done_txt": "D30 Fri 08 Jan"
+  }
+ },
+ "features": {
+  "F-001": {
+   "id": "F-001",
+   "cat": "Sim",
+   "name": "Bus kinematic route following along authored corridors",
+   "v2ms": "EA/1.0",
+   "plan": "Spline follower consuming IRouteSource chunks, exports accel to IBusState",
+   "lever": "Chunk format lets routes be authored in parallel",
+   "tasks": [
+    "B02"
+   ],
+   "due": "D6",
+   "status": "NOT STARTED"
+  },
+  "F-002": {
+   "id": "F-002",
+   "cat": "Sim",
+   "name": "Bus-local reference frame for players/objects/passengers",
+   "v2ms": "EA/1.0",
+   "plan": "Option A NetworkTransform local-space children; option B quantised custom packets, chosen by S-02/A03",
+   "lever": "Both options built behind IBusState; spike picks",
+   "tasks": [
+    "B01",
+    "A03"
+   ],
+   "due": "D9",
+   "status": "NOT STARTED"
+  },
+  "F-003": {
+   "id": "F-003",
+   "cat": "Sim",
+   "name": "Lurch force F=-m*k*a_local (k=1.6)",
+   "v2ms": "EA/1.0",
+   "plan": "Force applied per body in bus frame; runtime-tunable k",
+   "lever": "Tuning UI + recorded trajectories",
+   "tasks": [
+    "B03"
+   ],
+   "due": "D7",
+   "status": "NOT STARTED"
+  },
+  "F-004": {
+   "id": "F-004",
+   "cat": "Sim",
+   "name": "Weight shift affecting handling",
+   "v2ms": "EA/1.0",
+   "plan": "Aggregate player mass offset feeds handling profile",
+   "lever": "Shares B03 force model",
+   "tasks": [
+    "B03",
+    "B05"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-005": {
+   "id": "F-005",
+   "cat": "Sim",
+   "name": "Body budget: 60 dynamic roots (12 active passenger, 40 loose, 8 carry proxies)",
+   "v2ms": "EA/1.0",
+   "plan": "IBodyBudget promotion/demotion with hard assertions",
+   "lever": "Runtime asserts + soak",
+   "tasks": [
+    "B04"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-006": {
+   "id": "F-006",
+   "cat": "Sim",
+   "name": "Route chunks 150 m: 12 (Slice/Demo), 36 (EA), 56 (1.0)",
+   "v2ms": "EA/1.0",
+   "plan": "Chunk YAML -> prefab via editor tool; dressing kits; validator",
+   "lever": "Authoring tool + kit-bash + batch agents",
+   "tasks": [
+    "K01",
+    "K02",
+    "K03",
+    "K04",
+    "K05",
+    "G06"
+   ],
+   "due": "D24",
+   "status": "NOT STARTED"
+  },
+  "F-007": {
+   "id": "F-007",
+   "cat": "Sim",
+   "name": "Bus handling profiles for 5 buses",
+   "v2ms": "EA/1.0/Post",
+   "plan": "Data-driven profile assets",
+   "lever": "Data over code",
+   "tasks": [
+    "B05"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-008": {
+   "id": "F-008",
+   "cat": "Sim",
+   "name": "Bus damage states and mechanical failures",
+   "v2ms": "EA/1.0",
+   "plan": "Failure hooks driving Mechanic station and visuals",
+   "lever": "Shared with F-034",
+   "tasks": [
+    "B06",
+    "G04"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-010": {
+   "id": "F-010",
+   "cat": "Net",
+   "name": "Steam lobbies, invites, join",
+   "v2ms": "EA",
+   "plan": "ISessionService over ITransportAdapter",
+   "lever": "Develop on Unity Transport, swap to Steam after S-01",
+   "tasks": [
+    "A02",
+    "A01"
+   ],
+   "due": "D6",
+   "status": "NOT STARTED"
+  },
+  "F-011": {
+   "id": "F-011",
+   "cat": "Net",
+   "name": "Steam transport with relay (SDR/P2P)",
+   "v2ms": "EA",
+   "plan": "Result of S-01; fallback thin wrapper on ISteamNetworkingSockets",
+   "lever": "Three candidates spiked in parallel",
+   "tasks": [
+    "A01"
+   ],
+   "due": "D4",
+   "status": "NOT STARTED"
+  },
+  "F-012": {
+   "id": "F-012",
+   "cat": "Net",
+   "name": "Host-authoritative listen server, 2-8 players",
+   "v2ms": "EA",
+   "plan": "Authority table per Architecture 3",
+   "lever": "Contracts fix authority up front",
+   "tasks": [
+    "A02",
+    "A03"
+   ],
+   "due": "D9",
+   "status": "NOT STARTED"
+  },
+  "F-013": {
+   "id": "F-013",
+   "cat": "Net",
+   "name": "Owner-authoritative player movement in bus frame with host validation",
+   "v2ms": "EA",
+   "plan": "Owner-auth + correction blend 150 ms",
+   "lever": "Harness tests",
+   "tasks": [
+    "A03"
+   ],
+   "due": "D9",
+   "status": "NOT STARTED"
+  },
+  "F-014": {
+   "id": "F-014",
+   "cat": "Net",
+   "name": "Bus replication and driver prediction",
+   "v2ms": "EA",
+   "plan": "Prediction + reconcile; driver-authority bus fallback keeping same feel",
+   "lever": "S-03 measured",
+   "tasks": [
+    "A04"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-015": {
+   "id": "F-015",
+   "cat": "Net",
+   "name": "Loose-object replication",
+   "v2ms": "EA",
+   "plan": "Host physics, 20 Hz while awake",
+   "lever": "Bandwidth capture",
+   "tasks": [
+    "A05"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-016": {
+   "id": "F-016",
+   "cat": "Net",
+   "name": "Grab/throw intent with host-validated impulse",
+   "v2ms": "EA",
+   "plan": "Intent RPC, host clamps and applies",
+   "lever": "Bots validate",
+   "tasks": [
+    "A05",
+    "C02"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-017": {
+   "id": "F-017",
+   "cat": "Net",
+   "name": "Cosmetic client ragdolls with root reconciliation",
+   "v2ms": "EA",
+   "plan": "RagdollStart(impulse,seed); blend to host root <2 s",
+   "lever": "Local-only simulation",
+   "tasks": [
+    "C02",
+    "A05"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-018": {
+   "id": "F-018",
+   "cat": "Net",
+   "name": "Tiered passenger replication",
+   "v2ms": "EA",
+   "plan": "10 Hz state, 20 Hz active roots",
+   "lever": "Delta + quantisation",
+   "tasks": [
+    "A06",
+    "A10"
+   ],
+   "due": "D18",
+   "status": "NOT STARTED"
+  },
+  "F-019": {
+   "id": "F-019",
+   "cat": "Net",
+   "name": "Reconnect/rejoin token (5 min)",
+   "v2ms": "EA",
+   "plan": "Rejoin token + Clunky Auto cover",
+   "lever": "Forced-disconnect automation",
+   "tasks": [
+    "A07"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-020": {
+   "id": "F-020",
+   "cat": "Net",
+   "name": "Late join at stops",
+   "v2ms": "EA",
+   "plan": "Full-state snapshot <=250 KB",
+   "lever": "Snapshot tests",
+   "tasks": [
+    "A07"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-021": {
+   "id": "F-021",
+   "cat": "Net",
+   "name": "Host-loss recovery with checkpoint mirror",
+   "v2ms": "EA",
+   "plan": "Mirror blob each stop; Host from last stop",
+   "lever": "Host-kill automation",
+   "tasks": [
+    "A08",
+    "E06"
+   ],
+   "due": "D16",
+   "status": "NOT STARTED"
+  },
+  "F-022": {
+   "id": "F-022",
+   "cat": "Net",
+   "name": "Steam Voice",
+   "v2ms": "EA",
+   "plan": "Steam Voice behind interface; ping-only play supported",
+   "lever": "Mock + real",
+   "tasks": [
+    "A11"
+   ],
+   "due": "D16",
+   "status": "NOT STARTED"
+  },
+  "F-023": {
+   "id": "F-023",
+   "cat": "Net",
+   "name": "Ping wheel (8 pings)",
+   "v2ms": "EA",
+   "plan": "Reliable ping events + HUD",
+   "lever": "Shares HUD framework",
+   "tasks": [
+    "A11",
+    "F03"
+   ],
+   "due": "D16",
+   "status": "NOT STARTED"
+  },
+  "F-024": {
+   "id": "F-024",
+   "cat": "Net",
+   "name": "Anti-grief: kick, vote-kick, mute, throw clamps, rate limits",
+   "v2ms": "EA",
+   "plan": "Security layer + adversarial tests",
+   "lever": "Adversarial test generation",
+   "tasks": [
+    "A12"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-025": {
+   "id": "F-025",
+   "cat": "Net",
+   "name": "Net diagnostics overlay and Copy diagnostics",
+   "v2ms": "EA",
+   "plan": "Overlay: RTT, loss, KB/s, tick lag",
+   "lever": "Built Day 2-5",
+   "tasks": [
+    "A09"
+   ],
+   "due": "D5",
+   "status": "NOT STARTED"
+  },
+  "F-026": {
+   "id": "F-026",
+   "cat": "Net",
+   "name": "Version handshake",
+   "v2ms": "EA",
+   "plan": "buildId check at join",
+   "lever": "Trivial",
+   "tasks": [
+    "A02"
+   ],
+   "due": "D6",
+   "status": "NOT STARTED"
+  },
+  "F-027": {
+   "id": "F-027",
+   "cat": "Net",
+   "name": "Desync detection and resync",
+   "v2ms": "EA",
+   "plan": "Position hash every 5 s, full-state refresh",
+   "lever": "Soak bots",
+   "tasks": [
+    "A13"
+   ],
+   "due": "D22",
+   "status": "NOT STARTED"
+  },
+  "F-028": {
+   "id": "F-028",
+   "cat": "Net",
+   "name": "Bandwidth budget <=40 KB/s p95",
+   "v2ms": "EA",
+   "plan": "Compression, sleeping suppression, rate tiers",
+   "lever": "Estimator tool already running",
+   "tasks": [
+    "A10"
+   ],
+   "due": "D18",
+   "status": "IN PROGRESS (tooling)"
+  },
+  "F-030": {
+   "id": "F-030",
+   "cat": "Stations",
+   "name": "Driver station",
+   "v2ms": "EA",
+   "plan": "See C10",
+   "lever": "One agent per station in parallel",
+   "tasks": [
+    "C10"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-031": {
+   "id": "F-031",
+   "cat": "Stations",
+   "name": "Navigator station",
+   "v2ms": "EA",
+   "plan": "See C11",
+   "lever": "Parallel",
+   "tasks": [
+    "C11"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-032": {
+   "id": "F-032",
+   "cat": "Stations",
+   "name": "Conductor station",
+   "v2ms": "EA",
+   "plan": "See C12",
+   "lever": "Parallel",
+   "tasks": [
+    "C12"
+   ],
+   "due": "D13",
+   "status": "NOT STARTED"
+  },
+  "F-033": {
+   "id": "F-033",
+   "cat": "Stations",
+   "name": "Door Operator station",
+   "v2ms": "EA",
+   "plan": "See C13",
+   "lever": "Parallel",
+   "tasks": [
+    "C13"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-034": {
+   "id": "F-034",
+   "cat": "Stations",
+   "name": "Mechanic station",
+   "v2ms": "EA",
+   "plan": "See C14",
+   "lever": "Parallel",
+   "tasks": [
+    "C14",
+    "B06"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-035": {
+   "id": "F-035",
+   "cat": "Stations",
+   "name": "Roof Operator station (light S1, full S2+)",
+   "v2ms": "EA",
+   "plan": "See C15",
+   "lever": "Parallel",
+   "tasks": [
+    "C15"
+   ],
+   "due": "D11",
+   "status": "NOT STARTED"
+  },
+  "F-036": {
+   "id": "F-036",
+   "cat": "Stations",
+   "name": "Entertainer station",
+   "v2ms": "EA",
+   "plan": "See C16",
+   "lever": "Parallel",
+   "tasks": [
+    "C16"
+   ],
+   "due": "D11",
+   "status": "NOT STARTED"
+  },
+  "F-037": {
+   "id": "F-037",
+   "cat": "Stations",
+   "name": "Supervisor station + Rule Card adjudication",
+   "v2ms": "EA",
+   "plan": "See C17",
+   "lever": "Parallel",
+   "tasks": [
+    "C17"
+   ],
+   "due": "D11",
+   "status": "NOT STARTED"
+  },
+  "F-038": {
+   "id": "F-038",
+   "cat": "Stations",
+   "name": "Clunky Auto (60 percent)",
+   "v2ms": "EA",
+   "plan": "Generic auto-operator over IStation",
+   "lever": "One framework for 8 stations",
+   "tasks": [
+    "C04"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-039": {
+   "id": "F-039",
+   "cat": "Stations",
+   "name": "Assignment/swap/double-hatting matrix 2-8",
+   "v2ms": "EA",
+   "plan": "Table-driven assignment, tests per count",
+   "lever": "Table-driven",
+   "tasks": [
+    "C05"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-040": {
+   "id": "F-040",
+   "cat": "Stations",
+   "name": "Hot-Seat challenge (station swap pays Stamps)",
+   "v2ms": "EA",
+   "plan": "Event using assignment system",
+   "lever": "Reuses F-039",
+   "tasks": [
+    "C05"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-050": {
+   "id": "F-050",
+   "cat": "Passengers",
+   "name": "Rule Cards (Want/Peeve/Quirk)",
+   "v2ms": "EA",
+   "plan": "ScriptableObject schema + evaluator",
+   "lever": "Data-driven so archetypes are data",
+   "tasks": [
+    "D01"
+   ],
+   "due": "D5",
+   "status": "NOT STARTED"
+  },
+  "F-051": {
+   "id": "F-051",
+   "cat": "Passengers",
+   "name": "Passenger AI states",
+   "v2ms": "EA",
+   "plan": "Host state machine, 10 Hz staggered",
+   "lever": "Staggered updates",
+   "tasks": [
+    "D02"
+   ],
+   "due": "D8",
+   "status": "NOT STARTED"
+  },
+  "F-052": {
+   "id": "F-052",
+   "cat": "Passengers",
+   "name": "Tiered simulation (12 active)",
+   "v2ms": "EA",
+   "plan": "Promotion by proximity/event",
+   "lever": "Shares F-005",
+   "tasks": [
+    "D02",
+    "B04"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-053": {
+   "id": "F-053",
+   "cat": "Passengers",
+   "name": "Boarding, seating, fares",
+   "v2ms": "EA",
+   "plan": "Boarding system over Conductor/Door contracts",
+   "lever": "Scenario tests",
+   "tasks": [
+    "D03"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-054": {
+   "id": "F-054",
+   "cat": "Passengers",
+   "name": "Mood/Boredom/Needs",
+   "v2ms": "EA",
+   "plan": "Mood model feeding Needs Board",
+   "lever": "Rule-driven",
+   "tasks": [
+    "D06"
+   ],
+   "due": "D22",
+   "status": "NOT STARTED"
+  },
+  "F-055": {
+   "id": "F-055",
+   "cat": "Passengers",
+   "name": "Archetype 1 Carl",
+   "v2ms": "Proto",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04a"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-056": {
+   "id": "F-056",
+   "cat": "Passengers",
+   "name": "Archetype 2 Gertrude",
+   "v2ms": "Proto",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04a"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-057": {
+   "id": "F-057",
+   "cat": "Passengers",
+   "name": "Archetype 3 Zed",
+   "v2ms": "Proto",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04a"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-058": {
+   "id": "F-058",
+   "cat": "Passengers",
+   "name": "Archetype 4 Brad",
+   "v2ms": "Slice",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04a"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-059": {
+   "id": "F-059",
+   "cat": "Passengers",
+   "name": "Archetype 5 Stan",
+   "v2ms": "Slice",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04b"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-060": {
+   "id": "F-060",
+   "cat": "Passengers",
+   "name": "Archetype 6 Sally",
+   "v2ms": "Demo",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04b"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-061": {
+   "id": "F-061",
+   "cat": "Passengers",
+   "name": "Archetype 7 Chad",
+   "v2ms": "EA",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04b"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-062": {
+   "id": "F-062",
+   "cat": "Passengers",
+   "name": "Archetype 8 Karen",
+   "v2ms": "EA",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04b"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-063": {
+   "id": "F-063",
+   "cat": "Passengers",
+   "name": "Archetype 9 Ron and Rhonda (pair)",
+   "v2ms": "1.0",
+   "plan": "Data+rules+pair behaviour",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04c"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-064": {
+   "id": "F-064",
+   "cat": "Passengers",
+   "name": "Archetype 10 Tina",
+   "v2ms": "1.0",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04c"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-065": {
+   "id": "F-065",
+   "cat": "Passengers",
+   "name": "Archetype 11 Ian",
+   "v2ms": "1.0",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04c"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-066": {
+   "id": "F-066",
+   "cat": "Passengers",
+   "name": "Archetype 12 Sid",
+   "v2ms": "1.0",
+   "plan": "Data+rules+variant",
+   "lever": "Batch agent",
+   "tasks": [
+    "D04c"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-067": {
+   "id": "F-067",
+   "cat": "Passengers",
+   "name": "Archetypes 13-16 Rita, Pete, Frank, Cathy (post-launch lane)",
+   "v2ms": "Post",
+   "plan": "Same pipeline, scheduled last, not dropped",
+   "lever": "Same pipeline",
+   "tasks": [
+    "D05"
+   ],
+   "due": "D26",
+   "status": "NOT STARTED"
+  },
+  "F-070": {
+   "id": "F-070",
+   "cat": "Events",
+   "name": "Event Director (pacing, determinism, Chaos Dial, Friendly Force)",
+   "v2ms": "EA",
+   "plan": "Seeded pacing budget",
+   "lever": "Determinism tests",
+   "tasks": [
+    "E03"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-071": {
+   "id": "F-071",
+   "cat": "Events",
+   "name": "Events 1-9",
+   "v2ms": "Slice/EA",
+   "plan": "Data + logic + VFX tell",
+   "lever": "4 parallel batches",
+   "tasks": [
+    "E04a"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-072": {
+   "id": "F-072",
+   "cat": "Events",
+   "name": "Events 10-18",
+   "v2ms": "Demo/EA",
+   "plan": "same",
+   "lever": "Parallel",
+   "tasks": [
+    "E04b"
+   ],
+   "due": "D17",
+   "status": "NOT STARTED"
+  },
+  "F-073": {
+   "id": "F-073",
+   "cat": "Events",
+   "name": "Events 19-27",
+   "v2ms": "EA",
+   "plan": "same",
+   "lever": "Parallel",
+   "tasks": [
+    "E04c"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-074": {
+   "id": "F-074",
+   "cat": "Events",
+   "name": "Events 28-36 (24 EA, 36 at 1.0)",
+   "v2ms": "1.0",
+   "plan": "same",
+   "lever": "Parallel",
+   "tasks": [
+    "E04d"
+   ],
+   "due": "D22",
+   "status": "NOT STARTED"
+  },
+  "F-075": {
+   "id": "F-075",
+   "cat": "Events",
+   "name": "Seasonal events (post-launch)",
+   "v2ms": "Post",
+   "plan": "Same event framework; authored after F-074",
+   "lever": "Framework reuse",
+   "tasks": [
+    "E04d"
+   ],
+   "due": "D22",
+   "status": "NOT STARTED"
+  },
+  "F-076": {
+   "id": "F-076",
+   "cat": "Events",
+   "name": "Tow and Fine",
+   "v2ms": "EA",
+   "plan": "Director override state",
+   "lever": "Shared module",
+   "tasks": [
+    "E09"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-077": {
+   "id": "F-077",
+   "cat": "Events",
+   "name": "Walk-of-Shame scooter",
+   "v2ms": "EA",
+   "plan": "Recovery state",
+   "lever": "Shared module",
+   "tasks": [
+    "E09"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-078": {
+   "id": "F-078",
+   "cat": "Events",
+   "name": "Rest stops",
+   "v2ms": "EA",
+   "plan": "Guaranteed stops from pacing budget",
+   "lever": "Shared module",
+   "tasks": [
+    "E09"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-079": {
+   "id": "F-079",
+   "cat": "Events",
+   "name": "Night quiet mode",
+   "v2ms": "EA",
+   "plan": "Director intensity override",
+   "lever": "Shared module",
+   "tasks": [
+    "E09"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-080": {
+   "id": "F-080",
+   "cat": "Events",
+   "name": "Needs Board",
+   "v2ms": "EA",
+   "plan": "World board + HUD overlay",
+   "lever": "Shared with F-037",
+   "tasks": [
+    "E09",
+    "F03"
+   ],
+   "due": "D15",
+   "status": "NOT STARTED"
+  },
+  "F-081": {
+   "id": "F-081",
+   "cat": "Events",
+   "name": "Chaos Dial",
+   "v2ms": "EA",
+   "plan": "Director parameter + route select UI",
+   "lever": "Parameter",
+   "tasks": [
+    "E03",
+    "F02"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-082": {
+   "id": "F-082",
+   "cat": "Events",
+   "name": "Friendly Force assist",
+   "v2ms": "EA",
+   "plan": "Penalty/timer scaling",
+   "lever": "Parameter",
+   "tasks": [
+    "E03"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-090": {
+   "id": "F-090",
+   "cat": "Economy",
+   "name": "Three currencies (Cash, Reputation, Chaos Stamps)",
+   "v2ms": "EA",
+   "plan": "IEconomyService",
+   "lever": "Property tests",
+   "tasks": [
+    "E02"
+   ],
+   "due": "D8",
+   "status": "NOT STARTED"
+  },
+  "F-091": {
+   "id": "F-091",
+   "cat": "Economy",
+   "name": "Chaos Bonus cap 35 percent, 100/50/25 diminishing",
+   "v2ms": "EA",
+   "plan": "Capped evaluator",
+   "lever": "Property tests",
+   "tasks": [
+    "E02"
+   ],
+   "due": "D8",
+   "status": "NOT STARTED"
+  },
+  "F-092": {
+   "id": "F-092",
+   "cat": "Economy",
+   "name": "Stars rolling average",
+   "v2ms": "EA",
+   "plan": "Defined threshold rule (sim found this undefined)",
+   "lever": "Sim finding",
+   "tasks": [
+    "E02",
+    "E01"
+   ],
+   "due": "D8",
+   "status": "IN PROGRESS (tooling)"
+  },
+  "F-093": {
+   "id": "F-093",
+   "cat": "Economy",
+   "name": "Ranks 1-10",
+   "v2ms": "1.0",
+   "plan": "Rank table-driven",
+   "lever": "Table",
+   "tasks": [
+    "E05"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-094": {
+   "id": "F-094",
+   "cat": "Economy",
+   "name": "Stage gates 1-5",
+   "v2ms": "1.0",
+   "plan": "Table-driven gates",
+   "lever": "Table",
+   "tasks": [
+    "E05"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-095": {
+   "id": "F-095",
+   "cat": "Economy",
+   "name": "Garage/shop and bus purchase",
+   "v2ms": "EA",
+   "plan": "Shop UI over IEconomyService",
+   "lever": "Shared UI",
+   "tasks": [
+    "E05",
+    "F02"
+   ],
+   "due": "D12",
+   "status": "NOT STARTED"
+  },
+  "F-096": {
+   "id": "F-096",
+   "cat": "Economy",
+   "name": "Contracts tiers 1, 2, endgame",
+   "v2ms": "1.0",
+   "plan": "Contract generator",
+   "lever": "Property tests",
+   "tasks": [
+    "E05",
+    "K06"
+   ],
+   "due": "D27",
+   "status": "NOT STARTED"
+  },
+  "F-097": {
+   "id": "F-097",
+   "cat": "Economy",
+   "name": "Cosmetics 60 and 8 emotes (30 at EA)",
+   "v2ms": "EA/1.0",
+   "plan": "Cosmetic definitions + validator",
+   "lever": "Asset batching",
+   "tasks": [
+    "G09",
+    "C07"
+   ],
+   "due": "D25",
+   "status": "NOT STARTED"
+  },
+  "F-098": {
+   "id": "F-098",
+   "cat": "Economy",
+   "name": "Achievements 30 EA / 50 1.0",
+   "v2ms": "EA/1.0",
+   "plan": "Achievement system",
+   "lever": "Definitions as data",
+   "tasks": [
+    "E08"
+   ],
+   "due": "D18",
+   "status": "NOT STARTED"
+  },
+  "F-099": {
+   "id": "F-099",
+   "cat": "Economy",
+   "name": "Company save, mirror, migration",
+   "v2ms": "EA",
+   "plan": "ISaveService",
+   "lever": "Kill tests",
+   "tasks": [
+    "E06"
+   ],
+   "due": "D8",
+   "status": "NOT STARTED"
+  },
+  "F-100": {
+   "id": "F-100",
+   "cat": "Economy",
+   "name": "Profile save and Steam Cloud with conflict dialog",
+   "v2ms": "EA",
+   "plan": "Cloud sync",
+   "lever": "Two-machine test",
+   "tasks": [
+    "E07"
+   ],
+   "due": "D16",
+   "status": "NOT STARTED"
+  },
+  "F-101": {
+   "id": "F-101",
+   "cat": "Economy",
+   "name": "Economy balance (stage durations)",
+   "v2ms": "EA",
+   "plan": "Sim-driven tuning",
+   "lever": "Sim in CI",
+   "tasks": [
+    "E01",
+    "E10"
+   ],
+   "due": "D26",
+   "status": "IN PROGRESS (tooling)"
+  },
+  "F-110": {
+   "id": "F-110",
+   "cat": "Vehicles",
+   "name": "Minibus (10 seats)",
+   "v2ms": "Slice",
+   "plan": "Asset + profile",
+   "lever": "Parallel art",
+   "tasks": [
+    "G04",
+    "B05"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-111": {
+   "id": "F-111",
+   "cat": "Vehicles",
+   "name": "City Bus (24)",
+   "v2ms": "EA",
+   "plan": "Asset + profile",
+   "lever": "Parallel art",
+   "tasks": [
+    "G05",
+    "B05"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-112": {
+   "id": "F-112",
+   "cat": "Vehicles",
+   "name": "Regional Coach (32)",
+   "v2ms": "EA",
+   "plan": "Asset + profile",
+   "lever": "Parallel art",
+   "tasks": [
+    "G10",
+    "B05"
+   ],
+   "due": "D16",
+   "status": "NOT STARTED"
+  },
+  "F-113": {
+   "id": "F-113",
+   "cat": "Vehicles",
+   "name": "Highway Coach (40)",
+   "v2ms": "1.0",
+   "plan": "Asset + profile",
+   "lever": "Parallel art",
+   "tasks": [
+    "G11",
+    "B05"
+   ],
+   "due": "D18",
+   "status": "NOT STARTED"
+  },
+  "F-114": {
+   "id": "F-114",
+   "cat": "Vehicles",
+   "name": "Party Bus (post-launch lane)",
+   "v2ms": "Post",
+   "plan": "Asset + profile, built last, not dropped",
+   "lever": "Same pipeline",
+   "tasks": [
+    "G12",
+    "B05"
+   ],
+   "due": "D24",
+   "status": "NOT STARTED"
+  },
+  "F-115": {
+   "id": "F-115",
+   "cat": "Vehicles",
+   "name": "Player customization and emotes",
+   "v2ms": "EA",
+   "plan": "Customization system",
+   "lever": "Data driven",
+   "tasks": [
+    "C07",
+    "G09"
+   ],
+   "due": "D25",
+   "status": "NOT STARTED"
+  },
+  "F-120": {
+   "id": "F-120",
+   "cat": "Content",
+   "name": "Stage 1 routes",
+   "v2ms": "Slice",
+   "plan": "12 chunks",
+   "lever": "Parallel authoring",
+   "tasks": [
+    "K02"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-121": {
+   "id": "F-121",
+   "cat": "Content",
+   "name": "Stage 2 routes",
+   "v2ms": "EA",
+   "plan": "12 chunks",
+   "lever": "Parallel authoring",
+   "tasks": [
+    "K03"
+   ],
+   "due": "D16",
+   "status": "NOT STARTED"
+  },
+  "F-122": {
+   "id": "F-122",
+   "cat": "Content",
+   "name": "Stage 3 routes",
+   "v2ms": "EA",
+   "plan": "12 chunks",
+   "lever": "Parallel authoring",
+   "tasks": [
+    "K04"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-123": {
+   "id": "F-123",
+   "cat": "Content",
+   "name": "Stage 4 intercity routes",
+   "v2ms": "1.0",
+   "plan": "20 chunks",
+   "lever": "Parallel authoring",
+   "tasks": [
+    "K05"
+   ],
+   "due": "D24",
+   "status": "NOT STARTED"
+  },
+  "F-124": {
+   "id": "F-124",
+   "cat": "Content",
+   "name": "Stage 5 open contracts",
+   "v2ms": "1.0",
+   "plan": "Contract generator",
+   "lever": "Procedural",
+   "tasks": [
+    "K06"
+   ],
+   "due": "D27",
+   "status": "NOT STARTED"
+  },
+  "F-125": {
+   "id": "F-125",
+   "cat": "Content",
+   "name": "Coast region pack (post-launch)",
+   "v2ms": "Post",
+   "plan": "Same chunk pipeline, last",
+   "lever": "Pipeline reuse",
+   "tasks": [
+    "K05"
+   ],
+   "due": "D24",
+   "status": "NOT STARTED"
+  },
+  "F-126": {
+   "id": "F-126",
+   "cat": "Content",
+   "name": "Public demo build",
+   "v2ms": "Demo",
+   "plan": "Stage 1, 5 shifts",
+   "lever": "Packaging script",
+   "tasks": [
+    "K08"
+   ],
+   "due": "D26",
+   "status": "NOT STARTED"
+  },
+  "F-130": {
+   "id": "F-130",
+   "cat": "UI",
+   "name": "Menu architecture",
+   "v2ms": "EA",
+   "plan": "Six screens",
+   "lever": "Shared framework",
+   "tasks": [
+    "F02",
+    "F01"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-131": {
+   "id": "F-131",
+   "cat": "UI",
+   "name": "HUD per station",
+   "v2ms": "EA",
+   "plan": "Per-station HUD",
+   "lever": "Shared framework",
+   "tasks": [
+    "F03"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-132": {
+   "id": "F-132",
+   "cat": "UI",
+   "name": "Results screen / Incident Report card",
+   "v2ms": "EA",
+   "plan": "UI + data",
+   "lever": "Shared",
+   "tasks": [
+    "F02"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-133": {
+   "id": "F-133",
+   "cat": "UI",
+   "name": "Onboarding/tutorial",
+   "v2ms": "EA",
+   "plan": "Tutorial flow",
+   "lever": "Scripted",
+   "tasks": [
+    "F04"
+   ],
+   "due": "D16",
+   "status": "NOT STARTED"
+  },
+  "F-134": {
+   "id": "F-134",
+   "cat": "UI",
+   "name": "Settings (controls, audio, video, language, privacy)",
+   "v2ms": "EA",
+   "plan": "Settings screens",
+   "lever": "Shared",
+   "tasks": [
+    "F02"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-135": {
+   "id": "F-135",
+   "cat": "UI",
+   "name": "Controller navigation and glyphs",
+   "v2ms": "EA",
+   "plan": "Navigation framework",
+   "lever": "Automated tests",
+   "tasks": [
+    "F01",
+    "F07"
+   ],
+   "due": "D24",
+   "status": "NOT STARTED"
+  },
+  "F-136": {
+   "id": "F-136",
+   "cat": "UI",
+   "name": "Accessibility and remapping",
+   "v2ms": "EA",
+   "plan": "Accessibility module",
+   "lever": "Checklist automation",
+   "tasks": [
+    "F05"
+   ],
+   "due": "D14",
+   "status": "NOT STARTED"
+  },
+  "F-137": {
+   "id": "F-137",
+   "cat": "UI",
+   "name": "Localization pipeline",
+   "v2ms": "EA",
+   "plan": "String tables + lint",
+   "lever": "Lint",
+   "tasks": [
+    "L01"
+   ],
+   "due": "D6",
+   "status": "NOT STARTED"
+  },
+  "F-138": {
+   "id": "F-138",
+   "cat": "UI",
+   "name": "Six languages FR DE ES PT-BR ZH-Hans RU",
+   "v2ms": "1.0",
+   "plan": "Machine translation + native review",
+   "lever": "Parallel translation",
+   "tasks": [
+    "F06",
+    "F08"
+   ],
+   "due": "D27",
+   "status": "NOT STARTED"
+  },
+  "F-140": {
+   "id": "F-140",
+   "cat": "Audio",
+   "name": "Audio architecture and ducking",
+   "v2ms": "EA",
+   "plan": "IAudioService",
+   "lever": "Early stub",
+   "tasks": [
+    "H01"
+   ],
+   "due": "D6",
+   "status": "NOT STARTED"
+  },
+  "F-141": {
+   "id": "F-141",
+   "cat": "Audio",
+   "name": "Music (3 regions, garage, results, adaptive)",
+   "v2ms": "EA/1.0",
+   "plan": "Layered stems",
+   "lever": "Generate/license in parallel",
+   "tasks": [
+    "H03"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-142": {
+   "id": "F-142",
+   "cat": "Audio",
+   "name": "SFX (~350)",
+   "v2ms": "EA",
+   "plan": "Coverage-driven list",
+   "lever": "Coverage script",
+   "tasks": [
+    "H02"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-143": {
+   "id": "F-143",
+   "cat": "Audio",
+   "name": "Passenger barks",
+   "v2ms": "EA",
+   "plan": "Per-archetype sets",
+   "lever": "Batch",
+   "tasks": [
+    "H04"
+   ],
+   "due": "D18",
+   "status": "NOT STARTED"
+  },
+  "F-144": {
+   "id": "F-144",
+   "cat": "Audio",
+   "name": "Mix and loudness",
+   "v2ms": "EA",
+   "plan": "Automated loudness render",
+   "lever": "Automation",
+   "tasks": [
+    "H05"
+   ],
+   "due": "D26",
+   "status": "NOT STARTED"
+  },
+  "F-150": {
+   "id": "F-150",
+   "cat": "Visual",
+   "name": "Toybox Transit style bible",
+   "v2ms": "Proto",
+   "plan": "Reference frame",
+   "lever": "Human approval early",
+   "tasks": [
+    "G01"
+   ],
+   "due": "D3",
+   "status": "NOT STARTED"
+  },
+  "F-151": {
+   "id": "F-151",
+   "cat": "Visual",
+   "name": "Shader/comic FX kit and lighting",
+   "v2ms": "Slice",
+   "plan": "Shader library",
+   "lever": "Reusable",
+   "tasks": [
+    "G02"
+   ],
+   "due": "D6",
+   "status": "NOT STARTED"
+  },
+  "F-152": {
+   "id": "F-152",
+   "cat": "Visual",
+   "name": "VFX library",
+   "v2ms": "EA",
+   "plan": "Event tells",
+   "lever": "Parallel",
+   "tasks": [
+    "G08"
+   ],
+   "due": "D22",
+   "status": "NOT STARTED"
+  },
+  "F-153": {
+   "id": "F-153",
+   "cat": "Visual",
+   "name": "Character rig and animation set",
+   "v2ms": "Slice",
+   "plan": "Shared rig + retarget",
+   "lever": "Retargeting",
+   "tasks": [
+    "G03"
+   ],
+   "due": "D8",
+   "status": "NOT STARTED"
+  },
+  "F-154": {
+   "id": "F-154",
+   "cat": "Visual",
+   "name": "Passenger variants",
+   "v2ms": "EA/1.0",
+   "plan": "12 + 4 variants",
+   "lever": "Parallel batches",
+   "tasks": [
+    "G07",
+    "D05"
+   ],
+   "due": "D26",
+   "status": "NOT STARTED"
+  },
+  "F-155": {
+   "id": "F-155",
+   "cat": "Visual",
+   "name": "Environment kits and dressing",
+   "v2ms": "EA/1.0",
+   "plan": "Kit-bash",
+   "lever": "Parallel",
+   "tasks": [
+    "G06"
+   ],
+   "due": "D24",
+   "status": "NOT STARTED"
+  },
+  "F-160": {
+   "id": "F-160",
+   "cat": "Platform",
+   "name": "Steam integration: rich presence, Input, overlay",
+   "v2ms": "EA",
+   "plan": "IPlatformService",
+   "lever": "Mock + real",
+   "tasks": [
+    "I02",
+    "I03"
+   ],
+   "due": "D16",
+   "status": "NOT STARTED"
+  },
+  "F-161": {
+   "id": "F-161",
+   "cat": "Platform",
+   "name": "Steam Timeline markers",
+   "v2ms": "EA",
+   "plan": "ISteamTimeline calls behind interface",
+   "lever": "Mock",
+   "tasks": [
+    "I02"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-162": {
+   "id": "F-162",
+   "cat": "Platform",
+   "name": "Steam Deck compatibility",
+   "v2ms": "EA",
+   "plan": "Review checklist",
+   "lever": "Automated legibility",
+   "tasks": [
+    "I03",
+    "F07"
+   ],
+   "due": "D24",
+   "status": "NOT STARTED"
+  },
+  "F-163": {
+   "id": "F-163",
+   "cat": "Platform",
+   "name": "Steam Playtest and demo apps",
+   "v2ms": "EA",
+   "plan": "Config",
+   "lever": "Scripted",
+   "tasks": [
+    "I04"
+   ],
+   "due": "D18",
+   "status": "NOT STARTED"
+  },
+  "F-164": {
+   "id": "F-164",
+   "cat": "Platform",
+   "name": "Store page, trailer capture, capsules, AI disclosure",
+   "v2ms": "EA",
+   "plan": "Page assets",
+   "lever": "Scripted camera capture",
+   "tasks": [
+    "I06"
+   ],
+   "due": "D22",
+   "status": "NOT STARTED"
+  },
+  "F-165": {
+   "id": "F-165",
+   "cat": "Platform",
+   "name": "Privacy/GDPR, telemetry opt-in, crash reporting",
+   "v2ms": "EA",
+   "plan": "Privacy package",
+   "lever": "Checklist",
+   "tasks": [
+    "I05"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-166": {
+   "id": "F-166",
+   "cat": "Platform",
+   "name": "AI-asset licence log",
+   "v2ms": "EA",
+   "plan": "Log + lint",
+   "lever": "Lint",
+   "tasks": [
+    "G13"
+   ],
+   "due": "D27",
+   "status": "NOT STARTED"
+  },
+  "F-167": {
+   "id": "F-167",
+   "cat": "Platform",
+   "name": "Replay alternative: ghost-cam ring buffer",
+   "v2ms": "Post",
+   "plan": "15 s ring buffer of transforms reusing net snapshot code; built in the Days 27-30 overflow window after Gate E, otherwise stays OPEN on the board",
+   "lever": "Reuses snapshot code from A06",
+   "tasks": [
+    "A14"
+   ],
+   "due": "D26",
+   "status": "NOT STARTED"
+  },
+  "F-170": {
+   "id": "F-170",
+   "cat": "Process",
+   "name": "CI/CD, builds, merge queue",
+   "v2ms": "Proto",
+   "plan": "Pipeline",
+   "lever": "Automation",
+   "tasks": [
+    "J01",
+    "T001"
+   ],
+   "due": "D3",
+   "status": "NOT STARTED"
+  },
+  "F-171": {
+   "id": "F-171",
+   "cat": "Process",
+   "name": "Backup and restore drills",
+   "v2ms": "Proto",
+   "plan": "Mirror remote + drill",
+   "lever": "Script",
+   "tasks": [
+    "T001"
+   ],
+   "due": "D1",
+   "status": "NOT STARTED"
+  },
+  "F-172": {
+   "id": "F-172",
+   "cat": "Process",
+   "name": "Asset naming/versioning lint",
+   "v2ms": "Proto",
+   "plan": "Lint",
+   "lever": "Automation",
+   "tasks": [
+    "T001"
+   ],
+   "due": "D1",
+   "status": "NOT STARTED"
+  },
+  "F-173": {
+   "id": "F-173",
+   "cat": "Process",
+   "name": "Performance budgets and nightly benchmark",
+   "v2ms": "Slice",
+   "plan": "Benchmark flight",
+   "lever": "Automation",
+   "tasks": [
+    "J05",
+    "B07"
+   ],
+   "due": "D30",
+   "status": "NOT STARTED"
+  },
+  "F-174": {
+   "id": "F-174",
+   "cat": "Process",
+   "name": "QA matrix (2/3/4/6/8, net, saves)",
+   "v2ms": "Beta",
+   "plan": "Matrix automation",
+   "lever": "Bots",
+   "tasks": [
+    "J04",
+    "J07"
+   ],
+   "due": "D27",
+   "status": "NOT STARTED"
+  },
+  "F-175": {
+   "id": "F-175",
+   "cat": "Process",
+   "name": "No-softlock chaos-monkey",
+   "v2ms": "Slice",
+   "plan": "Bot suite",
+   "lever": "Bots",
+   "tasks": [
+    "J06"
+   ],
+   "due": "D20",
+   "status": "NOT STARTED"
+  },
+  "F-177": {
+   "id": "F-177",
+   "cat": "Process",
+   "name": "Integration contracts, calibration, harness, soak bots, Steamworks app",
+   "v2ms": "Proto",
+   "plan": "17 contracts + mocks; reference-task calibration; shared harness",
+   "lever": "Contracts remove waiting",
+   "tasks": [
+    "T002",
+    "T003",
+    "T004",
+    "J02",
+    "J03",
+    "C01",
+    "I01"
+   ],
+   "due": "D10",
+   "status": "NOT STARTED"
+  },
+  "F-178": {
+   "id": "F-178",
+   "cat": "Process",
+   "name": "Performance at 40 passengers and physics stress",
+   "v2ms": "EA",
+   "plan": "S-12 captures and fixes",
+   "lever": "Benchmarks in CI",
+   "tasks": [
+    "A14",
+    "D07",
+    "B08"
+   ],
+   "due": "D26",
+   "status": "NOT STARTED"
+  },
+  "F-179": {
+   "id": "F-179",
+   "cat": "Stations",
+   "name": "Station polish and balance hooks",
+   "v2ms": "EA",
+   "plan": "Closed from playtest notes",
+   "lever": "Playtest data",
+   "tasks": [
+    "C06"
+   ],
+   "due": "D18",
+   "status": "NOT STARTED"
+  },
+  "F-176": {
+   "id": "F-176",
+   "cat": "Process",
+   "name": "Release candidate and Steam build submission",
+   "v2ms": "EA",
+   "plan": "Submission",
+   "lever": "Script",
+   "tasks": [
+    "I07",
+    "J08"
+   ],
+   "due": "D30",
+   "status": "NOT STARTED"
+  }
+ }
+}
