@@ -1,4 +1,4 @@
-# Production environment readiness (2026-12-09)
+﻿# Production environment readiness (2026-12-09)
 
 Method: read-only inspection. Nothing was installed, deleted, initialised or reconfigured. Only new files created: this report and `Reports/proposed.gitignore` (proposal, not active). "Verified" = I ran/observed it this session; "Not verified" = could not be checked.
 
@@ -89,6 +89,18 @@ Method: read-only inspection. Nothing was installed, deleted, initialised or rec
 - **Unity tests were NOT run:** the contracts package has no test `.asmdef`, so Unity sees zero tests. Adding one means editing the frozen package (AGENTS.md rule 3), so it needs a decision record / owner approval. `editmode`/`playmode` modes remain unverified.
 - `UNITY_EXE` is still not set persistently; Game/ is not yet in git, and the original `.gitignore` already covers `Library/`, `Logs/`, `UserSettings/`.
 - C: free is now ~9.0 GB (editor/hub activity); the project itself lives on D:.
+
+## Addendum 2: Git initialised (owner approved "git init")
+- Backup first: `D:\TerribleTransitCo\_backup_pre_git\tree` (file copy, 264 files = source count, excluding Unity Library/Logs/UserSettings) and `gitignore.original`.
+- `secret_scan.py`: "no secrets found". `git init -b main`, `git lfs install --local` (repo-local only; global git config untouched, existing user.name/email used).
+- `.gitignore` replaced by the reviewed proposal; both `.csproj` files under `Tests/Contracts.DotNet` are now tracked; no Library/Logs/bin/obj/log leaked; 32 `.meta` files tracked; no LFS files yet.
+- Baseline commit `5f7728d` on `main` (156 files), working tree clean. No remote configured. `run_all.py` re-run afterwards: all 5 checks PASS (incl. 52/52 .NET tests).
+- Git blockers removed except: no remote / `gh`. AGENTS.md says never work on `main`, so feature branches `agent/<lane>/<TASK-ID>-<slug>` come next.
+- Remaining restrictions: Unity test asmdef decision, `run_unity.ps1` wait bug, `gh`, C: space.
+
+## Addendum 3: Unity EditMode tests (ENV01/ENV02)
+- `run_unity.ps1` fixed (branch `agent/tools/ENV01-run-unity-wait`).
+- Test asmdef added to contracts package with decision record `DR-0001` (branch `agent/contracts/ENV02-test-asmdef`, no version bump, flagged). `run_unity.ps1 -Mode editmode` on 6000.4.0f1: exit 0, **52/52 passed** in Unity (`Reports/editmode.xml`). PlayMode and build not verified.
 
 ## Verdict
 **READY WITH RESTRICTIONS** (updated after the addendum above; the first version of this report said NOT READY because no Unity project existed). Unity 6000.4.0f1 compiles the project in batchmode. Restrictions until resolved: no git repo (AGENTS.md workflow unusable), no Unity test asmdef (Unity tests can't run), `run_unity.ps1` wait bug, no `gh`, C: nearly full. Do not start feature work before git init and the test-asmdef decision.
