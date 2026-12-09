@@ -20,6 +20,9 @@ namespace TerribleTransit.Stations
     {
         public const int SolverIterations = 20, SolverVelocityIterations = 10;
         public const float MaxAngularVelocity = 20f, BoneLinearDamping = 0.05f, BoneAngularDamping = 0.4f, MaxDepenetrationVelocity = 3f, ProjectionDistance = 0.05f, ProjectionAngle = 10f;
+        /// <summary>Stability floor for every principal inertia (kg*m^2) and as a share of the largest axis. PROVISIONAL, not anatomical: light elongated bones otherwise let the
+        /// joint solver blow past its limits (measured in Unity PlayMode at 50 Hz: ~130 deg excess without a floor; 12-21 deg with 0.04; 0.02 gave erratic results between runs).</summary>
+        public const float MinBoneInertia = 0.04f, MinInertiaShareOfLargest = 0.5f;
         static PhysicsMaterial _mat;
         static PhysicsMaterial Mat { get { if (_mat == null) _mat = new PhysicsMaterial("RagdollBone") { dynamicFriction = 0.6f, staticFriction = 0.6f, bounciness = 0f, hideFlags = HideFlags.HideAndDontSave }; return _mat; } }
 
@@ -39,6 +42,8 @@ namespace TerribleTransit.Stations
                 var rb = go.AddComponent<Rigidbody>(); rb.mass = spec.Mass; rb.linearDamping = BoneLinearDamping; rb.angularDamping = BoneAngularDamping;
                 rb.maxAngularVelocity = MaxAngularVelocity; rb.maxDepenetrationVelocity = MaxDepenetrationVelocity; rb.solverIterations = SolverIterations; rb.solverVelocityIterations = SolverVelocityIterations;
                 rb.interpolation = RigidbodyInterpolation.None; rb.collisionDetectionMode = CollisionDetectionMode.Discrete; rb.isKinematic = true; rb.useGravity = true;
+                var t = rb.inertiaTensor; float lo = Mathf.Max(Mathf.Max(t.x, Mathf.Max(t.y, t.z)) * MinInertiaShareOfLargest, MinBoneInertia);
+                rb.inertiaTensor = new Vector3(Mathf.Max(t.x, lo), Mathf.Max(t.y, lo), Mathf.Max(t.z, lo));
                 var bone = new RagdollBone { Spec = spec, Transform = go.transform, Body = rb, Collider = col };
                 if (spec.Parent != null)
                 {

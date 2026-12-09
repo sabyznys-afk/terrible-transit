@@ -69,7 +69,19 @@ namespace TerribleTransit.Stations.PlayModeTests
         [Test] public void Joint_Limits_Hold_During_A_Hard_Fall()
         {
             Floor(); var c = Spawn(Vector3.zero); c.Knock(new Vector3(0, 0, 900f)); float worst = float.NegativeInfinity;
-            for (int i = 0; i < 300; i++) { Physics.Simulate(Dt); worst = Mathf.Max(worst, MaxJointExceed(c)); }
+            var perBone = new Dictionary<string, float>(); var over = new Dictionary<string, int>();
+            for (int i = 0; i < 300; i++)
+            {
+                Physics.Simulate(Dt); worst = Mathf.Max(worst, MaxJointExceed(c));
+                foreach (var b in c.Bones)
+                {
+                    if (b.ParentIndex < 0) continue;
+                    float ex = Quaternion.Angle(Quaternion.identity, Quaternion.Inverse(c.Bones[b.ParentIndex].Transform.rotation) * b.Transform.rotation) - b.Spec.MaxJointAngle;
+                    if (!perBone.ContainsKey(b.Name) || ex > perBone[b.Name]) perBone[b.Name] = ex;
+                    if (ex > 15f) { over.TryGetValue(b.Name, out int k); over[b.Name] = k + 1; }
+                }
+            }
+            foreach (var kv in perBone) if (kv.Value > 0f) Debug.Log($"C02 ragdoll joint diag: {kv.Key} worst excess {kv.Value:0.0} deg, steps over +15: {(over.TryGetValue(kv.Key, out int k2) ? k2 : 0)}/300");
             Debug.Log($"C02 ragdoll joint limits (MEASURED): worst excess over the conservative per-joint bound = {worst:0.0} deg (negative = inside)");
             Assert.Less(worst, 15f, "limb angles within limits + 15 deg tolerance");
         }
@@ -86,7 +98,7 @@ namespace TerribleTransit.Stations.PlayModeTests
                 float speed = 20f + (float)rnd.NextDouble() * 30f; const float crateMass = 60f; c.Knock(new Vector3((float)rnd.NextDouble() * 200f - 100f, 0, crateMass * speed));
                 float maxZ = float.MinValue; for (int i = 0; i < 100; i++) { Physics.Simulate(Dt); foreach (var b in c.Bones) maxZ = Mathf.Max(maxZ, b.Transform.position.z); }
                 if (maxZ > 3.2f) tunnelled++; else blocked++;
-                Object.DestroyImmediate(c.gameObject); _spawned.Remove(c.gameObject); Object.DestroyImmediate(wall); Object.DestroyImmediate(floor); _spawned.Remove(floor);
+                var dead = c.gameObject; _spawned.Remove(dead); Object.DestroyImmediate(dead); Object.DestroyImmediate(wall); Object.DestroyImmediate(floor); _spawned.Remove(floor);
             }
             return blocked;
         }
@@ -144,10 +156,10 @@ namespace TerribleTransit.Stations.PlayModeTests
                 for (int i = 0; i < 400; i++)
                 {
                     v = Mathf.Max(0f, v - decel * Dt); prb.linearVelocity = new Vector3(0, 0, v); Physics.Simulate(Dt); maxSpeed = Mathf.Max(maxSpeed, MaxSpeed(c));
-                    foreach (var b in c.Bones) { Assert.IsTrue(Finite(b.Transform.position)); Assert.Greater(b.Collider.bounds.min.y, -0.15f, "no bone through the platform"); }
+                    foreach (var b in c.Bones) { Assert.IsTrue(Finite(b.Transform.position)); if (b.Collider.bounds.min.y < -0.08f) Debug.Log($"C02 ragdoll platform diag: decel {decel} step {i} {b.Name} lowest {b.Collider.bounds.min.y:0.000} speed {b.Body.linearVelocity.magnitude:0.0}"); Assert.Greater(b.Collider.bounds.min.y, -0.15f, "no bone through the platform"); }
                 }
                 float slide = (c.Pelvis.Transform.position.z - plat.transform.position.z) - z0;
-                Object.DestroyImmediate(c.gameObject); _spawned.Remove(c.gameObject); Object.DestroyImmediate(plat); return slide;
+                var dead = c.gameObject; _spawned.Remove(dead); Object.DestroyImmediate(dead); Object.DestroyImmediate(plat); return slide;
             }
             float gentle = Slide(2f, out float gs), hard = Slide(12f, out float hs);
             Debug.Log($"C02 ragdoll lurch (MEASURED, platform 10 m/s, mu 0.6 nominal): decel 2 -> pelvis slid {gentle:0.00} m (max bone speed {gs:0.0}); decel 12 -> slid {hard:0.00} m (max bone speed {hs:0.0})");
@@ -160,7 +172,7 @@ namespace TerribleTransit.Stations.PlayModeTests
             for (int i = 0; i < 12; i++) { var c = Spawn(new Vector3(i * 2f, 0, 0), budget, i + 1); Assert.IsTrue(c.Knock(Vector3.zero)); list.Add(c); }
             var extra = Spawn(new Vector3(0, 0, 4f), budget, 99); Assert.IsFalse(extra.Knock(Vector3.zero)); Assert.AreEqual(RagdollPhase.Animated, extra.Phase); foreach (var b in extra.Bones) Assert.IsTrue(b.Body.isKinematic);
             Assert.AreEqual(12, budget.Count(BodyKind.ActivePassenger)); Assert.IsFalse(extra.Knock(new Vector3(float.NaN, 0, 0)));
-            Object.DestroyImmediate(list[0].gameObject); _spawned.Remove(list[0].gameObject); Assert.AreEqual(11, budget.Count(BodyKind.ActivePassenger), "destroy releases the budget");
+            var first = list[0].gameObject; _spawned.Remove(first); Object.DestroyImmediate(first); Assert.AreEqual(11, budget.Count(BodyKind.ActivePassenger), "destroy releases the budget");
         }
 
         [Test] public void Destroy_Mid_Recovery_Leaves_No_Errors_Bodies_Or_Budget()
