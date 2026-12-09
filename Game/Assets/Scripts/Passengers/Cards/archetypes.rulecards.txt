@@ -1,0 +1,129 @@
+# 16 archetype Rule Cards. PLACEHOLDER values: D04a-c own the real tuning. Keys are string-table keys (L01).
+
+card: carl
+archetype: carl
+want_key: card.carl.want
+peeve_key: card.carl.peeve
+quirk_key: card.carl.quirk
+want: bus.speed_kph >= 10
+peeve: bus.lurch_g > 50
+
+card: gertrude
+archetype: gertrude
+want_key: card.gertrude.want
+peeve_key: card.gertrude.peeve
+quirk_key: card.gertrude.quirk
+want: bus.noise >= 11
+peeve: bus.cleanliness > 53
+
+card: zed
+archetype: zed
+want_key: card.zed.want
+peeve_key: card.zed.peeve
+quirk_key: card.zed.quirk
+want: bus.temperature >= 12
+peeve: seat.taken_ratio > 56
+
+card: brad
+archetype: brad
+want_key: card.brad.want
+peeve_key: card.brad.peeve
+quirk_key: card.brad.quirk
+want: bus.lurch_g >= 13
+peeve: music.volume > 59
+
+card: stan
+archetype: stan
+want_key: card.stan.want
+peeve_key: card.stan.peeve
+quirk_key: card.stan.quirk
+want: bus.cleanliness >= 14
+peeve: time.since_stop_s > 62
+
+card: sally
+archetype: sally
+want_key: card.sally.want
+peeve_key: card.sally.peeve
+quirk_key: card.sally.quirk
+want: seat.taken_ratio >= 15
+peeve: bus.speed_kph > 65
+
+card: chad
+archetype: chad
+want_key: card.chad.want
+peeve_key: card.chad.peeve
+quirk_key: card.chad.quirk
+want: music.volume >= 16
+peeve: bus.noise > 68
+
+card: karen
+archetype: karen
+want_key: card.karen.want
+peeve_key: card.karen.peeve
+quirk_key: card.karen.quirk
+want: time.since_stop_s >= 17
+peeve: bus.temperature > 71
+
+card: ron_and_rhonda
+archetype: ron_and_rhonda
+want_key: card.ron_and_rhonda.want
+peeve_key: card.ron_and_rhonda.peeve
+quirk_key: card.ron_and_rhonda.quirk
+want: bus.speed_kph >= 18
+peeve: bus.lurch_g > 74
+
+card: tina
+archetype: tina
+want_key: card.tina.want
+peeve_key: card.tina.peeve
+quirk_key: card.tina.quirk
+want: bus.noise >= 19
+peeve: bus.cleanliness > 77
+
+card: ian
+archetype: ian
+want_key: card.ian.want
+peeve_key: card.ian.peeve
+quirk_key: card.ian.quirk
+want: bus.temperature >= 20
+peeve: seat.taken_ratio > 80
+
+card: sid
+archetype: sid
+want_key: card.sid.want
+peeve_key: card.sid.peeve
+quirk_key: card.sid.quirk
+want: bus.lurch_g >= 21
+peeve: music.volume > 83
+
+card: rita
+archetype: rita
+want_key: card.rita.want
+peeve_key: card.rita.peeve
+quirk_key: card.rita.quirk
+want: bus.cleanliness >= 22
+peeve: time.since_stop_s > 86
+
+card: pete
+archetype: pete
+want_key: card.pete.want
+peeve_key: card.pete.peeve
+quirk_key: card.pete.quirk
+want: seat.taken_ratio >= 23
+peeve: bus.speed_kph > 89
+
+card: frank
+archetype: frank
+want_key: card.frank.want
+peeve_key: card.frank.peeve
+quirk_key: card.frank.quirk
+want: music.volume >= 24
+peeve: bus.noise > 92
+
+card: cathy
+archetype: cathy
+want_key: card.cathy.want
+peeve_key: card.cathy.peeve
+quirk_key: card.cathy.quirk
+want: time.since_stop_s >= 25
+peeve: bus.temperature > 95
