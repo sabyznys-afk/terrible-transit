@@ -2,7 +2,9 @@
 
 A physics-comedy co-op bus game for 2 to 8 players, built in Unity 6.3.
 
-**Where it stands:** early development. Game logic and tests exist; there is no playable scene and no screenshots yet.
+**Where it stands:** early development. A first drivable demo exists (placeholder boxes, one route, driver only).
+
+![Demo scene](img/demo.png)
 
 ```mermaid
 flowchart LR

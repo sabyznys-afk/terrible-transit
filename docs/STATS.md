@@ -2,12 +2,12 @@
 
 Every graph says how its numbers were made: **MEASURED** (timed on real hardware), **SIMULATED** (run in game code), **MODEL** (calculated from assumptions).
 
-> **FPS has not been measured.** There is no playable scene yet, so any FPS figure would be invented. The measured performance number so far is physics time per step.
+> **FPS has not been measured.** The demo scene is placeholder boxes, so a frame rate from it would say nothing about the game. The measured performance number so far is physics time per step.
 
 | Check | Result |
 |---|---|
 | Unity EditMode tests | **555 / 555** passed (last local run) |
-| Unity PlayMode tests | **24 / 24** passed (last local run) |
+| Unity PlayMode tests | **25 / 25** passed (last local run) |
 
 ## Performance
 ![Physics cost](img/physics.svg)

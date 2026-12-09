@@ -22,6 +22,7 @@
 - [AI Skills Registry](../Documentation/AI_SKILLS_REGISTRY.md)
 - [Complete Verification Matrix](../Documentation/COMPLETE_VERIFICATION_MATRIX.md)
 - [DR-0001: Add a test assembly definition to the contracts package](../Documentation/Decisions/DR-0001-contracts-test-asmdef.md)
+- [DR-0002: B01 jitter limit applies after the pile has settled](../Documentation/Decisions/DR-0002-b01-jitter-settling.md)
 - [Final Production Readiness Report (planning stage)](../Documentation/FINAL_PRODUCTION_READINESS_REPORT.md)
 - [GitHub and DevOps Guide](../Documentation/GITHUB_AND_DEVOPS_GUIDE.md)
 - [Master Design and Content Bible](../Documentation/MASTER_DESIGN_AND_CONTENT_BIBLE.md)

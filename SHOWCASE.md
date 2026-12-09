@@ -2,14 +2,29 @@
 
 A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone works a station on one badly run bus.
 
-> **State (2026-12-09): early development.** Game logic and automated tests exist. There is **no playable scene, no art and no screenshots yet**.
+> **State (2026-12-09): early development.** There is a first drivable demo with placeholder boxes. No art, no sound, no passengers in the scene and no multiplayer yet.
+
+![First drivable demo: bus on the Downtown Loop with the driver HUD](docs/img/demo.png)
+
+*Captured by the automated test from the demo scene.*
+
+## Play the demo
+
+Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play. To build a Windows executable (`Game/Build/TerribleTransit.exe`), run `Tools/Build/run_unity.ps1 -Mode build`.
+
+| Key | Gamepad | Action |
+|---|---|---|
+| W / S / A / D or arrows | left stick | throttle, brake, steer |
+| E | A | leave or take the wheel (nobody driving = Clunky Auto) |
+| R | Start | restart the route |
+| Esc | | quit |
 
 ## What works in code today
 
 | Area | What exists | Not there yet |
 |---|---|---|
-| Driving | Driver input drives the bus along a route; per-bus handling; falls back to a "Clunky Auto" when nobody drives | Playable scene, tuning by play |
-| Driver cockpit | Input adapter, speed/next-stop HUD, enter and leave the seat | Mounted in a game scene; new Input System is switched off |
+| Driving | Driver input drives the bus along a route; per-bus handling; falls back to a "Clunky Auto" when nobody drives | Tuning by play |
+| Driver cockpit | Input adapter, speed/next-stop HUD, enter and leave the seat | New Input System is switched off; the demo uses the old one |
 | Stations | Rules for all eight: driver, navigator, conductor, door, mechanic, roof, entertainer, supervisor | Only the driver is wired to the world |
 | Passengers | 16 archetypes with different behaviour (boarding, seats, complaints, getting off) | Models, animation, real traits from design |
 | Grab and throw | Real PhysX tests: continuous collision stopped 100 of 100 thrown crates at a thin wall | In-game hands and carrying |
@@ -22,14 +37,14 @@ A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone 
 | Check | Result on `main` |
 |---|---|
 | Unity EditMode | 555 / 555 passed |
-| Unity PlayMode | 24 / 24 passed |
+| Unity PlayMode | 25 / 25 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.
 
 ## Graphs
 
-Each graph states whether its numbers are **measured**, **simulated** or a **model**. See [docs/STATS.md](docs/STATS.md). **FPS has not been measured**, because there is nothing to render yet.
+Each graph states whether its numbers are **measured**, **simulated** or a **model**. See [docs/STATS.md](docs/STATS.md). **FPS has not been measured**: placeholder boxes would say nothing about the real game.
 
 ![Physics cost per step](docs/img/physics.svg)
 ![Braking distance](docs/img/braking.svg)

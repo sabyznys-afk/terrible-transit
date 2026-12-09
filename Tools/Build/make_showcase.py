@@ -89,7 +89,7 @@ for label, f in (("EditMode", "editmode.xml"), ("PlayMode", "playmode.xml")):
 
 Every graph says how its numbers were made: **MEASURED** (timed on real hardware), **SIMULATED** (run in game code), **MODEL** (calculated from assumptions).
 
-> **FPS has not been measured.** There is no playable scene yet, so any FPS figure would be invented. The measured performance number so far is physics time per step.
+> **FPS has not been measured.** The demo scene is placeholder boxes, so a frame rate from it would say nothing about the game. The measured performance number so far is physics time per step.
 
 | Check | Result |
 |---|---|
@@ -127,7 +127,9 @@ for head, pat in (("Start here", "*.md"), ("Design and production", "Documentati
 
 A physics-comedy co-op bus game for 2 to 8 players, built in Unity 6.3.
 
-**Where it stands:** early development. Game logic and tests exist; there is no playable scene and no screenshots yet.
+**Where it stands:** early development. A first drivable demo exists (placeholder boxes, one route, driver only).
+
+![Demo scene](img/demo.png)
 
 ```mermaid
 flowchart LR
