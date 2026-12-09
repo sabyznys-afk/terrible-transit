@@ -1,0 +1,6 @@
+# Stage 2, RouteD_Ridge, chunk 3 (authored by script for K03; edit freely)
+id: s2d_c03
+stage: 2
+generate:
+  kind: straight
+stops: [0.4]

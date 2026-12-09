@@ -1,0 +1,8 @@
+# Stage 2, RouteC_Harbour, chunk 0 (authored by script for K03; edit freely)
+id: s2c_c00
+stage: 2
+start: [0, 0, 0]
+heading_degrees: 0
+generate:
+  kind: straight
+stops: [0.4]
