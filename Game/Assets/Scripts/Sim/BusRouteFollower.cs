@@ -25,10 +25,15 @@ namespace TerribleTransit.Sim
 
         // ---- control (host) ----
         public const float MaxSpeedMps = 50f;
+        public float TopSpeedMps { get; set; } = MaxSpeedMps;
         public float TargetSpeedMps { get; set; }
         public float MaxAccelMps2 { get; set; } = 3f;
         public float MaxBrakeMps2 { get; set; } = 5f;
         public bool AtEnd { get; private set; }
+
+        /// <summary>Applies accel/brake/top speed of a handling profile (B05). Type/profile id on IBusState stay as constructed: use ForProfile to build.</summary>
+        public void ApplyProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); MaxAccelMps2 = p.MaxAccelMps2; MaxBrakeMps2 = p.MaxBrakeMps2; TopSpeedMps = p.MaxSpeedMps; }
+        public static BusRouteFollower ForProfile(IRouteSource route, HandlingProfile p) { var b = new BusRouteFollower(route, p.Type, p.Id); b.ApplyProfile(p); return b; }
 
         // ---- IBusState ----
         public Float3 Position { get; private set; }
@@ -46,7 +51,7 @@ namespace TerribleTransit.Sim
         public void Step(float dt = FixedDt)
         {
             if (!(dt > 0f)) return;
-            float want = float.IsNaN(TargetSpeedMps) ? 0f : Math.Min(MaxSpeedMps, Math.Max(0f, TargetSpeedMps));   // NaN/inf/negative commands are sanitised (found by the chaos monkey)
+            float want = float.IsNaN(TargetSpeedMps) ? 0f : Math.Min(Math.Min(MaxSpeedMps, TopSpeedMps), Math.Max(0f, TargetSpeedMps));   // NaN/inf/negative commands are sanitised (found by the chaos monkey)
             _speed = want > _speed ? Math.Min(want, _speed + MaxAccelMps2 * dt) : Math.Max(want, _speed - MaxBrakeMps2 * dt);
             _distInChunk += _speed * dt;
             while (true)
