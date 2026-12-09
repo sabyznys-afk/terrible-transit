@@ -1,0 +1,8 @@
+# English (reference language). Keys: area.name, lowercase.
+menu.play = Play
+menu.quit = Quit
+hud.speed = Speed: {0} km/h
+hud.stop_next = Next stop in {0} m
+station.interact.driver = Take the wheel
+station.interact.navigator = Read the map
+card.carl.want = Carl wants a quiet ride

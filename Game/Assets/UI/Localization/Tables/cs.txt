@@ -1,0 +1,8 @@
+# Cestina. Stejne klice jako en.txt, stejne zastupne symboly {0}.
+menu.play = Hrat
+menu.quit = Konec
+hud.speed = Rychlost: {0} km/h
+hud.stop_next = Dalsi zastavka za {0} m
+station.interact.driver = Chytit volant
+station.interact.navigator = Cist mapu
+card.carl.want = Carl chce klidnou jizdu

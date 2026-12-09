@@ -7,6 +7,8 @@ def run(name, cmd, cwd=R):
 run("schedule", [sys.executable, str(V/"schedule_v3.py"), "--check"])
 run("skills", [sys.executable, str(V/"validate_skills.py")])
 run("plan-consistency", [sys.executable, str(V/"check_plan.py")])
+run("hardcoded-text-selftest", [sys.executable, str(R/"Tools/Validation/check_hardcoded_text.py"), "--self-test"])
+run("hardcoded-text-lint", [sys.executable, str(R/"Tools/Validation/check_hardcoded_text.py")])
 run("economy-sim-smoke", [sys.executable, str(R/"Tools/Simulation/economy_sim.py"), "--help"])
 if shutil.which("dotnet"): run("contracts-dotnet", ["dotnet", "test", str(R/"Tests/Contracts.DotNet/Contracts.Tests.csproj"), "--nologo", "-v", "q"])
 else: res.append(("contracts-dotnet", None, ["SKIPPED: dotnet not installed"]))
