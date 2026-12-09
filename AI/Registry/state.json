@@ -33,7 +33,7 @@
  },
  "C02": {
   "agent": "claude-code",
-  "status": "in_progress"
+  "status": "done"
  },
  "C04": {
   "agent": "claude-code",
