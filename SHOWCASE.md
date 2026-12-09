@@ -2,13 +2,15 @@
 
 A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone works a station on one badly run bus.
 
-> **State (2026-12-09): early development.** There is a first drivable demo with placeholder boxes. No art, no sound, no passengers in the scene and no multiplayer yet.
+> **State (2026-12-09): early development.** There is a first drivable demo with placeholder boxes: drive the route, stop at stops, pick up passengers. No art, no sound and no multiplayer yet.
 
-![First drivable demo: bus on the Downtown Loop with the driver HUD](docs/img/demo.png)
+![Demo: the bus halted at a stop with four passengers aboard](docs/img/demo.png)
 
 *Captured by the automated test from the demo scene.*
 
 ## Play the demo
+
+Stop within 12 m of a yellow stop sign to let people off and on; they board one at a time and pay a fare. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The bus has no roof so you can see inside.
 
 Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play. To build a Windows executable (`Game/Build/TerribleTransit.exe`), run `Tools/Build/run_unity.ps1 -Mode build`.
 
@@ -37,7 +39,7 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 | Check | Result on `main` |
 |---|---|
 | Unity EditMode | 555 / 555 passed |
-| Unity PlayMode | 25 / 25 passed |
+| Unity PlayMode | 30 / 30 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.

@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using TerribleTransit.Contracts;
@@ -15,25 +14,29 @@ namespace TerribleTransit.Game.PlayModeTests
     {
         sealed class Scripted : IInputService, IAxisInputSource
         {
-            public float Throttle, Steer;
+            public float Throttle, Steer, Brake;
             public bool Pressed(string a, PlayerId p) => false; public string GlyphFor(string a) => a;
-            public float Axis(string a, PlayerId p) => a == DriverActions.Throttle ? Throttle : a == DriverActions.Steer ? Steer : 0f;
+            public float Axis(string a, PlayerId p) => a == DriverActions.Throttle ? Throttle : a == DriverActions.Steer ? Steer : a == DriverActions.Brake ? Brake : 0f;
         }
 
-        float _scale; HashSet<GameObject> _before;
-        [SetUp] public void SetUp() { _scale = Time.timeScale; Time.timeScale = 4f; _before = new HashSet<GameObject>(Roots()); }
+        float _scale; Scene _previous, _isolated;
 
-        // The demo spawns root objects (bus with a collider, street, camera, canvases): remove all of them so later physics tests start clean.
+        // The demo runs in its own scene with its own PhysX world. The B01 pile benchmark is chaotic and gives a different result
+        // (1.15 cm alone, 4.27 cm after this test, MEASURED) if the default physics scene was used before it.
+        [SetUp] public void SetUp()
+        {
+            _scale = Time.timeScale; Time.timeScale = 4f; _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("DemoTest", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);   // everything the demo spawns lands here
+        }
+
         [UnityTearDown] public IEnumerator TearDown()
         {
             Time.timeScale = _scale;
-            foreach (var go in Roots()) if (go != null && !_before.Contains(go)) Object.Destroy(go);
-            yield return null;
-        }
-
-        static IEnumerable<GameObject> Roots()
-        {
-            for (int i = 0; i < SceneManager.sceneCount; i++) { var sc = SceneManager.GetSceneAt(i); if (sc.isLoaded) foreach (var go in sc.GetRootGameObjects()) yield return go; }
+            SceneManager.SetActiveScene(_previous);
+            var demo = SceneManager.GetSceneByPath("Assets/Scenes/Demo.unity");
+            if (demo.isLoaded) yield return SceneManager.UnloadSceneAsync(demo);
+            yield return SceneManager.UnloadSceneAsync(_isolated);
         }
 
         static IEnumerator Sim(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
@@ -41,7 +44,7 @@ namespace TerribleTransit.Game.PlayModeTests
         [UnityTest] public IEnumerator Demo_Scene_Loads_Player_Drives_Leaves_The_Wheel_And_A_Picture_Is_Saved()
         {
 #if UNITY_EDITOR
-            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
 #else
             yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
 #endif
@@ -60,8 +63,23 @@ namespace TerribleTransit.Game.PlayModeTests
             input.Steer = 0f;
             Assert.IsTrue(game.Hud.gameObject.activeSelf, "HUD visible at the wheel");
 
-            yield return null;
+            // drive back to the start and stop at the first stop like a player would
+            game.SpawnBus(input);
+            float stop = game.Shift.StopDistance(0), limit = Time.time + 60f;
+            while (Time.time < limit && !(game.Shift.DockedStop == 0))
+            {
+                float left = stop - game.BusDistance, speed = game.Bus.Controller.Bus.SpeedKph / 3.6f;
+                float want = left > 1f ? Mathf.Min(10f, Mathf.Sqrt(2f * 2f * left)) : 0f;
+                input.Throttle = speed < want - 0.2f ? 0.7f : 0f; input.Brake = speed > want + 0.2f || want <= 0f ? 0.6f : 0f;
+                yield return null;
+            }
+            Assert.AreEqual(0, game.Shift.DockedStop, "stopped at the first stop (bus at " + game.BusDistance + " m, stop " + stop + " m)");
+            input.Throttle = 0f; input.Brake = 1f; yield return Sim(15f);
+            Assert.Greater(game.Shift.Aboard, 0, "passengers boarded"); Assert.Greater(game.Shift.Fares, 0);
+            Assert.IsNull(game.BusVisual.GetComponentInChildren<CapsuleCollider>(), "passenger figures have no colliders");
+            Assert.Greater(game.BusVisual.GetComponentsInChildren<MeshFilter>().Length, 10, "figures are drawn in the bus");
             Save(game);
+            input.Brake = 0f;
 
             game.ToggleSeat(); input.Throttle = 1f; yield return Sim(10f);
             Assert.IsTrue(game.Cockpit.Operator.IsNone);

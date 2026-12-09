@@ -31,6 +31,8 @@ namespace TerribleTransit.Build
             game.BusMaterial = Mat("Bus", new Color(0.85f, 0.30f, 0.12f));
             game.GlassMaterial = Mat("Glass", new Color(0.20f, 0.32f, 0.45f));
             game.WheelMaterial = Mat("Wheel", new Color(0.06f, 0.06f, 0.06f));
+            game.PassengerMaterial = Mat("Passenger", new Color(0.20f, 0.70f, 0.75f));
+            game.AngryMaterial = Mat("Angry", new Color(0.90f, 0.08f, 0.08f));
             if (game.RouteChunks.Length == 0 || game.RouteChunks.Any(c => c == null) || game.StringsEn == null || game.StringsCs == null) throw new System.Exception("demo scene: missing route or string assets");
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

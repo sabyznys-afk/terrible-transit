@@ -1,7 +1,7 @@
 {
     "name": "TerribleTransit.Game.PlayModeTests",
     "rootNamespace": "TerribleTransit.Game.PlayModeTests",
-    "references": [ "TerribleTransit.Contracts", "TerribleTransit.Game", "TerribleTransit.Stations", "TerribleTransit.Sim", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "references": [ "TerribleTransit.Contracts", "TerribleTransit.Game", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Passengers", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
     "includePlatforms": [],
     "overrideReferences": true,
     "precompiledReferences": [ "nunit.framework.dll" ],

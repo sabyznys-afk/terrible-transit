@@ -7,8 +7,11 @@ Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (1
 - [ ] **B01 jitter:** host physics passes (p95 0.36 ms of 4 ms at 60 bodies). Jitter, judged 5 s after cruising starts ([DR-0002](Documentation/Decisions/DR-0002-b01-jitter-settling.md)), is 2.64 cm against 2 cm: one crate slipping off the top of the pile. Tune loose-body physics.
 - [ ] **Ragdoll:** two PlayMode tests fail (joint overshoots by 42 degrees on a hard hit, limit 15; a foot sinks 19 cm into a moving floor, limit 15). Candidates: TGS solver or a smaller physics step, both project-wide.
 - [x] **First playable scene:** `Assets/Scenes/Demo.unity`, driver only.
+- [x] **Stops and passengers in the demo:** boarding, alighting, fares, moods. Numbers are provisional.
 - [ ] **Try the demo by hand:** keyboard and gamepad controls are not covered by automated tests.
-- [ ] **Demo next:** stop at bus stops, board passengers, show them in the bus.
+- [ ] **Demo next:** doors and conductor as playable stations, sound, end-of-route summary.
+- [ ] **Passenger seat counters:** `PassengerSimulation.Alight` on a still-boarding passenger processed by `BoardingFlow.RunQueue` would count their seat as freed although it was never taken. Not reachable in the demo.
+- [ ] **B01 benchmark isolation:** its jitter result depends on what used the default physics scene before it (1.15 cm alone, 4.27 cm after the demo test). The demo test now uses its own physics scene; the benchmark itself should too.
 
 The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence: [Reports/b01_profiler_evidence.md](Reports/b01_profiler_evidence.md).
 

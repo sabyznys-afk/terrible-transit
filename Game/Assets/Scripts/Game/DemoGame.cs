@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Contracts;
 using TerribleTransit.Localization;
+using TerribleTransit.Passengers;
 using TerribleTransit.Routes;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
@@ -17,7 +18,7 @@ namespace TerribleTransit.Game
     public sealed class DemoGame : MonoBehaviour
     {
         public TextAsset[] RouteChunks; public TextAsset StringsEn, StringsCs;
-        public Material RoadMaterial, BlockMaterial, StopMaterial, GroundMaterial, BusMaterial, GlassMaterial, WheelMaterial;
+        public Material RoadMaterial, BlockMaterial, StopMaterial, GroundMaterial, BusMaterial, GlassMaterial, WheelMaterial, PassengerMaterial, AngryMaterial;
         public float SpeedLimitMps = 13.9f;   // 50 km/h, PROVISIONAL
 
         public static readonly PlayerId LocalPlayer = new PlayerId(1);
@@ -27,8 +28,11 @@ namespace TerribleTransit.Game
         public Camera Camera { get; private set; }
         public Canvas HelpCanvas { get; private set; }
         public Transform BusVisual { get; private set; }
+        public DemoShift Shift { get; private set; }
 
-        RouteSource _route; ILocalization _loc; Text _help;
+        RouteSource _route; ILocalization _loc; Text _help, _status;
+        readonly Dictionary<int, MeshRenderer> _figures = new Dictionary<int, MeshRenderer>();
+        List<float> _stopDistances; List<Vector3> _stopPlaces; List<Quaternion> _stopFacing;
         DriverInputBehaviour _input; GameObject _world;
         Vector3 _prevPos, _curPos; Quaternion _prevRot, _curRot;
 
@@ -43,6 +47,7 @@ namespace TerribleTransit.Game
             loc.Add(StringTable.Parse("en", StringsEn.text).Value); loc.Add(StringTable.Parse("cs", StringsCs.text).Value); _loc = loc;
 
             RouteScenery.Build(_route, RoadMaterial, BlockMaterial, StopMaterial, GroundMaterial);
+            FindStops();
 
             var cam = new GameObject("ChaseCamera", typeof(Camera), typeof(AudioListener)); Camera = cam.GetComponent<Camera>(); Camera.farClipPlane = 600f;
             var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
@@ -61,6 +66,7 @@ namespace TerribleTransit.Game
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, HandlingProfiles.City); Bus.SpeedLimitMps = SpeedLimitMps;
             Cockpit = DriverCockpit.Create(sim.transform, new StationRegistry(), Bus, new Vector3(-0.7f, 0f, 4.5f));
+            _figures.Clear(); Shift = new DemoShift(_stopDistances);
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, LocalPlayer, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = LocalPlayer;
             Cockpit.Interact(LocalPlayer);
@@ -71,6 +77,93 @@ namespace TerribleTransit.Game
             PlaceCamera(true);
         }
 
+        void FindStops()
+        {
+            _stopDistances = new List<float>(); _stopPlaces = new List<Vector3>(); _stopFacing = new List<Quaternion>();
+            float before = 0f;
+            for (int c = 0; c < _route.ChunkCount; c++)
+            {
+                float length = _route.GetChunk(c).Value.LengthMeters;
+                foreach (var t in _route.StopPositions(c))
+                {
+                    var p = _route.Sample(c, t);
+                    var fwd = new Vector3(p.Tangent.X, p.Tangent.Y, p.Tangent.Z).normalized;
+                    _stopDistances.Add(before + t * length);
+                    _stopPlaces.Add(new Vector3(p.Position.X, p.Position.Y, p.Position.Z) + Vector3.Cross(Vector3.up, fwd) * (RouteScenery.RoadHalfWidthM + 1.2f));
+                    _stopFacing.Add(Quaternion.LookRotation(fwd));
+                }
+                before += length;
+            }
+        }
+
+        /// <summary>Metres driven along the route.</summary>
+        public float BusDistance
+        {
+            get
+            {
+                var b = Bus.Controller.Bus; float d = 0f;
+                for (int c = 0; c < b.RouteChunk; c++) d += _route.GetChunk(c).Value.LengthMeters;
+                return d + b.RouteT * _route.GetChunk(b.RouteChunk).Value.LengthMeters;
+            }
+        }
+
+        void FixedUpdate()
+        {
+            if (Bus == null || Shift == null) return;
+            var b = Bus.Controller.Bus;
+            Shift.Tick(Time.fixedDeltaTime, BusDistance, b.SpeedKph / 3.6f, b);
+        }
+
+        // Passengers are capsules: in a row at their stop, in a seat or in the aisle once aboard, red when upset.
+        void DrawPassengers()
+        {
+            var seen = new HashSet<int>();
+            for (int s = 0; s < Shift.StopCount; s++)
+            {
+                var queue = Shift.Waiting(s);
+                for (int i = 0; i < queue.Count; i++)
+                    Figure(queue[i].Id, _world.transform, _stopPlaces[s] + _stopFacing[s] * new Vector3(0f, 0.8f, -1.5f - i * 0.8f), PassengerMaterial, seen);
+            }
+            int seat = 0, standing = 0;
+            foreach (var a in Shift.Sim.Agents)
+            {
+                if (a.State == PassengerState.Alighted) continue;
+                Vector3 at;
+                if (a.HoldsSeat) { at = new Vector3(seat % 2 == 0 ? -0.75f : 0.75f, 1.75f, 3.6f - (seat / 2) * 1.1f); seat++; }
+                else { at = new Vector3(0f, 2.0f, 3.2f - standing * 0.9f); standing++; }
+                Figure(a.Id, BusVisual, at, a.State == PassengerState.Agitated ? AngryMaterial : PassengerMaterial, seen);
+            }
+            var gone = _figures.Keys.Where(k => !seen.Contains(k)).ToList();
+            foreach (var k in gone) { if (_figures[k] != null) Destroy(_figures[k].gameObject); _figures.Remove(k); }
+        }
+
+        void Figure(int id, Transform parent, Vector3 localPosition, Material material, HashSet<int> seen)
+        {
+            seen.Add(id);
+            if (!_figures.TryGetValue(id, out var r) || r == null)
+            {
+                var g = GameObject.CreatePrimitive(PrimitiveType.Capsule); g.name = "Passenger" + id; Destroy(g.GetComponent<Collider>());
+                g.transform.localScale = new Vector3(0.55f, 0.7f, 0.55f);
+                r = g.GetComponent<MeshRenderer>(); _figures[id] = r;
+            }
+            if (r.transform.parent != parent) r.transform.SetParent(parent, false);
+            r.transform.localPosition = localPosition;
+            if (r.sharedMaterial != material) r.sharedMaterial = material;
+        }
+
+        string Status()
+        {
+            var lines = new List<string> { string.Format(_loc.T("game.shift.score"), Shift.Aboard, DemoShift.Capacity, Shift.Delivered, Shift.Fares) };
+            int next = Shift.NextStop;
+            if (Shift.Boarding) lines.Add(_loc.T("game.shift.boarding"));
+            else if (Shift.DockedStop >= 0) lines.Add(_loc.T("game.shift.go"));
+            else if (next >= 0 && Shift.StopDistance(next) - BusDistance < 60f) lines.Add(string.Format(_loc.T("game.shift.brake"), Shift.Waiting(next).Count));
+            else if (next >= 0) lines.Add(string.Format(_loc.T("game.shift.waiting"), Shift.Waiting(next).Count));
+            if (Shift.Angry > 0) lines.Add(string.Format(_loc.T("game.shift.angry"), Shift.Angry));
+            if (Shift.Missed + Shift.LeftAngry > 0) lines.Add(string.Format(_loc.T("game.shift.lost"), Shift.Missed, Shift.LeftAngry));
+            return string.Join("\n", lines);
+        }
+
         public void ToggleSeat()
         {
             if (Cockpit.Operator == LocalPlayer) Cockpit.Leave(LocalPlayer); else Cockpit.Interact(LocalPlayer);
@@ -79,10 +172,10 @@ namespace TerribleTransit.Game
         Transform BuildBusVisual(Transform parent)
         {
             var root = new GameObject("BusVisual").transform; root.SetParent(parent, false);
-            RouteScenery.Box(root, "Body", new Vector3(0f, 1.6f, 0f), Quaternion.identity, new Vector3(2.5f, 2.4f, 11f), BusMaterial);
-            RouteScenery.Box(root, "Windows", new Vector3(0f, 2.1f, -0.2f), Quaternion.identity, new Vector3(2.55f, 0.8f, 9.4f), GlassMaterial);
-            RouteScenery.Box(root, "Windscreen", new Vector3(0f, 1.9f, 5.5f), Quaternion.identity, new Vector3(2.3f, 1.3f, 0.06f), GlassMaterial);
-            RouteScenery.Box(root, "RearWindow", new Vector3(0f, 2.1f, -5.5f), Quaternion.identity, new Vector3(2f, 0.8f, 0.06f), GlassMaterial);
+            RouteScenery.Box(root, "Floor", new Vector3(0f, 0.85f, 0f), Quaternion.identity, new Vector3(2.5f, 0.9f, 11f), BusMaterial);
+            foreach (var x in new[] { -1.2f, 1.2f }) RouteScenery.Box(root, "Side", new Vector3(x, 1.5f, 0f), Quaternion.identity, new Vector3(0.1f, 0.4f, 11f), BusMaterial);
+            RouteScenery.Box(root, "Front", new Vector3(0f, 1.9f, 5.45f), Quaternion.identity, new Vector3(2.5f, 1.2f, 0.1f), BusMaterial);
+            RouteScenery.Box(root, "Windscreen", new Vector3(0f, 2.1f, 5.51f), Quaternion.identity, new Vector3(2.3f, 0.7f, 0.06f), GlassMaterial);
             foreach (var x in new[] { -0.9f, 0.9f }) RouteScenery.Box(root, "TailLight", new Vector3(x, 0.9f, -5.5f), Quaternion.identity, new Vector3(0.35f, 0.2f, 0.07f), StopMaterial);
             foreach (var x in new[] { -1.2f, 1.2f }) foreach (var z in new[] { -3.8f, 3.8f })
                 RouteScenery.Box(root, "Wheel", new Vector3(x, 0.45f, z), Quaternion.identity, new Vector3(0.35f, 0.9f, 0.9f), WheelMaterial);
@@ -97,6 +190,9 @@ namespace TerribleTransit.Game
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f); rt.anchoredPosition = new Vector2(-24f, 24f); rt.sizeDelta = new Vector2(520f, 150f);
             t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = 20; t.color = Color.white; t.alignment = TextAnchor.LowerRight; t.raycastTarget = false;
             _help = t;
+            var s = Instantiate(t, go.transform); s.name = "StatusText"; var sr = s.rectTransform;
+            sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0f, 1f); sr.anchoredPosition = new Vector2(24f, -64f); sr.sizeDelta = new Vector2(430f, 190f);
+            s.alignment = TextAnchor.UpperLeft; s.fontSize = 22; _status = s;
         }
 
         void Update()
@@ -110,6 +206,7 @@ namespace TerribleTransit.Game
             if (Cockpit.Operator != LocalPlayer) lines.Insert(0, _loc.T("game.autopilot"));
             if (Bus.Controller.Bus.AtEnd) lines.Insert(0, _loc.T("game.route_end"));
             var text = string.Join("\n", lines); if (_help.text != text) _help.text = text;
+            var status = Status(); if (_status.text != status) _status.text = status;
         }
 
         // The bus moves in FixedUpdate; the picture interpolates between the last two poses so it stays smooth at any frame rate.
@@ -119,6 +216,7 @@ namespace TerribleTransit.Game
             if (Bus.transform.position != _curPos || Bus.transform.rotation != _curRot) { _prevPos = _curPos; _prevRot = _curRot; _curPos = Bus.transform.position; _curRot = Bus.transform.rotation; }
             float a = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
             BusVisual.SetPositionAndRotation(Vector3.Lerp(_prevPos, _curPos, a), Quaternion.Slerp(_prevRot, _curRot, a));
+            DrawPassengers();
             PlaceCamera(false);
         }
 
