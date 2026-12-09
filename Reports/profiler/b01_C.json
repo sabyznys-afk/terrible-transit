@@ -1,0 +1,159 @@
+{
+    "id": "C",
+    "title": "C. Vehicle interaction stress (thrown crates)",
+    "description": "Curved route, 24 passengers, 48 crates (40 loose + 8 carry) thrown every 6 steps (10 per sim second) with GrabState.ThrowVelocity (up to 14 m/s, ContinuousDynamic) inside the moving bus-local volume, with lurch forces applied.",
+    "hardware": "12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM; GPU NVIDIA GeForce RTX 4060 (Direct3D11); Windows 11  (10.0.26300); Unity 6000.4.0f1; Unity Editor PlayMode, Mono JIT, code optimization = Release, batchmode=True",
+    "unity": "6000.4.0f1",
+    "passengers": 24,
+    "loose": 40,
+    "carry": 8,
+    "warmupSteps": 180,
+    "stepsPerFrame": 1,
+    "stepsMeasured": 3000,
+    "frames": 2999,
+    "maxRoots": 60,
+    "maxActivePassengers": 12,
+    "throws": 500,
+    "escapes": 6,
+    "chunkReached": 5,
+    "jitterWindowSteps": 0,
+    "visuals": false,
+    "busAtEnd": false,
+    "simSeconds": 50.00000260770321,
+    "wallSeconds": 2.7339978,
+    "zeroGcFrameFraction": 0.0,
+    "jitterCm": NaN,
+    "liveManagedMbStart": 530.50390625,
+    "liveManagedMbEnd": 530.71484375,
+    "monoUsedMbStart": 530.50390625,
+    "monoUsedMbEnd": 530.71484375,
+    "totalUsedMbStart": 734.6779823303223,
+    "totalUsedMbEnd": 734.8817977905273,
+    "gcUsedMbStart": 530.88671875,
+    "gcUsedMbEnd": 530.97265625,
+    "liveSlopeKbPerMin": NaN,
+    "totalUsedSlopeKbPerMin": NaN,
+    "netAllocLogicBytes": 0,
+    "netAllocPhysBytes": 0,
+    "physStepMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "simulateMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "logicMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "physicsSimulateInternalMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "physicsProcessingInternalMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "mainThreadMs": {
+        "n": 2999,
+        "mean": 0.7140675558519508,
+        "min": 0.422,
+        "p50": 0.6911999999999999,
+        "p95": 1.0087,
+        "max": 3.1854999999999999
+    },
+    "frameWallMs": {
+        "n": 2999,
+        "mean": 0.7167869289763237,
+        "min": 0.4215999999956921,
+        "p50": 0.6927999999959411,
+        "p95": 1.0185000000006995,
+        "max": 3.3756999999994266
+    },
+    "gcBytesFrame": {
+        "n": 2999,
+        "mean": 591.0070023341113,
+        "min": 458.0,
+        "p50": 458.0,
+        "p95": 458.0,
+        "max": 197258.0
+    },
+    "gcAllocCountFrame": {
+        "n": 2999,
+        "mean": 11.055351783927977,
+        "min": 11.0,
+        "p50": 11.0,
+        "p95": 11.0,
+        "max": 18.0
+    },
+    "drawCalls": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "setPassCalls": {
+        "n": 2999,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+    },
+    "triangles": {
+        "n": 2999,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+    },
+    "ftCpuMainMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "ftCpuRenderMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "ftGpuMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "checkpoints": []
+}

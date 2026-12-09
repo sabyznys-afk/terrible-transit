@@ -1,0 +1,6 @@
+{
+    "lines": [
+        "- Runtime API capture (UnityEngine.Profiling.Profiler.logFile + enableBinaryLog + enabled) of workload A, 360 steps: `Reports/profiler/b01_playmode_normal.raw` size 16338006 bytes; Profiler enabled adds overhead so its timing (phys p95 NaN ms) is NOT used in the tables",
+        "- ProfilerDriver.SaveProfile (.data, editor profiler buffer): `Reports/profiler/b01_playmode_normal.data` size 4 bytes"
+    ]
+}

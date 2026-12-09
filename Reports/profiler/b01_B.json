@@ -1,0 +1,159 @@
+{
+    "id": "B",
+    "title": "B. High load, 60 dynamic bodies",
+    "description": "Straight route (accelerate, long constant-speed cruise, brake). BodyBudget filled to its F-005 limits: 12 active passengers (forced agitated) + 40 loose + 8 carry proxies = 60 dynamic roots; 40 passengers total (28 kinematic); 8 stations. Used for the acceptance gate (host physics <= 4 ms, jitter <= 2 cm).",
+    "hardware": "12th Gen Intel(R) Core(TM) i5-12400F, 12 logical cores, 32557 MB RAM; GPU NVIDIA GeForce RTX 4060 (Direct3D11); Windows 11  (10.0.26300); Unity 6000.4.0f1; Unity Editor PlayMode, Mono JIT, code optimization = Release, batchmode=True",
+    "unity": "6000.4.0f1",
+    "passengers": 40,
+    "loose": 40,
+    "carry": 8,
+    "warmupSteps": 180,
+    "stepsPerFrame": 1,
+    "stepsMeasured": 3000,
+    "frames": 2999,
+    "maxRoots": 60,
+    "maxActivePassengers": 12,
+    "throws": 0,
+    "escapes": 0,
+    "chunkReached": 5,
+    "jitterWindowSteps": 1892,
+    "visuals": true,
+    "busAtEnd": false,
+    "simSeconds": 50.00000260770321,
+    "wallSeconds": 3.8733929,
+    "zeroGcFrameFraction": 0.0,
+    "jitterCm": 52.18900442123413,
+    "liveManagedMbStart": 530.50390625,
+    "liveManagedMbEnd": 530.8203125,
+    "monoUsedMbStart": 530.50390625,
+    "monoUsedMbEnd": 530.8203125,
+    "totalUsedMbStart": 745.3752012252808,
+    "totalUsedMbEnd": 745.7224073410034,
+    "gcUsedMbStart": 530.86328125,
+    "gcUsedMbEnd": 531.20703125,
+    "liveSlopeKbPerMin": NaN,
+    "totalUsedSlopeKbPerMin": NaN,
+    "netAllocLogicBytes": 0,
+    "netAllocPhysBytes": 0,
+    "physStepMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "simulateMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "logicMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "physicsSimulateInternalMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "physicsProcessingInternalMs": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "mainThreadMs": {
+        "n": 2999,
+        "mean": 1.0822672557519145,
+        "min": 0.826,
+        "p50": 1.0227,
+        "p95": 1.494,
+        "max": 3.5016
+    },
+    "frameWallMs": {
+        "n": 2999,
+        "mean": 1.0852076358786234,
+        "min": 0.827499999999759,
+        "p50": 1.0232999999999493,
+        "p95": 1.4930000000035194,
+        "max": 3.9590999999958855
+    },
+    "gcBytesFrame": {
+        "n": 2999,
+        "mean": 660.2300766922308,
+        "min": 458.0,
+        "p50": 458.0,
+        "p95": 458.0,
+        "max": 295658.0
+    },
+    "gcAllocCountFrame": {
+        "n": 2999,
+        "mean": 11.152717572524175,
+        "min": 11.0,
+        "p50": 11.0,
+        "p95": 11.0,
+        "max": 24.0
+    },
+    "drawCalls": {
+        "n": 0,
+        "mean": NaN,
+        "min": NaN,
+        "p50": NaN,
+        "p95": NaN,
+        "max": NaN
+    },
+    "setPassCalls": {
+        "n": 2999,
+        "mean": 1.0,
+        "min": 1.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+    },
+    "triangles": {
+        "n": 2999,
+        "mean": 32329.467155718572,
+        "min": 32216.0,
+        "p50": 32216.0,
+        "p95": 33880.0,
+        "max": 33880.0
+    },
+    "ftCpuMainMs": {
+        "n": 2999,
+        "mean": 1.1234022340780246,
+        "min": 0.7435,
+        "p50": 0.9223,
+        "p95": 1.3438,
+        "max": 442.8838
+    },
+    "ftCpuRenderMs": {
+        "n": 2999,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+    },
+    "ftGpuMs": {
+        "n": 2999,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+    },
+    "checkpoints": []
+}
