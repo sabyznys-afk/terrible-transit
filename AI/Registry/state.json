@@ -2,5 +2,9 @@
  "T002": {
   "agent": "claude-code",
   "status": "in_progress"
+ },
+ "T003": {
+  "agent": "claude-code",
+  "status": "done"
  }
 }
