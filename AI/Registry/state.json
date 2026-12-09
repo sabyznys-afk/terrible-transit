@@ -111,6 +111,10 @@
   "agent": "claude-code",
   "status": "done"
  },
+ "K04": {
+  "agent": "claude-code",
+  "status": "done"
+ },
  "L01": {
   "agent": "claude-code",
   "status": "done"
