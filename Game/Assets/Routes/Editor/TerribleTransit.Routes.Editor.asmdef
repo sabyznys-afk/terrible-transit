@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Routes.Editor",
+  "rootNamespace": "TerribleTransit.Routes.Editor",
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Routes" ],
+  "includePlatforms": [ "Editor" ], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": false, "autoReferenced": false,
+  "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}

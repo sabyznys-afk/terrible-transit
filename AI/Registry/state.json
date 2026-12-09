@@ -7,6 +7,10 @@
   "agent": "claude-code",
   "status": "done"
  },
+ "K01": {
+  "agent": "claude-code",
+  "status": "done"
+ },
  "T002": {
   "agent": "claude-code",
   "status": "in_progress"

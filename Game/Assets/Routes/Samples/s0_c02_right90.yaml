@@ -1,0 +1,7 @@
+# Sample 3: gentle right hand bend.
+id: s0_c02
+stage: 1
+generate:
+  kind: arc
+  turn_degrees: 90
+stops: []
