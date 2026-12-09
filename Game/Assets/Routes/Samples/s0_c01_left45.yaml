@@ -1,0 +1,7 @@
+# Sample 2: no start/heading => continues from the previous chunk. Negative turn = left.
+id: s0_c01
+stage: 1
+generate:
+  kind: arc
+  turn_degrees: -45
+stops: [0.3, 0.8]

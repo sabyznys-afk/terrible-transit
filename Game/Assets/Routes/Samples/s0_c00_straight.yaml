@@ -1,0 +1,8 @@
+# Sample 1: authored in ~1 minute. 150 m straight start of the route.
+id: s0_c00
+stage: 1
+start: [0, 0, 0]
+heading_degrees: 0
+generate:
+  kind: straight
+stops: [0.5]
