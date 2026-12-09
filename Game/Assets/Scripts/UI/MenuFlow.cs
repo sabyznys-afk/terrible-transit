@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TerribleTransit.UI
 {
-    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit }
+    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift }
 
     /// <summary>
     /// Menu architecture (F02). Pure logic: each screen is a UiNavigator with focusables; Confirm on an item navigates, Back pops the stack.
@@ -13,6 +13,13 @@ namespace TerribleTransit.UI
     public sealed class MenuFlow
     {
         public sealed class Item { public string Id, LabelKey; public Screen? Goto; public Action Do; public bool Back; }
+        /// <summary>Screens that are shown by the session (SessionMenuBridge), never by controller navigation from Title.</summary>
+        public static bool IsSessionDriven(Screen s) => s == Screen.ConnectionError || s == Screen.HostLost || s == Screen.Reconnecting || s == Screen.InShift;
+        /// <summary>Raised when an item with a session meaning is confirmed (play, ready, start, again, rejoin, endshift). Consumed by SessionMenuBridge.</summary>
+        public event Action<string> Command;
+        /// <summary>Raised after every screen change (from, to), including Back and forced changes.</summary>
+        public event Action<Screen, Screen> ScreenChanged;
+        int _shows;
         readonly Dictionary<Screen, List<Item>> _screens = new Dictionary<Screen, List<Item>>(); readonly Stack<Screen> _stack = new Stack<Screen>();
         UiNavigator _nav; public Screen Current { get; private set; }
         public int ReadyToggles { get; private set; } public bool QuitRequested { get; private set; } public string SelectedRoute { get; private set; } = "route.a";
@@ -20,14 +27,18 @@ namespace TerribleTransit.UI
 
         public MenuFlow()
         {
-            Def(Screen.Title, I("play", "menu.title.play", Screen.Lobby), I("garage", "menu.title.garage", Screen.Garage), I("settings", "menu.title.settings", Screen.Settings), I("quit", "menu.title.quit", Screen.Quit));
+            Def(Screen.Title, new Item { Id = "play", LabelKey = "menu.title.play", Goto = Screen.Lobby, Do = () => Command?.Invoke("play") }, I("garage", "menu.title.garage", Screen.Garage), I("settings", "menu.title.settings", Screen.Settings), I("quit", "menu.title.quit", Screen.Quit));
             Def(Screen.Garage, Bk("back", "menu.common.back"));
-            Def(Screen.Lobby, A("ready", "menu.lobby.ready", () => ReadyToggles++), I("route", "menu.lobby.route", Screen.RouteSelect), I("results", "menu.lobby.finish", Screen.Results), Bk("leave", "menu.lobby.leave"));
+            Def(Screen.Lobby, A("ready", "menu.lobby.ready", () => { ReadyToggles++; Command?.Invoke("ready"); }), I("route", "menu.lobby.route", Screen.RouteSelect), I("results", "menu.lobby.finish", Screen.Results), A("start", "menu.lobby.start", () => Command?.Invoke("start")), Bk("leave", "menu.lobby.leave"));
             Def(Screen.RouteSelect, A("route.a", "menu.route.a", () => { SelectedRoute = "route.a"; }, true), A("route.b", "menu.route.b", () => { SelectedRoute = "route.b"; }, true), Bk("back", "menu.common.back"));
-            Def(Screen.Results, I("again", "menu.results.again", Screen.Lobby), I("title", "menu.results.title", Screen.Title));
+            Def(Screen.Results, new Item { Id = "again", LabelKey = "menu.results.again", Goto = Screen.Lobby, Do = () => Command?.Invoke("again") }, I("title", "menu.results.title", Screen.Title));
             Def(Screen.Settings, I("audio", "menu.settings.audio", Screen.SettingsAudio), I("controls", "menu.settings.controls", Screen.SettingsControls), I("access", "menu.settings.accessibility", Screen.SettingsAccessibility), Bk("back", "menu.common.back"));
             Def(Screen.SettingsAudio, Bk("back", "menu.common.back")); Def(Screen.SettingsControls, Bk("back", "menu.common.back")); Def(Screen.SettingsAccessibility, Bk("back", "menu.common.back"));
             Def(Screen.Quit, A("quit", "menu.quit.confirm", () => QuitRequested = true), Bk("back", "menu.common.back"));
+            Def(Screen.ConnectionError, Bk("ok", "menu.error.ok"));
+            Def(Screen.HostLost, A("rejoin", "menu.hostlost.rejoin", () => Command?.Invoke("rejoin")), Bk("leave", "menu.hostlost.leave"));
+            Def(Screen.Reconnecting, Bk("leave", "menu.reconnecting.leave"));
+            Def(Screen.InShift, A("end", "menu.shift.end", () => Command?.Invoke("endshift")), Bk("leave", "menu.shift.leave"));
             Show(Screen.Title, false);
         }
 
@@ -38,6 +49,7 @@ namespace TerribleTransit.UI
 
         void Show(Screen s, bool push)
         {
+            var from = Current; _shows++;
             if (push) _stack.Push(Current); Current = s; _nav = new UiNavigator(); var items = _screens[s];
             for (int i = 0; i < items.Count; i++)
             {
@@ -45,11 +57,14 @@ namespace TerribleTransit.UI
                 f.OnConfirm = () => Activate(it); _nav.Add(f);
             }
             if (items.Count > 0) _nav.SetFocus(items[0].Id); _nav.BackRequested += () => GoBack();
+            ScreenChanged?.Invoke(from, s);
         }
 
-        void Activate(Item it) { it.Do?.Invoke(); if (it.Goto.HasValue) GoTo(it.Goto.Value); else if (it.Back) GoBack(); }
+        void Activate(Item it) { int v = _shows; it.Do?.Invoke(); if (v != _shows) return; if (it.Goto.HasValue) GoTo(it.Goto.Value); else if (it.Back) GoBack(); }
         /// <summary>Forward navigation; going to a screen that is already in the history unwinds to it (no loops in the Back stack).</summary>
         void GoTo(Screen s) { if (s == Current) return; if (new List<Screen>(_stack).Contains(s)) { while (_stack.Count > 0 && _stack.Peek() != s) _stack.Pop(); _stack.Pop(); Show(s, false); } else Show(s, true); }
+        /// <summary>Session-driven screen change: history becomes [Title] (or empty for Title), so Back from an error/shift screen lands on Title.</summary>
+        public void ShowFromSession(Screen s) { _stack.Clear(); if (s != Screen.Title) _stack.Push(Screen.Title); Show(s, false); }
         public bool GoBack() { if (_stack.Count == 0) return false; var s = _stack.Pop(); Show(s, false); return true; }
         public void Handle(UiAction a) => _nav.Handle(a);
 
