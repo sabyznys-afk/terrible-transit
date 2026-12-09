@@ -9,11 +9,11 @@ namespace TerribleTransit.Sim.Tests
 {
     public class ChaosMonkeyTests
     {
-        static readonly string[] Routes = { "RouteA_DowntownLoop", "RouteB_HillRoad" };
+        static readonly string[] Routes = { "Stage1/RouteA_DowntownLoop", "Stage1/RouteB_HillRoad", "Stage2/RouteC_Harbour", "Stage2/RouteD_Ridge" };
 
         static RouteSource Load(string name)
         {
-            string dir = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "Routes", "Stage1", name));
+            string dir = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "Routes", name));
             var files = Directory.GetFiles(dir, "*.yaml"); Array.Sort(files, StringComparer.Ordinal);
             var texts = new List<string>(); foreach (var f in files) texts.Add(File.ReadAllText(f));
             return new RouteSource(name, RouteBaker.BakeSpecs(texts).Value);

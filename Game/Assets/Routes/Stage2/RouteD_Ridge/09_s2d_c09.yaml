@@ -1,0 +1,7 @@
+# Stage 2, RouteD_Ridge, chunk 9 (authored by script for K03; edit freely)
+id: s2d_c09
+stage: 2
+generate:
+  kind: arc
+  turn_degrees: -15
+stops: [0.4]
