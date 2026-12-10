@@ -1,0 +1,1 @@
+{"clean":false,"findings":[{"severity":"warn","code":"PART_INTERSECTION","part":"edging<->verge","message":"parts volumetrically interpenetrate (add clearance or boolean-union)"}],"contacts":[{"a":"edging","b":"verge","kind":"Intersecting","min_distance":0.0}]}

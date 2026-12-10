@@ -1,0 +1,5 @@
+# Collision proxy (walk-in shelter): one box per wall/roof, Hullyeah makes one UCX hull per part.
+back_wall = box(3.18, 0.08, 2.4, at=(0,0.62,1.2))
+glass_end = box(0.08, 1.25, 2.4, at=(-1.55,0.035,1.2))
+ad_end = box(0.1, 1.25, 2.4, at=(1.55,0.035,1.2))
+roof = box(3.4, 1.6, 0.12, at=(0,0.03,2.45))

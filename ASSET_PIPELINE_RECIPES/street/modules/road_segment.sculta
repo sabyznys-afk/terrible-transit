@@ -1,0 +1,4 @@
+# 7 m two-lane road, 6 m long along Y. Pivot centre, surface z=0.
+road_surface = asphalt(box(7, 6, 0.2, at=(0,0,-0.1)))
+edge_lines = paint_white(union([box(0.12, 6, 0.01, at=(-3.25,0,0.002)), box(0.12, 6, 0.01, at=(3.25,0,0.002))]))
+centre_dashes = paint_white(union([box(0.12, 2, 0.01, at=(0,-1.5,0.002)), box(0.12, 2, 0.01, at=(0,1.5,0.002))]))

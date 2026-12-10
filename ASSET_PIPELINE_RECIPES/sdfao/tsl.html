@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fast-SDF-AO street-corner test (WebGPU / TSL aoNode)</title>
+<style>body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.webgpu.js","three/webgpu":"/three/build/three.webgpu.js","three/tsl":"/three/build/three.tsl.js","three/addons/":"/three/examples/jsm/","fast-sdf-ao":"/fsdf/src/index.js","fast-sdf-ao/tsl":"/fsdf/src/tsl.js"}}</script>
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { loadSDF } from 'fast-sdf-ao';
+import { createSDFAONode } from 'fast-sdf-ao/tsl';
+
+try {
+  if (!navigator.gpu || !(await navigator.gpu.requestAdapter())) throw new Error('no WebGPU adapter');
+  const cfg = await (await fetch('/out/config.json')).json();
+  const { lo, span, dims, colors, views } = cfg;
+  const renderer = new THREE.WebGPURenderer({ antialias: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(1280, 720);
+  document.body.appendChild(renderer.domElement);
+  await renderer.init();
+  if (!renderer.backend.isWebGPUBackend) throw new Error('renderer fell back to WebGL2');
+
+  const field = await loadSDF('/out/street_corner.f16', { dims, format: 'f16', THREE });
+  const obj = new OBJLoader().parse(await (await fetch('/out/street_corner.obj')).text());
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xaec3d6);
+  const meshes = [];
+  obj.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const aoNode = createSDFAONode({ field, min: lo, span });
+  const pairs = meshes.map(m => {
+    m.geometry.computeVertexNormals();
+    const make = () => new THREE.MeshStandardNodeMaterial({ color: new THREE.Color(...colors[m.name]), roughness: 0.85 });
+    const off = make(), on = make();
+    on.aoNode = aoNode;
+    scene.add(m);
+    return [m, off, on];
+  });
+  scene.add(new THREE.HemisphereLight(0xe8f1ff, 0x8a8076, 2.4));
+  const sun = new THREE.DirectionalLight(0xfff0d8, 0.9);
+  sun.position.set(-3, -5, 8);
+  scene.add(sun);
+  const camera = new THREE.PerspectiveCamera(42, 1280 / 720, 0.1, 100);
+  camera.up.set(0, 0, 1);
+
+  window.harness = {
+    async shot(view, ao) {
+      camera.position.set(...views[view].position);
+      camera.lookAt(...views[view].target);
+      for (const [m, off, on] of pairs) m.material = ao ? on : off;
+      for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(() => { renderer.render(scene, camera); r(); }));
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL('image/png');
+    },
+  };
+  window.ready = true;
+} catch (e) {
+  window.failed = String(e && e.stack || e);
+}
+</script>

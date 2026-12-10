@@ -1,0 +1,32 @@
+# Shared PBR material macros (display sRGB). Prepended to every module by build.py.
+def asphalt(m) = m | mat("tt_asphalt", color=(0.20,0.21,0.23), roughness=0.92)
+def paint_white(m) = m | mat("tt_paint_white", color=(0.88,0.88,0.84), roughness=0.65)
+def paving(m) = m | mat("tt_paving", color=(0.62,0.60,0.57), roughness=0.85)
+def kerbstone(m) = m | mat("tt_kerbstone", color=(0.74,0.73,0.70), roughness=0.80)
+def gravel(m) = m | mat("tt_gravel", color=(0.42,0.37,0.30), roughness=0.95)
+def brick(m) = m | mat("tt_brick_red", color=(0.62,0.28,0.21), roughness=0.85)
+def render_ochre(m) = m | mat("tt_render_ochre", color=(0.84,0.66,0.34), roughness=0.80)
+def concrete(m) = m | mat("tt_concrete_light", color=(0.78,0.79,0.78), roughness=0.75)
+def stone(m) = m | mat("tt_stone_trim", color=(0.87,0.84,0.77), roughness=0.70)
+def slate(m) = m | mat("tt_roof_slate", color=(0.24,0.27,0.33), roughness=0.70)
+def glass_win(m) = m | mat("tt_window_glass", color=(0.22,0.36,0.46), metallic=0.30, roughness=0.12)
+def glass_clear(m) = m | mat("tt_shelter_glass", color=(0.65,0.82,0.86), roughness=0.08, alpha=0.30, double_sided=true)
+def frame_white(m) = m | mat("tt_frame_white", color=(0.90,0.90,0.87), roughness=0.55)
+def metal_dark(m) = m | mat("tt_metal_dark", color=(0.20,0.22,0.25), metallic=0.80, roughness=0.40)
+def metal_grey(m) = m | mat("tt_metal_grey", color=(0.58,0.61,0.64), metallic=0.85, roughness=0.35)
+def wood(m) = m | mat("tt_wood", color=(0.62,0.40,0.21), roughness=0.65)
+def paint_green(m) = m | mat("tt_paint_green", color=(0.12,0.38,0.28), metallic=0.20, roughness=0.45)
+def paint_red(m) = m | mat("tt_paint_red", color=(0.78,0.09,0.09), roughness=0.40)
+def paint_blue(m) = m | mat("tt_paint_blue", color=(0.07,0.24,0.62), roughness=0.40)
+def paint_black(m) = m | mat("tt_paint_black", color=(0.07,0.07,0.08), roughness=0.55)
+def reflective(m) = m | mat("tt_reflective_yellow", color=(0.96,0.78,0.10), metallic=0.20, roughness=0.30)
+def lamp_lens(m) = m | mat("tt_lamp_lens", color=(1.0,0.92,0.70), roughness=0.30, emissive=(1.0,0.82,0.50))
+def bark(m) = m | mat("tt_bark", color=(0.36,0.24,0.15), roughness=0.90)
+def leaves(m) = m | mat("tt_leaves", color=(0.27,0.52,0.22), roughness=0.80)
+def leaves_light(m) = m | mat("tt_leaves_light", color=(0.45,0.66,0.25), roughness=0.80)
+
+# Window kit. Wall front face is y=0; recesses are 0.25 m deep. Row of n openings, first centre x0, pitch dx.
+def holes(n, x0, dx, z, w, h) = [box(w, 0.5, h, at=(x0+dx*i, 0, z)) for i in range(n)]
+def panes(n, x0, dx, z, w, h) = [box(w+0.02, 0.05, h+0.02, at=(x0+dx*i, 0.235, z)) for i in range(n)]
+def frames(n, x0, dx, z, w, h) = [box(w+0.04, 0.09, h+0.04, at=(x0+dx*i, 0.17, z)) | cut(box(w-0.12, 0.4, h-0.12, at=(x0+dx*i, 0.17, z))) | add(box(0.05, 0.07, h-0.08, at=(x0+dx*i, 0.17, z))) for i in range(n)]
+def sills(n, x0, dx, z, w) = [box(w+0.20, 0.30, 0.09, at=(x0+dx*i, 0.08, z)) for i in range(n)]

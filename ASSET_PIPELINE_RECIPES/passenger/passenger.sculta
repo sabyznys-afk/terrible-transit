@@ -1,0 +1,32 @@
+# Low-poly bus passenger, original work. Z-up metres, authored facing +X (left = +Y) because
+# BoneDry's walk_cycle moves along +X; fix_hierarchy.py turns the result to face -Y.
+# Every part is smooth(angle=180) so no vertex is split: BoneDry's refine_skin smooths weights over mesh
+# connectivity and would pull split vertices apart. fix_hierarchy.py adds the hard edges afterwards.
+def e(cx, cy, rx, ry, n=12) = [(cx + rx * cos(2 * pi * i / n), cy + ry * sin(2 * pi * i / n)) for i in range(n)]
+
+def torso() = loft([(0.965, e(0, 0, 0.128, 0.168)), (1.08, e(0, 0, 0.112, 0.150)), (1.22, e(0.005, 0, 0.120, 0.165)), (1.34, e(0.005, 0, 0.125, 0.190)), (1.43, e(0, 0, 0.100, 0.200)), (1.48, e(0, 0, 0.060, 0.090))], segs=12)
+def arm(s) = loft([(0.865, e(0, s * 0.290, 0.034, 0.032, 10)), (0.99, e(0, s * 0.275, 0.042, 0.040, 10)), (1.12, e(0, s * 0.256, 0.046, 0.044, 10)), (1.27, e(0, s * 0.226, 0.054, 0.052, 10)), (1.38, e(0, s * 0.200, 0.065, 0.062, 10)), (1.44, e(0, s * 0.170, 0.050, 0.045, 10))], segs=10)
+def leg(s) = loft([(0.085, e(0, s * 0.100, 0.048, 0.046, 10)), (0.28, e(0.004, s * 0.100, 0.056, 0.054, 10)), (0.46, e(0.055, s * 0.100, 0.056, 0.056, 10)), (0.54, e(0.055, s * 0.100, 0.062, 0.062, 10)), (0.72, e(0.028, s * 0.098, 0.076, 0.074, 10)), (0.93, e(0, s * 0.088, 0.095, 0.082, 10))], segs=10)
+
+_hips = loft([(0.84, e(0, 0, 0.085, 0.100)), (0.92, e(0, 0, 0.112, 0.160)), (1.02, e(0, 0, 0.108, 0.146))], segs=12)
+_torso = torso()
+trousers = _hips | add(leg(1)) | add(leg(-1)) | mat("trousers", color=(0.16, 0.20, 0.33), roughness=0.85) | smooth(angle=180)
+jacket = _torso | add(arm(1)) | add(arm(-1)) | mat("jacket", color=(0.86, 0.46, 0.12), roughness=0.75) | smooth(angle=180)
+
+def shoe(s) = loft([(0.0, e(0.045, s * 0.100, 0.125, 0.058)), (0.04, e(0.045, s * 0.100, 0.125, 0.060)), (0.085, e(0.015, s * 0.100, 0.072, 0.054)), (0.12, e(0.000, s * 0.100, 0.052, 0.050))], segs=12)
+shoes = shoe(1) | add(shoe(-1)) | mat("shoes", color=(0.20, 0.12, 0.08), roughness=0.6) | smooth(angle=180)
+
+def hand(s) = loft([(0.755, e(0.006, s * 0.298, 0.020, 0.016, 8)), (0.80, e(0.008, s * 0.298, 0.040, 0.025, 8)), (0.85, e(0.003, s * 0.292, 0.034, 0.028, 8)), (0.89, e(0, s * 0.287, 0.027, 0.027, 8))], segs=8)
+_neck = loft([(1.45, e(0, 0, 0.050, 0.050, 10)), (1.55, e(0.008, 0, 0.048, 0.048, 10))], segs=10)
+_head = loft([(1.505, e(0.030, 0, 0.050, 0.045)), (1.545, e(0.018, 0, 0.085, 0.074)), (1.61, e(0.008, 0, 0.100, 0.090)), (1.67, e(0.000, 0, 0.098, 0.090)), (1.715, e(-0.005, 0, 0.070, 0.068)), (1.730, e(-0.005, 0, 0.030, 0.030))], segs=12)
+_nose = loft([(1.575, e(0.108, 0, 0.022, 0.017, 8)), (1.625, e(0.100, 0, 0.010, 0.009, 8))], segs=8)
+head = _head | add(_neck) | add(_nose) | mat("skin", color=(0.80, 0.58, 0.45), roughness=0.7) | smooth(angle=180)
+
+hands = hand(1) | add(hand(-1)) | mat("skin_hands", color=(0.80, 0.58, 0.45), roughness=0.7) | smooth(angle=180)
+
+_cap = loft([(1.555, e(-0.018, 0, 0.100, 0.096)), (1.63, e(-0.006, 0, 0.113, 0.102)), (1.69, e(-0.002, 0, 0.106, 0.099)), (1.735, e(-0.006, 0, 0.075, 0.073)), (1.752, e(-0.008, 0, 0.032, 0.032))], segs=12)
+hair = _cap | cut(box(0.20, 0.30, 0.17, at=(0.128, 0, 1.585))) | mat("hair", color=(0.17, 0.10, 0.07), roughness=0.8) | smooth(angle=180)
+
+eyes = box(0.016, 0.022, 0.018, at=(0.102, 0.036, 1.635)) | add(box(0.016, 0.022, 0.018, at=(0.102, -0.036, 1.635))) | mat("eyes", color=(0.07, 0.07, 0.09), roughness=0.4) | smooth(angle=180)
+
+backpack = box(0.095, 0.24, 0.30, at=(-0.160, 0, 1.24)) | bevel(all, 0.028) | mat("backpack", color=(0.12, 0.36, 0.34), roughness=0.8) | smooth(angle=180)

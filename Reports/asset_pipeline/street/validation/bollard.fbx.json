@@ -1,0 +1,46 @@
+{
+ "source": "bollard.glb",
+ "target": "bollard.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "band",
+   "tris": 96,
+   "verts": 96,
+   "materials": [
+    "tt_reflective_yellow"
+   ],
+   "uv": false
+  },
+  {
+   "name": "post",
+   "tris": 144,
+   "verts": 181,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 240,
+ "bounds_m_zup": {
+  "min": [
+   -0.11,
+   -0.11,
+   0.0
+  ],
+  "max": [
+   0.11,
+   0.11,
+   1.03
+  ],
+  "size": [
+   0.22,
+   0.22,
+   1.03
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

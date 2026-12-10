@@ -1,0 +1,104 @@
+{
+ "links": 16,
+ "joints": 15,
+ "loops": 0,
+ "total_mass_kg": 16.0,
+ "clip_name": "walk",
+ "clip_frames": 21,
+ "max_loop_residual_m": 0.0,
+ "exported": [
+  "passenger.unity.glb",
+  "passenger.unity_avatar.json",
+  "bonedry_walk_sheet.png"
+ ],
+ "skin_refine": [
+  {
+   "mesh": "backpack",
+   "applied": false,
+   "iterations": 0,
+   "fragility_reduction_pct": 0.0,
+   "arap_reduction_pct": 0.0,
+   "area_reduction_pct": 0.0,
+   "global_amplitude_ratio": 1.0,
+   "high_motion_amplitude_ratio": 1.0,
+   "reason": "gate: every improving candidate moved motion out of band; original weights kept"
+  },
+  {
+   "mesh": "head",
+   "applied": true,
+   "iterations": 32,
+   "fragility_reduction_pct": 3.563396438726818,
+   "arap_reduction_pct": 66.06164355714024,
+   "area_reduction_pct": 39.13831338380277,
+   "global_amplitude_ratio": 0.9952621620386874,
+   "high_motion_amplitude_ratio": 0.9891677300175681,
+   "reason": "gate passed at 32 iterations (lowest fragility in motion band)"
+  },
+  {
+   "mesh": "hair",
+   "applied": true,
+   "iterations": 32,
+   "fragility_reduction_pct": 0.9399940203167922,
+   "arap_reduction_pct": 93.28644216641678,
+   "area_reduction_pct": 66.49468919359913,
+   "global_amplitude_ratio": 0.9994126588752985,
+   "high_motion_amplitude_ratio": 0.9967887109907055,
+   "reason": "gate passed at 32 iterations (lowest fragility in motion band)"
+  },
+  {
+   "mesh": "eyes",
+   "applied": true,
+   "iterations": 2,
+   "fragility_reduction_pct": 1.5849817644282727,
+   "arap_reduction_pct": 90.17532989600473,
+   "area_reduction_pct": 67.45240294489922,
+   "global_amplitude_ratio": 1.0000026414098324,
+   "high_motion_amplitude_ratio": 1.0004824910989831,
+   "reason": "gate passed at 2 iterations (lowest fragility in motion band)"
+  },
+  {
+   "mesh": "jacket",
+   "applied": false,
+   "iterations": 0,
+   "fragility_reduction_pct": 0.0,
+   "arap_reduction_pct": 0.0,
+   "area_reduction_pct": 0.0,
+   "global_amplitude_ratio": 1.0,
+   "high_motion_amplitude_ratio": 1.0,
+   "reason": "gate: no candidate lowered fragility, ARAP and area together; original weights kept"
+  },
+  {
+   "mesh": "hands",
+   "applied": true,
+   "iterations": 32,
+   "fragility_reduction_pct": 1.939616565313873,
+   "arap_reduction_pct": 92.00634054336383,
+   "area_reduction_pct": 52.321176807932346,
+   "global_amplitude_ratio": 0.998874826978993,
+   "high_motion_amplitude_ratio": 0.9966140846215152,
+   "reason": "gate passed at 32 iterations (lowest fragility in motion band)"
+  },
+  {
+   "mesh": "trousers",
+   "applied": true,
+   "iterations": 1,
+   "fragility_reduction_pct": 5.669568498968724,
+   "arap_reduction_pct": 2.322670465688248,
+   "area_reduction_pct": 2.8550692737224104,
+   "global_amplitude_ratio": 0.9962255255091311,
+   "high_motion_amplitude_ratio": 0.9982711480745522,
+   "reason": "gate passed at 1 iterations (lowest fragility in motion band)"
+  },
+  {
+   "mesh": "shoes",
+   "applied": true,
+   "iterations": 32,
+   "fragility_reduction_pct": 8.211578816109599,
+   "arap_reduction_pct": 97.83195168060071,
+   "area_reduction_pct": 74.69862286036489,
+   "global_amplitude_ratio": 0.999584715341756,
+   "high_motion_amplitude_ratio": 0.9932196996772172,
+   "reason": "gate passed at 32 iterations (lowest fragility in motion band)"
+  }
+ ]
+}

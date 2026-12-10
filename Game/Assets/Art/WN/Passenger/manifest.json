@@ -1,0 +1,70 @@
+{
+ "asset": "passenger",
+ "file": "passenger.fbx",
+ "provenance": "Original model, rig and clips generated from ASSET_PIPELINE_RECIPES/passenger with Sculta and BoneDry; no third-party model, texture or motion data.",
+ "expected": {
+  "evidence": "measured in Blender by re-importing the FBX; not yet checked in Unity",
+  "skinned_mesh": "passenger_body",
+  "triangles": 1512,
+  "material_slots": [
+   "backpack",
+   "skin",
+   "hair",
+   "eyes",
+   "jacket",
+   "skin_hands",
+   "trousers",
+   "shoes"
+  ],
+  "bone_count": 24,
+  "root_bone": "pelvis",
+  "height_m": 1.752,
+  "faces_unity_axis": "+Z",
+  "clips": {
+   "idle": {
+    "name_contains": "idle",
+    "fbx_take": "passenger|idle",
+    "length_s": 4.0,
+    "fps": 24.0,
+    "loop": true,
+    "root_motion": "in place"
+   },
+   "walk": {
+    "name_contains": "walk",
+    "fbx_take": "passenger|walk",
+    "length_s": 0.8333,
+    "fps": 24.0,
+    "loop": true,
+    "root_motion": "in place"
+   }
+  },
+  "walk_nominal_speed_mps": 0.96,
+  "walk_moving_bone": {
+   "name": "foot_L",
+   "min_travel_m": 0.42,
+   "measured_travel_m": 0.4673
+  }
+ },
+ "humanoid_mapping": {
+  "Chest": "chest",
+  "Head": "head",
+  "Hips": "pelvis",
+  "LeftFoot": "foot_L",
+  "LeftLowerArm": "forearm_L",
+  "LeftLowerLeg": "shin_L",
+  "LeftUpperArm": "upper_arm_L",
+  "LeftUpperLeg": "thigh_L",
+  "RightFoot": "foot_R",
+  "RightLowerArm": "forearm_R",
+  "RightLowerLeg": "shin_R",
+  "RightUpperArm": "upper_arm_R",
+  "RightUpperLeg": "thigh_R",
+  "Spine": "spine",
+  "LeftHand": "hand_L",
+  "RightHand": "hand_R"
+ },
+ "humanoid_note": "All 15 bones Unity requires for a Humanoid avatar are listed; no neck, shoulders, toes or fingers. Rest pose is an A-pose. Generic rig import also works.",
+ "sha256": {
+  "passenger.fbx": "88d0d8af956ee8e35b2c1432aefc0c11c5639398b80019462d52f93f85ab36f1"
+ }
+}

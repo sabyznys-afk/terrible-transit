@@ -1,0 +1,8 @@
+def ring(n, r, z) = [(r*cos(2*pi*i/n), r*sin(2*pi*i/n), z) for i in range(n)]
+tire = revolve([(0.29,-0.11),(0.31,-0.137),(0.44,-0.137),(0.48,-0.11),(0.48,0.11),(0.44,0.137),(0.31,0.137),(0.29,0.11),(0.29,-0.11)], segs=48)
+  | rot(0,90,0) | mat("rubber", color=(0.06,0.06,0.065), roughness=0.9)
+rim = pipe(0.29,0.265,0.23, segs=48) | add(cyl(0.27,0.02, segs=48, at=(0,0,0.04))) | cut(cyl(0.11,0.1, at=(0,0,0.04)))
+  | cut(cyl(0.016,0.1, segs=16), at=ring(10,0.145,0.04)) | cut(cyl(0.04,0.1, segs=24), at=ring(8,0.215,0.04))
+  | rot(0,90,0) | mat("aluminium", color=(0.7,0.72,0.74), metallic=1, roughness=0.35)
+hub = cone(0.108,0.07,0.08, at=(0,0,0.07)) | rot(0,90,0) | mat("steel", color=(0.35,0.36,0.38), metallic=0.9, roughness=0.45)
+nuts = cyl(0.022,0.03, segs=6, at=ring(10,0.145,0.065)) | rot(0,90,0) | mat("chrome", color=(0.85,0.86,0.88), metallic=1, roughness=0.15)

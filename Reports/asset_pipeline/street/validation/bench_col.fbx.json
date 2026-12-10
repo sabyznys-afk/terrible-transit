@@ -1,0 +1,64 @@
+{
+ "source": "bench_col.glb",
+ "target": "bench_col.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "UCX_backrest_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [
+    "collision_hull"
+   ],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [
+    "collision_hull"
+   ],
+   "uv": true
+  },
+  {
+   "name": "backrest",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "asset_pbr"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "asset_pbr"
+   ],
+   "uv": true
+  }
+ ],
+ "total_tris": 48,
+ "bounds_m_zup": {
+  "min": [
+   -0.9,
+   -0.24,
+   0.0
+  ],
+  "max": [
+   0.9,
+   0.33,
+   0.95
+  ],
+  "size": [
+   1.8,
+   0.57,
+   0.95
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

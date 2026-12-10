@@ -1,0 +1,461 @@
+[
+ {
+  "step": 1,
+  "op": "provider",
+  "result": {
+   "provider": "local",
+   "providerFallback": "none",
+   "localBackend": "procedural"
+  }
+ },
+ {
+  "step": 2,
+  "op": "load",
+  "result": {
+   "triangles": 306,
+   "area": 282,
+   "mode": "level",
+   "guide": "clay",
+   "uvHealth": {
+    "missing": false,
+    "degenerate": 0,
+    "outside": 0,
+    "overlap": 0
+   },
+   "layout": {
+    "applied": true,
+    "gain": 1.3022895823600718,
+    "seenSurface": 0.4806167148923306,
+    "seenTexture": 0.480616757501384,
+    "islands": 71,
+    "hash": "d51751ae",
+    "seconds": 0.018400000005960464
+   }
+  }
+ },
+ {
+  "step": 3,
+  "op": "bounds",
+  "result": {
+   "min": [
+    -6,
+    -0.20000000298023224,
+    -0.38999998569488525
+   ],
+   "max": [
+    6,
+    6,
+    4
+   ]
+  }
+ },
+ {
+  "step": 4,
+  "op": "plan",
+  "result": {
+   "views": 10,
+   "points": 2,
+   "waves": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "mode": "level",
+   "predicted": 0.9249785995548707,
+   "sharpness": {
+    "p10": 0.29923627028665584,
+    "p50": 0.7613495869218243,
+    "p90": 1.3757137160825617,
+    "under1": 0.7709344426469456,
+    "under05": 0.23700023110700255,
+    "cells": 25962,
+    "detail": 0.39776849445375534,
+    "full": 0.12856432539939902,
+    "surface": 1.3836212274629867,
+    "texels": 1.3836212274629867,
+    "surfaceMean": 21.311869165905282,
+    "surface75": 46.91709518432618
+   },
+   "texture": {
+    "seen": 0.5891675192616875
+   },
+   "stats": {
+    "candidates": 16,
+    "standable": 11,
+    "inside": 0,
+    "enclosed": 6,
+    "thinned": 2,
+    "clusters": 1,
+    "largest": 2,
+    "main": 2,
+    "byHand": 0,
+    "groundCandidates": 16,
+    "floorViews": 2,
+    "roofCandidates": 0,
+    "roofViews": 0,
+    "aerialViews": 0
+   },
+   "pitch": [
+    -88,
+    -88,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "fov": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "spots": [
+    [
+     -0.3,
+     1.6,
+     2.1
+    ],
+    [
+     3.8,
+     1.6,
+     1.2
+    ]
+   ]
+  }
+ },
+ {
+  "step": 5,
+  "op": "quote",
+  "result": {
+   "views": 10,
+   "cost": 0,
+   "paint": 0,
+   "again": 0,
+   "planes": 0,
+   "seconds": 100,
+   "provider": "local",
+   "currency": "USD",
+   "estimateOnly": true,
+   "excludes": [
+    "naming",
+    "reference-image surcharges",
+    "additional repair passes",
+    "PBR maps"
+   ],
+   "source": "bundled model prices; verify current provider prices before generation"
+  }
+ },
+ {
+  "step": 6,
+  "op": "snapshot",
+  "result": {
+   "name": "before_front.png",
+   "mimeType": "image/jpeg",
+   "bytes": 25250
+  }
+ },
+ {
+  "step": 7,
+  "op": "snapshot",
+  "result": {
+   "name": "before_corner.png",
+   "mimeType": "image/jpeg",
+   "bytes": 31342
+  }
+ },
+ {
+  "step": 8,
+  "op": "run",
+  "result": {
+   "views": 10,
+   "cost": 0,
+   "seconds": 3.8345999999940394,
+   "coverage": 0.5230153435623749
+  }
+ },
+ {
+  "step": 9,
+  "op": "finish",
+  "result": {
+   "filled": 0.47745822074399125,
+   "fromNeighbours": 0.2373296724804759
+  }
+ },
+ {
+  "step": 10,
+  "op": "pbr",
+  "result": {
+   "size": 1024,
+   "kind": "intrinsic-pbr",
+   "tiles": 1,
+   "cost": 0,
+   "seconds": 1.089399999976158,
+   "meanRoughness": 0.702,
+   "meanMetalness": 0,
+   "metallicShare": 0,
+   "toksvigLift": 0.0007
+  }
+ },
+ {
+  "step": 11,
+  "op": "ao",
+  "result": {
+   "size": 1024,
+   "rays": 64,
+   "radius": 2.5,
+   "seconds": 1.0568000000119209
+  }
+ },
+ {
+  "step": 12,
+  "op": "exportPbr",
+  "result": {
+   "size": 1024,
+   "format": "orm",
+   "normal": {
+    "name": "pbr-normal.png",
+    "mimeType": "image/png",
+    "bytes": 962722
+   },
+   "orm": {
+    "name": "pbr-orm.png",
+    "mimeType": "image/png",
+    "bytes": 837072
+   }
+  }
+ },
+ {
+  "step": 13,
+  "op": "measure",
+  "result": {
+   "views": [
+    {
+     "index": 0,
+     "kind": "floor",
+     "model": "flux3-klein",
+     "pitch": -88,
+     "sky": 0.205078125,
+     "fresh": 0.794921875,
+     "context": 0,
+     "grazing": 0.0009837607493857494,
+     "productive": 0.005970001220703125,
+     "faces": 9,
+     "maxFace": 0.4977874755859375,
+     "price": 0
+    },
+    {
+     "index": 1,
+     "kind": "floor",
+     "model": "flux3-klein",
+     "pitch": -88,
+     "sky": 0.17692184448242188,
+     "fresh": 0.8228187561035156,
+     "context": 0.0003151576947141299,
+     "grazing": 0.024985516650059093,
+     "productive": 0.0075225830078125,
+     "faces": 12,
+     "maxFace": 0.4093475341796875,
+     "price": 0
+    },
+    {
+     "index": 2,
+     "kind": "ground",
+     "model": "flux3-klein",
+     "pitch": 6,
+     "sky": 0,
+     "fresh": 1,
+     "context": 0,
+     "grazing": 0.0072784423828125,
+     "productive": 0.9764900207519531,
+     "faces": 13,
+     "maxFace": 0.396820068359375,
+     "price": 0
+    },
+    {
+     "index": 3,
+     "kind": "ground",
+     "model": "flux3-klein",
+     "pitch": 6,
+     "sky": 0,
+     "fresh": 0.900360107421875,
+     "context": 0.099639892578125,
+     "grazing": 0.03325653076171875,
+     "productive": 0.8557891845703125,
+     "faces": 13,
+     "maxFace": 0.3663177490234375,
+     "price": 0
+    },
+    {
+     "index": 4,
+     "kind": "ground",
+     "model": "flux3-klein",
+     "pitch": 6,
+     "sky": 0.1308135986328125,
+     "fresh": 0.3251380920410156,
+     "context": 0.6259282341168828,
+     "grazing": 0.02618366307954286,
+     "productive": 0.19770050048828125,
+     "faces": 14,
+     "maxFace": 0.2211761474609375,
+     "price": 0
+    },
+    {
+     "index": 5,
+     "kind": "ground",
+     "model": "flux3-klein",
+     "pitch": 6,
+     "sky": 0.46494293212890625,
+     "fresh": 0.49944305419921875,
+     "context": 0.06656114984814132,
+     "grazing": 0.012070268497526059,
+     "productive": 0.476776123046875,
+     "faces": 11,
+     "maxFace": 0.34906005859375,
+     "price": 0
+    },
+    {
+     "index": 6,
+     "kind": "ground",
+     "model": "flux3-klein",
+     "pitch": 6,
+     "sky": 0.2546577453613281,
+     "fresh": 0.3201179504394531,
+     "context": 0.5705087851290004,
+     "grazing": 0.019443463485288172,
+     "productive": 0.16153335571289062,
+     "faces": 12,
+     "maxFace": 0.2888336181640625,
+     "price": 0
+    },
+    {
+     "index": 7,
+     "kind": "ground",
+     "model": "flux3-klein",
+     "pitch": 6,
+     "sky": 0.5889091491699219,
+     "fresh": 0.27130126953125,
+     "context": 0.340045469308217,
+     "grazing": 0.031039762446063192,
+     "productive": 0.062198638916015625,
+     "faces": 12,
+     "maxFace": 0.18450927734375,
+     "price": 0
+    },
+    {
+     "index": 8,
+     "kind": "ground",
+     "model": "flux3-klein",
+     "pitch": 6,
+     "sky": 0.44997406005859375,
+     "fresh": 0.242645263671875,
+     "context": 0.5588475996282579,
+     "grazing": 0.03566920505458228,
+     "productive": 0.0338897705078125,
+     "faces": 9,
+     "maxFace": 0.1892547607421875,
+     "price": 0
+    },
+    {
+     "index": 9,
+     "kind": "ground",
+     "model": "flux3-klein",
+     "pitch": 6,
+     "sky": 0.6369400024414062,
+     "fresh": 0.26812744140625,
+     "context": 0.26147897535041087,
+     "grazing": 0.3102843213482674,
+     "productive": 0.025970458984375,
+     "faces": 10,
+     "maxFace": 0.2151031494140625,
+     "price": 0
+    }
+   ],
+   "sampling": {
+    "p10": 0.0639301585033536,
+    "p50": 0.41024234145879745,
+    "p90": 1.3848137855529785,
+    "under1": 0.7829266806167848,
+    "under05": 0.566432358856632,
+    "cells": 98446,
+    "detail": 0.2635177928656779,
+    "full": 0.11509605700405556,
+    "surface": 29.25,
+    "texels": 71.48975626384865,
+    "surfaceMean": 35.50495235701362,
+    "surface75": 63.625
+   },
+   "coverage": 0.5230153435623749,
+   "cost": 0,
+   "productive": 0.2803840637207031,
+   "productivePlanned": 0.2803840637207031,
+   "context": 0.2803694737393055,
+   "wasted": 3,
+   "seen": {
+    "share": 0.8627774413797423,
+    "painted": 0.6228794075651606,
+    "filled": 0.37699958858691707
+   },
+   "highRank": {
+    "share": 0.20435312811795572,
+    "painted": 0.9786876776026866,
+    "surface": 60,
+    "surfaceMean": 49.23041010804127,
+    "surface75": 71.48929932696015,
+    "texels": 71.4894516386073
+   }
+  }
+ },
+ {
+  "step": 14,
+  "op": "export",
+  "result": {
+   "name": "street_corner_potemkin.glb",
+   "mimeType": "model/gltf-binary",
+   "bytes": 2989128
+  }
+ },
+ {
+  "step": 15,
+  "op": "snapshot",
+  "result": {
+   "name": "after_front.png",
+   "mimeType": "image/jpeg",
+   "bytes": 119626
+  }
+ },
+ {
+  "step": 16,
+  "op": "snapshot",
+  "result": {
+   "name": "after_corner.png",
+   "mimeType": "image/jpeg",
+   "bytes": 103194
+  }
+ },
+ {
+  "step": 17,
+  "op": "snapshot",
+  "result": {
+   "name": "after_albedo_corner.png",
+   "mimeType": "image/jpeg",
+   "bytes": 84332
+  }
+ }
+]

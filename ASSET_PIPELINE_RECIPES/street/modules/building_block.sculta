@@ -1,0 +1,19 @@
+# 12 m wide modern four-storey block with glazed entrance, flat roof with plant.
+W = 12
+D = 7
+H = 12.8
+walls = concrete(box(W, D, H, at=(0,D/2,H/2))
+  | cut(holes(5, -4.6, 2.3, 4.9, 1.7, 1.6))
+  | cut(holes(5, -4.6, 2.3, 7.9, 1.7, 1.6))
+  | cut(holes(5, -4.6, 2.3, 10.9, 1.7, 1.6))
+  | cut(holes(2, -3.9, 7.8, 1.7, 2.8, 2.0))
+  | cut(box(2.6, 0.5, 2.8, at=(0,0,1.4))))
+window_glass = glass_win(panes(5, -4.6, 2.3, 4.9, 1.7, 1.6) | add(panes(5, -4.6, 2.3, 7.9, 1.7, 1.6)) | add(panes(5, -4.6, 2.3, 10.9, 1.7, 1.6)) | add(panes(2, -3.9, 7.8, 1.7, 2.8, 2.0)))
+window_frames = metal_dark(frames(5, -4.6, 2.3, 4.9, 1.7, 1.6) | add(frames(5, -4.6, 2.3, 7.9, 1.7, 1.6)) | add(frames(5, -4.6, 2.3, 10.9, 1.7, 1.6)) | add(frames(2, -3.9, 7.8, 1.7, 2.8, 2.0)))
+floor_bands = paint_blue([box(W, 0.18, 0.35, at=(0,0,3.45+3.0*i)) for i in range(3)])
+door_glass = glass_win(box(2.62, 0.05, 2.82, at=(0,0.235,1.4)))
+door_frame = metal_dark(box(2.64, 0.09, 2.84, at=(0,0.17,1.4)) | cut([box(1.14, 0.4, 2.6, at=(-0.62+1.24*i,0.17,1.35)) for i in range(2)]))
+entrance_canopy = paint_blue(box(3.4, 1.1, 0.16, at=(0,-0.45,3.0)))
+roof = slate(box(W-0.3, D-0.3, 0.12, at=(0,D/2,H+0.05)))
+parapet = concrete(box(W, D, 0.5, at=(0,D/2,H+0.23)) | cut(box(W-0.4, D-0.4, 1.0, at=(0,D/2,H+0.4))))
+roof_plant = metal_grey(box(2.4, 1.8, 1.0, at=(2.5,4.0,H+0.59)) | add(cyl(0.35, 0.5, segs=14, at=(-3,4.5,H+0.34))))

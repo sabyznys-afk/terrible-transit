@@ -1,0 +1,26 @@
+- backpack: V=24 F=26 WT=ok NM=0 B=0 g=0 vol=0.00596 bbox=[-0.21,-0.12,1.09]..[-0.11,0.12,1.39] size=[0.10,0.24,0.30]
+  tags: back(1) bevel(12) bevel_corner(8) bottom(1) front(1) left(1) right(1) top(1)
+- eyes: V=16 F=12 WT=ok NM=0 B=0 g=0 vol=1.27e-5 bbox=[0.09,-0.05,1.63]..[0.11,0.05,1.64] size=[0.02,0.09,0.02]
+  tags: back(2) bottom(2) front(2) left(2) right(2) top(2)
+- hair: V=70 F=136 WT=ok NM=0 B=0 g=0 vol=0.00451 bbox=[-0.12,-0.10,1.55]..[0.10,0.10,1.75] size=[0.22,0.20,0.20]
+  tags: bottom(8) left(9) loft(100) top(19)
+- hands: V=64 F=52 WT=ok NM=0 B=0 g=0 vol=6.07e-4 bbox=[-0.03,-0.32,0.76]..[0.05,0.32,0.89] size=[0.08,0.65,0.14]
+  tags: bottom(2) loft(48) top(2)
+- head: V=118 F=232 WT=ok NM=0 B=0 g=0 vol=0.00500 bbox=[-0.10,-0.09,1.45]..[0.13,0.09,1.73] size=[0.23,0.18,0.28]
+  tags: bottom(24) loft(194) top(14)
+- jacket: V=212 F=420 WT=ok NM=0 B=0 g=0 vol=0.036 bbox=[-0.13,-0.32,0.86]..[0.13,0.32,1.48] size=[0.26,0.64,0.61]
+  tags: bottom(26) loft(370) top(24)
+- shoes: V=96 F=76 WT=ok NM=0 B=0 g=0 vol=0.00382 bbox=[-0.08,-0.16,0.00]..[0.17,0.16,0.12] size=[0.25,0.32,0.12]
+  tags: bottom(2) loft(72) top(2)
+- trousers: V=178 F=352 WT=ok NM=0 B=0 g=0 vol=0.026 bbox=[-0.11,-0.17,0.09]..[0.12,0.17,1.02] size=[0.23,0.34,0.94]
+  tags: bottom(32) loft(288) top(32)
+lint[WARN|FLOATING_SHELL]: eyes: 2 disconnected shells in one part (overlap/union or split into named parts)
+lint[WARN|FLOATING_SHELL]: hands: 2 disconnected shells in one part (overlap/union or split into named parts)
+lint[WARN|FLOATING_SHELL]: shoes: 2 disconnected shells in one part (overlap/union or split into named parts)
+lint[WARN|PART_INTERSECTION]: backpack<->jacket: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: eyes<->head: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: hair<->head: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: hands<->jacket: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: head<->jacket: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: jacket<->trousers: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: shoes<->trousers: parts volumetrically interpenetrate (add clearance or boolean-union)

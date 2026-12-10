@@ -1,0 +1,73 @@
+{
+ "source": "road_sign.glb",
+ "target": "road_sign.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "digits",
+   "tris": 178,
+   "verts": 225,
+   "materials": [
+    "tt_paint_black"
+   ],
+   "uv": false
+  },
+  {
+   "name": "face",
+   "tris": 108,
+   "verts": 112,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "pole",
+   "tris": 44,
+   "verts": 48,
+   "materials": [
+    "tt_metal_grey"
+   ],
+   "uv": false
+  },
+  {
+   "name": "ring",
+   "tris": 108,
+   "verts": 112,
+   "materials": [
+    "tt_paint_red"
+   ],
+   "uv": false
+  },
+  {
+   "name": "sign_back",
+   "tris": 108,
+   "verts": 112,
+   "materials": [
+    "tt_metal_grey"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 546,
+ "bounds_m_zup": {
+  "min": [
+   -0.36,
+   -0.095,
+   0.0
+  ],
+  "max": [
+   0.36,
+   0.038,
+   2.91
+  ],
+  "size": [
+   0.72,
+   0.133,
+   2.91
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

@@ -1,0 +1,5 @@
+# Stylised faceted tree, about 4.6 m.
+tree_pit = gravel(cyl(0.55, 0.03, segs=16, z0=0))
+trunk = bark(union([revolve([(0,0),(0.2,0),(0.13,0.35),(0.11,2.6),(0,2.6)], segs=9), tube([(0,0,1.9),(0.45,0.1,2.7)], r=0.05), tube([(0,0,1.7),(-0.42,-0.15,2.55)], r=0.05)])) | flat()
+canopy = leaves(union([sphere(1.05, segs=11, rings=7, at=(0,0,3.35)), sphere(0.72, segs=10, rings=6, at=(0.8,0.15,3.0)), sphere(0.7, segs=10, rings=6, at=(-0.75,-0.2,2.95))])) | flat()
+canopy_top = leaves_light(union([sphere(0.7, segs=10, rings=6, at=(0.15,-0.2,4.1)), sphere(0.5, segs=9, rings=6, at=(-0.45,0.45,3.85))])) | flat()

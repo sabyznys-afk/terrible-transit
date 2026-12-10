@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="35" result="Passed" total="35" passed="35" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-10 18:19:41Z" end-time="2026-12-10 18:21:01Z" duration="80.3940443">
+  <test-suite type="TestSuite" id="1065" name="Game" fullname="Game" runstate="Runnable" testcasecount="35" result="Passed" start-time="2026-12-10 18:19:41Z" end-time="2026-12-10 18:21:01Z" duration="80.394044" total="35" passed="35" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1009" name="TerribleTransit.Game.PlayModeTests.dll" fullname="D:/TerribleTransitCo/wn01/Game/Library/ScriptAssemblies/TerribleTransit.Game.PlayModeTests.dll" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-10 18:19:41Z" end-time="2026-12-10 18:19:53Z" duration="12.430174" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="30920" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1010" name="TerribleTransit" fullname="TerribleTransit" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-10 18:19:41Z" end-time="2026-12-10 18:19:53Z" duration="12.429419" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1011" name="Game" fullname="TerribleTransit.Game" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-10 18:19:41Z" end-time="2026-12-10 18:19:53Z" duration="12.429119" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1012" name="PlayModeTests" fullname="TerribleTransit.Game.PlayModeTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-10 18:19:41Z" end-time="2026-12-10 18:19:53Z" duration="12.428683" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="DemoScenePlayModeTests" fullname="TerribleTransit.Game.PlayModeTests.DemoScenePlayModeTests" classname="TerribleTransit.Game.PlayModeTests.DemoScenePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-10 18:19:41Z" end-time="2026-12-10 18:19:53Z" duration="12.420109" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="Demo_Scene_Loads_Player_Drives_Leaves_The_Wheel_And_A_Picture_Is_Saved" fullname="TerribleTransit.Game.PlayModeTests.DemoScenePlayModeTests.Demo_Scene_Loads_Player_Drives_Leaves_The_Wheel_And_A_Picture_Is_Saved" methodname="Demo_Scene_Loads_Player_Drives_Leaves_The_Wheel_And_A_Picture_Is_Saved" classname="TerribleTransit.Game.PlayModeTests.DemoScenePlayModeTests" runstate="Runnable" seed="454411912" result="Passed" start-time="2026-12-10 18:19:41Z" end-time="2026-12-10 18:19:53Z" duration="12.408948" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Demo screenshot written: D:\TerribleTransitCo\wn01\docs\img\demo.png
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1003" name="DemoShiftTests" fullname="TerribleTransit.Game.PlayModeTests.DemoShiftTests" classname="TerribleTransit.Game.PlayModeTests.DemoShiftTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:53Z" duration="0.007362" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1007" name="At_The_Terminus_Everybody_Gets_Off" fullname="TerribleTransit.Game.PlayModeTests.DemoShiftTests.At_The_Terminus_Everybody_Gets_Off" methodname="At_The_Terminus_Everybody_Gets_Off" classname="TerribleTransit.Game.PlayModeTests.DemoShiftTests" runstate="Runnable" seed="1639976088" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:53Z" duration="0.004143" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="Driving_Off_During_Boarding_Leaves_The_Rest_Behind" fullname="TerribleTransit.Game.PlayModeTests.DemoShiftTests.Driving_Off_During_Boarding_Leaves_The_Rest_Behind" methodname="Driving_Off_During_Boarding_Leaves_The_Rest_Behind" classname="TerribleTransit.Game.PlayModeTests.DemoShiftTests" runstate="Runnable" seed="226503027" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:53Z" duration="0.000328" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="Driving_Past_A_Stop_Counts_It_As_Missed_And_Leaves_People_Waiting" fullname="TerribleTransit.Game.PlayModeTests.DemoShiftTests.Driving_Past_A_Stop_Counts_It_As_Missed_And_Leaves_People_Waiting" methodname="Driving_Past_A_Stop_Counts_It_As_Missed_And_Leaves_People_Waiting" classname="TerribleTransit.Game.PlayModeTests.DemoShiftTests" runstate="Runnable" seed="1991194248" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:53Z" duration="0.000217" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="Halting_At_A_Stop_Boards_The_Waiting_Passengers_One_By_One_And_Collects_Fares" fullname="TerribleTransit.Game.PlayModeTests.DemoShiftTests.Halting_At_A_Stop_Boards_The_Waiting_Passengers_One_By_One_And_Collects_Fares" methodname="Halting_At_A_Stop_Boards_The_Waiting_Passengers_One_By_One_And_Collects_Fares" classname="TerribleTransit.Game.PlayModeTests.DemoShiftTests" runstate="Runnable" seed="1703589609" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:53Z" duration="0.000713" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="Speeding_Makes_Passengers_Angry" fullname="TerribleTransit.Game.PlayModeTests.DemoShiftTests.Speeding_Makes_Passengers_Angry" methodname="Speeding_Makes_Passengers_Angry" classname="TerribleTransit.Game.PlayModeTests.DemoShiftTests" runstate="Runnable" seed="887445645" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:53Z" duration="0.000672" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1015" name="TerribleTransit.Sim.PlayModeTests.dll" fullname="D:/TerribleTransitCo/wn01/Game/Library/ScriptAssemblies/TerribleTransit.Sim.PlayModeTests.dll" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:55Z" duration="1.618786" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="30920" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1016" name="TerribleTransit" fullname="TerribleTransit" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:55Z" duration="1.618442" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1017" name="Sim" fullname="TerribleTransit.Sim" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:55Z" duration="1.618175" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1018" name="Tests" fullname="TerribleTransit.Sim.Tests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:55Z" duration="1.617933" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1013" name="BusLocalPhysicsBenchTests" fullname="TerribleTransit.Sim.Tests.BusLocalPhysicsBenchTests" classname="TerribleTransit.Sim.Tests.BusLocalPhysicsBenchTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:55Z" duration="1.617680" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1014" name="Benchmark_24_40_60_Bodies_WritesReport_AndMeetsGate" fullname="TerribleTransit.Sim.Tests.BusLocalPhysicsBenchTests.Benchmark_24_40_60_Bodies_WritesReport_AndMeetsGate" methodname="Benchmark_24_40_60_Bodies_WritesReport_AndMeetsGate" classname="TerribleTransit.Sim.Tests.BusLocalPhysicsBenchTests" runstate="Runnable" seed="836375957" result="Passed" start-time="2026-12-10 18:19:53Z" end-time="2026-12-10 18:19:55Z" duration="1.617030" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[# B01 bus-local physics benchmark (MEASURED, not modelled)
+Unity 6000.4.0f1, 12th Gen Intel(R) Core(TM) i5-12400F, 12 threads, dt=1/60, 600 steps, seed 12345
+Gate (accept): host physics <= 4 ms at 60 bodies (p95 used) and no jitter > 2 cm.
+
+| bodies | mean ms | p95 ms | max ms | max jitter cm (cruise) | max slide cm (whole run) |
+|---|---|---|---|---|---|
+| 24 | 0.086 | 0.119 | 0.203 | 0.34 | 227.3 |
+| 40 | 0.115 | 0.152 | 0.306 | 1.15 | 182.6 |
+| 60 | 0.156 | 0.200 | 0.342 | 0.62 | 169.3 |
+
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1047" name="TerribleTransit.Stations.PlayModeTests.dll" fullname="D:/TerribleTransitCo/wn01/Game/Library/ScriptAssemblies/TerribleTransit.Stations.PlayModeTests.dll" runstate="Runnable" testcasecount="23" result="Passed" start-time="2026-12-10 18:19:55Z" end-time="2026-12-10 18:21:00Z" duration="65.220552" total="23" passed="23" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="30920" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1048" name="TerribleTransit" fullname="TerribleTransit" runstate="Runnable" testcasecount="23" result="Passed" start-time="2026-12-10 18:19:55Z" end-time="2026-12-10 18:21:00Z" duration="65.219275" total="23" passed="23" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1049" name="Stations" fullname="TerribleTransit.Stations" runstate="Runnable" testcasecount="23" result="Passed" start-time="2026-12-10 18:19:55Z" end-time="2026-12-10 18:21:00Z" duration="65.218682" total="23" passed="23" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1051" name="PlayModeTests" fullname="TerribleTransit.Stations.PlayModeTests" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-10 18:19:55Z" end-time="2026-12-10 18:21:00Z" duration="65.212635" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1021" name="B01ProfilerBenchmarks" fullname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks" classname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-10 18:19:55Z" end-time="2026-12-10 18:20:20Z" duration="24.898773" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1022" name="A_Normal_Gameplay" fullname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks.A_Normal_Gameplay" methodname="A_Normal_Gameplay" classname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks" runstate="Runnable" seed="79205824" result="Passed" start-time="2026-12-10 18:19:55Z" end-time="2026-12-10 18:19:58Z" duration="3.155471" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Order" value="1" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[### A. Normal gameplay
+
+Bus on a curved 144-chunk route driven by DrivingController (city profile, scripted throttle/brake/steer), 24 passengers with rule cards (PassengerSimulation + BodyBudget, agitated ones become dynamic), 8 StationCore (5 manned) with door/conductor/mechanic logic, 8 loose crates, rendered through a camera into a 1280x720 RenderTexture (rendering is real only if a GPU device exists, see hardware line).
+
+- Measured window: 3000 fixed steps (50.0 simulated s at dt=1/60), 2999 frames after 180 warm-up steps, 1 step(s)/frame, wall time 2.7 s
+- Bodies: 24 passengers, 8 loose + 0 carry-proxy crates, 8 stations ticking (5 manned, 3 Clunky Auto); max BodyBudget dynamic roots seen 20 (cap 60), max active passengers 12 (cap 12); route chunk reached 5
+
+| metric | mean | p50 | p95 | max | unit | method | samples |
+|---|---|---|---|---|---|---|---|
+| host physics step (MovePosition + lurch + Simulate) | 0.148 | 0.146 | 0.189 | 0.322 | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep, 1 sample per step | 3000 |
+| Physics.Simulate call only | 0.143 | 0.141 | 0.183 | 0.317 | ms | ProfilerRecorder on ProfilerMarker B01.Simulate | 3000 |
+| Unity internal marker Physics.Simulate | 0.123 | 0.122 | 0.159 | 0.272 | ms | ProfilerRecorder(ProfilerCategory.Physics, "Physics.Simulate") | 3000 |
+| Unity internal marker Physics.Processing | NOT MEASURED | | | | ms | ProfilerRecorder(ProfilerCategory.Physics, "Physics.Processing") (recorder invalid / no samples) | 0 |
+| game logic step (driver, passengers, stations) | 0.019 | 0.020 | 0.024 | 0.634 | ms | ProfilerRecorder on ProfilerMarker B01.Logic | 3000 |
+| Main Thread frame time | 0.735 | 0.723 | 0.854 | 1.504 | ms/frame | ProfilerRecorder(Internal, "Main Thread") | 2999 |
+| wall-clock frame time | 0.738 | 0.726 | 0.852 | 1.519 | ms/frame | Time.realtimeSinceStartup delta (includes test-runner + editor overhead) | 2999 |
+| GC Allocated In Frame | 657 | 458 | 458 | 295658 | bytes/frame | ProfilerRecorder(Memory, "GC Allocated In Frame") | 2999 |
+| GC allocation count | 11.1 | 11.0 | 11.0 | 22.0 | allocs/frame | ProfilerRecorder(Memory, "GC Allocation In Frame Count") | 2999 |
+| Draw calls | NOT MEASURED | | | | count | ProfilerRecorder(Render, "Draw Calls Count") (recorder invalid / no samples) | 0 |
+| SetPass calls | 1 | 1 | 1 | 1 | count | ProfilerRecorder(Render, "SetPass Calls Count") | 2999 |
+| Triangles | 20088 | 20088 | 20088 | 20088 | count | ProfilerRecorder(Render, "Triangles Count") | 2999 |
+| FrameTimingManager CPU main | 0.781 | 0.638 | 0.756 | 395.488 | ms | FrameTimingManager.GetLatestTimings | 2999 |
+| FrameTimingManager CPU render thread | 0.000 | 0.000 | 0.000 | 0.000 | ms | FrameTimingManager.GetLatestTimings | 2999 |
+| FrameTimingManager GPU | 0.000 | 0.000 | 0.000 | 0.000 | ms | FrameTimingManager.GetLatestTimings | 2999 |
+
+- Frames with zero GC alloc: 0.0 percent. .NET cross-check (GC.GetAllocatedBytesForCurrentThread): logic 0 B total (0.00 B/step), physics section 0 B total (0.00 B/step)
+- Memory (start -> end of window): live managed after forced GC 535.99 -> 536.30 MB; Mono used size 535.99 -> 536.30 MB; Profiler 'Total Used Memory' 813.3 -> 753.0 MB; 'GC Used Memory' 596.88 -> 536.69 MB
+- Jitter (max second difference of bus-local position of any dynamic body, constant-velocity straight cruise only): NOT MEASURED (cruise window 0 steps < 10)
+
+
+B01 A done: phys p95 0.189 ms
+]]></output>
+              </test-case>
+              <test-case id="1023" name="B_High_Load_60_Bodies" fullname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks.B_High_Load_60_Bodies" methodname="B_High_Load_60_Bodies" classname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks" runstate="Runnable" seed="766479525" result="Passed" start-time="2026-12-10 18:19:58Z" end-time="2026-12-10 18:20:02Z" duration="3.716577" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Order" value="2" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[### B. High load, 60 dynamic bodies
+
+Straight route (accelerate, long constant-speed cruise, brake). BodyBudget filled to its F-005 limits: 12 active passengers (forced agitated) + 40 loose + 8 carry proxies = 60 dynamic roots; 40 passengers total (28 kinematic); 8 stations. Used for the acceptance gate (host physics <= 4 ms, jitter <= 2 cm).
+
+- Measured window: 3000 fixed steps (50.0 simulated s at dt=1/60), 2999 frames after 180 warm-up steps, 1 step(s)/frame, wall time 3.3 s
+- Bodies: 40 passengers, 40 loose + 8 carry-proxy crates, 8 stations ticking (5 manned, 3 Clunky Auto); max BodyBudget dynamic roots seen 60 (cap 60), max active passengers 12 (cap 12); route chunk reached 5
+
+| metric | mean | p50 | p95 | max | unit | method | samples |
+|---|---|---|---|---|---|---|---|
+| host physics step (MovePosition + lurch + Simulate) | 0.252 | 0.242 | 0.309 | 0.509 | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep, 1 sample per step | 3000 |
+| Physics.Simulate call only | 0.244 | 0.235 | 0.300 | 0.497 | ms | ProfilerRecorder on ProfilerMarker B01.Simulate | 3000 |
+| Unity internal marker Physics.Simulate | 0.211 | 0.201 | 0.260 | 0.438 | ms | ProfilerRecorder(ProfilerCategory.Physics, "Physics.Simulate") | 3000 |
+| Unity internal marker Physics.Processing | NOT MEASURED | | | | ms | ProfilerRecorder(ProfilerCategory.Physics, "Physics.Processing") (recorder invalid / no samples) | 0 |
+| game logic step (driver, passengers, stations) | 0.037 | 0.035 | 0.040 | 0.255 | ms | ProfilerRecorder on ProfilerMarker B01.Logic | 3000 |
+| Main Thread frame time | 0.915 | 0.896 | 1.043 | 1.612 | ms/frame | ProfilerRecorder(Internal, "Main Thread") | 2999 |
+| wall-clock frame time | 0.918 | 0.898 | 1.051 | 1.614 | ms/frame | Time.realtimeSinceStartup delta (includes test-runner + editor overhead) | 2999 |
+| GC Allocated In Frame | 660 | 458 | 458 | 295658 | bytes/frame | ProfilerRecorder(Memory, "GC Allocated In Frame") | 2999 |
+| GC allocation count | 11.2 | 11.0 | 11.0 | 24.0 | allocs/frame | ProfilerRecorder(Memory, "GC Allocation In Frame Count") | 2999 |
+| Draw calls | NOT MEASURED | | | | count | ProfilerRecorder(Render, "Draw Calls Count") (recorder invalid / no samples) | 0 |
+| SetPass calls | 1 | 1 | 1 | 1 | count | ProfilerRecorder(Render, "SetPass Calls Count") | 2999 |
+| Triangles | 33127 | 33048 | 33880 | 33880 | count | ProfilerRecorder(Render, "Triangles Count") | 2999 |
+| FrameTimingManager CPU main | 0.959 | 0.808 | 0.947 | 397.104 | ms | FrameTimingManager.GetLatestTimings | 2999 |
+| FrameTimingManager CPU render thread | 0.000 | 0.000 | 0.000 | 0.000 | ms | FrameTimingManager.GetLatestTimings | 2999 |
+| FrameTimingManager GPU | 0.000 | 0.000 | 0.000 | 0.000 | ms | FrameTimingManager.GetLatestTimings | 2999 |
+
+- Frames with zero GC alloc: 0.0 percent. .NET cross-check (GC.GetAllocatedBytesForCurrentThread): logic 0 B total (0.00 B/step), physics section 0 B total (0.00 B/step)
+- Memory (start -> end of window): live managed after forced GC 535.97 -> 536.29 MB; Mono used size 535.97 -> 536.29 MB; Profiler 'Total Used Memory' 752.9 -> 753.2 MB; 'GC Used Memory' 536.41 -> 536.67 MB
+- Jitter (max second difference of bus-local position of any dynamic body, constant-velocity straight cruise only): 38.83 cm over 1892 cruise steps
+
+
+B01 B done: phys p95 0.3091 ms
+]]></output>
+              </test-case>
+              <test-case id="1024" name="C_Thrown_Crates_Stress" fullname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks.C_Thrown_Crates_Stress" methodname="C_Thrown_Crates_Stress" classname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks" runstate="Runnable" seed="2090172677" result="Passed" start-time="2026-12-10 18:20:02Z" end-time="2026-12-10 18:20:05Z" duration="2.794653" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Order" value="3" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[### C. Vehicle interaction stress (thrown crates)
+
+Curved route, 24 passengers, 48 crates (40 loose + 8 carry) thrown every 6 steps (10 per sim second) with GrabState.ThrowVelocity (up to 14 m/s, ContinuousDynamic) inside the moving bus-local volume, with lurch forces applied.
+
+- Measured window: 3000 fixed steps (50.0 simulated s at dt=1/60), 2999 frames after 180 warm-up steps, 1 step(s)/frame, wall time 2.4 s
+- Bodies: 24 passengers, 40 loose + 8 carry-proxy crates, 8 stations ticking (5 manned, 3 Clunky Auto); max BodyBudget dynamic roots seen 60 (cap 60), max active passengers 12 (cap 12); route chunk reached 5
+
+| metric | mean | p50 | p95 | max | unit | method | samples |
+|---|---|---|---|---|---|---|---|
+| host physics step (MovePosition + lurch + Simulate) | 0.364 | 0.366 | 0.512 | 1.446 | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep, 1 sample per step | 3000 |
+| Physics.Simulate call only | 0.357 | 0.359 | 0.502 | 1.434 | ms | ProfilerRecorder on ProfilerMarker B01.Simulate | 3000 |
+| Unity internal marker Physics.Simulate | 0.326 | 0.328 | 0.469 | 1.398 | ms | ProfilerRecorder(ProfilerCategory.Physics, "Physics.Simulate") | 3000 |
+| Unity internal marker Physics.Processing | NOT MEASURED | | | | ms | ProfilerRecorder(ProfilerCategory.Physics, "Physics.Processing") (recorder invalid / no samples) | 0 |
+| game logic step (driver, passengers, stations) | 0.021 | 0.022 | 0.026 | 0.123 | ms | ProfilerRecorder on ProfilerMarker B01.Logic | 3000 |
+| Main Thread frame time | 0.625 | 0.617 | 0.814 | 1.774 | ms/frame | ProfilerRecorder(Internal, "Main Thread") | 2999 |
+| wall-clock frame time | 0.628 | 0.619 | 0.822 | 1.750 | ms/frame | Time.realtimeSinceStartup delta (includes test-runner + editor overhead) | 2999 |
+| GC Allocated In Frame | 591 | 458 | 458 | 197258 | bytes/frame | ProfilerRecorder(Memory, "GC Allocated In Frame") | 2999 |
+| GC allocation count | 11.1 | 11.0 | 11.0 | 18.0 | allocs/frame | ProfilerRecorder(Memory, "GC Allocation In Frame Count") | 2999 |
+
+- Frames with zero GC alloc: 0.0 percent. .NET cross-check (GC.GetAllocatedBytesForCurrentThread): logic 0 B total (0.00 B/step), physics section 0 B total (0.00 B/step)
+- Memory (start -> end of window): live managed after forced GC 535.94 -> 536.15 MB; Mono used size 535.94 -> 536.15 MB; Profiler 'Total Used Memory' 742.2 -> 742.3 MB; 'GC Used Memory' 536.34 -> 536.41 MB
+- Jitter (max second difference of bus-local position of any dynamic body, constant-velocity straight cruise only): NOT MEASURED (cruise window 0 steps < 10)
+- Thrown crates: 530 throws (GrabState.ThrowVelocity, up to 14 m/s, ContinuousDynamic), crates that left the bus-local volume: 5
+
+
+B01 C done: phys p95 0.5118 ms
+]]></output>
+              </test-case>
+              <test-case id="1025" name="D_Long_Duration_10_Sim_Minutes" fullname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks.D_Long_Duration_10_Sim_Minutes" methodname="D_Long_Duration_10_Sim_Minutes" classname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks" runstate="Runnable" seed="558264240" result="Passed" start-time="2026-12-10 18:20:05Z" end-time="2026-12-10 18:20:17Z" duration="12.849785" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Order" value="4" />
+                  <property name="Timeout" value="1500000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[### D. Long duration (10 simulated minutes)
+
+Normal-gameplay workload without rendering, 36000 fixed steps = 600 simulated seconds, manual stepping (Physics.simulationMode = Script), 4 steps per rendered frame (scaled, faster than real time). Memory checkpoints every simulated minute after forced GC.
+
+- Measured window: 36000 fixed steps (600.0 simulated s at dt=1/60), 8989 frames after 180 warm-up steps, 4 step(s)/frame, wall time 12.4 s
+- Bodies: 24 passengers, 8 loose + 0 carry-proxy crates, 8 stations ticking (5 manned, 3 Clunky Auto); max BodyBudget dynamic roots seen 20 (cap 60), max active passengers 12 (cap 12); route chunk reached 70
+
+| metric | mean | p50 | p95 | max | unit | method | samples |
+|---|---|---|---|---|---|---|---|
+| host physics step (MovePosition + lurch + Simulate) | 0.127 | 0.121 | 0.174 | 1.238 | ms | ProfilerRecorder on ProfilerMarker B01.PhysicsStep, 1 sample per step | 9000 |
+| Physics.Simulate call only | 0.124 | 0.118 | 0.170 | 1.233 | ms | ProfilerRecorder on ProfilerMarker B01.Simulate | 9000 |
+| Unity internal marker Physics.Simulate | 0.109 | 0.104 | 0.149 | 1.211 | ms | ProfilerRecorder(ProfilerCategory.Physics, "Physics.Simulate") | 9000 |
+| Unity internal marker Physics.Processing | NOT MEASURED | | | | ms | ProfilerRecorder(ProfilerCategory.Physics, "Physics.Processing") (recorder invalid / no samples) | 0 |
+| game logic step (driver, passengers, stations) | 0.018 | 0.018 | 0.024 | 0.064 | ms | ProfilerRecorder on ProfilerMarker B01.Logic | 9000 |
+| Main Thread frame time | 0.825 | 0.796 | 1.087 | 5.450 | ms/frame | ProfilerRecorder(Internal, "Main Thread") | 8989 |
+| wall-clock frame time | 0.828 | 0.798 | 1.092 | 5.514 | ms/frame | Time.realtimeSinceStartup delta (includes test-runner + editor overhead) | 8989 |
+| GC Allocated In Frame | 637 | 458 | 494 | 787082 | bytes/frame | ProfilerRecorder(Memory, "GC Allocated In Frame") | 8989 |
+| GC allocation count | 11.1 | 11.0 | 12.0 | 23.0 | allocs/frame | ProfilerRecorder(Memory, "GC Allocation In Frame Count") | 8989 |
+
+- Frames with zero GC alloc: 0.0 percent. .NET cross-check (GC.GetAllocatedBytesForCurrentThread): logic 0 B total (0.00 B/step), physics section 0 B total (0.00 B/step)
+- Memory (start -> end of window): live managed after forced GC 536.05 -> 536.83 MB; Mono used size 536.05 -> 536.83 MB; Profiler 'Total Used Memory' 747.1 -> 748.1 MB; 'GC Used Memory' 536.30 -> 537.23 MB
+- Jitter (max second difference of bus-local position of any dynamic body, constant-velocity straight cruise only): NOT MEASURED (cruise window 0 steps < 10)
+
+| sim minute | live managed MB (after forced GC) | managed MB before GC | Profiler Total Used Memory MB | Mono used MB |
+|---|---|---|---|---|
+| 0.0 | 536.055 | 536.055 | 746.9 | 536.055 |
+| 1.0 | 536.125 | 536.195 | 747.0 | 536.125 |
+| 2.0 | 536.172 | 536.242 | 747.1 | 536.172 |
+| 3.0 | 536.266 | 536.383 | 747.2 | 536.266 |
+| 4.0 | 536.266 | 536.266 | 747.1 | 536.266 |
+| 5.0 | 536.453 | 536.664 | 747.5 | 536.453 |
+| 6.0 | 536.453 | 536.453 | 747.3 | 536.453 |
+| 7.0 | 536.453 | 536.453 | 747.3 | 536.453 |
+| 8.0 | 536.453 | 536.453 | 747.3 | 536.453 |
+| 9.0 | 536.453 | 536.453 | 747.3 | 536.453 |
+| 10.0 | 536.828 | 537.227 | 748.1 | 536.828 |
+
+Least-squares slope: live managed 61.3 KB/min; Profiler Total Used Memory 73.3 KB/min
+
+
+B01 D done: phys p95 0.1737 ms
+]]></output>
+              </test-case>
+              <test-case id="1026" name="E_RawBinaryProfilerCapture_Normal_300_Frames" fullname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks.E_RawBinaryProfilerCapture_Normal_300_Frames" methodname="E_RawBinaryProfilerCapture_Normal_300_Frames" classname="TerribleTransit.Stations.PlayModeTests.B01ProfilerBenchmarks" runstate="Runnable" seed="1872790335" result="Passed" start-time="2026-12-10 18:20:17Z" end-time="2026-12-10 18:20:20Z" duration="2.295123" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Order" value="5" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[raw size 17270338
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1027" name="DriverCockpitPlayModeTests" fullname="TerribleTransit.Stations.PlayModeTests.DriverCockpitPlayModeTests" classname="TerribleTransit.Stations.PlayModeTests.DriverCockpitPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-10 18:20:20Z" end-time="2026-12-10 18:20:34Z" duration="14.023853" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1029" name="Driver_Hud_Texts_Are_Localised_Populated_And_Fit_The_1280x800_Canvas" fullname="TerribleTransit.Stations.PlayModeTests.DriverCockpitPlayModeTests.Driver_Hud_Texts_Are_Localised_Populated_And_Fit_The_1280x800_Canvas" methodname="Driver_Hud_Texts_Are_Localised_Populated_And_Fit_The_1280x800_Canvas" classname="TerribleTransit.Stations.PlayModeTests.DriverCockpitPlayModeTests" runstate="Runnable" seed="1004761515" result="Passed" start-time="2026-12-10 18:20:20Z" end-time="2026-12-10 18:20:20Z" duration="0.012555" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="Player_Interacts_Becomes_Operator_Drives_Leaves_And_Bus_Returns_To_Clunky_Auto_With_Conflict_For_Second_Player" fullname="TerribleTransit.Stations.PlayModeTests.DriverCockpitPlayModeTests.Player_Interacts_Becomes_Operator_Drives_Leaves_And_Bus_Returns_To_Clunky_Auto_With_Conflict_For_Second_Player" methodname="Player_Interacts_Becomes_Operator_Drives_Leaves_And_Bus_Returns_To_Clunky_Auto_With_Conflict_For_Second_Player" classname="TerribleTransit.Stations.PlayModeTests.DriverCockpitPlayModeTests" runstate="Runnable" seed="461973819" result="Passed" start-time="2026-12-10 18:20:20Z" end-time="2026-12-10 18:20:34Z" duration="14.009128" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1030" name="DrivingPlayModeTests" fullname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" classname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-10 18:20:34Z" end-time="2026-12-10 18:21:00Z" duration="25.780624" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1031" name="Bus_Follows_Route_Centreline_Within_Lane_While_Driven_Through_Curves" fullname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests.Bus_Follows_Route_Centreline_Within_Lane_While_Driven_Through_Curves" methodname="Bus_Follows_Route_Centreline_Within_Lane_While_Driven_Through_Curves" classname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" runstate="Runnable" seed="1900241037" result="Passed" start-time="2026-12-10 18:20:34Z" end-time="2026-12-10 18:20:44Z" duration="10.005033" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[C10 PlayMode (MEASURED): City bus, 40 s sim, 0.6 throttle: reached chunk 5, worst distance from centreline 0.000 m
+]]></output>
+              </test-case>
+              <test-case id="1037" name="Destroying_The_Bus_Mid_Drive_Leaves_No_Errors" fullname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests.Destroying_The_Bus_Mid_Drive_Leaves_No_Errors" methodname="Destroying_The_Bus_Mid_Drive_Leaves_No_Errors" classname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" runstate="Runnable" seed="735871860" result="Passed" start-time="2026-12-10 18:20:44Z" end-time="2026-12-10 18:20:44Z" duration="0.378056" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="Driver_Station_Operator_Switches_Between_Player_Control_And_Clunky_Auto" fullname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests.Driver_Station_Operator_Switches_Between_Player_Control_And_Clunky_Auto" methodname="Driver_Station_Operator_Switches_Between_Player_Control_And_Clunky_Auto" classname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" runstate="Runnable" seed="1074318591" result="Passed" start-time="2026-12-10 18:20:44Z" end-time="2026-12-10 18:20:50Z" duration="5.499884" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="Handling_Profiles_Change_The_Measured_Response_In_The_Scene" fullname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests.Handling_Profiles_Change_The_Measured_Response_In_The_Scene" methodname="Handling_Profiles_Change_The_Measured_Response_In_The_Scene" classname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" runstate="Runnable" seed="369497942" result="Passed" start-time="2026-12-10 18:20:50Z" end-time="2026-12-10 18:20:51Z" duration="1.250661" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[C10 PlayMode (MEASURED): after 5 s full throttle+steer: minibus 17.00 m/s offset at 0.6 s 0.93 m; highway 9.50 m/s offset at 0.6 s 0.47 m
+]]></output>
+              </test-case>
+              <test-case id="1035" name="Stale_Input_Degrades_To_Clunky_Auto_And_Recovers" fullname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests.Stale_Input_Degrades_To_Clunky_Auto_And_Recovers" methodname="Stale_Input_Degrades_To_Clunky_Auto_And_Recovers" classname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" runstate="Runnable" seed="1466061033" result="Passed" start-time="2026-12-10 18:20:51Z" end-time="2026-12-10 18:20:54Z" duration="3.132509" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="Steering_Input_Moves_The_Real_Transform_Sideways_And_Centres_Again" fullname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests.Steering_Input_Moves_The_Real_Transform_Sideways_And_Centres_Again" methodname="Steering_Input_Moves_The_Real_Transform_Sideways_And_Centres_Again" classname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" runstate="Runnable" seed="1265972367" result="Passed" start-time="2026-12-10 18:20:54Z" end-time="2026-12-10 18:20:57Z" duration="3.008129" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="Throttle_Accelerates_And_Brake_Stops_The_Real_Bus" fullname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests.Throttle_Accelerates_And_Brake_Stops_The_Real_Bus" methodname="Throttle_Accelerates_And_Brake_Stops_The_Real_Bus" classname="TerribleTransit.Stations.PlayModeTests.DrivingPlayModeTests" runstate="Runnable" seed="515535304" result="Passed" start-time="2026-12-10 18:20:57Z" end-time="2026-12-10 18:21:00Z" duration="2.504077" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1038" name="GrabThrowPhysXTests" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.508010" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1044" name="Crate_On_Decelerating_Platform_Stays_Under_Friction_Limit_And_Slides_Above_It" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests.Crate_On_Decelerating_Platform_Stays_Under_Friction_Limit_And_Slides_Above_It" methodname="Crate_On_Decelerating_Platform_Stays_Under_Friction_Limit_And_Slides_Above_It" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" seed="1904169119" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.030671" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[C02 PhysX friction scan (MEASURED, mu 0.6 nominal, decel m/s2:slip m): 2:0.006 5:0.017 9:0.018 15:1.171 25:1.211 40:0.869 60:0.747 | first decel with slip>0.1 m = 15
+]]></output>
+              </test-case>
+              <test-case id="1040" name="Discrete_Detection_Control_Is_Reported_Not_Asserted" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests.Discrete_Detection_Control_Is_Reported_Not_Asserted" methodname="Discrete_Detection_Control_Is_Reported_Not_Asserted" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" seed="53780080" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.222676" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[C02 PhysX control (MEASURED): 100 throws, Discrete: tunnelled 30, blocked 70
+]]></output>
+              </test-case>
+              <test-case id="1046" name="Eight_Players_Grab_At_Once_Respects_The_Carry_Proxy_Cap_In_A_Live_Scene" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests.Eight_Players_Grab_At_Once_Respects_The_Carry_Proxy_Cap_In_A_Live_Scene" methodname="Eight_Players_Grab_At_Once_Respects_The_Carry_Proxy_Cap_In_A_Live_Scene" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" seed="775584627" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.001496" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="Grab_Carry_Throw_Cycle_Moves_The_Real_Body_And_Releases_The_Budget" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests.Grab_Carry_Throw_Cycle_Moves_The_Real_Body_And_Releases_The_Budget" methodname="Grab_Carry_Throw_Cycle_Moves_The_Real_Body_And_Releases_The_Budget" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" seed="901248158" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.001913" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="Heavier_Object_Thrown_Travels_Shorter_In_Real_Physics" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests.Heavier_Object_Thrown_Travels_Shorter_In_Real_Physics" methodname="Heavier_Object_Thrown_Travels_Shorter_In_Real_Physics" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" seed="2104267559" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.003735" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1039" name="Hundred_Real_Throws_With_Continuous_Collision_Never_Tunnel_The_Thin_Wall" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests.Hundred_Real_Throws_With_Continuous_Collision_Never_Tunnel_The_Thin_Wall" methodname="Hundred_Real_Throws_With_Continuous_Collision_Never_Tunnel_The_Thin_Wall" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" seed="121359555" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.231394" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[C02 PhysX (MEASURED, Unity 6000.4.0f1, fixed step 0.02): 100 throws, ContinuousDynamic: tunnelled 0, blocked 100
+]]></output>
+              </test-case>
+              <test-case id="1043" name="Ragdoll_Stand_In_Goes_Dynamic_Then_Blends_Back_Under_2s_And_Stops_Moving" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests.Ragdoll_Stand_In_Goes_Dynamic_Then_Blends_Back_Under_2s_And_Stops_Moving" methodname="Ragdoll_Stand_In_Goes_Dynamic_Then_Blends_Back_Under_2s_And_Stops_Moving" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" seed="888970785" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.005338" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1045" name="Repeated_Grab_Throw_Cycles_Do_Not_Leak_Bodies_Or_Budget" fullname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests.Repeated_Grab_Throw_Cycles_Do_Not_Leak_Bodies_Or_Budget" methodname="Repeated_Grab_Throw_Cycles_Do_Not_Leak_Bodies_Or_Budget" classname="TerribleTransit.Stations.PlayModeTests.GrabThrowPhysXTests" runstate="Runnable" seed="578418449" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.009264" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestSuite" id="1050" name="Tests" fullname="TerribleTransit.Stations.Tests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.005439" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1019" name="StationPlayModeSmoke" fullname="TerribleTransit.Stations.Tests.StationPlayModeSmoke" classname="TerribleTransit.Stations.Tests.StationPlayModeSmoke" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.004792" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1020" name="EightStations_RunAFrame_AndAcceptOperators" fullname="TerribleTransit.Stations.Tests.StationPlayModeSmoke.EightStations_RunAFrame_AndAcceptOperators" methodname="EightStations_RunAFrame_AndAcceptOperators" classname="TerribleTransit.Stations.Tests.StationPlayModeSmoke" runstate="Runnable" seed="1898345656" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.004166" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1058" name="TerribleTransit.WN.PlayModeTests.dll" fullname="D:/TerribleTransitCo/wn01/Game/Library/ScriptAssemblies/TerribleTransit.WN.PlayModeTests.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:01Z" duration="1.117487" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="30920" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1059" name="TerribleTransit" fullname="TerribleTransit" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:01Z" duration="1.117215" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1060" name="WN" fullname="TerribleTransit.WN" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:01Z" duration="1.116993" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1061" name="Tests" fullname="TerribleTransit.WN.Tests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:01Z" duration="1.116749" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1052" name="WNProofPlayModeTests" fullname="TerribleTransit.WN.Tests.WNProofPlayModeTests" classname="TerribleTransit.WN.Tests.WNProofPlayModeTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:01Z" duration="1.116452" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1053" name="BusSceneLoads" fullname="TerribleTransit.WN.Tests.WNProofPlayModeTests.BusSceneLoads" methodname="BusSceneLoads" classname="TerribleTransit.WN.Tests.WNProofPlayModeTests" runstate="Runnable" seed="874462116" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:00Z" duration="0.201318" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1057" name="IdleClipMovesSkinSlightly" fullname="TerribleTransit.WN.Tests.WNProofPlayModeTests.IdleClipMovesSkinSlightly" methodname="IdleClipMovesSkinSlightly" classname="TerribleTransit.WN.Tests.WNProofPlayModeTests" runstate="Runnable" seed="736235654" result="Passed" start-time="2026-12-10 18:21:00Z" end-time="2026-12-10 18:21:01Z" duration="0.243111" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[idle: advanced 1.03 loops, max vertex move 0.0544 m, 1395/1395 vertices moved over 1 mm, bones pelvis=0.0167, chest=0.0286, head=0.0417, forearm_L=0.0303, forearm_R=0.0286, foot_L=0.0191, foot_R=0.0165
+]]></output>
+              </test-case>
+              <test-case id="1054" name="PassengerSceneLoads" fullname="TerribleTransit.WN.Tests.WNProofPlayModeTests.PassengerSceneLoads" methodname="PassengerSceneLoads" classname="TerribleTransit.WN.Tests.WNProofPlayModeTests" runstate="Runnable" seed="44123731" result="Passed" start-time="2026-12-10 18:21:01Z" end-time="2026-12-10 18:21:01Z" duration="0.163568" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="StreetSceneLoads" fullname="TerribleTransit.WN.Tests.WNProofPlayModeTests.StreetSceneLoads" methodname="StreetSceneLoads" classname="TerribleTransit.WN.Tests.WNProofPlayModeTests" runstate="Runnable" seed="1604032195" result="Passed" start-time="2026-12-10 18:21:01Z" end-time="2026-12-10 18:21:01Z" duration="0.295435" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1056" name="WalkClipMovesBonesAndSkin" fullname="TerribleTransit.WN.Tests.WNProofPlayModeTests.WalkClipMovesBonesAndSkin" methodname="WalkClipMovesBonesAndSkin" classname="TerribleTransit.WN.Tests.WNProofPlayModeTests" runstate="Runnable" seed="254354170" result="Passed" start-time="2026-12-10 18:21:01Z" end-time="2026-12-10 18:21:01Z" duration="0.211856" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[walk: advanced 1.50 loops, max vertex move 0.3845 m, 1395/1395 vertices moved over 1 mm, bones pelvis=0.0360, chest=0.0361, head=0.0363, forearm_L=0.2310, forearm_R=0.2309, foot_L=0.4785, foot_R=0.4781
+Saving results to: [home]/AppData/LocalLow/DefaultCompany/Game\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

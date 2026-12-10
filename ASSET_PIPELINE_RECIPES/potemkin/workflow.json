@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "allowPaid": false,
+  "timeoutSeconds": 1800,
+  "steps": [
+    { "op": "provider", "options": { "provider": "local", "providerFallback": "none", "localBackend": "procedural" } },
+    { "op": "load", "path": "samples/tt_wn_potemkin/street_corner.glb",
+      "options": { "lighting": "overcast", "atlasSize": 1024, "viewSize": 512, "layout": "seen", "mode": "level", "unwrap": "auto",
+        "area": [-5.5, -0.1, 0.6, 5.5, 3.0, 3.4] } },
+    { "op": "bounds" },
+    { "op": "plan", "options": { "maxViews": 8, "floors": 2 } },
+    { "op": "quote" },
+    { "op": "snapshot", "output": "before_front.png", "camera": { "position": [0, 2.4, 9.5], "target": [0, 2.5, 0], "fov": 60, "width": 1280, "height": 720, "mode": "clay", "overlay": false } },
+    { "op": "snapshot", "output": "before_corner.png", "camera": { "position": [8.5, 3.2, 7.0], "target": [-0.5, 2.0, 0], "fov": 60, "width": 1280, "height": 720, "mode": "clay", "overlay": false } },
+    { "op": "run", "saveAs": "__RUN_ID__", "options": {
+      "provider": "local", "providerFallback": "none", "localBackend": "procedural",
+      "check": false, "checkPlanes": false, "checkCells": false, "nameParts": false, "styleReference": false, "diffuse": true, "seed": 7,
+      "style": "weathered city street facade: grey-buff brickwork and render, worn concrete pavement",
+      "floorStyle": "worn grey concrete paving slabs",
+      "roofStyle": "flat dark roofing felt",
+      "plan": { "maxViews": 8, "floors": 2 } } },
+    { "op": "finish" },
+    { "op": "pbr", "options": { "mode": "intrinsic", "size": 1024 } },
+    { "op": "ao", "options": { "mode": "fast-sdf", "size": 1024, "rays": 64 } },
+    { "op": "exportPbr", "output": "pbr", "options": { "format": "orm" } },
+    { "op": "measure" },
+    { "op": "export", "output": "street_corner_potemkin.glb", "options": { "format": "png" } },
+    { "op": "snapshot", "output": "after_front.png", "camera": { "position": [0, 2.4, 9.5], "target": [0, 2.5, 0], "fov": 60, "width": 1280, "height": 720, "mode": "lit", "overlay": false } },
+    { "op": "snapshot", "output": "after_corner.png", "camera": { "position": [8.5, 3.2, 7.0], "target": [-0.5, 2.0, 0], "fov": 60, "width": 1280, "height": 720, "mode": "lit", "overlay": false } },
+    { "op": "snapshot", "output": "after_albedo_corner.png", "camera": { "position": [8.5, 3.2, 7.0], "target": [-0.5, 2.0, 0], "fov": 60, "width": 1280, "height": 720, "mode": "textured", "overlay": false } }
+  ]
+}

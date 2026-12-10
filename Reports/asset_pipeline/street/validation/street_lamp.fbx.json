@@ -1,0 +1,73 @@
+{
+ "source": "street_lamp.glb",
+ "target": "street_lamp.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "arm",
+   "tris": 92,
+   "verts": 116,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "base",
+   "tris": 112,
+   "verts": 170,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "head",
+   "tris": 44,
+   "verts": 56,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "lens",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_lamp_lens"
+   ],
+   "uv": false
+  },
+  {
+   "name": "pole",
+   "tris": 44,
+   "verts": 48,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 304,
+ "bounds_m_zup": {
+  "min": [
+   -0.17,
+   -1.355,
+   0.0
+  ],
+  "max": [
+   0.17,
+   0.1657,
+   6.15
+  ],
+  "size": [
+   0.34,
+   1.5207,
+   6.15
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

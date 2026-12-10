@@ -1,0 +1,55 @@
+{
+ "source": "bench.glb",
+ "target": "bench.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "back_slats",
+   "tris": 24,
+   "verts": 48,
+   "materials": [
+    "tt_wood"
+   ],
+   "uv": false
+  },
+  {
+   "name": "seat_slats",
+   "tris": 36,
+   "verts": 72,
+   "materials": [
+    "tt_wood"
+   ],
+   "uv": false
+  },
+  {
+   "name": "side_frames",
+   "tris": 232,
+   "verts": 304,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 292,
+ "bounds_m_zup": {
+  "min": [
+   -0.9,
+   -0.22,
+   -0.0
+  ],
+  "max": [
+   0.9,
+   0.3226,
+   0.9507
+  ],
+  "size": [
+   1.8,
+   0.5426,
+   0.9507
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

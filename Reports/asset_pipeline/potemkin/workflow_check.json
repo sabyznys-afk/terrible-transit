@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "ok": true,
+ "data": {
+  "valid": true,
+  "steps": 17,
+  "paidOperations": [],
+  "allowPaid": false
+ }
+}

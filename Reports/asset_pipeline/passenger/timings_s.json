@@ -1,0 +1,16 @@
+{
+ "sculta_body": 0.89,
+ "sculta_back": 3.68,
+ "sculta_face": 0.49,
+ "sculta_upper": 0.14,
+ "sculta_lower": 0.32,
+ "bonedry": 3.27,
+ "bonedry_lint_idle": 2.09,
+ "bonedry_lint_walk": 2.18,
+ "fix_hierarchy": 1.15,
+ "fbx": 6.26,
+ "verify": 9.11,
+ "sheet_walk": 4.08,
+ "sheet_idle": 3.1,
+ "jolteon": 2.34
+}

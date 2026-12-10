@@ -1,0 +1,27 @@
+{
+ "example": {
+  "goals": [
+   "solid"
+  ],
+  "products": {
+   "solid": {
+    "engine": "sculta",
+    "code": "part = box(1,2,3)",
+    "output": "part.glb"
+   }
+  }
+ },
+ "handoff": {
+  "engine": "hullyeah",
+  "code": "asset = load(\"${solid}\") | weld(preserve_parts=true) | fix_normals()",
+  "output": "clean.glb"
+ },
+ "usage": "Add the handoff under products.clean and request goals=[clean]. No engine order is required. Products persist across requests.",
+ "engines": [
+  "sculta",
+  "hullyeah",
+  "bonedry",
+  "jolteon",
+  "rootcause"
+ ]
+}

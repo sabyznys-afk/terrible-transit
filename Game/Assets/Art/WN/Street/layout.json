@@ -1,0 +1,876 @@
+{
+ "units": "m",
+ "coordinates": "Unity: x right, y up, z forward. yaw = degrees about +Y. Street runs z 0..60, centred on x=0.",
+ "instantiate": "Create a parent at position with Quaternion.Euler(0,yaw,0); add the FBX prefab as child and keep the child's imported local rotation/scale. For items with 'collider': instantiate it the same way, add a convex MeshCollider to each UCX_* child and disable all its renderers.",
+ "assumption": "Right-hand traffic: the +x lane drives towards +z; the bus stop is on the +x pavement.",
+ "placements": [
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 3
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 3
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 3
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 3
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 3
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 9
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 9
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 9
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 9
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 9
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 15
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 15
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 15
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 15
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 15
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 21
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 21
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 21
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 21
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 21
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 27
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 27
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 27
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 27
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 27
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 33
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 33
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 33
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 33
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 33
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 39
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 39
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 39
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 39
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 39
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_crossing.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 45
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 45
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 45
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 45
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 45
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 51
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 51
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 51
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 51
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 51
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_segment.fbx",
+   "position": {
+    "x": 0,
+    "y": 0.0,
+    "z": 57
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": 5.0,
+    "y": 0.0,
+    "z": 57
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": 8.0,
+    "y": 0.0,
+    "z": 57
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "pavement_kerb.fbx",
+   "position": {
+    "x": -5.0,
+    "y": 0.0,
+    "z": 57
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "verge_strip.fbx",
+   "position": {
+    "x": -8.0,
+    "y": 0.0,
+    "z": 57
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "building_townhouse.fbx",
+   "position": {
+    "x": 9.5,
+    "y": 0.15,
+    "z": 4.0
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "building_shop.fbx",
+   "position": {
+    "x": 9.5,
+    "y": 0.15,
+    "z": 13.0
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "building_block.fbx",
+   "position": {
+    "x": 9.5,
+    "y": 0.15,
+    "z": 24.0
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "building_townhouse.fbx",
+   "position": {
+    "x": 9.5,
+    "y": 0.15,
+    "z": 34.0
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "building_shop.fbx",
+   "position": {
+    "x": 9.5,
+    "y": 0.15,
+    "z": 43.0
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "building_block.fbx",
+   "position": {
+    "x": 9.5,
+    "y": 0.15,
+    "z": 54.0
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "building_block.fbx",
+   "position": {
+    "x": -9.5,
+    "y": 0.15,
+    "z": 6.0
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "building_townhouse.fbx",
+   "position": {
+    "x": -9.5,
+    "y": 0.15,
+    "z": 16.0
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "building_shop.fbx",
+   "position": {
+    "x": -9.5,
+    "y": 0.15,
+    "z": 25.0
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "building_block.fbx",
+   "position": {
+    "x": -9.5,
+    "y": 0.15,
+    "z": 36.0
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "building_townhouse.fbx",
+   "position": {
+    "x": -9.5,
+    "y": 0.15,
+    "z": 46.0
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "building_shop.fbx",
+   "position": {
+    "x": -9.5,
+    "y": 0.15,
+    "z": 55.0
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "bus_shelter.fbx",
+   "position": {
+    "x": 5.6,
+    "y": 0.15,
+    "z": 27
+   },
+   "yaw": 270,
+   "collider": "bus_shelter_col.fbx"
+  },
+  {
+   "asset": "bench.fbx",
+   "position": {
+    "x": 5.8,
+    "y": 0.15,
+    "z": 26.7
+   },
+   "yaw": 270,
+   "collider": "bench_col.fbx"
+  },
+  {
+   "asset": "bus_stop_sign.fbx",
+   "position": {
+    "x": 3.95,
+    "y": 0.15,
+    "z": 30.2
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "bench.fbx",
+   "position": {
+    "x": -6.0,
+    "y": 0.15,
+    "z": 14
+   },
+   "yaw": 90,
+   "collider": "bench_col.fbx"
+  },
+  {
+   "asset": "litter_bin.fbx",
+   "position": {
+    "x": 5.9,
+    "y": 0.15,
+    "z": 31.8
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "litter_bin.fbx",
+   "position": {
+    "x": -5.9,
+    "y": 0.15,
+    "z": 40
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "road_sign.fbx",
+   "position": {
+    "x": 3.95,
+    "y": 0.15,
+    "z": 9
+   },
+   "yaw": 180
+  },
+  {
+   "asset": "road_sign.fbx",
+   "position": {
+    "x": -3.95,
+    "y": 0.15,
+    "z": 53
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "street_lamp.fbx",
+   "position": {
+    "x": 3.95,
+    "y": 0.15,
+    "z": 14
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "street_lamp.fbx",
+   "position": {
+    "x": 3.95,
+    "y": 0.15,
+    "z": 38
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "street_lamp.fbx",
+   "position": {
+    "x": 3.95,
+    "y": 0.15,
+    "z": 57
+   },
+   "yaw": 270
+  },
+  {
+   "asset": "street_lamp.fbx",
+   "position": {
+    "x": -3.95,
+    "y": 0.15,
+    "z": 4
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "street_lamp.fbx",
+   "position": {
+    "x": -3.95,
+    "y": 0.15,
+    "z": 27
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "street_lamp.fbx",
+   "position": {
+    "x": -3.95,
+    "y": 0.15,
+    "z": 50
+   },
+   "yaw": 90
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": 5.75,
+    "y": 0.15,
+    "z": 4
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": 5.75,
+    "y": 0.15,
+    "z": 11
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": 5.75,
+    "y": 0.15,
+    "z": 19
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": 5.75,
+    "y": 0.15,
+    "z": 37
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": 5.75,
+    "y": 0.15,
+    "z": 52
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": -5.75,
+    "y": 0.15,
+    "z": 8
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": -5.75,
+    "y": 0.15,
+    "z": 21
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": -5.75,
+    "y": 0.15,
+    "z": 33
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": -5.75,
+    "y": 0.15,
+    "z": 49
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "tree.fbx",
+   "position": {
+    "x": -5.75,
+    "y": 0.15,
+    "z": 57
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "bollard.fbx",
+   "position": {
+    "x": -3.85,
+    "y": 0.15,
+    "z": 42.4
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "bollard.fbx",
+   "position": {
+    "x": -3.85,
+    "y": 0.15,
+    "z": 43.4
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "bollard.fbx",
+   "position": {
+    "x": -3.85,
+    "y": 0.15,
+    "z": 46.6
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "bollard.fbx",
+   "position": {
+    "x": -3.85,
+    "y": 0.15,
+    "z": 47.6
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "bollard.fbx",
+   "position": {
+    "x": 3.85,
+    "y": 0.15,
+    "z": 42.4
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "bollard.fbx",
+   "position": {
+    "x": 3.85,
+    "y": 0.15,
+    "z": 43.4
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "bollard.fbx",
+   "position": {
+    "x": 3.85,
+    "y": 0.15,
+    "z": 46.6
+   },
+   "yaw": 0
+  },
+  {
+   "asset": "bollard.fbx",
+   "position": {
+    "x": 3.85,
+    "y": 0.15,
+    "z": 47.6
+   },
+   "yaw": 0
+  }
+ ],
+ "rockZones": [
+  {
+   "name": "right",
+   "xMin": 6.6,
+   "xMax": 9.5,
+   "zMin": 0,
+   "zMax": 60,
+   "y": 0.15
+  },
+  {
+   "name": "left",
+   "xMin": -9.5,
+   "xMax": -6.6,
+   "zMin": 0,
+   "zMax": 60,
+   "y": 0.15
+  }
+ ],
+ "rockZoneNote": "Awnings/canopies/roof eaves overhang up to 1.0 m into the zones above y=2.7."
+}

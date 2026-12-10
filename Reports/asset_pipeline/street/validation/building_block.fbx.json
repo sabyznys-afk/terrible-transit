@@ -1,0 +1,118 @@
+{
+ "source": "building_block.glb",
+ "target": "building_block.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "door_frame",
+   "tris": 52,
+   "verts": 72,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "door_glass",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_window_glass"
+   ],
+   "uv": false
+  },
+  {
+   "name": "entrance_canopy",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_blue"
+   ],
+   "uv": false
+  },
+  {
+   "name": "floor_bands",
+   "tris": 36,
+   "verts": 72,
+   "materials": [
+    "tt_paint_blue"
+   ],
+   "uv": false
+  },
+  {
+   "name": "parapet",
+   "tris": 32,
+   "verts": 48,
+   "materials": [
+    "tt_concrete_light"
+   ],
+   "uv": false
+  },
+  {
+   "name": "roof",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_roof_slate"
+   ],
+   "uv": false
+  },
+  {
+   "name": "roof_plant",
+   "tris": 64,
+   "verts": 80,
+   "materials": [
+    "tt_metal_grey"
+   ],
+   "uv": false
+  },
+  {
+   "name": "walls",
+   "tris": 308,
+   "verts": 460,
+   "materials": [
+    "tt_concrete_light"
+   ],
+   "uv": false
+  },
+  {
+   "name": "window_frames",
+   "tris": 884,
+   "verts": 1224,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "window_glass",
+   "tris": 204,
+   "verts": 408,
+   "materials": [
+    "tt_window_glass"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 1616,
+ "bounds_m_zup": {
+  "min": [
+   -6.0,
+   -1.0,
+   -0.02
+  ],
+  "max": [
+   6.0,
+   7.0,
+   13.89
+  ],
+  "size": [
+   12.0,
+   8.0,
+   13.91
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

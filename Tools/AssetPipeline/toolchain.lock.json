@@ -1,0 +1,20 @@
+{
+ "schema": 1,
+ "measured_on": "2026-12-09, Windows 11 x64",
+ "rust": {"channel": "1.92.0", "host": "x86_64-pc-windows-gnu",
+          "rustup_init_sha256": "f6289656ce42e1099f3cbc6f10ef6321dfde54773faf599dd36fd3b1f07d9103",
+          "rustup_init_url": "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-gnu/rustup-init.exe"},
+ "base_url": "https://github.com/wrong-nebula/",
+ "tools": {
+  "sculta":      {"commit": "00e82449f6bc806a746f0d839e329c84250fed1c", "licence": "GPL-3.0-or-later", "use": "dev-only", "build": "cargo"},
+  "hullyeah":    {"commit": "da43dee73d5c20b9f2c15b2b71158d02223973be", "licence": "MIT OR Apache-2.0", "use": "dev-only", "build": "cargo"},
+  "bonedry":     {"commit": "336d4b4876caeeb7813a79639697c00359a92f07", "licence": "MIT OR Apache-2.0", "use": "dev-only", "build": "cargo"},
+  "jolteon":     {"commit": "9c8e39de6ce9875bf9a58c1df6aaad254bfb721c", "licence": "MIT", "use": "dev-only", "build": "cargo"},
+  "loverocks":   {"commit": "2b0d00cf5d962ed9351b8cd54cd6f4ed720b1332", "licence": "MIT", "use": "dev-only", "build": "npm"},
+  "potemkin3D":  {"commit": "6626577c2d3a676f986ad40d4bfbc171a05ce28f", "licence": "Apache-2.0", "use": "dev-only, local procedural provider", "build": "npm"},
+  "Fast-SDF-AO": {"commit": "78811c3b223273c4866ca6bda732567106ceafcb", "licence": "MIT", "use": "preview experiments", "build": "none"}
+ },
+ "not_installed": {
+  "sillage": {"commit": "134c0055cde90667c1e59dfa66f083b2b93b4e61", "licence": "PolyForm-Noncommercial-1.0.0", "use": "research only; never production"}
+ }
+}

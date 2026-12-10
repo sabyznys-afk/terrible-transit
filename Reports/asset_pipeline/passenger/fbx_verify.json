@@ -1,0 +1,258 @@
+{
+ "fbx": "passenger.fbx",
+ "blender": "5.3.0",
+ "armature": "passenger",
+ "armature_scale": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "bone_count": 24,
+ "bones": {
+  "pelvis": null,
+  "spine": "pelvis",
+  "chest": "spine",
+  "head": "chest",
+  "upper_arm_L": "chest",
+  "forearm_L": "upper_arm_L",
+  "hand_L": "forearm_L",
+  "forearm_L_twist_1": "forearm_L",
+  "forearm_L_twist_2": "forearm_L",
+  "upper_arm_L_twist_1": "upper_arm_L",
+  "upper_arm_L_twist_2": "upper_arm_L",
+  "upper_arm_R": "chest",
+  "forearm_R": "upper_arm_R",
+  "hand_R": "forearm_R",
+  "forearm_R_twist_1": "forearm_R",
+  "forearm_R_twist_2": "forearm_R",
+  "upper_arm_R_twist_1": "upper_arm_R",
+  "upper_arm_R_twist_2": "upper_arm_R",
+  "thigh_L": "pelvis",
+  "shin_L": "thigh_L",
+  "foot_L": "shin_L",
+  "thigh_R": "pelvis",
+  "shin_R": "thigh_R",
+  "foot_R": "shin_R"
+ },
+ "skin": [
+  {
+   "mesh": "passenger_body",
+   "verts": 1395,
+   "tris": 1512,
+   "unweighted_verts": 0,
+   "min_weight_sum": 1.0,
+   "armature_modifier": true,
+   "materials": [
+    "backpack",
+    "skin",
+    "hair",
+    "eyes",
+    "jacket",
+    "skin_hands",
+    "trousers",
+    "shoes"
+   ]
+  }
+ ],
+ "rest_bounds_m": {
+  "min": [
+   -0.323,
+   -0.17,
+   -0.0
+  ],
+  "max": [
+   0.323,
+   0.2075,
+   1.752
+  ]
+ },
+ "clips": [
+  {
+   "action": "passenger|passenger|idle",
+   "frame_range": [
+    1,
+    97
+   ],
+   "fps": 24.0,
+   "length_s": 4.0,
+   "samples": [
+    {
+     "frame": 1,
+     "foot_L": [
+      0.1,
+      0.0,
+      0.085
+     ],
+     "hand_R": [
+      -0.2897,
+      -0.0,
+      0.8698
+     ],
+     "pelvis": [
+      0.0003,
+      0.0,
+      0.92
+     ],
+     "max_vertex_move_from_first_m": 0.0,
+     "verts_moved_over_1mm": 0
+    },
+    {
+     "frame": 25,
+     "foot_L": [
+      0.0999,
+      -0.0059,
+      0.0835
+     ],
+     "hand_R": [
+      -0.2667,
+      -0.0177,
+      0.8771
+     ],
+     "pelvis": [
+      0.0057,
+      0.0,
+      0.9274
+     ],
+     "max_vertex_move_from_first_m": 0.0382,
+     "verts_moved_over_1mm": 1395
+    },
+    {
+     "frame": 49,
+     "foot_L": [
+      0.0989,
+      0.0001,
+      0.0849
+     ],
+     "hand_R": [
+      -0.2812,
+      -0.0,
+      0.8652
+     ],
+     "pelvis": [
+      0.0079,
+      0.0,
+      0.92
+     ],
+     "max_vertex_move_from_first_m": 0.0115,
+     "verts_moved_over_1mm": 1367
+    }
+   ],
+   "bone_travel_m": {
+    "pelvis": 0.0182,
+    "thigh_L": 0.0177,
+    "shin_L": 0.0543,
+    "foot_L": 0.014,
+    "foot_R": 0.0152,
+    "hand_L": 0.0544,
+    "hand_R": 0.0537,
+    "head": 0.0488
+   },
+   "max_vertex_move_m": 0.0388,
+   "loop_seam_max_vertex_gap_m": 0.0,
+   "max_crack_m": 0.0,
+   "ground_z_range_m": [
+    -0.0056,
+    -0.0001
+   ]
+  },
+  {
+   "action": "passenger|passenger|walk",
+   "frame_range": [
+    1,
+    21
+   ],
+   "fps": 24.0,
+   "length_s": 0.8333,
+   "samples": [
+    {
+     "frame": 1,
+     "foot_L": [
+      0.1,
+      0.0,
+      0.085
+     ],
+     "hand_R": [
+      -0.2878,
+      -0.1148,
+      0.8875
+     ],
+     "pelvis": [
+      0.0,
+      0.0,
+      0.931
+     ],
+     "max_vertex_move_from_first_m": 0.0,
+     "verts_moved_over_1mm": 0
+    },
+    {
+     "frame": 6,
+     "foot_L": [
+      0.1,
+      0.1997,
+      0.0863
+     ],
+     "hand_R": [
+      -0.272,
+      -0.3161,
+      0.9357
+     ],
+     "pelvis": [
+      0.018,
+      0.0,
+      0.909
+     ],
+     "max_vertex_move_from_first_m": 0.2538,
+     "verts_moved_over_1mm": 1395
+    },
+    {
+     "frame": 11,
+     "foot_L": [
+      0.1,
+      0.0003,
+      0.195
+     ],
+     "hand_R": [
+      -0.2918,
+      -0.1089,
+      0.8875
+     ],
+     "pelvis": [
+      0.0,
+      0.0,
+      0.931
+     ],
+     "max_vertex_move_from_first_m": 0.2013,
+     "verts_moved_over_1mm": 1393
+    }
+   ],
+   "bone_travel_m": {
+    "pelvis": 0.036,
+    "thigh_L": 0.036,
+    "shin_L": 0.3717,
+    "foot_L": 0.4673,
+    "foot_R": 0.4673,
+    "hand_L": 0.4151,
+    "hand_R": 0.4151,
+    "head": 0.0363
+   },
+   "max_vertex_move_m": 0.3365,
+   "loop_seam_max_vertex_gap_m": 0.0,
+   "max_crack_m": 0.0,
+   "ground_z_range_m": [
+    -0.0074,
+    0.0005
+   ]
+  }
+ ],
+ "checks": {
+  "all_vertices_weighted": true,
+  "one_idle_and_one_walk": true,
+  "walk_feet_move_over_0.2m": true,
+  "idle_moves": true,
+  "loops_close_within_5mm": true,
+  "no_cracks_over_1mm": true,
+  "height_1.65_to_1.80m": true,
+  "feet_at_z0": true,
+  "faces_minus_y": true
+ }
+}

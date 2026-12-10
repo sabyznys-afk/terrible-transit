@@ -1,0 +1,146 @@
+{
+ "bones": {
+  "pelvis": null,
+  "spine": "pelvis",
+  "chest": "spine",
+  "head": "chest",
+  "upper_arm_L": "chest",
+  "forearm_L": "upper_arm_L",
+  "hand_L": "forearm_L",
+  "upper_arm_R": "chest",
+  "forearm_R": "upper_arm_R",
+  "hand_R": "forearm_R",
+  "thigh_L": "pelvis",
+  "shin_L": "thigh_L",
+  "foot_L": "shin_L",
+  "thigh_R": "pelvis",
+  "shin_R": "thigh_R",
+  "foot_R": "shin_R",
+  "forearm_L_twist_1": "forearm_L",
+  "forearm_L_twist_2": "forearm_L",
+  "forearm_R_twist_1": "forearm_R",
+  "forearm_R_twist_2": "forearm_R",
+  "upper_arm_L_twist_1": "upper_arm_L",
+  "upper_arm_L_twist_2": "upper_arm_L",
+  "upper_arm_R_twist_1": "upper_arm_R",
+  "upper_arm_R_twist_2": "upper_arm_R"
+ },
+ "clips": [
+  {
+   "name": "walk",
+   "frames": 21,
+   "length_s": 0.833333,
+   "bones_without_source_track": []
+  },
+  {
+   "name": "idle",
+   "frames": 97,
+   "length_s": 4.0,
+   "bones_without_source_track": [
+    "forearm_L_twist_1",
+    "forearm_L_twist_2",
+    "forearm_R_twist_1",
+    "forearm_R_twist_2",
+    "upper_arm_L_twist_1",
+    "upper_arm_L_twist_2",
+    "upper_arm_R_twist_1",
+    "upper_arm_R_twist_2"
+   ]
+  }
+ ],
+ "weights": [
+  {
+   "part": "backpack",
+   "verts": 24,
+   "min_weight_sum": 1.0,
+   "mean_weight_top": {
+    "chest": 0.433,
+    "spine": 0.354,
+    "pelvis": 0.213
+   }
+  },
+  {
+   "part": "head",
+   "verts": 118,
+   "min_weight_sum": 1.0,
+   "mean_weight_top": {
+    "head": 0.739,
+    "chest": 0.255,
+    "spine": 0.004,
+    "pelvis": 0.001
+   }
+  },
+  {
+   "part": "hair",
+   "verts": 70,
+   "min_weight_sum": 1.0,
+   "mean_weight_top": {
+    "head": 0.975,
+    "chest": 0.019,
+    "spine": 0.004,
+    "pelvis": 0.001
+   }
+  },
+  {
+   "part": "eyes",
+   "verts": 16,
+   "min_weight_sum": 1.0,
+   "mean_weight_top": {
+    "head": 0.918,
+    "chest": 0.075,
+    "spine": 0.006,
+    "pelvis": 0.002
+   }
+  },
+  {
+   "part": "jacket",
+   "verts": 212,
+   "min_weight_sum": 1.0,
+   "mean_weight_top": {
+    "upper_arm_R_twist_1": 0.194,
+    "upper_arm_L_twist_1": 0.192,
+    "chest": 0.125,
+    "spine": 0.085,
+    "forearm_L_twist_2": 0.066,
+    "forearm_R_twist_2": 0.066
+   }
+  },
+  {
+   "part": "hands",
+   "verts": 64,
+   "min_weight_sum": 1.0,
+   "mean_weight_top": {
+    "hand_R": 0.358,
+    "hand_L": 0.357,
+    "forearm_L_twist_2": 0.142,
+    "forearm_R_twist_2": 0.141,
+    "pelvis": 0.001,
+    "upper_arm_L_twist_2": 0.0
+   }
+  },
+  {
+   "part": "trousers",
+   "verts": 178,
+   "min_weight_sum": 1.0,
+   "mean_weight_top": {
+    "thigh_R": 0.244,
+    "thigh_L": 0.239,
+    "shin_L": 0.142,
+    "shin_R": 0.141,
+    "pelvis": 0.14,
+    "foot_R": 0.032
+   }
+  },
+  {
+   "part": "shoes",
+   "verts": 96,
+   "min_weight_sum": 1.0,
+   "mean_weight_top": {
+    "foot_R": 0.31,
+    "foot_L": 0.31,
+    "shin_R": 0.19,
+    "shin_L": 0.19
+   }
+  }
+ ]
+}

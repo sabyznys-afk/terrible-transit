@@ -1,0 +1,260 @@
+{
+ "directory": "<session>\\goal-planner-7krlulhg",
+ "ran": [
+  "bus",
+  "lod",
+  "collision",
+  "ucx",
+  "exterior_front_door_side",
+  "exterior_front_driver_side",
+  "exterior_rear_door_side",
+  "exterior_rear_driver_side",
+  "exterior_door_side_elevation",
+  "exterior_front_elevation",
+  "interior_aisle_rearward",
+  "interior_aisle_forward",
+  "interior_driver_cab",
+  "interior_rear_door_area",
+  "model_seat",
+  "prop_seat",
+  "model_driver_seat",
+  "prop_driver_seat",
+  "model_steering_wheel",
+  "prop_steering_wheel",
+  "model_validator",
+  "prop_validator"
+ ],
+ "products": {
+  "bus": {
+   "files": {
+    "glb": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\bus\\bus.glb",
+    "png": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\bus\\bus_preview.png",
+    "svg": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\bus\\bus_blueprint.svg"
+   },
+   "sha256": {
+    "glb": "cfc70ccdf25aedb2ffb1d21cc4fcecfce6ffdba0619a035feb9235a318f53aee",
+    "png": "f53ab185d0df8eb13d50401253b431a943eee4b24d629a32fd15c01c574a6b1f",
+    "svg": "cf86669976f33d0659202330cdf7a72f22f09c9a3941109cbbe6af4a7fcf0c75"
+   },
+   "png_size": {
+    "png": [
+     1400,
+     1400
+    ]
+   }
+  },
+  "lod": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\lod\\bus_lod.glb"
+   },
+   "sha256": {
+    "file": "801045744d6a25a9d4fe408596f594b457372a2f9cf965d357df2745937127e9"
+   }
+  },
+  "ucx": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\ucx\\ucx.glb"
+   },
+   "sha256": {
+    "file": "bd404897eb00104445e56a4666f16f8d9ea62d293969345e06578da2bc273444"
+   }
+  },
+  "exterior_front_door_side": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\exterior_front_door_side\\exterior_front_door_side.png"
+   },
+   "sha256": {
+    "file": "6ef8ba0cfa3dfb443c133f1d745140eaca87673188d55535d33c818744d11f90"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "exterior_front_driver_side": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\exterior_front_driver_side\\exterior_front_driver_side.png"
+   },
+   "sha256": {
+    "file": "7b9f56f590e5841f3bc9ef701be0cb9108efc10c99ce722528239cc3143ff74e"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "exterior_rear_door_side": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\exterior_rear_door_side\\exterior_rear_door_side.png"
+   },
+   "sha256": {
+    "file": "467d671347a75cb4a6af8c0a01bcb65c039235dce7c05ab654a23b395fc256c0"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "exterior_rear_driver_side": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\exterior_rear_driver_side\\exterior_rear_driver_side.png"
+   },
+   "sha256": {
+    "file": "cf420f895d5f8dc05a90ed2d4100d7c5296316e5565d6ce419f7695c8cde397e"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "exterior_door_side_elevation": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\exterior_door_side_elevation\\exterior_door_side_elevation.png"
+   },
+   "sha256": {
+    "file": "5e5fef4e4c0e9caae84168f331adc4060baf2b563e8254f48756c37a435da47c"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "exterior_front_elevation": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\exterior_front_elevation\\exterior_front_elevation.png"
+   },
+   "sha256": {
+    "file": "c73223e7b6bb9d849a7290feca981afc95d369fae6ee6eccb00a8e7b28e1f12e"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "interior_aisle_rearward": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\interior_aisle_rearward\\interior_aisle_rearward.png"
+   },
+   "sha256": {
+    "file": "d36b19a8d2a3b654d52a1fd7b1156312151e331b09dfbcb50329edccba58bcbd"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "interior_aisle_forward": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\interior_aisle_forward\\interior_aisle_forward.png"
+   },
+   "sha256": {
+    "file": "4a6e288dd640c6eed01a7039b5c3e91b996ff17c6017a3dceb324612bf7ee207"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "interior_driver_cab": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\interior_driver_cab\\interior_driver_cab.png"
+   },
+   "sha256": {
+    "file": "3b5fc48a96409351d6409c609c420d89f4449b309a9ce169331d85e1b5f54cf4"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "interior_rear_door_area": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\interior_rear_door_area\\interior_rear_door_area.png"
+   },
+   "sha256": {
+    "file": "a788bcfdc7fef33cc6d960a9859eacdc79e83dbb4a7d93caaa7356f58ff3cd52"
+   },
+   "png_size": {
+    "file": [
+     800,
+     450
+    ]
+   }
+  },
+  "prop_seat": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\prop_seat\\prop_seat.png"
+   },
+   "sha256": {
+    "file": "020f9344fcd769b6020c24109ff3bc533c0945a4e389522ddead70f2c61cb1c0"
+   },
+   "png_size": {
+    "file": [
+     480,
+     480
+    ]
+   }
+  },
+  "prop_driver_seat": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\prop_driver_seat\\prop_driver_seat.png"
+   },
+   "sha256": {
+    "file": "b16ce05eaa0fbe107b9b39cbc4b1b618195ff69ad233ed480cbfebcc31ff09e1"
+   },
+   "png_size": {
+    "file": [
+     480,
+     480
+    ]
+   }
+  },
+  "prop_steering_wheel": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\prop_steering_wheel\\prop_steering_wheel.png"
+   },
+   "sha256": {
+    "file": "73f39aaa66f594df031e3f3d9f530dbba77a9cf4c702aa649ef24b10c7ac8b55"
+   },
+   "png_size": {
+    "file": [
+     480,
+     480
+    ]
+   }
+  },
+  "prop_validator": {
+   "files": {
+    "file": "<session>\\goal-planner-7krlulhg\\work-yy8usnqf\\products\\prop_validator\\prop_validator.png"
+   },
+   "sha256": {
+    "file": "cfcc7892c070f5f3b16a4fd7c74771ec7b24fab720b97d84b14952c097e271d4"
+   },
+   "png_size": {
+    "file": [
+     480,
+     480
+    ]
+   }
+  }
+ },
+ "revision": 1
+}

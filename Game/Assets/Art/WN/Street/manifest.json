@@ -1,0 +1,500 @@
+{
+ "slice": "street",
+ "generator": "ASSET_PIPELINE_RECIPES/street/build.py",
+ "provenance": "Procedural geometry authored as Sculta-Pipe scripts in this repo; no external models or textures.",
+ "assets": [
+  {
+   "file": "bench.fbx",
+   "sha256": "4ecfb751183721ea450911285f582cd78935efc57ef6c34671d3a1b67cd0daeb",
+   "bytes": 24988,
+   "tris": 292,
+   "collider_file": "bench_col.fbx",
+   "collider_tris": 24,
+   "size_unity_xyz_m": [
+    1.8,
+    0.9507,
+    0.5426
+   ],
+   "ucx_hulls": 2
+  },
+  {
+   "file": "bollard.fbx",
+   "sha256": "b33d6b5b3977466bce3d9591f282dc3e53e4a7d8dbabac889855403f8b4af1b7",
+   "bytes": 24172,
+   "tris": 240,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    0.22,
+    1.03,
+    0.22
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "building_block.fbx",
+   "sha256": "8f0b1bb2be669c51d9a10fd669620207260cdc5aba9c5d33ea1e0277e42eea57",
+   "bytes": 62700,
+   "tris": 1616,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    12.0,
+    13.91,
+    8.0
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "building_shop.fbx",
+   "sha256": "799ebb84ac991364c2aab61e10c07e28bdc4924bf5ef0f68edc74afb6ea61e5d",
+   "bytes": 78188,
+   "tris": 2042,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    10.0,
+    10.19,
+    7.9
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "building_townhouse.fbx",
+   "sha256": "ab204d6b45ca3bc7c88ba7c60c07c5538767edcb9bb80550ba0602af88c640c5",
+   "bytes": 54140,
+   "tris": 720,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    8.0,
+    9.46,
+    7.7
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "bus_shelter.fbx",
+   "sha256": "26e1760764cc3385702298be1db0f1a841406d14ec96832549f770b45a296f73",
+   "bytes": 46380,
+   "tris": 554,
+   "collider_file": "bus_shelter_col.fbx",
+   "collider_tris": 48,
+   "size_unity_xyz_m": [
+    3.4,
+    2.51,
+    1.63
+   ],
+   "ucx_hulls": 4
+  },
+  {
+   "file": "bus_stop_sign.fbx",
+   "sha256": "358be4063cfaa7223655e125a337d7cda1af492faf04114873222e5caf8e0c3e",
+   "bytes": 40764,
+   "tris": 724,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    0.62,
+    3.2,
+    0.24
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "litter_bin.fbx",
+   "sha256": "0ff87a2e551f683f5f8d9017d7a676c2cc5072c588949f892bd4fc98ca9d2818",
+   "bytes": 36252,
+   "tris": 580,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    0.62,
+    1.17,
+    0.6106
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "pavement_kerb.fbx",
+   "sha256": "98541d7e5da58eb4dceb6e0f0fc3fa7ad8824b4f0425913640ff269626601d51",
+   "bytes": 23996,
+   "tris": 418,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    3.0,
+    0.35,
+    6.0
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "road_crossing.fbx",
+   "sha256": "0c5a6d90851b2bbb52ba5263767fe2978d57ad8e03b48fd481a984139c6ec3d9",
+   "bytes": 24716,
+   "tris": 144,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    7.0,
+    0.207,
+    6.0
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "road_segment.fbx",
+   "sha256": "c3d93fad2d7bed07ea6e6ec1e7e7752fca630e275f5c6cd0c97eedac321b18d1",
+   "bytes": 21260,
+   "tris": 60,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    7.0,
+    0.207,
+    6.0
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "road_sign.fbx",
+   "sha256": "48da50f3932299bc5856278cc69184460c613e42192d384a22d9914006a2ecc1",
+   "bytes": 37148,
+   "tris": 546,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    0.72,
+    2.91,
+    0.133
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "street_lamp.fbx",
+   "sha256": "7aa77179b67746939ae1a102efa0f9ac4f12d2e11fd671a9fe5269f384856a83",
+   "bytes": 33820,
+   "tris": 304,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    0.34,
+    6.15,
+    1.5207
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "tree.fbx",
+   "sha256": "1d47fef5a01d1274ec4267f5464fce7fb5a1a9c9fc0e0dc30cf632fac8aa5ce6",
+   "bytes": 47148,
+   "tris": 792,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    2.97,
+    4.8,
+    2.0265
+   ],
+   "ucx_hulls": 0
+  },
+  {
+   "file": "verge_strip.fbx",
+   "sha256": "93cb8d36e6b23c79cabcc80dca5e6822bbdb56af8438a9c418897723c855d011",
+   "bytes": 18444,
+   "tris": 24,
+   "collider_file": null,
+   "collider_tris": 0,
+   "size_unity_xyz_m": [
+    3.0,
+    0.38,
+    6.0
+   ],
+   "ucx_hulls": 0
+  }
+ ],
+ "materials": [
+  {
+   "name": "tt_asphalt",
+   "srgb": [
+    0.2,
+    0.21,
+    0.23
+   ],
+   "metallic": 0.0,
+   "roughness": 0.92,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_paint_white",
+   "srgb": [
+    0.88,
+    0.88,
+    0.84
+   ],
+   "metallic": 0.0,
+   "roughness": 0.65,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_paving",
+   "srgb": [
+    0.62,
+    0.6,
+    0.57
+   ],
+   "metallic": 0.0,
+   "roughness": 0.85,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_kerbstone",
+   "srgb": [
+    0.74,
+    0.73,
+    0.7
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_gravel",
+   "srgb": [
+    0.42,
+    0.37,
+    0.3
+   ],
+   "metallic": 0.0,
+   "roughness": 0.95,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_brick_red",
+   "srgb": [
+    0.62,
+    0.28,
+    0.21
+   ],
+   "metallic": 0.0,
+   "roughness": 0.85,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_render_ochre",
+   "srgb": [
+    0.84,
+    0.66,
+    0.34
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_concrete_light",
+   "srgb": [
+    0.78,
+    0.79,
+    0.78
+   ],
+   "metallic": 0.0,
+   "roughness": 0.75,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_stone_trim",
+   "srgb": [
+    0.87,
+    0.84,
+    0.77
+   ],
+   "metallic": 0.0,
+   "roughness": 0.7,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_roof_slate",
+   "srgb": [
+    0.24,
+    0.27,
+    0.33
+   ],
+   "metallic": 0.0,
+   "roughness": 0.7,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_window_glass",
+   "srgb": [
+    0.22,
+    0.36,
+    0.46
+   ],
+   "metallic": 0.3,
+   "roughness": 0.12,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_shelter_glass",
+   "srgb": [
+    0.65,
+    0.82,
+    0.86
+   ],
+   "metallic": 0.0,
+   "roughness": 0.08,
+   "alpha": 0.3
+  },
+  {
+   "name": "tt_frame_white",
+   "srgb": [
+    0.9,
+    0.9,
+    0.87
+   ],
+   "metallic": 0.0,
+   "roughness": 0.55,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_metal_dark",
+   "srgb": [
+    0.2,
+    0.22,
+    0.25
+   ],
+   "metallic": 0.8,
+   "roughness": 0.4,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_metal_grey",
+   "srgb": [
+    0.58,
+    0.61,
+    0.64
+   ],
+   "metallic": 0.85,
+   "roughness": 0.35,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_wood",
+   "srgb": [
+    0.62,
+    0.4,
+    0.21
+   ],
+   "metallic": 0.0,
+   "roughness": 0.65,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_paint_green",
+   "srgb": [
+    0.12,
+    0.38,
+    0.28
+   ],
+   "metallic": 0.2,
+   "roughness": 0.45,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_paint_red",
+   "srgb": [
+    0.78,
+    0.09,
+    0.09
+   ],
+   "metallic": 0.0,
+   "roughness": 0.4,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_paint_blue",
+   "srgb": [
+    0.07,
+    0.24,
+    0.62
+   ],
+   "metallic": 0.0,
+   "roughness": 0.4,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_paint_black",
+   "srgb": [
+    0.07,
+    0.07,
+    0.08
+   ],
+   "metallic": 0.0,
+   "roughness": 0.55,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_reflective_yellow",
+   "srgb": [
+    0.96,
+    0.78,
+    0.1
+   ],
+   "metallic": 0.2,
+   "roughness": 0.3,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_lamp_lens",
+   "srgb": [
+    1.0,
+    0.92,
+    0.7
+   ],
+   "metallic": 0.0,
+   "roughness": 0.3,
+   "alpha": 1.0,
+   "emissive_srgb": [
+    1.0,
+    0.82,
+    0.5
+   ]
+  },
+  {
+   "name": "tt_bark",
+   "srgb": [
+    0.36,
+    0.24,
+    0.15
+   ],
+   "metallic": 0.0,
+   "roughness": 0.9,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_leaves",
+   "srgb": [
+    0.27,
+    0.52,
+    0.22
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "alpha": 1.0
+  },
+  {
+   "name": "tt_leaves_light",
+   "srgb": [
+    0.45,
+    0.66,
+    0.25
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "alpha": 1.0
+  }
+ ],
+ "layout": "layout.json"
+}

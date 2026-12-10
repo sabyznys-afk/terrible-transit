@@ -1,0 +1,64 @@
+{
+ "source": "tree.glb",
+ "target": "tree.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "canopy",
+   "tris": 366,
+   "verts": 702,
+   "materials": [
+    "tt_leaves"
+   ],
+   "uv": false
+  },
+  {
+   "name": "canopy_top",
+   "tris": 208,
+   "verts": 432,
+   "materials": [
+    "tt_leaves_light"
+   ],
+   "uv": false
+  },
+  {
+   "name": "tree_pit",
+   "tris": 60,
+   "verts": 64,
+   "materials": [
+    "tt_gravel"
+   ],
+   "uv": false
+  },
+  {
+   "name": "trunk",
+   "tris": 158,
+   "verts": 250,
+   "materials": [
+    "tt_bark"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 792,
+ "bounds_m_zup": {
+  "min": [
+   -1.45,
+   -1.0133,
+   0.0
+  ],
+  "max": [
+   1.52,
+   1.0133,
+   4.8
+  ],
+  "size": [
+   2.97,
+   2.0265,
+   4.8
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}
