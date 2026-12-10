@@ -1,0 +1,18 @@
+# 8 m wide brick townhouse pair, gable roof. Front face y=0 (faces -Y), depth +Y.
+W = 8
+D = 7
+H = 6.4
+_door = box(1.2, 0.5, 2.4, at=(0,0,1.2))
+walls = brick(box(W, D, H, at=(0,D/2,H/2))
+  | cut(holes(3, -2.5, 2.5, 4.6, 1.3, 1.5))
+  | cut(holes(2, -2.5, 5.0, 1.65, 1.7, 1.5))
+  | cut(_door))
+window_glass = glass_win(panes(3, -2.5, 2.5, 4.6, 1.3, 1.5) | add(panes(2, -2.5, 5.0, 1.65, 1.7, 1.5)))
+window_frames = frame_white(frames(3, -2.5, 2.5, 4.6, 1.3, 1.5) | add(frames(2, -2.5, 5.0, 1.65, 1.7, 1.5)))
+stone_trim = stone(sills(3, -2.5, 2.5, 3.82, 1.3) | add(sills(2, -2.5, 5.0, 0.87, 1.7)) | add(box(W, 0.14, 0.18, at=(0,0.0,3.05))) | add(box(1.7, 0.4, 0.14, at=(0,-0.05,2.52))))
+door = paint_green(box(1.22, 0.08, 2.42, at=(0,0.23,1.2)))
+door_knob = metal_grey(sphere(0.05, segs=8, rings=6, at=(0.4,0.16,1.15)))
+plinth = slate(box(3.35, 0.1, 0.4, at=(-2.325,0,0.2)) | add(box(3.35, 0.1, 0.4, at=(2.325,0,0.2))))
+roof = slate(extrude2d([(-0.35,6.3),(7.35,6.3),(3.5,8.6)], 0, W) | rot(90,0,90) | move(-W/2,0,0))
+chimney = brick(box(0.9, 0.7, 1.8, at=(-2.6,4.2,8.2)))
+chimney_pots = stone([cyl(0.13, 0.4, segs=10, at=(-2.8+0.4*i,4.2,9.25)) for i in range(2)])

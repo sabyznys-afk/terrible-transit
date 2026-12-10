@@ -1,0 +1,56 @@
+{
+ "source": "Rock_GraniteBlock.glb",
+ "target": "Rock_GraniteBlock.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "Rock_GraniteBlock_LOD0",
+   "tris": 2000,
+   "verts": 1213,
+   "materials": [
+    "M_Rock_GraniteBlock_LOD0"
+   ],
+   "uv": true
+  },
+  {
+   "name": "Rock_GraniteBlock_LOD1",
+   "tris": 498,
+   "verts": 359,
+   "materials": [
+    "M_Rock_GraniteBlock_LOD1"
+   ],
+   "uv": true
+  },
+  {
+   "name": "Rock_GraniteBlock_LOD2",
+   "tris": 128,
+   "verts": 116,
+   "materials": [
+    "M_Rock_GraniteBlock_LOD2"
+   ],
+   "uv": true
+  }
+ ],
+ "total_tris": 2626,
+ "bounds_m_zup": {
+  "size": [
+   0.9,
+   0.536,
+   0.438
+  ],
+  "note": "LOD0, computed by rocks/build.mjs"
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": [
+  "Rock_GraniteBlock_LOD0_BaseColor.png",
+  "Rock_GraniteBlock_LOD0_Normal.png",
+  "Rock_GraniteBlock_LOD0_ORM.png",
+  "Rock_GraniteBlock_LOD1_BaseColor.png",
+  "Rock_GraniteBlock_LOD1_Normal.png",
+  "Rock_GraniteBlock_LOD1_ORM.png",
+  "Rock_GraniteBlock_LOD2_BaseColor.png",
+  "Rock_GraniteBlock_LOD2_Normal.png",
+  "Rock_GraniteBlock_LOD2_ORM.png"
+ ]
+}

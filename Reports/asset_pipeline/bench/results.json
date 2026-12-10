@@ -1,0 +1,1836 @@
+{
+ "env": {
+  "cpus": 12,
+  "python": "3.14.6",
+  "token_method": "o200k tokens",
+  "tiktoken": "0.14.0",
+  "blender": "Blender 5.3.0",
+  "sculta": "0.4.6"
+ },
+ "blender_startup_s": 2.927,
+ "assets": {
+  "seat": {
+   "source": {
+    "sculta": {
+     "chars": 716,
+     "tokens": 379
+    },
+    "bpy_standalone": {
+     "chars": 3372,
+     "tokens": 1205
+    },
+    "bpy_with_lib": {
+     "chars": 712,
+     "tokens": 382
+    }
+   },
+   "run_output": {
+    "sculta": {
+     "chars": 1169,
+     "tokens": 645
+    },
+    "blender": {
+     "chars": 1187,
+     "tokens": 400
+    }
+   },
+   "seconds": {
+    "sculta": 0.517,
+    "blender": 4.995,
+    "blender_script_only": 1.849,
+    "sculta_runs": [
+     0.517,
+     1.976,
+     0.344,
+     0.376,
+     0.713
+    ],
+    "blender_runs": [
+     4.995,
+     4.764,
+     5.082,
+     5.204,
+     4.158
+    ]
+   },
+   "mesh": {
+    "sculta": {
+     "parts": 6,
+     "tris": 396,
+     "watertight_parts": 6,
+     "glb_bytes": 22360,
+     "per_part": {
+      "back": {
+       "min": [
+        -0.22,
+        0.1449,
+        0.4256
+       ],
+       "max": [
+        0.22,
+        0.2851,
+        0.9744
+       ],
+       "tris": 44,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.016135,
+       "materials": [
+        {
+         "name": "fabric",
+         "base": [
+          0.010022825561463833,
+          0.03310476243495941,
+          0.17064493894577026,
+          1.0
+         ],
+         "metallic": 0.0,
+         "roughness": 0.8999999761581421,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "bolts": {
+       "min": [
+        -0.132,
+        -0.1304,
+        0.012
+       ],
+       "max": [
+        0.132,
+        0.1304,
+        0.02
+       ],
+       "tris": 80,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 1.2e-05,
+       "materials": [
+        {
+         "name": "steel",
+         "base": [
+          0.17064493894577026,
+          0.1873166561126709,
+          0.21404114365577695,
+          1.0
+         ],
+         "metallic": 0.8999999761581421,
+         "roughness": 0.3499999940395355,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "handle": {
+       "min": [
+        -0.174,
+        0.2411,
+        0.9285
+       ],
+       "max": [
+        0.174,
+        0.2789,
+        1.0339
+       ],
+       "tris": 92,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.000295,
+       "materials": [
+        {
+         "name": "plastic",
+         "base": [
+          0.003935939632356167,
+          0.003935939632356167,
+          0.003935939632356167,
+          1.0
+         ],
+         "metallic": 0.0,
+         "roughness": 0.6000000238418579,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "pan": {
+       "min": [
+        -0.22,
+        -0.21,
+        0.372
+       ],
+       "max": [
+        0.22,
+        0.21,
+        0.442
+       ],
+       "tris": 44,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.012235,
+       "materials": [
+        {
+         "name": "fabric",
+         "base": [
+          0.010022825561463833,
+          0.03310476243495941,
+          0.17064493894577026,
+          1.0
+         ],
+         "metallic": 0.0,
+         "roughness": 0.8999999761581421,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "pedestal": {
+       "min": [
+        -0.035,
+        -0.035,
+        0.012
+       ],
+       "max": [
+        0.035,
+        0.035,
+        0.372
+       ],
+       "tris": 124,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.001377,
+       "materials": [
+        {
+         "name": "steel",
+         "base": [
+          0.17064493894577026,
+          0.1873166561126709,
+          0.21404114365577695,
+          1.0
+         ],
+         "metallic": 0.8999999761581421,
+         "roughness": 0.3499999940395355,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "plate": {
+       "min": [
+        -0.15,
+        -0.15,
+        0.0
+       ],
+       "max": [
+        0.15,
+        0.15,
+        0.012
+       ],
+       "tris": 12,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.00108,
+       "materials": [
+        {
+         "name": "steel",
+         "base": [
+          0.17064493894577026,
+          0.1873166561126709,
+          0.21404114365577695,
+          1.0
+         ],
+         "metallic": 0.8999999761581421,
+         "roughness": 0.3499999940395355,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      }
+     }
+    },
+    "blender": {
+     "parts": 6,
+     "tris": 396,
+     "watertight_parts": 6,
+     "glb_bytes": 22892,
+     "per_part": {
+      "back": {
+       "min": [
+        -0.22,
+        0.1449,
+        0.4256
+       ],
+       "max": [
+        0.22,
+        0.2851,
+        0.9744
+       ],
+       "tris": 44,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.016135,
+       "materials": [
+        {
+         "name": "fabric",
+         "base": [
+          0.009999999776482582,
+          0.032999999821186066,
+          0.17100000381469727,
+          1
+         ],
+         "metallic": 0,
+         "roughness": 0.8999999761581421,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "bolts": {
+       "min": [
+        -0.1304,
+        -0.132,
+        0.012
+       ],
+       "max": [
+        0.1304,
+        0.132,
+        0.02
+       ],
+       "tris": 80,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 1.2e-05,
+       "materials": [
+        {
+         "name": "steel",
+         "base": [
+          0.17100000381469727,
+          0.18700000643730164,
+          0.21400000154972076,
+          1
+         ],
+         "metallic": 0.8999999761581421,
+         "roughness": 0.3499999940395355,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "handle": {
+       "min": [
+        -0.174,
+        0.2411,
+        0.9285
+       ],
+       "max": [
+        0.174,
+        0.2789,
+        1.0298
+       ],
+       "tris": 92,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.000224,
+       "materials": [
+        {
+         "name": "plastic",
+         "base": [
+          0.004000000189989805,
+          0.004000000189989805,
+          0.004000000189989805,
+          1
+         ],
+         "metallic": 0,
+         "roughness": 0.6000000238418579,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "pan": {
+       "min": [
+        -0.22,
+        -0.21,
+        0.372
+       ],
+       "max": [
+        0.22,
+        0.21,
+        0.442
+       ],
+       "tris": 44,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.012235,
+       "materials": [
+        {
+         "name": "fabric",
+         "base": [
+          0.009999999776482582,
+          0.032999999821186066,
+          0.17100000381469727,
+          1
+         ],
+         "metallic": 0,
+         "roughness": 0.8999999761581421,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "pedestal": {
+       "min": [
+        -0.035,
+        -0.035,
+        0.012
+       ],
+       "max": [
+        0.035,
+        0.035,
+        0.372
+       ],
+       "tris": 124,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.001377,
+       "materials": [
+        {
+         "name": "steel",
+         "base": [
+          0.17100000381469727,
+          0.18700000643730164,
+          0.21400000154972076,
+          1
+         ],
+         "metallic": 0.8999999761581421,
+         "roughness": 0.3499999940395355,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "plate": {
+       "min": [
+        -0.15,
+        -0.15,
+        0.0
+       ],
+       "max": [
+        0.15,
+        0.15,
+        0.012
+       ],
+       "tris": 12,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.00108,
+       "materials": [
+        {
+         "name": "steel",
+         "base": [
+          0.17100000381469727,
+          0.18700000643730164,
+          0.21400000154972076,
+          1
+         ],
+         "metallic": 0.8999999761581421,
+         "roughness": 0.3499999940395355,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      }
+     }
+    }
+   },
+   "equivalence": {
+    "same_part_names": true,
+    "max_bounds_delta_m": 0.0041,
+    "max_material_delta": 0.0004,
+    "material_flags_equal": true,
+    "max_volume_delta_pct": 24.07,
+    "worst_bounds_part": "handle",
+    "within_1cm": true
+   }
+  },
+  "wheel": {
+   "source": {
+    "sculta": {
+     "chars": 873,
+     "tokens": 468
+    },
+    "bpy_standalone": {
+     "chars": 3564,
+     "tokens": 1312
+    },
+    "bpy_with_lib": {
+     "chars": 1048,
+     "tokens": 550
+    }
+   },
+   "run_output": {
+    "sculta": {
+     "chars": 700,
+     "tokens": 390
+    },
+    "blender": {
+     "chars": 1012,
+     "tokens": 341
+    }
+   },
+   "seconds": {
+    "sculta": 0.625,
+    "blender": 5.75,
+    "blender_script_only": 2.891,
+    "sculta_runs": [
+     0.625,
+     0.396,
+     0.369,
+     0.78,
+     1.89
+    ],
+    "blender_runs": [
+     6.408,
+     5.644,
+     8.082,
+     5.083,
+     5.75
+    ]
+   },
+   "mesh": {
+    "sculta": {
+     "parts": 4,
+     "tris": 3276,
+     "watertight_parts": 4,
+     "glb_bytes": 102476,
+     "per_part": {
+      "hub": {
+       "min": [
+        0.03,
+        -0.108,
+        -0.108
+       ],
+       "max": [
+        0.11,
+        0.108,
+        0.108
+       ],
+       "tris": 124,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.002008,
+       "materials": [
+        {
+         "name": "steel",
+         "base": [
+          0.10048151761293413,
+          0.10653924196958542,
+          0.11928018182516098,
+          1.0
+         ],
+         "metallic": 0.8999999761581421,
+         "roughness": 0.44999998807907104,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "nuts": {
+       "min": [
+        0.05,
+        -0.157,
+        -0.167
+       ],
+       "max": [
+        0.08,
+        0.157,
+        0.167
+       ],
+       "tris": 200,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.000377,
+       "materials": [
+        {
+         "name": "chrome",
+         "base": [
+          0.6920711994171143,
+          0.7105666399002075,
+          0.7484142184257507,
+          1.0
+         ],
+         "metallic": 1.0,
+         "roughness": 0.15000000596046448,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "rim": {
+       "min": [
+        -0.115,
+        -0.29,
+        -0.29
+       ],
+       "max": [
+        0.115,
+        0.29,
+        0.29
+       ],
+       "tris": 2184,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.01269,
+       "materials": [
+        {
+         "name": "aluminium",
+         "base": [
+          0.4479884207248688,
+          0.47699984908103943,
+          0.5070786476135254,
+          1.0
+         ],
+         "metallic": 1.0,
+         "roughness": 0.3499999940395355,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "tire": {
+       "min": [
+        -0.137,
+        -0.48,
+        -0.48
+       ],
+       "max": [
+        0.137,
+        0.48,
+        0.48
+       ],
+       "tris": 768,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.121414,
+       "materials": [
+        {
+         "name": "rubber",
+         "base": [
+          0.00489630876109004,
+          0.00489630876109004,
+          0.005422867834568024,
+          1.0
+         ],
+         "metallic": 0.0,
+         "roughness": 0.8999999761581421,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      }
+     }
+    },
+    "blender": {
+     "parts": 4,
+     "tris": 3366,
+     "watertight_parts": 4,
+     "glb_bytes": 147456,
+     "per_part": {
+      "hub": {
+       "min": [
+        0.03,
+        -0.108,
+        -0.108
+       ],
+       "max": [
+        0.11,
+        0.108,
+        0.108
+       ],
+       "tris": 124,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.002008,
+       "materials": [
+        {
+         "name": "steel",
+         "base": [
+          0.10000000149011612,
+          0.10700000077486038,
+          0.11900000274181366,
+          1
+         ],
+         "metallic": 0.8999999761581421,
+         "roughness": 0.44999998807907104,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "nuts": {
+       "min": [
+        0.05,
+        -0.1599,
+        -0.1641
+       ],
+       "max": [
+        0.08,
+        0.1599,
+        0.1641
+       ],
+       "tris": 200,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.000377,
+       "materials": [
+        {
+         "name": "chrome",
+         "base": [
+          0.6919999718666077,
+          0.7110000252723694,
+          0.7480000257492065,
+          1
+         ],
+         "metallic": 1,
+         "roughness": 0.15000000596046448,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "rim": {
+       "min": [
+        -0.115,
+        -0.29,
+        -0.29
+       ],
+       "max": [
+        0.115,
+        0.29,
+        0.29
+       ],
+       "tris": 2274,
+       "bad_edges": 0,
+       "degenerate_tris": 8,
+       "watertight": true,
+       "volume": 0.01269,
+       "materials": [
+        {
+         "name": "aluminium",
+         "base": [
+          0.4480000138282776,
+          0.47699999809265137,
+          0.5070000290870667,
+          1
+         ],
+         "metallic": 1,
+         "roughness": 0.3499999940395355,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "tire": {
+       "min": [
+        -0.137,
+        -0.48,
+        -0.48
+       ],
+       "max": [
+        0.137,
+        0.48,
+        0.48
+       ],
+       "tris": 768,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.121414,
+       "materials": [
+        {
+         "name": "rubber",
+         "base": [
+          0.004999999888241291,
+          0.004999999888241291,
+          0.004999999888241291,
+          1
+         ],
+         "metallic": 0,
+         "roughness": 0.8999999761581421,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      }
+     }
+    }
+   },
+   "equivalence": {
+    "same_part_names": true,
+    "max_bounds_delta_m": 0.0029,
+    "max_material_delta": 0.0005,
+    "material_flags_equal": true,
+    "max_volume_delta_pct": 0.0,
+    "worst_bounds_part": "nuts",
+    "within_1cm": true
+   }
+  },
+  "shelter": {
+   "source": {
+    "sculta": {
+     "chars": 1068,
+     "tokens": 596
+    },
+    "bpy_standalone": {
+     "chars": 3699,
+     "tokens": 1442
+    },
+    "bpy_with_lib": {
+     "chars": 1219,
+     "tokens": 684
+    }
+   },
+   "run_output": {
+    "sculta": {
+     "chars": 2073,
+     "tokens": 1142
+    },
+    "blender": {
+     "chars": 1623,
+     "tokens": 553
+    }
+   },
+   "seconds": {
+    "sculta": 0.753,
+    "blender": 7.763,
+    "blender_script_only": 4.395,
+    "sculta_runs": [
+     0.457,
+     0.753,
+     0.187,
+     2.029,
+     1.409
+    ],
+    "blender_runs": [
+     5.697,
+     6.092,
+     7.763,
+     9.964,
+     12.423
+    ]
+   },
+   "mesh": {
+    "sculta": {
+     "parts": 11,
+     "tris": 780,
+     "watertight_parts": 11,
+     "glb_bytes": 36804,
+     "per_part": {
+      "back_glass": {
+       "min": [
+        -1.46,
+        0.694,
+        0.3
+       ],
+       "max": [
+        1.46,
+        0.706,
+        2.2
+       ],
+       "tris": 12,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.066576,
+       "materials": [
+        {
+         "name": "glass",
+         "base": [
+          0.4479884207248688,
+          0.6920711994171143,
+          0.7874123454093933,
+          0.30000001192092896
+         ],
+         "metallic": 0.0,
+         "roughness": 0.05000000074505806,
+         "alphaMode": "BLEND",
+         "doubleSided": false
+        }
+       ]
+      },
+      "bench": {
+       "min": [
+        -0.9,
+        0.275,
+        0.45
+       ],
+       "max": [
+        0.9,
+        0.625,
+        0.5
+       ],
+       "tris": 12,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.0315,
+       "materials": [
+        {
+         "name": "wood",
+         "base": [
+          0.2632734179496765,
+          0.10048151761293413,
+          0.027211785316467285,
+          1.0
+         ],
+         "metallic": 0.0,
+         "roughness": 0.699999988079071,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "bench_legs": {
+       "min": [
+        -0.78,
+        0.3,
+        0.0
+       ],
+       "max": [
+        0.78,
+        0.6,
+        0.45
+       ],
+       "tris": 24,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.0162,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027211785316467285,
+          0.03310476243495941,
+          0.03968191519379616,
+          1.0
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "bin": {
+       "min": [
+        -2.03,
+        -0.68,
+        0.0
+       ],
+       "max": [
+        -1.67,
+        -0.32,
+        0.71
+       ],
+       "tris": 316,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.013169,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027211785316467285,
+          0.03310476243495941,
+          0.03968191519379616,
+          1.0
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "board": {
+       "min": [
+        -1.3,
+        0.65,
+        1.0
+       ],
+       "max": [
+        -0.7,
+        0.69,
+        1.8
+       ],
+       "tris": 12,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.0192,
+       "materials": [
+        {
+         "name": "board",
+         "base": [
+          0.8275709748268127,
+          0.8275709748268127,
+          0.7484142184257507,
+          1.0
+         ],
+         "metallic": 0.0,
+         "roughness": 0.6000000238418579,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "posts": {
+       "min": [
+        -1.54,
+        -0.74,
+        0.0
+       ],
+       "max": [
+        1.54,
+        0.74,
+        2.4
+       ],
+       "tris": 48,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.06144,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027211785316467285,
+          0.03310476243495941,
+          0.03968191519379616,
+          1.0
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "rails": {
+       "min": [
+        -1.46,
+        0.675,
+        0.24
+       ],
+       "max": [
+        1.46,
+        0.725,
+        2.26
+       ],
+       "tris": 24,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.01752,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027211785316467285,
+          0.03310476243495941,
+          0.03968191519379616,
+          1.0
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "roof": {
+       "min": [
+        -1.65,
+        -0.85,
+        2.4
+       ],
+       "max": [
+        1.65,
+        0.85,
+        2.48
+       ],
+       "tris": 60,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.448,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027211785316467285,
+          0.03310476243495941,
+          0.03968191519379616,
+          1.0
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "side_glass": {
+       "min": [
+        -1.506,
+        -0.66,
+        0.3
+       ],
+       "max": [
+        1.506,
+        0.66,
+        2.2
+       ],
+       "tris": 24,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.060192,
+       "materials": [
+        {
+         "name": "glass",
+         "base": [
+          0.4479884207248688,
+          0.6920711994171143,
+          0.7874123454093933,
+          0.30000001192092896
+         ],
+         "metallic": 0.0,
+         "roughness": 0.05000000074505806,
+         "alphaMode": "BLEND",
+         "doubleSided": false
+        }
+       ]
+      },
+      "sign": {
+       "min": [
+        1.6,
+        -0.62,
+        2.75
+       ],
+       "max": [
+        2.2,
+        -0.58,
+        3.35
+       ],
+       "tris": 124,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.011237,
+       "materials": [
+        {
+         "name": "sign_blue",
+         "base": [
+          0.003935939632356167,
+          0.05087608844041824,
+          0.4479884207248688,
+          1.0
+         ],
+         "metallic": 0.0,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "sign_pole": {
+       "min": [
+        1.86,
+        -0.64,
+        0.0
+       ],
+       "max": [
+        1.94,
+        -0.56,
+        2.8
+       ],
+       "tris": 124,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.013984,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027211785316467285,
+          0.03310476243495941,
+          0.03968191519379616,
+          1.0
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      }
+     }
+    },
+    "blender": {
+     "parts": 11,
+     "tris": 844,
+     "watertight_parts": 11,
+     "glb_bytes": 43604,
+     "per_part": {
+      "back_glass": {
+       "min": [
+        -1.46,
+        0.694,
+        0.3
+       ],
+       "max": [
+        1.46,
+        0.706,
+        2.2
+       ],
+       "tris": 12,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.066576,
+       "materials": [
+        {
+         "name": "glass",
+         "base": [
+          0.4480000138282776,
+          0.6919999718666077,
+          0.7870000004768372,
+          0.30000001192092896
+         ],
+         "metallic": 0,
+         "roughness": 0.05000000074505806,
+         "alphaMode": "BLEND",
+         "doubleSided": false
+        }
+       ]
+      },
+      "bench": {
+       "min": [
+        -0.9,
+        0.275,
+        0.45
+       ],
+       "max": [
+        0.9,
+        0.625,
+        0.5
+       ],
+       "tris": 12,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.0315,
+       "materials": [
+        {
+         "name": "wood",
+         "base": [
+          0.2630000114440918,
+          0.10000000149011612,
+          0.027000000700354576,
+          1
+         ],
+         "metallic": 0,
+         "roughness": 0.699999988079071,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "bench_legs": {
+       "min": [
+        -0.78,
+        0.3,
+        0.0
+       ],
+       "max": [
+        0.78,
+        0.6,
+        0.45
+       ],
+       "tris": 24,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.0162,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027000000700354576,
+          0.032999999821186066,
+          0.03999999910593033,
+          1
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "bin": {
+       "min": [
+        -2.03,
+        -0.68,
+        0.0
+       ],
+       "max": [
+        -1.67,
+        -0.32,
+        0.71
+       ],
+       "tris": 380,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.013169,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027000000700354576,
+          0.032999999821186066,
+          0.03999999910593033,
+          1
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "board": {
+       "min": [
+        -1.3,
+        0.65,
+        1.0
+       ],
+       "max": [
+        -0.7,
+        0.69,
+        1.8
+       ],
+       "tris": 12,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.0192,
+       "materials": [
+        {
+         "name": "board",
+         "base": [
+          0.828000009059906,
+          0.828000009059906,
+          0.7480000257492065,
+          1
+         ],
+         "metallic": 0,
+         "roughness": 0.6000000238418579,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "posts": {
+       "min": [
+        -1.54,
+        -0.74,
+        0.0
+       ],
+       "max": [
+        1.54,
+        0.74,
+        2.4
+       ],
+       "tris": 48,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.06144,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027000000700354576,
+          0.032999999821186066,
+          0.03999999910593033,
+          1
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "rails": {
+       "min": [
+        -1.46,
+        0.675,
+        0.24
+       ],
+       "max": [
+        1.46,
+        0.725,
+        2.26
+       ],
+       "tris": 24,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.01752,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027000000700354576,
+          0.032999999821186066,
+          0.03999999910593033,
+          1
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "roof": {
+       "min": [
+        -1.65,
+        -0.85,
+        2.4
+       ],
+       "max": [
+        1.65,
+        0.85,
+        2.48
+       ],
+       "tris": 60,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.448,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027000000700354576,
+          0.032999999821186066,
+          0.03999999910593033,
+          1
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "side_glass": {
+       "min": [
+        -1.506,
+        -0.66,
+        0.3
+       ],
+       "max": [
+        1.506,
+        0.66,
+        2.2
+       ],
+       "tris": 24,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.060192,
+       "materials": [
+        {
+         "name": "glass",
+         "base": [
+          0.4480000138282776,
+          0.6919999718666077,
+          0.7870000004768372,
+          0.30000001192092896
+         ],
+         "metallic": 0,
+         "roughness": 0.05000000074505806,
+         "alphaMode": "BLEND",
+         "doubleSided": false
+        }
+       ]
+      },
+      "sign": {
+       "min": [
+        1.6,
+        -0.62,
+        2.75
+       ],
+       "max": [
+        2.2,
+        -0.58,
+        3.35
+       ],
+       "tris": 124,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.011237,
+       "materials": [
+        {
+         "name": "sign_blue",
+         "base": [
+          0.004000000189989805,
+          0.050999999046325684,
+          0.4480000138282776,
+          1
+         ],
+         "metallic": 0,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      },
+      "sign_pole": {
+       "min": [
+        1.86,
+        -0.64,
+        0.0
+       ],
+       "max": [
+        1.94,
+        -0.56,
+        2.8
+       ],
+       "tris": 124,
+       "bad_edges": 0,
+       "degenerate_tris": 0,
+       "watertight": true,
+       "volume": 0.013984,
+       "materials": [
+        {
+         "name": "frame",
+         "base": [
+          0.027000000700354576,
+          0.032999999821186066,
+          0.03999999910593033,
+          1
+         ],
+         "metallic": 0.800000011920929,
+         "roughness": 0.4000000059604645,
+         "alphaMode": "OPAQUE",
+         "doubleSided": false
+        }
+       ]
+      }
+     }
+    }
+   },
+   "equivalence": {
+    "same_part_names": true,
+    "max_bounds_delta_m": 0.0,
+    "max_material_delta": 0.0005,
+    "material_flags_equal": true,
+    "max_volume_delta_pct": 0.0,
+    "worst_bounds_part": "side_glass",
+    "within_1cm": true
+   }
+  }
+ },
+ "specs": {
+  "sculta spec": {
+   "chars": 1636,
+   "tokens": 636
+  },
+  "sculta spec --topic scene": {
+   "chars": 1440,
+   "tokens": 412
+  },
+  "sculta spec --topic curves": {
+   "chars": 443,
+   "tokens": 169
+  },
+  "sculta SKILL.md": {
+   "chars": 14323,
+   "tokens": 4707
+  },
+  "hullyeah spec": {
+   "chars": 4633,
+   "tokens": 1380
+  },
+  "jolteon spec": {
+   "chars": 2204,
+   "tokens": 839
+  },
+  "bpy_lib.py (whole helper file)": {
+   "chars": 3509,
+   "tokens": 1079
+  },
+  "bpy_lib.py signatures only": {
+   "chars": 443,
+   "tokens": 167
+  }
+ },
+ "planner": {
+  "planner_run.py (one process per call)": {
+   "seconds": 29.92,
+   "runs": [
+    29.92,
+    31.348,
+    33.859,
+    11.715,
+    10.644
+   ],
+   "ran": [
+    "shape",
+    "cond",
+    "poster"
+   ],
+   "request": {
+    "chars": 1533,
+    "tokens": 708
+   },
+   "response": {
+    "chars": 82,
+    "tokens": 27
+   }
+  },
+  "session": {
+   "cold": {
+    "seconds": 15.872,
+    "request": {
+     "chars": 1362,
+     "tokens": 637
+    },
+    "response": {
+     "chars": 421,
+     "tokens": 147
+    },
+    "ran": [
+     "shape",
+     "cond",
+     "poster"
+    ],
+    "runs": [
+     2.433,
+     3.99,
+     21.221,
+     15.872,
+     21.294
+    ]
+   },
+   "repeat (full request resent)": {
+    "seconds": 0.721,
+    "request": {
+     "chars": 1362,
+     "tokens": 637
+    },
+    "response": {
+     "chars": 398,
+     "tokens": 141
+    },
+    "ran": [],
+    "runs": [
+     0.144,
+     16.203,
+     0.721,
+     0.9,
+     0.155
+    ]
+   },
+   "repeat (goals only)": {
+    "seconds": 0.709,
+    "request": {
+     "chars": 40,
+     "tokens": 11
+    },
+    "response": {
+     "chars": 130,
+     "tokens": 41
+    },
+    "ran": [],
+    "runs": [
+     0.066,
+     1.728,
+     0.709,
+     0.047,
+     1.595
+    ]
+   },
+   "leaf edit (camera)": {
+    "seconds": 4.628,
+    "request": {
+     "chars": 279,
+     "tokens": 97
+    },
+    "response": {
+     "chars": 406,
+     "tokens": 145
+    },
+    "ran": [
+     "poster"
+    ],
+    "runs": [
+     3.355,
+     4.131,
+     5.042,
+     4.628,
+     23.743
+    ]
+   },
+   "root edit (geometry)": {
+    "seconds": 11.288,
+    "request": {
+     "chars": 1001,
+     "tokens": 508
+    },
+    "response": {
+     "chars": 421,
+     "tokens": 147
+    },
+    "ran": [
+     "shape",
+     "cond",
+     "poster"
+    ],
+    "runs": [
+     3.953,
+     13.819,
+     31.252,
+     10.929,
+     11.288
+    ]
+   }
+  },
+  "clis": {
+   "cold": {
+    "seconds": 1.727,
+    "request": {
+     "chars": 1229,
+     "tokens": 590
+    },
+    "response": {
+     "chars": 1619,
+     "tokens": 843
+    },
+    "ran": [
+     "sculta",
+     "hullyeah",
+     "jolteon"
+    ],
+    "runs": [
+     11.441,
+     3.869,
+     1.53,
+     1.161,
+     1.727
+    ]
+   },
+   "repeat": {
+    "seconds": 4.372,
+    "request": {
+     "chars": 130,
+     "tokens": 42
+    },
+    "response": {
+     "chars": 1619,
+     "tokens": 843
+    },
+    "ran": [
+     "sculta",
+     "hullyeah",
+     "jolteon"
+    ],
+    "runs": [
+     9.506,
+     9.653,
+     2.18,
+     1.981,
+     4.372
+    ]
+   },
+   "leaf edit (camera)": {
+    "seconds": 2.04,
+    "request": {
+     "chars": 61,
+     "tokens": 22
+    },
+    "response": {
+     "chars": 569,
+     "tokens": 295
+    },
+    "ran": [
+     "jolteon"
+    ],
+    "runs": [
+     1.231,
+     2.04,
+     3.072,
+     2.098,
+     1.584
+    ]
+   },
+   "root edit (geometry)": {
+    "seconds": 2.872,
+    "request": {
+     "chars": 170,
+     "tokens": 65
+    },
+    "response": {
+     "chars": 1619,
+     "tokens": 842
+    },
+    "ran": [
+     "sculta",
+     "hullyeah",
+     "jolteon"
+    ],
+    "runs": [
+     1.742,
+     8.381,
+     5.875,
+     1.859,
+     2.872
+    ]
+   }
+  },
+  "achieve_tool_schema": {
+   "chars": 4530,
+   "tokens": 1047
+  },
+  "poster_identical_planner_vs_cli": true
+ }
+}

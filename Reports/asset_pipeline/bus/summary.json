@@ -1,0 +1,59 @@
+{
+ "seconds": {
+  "planner_chain": 99.81,
+  "blender_steps": 50.85
+ },
+ "triangles": {
+  "LOD0": 40038,
+  "LOD1": 21802,
+  "LOD2": 16386,
+  "UCX": 836
+ },
+ "lod0_parts": 88,
+ "lod_nodes": 176,
+ "ucx": 56,
+ "bounds_m": [
+  3.03,
+  12.206,
+  3.104
+ ],
+ "lod_strict_renders": {
+  "far_LOD0": "PASS",
+  "far_LOD1": "PASS",
+  "far_LOD2": "PASS",
+  "close_LOD0": "PASS",
+  "close_LOD1": "PASS",
+  "close_LOD2": "PASS"
+ },
+ "lint": {
+  "warn:THIN_WALL": 11,
+  "warn:FLOATING_SHELL": 14,
+  "warn:EXTREME_ASPECT": 5,
+  "warn:GRAZING_GAP": 18,
+  "warn:PART_INTERSECTION": 84
+ },
+ "bytes": {
+  "TT_CityBus.fbx": 1464044,
+  "bus_combined.glb": 1449656,
+  "bus.glb": 1010316,
+  "bus_lod.glb": 2232544,
+  "ucx.glb": 139092
+ },
+ "hullyeah": {
+  "part_names_kept": 88,
+  "part_names_before": 88,
+  "materials_kept": true,
+  "tris_before": 40038,
+  "tris_after_weld_lod0": 39880,
+  "tris_hullyeah_lod1": 19940,
+  "tris_hullyeah_lod2": 9970,
+  "unique_meshes": [
+   63,
+   88
+  ],
+  "nodes_with_pivot_offset": [
+   49,
+   0
+  ]
+ }
+}

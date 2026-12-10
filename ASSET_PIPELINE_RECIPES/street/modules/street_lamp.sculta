@@ -1,0 +1,6 @@
+# 6 m street lamp, arm reaches towards -Y.
+base = metal_dark(revolve([(0,0),(0.17,0),(0.17,0.12),(0.12,0.2),(0.11,0.8),(0,0.8)], segs=14))
+pole = metal_dark(cone(0.09, 0.06, 4.9, segs=12, at=(0,0,3.2)))
+arm = metal_dark(tube([(0,0,5.55),(0,-0.12,5.9),(0,-0.4,6.05),(0,-0.9,6.08)], r=0.045))
+head = metal_dark(box(0.32, 0.55, 0.14, at=(0,-1.08,6.08)) | bevel(vertical, 0.08, segs=2))
+lens = lamp_lens(box(0.22, 0.4, 0.05, at=(0,-1.1,6.0)))

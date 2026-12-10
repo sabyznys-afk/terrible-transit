@@ -1,0 +1,252 @@
+{
+ "modules": {
+  "bench": {
+   "parts": 3,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 3,
+    "PART_INTERSECTION": 2
+   },
+   "tris": 292,
+   "size_unity_m": [
+    1.8,
+    0.9507,
+    0.5426
+   ],
+   "collider_file": "bench_col.fbx",
+   "ucx_hulls": 2,
+   "collider_tris": 24
+  },
+  "bollard": {
+   "parts": 2,
+   "watertight": true,
+   "lint_codes": {
+    "PART_INTERSECTION": 1
+   },
+   "tris": 240,
+   "size_unity_m": [
+    0.22,
+    1.03,
+    0.22
+   ]
+  },
+  "building_block": {
+   "parts": 10,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 4,
+    "THIN_WALL": 2,
+    "EXTREME_ASPECT": 1,
+    "PART_INTERSECTION": 12
+   },
+   "tris": 1616,
+   "size_unity_m": [
+    12.0,
+    13.91,
+    8.0
+   ]
+  },
+  "building_shop": {
+   "parts": 13,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 5,
+    "THIN_WALL": 3,
+    "PART_INTERSECTION": 17
+   },
+   "tris": 2042,
+   "size_unity_m": [
+    10.0,
+    10.19,
+    7.9
+   ]
+  },
+  "building_townhouse": {
+   "parts": 10,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 5,
+    "PART_INTERSECTION": 12
+   },
+   "tris": 720,
+   "size_unity_m": [
+    8.0,
+    9.46,
+    7.7
+   ]
+  },
+  "bus_shelter": {
+   "parts": 8,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 2,
+    "PART_INTERSECTION": 6
+   },
+   "tris": 554,
+   "size_unity_m": [
+    3.4,
+    2.51,
+    1.63
+   ],
+   "collider_file": "bus_shelter_col.fbx",
+   "ucx_hulls": 4,
+   "collider_tris": 48
+  },
+  "bus_stop_sign": {
+   "parts": 7,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 1,
+    "PART_INTERSECTION": 7
+   },
+   "tris": 724,
+   "size_unity_m": [
+    0.62,
+    3.2,
+    0.24
+   ]
+  },
+  "litter_bin": {
+   "parts": 5,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 2,
+    "PART_INTERSECTION": 5
+   },
+   "tris": 580,
+   "size_unity_m": [
+    0.62,
+    1.17,
+    0.6106
+   ]
+  },
+  "pavement_kerb": {
+   "parts": 2,
+   "watertight": true,
+   "lint_codes": {
+    "PART_INTERSECTION": 1
+   },
+   "tris": 418,
+   "size_unity_m": [
+    3.0,
+    0.35,
+    6.0
+   ]
+  },
+  "road_crossing": {
+   "parts": 4,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 3,
+    "THIN_WALL": 3,
+    "EXTREME_ASPECT": 3,
+    "PART_INTERSECTION": 3
+   },
+   "tris": 144,
+   "size_unity_m": [
+    7.0,
+    0.207,
+    6.0
+   ]
+  },
+  "road_segment": {
+   "parts": 3,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 2,
+    "THIN_WALL": 2,
+    "EXTREME_ASPECT": 2,
+    "PART_INTERSECTION": 2
+   },
+   "tris": 60,
+   "size_unity_m": [
+    7.0,
+    0.207,
+    6.0
+   ]
+  },
+  "road_sign": {
+   "parts": 5,
+   "watertight": true,
+   "lint_codes": {
+    "FLOATING_SHELL": 1,
+    "PART_INTERSECTION": 6
+   },
+   "tris": 546,
+   "size_unity_m": [
+    0.72,
+    2.91,
+    0.133
+   ]
+  },
+  "street_lamp": {
+   "parts": 5,
+   "watertight": true,
+   "lint_codes": {
+    "PART_INTERSECTION": 4
+   },
+   "tris": 304,
+   "size_unity_m": [
+    0.34,
+    6.15,
+    1.5207
+   ]
+  },
+  "tree": {
+   "parts": 4,
+   "watertight": true,
+   "lint_codes": {
+    "PART_INTERSECTION": 3
+   },
+   "tris": 792,
+   "size_unity_m": [
+    2.97,
+    4.8,
+    2.0265
+   ]
+  },
+  "verge_strip": {
+   "parts": 2,
+   "watertight": true,
+   "lint_codes": {
+    "PART_INTERSECTION": 1
+   },
+   "tris": 24,
+   "size_unity_m": [
+    3.0,
+    0.38,
+    6.0
+   ]
+  }
+ },
+ "renders": {
+  "contact_sheet": {
+   "exit": 0,
+   "summary": [
+    "FAIL [16025.6ms cpu:pt 16spp] 1280x720 hash=99b35ad1842a63ba strict=FAIL",
+    "cam: pos=(-1.00,-42.00,28.00) fov=34 clear=28.02m clip=3996 nan=0",
+    "photo: Y_p05=0.36 p50=0.75 p95=0.76 | black=0.0% blown=0.0% stdev=0.13 | noise_p95=0.197 (0.0% conv)"
+   ]
+  },
+  "street_overview": {
+   "exit": 0,
+   "summary": [
+    "OK [223.4ms cpu:fast] 1280x720 hash=f399bd0e41488e83 strict=PASS",
+    "cam: pos=(3.00,13.00,13.00) fov=48 clear=13.22m clip=2416 nan=0",
+    "photo: Y_p05=0.17 p50=0.41 p95=0.67 | black=0.0% blown=0.0% stdev=0.18 | noise_p95=0.000 (100.0% conv)"
+   ]
+  },
+  "street_bus_stop": {
+   "exit": 0,
+   "summary": [
+    "OK [251.6ms cpu:fast] 1280x720 hash=05f07b3ceefd94e1 strict=PASS",
+    "cam: pos=(3.00,-17.00,2.60) fov=55 clear=2.60m clip=3092 nan=0",
+    "photo: Y_p05=0.17 p50=0.35 p95=0.64 | black=0.0% blown=0.0% stdev=0.16 | noise_p95=0.000 (100.0% conv)"
+   ]
+  }
+ },
+ "placements": 94,
+ "assembled_tris": 42814,
+ "seconds_sculta": 22.26,
+ "seconds_total": 150.14
+}

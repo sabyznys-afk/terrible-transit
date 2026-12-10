@@ -1,0 +1,284 @@
+{
+ "tools": [
+  {
+   "name": "achieve",
+   "description": "Plan named outputs across engines. Example: {\"goals\":[\"solid\"],\"products\":{\"solid\":{\"engine\":\"sculta\",\"code\":\"part = box(1,2,3)\",\"output\":\"part.glb\"}}}. For examples use {\"catalog\":\"planner\"}. Load upstream files with \"${solid}\" in native code. For size-specific renders set png_size:[w,h] and Jolteon render(res=(w,h)). Use {\"catalog\":\"jolteon\"} for Jolteon tool schemas. Optional assembly recipe goals: cad, visual, animated, preview, world, scene_preview.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "products": {
+      "type": "object",
+      "additionalProperties": {
+       "oneOf": [
+        {
+         "type": "object",
+         "required": [
+          "engine"
+         ],
+         "additionalProperties": false,
+         "properties": {
+          "engine": {
+           "enum": [
+            "sculta",
+            "hullyeah",
+            "bonedry",
+            "jolteon",
+            "rootcause"
+           ]
+          },
+          "png_size": {
+           "type": "array",
+           "minItems": 2,
+           "maxItems": 2,
+           "items": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "description": "Require these actual PNG dimensions. For Jolteon set render(res=(width,height)) in code too."
+          },
+          "kind": {
+           "type": "string",
+           "description": "Artifact kind, such as cad, conditioned or skinned."
+          },
+          "requires": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "description": "Required artifact kind for referenced goals, keyed by goal name."
+          },
+          "code": {
+           "type": "string",
+           "description": "Native script. An output filename triggers export."
+          },
+          "calls": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "tool"
+            ],
+            "properties": {
+             "tool": {
+              "type": "string"
+             },
+             "args": {
+              "type": "object"
+             }
+            }
+           },
+           "description": "Ordered native tool calls in one engine session, instead of code."
+          },
+          "output": {
+           "oneOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "object",
+             "additionalProperties": {
+              "type": "string"
+             }
+            }
+           ],
+           "description": "Relative file or named files. Omit for the last native text result."
+          }
+         }
+        },
+        {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "object",
+          "required": [
+           "engine"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "engine": {
+            "enum": [
+             "sculta",
+             "hullyeah",
+             "bonedry",
+             "jolteon",
+             "rootcause"
+            ]
+           },
+           "png_size": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+             "type": "integer",
+             "minimum": 1
+            },
+            "description": "Require these actual PNG dimensions. For Jolteon set render(res=(width,height)) in code too."
+           },
+           "kind": {
+            "type": "string",
+            "description": "Artifact kind, such as cad, conditioned or skinned."
+           },
+           "requires": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "string"
+            },
+            "description": "Required artifact kind for referenced goals, keyed by goal name."
+           },
+           "code": {
+            "type": "string",
+            "description": "Native script. An output filename triggers export."
+           },
+           "calls": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "required": [
+              "tool"
+             ],
+             "properties": {
+              "tool": {
+               "type": "string"
+              },
+              "args": {
+               "type": "object"
+              }
+             }
+            },
+            "description": "Ordered native tool calls in one engine session, instead of code."
+           },
+           "output": {
+            "oneOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "object",
+              "additionalProperties": {
+               "type": "string"
+              }
+             }
+            ],
+            "description": "Relative file or named files. Omit for the last native text result."
+           }
+          }
+         }
+        }
+       ]
+      },
+      "description": "Named producers or ordered alternatives. Use ${goal} or ${goal:slot} for upstream files or text."
+     },
+     "inputs": {
+      "type": "object",
+      "additionalProperties": {
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "required": [
+          "path",
+          "kind"
+         ],
+         "additionalProperties": false,
+         "properties": {
+          "path": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string"
+          }
+         }
+        }
+       ]
+      },
+      "description": "Named existing file paths, absolute or relative to gateway launch."
+     },
+     "plan_only": {
+      "type": "boolean",
+      "description": "Return the selected dependency plan without execution or revision changes."
+     },
+     "receipt": {
+      "enum": [
+       "all",
+       "changed"
+      ],
+      "description": "Use changed when the caller retains earlier receipts."
+     },
+     "refresh": {
+      "type": "boolean",
+      "description": "Rebuild reachable native products even if cached."
+     },
+     "catalog": {
+      "enum": [
+       "planner",
+       "sculta",
+       "hullyeah",
+       "bonedry",
+       "jolteon",
+       "rootcause"
+      ],
+      "description": "Use by itself for planner examples or one engine's native tool schemas."
+     },
+     "geometry": {
+      "type": "string"
+     },
+     "motion": {
+      "type": "string"
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Expected current revision, if supplied."
+     },
+     "world_source": {
+      "type": "string",
+      "description": "Optional RootCause script assigning the asset world."
+     },
+     "world_offset": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "World asset offset in Jolteon Z-up metres."
+     },
+     "preferred_condition": {
+      "type": "string",
+      "description": "Optional Hullyeah pipe starting with |. Omit to bake maps and attach per-part hulls."
+     },
+     "goals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string"
+      }
+     },
+     "azimuth": {
+      "type": "number"
+     },
+     "frames": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "additionalProperties": false,
+    "oneOf": [
+     {
+      "required": [
+       "goals"
+      ]
+     },
+     {
+      "required": [
+       "catalog"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+# Terrible Transit city bus: reusable interior prop prototypes (Sculta-Pipe, Z-up metres).
+# Hand-written for this project. All prototypes stand on z=0 and face -Y (forward).
+# build.py concatenates this file with bus.sculta and with each prop_*.sculta.
+
+# --- passenger seat (one seat, 0.44 wide) ---
+def shell_plastic(m) = m | mat("seat_shell", color=(0.27,0.29,0.32), roughness=0.55)
+def fabric(m) = m | mat("seat_fabric", color=(0.10,0.30,0.52), roughness=0.92)
+def pole_yellow(m) = m | mat("pole_yellow", color=(0.96,0.74,0.05), metallic=0.25, roughness=0.35)
+_ped = shell_plastic(box(0.07,0.26,0.39, at=(0,0.03,0.195)))
+_foot = shell_plastic(box(0.20,0.34,0.025, at=(0,0.03,0.0125)))
+_pan = shell_plastic(box(0.44,0.43,0.055, at=(0,0,0.405)) | bevel(vertical, 0.06, segs=2))
+_cush = fabric(box(0.39,0.37,0.055, at=(0,-0.015,0.455)) | bevel(vertical, 0.05, segs=2))
+_back = shell_plastic(box(0.44,0.06,0.64) | bevel(sharp, 0.015) | rot(-9,0,0) | move(0,0.215,0.735))
+_pad = fabric(box(0.36,0.045,0.46) | rot(-9,0,0) | move(0,0.175,0.74))
+_hand = pole_yellow(tube([(-0.15,0.255,1.02),(-0.12,0.265,1.11),(0.12,0.265,1.11),(0.15,0.255,1.02)], r=0.016))
+_seat = _ped | add(_foot) | add(_pan) | add(_cush) | add(_back) | add(_pad) | add(_hand)
+
+# --- driver seat ---
+def dk(m) = m | mat("driver_trim", color=(0.12,0.13,0.15), roughness=0.6)
+def dfab(m) = m | mat("driver_fabric", color=(0.22,0.23,0.26), roughness=0.95)
+_dbase = dk(box(0.34,0.34,0.04, at=(0,0.02,0.02))) | add(dk(cyl(0.07,0.40, at=(0,0.02,0.22), segs=16)))
+_dpan = dk(box(0.52,0.50,0.09, at=(0,0,0.45)) | bevel(vertical, 0.08, segs=3))
+_dcush = dfab(box(0.40,0.46,0.07, at=(0,-0.01,0.52)) | bevel(vertical, 0.06, segs=2))
+_dback = dk(box(0.50,0.11,0.72) | bevel(sharp, 0.03) | rot(-10,0,0) | move(0,0.28,0.86))
+_dpad = dfab(box(0.36,0.06,0.56) | bevel(sharp, 0.02) | rot(-10,0,0) | move(0,0.215,0.87))
+_dhead = dk(box(0.28,0.10,0.19) | bevel(sharp, 0.035) | rot(-10,0,0) | move(0,0.355,1.34))
+_dneck = dk(cyl(0.02,0.12, at=(0,0.345,1.23), segs=10))
+_darm = dk(box(0.065,0.34,0.05, at=(0.29,0.06,0.70))) | add(dk(box(0.045,0.05,0.24, at=(0.275,0.22,0.58))))
+_driver_seat = _dbase | add(_dpan) | add(_dcush) | add(_dback) | add(_dpad) | add(_dneck) | add(_dhead) | add(_darm)
+
+# --- steering wheel (hub at origin, flat; tilt when placed) ---
+def wheelmat(m) = m | mat("wheel_grip", color=(0.07,0.07,0.08), roughness=0.7)
+_rim_sw = wheelmat(torus(0.23,0.022, segs=36, rings=10))
+_sp1 = wheelmat(box(0.45,0.045,0.018))
+_sp2 = wheelmat(box(0.045,0.23,0.018, at=(0,0.11,0)))
+_hubsw = wheelmat(cyl(0.065,0.045, segs=20)) | add(mat(cyl(0.03,0.02, at=(0,0,0.027), segs=16), "hub_badge", color=(0.7,0.72,0.75), metallic=0.9, roughness=0.3))
+_steering = _rim_sw | add(_sp1) | add(_sp2) | add(_hubsw)
+
+# --- ticket validator on its post (screen faces -Y) ---
+_vpost = pole_yellow(cyl(0.022,1.06, z0=0, segs=16))
+_vfoot = pole_yellow(cyl(0.055,0.02, z0=0, segs=16))
+_vbody = mat(box(0.15,0.11,0.32, at=(0,0,1.20)) | bevel(vertical, 0.025, segs=2), "validator_orange", color=(0.93,0.42,0.06), roughness=0.4)
+_vscreen = mat(box(0.11,0.012,0.09, at=(0,-0.057,1.27)), "screen_glow", color=(0.15,0.75,0.65), emissive=(0.1,0.55,0.45), roughness=0.2)
+_vreader = mat(cyl(0.045,0.016, axis=y, at=(0,-0.058,1.13), segs=20), "reader_black", color=(0.05,0.05,0.06), roughness=0.3)
+_validator = _vpost | add(_vfoot) | add(_vbody) | add(_vscreen) | add(_vreader)

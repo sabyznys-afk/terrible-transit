@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "ok": true,
+ "data": {
+  "node": "24.16.0",
+  "nodeSupported": true,
+  "browserInstalled": true,
+  "browserSource": "Playwright",
+  "falKeyConfigured": false,
+  "openRouterKeyConfigured": false,
+  "localModelUrl": null,
+  "scenes": true,
+  "next": "Use plan, screenshot, or job-start."
+ }
+}

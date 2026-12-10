@@ -1,0 +1,100 @@
+{
+ "source": "bus_shelter.glb",
+ "target": "bus_shelter.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "ad_panel_frame",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_metal_grey"
+   ],
+   "uv": false
+  },
+  {
+   "name": "ad_poster",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_blue"
+   ],
+   "uv": false
+  },
+  {
+   "name": "glass_back",
+   "tris": 24,
+   "verts": 48,
+   "materials": [
+    "tt_shelter_glass"
+   ],
+   "uv": false
+  },
+  {
+   "name": "glass_side",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_shelter_glass"
+   ],
+   "uv": false
+  },
+  {
+   "name": "posts_frame",
+   "tris": 410,
+   "verts": 427,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "roof",
+   "tris": 60,
+   "verts": 64,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "roof_trim",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_red"
+   ],
+   "uv": false
+  },
+  {
+   "name": "timetable",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 554,
+ "bounds_m_zup": {
+  "min": [
+   -1.7,
+   -0.8,
+   0.0
+  ],
+  "max": [
+   1.7,
+   0.83,
+   2.51
+  ],
+  "size": [
+   3.4,
+   1.63,
+   2.51
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

@@ -1,0 +1,55 @@
+{
+ "source": "road_segment.glb",
+ "target": "road_segment.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "centre_dashes",
+   "tris": 24,
+   "verts": 48,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "edge_lines",
+   "tris": 24,
+   "verts": 48,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "road_surface",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_asphalt"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 60,
+ "bounds_m_zup": {
+  "min": [
+   -3.5,
+   -3.0,
+   -0.2
+  ],
+  "max": [
+   3.5,
+   3.0,
+   0.007
+  ],
+  "size": [
+   7.0,
+   6.0,
+   0.207
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

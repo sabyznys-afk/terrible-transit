@@ -1,0 +1,64 @@
+{
+ "source": "road_crossing.glb",
+ "target": "road_crossing.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "edge_lines",
+   "tris": 24,
+   "verts": 48,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "road_surface",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_asphalt"
+   ],
+   "uv": false
+  },
+  {
+   "name": "stop_lines",
+   "tris": 24,
+   "verts": 48,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "zebra_stripes",
+   "tris": 84,
+   "verts": 168,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 144,
+ "bounds_m_zup": {
+  "min": [
+   -3.5,
+   -3.0,
+   -0.2
+  ],
+  "max": [
+   3.5,
+   3.0,
+   0.007
+  ],
+  "size": [
+   7.0,
+   6.0,
+   0.207
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

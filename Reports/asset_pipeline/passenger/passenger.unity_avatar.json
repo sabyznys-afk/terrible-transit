@@ -1,0 +1,40 @@
+{
+  "engine": "Unity",
+  "source_rig": "passenger",
+  "units": "m",
+  "up_axis": "Y",
+  "handedness": "left",
+  "avatar_type": "Humanoid",
+  "baked_twist_bones": [
+    "forearm_L_twist_1",
+    "forearm_L_twist_2",
+    "forearm_R_twist_1",
+    "forearm_R_twist_2",
+    "upper_arm_L_twist_1",
+    "upper_arm_L_twist_2",
+    "upper_arm_R_twist_1",
+    "upper_arm_R_twist_2"
+  ],
+  "human_body_bones": {
+    "Chest": "chest",
+    "Head": "head",
+    "Hips": "pelvis",
+    "LeftFoot": "foot_L",
+    "LeftLowerArm": "forearm_L",
+    "LeftLowerLeg": "shin_L",
+    "LeftUpperArm": "upper_arm_L",
+    "LeftUpperLeg": "thigh_L",
+    "RightFoot": "foot_R",
+    "RightLowerArm": "forearm_R",
+    "RightLowerLeg": "shin_R",
+    "RightUpperArm": "upper_arm_R",
+    "RightUpperLeg": "thigh_R",
+    "Spine": "spine"
+  },
+  "root_motion": {
+    "loop_time": true,
+    "declared_speed_mps": 0.96,
+    "clip_duration_s": 0.8333333333333334,
+    "bake_root_transform_y": true
+  }
+}

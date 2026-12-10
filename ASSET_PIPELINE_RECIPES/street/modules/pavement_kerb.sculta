@@ -1,0 +1,5 @@
+# 3 m pavement incl. 0.2 m kerb, 6 m long. Kerb on +X here (Unity local -X). Top z=0.15.
+paving_slabs = paving(box(2.82, 6, 0.35, at=(-0.09,0,-0.025))
+  | cut([box(3.2, 0.015, 0.016, at=(0,-2+1.0*i,0.15)) for i in range(5)])
+  | cut([box(0.015, 6.4, 0.016, at=(-0.57+0.94*i,0,0.15)) for i in range(2)]))
+kerb = kerbstone(box(0.2, 6, 0.35, at=(1.4,0,-0.025)) | cut([box(0.3, 0.012, 0.06, at=(1.45,-2+1.0*i,0.15)) for i in range(5)]))

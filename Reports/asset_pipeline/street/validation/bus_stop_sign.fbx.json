@@ -1,0 +1,91 @@
+{
+ "source": "bus_stop_sign.glb",
+ "target": "bus_stop_sign.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "base_plate",
+   "tris": 60,
+   "verts": 64,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "flag",
+   "tris": 28,
+   "verts": 48,
+   "materials": [
+    "tt_paint_red"
+   ],
+   "uv": false
+  },
+  {
+   "name": "flag_band",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "flag_text",
+   "tris": 556,
+   "verts": 754,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "pole",
+   "tris": 44,
+   "verts": 48,
+   "materials": [
+    "tt_metal_grey"
+   ],
+   "uv": false
+  },
+  {
+   "name": "timetable_case",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "timetable_sheet",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 724,
+ "bounds_m_zup": {
+  "min": [
+   -0.31,
+   -0.12,
+   0.0
+  ],
+  "max": [
+   0.31,
+   0.12,
+   3.2
+  ],
+  "size": [
+   0.62,
+   0.24,
+   3.2
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

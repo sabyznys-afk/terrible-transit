@@ -1,0 +1,50 @@
+{
+ "directory": "<session>",
+ "ran": [
+  "shape",
+  "conditioned",
+  "animated",
+  "preview"
+ ],
+ "products": {
+  "shape": {
+   "files": {
+    "file": "<session>\\work-d35dik3n\\products\\shape\\shape.glb"
+   },
+   "sha256": {
+    "file": "ac945378864beffdb057fe93c8f43ea6ca61958b86c19e96bf92a787ef3e432c"
+   }
+  },
+  "conditioned": {
+   "files": {
+    "file": "<session>\\work-d35dik3n\\products\\conditioned\\conditioned.glb"
+   },
+   "sha256": {
+    "file": "240e1eecf79ab20e6760b15acbcc53f29c7f942a6a9ff58313d51eeae9be61f6"
+   }
+  },
+  "animated": {
+   "files": {
+    "file": "<session>\\work-d35dik3n\\products\\animated\\animated.glb"
+   },
+   "sha256": {
+    "file": "2910041188dfec6f54c814bcd3573d0892971b22ee053cbfeae229dae4ff9f59"
+   }
+  },
+  "preview": {
+   "files": {
+    "file": "<session>\\work-d35dik3n\\products\\preview\\preview.png"
+   },
+   "sha256": {
+    "file": "86e77b6e4522e1777fb7e1858aac62bbecd13723e3ac8a12632b3d9ba479382d"
+   },
+   "png_size": {
+    "file": [
+     320,
+     320
+    ]
+   }
+  }
+ },
+ "revision": 1
+}

@@ -1,0 +1,17 @@
+FAIL [16025.6ms cpu:pt 16spp] 1280x720 hash=99b35ad1842a63ba strict=FAIL
+cam: pos=(-1.00,-42.00,28.00) fov=34 clear=28.02m clip=3996 nan=0
+photo: Y_p05=0.36 p50=0.75 p95=0.76 | black=0.0% blown=0.0% stdev=0.13 | noise_p95=0.197 (0.0% conv)
+objs(84):
+  lens: OCCLUDED (vis=0% behind=head)
+  foot: OCCLUDED (vis=0% behind=bands)
+  ground: uv=[0.00..1.00,0.00..1.00] fill=100x100% vis=100% border=3996 dom=#bdbfc1
+  walls: uv=[0.57..0.79,0.03..0.42] fill=22x39% vis=81% border=0 dom=#b4b6b7
+  walls: uv=[0.38..0.55,0.17..0.42] fill=16x25% vis=75% border=0 dom=#c0a87b
+  window_glass: uv=[0.59..0.77,0.11..0.40] fill=19x29% vis=59% border=0 dom=#3f627b
+  walls: uv=[0.23..0.38,0.19..0.42] fill=15x23% vis=78% border=0 dom=#9c5646
+  road_surface: uv=[0.16..0.32,0.55..0.66] fill=15x11% vis=100% border=0 dom=#4d5158
+  ... (+76 more: 76 visible, 0 occluded, 0 off_screen)
+lights(2): sun=39% env=61% (shadow_cov=5%)
+strict_failures:
+  - CLIP=0: hero clipped by frame edge (3996 border px)
+  - NOISE_OK: unconverged frame (noise_p95=0.197 > 0.100)

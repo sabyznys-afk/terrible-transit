@@ -1,0 +1,1603 @@
+{
+ "clean": false,
+ "findings": [
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "body_lower",
+   "message": "paper-thin geometry (wall_proxy=0.0041 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "body_stripe",
+   "message": "2 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "body_stripe",
+   "message": "paper-thin geometry (wall_proxy=0.0033 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "body_upper",
+   "message": "2 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "body_window_band",
+   "message": "paper-thin geometry (wall_proxy=0.0044 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "ceiling_lights",
+   "message": "2 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "ceiling_lights",
+   "message": "paper-thin geometry (wall_proxy=0.0016 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "EXTREME_ASPECT",
+   "part": "ceiling_lights",
+   "message": "extreme aspect ratio (522.2:1 > 200.0:1)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "floor",
+   "message": "paper-thin geometry (wall_proxy=0.0027 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "EXTREME_ASPECT",
+   "part": "floor",
+   "message": "extreme aspect ratio (260.4:1 > 200.0:1)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "glass_side_left",
+   "message": "7 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "glass_side_left",
+   "message": "paper-thin geometry (wall_proxy=0.0011 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "EXTREME_ASPECT",
+   "part": "glass_side_left",
+   "message": "extreme aspect ratio (872.5:1 > 200.0:1)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "glass_side_right",
+   "message": "5 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "glass_side_right",
+   "message": "paper-thin geometry (wall_proxy=0.0013 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "EXTREME_ASPECT",
+   "part": "glass_side_right",
+   "message": "extreme aspect ratio (760.0:1 > 200.0:1)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "grab_poles",
+   "message": "11 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "grab_poles",
+   "message": "paper-thin geometry (wall_proxy=0.0021 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "grab_rails",
+   "message": "3 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "grab_rails",
+   "message": "paper-thin geometry (wall_proxy=0.0019 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "interior_lining",
+   "message": "paper-thin geometry (wall_proxy=0.0012 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "rear_engine_grille",
+   "message": "6 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "roof_hvac_vents",
+   "message": "6 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "roof_marker_lights",
+   "message": "2 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "EXTREME_ASPECT",
+   "part": "roof_marker_lights",
+   "message": "extreme aspect ratio (54.0:1 > 45.0:1)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "wheel_arch_trims",
+   "message": "4 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "THIN_WALL",
+   "part": "wheel_arch_trims",
+   "message": "paper-thin geometry (wall_proxy=0.0017 < 0.0050)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "wheel_box_hoops",
+   "message": "2 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "wheel_housings",
+   "message": "4 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "FLOATING_SHELL",
+   "part": "windscreen_wipers",
+   "message": "2 disconnected shells in one part (overlap/union or split into named parts)"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_lower<->body_stripe",
+   "message": "unintended micro-gap (min_dist=0.00005); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->dashboard",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_lower<->door_front_leaf_a",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_lower<->door_front_leaf_b",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_lower<->door_rear_leaf_a",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_lower<->door_rear_leaf_b",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->floor",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->floor_rear_deck",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->front_grille",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->headlight_left",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->headlight_right",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->rear_engine_grille",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->tail_light_left",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->tail_light_right",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_lower<->wheel_arch_trims",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_stripe<->door_front_leaf_a",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_stripe<->door_front_leaf_b",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_stripe<->door_rear_leaf_a",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_stripe<->door_rear_leaf_b",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_stripe<->glass_windscreen",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_stripe<->rear_engine_grille",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_stripe<->tail_light_left",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_stripe<->tail_light_right",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_stripe<->wheel_arch_trims",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_stripe<->windscreen_wipers",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_upper<->ceiling_lights",
+   "message": "unintended micro-gap (min_dist=0.00300); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_upper<->door_front_leaf_b",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_upper<->door_rear_leaf_a",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_upper<->door_rear_leaf_b",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->glass_rear",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->grab_poles",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->grab_rails",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->rear_engine_grille",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->roof_hvac",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->roof_pod_front",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->route_number_rear",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->tail_light_left",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->tail_light_right",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_upper<->wheel_arch_trims",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_window_band<->dashboard",
+   "message": "unintended micro-gap (min_dist=0.00007); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_window_band<->destination_sign_front",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_window_band<->door_front_leaf_a",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_window_band<->door_front_leaf_b",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_window_band<->door_rear_leaf_a",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "GRAZING_GAP",
+   "part": "body_window_band<->door_rear_leaf_b",
+   "message": "unintended micro-gap (min_dist=0.00200); seat flush with on()/align() or widen clearance"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_window_band<->glass_side_left",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_window_band<->glass_side_right",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_window_band<->glass_windscreen",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_window_band<->mirror_left",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_window_band<->mirror_right",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "body_window_band<->roof_marker_lights",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "bumper_front<->number_plate_front",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "bumper_rear<->number_plate_rear",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "ceiling_lights<->interior_lining",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "dashboard<->interior_lining",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "dashboard<->steering_column",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "driver_partition<->floor",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "driver_partition<->interior_lining",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->floor_rear_deck",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->grab_poles",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->wheel_fl_rim",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->wheel_fl_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->wheel_fr_rim",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->wheel_fr_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->wheel_rl_rim",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->wheel_rl_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->wheel_rr_rim",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor<->wheel_rr_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->grab_poles",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->interior_lining",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_f_0",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_f_1",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_f_2",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_f_3",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_g_0",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_g_1",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_g_2",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_g_3",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_rear_0",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_rear_1",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_rear_2",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_rear_3",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "floor_rear_deck<->seat_rear_4",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "grab_poles<->grab_rails",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "grab_poles<->interior_lining",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "grab_rails<->interior_lining",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "interior_lining<->wheel_housings",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "roof_hvac<->roof_hvac_vents",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "seat_d_0<->wheel_housings",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "seat_d_0<->wheel_rr_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "seat_d_3<->wheel_housings",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "seat_d_3<->wheel_rl_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "seat_e_0<->wheel_housings",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "seat_e_0<->wheel_rr_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "seat_e_3<->wheel_housings",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "seat_e_3<->wheel_rl_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "steering_column<->steering_wheel",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "wheel_box_hoops<->wheel_housings",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "wheel_fl_rim<->wheel_fl_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "wheel_fr_rim<->wheel_fr_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "wheel_rl_rim<->wheel_rl_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  },
+  {
+   "severity": "warn",
+   "code": "PART_INTERSECTION",
+   "part": "wheel_rr_rim<->wheel_rr_tyre",
+   "message": "parts volumetrically interpenetrate (add clearance or boolean-union)"
+  }
+ ],
+ "contacts": [
+  {
+   "a": "body_lower",
+   "b": "body_stripe",
+   "kind": "NearGap",
+   "min_distance": 5.44099999998382e-05
+  },
+  {
+   "a": "body_lower",
+   "b": "bumper_front",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "bumper_rear",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "dashboard",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "door_front_leaf_a",
+   "kind": "NearGap",
+   "min_distance": 0.002000000000001556
+  },
+  {
+   "a": "body_lower",
+   "b": "door_front_leaf_b",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999997797
+  },
+  {
+   "a": "body_lower",
+   "b": "door_rear_leaf_a",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999996687
+  },
+  {
+   "a": "body_lower",
+   "b": "door_rear_leaf_b",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999997797
+  },
+  {
+   "a": "body_lower",
+   "b": "floor",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "floor_rear_deck",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "front_grille",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "headlight_left",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "headlight_right",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "interior_lining",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "rear_engine_grille",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "tail_light_left",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "tail_light_right",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "wheel_arch_trims",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_lower",
+   "b": "wheel_housings",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "body_upper",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "body_window_band",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "dashboard",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "door_front_leaf_a",
+   "kind": "NearGap",
+   "min_distance": 0.002000000000000668
+  },
+  {
+   "a": "body_stripe",
+   "b": "door_front_leaf_b",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999997797
+  },
+  {
+   "a": "body_stripe",
+   "b": "door_rear_leaf_a",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999996687
+  },
+  {
+   "a": "body_stripe",
+   "b": "door_rear_leaf_b",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999997797
+  },
+  {
+   "a": "body_stripe",
+   "b": "glass_windscreen",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "interior_lining",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "rear_engine_grille",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "tail_light_left",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "tail_light_right",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "wheel_arch_trims",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "wheel_housings",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_stripe",
+   "b": "windscreen_wipers",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "body_window_band",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "ceiling_lights",
+   "kind": "NearGap",
+   "min_distance": 0.0030000000000001137
+  },
+  {
+   "a": "body_upper",
+   "b": "door_front_leaf_b",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999997797
+  },
+  {
+   "a": "body_upper",
+   "b": "door_rear_leaf_a",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999996687
+  },
+  {
+   "a": "body_upper",
+   "b": "door_rear_leaf_b",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999995577
+  },
+  {
+   "a": "body_upper",
+   "b": "glass_rear",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "grab_poles",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "grab_rails",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "interior_lining",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "rear_engine_grille",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "roof_hvac",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "roof_pod_front",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "route_number_rear",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "tail_light_left",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "tail_light_right",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "wheel_arch_trims",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_upper",
+   "b": "wheel_housings",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_window_band",
+   "b": "dashboard",
+   "kind": "NearGap",
+   "min_distance": 6.724875474023113e-05
+  },
+  {
+   "a": "body_window_band",
+   "b": "destination_sign_front",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_window_band",
+   "b": "door_front_leaf_a",
+   "kind": "NearGap",
+   "min_distance": 0.0020000000000024443
+  },
+  {
+   "a": "body_window_band",
+   "b": "door_front_leaf_b",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999997797
+  },
+  {
+   "a": "body_window_band",
+   "b": "door_rear_leaf_a",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999996687
+  },
+  {
+   "a": "body_window_band",
+   "b": "door_rear_leaf_b",
+   "kind": "NearGap",
+   "min_distance": 0.0019999999999995577
+  },
+  {
+   "a": "body_window_band",
+   "b": "glass_side_left",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_window_band",
+   "b": "glass_side_right",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_window_band",
+   "b": "glass_windscreen",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_window_band",
+   "b": "interior_lining",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_window_band",
+   "b": "mirror_left",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_window_band",
+   "b": "mirror_right",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "body_window_band",
+   "b": "roof_marker_lights",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "bumper_front",
+   "b": "floor",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "bumper_front",
+   "b": "number_plate_front",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "bumper_rear",
+   "b": "number_plate_rear",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "ceiling_lights",
+   "b": "interior_lining",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "dashboard",
+   "b": "floor",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "dashboard",
+   "b": "interior_lining",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "dashboard",
+   "b": "steering_column",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "driver_partition",
+   "b": "floor",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "driver_partition",
+   "b": "interior_lining",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "driver_seat",
+   "b": "floor",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "floor_rear_deck",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "grab_poles",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "interior_lining",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_a_0",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_a_1",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_a_2",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_a_3",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_b_0",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_b_1",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_b_2",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_b_3",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_c_0",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_c_1",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_c_2",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "seat_c_3",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "ticket_validator_front",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "ticket_validator_rear",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_fl_rim",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_fl_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_fr_rim",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_fr_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_housings",
+   "kind": "FlushContact",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_rl_rim",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_rl_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_rr_rim",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor",
+   "b": "wheel_rr_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "grab_poles",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "interior_lining",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_f_0",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_f_1",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_f_2",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_f_3",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_g_0",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_g_1",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_g_2",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_g_3",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_rear_0",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_rear_1",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_rear_2",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_rear_3",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "floor_rear_deck",
+   "b": "seat_rear_4",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "grab_poles",
+   "b": "grab_rails",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "grab_poles",
+   "b": "interior_lining",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "grab_rails",
+   "b": "interior_lining",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "interior_lining",
+   "b": "wheel_housings",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "roof_hvac",
+   "b": "roof_hvac_vents",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "seat_d_0",
+   "b": "wheel_housings",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "seat_d_0",
+   "b": "wheel_rr_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "seat_d_3",
+   "b": "wheel_housings",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "seat_d_3",
+   "b": "wheel_rl_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "seat_e_0",
+   "b": "wheel_housings",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "seat_e_0",
+   "b": "wheel_rr_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "seat_e_3",
+   "b": "wheel_housings",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "seat_e_3",
+   "b": "wheel_rl_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "steering_column",
+   "b": "steering_wheel",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "wheel_box_hoops",
+   "b": "wheel_housings",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "wheel_fl_rim",
+   "b": "wheel_fl_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "wheel_fr_rim",
+   "b": "wheel_fr_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "wheel_rl_rim",
+   "b": "wheel_rl_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  },
+  {
+   "a": "wheel_rr_rim",
+   "b": "wheel_rr_tyre",
+   "kind": "Intersecting",
+   "min_distance": 0.0
+  }
+ ]
+}

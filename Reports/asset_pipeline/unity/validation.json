@@ -1,0 +1,1468 @@
+{
+  "unity": "6000.4.0f1",
+  "renderPipeline": "UniversalRenderPipelineAsset",
+  "colorSpace": "Gamma",
+  "checks": [
+    {
+      "name": "bus size",
+      "ok": true,
+      "detail": "measured (3.030, 3.104, 12.206), expected (3.030, 3.104, 12.206), worst delta 0.0000 m"
+    },
+    {
+      "name": "bus triangles LOD0",
+      "ok": true,
+      "detail": "40038 vs 40038"
+    },
+    {
+      "name": "bus triangles LOD1",
+      "ok": true,
+      "detail": "21802 vs 21802"
+    },
+    {
+      "name": "bus triangles LOD2",
+      "ok": true,
+      "detail": "16386 vs 16386"
+    },
+    {
+      "name": "bus convex colliders",
+      "ok": true,
+      "detail": "56 vs 56 UCX nodes"
+    },
+    {
+      "name": "bus colliders have no renderer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bus materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "bus LODGroup",
+      "ok": true,
+      "detail": "88/88/88"
+    },
+    {
+      "name": "bus front is +Z",
+      "ok": true,
+      "detail": "front z 5.76, rear z -5.76"
+    },
+    {
+      "name": "bus doors on +X (right-hand traffic kerb)",
+      "ok": true,
+      "detail": "door x 1.22"
+    },
+    {
+      "name": "bus driver on -X",
+      "ok": true,
+      "detail": "steering wheel x -0.68"
+    },
+    {
+      "name": "passenger triangles",
+      "ok": true,
+      "detail": "1512 vs 1512"
+    },
+    {
+      "name": "passenger height",
+      "ok": true,
+      "detail": "1.752 vs 1.752"
+    },
+    {
+      "name": "passenger feet on ground",
+      "ok": true,
+      "detail": "min y -0.0001"
+    },
+    {
+      "name": "passenger skinned mesh name",
+      "ok": true,
+      "detail": "passenger_body"
+    },
+    {
+      "name": "passenger avatar valid (Generic)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "passenger all vertices weighted",
+      "ok": true,
+      "detail": "0 underweighted"
+    },
+    {
+      "name": "passenger bone transforms",
+      "ok": true,
+      "detail": "24 skin bones, manifest bone_count 24"
+    },
+    {
+      "name": "passenger root bone present",
+      "ok": true,
+      "detail": "pelvis"
+    },
+    {
+      "name": "passenger materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "passenger faces +Z",
+      "ok": true,
+      "detail": "eyes z 0.102, backpack z -0.160"
+    },
+    {
+      "name": "passenger clip walk",
+      "ok": true,
+      "detail": "0.8333 s vs 0.8333 s, loop True"
+    },
+    {
+      "name": "passenger clip idle",
+      "ok": true,
+      "detail": "4.0000 s vs 4 s, loop True"
+    },
+    {
+      "name": "bench size",
+      "ok": true,
+      "detail": "measured (1.800, 0.951, 0.543), expected (1.800, 0.951, 0.543), worst delta 0.0000 m"
+    },
+    {
+      "name": "bench triangles",
+      "ok": true,
+      "detail": "292 vs 292"
+    },
+    {
+      "name": "bench colliders",
+      "ok": true,
+      "detail": "2 vs 2"
+    },
+    {
+      "name": "bench materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "bollard size",
+      "ok": true,
+      "detail": "measured (0.220, 1.030, 0.220), expected (0.220, 1.030, 0.220), worst delta 0.0000 m"
+    },
+    {
+      "name": "bollard triangles",
+      "ok": true,
+      "detail": "240 vs 240"
+    },
+    {
+      "name": "bollard colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "bollard materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "building_block size",
+      "ok": true,
+      "detail": "measured (12.000, 13.910, 8.000), expected (12.000, 13.910, 8.000), worst delta 0.0000 m"
+    },
+    {
+      "name": "building_block triangles",
+      "ok": true,
+      "detail": "1616 vs 1616"
+    },
+    {
+      "name": "building_block colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "building_block materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "building_shop size",
+      "ok": true,
+      "detail": "measured (10.000, 10.190, 7.900), expected (10.000, 10.190, 7.900), worst delta 0.0000 m"
+    },
+    {
+      "name": "building_shop triangles",
+      "ok": true,
+      "detail": "2042 vs 2042"
+    },
+    {
+      "name": "building_shop colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "building_shop materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "building_townhouse size",
+      "ok": true,
+      "detail": "measured (8.000, 9.460, 7.700), expected (8.000, 9.460, 7.700), worst delta 0.0000 m"
+    },
+    {
+      "name": "building_townhouse triangles",
+      "ok": true,
+      "detail": "720 vs 720"
+    },
+    {
+      "name": "building_townhouse colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "building_townhouse materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "bus_shelter size",
+      "ok": true,
+      "detail": "measured (3.400, 2.510, 1.630), expected (3.400, 2.510, 1.630), worst delta 0.0000 m"
+    },
+    {
+      "name": "bus_shelter triangles",
+      "ok": true,
+      "detail": "554 vs 554"
+    },
+    {
+      "name": "bus_shelter colliders",
+      "ok": true,
+      "detail": "4 vs 4"
+    },
+    {
+      "name": "bus_shelter materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "bus_stop_sign size",
+      "ok": true,
+      "detail": "measured (0.620, 3.200, 0.240), expected (0.620, 3.200, 0.240), worst delta 0.0000 m"
+    },
+    {
+      "name": "bus_stop_sign triangles",
+      "ok": true,
+      "detail": "724 vs 724"
+    },
+    {
+      "name": "bus_stop_sign colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "bus_stop_sign materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "litter_bin size",
+      "ok": true,
+      "detail": "measured (0.620, 1.170, 0.611), expected (0.620, 1.170, 0.611), worst delta 0.0000 m"
+    },
+    {
+      "name": "litter_bin triangles",
+      "ok": true,
+      "detail": "580 vs 580"
+    },
+    {
+      "name": "litter_bin colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "litter_bin materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "pavement_kerb size",
+      "ok": true,
+      "detail": "measured (3.000, 0.350, 6.000), expected (3.000, 0.350, 6.000), worst delta 0.0000 m"
+    },
+    {
+      "name": "pavement_kerb triangles",
+      "ok": true,
+      "detail": "418 vs 418"
+    },
+    {
+      "name": "pavement_kerb colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "pavement_kerb materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "road_crossing size",
+      "ok": true,
+      "detail": "measured (7.000, 0.207, 6.000), expected (7.000, 0.207, 6.000), worst delta 0.0000 m"
+    },
+    {
+      "name": "road_crossing triangles",
+      "ok": true,
+      "detail": "144 vs 144"
+    },
+    {
+      "name": "road_crossing colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "road_crossing materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "road_segment size",
+      "ok": true,
+      "detail": "measured (7.000, 0.207, 6.000), expected (7.000, 0.207, 6.000), worst delta 0.0000 m"
+    },
+    {
+      "name": "road_segment triangles",
+      "ok": true,
+      "detail": "60 vs 60"
+    },
+    {
+      "name": "road_segment colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "road_segment materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "road_sign size",
+      "ok": true,
+      "detail": "measured (0.720, 2.910, 0.133), expected (0.720, 2.910, 0.133), worst delta 0.0000 m"
+    },
+    {
+      "name": "road_sign triangles",
+      "ok": true,
+      "detail": "546 vs 546"
+    },
+    {
+      "name": "road_sign colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "road_sign materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "street_lamp size",
+      "ok": true,
+      "detail": "measured (0.340, 6.150, 1.521), expected (0.340, 6.150, 1.521), worst delta 0.0000 m"
+    },
+    {
+      "name": "street_lamp triangles",
+      "ok": true,
+      "detail": "304 vs 304"
+    },
+    {
+      "name": "street_lamp colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "street_lamp materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "tree size",
+      "ok": true,
+      "detail": "measured (2.970, 4.800, 2.027), expected (2.970, 4.800, 2.027), worst delta 0.0000 m"
+    },
+    {
+      "name": "tree triangles",
+      "ok": true,
+      "detail": "792 vs 792"
+    },
+    {
+      "name": "tree colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "tree materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "verge_strip size",
+      "ok": true,
+      "detail": "measured (3.000, 0.380, 6.000), expected (3.000, 0.380, 6.000), worst delta 0.0000 m"
+    },
+    {
+      "name": "verge_strip triangles",
+      "ok": true,
+      "detail": "24 vs 24"
+    },
+    {
+      "name": "verge_strip colliders",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "name": "verge_strip materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "street axis: kerb stone is on the road side",
+      "ok": true,
+      "detail": "pavement_kerb tt_kerbstone delta (-1.514, -0.039, 0.043)"
+    },
+    {
+      "name": "street axis: stop flag lettered towards both traffic directions (+-Z)",
+      "ok": true,
+      "detail": "flag width 0.600 depth 0.070, lettering proud 0.0150 on -Z and 0.0150 on +Z"
+    },
+    {
+      "name": "street axis: road sign face looks at oncoming traffic (-Z)",
+      "ok": true,
+      "detail": "road_sign tt_paint_red delta (0.014, 0.375, -0.039)"
+    },
+    {
+      "name": "street axis: shelter back wall is away from the road",
+      "ok": true,
+      "detail": "bus_shelter tt_shelter_glass delta (0.410, -0.005, 0.517)"
+    },
+    {
+      "name": "street axis: lamp head reaches over the road",
+      "ok": true,
+      "detail": "street_lamp tt_lamp_lens delta (-0.826, 2.636, -0.002)"
+    },
+    {
+      "name": "street axis: shop front faces the road",
+      "ok": true,
+      "detail": "building_shop tt_window_glass delta (-2.815, -0.053, 0.000)"
+    },
+    {
+      "name": "Rock_Boulder triangles",
+      "ok": true,
+      "detail": "1986/492/128 vs 1986/492/128"
+    },
+    {
+      "name": "Rock_Boulder size",
+      "ok": true,
+      "detail": "(1.400, 0.945, 1.336) vs (1.400, 0.945, 1.336)"
+    },
+    {
+      "name": "Rock_Boulder pivot at base",
+      "ok": true,
+      "detail": "min y 0.000"
+    },
+    {
+      "name": "Rock_Boulder textured URP Lit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_Boulder every LOD on the ground",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_Boulder LODGroup and convex collider",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_KerbStone triangles",
+      "ok": true,
+      "detail": "1982/498/128 vs 1982/498/128"
+    },
+    {
+      "name": "Rock_KerbStone size",
+      "ok": true,
+      "detail": "(0.700, 0.360, 0.544) vs (0.700, 0.360, 0.544)"
+    },
+    {
+      "name": "Rock_KerbStone pivot at base",
+      "ok": true,
+      "detail": "min y 0.000"
+    },
+    {
+      "name": "Rock_KerbStone textured URP Lit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_KerbStone every LOD on the ground",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_KerbStone LODGroup and convex collider",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_Slab triangles",
+      "ok": true,
+      "detail": "1998/498/128 vs 1998/498/128"
+    },
+    {
+      "name": "Rock_Slab size",
+      "ok": true,
+      "detail": "(1.352, 1.500, 0.656) vs (1.352, 1.500, 0.656)"
+    },
+    {
+      "name": "Rock_Slab pivot at base",
+      "ok": true,
+      "detail": "min y 0.000"
+    },
+    {
+      "name": "Rock_Slab textured URP Lit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_Slab every LOD on the ground",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_Slab LODGroup and convex collider",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_GraniteBlock triangles",
+      "ok": true,
+      "detail": "2000/498/128 vs 2000/498/128"
+    },
+    {
+      "name": "Rock_GraniteBlock size",
+      "ok": true,
+      "detail": "(0.900, 0.438, 0.536) vs (0.900, 0.438, 0.536)"
+    },
+    {
+      "name": "Rock_GraniteBlock pivot at base",
+      "ok": true,
+      "detail": "min y 0.000"
+    },
+    {
+      "name": "Rock_GraniteBlock textured URP Lit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_GraniteBlock every LOD on the ground",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Rock_GraniteBlock LODGroup and convex collider",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "potemkin materials URP Lit",
+      "ok": true,
+      "detail": "0 bad"
+    },
+    {
+      "name": "potemkin meshes have UVs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "potemkin size",
+      "ok": true,
+      "detail": "(12.000, 6.200, 4.390) vs (12.000, 6.200, 4.390)"
+    },
+    {
+      "name": "potemkin triangles",
+      "ok": true,
+      "detail": "306 vs 306"
+    },
+    {
+      "name": "WN_BusProof no missing scripts or bad materials",
+      "ok": true,
+      "detail": "missing 0, bad 0"
+    },
+    {
+      "name": "WN_PassengerProof no missing scripts or bad materials",
+      "ok": true,
+      "detail": "missing 0, bad 0"
+    },
+    {
+      "name": "WN_StreetProof no missing scripts or bad materials",
+      "ok": true,
+      "detail": "missing 0, bad 0"
+    },
+    {
+      "name": "potemkin stands upright in the street scene",
+      "ok": true,
+      "detail": "size (12.00, 6.20, 4.39), min z 71.61"
+    },
+    {
+      "name": "street bus tyres at road height",
+      "ok": true,
+      "detail": "bus min y 0.000, road mesh top 0.000"
+    },
+    {
+      "name": "street bus inside the carriageway",
+      "ok": true,
+      "detail": "bus max x 3.465, kerb at 3.5"
+    }
+  ],
+  "bus": {
+    "renderers": 264,
+    "uniqueMeshes": 93,
+    "trianglesLod0": 40038,
+    "boundsMin": [
+      -1.515,
+      0.0,
+      -6.006
+    ],
+    "boundsSize": [
+      3.03,
+      3.104,
+      12.206
+    ],
+    "convexMeshColliders": 56,
+    "colliderTriangles": 836,
+    "lodGroups": 1,
+    "materials": [
+      "button_red",
+      "ceiling_light",
+      "driver_fabric",
+      "driver_trim",
+      "floor_antislip",
+      "glass_tint",
+      "gloss_black",
+      "hub_badge",
+      "interior_liner",
+      "lamp_amber",
+      "lamp_red",
+      "lamp_white",
+      "mirror_chrome",
+      "paint_amber",
+      "paint_teal",
+      "paint_white",
+      "plate_white",
+      "pole_yellow",
+      "reader_black",
+      "rim_alloy",
+      "screen_glow",
+      "seat_fabric",
+      "seat_shell",
+      "sign_amber",
+      "trim_grey",
+      "tyre_rubber",
+      "validator_orange",
+      "wheel_grip"
+    ],
+    "badMaterials": 0,
+    "trianglesLod1": 21802,
+    "trianglesLod2": 16386,
+    "expectedSize": [
+      3.03,
+      3.104,
+      12.206
+    ],
+    "lodLevelRenderers": [
+      88,
+      88,
+      88
+    ],
+    "lodTransitionHeights": [
+      0.35,
+      0.12,
+      0.01
+    ],
+    "axisProbe": {
+      "bumperFront": [
+        0.0,
+        0.495,
+        5.7625
+      ],
+      "bumperRear": [
+        0.0,
+        0.495,
+        -5.7625
+      ],
+      "doorFront": [
+        1.2153,
+        1.43,
+        4.9
+      ],
+      "steeringWheel": [
+        -0.68,
+        1.2,
+        5.14
+      ]
+    }
+  },
+  "passenger": {
+    "renderers": 1,
+    "uniqueMeshes": 1,
+    "trianglesLod0": 1512,
+    "boundsMin": [
+      -0.3234,
+      -0.0001,
+      -0.2075
+    ],
+    "boundsSize": [
+      0.646,
+      1.7522,
+      0.3775
+    ],
+    "convexMeshColliders": 0,
+    "colliderTriangles": 0,
+    "lodGroups": 0,
+    "materials": [
+      "backpack",
+      "eyes",
+      "hair",
+      "jacket",
+      "shoes",
+      "skin",
+      "skin_hands",
+      "trousers"
+    ],
+    "badMaterials": 0,
+    "skinnedMesh": "passenger_body",
+    "vertices": 1395,
+    "materialSlots": [
+      "backpack",
+      "skin",
+      "hair",
+      "eyes",
+      "jacket",
+      "skin_hands",
+      "trousers",
+      "shoes"
+    ],
+    "skinBones": 24,
+    "rootBone": "pelvis",
+    "bindPoses": 24,
+    "underweightedVertices": 0,
+    "avatar": {
+      "present": true,
+      "valid": true,
+      "human": false
+    },
+    "clips": [
+      {
+        "name": "idle",
+        "length_s": 4.0,
+        "fps": 24.0,
+        "loop": true,
+        "curveBindings": 250
+      },
+      {
+        "name": "walk",
+        "length_s": 0.8333,
+        "fps": 24.0,
+        "loop": true,
+        "curveBindings": 250
+      }
+    ],
+    "humanoidTrial": {
+      "avatarCreated": true,
+      "valid": true,
+      "human": true,
+      "messages": [
+        "Warning: File 'passenger_humanoid' has animation import warnings. See Import Messages in Animation Import Settings for more details.\n"
+      ],
+      "note": "automatic mapping only; retargeting quality not tested"
+    }
+  },
+  "streetModules": {
+    "bench": {
+      "renderers": 3,
+      "uniqueMeshes": 3,
+      "trianglesLod0": 292,
+      "boundsMin": [
+        -0.9,
+        0.0,
+        -0.3226
+      ],
+      "boundsSize": [
+        1.8,
+        0.9507,
+        0.5426
+      ],
+      "convexMeshColliders": 2,
+      "colliderTriangles": 24,
+      "lodGroups": 0,
+      "materials": [
+        "tt_metal_dark",
+        "tt_wood"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        1.8,
+        0.9507,
+        0.5426
+      ]
+    },
+    "bollard": {
+      "renderers": 2,
+      "uniqueMeshes": 2,
+      "trianglesLod0": 240,
+      "boundsMin": [
+        -0.11,
+        0.0,
+        -0.11
+      ],
+      "boundsSize": [
+        0.22,
+        1.03,
+        0.22
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_metal_dark",
+        "tt_reflective_yellow"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        0.22,
+        1.03,
+        0.22
+      ]
+    },
+    "building_block": {
+      "renderers": 10,
+      "uniqueMeshes": 10,
+      "trianglesLod0": 1616,
+      "boundsMin": [
+        -6.0,
+        -0.02,
+        -7.0
+      ],
+      "boundsSize": [
+        12.0,
+        13.91,
+        8.0
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_concrete_light",
+        "tt_metal_dark",
+        "tt_metal_grey",
+        "tt_paint_blue",
+        "tt_roof_slate",
+        "tt_window_glass"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        12.0,
+        13.91,
+        8.0
+      ]
+    },
+    "building_shop": {
+      "renderers": 13,
+      "uniqueMeshes": 12,
+      "trianglesLod0": 2042,
+      "boundsMin": [
+        -5.0,
+        -0.01,
+        -7.0
+      ],
+      "boundsSize": [
+        10.0,
+        10.19,
+        7.9
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_frame_white",
+        "tt_paint_green",
+        "tt_paint_red",
+        "tt_paint_white",
+        "tt_render_ochre",
+        "tt_roof_slate",
+        "tt_stone_trim",
+        "tt_window_glass"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        10.0,
+        10.19,
+        7.9
+      ]
+    },
+    "building_townhouse": {
+      "renderers": 10,
+      "uniqueMeshes": 10,
+      "trianglesLod0": 720,
+      "boundsMin": [
+        -4.0,
+        -0.01,
+        -7.35
+      ],
+      "boundsSize": [
+        8.0,
+        9.46,
+        7.7
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_brick_red",
+        "tt_frame_white",
+        "tt_metal_grey",
+        "tt_paint_green",
+        "tt_roof_slate",
+        "tt_stone_trim",
+        "tt_window_glass"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        8.0,
+        9.46,
+        7.7
+      ]
+    },
+    "bus_shelter": {
+      "renderers": 8,
+      "uniqueMeshes": 8,
+      "trianglesLod0": 554,
+      "boundsMin": [
+        -1.7,
+        0.0,
+        -0.83
+      ],
+      "boundsSize": [
+        3.4,
+        2.51,
+        1.63
+      ],
+      "convexMeshColliders": 4,
+      "colliderTriangles": 48,
+      "lodGroups": 0,
+      "materials": [
+        "tt_metal_dark",
+        "tt_metal_grey",
+        "tt_paint_blue",
+        "tt_paint_red",
+        "tt_paint_white",
+        "tt_shelter_glass"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        3.4,
+        2.51,
+        1.63
+      ]
+    },
+    "bus_stop_sign": {
+      "renderers": 7,
+      "uniqueMeshes": 6,
+      "trianglesLod0": 724,
+      "boundsMin": [
+        -0.31,
+        0.0,
+        -0.12
+      ],
+      "boundsSize": [
+        0.62,
+        3.2,
+        0.24
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_metal_dark",
+        "tt_metal_grey",
+        "tt_paint_red",
+        "tt_paint_white"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        0.62,
+        3.2,
+        0.24
+      ]
+    },
+    "litter_bin": {
+      "renderers": 5,
+      "uniqueMeshes": 5,
+      "trianglesLod0": 580,
+      "boundsMin": [
+        -0.31,
+        0.0,
+        -0.3053
+      ],
+      "boundsSize": [
+        0.62,
+        1.17,
+        0.6106
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_metal_dark",
+        "tt_metal_grey",
+        "tt_paint_green"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        0.62,
+        1.17,
+        0.6106
+      ]
+    },
+    "pavement_kerb": {
+      "renderers": 2,
+      "uniqueMeshes": 2,
+      "trianglesLod0": 418,
+      "boundsMin": [
+        -1.5,
+        -0.2,
+        -3.0
+      ],
+      "boundsSize": [
+        3.0,
+        0.35,
+        6.0
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_kerbstone",
+        "tt_paving"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        3.0,
+        0.35,
+        6.0
+      ]
+    },
+    "road_crossing": {
+      "renderers": 4,
+      "uniqueMeshes": 4,
+      "trianglesLod0": 144,
+      "boundsMin": [
+        -3.5,
+        -0.2,
+        -3.0
+      ],
+      "boundsSize": [
+        7.0,
+        0.207,
+        6.0
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_asphalt",
+        "tt_paint_white"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        7.0,
+        0.207,
+        6.0
+      ]
+    },
+    "road_segment": {
+      "renderers": 3,
+      "uniqueMeshes": 3,
+      "trianglesLod0": 60,
+      "boundsMin": [
+        -3.5,
+        -0.2,
+        -3.0
+      ],
+      "boundsSize": [
+        7.0,
+        0.207,
+        6.0
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_asphalt",
+        "tt_paint_white"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        7.0,
+        0.207,
+        6.0
+      ]
+    },
+    "road_sign": {
+      "renderers": 5,
+      "uniqueMeshes": 5,
+      "trianglesLod0": 546,
+      "boundsMin": [
+        -0.36,
+        0.0,
+        -0.038
+      ],
+      "boundsSize": [
+        0.72,
+        2.91,
+        0.133
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_metal_grey",
+        "tt_paint_black",
+        "tt_paint_red",
+        "tt_paint_white"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        0.72,
+        2.91,
+        0.133
+      ]
+    },
+    "street_lamp": {
+      "renderers": 5,
+      "uniqueMeshes": 5,
+      "trianglesLod0": 304,
+      "boundsMin": [
+        -0.17,
+        0.0,
+        -0.1657
+      ],
+      "boundsSize": [
+        0.34,
+        6.15,
+        1.5207
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_lamp_lens",
+        "tt_metal_dark"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        0.34,
+        6.15,
+        1.5207
+      ]
+    },
+    "tree": {
+      "renderers": 4,
+      "uniqueMeshes": 4,
+      "trianglesLod0": 792,
+      "boundsMin": [
+        -1.52,
+        0.0,
+        -1.0133
+      ],
+      "boundsSize": [
+        2.97,
+        4.8,
+        2.0265
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_bark",
+        "tt_gravel",
+        "tt_leaves",
+        "tt_leaves_light"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        2.97,
+        4.8,
+        2.0265
+      ]
+    },
+    "verge_strip": {
+      "renderers": 2,
+      "uniqueMeshes": 2,
+      "trianglesLod0": 24,
+      "boundsMin": [
+        -1.5,
+        -0.21,
+        -3.0
+      ],
+      "boundsSize": [
+        3.0,
+        0.38,
+        6.0
+      ],
+      "convexMeshColliders": 0,
+      "colliderTriangles": 0,
+      "lodGroups": 0,
+      "materials": [
+        "tt_gravel",
+        "tt_kerbstone"
+      ],
+      "badMaterials": 0,
+      "expectedSize": [
+        3.0,
+        0.38,
+        6.0
+      ]
+    }
+  },
+  "streetAxisProbes": {
+    "pavement_kerb": {
+      "material": "tt_kerbstone",
+      "relativeTo": "tt_paving",
+      "delta": [
+        -1.5138,
+        -0.0391,
+        0.0433
+      ]
+    },
+    "bus_stop_sign": "flag width 0.600 depth 0.070, lettering proud 0.0150 on -Z and 0.0150 on +Z",
+    "road_sign": {
+      "material": "tt_paint_red",
+      "relativeTo": "tt_metal_grey",
+      "delta": [
+        0.014,
+        0.3746,
+        -0.039
+      ]
+    },
+    "bus_shelter": {
+      "material": "tt_shelter_glass",
+      "relativeTo": "module centre",
+      "delta": [
+        0.41,
+        -0.005,
+        0.5167
+      ]
+    },
+    "street_lamp": {
+      "material": "tt_lamp_lens",
+      "relativeTo": "tt_metal_dark",
+      "delta": [
+        -0.8264,
+        2.6357,
+        -0.0018
+      ]
+    },
+    "building_shop": {
+      "material": "tt_window_glass",
+      "relativeTo": "module centre",
+      "delta": [
+        -2.8155,
+        -0.0532,
+        0.0
+      ]
+    }
+  },
+  "rocks": {
+    "Rock_Boulder": {
+      "renderers": 3,
+      "triangles": [
+        1986,
+        492,
+        128
+      ],
+      "boundsSize": [
+        1.4,
+        0.944850445,
+        1.33634329
+      ],
+      "expectedSize": [
+        1.4,
+        0.945,
+        1.336
+      ],
+      "boundsMinY": 2.98023224E-08,
+      "lodBaseYAfterFix": [
+        2.98023224E-08,
+        0.000144511461,
+        5.96046448E-08
+      ],
+      "lodGroups": 1,
+      "convexMeshColliders": 1,
+      "texturedUrpMaterials": true
+    },
+    "Rock_KerbStone": {
+      "renderers": 3,
+      "triangles": [
+        1982,
+        498,
+        128
+      ],
+      "boundsSize": [
+        0.7,
+        0.3595563,
+        0.5444254
+      ],
+      "expectedSize": [
+        0.7,
+        0.36,
+        0.544
+      ],
+      "boundsMinY": 0.0,
+      "lodBaseYAfterFix": [
+        0.0,
+        0.0007317215,
+        0.00468786061
+      ],
+      "lodGroups": 1,
+      "convexMeshColliders": 1,
+      "texturedUrpMaterials": true
+    },
+    "Rock_Slab": {
+      "renderers": 3,
+      "triangles": [
+        1998,
+        498,
+        128
+      ],
+      "boundsSize": [
+        1.35150492,
+        1.5,
+        0.6564074
+      ],
+      "expectedSize": [
+        1.352,
+        1.5,
+        0.656
+      ],
+      "boundsMinY": -5.96046448E-08,
+      "lodBaseYAfterFix": [
+        -5.96046448E-08,
+        -5.96046448E-08,
+        -5.96046448E-08
+      ],
+      "lodGroups": 1,
+      "convexMeshColliders": 1,
+      "texturedUrpMaterials": true
+    },
+    "Rock_GraniteBlock": {
+      "renderers": 3,
+      "triangles": [
+        2000,
+        498,
+        128
+      ],
+      "boundsSize": [
+        0.9,
+        0.437654376,
+        0.5360873
+      ],
+      "expectedSize": [
+        0.9,
+        0.438,
+        0.536
+      ],
+      "boundsMinY": -2.98023224E-08,
+      "lodBaseYAfterFix": [
+        -2.98023224E-08,
+        -2.98023224E-08,
+        -2.98023224E-08
+      ],
+      "lodGroups": 1,
+      "convexMeshColliders": 1,
+      "texturedUrpMaterials": true
+    }
+  },
+  "potemkin": {
+    "renderers": 1,
+    "uniqueMeshes": 1,
+    "trianglesLod0": 306,
+    "boundsMin": [
+      -6.0,
+      -0.2,
+      -0.39
+    ],
+    "boundsSize": [
+      12.0,
+      6.2,
+      4.39
+    ],
+    "convexMeshColliders": 0,
+    "colliderTriangles": 0,
+    "lodGroups": 0,
+    "materials": [
+      "M_PotemkinCorner"
+    ],
+    "badMaterials": 0,
+    "expectedSize": [
+      12.0,
+      6.2,
+      4.39
+    ]
+  },
+  "scenes": {
+    "WN_BusProof": {
+      "gameObjects": 329,
+      "renderers": 265,
+      "colliders": 57,
+      "lodGroups": 1,
+      "animators": 0,
+      "missingScripts": 0,
+      "badMaterials": 0
+    },
+    "WN_PassengerProof": {
+      "gameObjects": 57,
+      "renderers": 3,
+      "colliders": 1,
+      "lodGroups": 0,
+      "animators": 2,
+      "missingScripts": 0,
+      "badMaterials": 0
+    },
+    "WN_StreetProof": {
+      "gameObjects": 1039,
+      "renderers": 698,
+      "colliders": 85,
+      "lodGroups": 21,
+      "animators": 2,
+      "missingScripts": 0,
+      "badMaterials": 0,
+      "potemkinSize": [
+        12.0,
+        6.2,
+        4.39
+      ],
+      "busBoundsMin": [
+        0.435,
+        0.0,
+        18.594
+      ],
+      "busBoundsMax": [
+        3.465,
+        3.104,
+        30.8
+      ],
+      "roadMeshTop": 0.0
+    }
+  },
+  "failedChecks": 0,
+  "consoleErrors": [],
+  "consoleWarnings": [
+    "File 'TT_CityBus' has inconsistent LOD naming (_LOD1 found but no _LOD0)."
+  ]
+}

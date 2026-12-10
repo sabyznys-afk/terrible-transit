@@ -1,0 +1,39 @@
+{
+ "tools_list_schema_chars": 4530,
+ "catalog_chars": {
+  "planner": 453,
+  "sculta": 3225,
+  "hullyeah": 2267,
+  "bonedry": 1449,
+  "jolteon": 2346
+ },
+ "execute_seconds": 3.616,
+ "receipt_r1_chars": 1178,
+ "output_bytes": {
+  "shape.glb": 5460,
+  "conditioned.glb": 33532,
+  "animated.glb": 14908,
+  "preview.png": 90166
+ },
+ "leaf_revision_seconds": 0.322,
+ "checks": {
+  "initialize": true,
+  "tools_list_is_achieve_only": true,
+  "catalog_planner": true,
+  "catalog_sculta": true,
+  "catalog_hullyeah": true,
+  "catalog_bonedry": true,
+  "catalog_jolteon": true,
+  "plan_four_engines_in_order": true,
+  "plan_only_leaves_revision_0": true,
+  "execute": true,
+  "revision_reuses_upstream": true,
+  "stale_revision_rejected": true,
+  "failure_reported": true,
+  "failure_discards_staged_folder": true,
+  "rollback_keeps_previous_definitions_and_outputs": true,
+  "clean_exit_and_stdout": true
+ },
+ "passed": 16,
+ "total": 16
+}

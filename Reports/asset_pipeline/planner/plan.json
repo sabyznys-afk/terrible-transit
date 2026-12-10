@@ -1,0 +1,31 @@
+{
+ "revision": 0,
+ "plan": [
+  {
+   "goal": "shape",
+   "engine": "sculta",
+   "needs": []
+  },
+  {
+   "goal": "conditioned",
+   "engine": "hullyeah",
+   "needs": [
+    "shape"
+   ]
+  },
+  {
+   "goal": "animated",
+   "engine": "bonedry",
+   "needs": [
+    "conditioned"
+   ]
+  },
+  {
+   "goal": "preview",
+   "engine": "jolteon",
+   "needs": [
+    "animated"
+   ]
+  }
+ ]
+}

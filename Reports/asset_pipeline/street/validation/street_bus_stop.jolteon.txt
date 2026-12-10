@@ -1,0 +1,14 @@
+OK [251.6ms cpu:fast] 1280x720 hash=05f07b3ceefd94e1 strict=PASS
+cam: pos=(3.00,-17.00,2.60) fov=55 clear=2.60m clip=3092 nan=0
+photo: Y_p05=0.17 p50=0.35 p95=0.64 | black=0.0% blown=0.0% stdev=0.16 | noise_p95=0.000 (100.0% conv)
+objs(371):
+  edging: OCCLUDED (vis=0% behind=trunk)
+  edging: OCCLUDED (vis=0% behind=paving_slabs)
+  edging: OCCLUDED (vis=0% behind=paving_slabs)
+  edging: OCCLUDED (vis=0% behind=paving_slabs)
+  road_surface: uv=[0.07..1.00,0.69..1.00] fill=93x31% vis=100% border=1182 dom=#2b344a
+  walls: uv=[0.59..1.00,0.00..0.67] fill=41x67% vis=64% border=314 dom=#586f8f
+  road_surface: uv=[0.09..0.58,0.60..0.87] fill=49x27% vis=78% border=0 dom=#404c66
+  window_glass: uv=[0.61..0.99,0.00..0.59] fill=38x59% vis=39% border=144 dom=#0e345d
+  ... (+363 more: 194 visible, 88 occluded, 81 off_screen)
+lights(2): sun=23% env=77% (shadow_cov=70%)

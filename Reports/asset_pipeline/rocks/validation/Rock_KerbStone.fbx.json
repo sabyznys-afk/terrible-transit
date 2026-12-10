@@ -1,0 +1,56 @@
+{
+ "source": "Rock_KerbStone.glb",
+ "target": "Rock_KerbStone.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "Rock_KerbStone_LOD0",
+   "tris": 1982,
+   "verts": 1744,
+   "materials": [
+    "M_Rock_KerbStone_LOD0"
+   ],
+   "uv": true
+  },
+  {
+   "name": "Rock_KerbStone_LOD1",
+   "tris": 498,
+   "verts": 412,
+   "materials": [
+    "M_Rock_KerbStone_LOD1"
+   ],
+   "uv": true
+  },
+  {
+   "name": "Rock_KerbStone_LOD2",
+   "tris": 128,
+   "verts": 111,
+   "materials": [
+    "M_Rock_KerbStone_LOD2"
+   ],
+   "uv": true
+  }
+ ],
+ "total_tris": 2608,
+ "bounds_m_zup": {
+  "size": [
+   0.7,
+   0.544,
+   0.36
+  ],
+  "note": "LOD0, computed by rocks/build.mjs"
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": [
+  "Rock_KerbStone_LOD0_BaseColor.png",
+  "Rock_KerbStone_LOD0_Normal.png",
+  "Rock_KerbStone_LOD0_ORM.png",
+  "Rock_KerbStone_LOD1_BaseColor.png",
+  "Rock_KerbStone_LOD1_Normal.png",
+  "Rock_KerbStone_LOD1_ORM.png",
+  "Rock_KerbStone_LOD2_BaseColor.png",
+  "Rock_KerbStone_LOD2_Normal.png",
+  "Rock_KerbStone_LOD2_ORM.png"
+ ]
+}

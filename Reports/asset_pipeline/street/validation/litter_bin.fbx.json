@@ -1,0 +1,73 @@
+{
+ "source": "litter_bin.glb",
+ "target": "litter_bin.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "bands",
+   "tris": 288,
+   "verts": 288,
+   "materials": [
+    "tt_metal_grey"
+   ],
+   "uv": false
+  },
+  {
+   "name": "bin_body",
+   "tris": 144,
+   "verts": 146,
+   "materials": [
+    "tt_paint_green"
+   ],
+   "uv": false
+  },
+  {
+   "name": "foot",
+   "tris": 52,
+   "verts": 56,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
+   "name": "lid",
+   "tris": 72,
+   "verts": 56,
+   "materials": [
+    "tt_paint_green"
+   ],
+   "uv": false
+  },
+  {
+   "name": "lid_posts",
+   "tris": 24,
+   "verts": 48,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 580,
+ "bounds_m_zup": {
+  "min": [
+   -0.31,
+   -0.3053,
+   0.0
+  ],
+  "max": [
+   0.31,
+   0.3053,
+   1.17
+  ],
+  "size": [
+   0.62,
+   0.6106,
+   1.17
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

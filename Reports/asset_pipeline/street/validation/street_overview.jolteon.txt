@@ -1,0 +1,14 @@
+OK [223.4ms cpu:fast] 1280x720 hash=f399bd0e41488e83 strict=PASS
+cam: pos=(3.00,13.00,13.00) fov=48 clear=13.22m clip=2416 nan=0
+photo: Y_p05=0.17 p50=0.41 p95=0.67 | black=0.0% blown=0.0% stdev=0.18 | noise_p95=0.000 (100.0% conv)
+objs(371):
+  edging: OCCLUDED (vis=0% behind=glass_side)
+  edging: OCCLUDED (vis=0% behind=canopy)
+  edging: OCCLUDED (vis=0% behind=canopy)
+  roof: OCCLUDED (vis=0% behind=parapet)
+  walls: uv=[0.00..0.29,0.19..1.00] fill=29x81% vis=100% border=834 dom=#738198
+  walls: uv=[0.77..1.00,0.53..1.00] fill=23x47% vis=87% border=372 dom=#40262c
+  roof: uv=[0.78..1.00,0.40..0.68] fill=22x28% vis=100% border=154 dom=#2f3b57
+  walls: uv=[0.68..0.98,0.31..0.76] fill=30x45% vis=42% border=0 dom=#5c5545
+  ... (+363 more: 323 visible, 40 occluded, 0 off_screen)
+lights(2): sun=27% env=73% (shadow_cov=32%)

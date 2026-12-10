@@ -1,0 +1,145 @@
+{
+ "source": "building_shop.glb",
+ "target": "building_shop.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "awning_left",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_red"
+   ],
+   "uv": false
+  },
+  {
+   "name": "awning_right",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_red"
+   ],
+   "uv": false
+  },
+  {
+   "name": "door",
+   "tris": 32,
+   "verts": 48,
+   "materials": [
+    "tt_paint_green"
+   ],
+   "uv": false
+  },
+  {
+   "name": "door_glass",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_window_glass"
+   ],
+   "uv": false
+  },
+  {
+   "name": "parapet",
+   "tris": 32,
+   "verts": 48,
+   "materials": [
+    "tt_stone_trim"
+   ],
+   "uv": false
+  },
+  {
+   "name": "roof",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_roof_slate"
+   ],
+   "uv": false
+  },
+  {
+   "name": "shop_frames",
+   "tris": 104,
+   "verts": 144,
+   "materials": [
+    "tt_paint_green"
+   ],
+   "uv": false
+  },
+  {
+   "name": "sign_board",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "tt_paint_green"
+   ],
+   "uv": false
+  },
+  {
+   "name": "sign_text",
+   "tris": 982,
+   "verts": 1268,
+   "materials": [
+    "tt_paint_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "stone_trim",
+   "tris": 108,
+   "verts": 216,
+   "materials": [
+    "tt_stone_trim"
+   ],
+   "uv": false
+  },
+  {
+   "name": "walls",
+   "tris": 188,
+   "verts": 288,
+   "materials": [
+    "tt_render_ochre"
+   ],
+   "uv": false
+  },
+  {
+   "name": "window_frames",
+   "tris": 416,
+   "verts": 576,
+   "materials": [
+    "tt_frame_white"
+   ],
+   "uv": false
+  },
+  {
+   "name": "window_glass",
+   "tris": 120,
+   "verts": 240,
+   "materials": [
+    "tt_window_glass"
+   ],
+   "uv": false
+  }
+ ],
+ "total_tris": 2042,
+ "bounds_m_zup": {
+  "min": [
+   -5.0,
+   -0.9,
+   -0.01
+  ],
+  "max": [
+   5.0,
+   7.0,
+   10.18
+  ],
+  "size": [
+   10.0,
+   7.9,
+   10.19
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

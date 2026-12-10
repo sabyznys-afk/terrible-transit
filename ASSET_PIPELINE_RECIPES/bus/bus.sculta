@@ -1,0 +1,162 @@
+# Terrible Transit 12 m low-floor city bus (hand-written Sculta-Pipe; needs props.sculta in front).
+# Z-up metres, front faces -Y. Kerb side (doors) is -X, driver sits at +X (right-hand traffic).
+# Overall: 2.55 wide (without mirrors) x 12.0 long (bumpers) x 3.10 high (roof unit).
+
+# ---------- materials ----------
+def white(m) = m | mat("paint_white", color=(0.93,0.93,0.90), metallic=0.1, roughness=0.32)
+def teal(m) = m | mat("paint_teal", color=(0.02,0.46,0.50), metallic=0.35, roughness=0.30)
+def amber(m) = m | mat("paint_amber", color=(0.98,0.65,0.08), metallic=0.2, roughness=0.32)
+def black(m) = m | mat("gloss_black", color=(0.045,0.05,0.06), metallic=0.2, roughness=0.22)
+def trim(m) = m | mat("trim_grey", color=(0.15,0.16,0.18), roughness=0.65)
+def liner(m) = m | mat("interior_liner", color=(0.80,0.80,0.77), roughness=0.75)
+def glass(m) = m | mat("glass_tint", color=(0.42,0.56,0.62), alpha=0.28, roughness=0.06, double_sided=true)
+def rubber(m) = m | mat("tyre_rubber", color=(0.055,0.055,0.06), roughness=0.92)
+def alloy(m) = m | mat("rim_alloy", color=(0.72,0.74,0.77), metallic=0.9, roughness=0.32)
+
+# ---------- body envelope = side profile x front profile x plan profile ----------
+_oside = extrude2d([(-5.90,0.32),(5.88,0.32),(5.94,0.55),(5.94,2.55),(5.90,2.77),(5.80,2.88),(5.65,2.92),(-5.45,2.92),(-5.62,2.86),(-5.74,2.74),(-5.82,2.55),(-5.94,1.12),(-5.94,0.55)], -1.4, 1.4) | rot(90,0,90)
+_ofront = extrude2d([(-1.27,0.30),(1.27,0.30),(1.27,2.55),(1.245,2.70),(1.18,2.82),(1.06,2.89),(0.88,2.93),(-0.88,2.93),(-1.06,2.89),(-1.18,2.82),(-1.245,2.70),(-1.27,2.55)], -6.2, 6.2) | rot(90,0,0)
+_oplan = extrude2d([(-0.99,-5.94),(0.99,-5.94),(1.097,-5.919),(1.188,-5.858),(1.249,-5.767),(1.27,-5.66),(1.27,5.76),(1.256,5.829),(1.217,5.887),(1.159,5.926),(1.09,5.94),(-1.09,5.94),(-1.159,5.926),(-1.217,5.887),(-1.256,5.829),(-1.27,5.76),(-1.27,-5.66),(-1.249,-5.767),(-1.188,-5.858),(-1.097,-5.919)], 0.2, 3.2)
+_outer = _oside | intersect(_ofront) | intersect(_oplan)
+
+_iside = extrude2d([(-5.82,0.36),(5.82,0.36),(5.86,0.55),(5.86,2.52),(5.78,2.64),(5.62,2.70),(-5.48,2.70),(-5.62,2.64),(-5.745,2.52),(-5.86,1.12),(-5.86,0.55)], -1.35, 1.35) | rot(90,0,90)
+_ifront = extrude2d([(-1.20,0.33),(1.20,0.33),(1.20,2.45),(1.16,2.58),(1.06,2.66),(0.90,2.71),(-0.90,2.71),(-1.06,2.66),(-1.16,2.58),(-1.20,2.45)], -6.1, 6.1) | rot(90,0,0)
+_iplan = extrude2d([(-0.99,-5.86),(0.99,-5.86),(1.070,-5.844),(1.138,-5.798),(1.184,-5.730),(1.20,-5.65),(1.20,5.75),(1.192,5.792),(1.168,5.828),(1.132,5.852),(1.09,5.86),(-1.09,5.86),(-1.132,5.852),(-1.168,5.828),(-1.192,5.792),(-1.20,5.75),(-1.20,-5.65),(-1.184,-5.730),(-1.138,-5.798),(-1.070,-5.844)], 0.25, 3.0)
+_inner = _iside | intersect(_ifront) | intersect(_iplan)
+
+# ---------- openings ----------
+def sidewin(x, y0, y1) = box(0.5, y1-y0, 1.17, at=(x, (y0+y1)/2, 1.835))
+def doorcut(y) = box(0.5, 1.30, 2.18, at=(-1.25, y, 1.39))
+_win_r = [sidewin(-1.25,-4.13,-2.75), sidewin(-1.25,-2.65,-0.87), sidewin(-1.25,0.67,2.05), sidewin(-1.25,2.15,3.55), sidewin(-1.25,3.65,4.95)]
+_win_l = [sidewin(1.25,-5.48,-4.35), sidewin(1.25,-4.23,-2.75), sidewin(1.25,-2.65,-1.15), sidewin(1.25,-1.05,0.45), sidewin(1.25,0.55,2.05), sidewin(1.25,2.15,3.55), sidewin(1.25,3.65,4.95)]
+_doors = [doorcut(-4.90), doorcut(-0.10)]
+_wscut = box(2.24,0.80,1.37, at=(0,-5.90,1.765))
+_rwcut = box(1.90,0.60,0.80, at=(0,5.90,1.98))
+_arch = [cyl(0.58,0.56, axis=x, at=(-1.125,-3.25,0.50), segs=40), cyl(0.58,0.56, axis=x, at=(-1.125,2.7,0.50), segs=40), cyl(0.58,0.56, axis=x, at=(1.125,-3.25,0.50), segs=40), cyl(0.58,0.56, axis=x, at=(1.125,2.7,0.50), segs=40)]
+
+_shell = _outer | cut(_inner) | cut(_win_r) | cut(_win_l) | cut(_doors) | cut(_wscut) | cut(_rwcut) | cut(_arch)
+
+# ---------- body split into livery parts ----------
+_band_sides = [box(0.5,10.70,1.37, at=(-1.25,-0.20,1.845)), box(0.5,10.70,1.37, at=(1.25,-0.20,1.845))]
+_band_front = box(2.9,0.80,1.76, at=(0,-5.95,1.96))
+_band = _band_front | add(_band_sides)
+body_lower = teal(_shell | intersect(box(3.0,13,0.66, at=(0,0,0.65)))) | smooth(35)
+body_stripe = amber(_shell | intersect(box(3.0,13,0.10, at=(0,0,1.03))))
+body_upper = white(_shell | intersect(box(3.0,13,2.0, at=(0,0,2.08))) | cut(_band)) | smooth(35)
+body_window_band = black(_shell | intersect(box(3.0,13,2.0, at=(0,0,2.08))) | intersect(_band)) | smooth(35)
+
+# interior lining just inside the walls and ceiling
+_core = _inner | scale(0.985,0.998,1.0) | move(0,0,-0.012)
+interior_lining = liner(_inner | cut(_core) | cut(_win_r) | cut(_win_l) | cut(_doors) | cut(_wscut) | cut(_rwcut) | cut(_arch) | intersect(box(3.0,13,2.6, at=(0,0,1.68))))
+
+# ---------- glass ----------
+_gshell = (_outer | scale(0.995,0.996,0.995)) | cut(_outer | scale(0.984,0.9933,0.984))
+glass_windscreen = glass(_gshell | intersect(box(2.30,0.80,1.43, at=(0,-5.90,1.765))))
+glass_rear = glass(_gshell | intersect(box(1.96,0.60,0.86, at=(0,5.90,1.98))))
+def pane(x, y0, y1) = box(0.012, y1-y0+0.04, 1.21, at=(x, (y0+y1)/2, 1.835))
+glass_side_right = glass([pane(-1.248,-4.13,-2.75), pane(-1.248,-2.65,-0.87), pane(-1.248,0.67,2.05), pane(-1.248,2.15,3.55), pane(-1.248,3.65,4.95)])
+glass_side_left = glass([pane(1.248,-5.48,-4.35), pane(1.248,-4.23,-2.75), pane(1.248,-2.65,-1.15), pane(1.248,-1.05,0.45), pane(1.248,0.55,2.05), pane(1.248,2.15,3.55), pane(1.248,3.65,4.95)])
+
+# ---------- doors: two glazed leaves each, pivot on the outer hinge edge ----------
+def leaf(y) = black(box(0.045,0.646,2.09, at=(-1.232,y,1.43))) | cut(box(0.2,0.50,1.76, at=(-1.232,y,1.50))) | add(glass(box(0.012,0.52,1.78, at=(-1.232,y,1.50))))
+def hbar(y) = pole_yellow(cyl(0.014,0.80, at=(-1.19,y,1.40), segs=10)) | add(pole_yellow(box(0.05,0.02,0.02, at=(-1.205,y,1.75)))) | add(pole_yellow(box(0.05,0.02,0.02, at=(-1.205,y,1.05))))
+door_front_leaf_a = leaf(-5.225) | add(hbar(-5.00)) | pivot((-1.232,-5.548,0.385))
+door_front_leaf_b = leaf(-4.575) | add(hbar(-4.80)) | pivot((-1.232,-4.252,0.385))
+door_rear_leaf_a = leaf(-0.425) | add(hbar(-0.20)) | pivot((-1.232,-0.748,0.385))
+door_rear_leaf_b = leaf(0.225) | add(hbar(0.00)) | pivot((-1.232,0.548,0.385))
+
+# ---------- wheels: tyre + rim, pivot on the axle ----------
+_tyre0 = revolve([(0.30,-0.135),(0.44,-0.150),(0.484,-0.126),(0.50,-0.092),(0.50,-0.048),(0.486,-0.042),(0.486,-0.022),(0.50,-0.016),(0.50,0.016),(0.486,0.022),(0.486,0.042),(0.50,0.048),(0.50,0.092),(0.484,0.126),(0.44,0.150),(0.30,0.135)], segs=40) | cut(cyl(0.315,0.6, segs=40))
+_rim0 = revolve([(0.0,-0.11),(0.318,-0.11),(0.322,0.11),(0.33,0.138),(0.30,0.142),(0.285,0.10),(0.20,0.055),(0.145,0.065),(0.13,0.12),(0.075,0.135),(0.0,0.135)], segs=40) | cut([cyl(0.042,0.5, at=(0.222*cos(i*pi/4),0.222*sin(i*pi/4),0), segs=14) for i in range(8)]) | add([cyl(0.017,0.035, at=(0.105*cos(i*pi/5),0.105*sin(i*pi/5),0.125), segs=8) for i in range(10)])
+def wtyre(x, y, ry) = rubber(_tyre0) | rot(0,ry,0) | move(x,y,0.50)
+def wrim(x, y, ry) = alloy(_rim0) | rot(0,ry,0) | move(x,y,0.50)
+wheel_fl_tyre = wtyre(1.09,-3.25,90) | smooth(40) | pivot((1.09,-3.25,0.50))
+wheel_fl_rim = wrim(1.09,-3.25,90) | smooth(35) | pivot((1.09,-3.25,0.50))
+wheel_fr_tyre = wtyre(-1.09,-3.25,-90) | smooth(40) | pivot((-1.09,-3.25,0.50))
+wheel_fr_rim = wrim(-1.09,-3.25,-90) | smooth(35) | pivot((-1.09,-3.25,0.50))
+wheel_rl_tyre = wtyre(1.09,2.70,90) | smooth(40) | pivot((1.09,2.70,0.50))
+wheel_rl_rim = wrim(1.09,2.70,90) | smooth(35) | pivot((1.09,2.70,0.50))
+wheel_rr_tyre = wtyre(-1.09,2.70,-90) | smooth(40) | pivot((-1.09,2.70,0.50))
+wheel_rr_rim = wrim(-1.09,2.70,-90) | smooth(35) | pivot((-1.09,2.70,0.50))
+# wheel arch trims (half rings on the body side)
+_ring = pipe(0.65,0.578,0.016, segs=40) | rot(0,90,0) | cut(box(0.2,1.5,0.7, at=(0,0,-0.53)))
+wheel_arch_trims = trim([_ring | move(-1.268,-3.25,0.50), _ring | move(-1.268,2.7,0.50), _ring | move(1.268,-3.25,0.50), _ring | move(1.268,2.7,0.50)])
+
+# ---------- bumpers, grille, plates ----------
+_bprism = _oplan | scale(1.0039,1.0101,1.0) | intersect(box(3.0,13,0.37, at=(0,0,0.495)))
+bumper_front = trim(_bprism | intersect(box(3.0,0.55,1.0, at=(0,-5.80,0.5))) | cut(_outer)) | smooth(35)
+bumper_rear = trim(_bprism | intersect(box(3.0,0.55,1.0, at=(0,5.80,0.5))) | cut(_outer)) | smooth(35)
+front_grille = black(box(0.95,0.03,0.17, at=(0,-5.942,0.84)) | bevel(sharp, 0.008))
+rear_engine_grille = black([box(1.30,0.03,0.045, at=(0,5.945,0.80+i*0.085)) for i in range(6)])
+def plate(y) = mat(box(0.52,0.012,0.12, at=(0,y,0.52)), "plate_white", color=(0.95,0.95,0.92), roughness=0.4)
+number_plate_front = plate(-6.000)
+number_plate_rear = plate(6.000)
+
+# ---------- lights ----------
+def lampbox(x) = black(box(0.40,0.055,0.19, at=(x,-5.943,0.84)) | bevel(sharp, 0.012))
+def lens(x, r) = mat(cyl(r,0.03, axis=y, at=(x,-5.972,0.84), segs=24), "lamp_white", color=(0.97,0.97,0.90), emissive=(0.85,0.83,0.70), roughness=0.1)
+def blink(x, y, z) = mat(box(0.07,0.03,0.11, at=(x,y,z)), "lamp_amber", color=(1.0,0.55,0.03), emissive=(0.5,0.22,0.0), roughness=0.2)
+headlight_left = lampbox(0.76) | add(lens(0.68,0.062)) | add(lens(0.815,0.052)) | add(blink(0.915,-5.965,0.84))
+headlight_right = lampbox(-0.76) | add(lens(-0.68,0.062)) | add(lens(-0.815,0.052)) | add(blink(-0.915,-5.965,0.84))
+def tailbox(x) = black(box(0.17,0.055,0.62, at=(x,5.943,1.04)) | bevel(sharp, 0.012))
+def red(x, z, h) = mat(box(0.12,0.03,h, at=(x,5.971,z)), "lamp_red", color=(0.85,0.03,0.02), emissive=(0.55,0.0,0.0), roughness=0.2)
+tail_light_left = tailbox(0.96) | add(red(0.96,0.91,0.28)) | add(blink(0.96,5.971,1.14))
+tail_light_right = tailbox(-0.96) | add(red(-0.96,0.91,0.28)) | add(blink(-0.96,5.971,1.14))
+roof_marker_lights = mat([box(0.09,0.05,0.035, at=(-0.9,-5.69,2.815)), box(0.09,0.05,0.035, at=(0.9,-5.69,2.815))], "lamp_amber", color=(1.0,0.55,0.03), emissive=(0.5,0.22,0.0), roughness=0.2)
+
+# ---------- destination signs ----------
+# lettering: our own polygon strokes (no engine font: its glyph shapes come from GPL source)
+_dest_text = [extrude2d([(-0.4459,-0.0725),(-0.4227,-0.0725),(-0.4227,0.0725),(-0.4430,0.0725),(-0.4691,0.0493),(-0.4691,0.0232),(-0.4459,0.0406)], -0.01, 0.01), extrude2d([(-0.3763,-0.0725),(-0.3531,-0.0725),(-0.3531,0.0725),(-0.3734,0.0725),(-0.3995,0.0493),(-0.3995,0.0232),(-0.3763,0.0406)], -0.01, 0.01), extrude2d([(-0.2791,-0.0725),(-0.2559,-0.0725),(-0.2559,-0.0116),(-0.2153,-0.0116),(-0.2153,-0.0725),(-0.1921,-0.0725),(-0.1921,0.0725),(-0.2153,0.0725),(-0.2153,0.0116),(-0.2559,0.0116),(-0.2559,0.0725),(-0.2791,0.0725)], -0.01, 0.01), extrude2d([(-0.1689,-0.0725),(-0.1457,-0.0725),(-0.1457,-0.0290),(-0.1051,-0.0290),(-0.1051,-0.0725),(-0.0819,-0.0725),(-0.0819,0.0493),(-0.1051,0.0725),(-0.1457,0.0725),(-0.1689,0.0493)], -0.01, 0.01, holes=[[(-0.1457,-0.0058),(-0.1051,-0.0058),(-0.1051,0.0493),(-0.1457,0.0493)]]), extrude2d([(-0.0587,-0.0725),(-0.0355,-0.0725),(-0.0355,-0.0116),(-0.0210,-0.0116),(0.0022,-0.0725),(0.0283,-0.0725),(0.0051,-0.0087),(0.0283,0.0116),(0.0283,0.0493),(0.0051,0.0725),(-0.0587,0.0725)], -0.01, 0.01, holes=[[(-0.0355,0.0116),(0.0051,0.0116),(0.0051,0.0493),(-0.0355,0.0493)]]), extrude2d([(0.0515,-0.0725),(0.1153,-0.0725),(0.1385,-0.0493),(0.1385,-0.0145),(0.1240,0.0000),(0.1385,0.0145),(0.1385,0.0493),(0.1153,0.0725),(0.0515,0.0725)], -0.01, 0.01, holes=[[(0.0747,-0.0493),(0.1153,-0.0493),(0.1153,-0.0116),(0.0747,-0.0116)],[(0.0747,0.0116),(0.1153,0.0116),(0.1153,0.0493),(0.0747,0.0493)]]), extrude2d([(0.1849,-0.0725),(0.2255,-0.0725),(0.2487,-0.0493),(0.2487,0.0493),(0.2255,0.0725),(0.1849,0.0725),(0.1617,0.0493),(0.1617,-0.0493)], -0.01, 0.01, holes=[[(0.1849,-0.0493),(0.2255,-0.0493),(0.2255,0.0493),(0.1849,0.0493)]]), extrude2d([(0.2951,-0.0725),(0.3357,-0.0725),(0.3589,-0.0493),(0.3589,0.0725),(0.3357,0.0725),(0.3357,-0.0493),(0.2951,-0.0493),(0.2951,0.0725),(0.2719,0.0725),(0.2719,-0.0493)], -0.01, 0.01), extrude2d([(0.3821,-0.0725),(0.4053,-0.0725),(0.4053,-0.0116),(0.4198,-0.0116),(0.4430,-0.0725),(0.4691,-0.0725),(0.4459,-0.0087),(0.4691,0.0116),(0.4691,0.0493),(0.4459,0.0725),(0.3821,0.0725)], -0.01, 0.01, holes=[[(0.4053,0.0116),(0.4459,0.0116),(0.4459,0.0493),(0.4053,0.0493)]])]
+_route_text = [extrude2d([(-0.0336,-0.0700),(-0.0112,-0.0700),(-0.0112,0.0700),(-0.0308,0.0700),(-0.0560,0.0476),(-0.0560,0.0224),(-0.0336,0.0392)], -0.01, 0.01), extrude2d([(0.0336,-0.0700),(0.0560,-0.0700),(0.0560,0.0700),(0.0364,0.0700),(0.0112,0.0476),(0.0112,0.0224),(0.0336,0.0392)], -0.01, 0.01)]
+destination_sign_front = black(box(1.72,0.06,0.23, at=(0,-5.785,2.615))) | add(mat(union(_dest_text) | rot(90,0,0) | move(0,-5.818,2.615), "sign_amber", color=(1.0,0.66,0.05), emissive=(1.0,0.55,0.0), roughness=0.4))
+route_number_rear = black(box(0.42,0.05,0.20, at=(0,5.925,2.52))) | add(mat(union(_route_text) | rot(90,0,180) | move(0,5.953,2.52), "sign_amber", color=(1.0,0.66,0.05), emissive=(1.0,0.55,0.0), roughness=0.4))
+
+# ---------- mirrors and wipers ----------
+def mirror_unit(s) = black(tube([(s*1.19,-5.64,2.66),(s*1.40,-6.00,2.68),(s*1.43,-6.13,2.52),(s*1.43,-6.14,2.40)], r=0.024)) | add(black(box(0.17,0.12,0.50, at=(s*1.43,-6.14,2.18)) | bevel(sharp, 0.04))) | add(mat(box(0.13,0.012,0.43, at=(s*1.43,-6.077,2.18)), "mirror_chrome", color=(0.80,0.84,0.88), metallic=1.0, roughness=0.05))
+mirror_left = mirror_unit(1)
+mirror_right = mirror_unit(-1)
+windscreen_wipers = black([tube([(0.72,-5.943,1.06),(0.30,-5.895,1.66)], r=0.012), tube([(-0.22,-5.943,1.06),(-0.64,-5.895,1.66)], r=0.012)])
+
+# ---------- roof units ----------
+roof_hvac = white(box(1.90,3.50,0.20, at=(0,0.90,3.00)) | bevel(vertical, 0.28, segs=3) | bevel(top_rim, 0.07)) | smooth(35)
+roof_hvac_vents = trim([box(1.30,0.07,0.012, at=(0,1.50+i*0.17,3.098)) for i in range(6)])
+roof_pod_front = white(box(1.70,1.55,0.13, at=(0,-3.90,2.975)) | bevel(vertical, 0.30, segs=3) | bevel(top_rim, 0.05)) | smooth(35)
+
+# ---------- floor, wheel housings ----------
+_houses = [box(0.46,1.32,0.78, at=(-0.97,-3.25,0.75)), box(0.46,1.32,0.78, at=(-0.97,2.7,0.75)), box(0.46,1.32,0.78, at=(0.97,-3.25,0.75)), box(0.46,1.32,0.78, at=(0.97,2.7,0.75))]
+wheel_housings = trim(union(_houses) | cut(_arch))
+_sills = [box(0.09,1.30,0.045, at=(-1.225,-4.90,0.3575)), box(0.09,1.30,0.045, at=(-1.225,-0.10,0.3575))]
+floor = mat(box(2.40,11.72,0.035, at=(0,0,0.3625)) | intersect(_iplan) | cut(_houses) | add(_sills), "floor_antislip", color=(0.23,0.24,0.27), roughness=0.95)
+floor_rear_deck = mat(box(2.40,2.45,0.23, at=(0,4.645,0.49)) | intersect(_iplan), "floor_antislip", color=(0.23,0.24,0.27), roughness=0.95) | add(pole_yellow(box(2.36,0.045,0.012, at=(0,3.445,0.603))))
+
+# ---------- passenger seats (one prototype, instanced) ----------
+inst(_seat, at=[(-0.945,-2.10,0.38),(-0.5,-2.10,0.38),(0.5,-2.10,0.38),(0.945,-2.10,0.38)], name="seat_a")
+inst(_seat, at=[(-0.945,-1.35,0.38),(-0.5,-1.35,0.38),(0.5,-1.35,0.38),(0.945,-1.35,0.38)], name="seat_b")
+inst(_seat, at=[(-0.945,1.05,0.38),(-0.50,1.05,0.38),(0.50,1.22,0.38),(0.945,1.22,0.38)], name="seat_c")
+inst(_seat, at=[(-0.945,2.34,0.80),(-0.5,2.34,0.80),(0.5,2.34,0.80),(0.945,2.34,0.80)], name="seat_d")
+inst(_seat, at=[(-0.945,3.05,0.80),(-0.5,3.05,0.80),(0.5,3.05,0.80),(0.945,3.05,0.80)], name="seat_e")
+inst(_seat, at=[(-0.945,3.95,0.60),(-0.5,3.95,0.60),(0.5,3.95,0.60),(0.945,3.95,0.60)], name="seat_f")
+inst(_seat, at=[(-0.945,4.70,0.60),(-0.5,4.70,0.60),(0.5,4.70,0.60),(0.945,4.70,0.60)], name="seat_g")
+inst(_seat, at=[(i*0.46,5.48,0.60) for i in range(-2,3)], name="seat_rear")
+
+# ---------- grab poles and rails ----------
+grab_poles = pole_yellow([cyl(0.018,2.35, at=(-1.08,-4.2,1.54), segs=12), cyl(0.018,2.35, at=(-1.08,-0.82,1.54), segs=12), cyl(0.018,2.35, at=(-1.08,0.62,1.54), segs=12), cyl(0.018,2.35, at=(-0.27,-2.38,1.54), segs=12), cyl(0.018,2.35, at=(0.27,-2.38,1.54), segs=12), cyl(0.018,2.35, at=(-0.27,-0.84,1.54), segs=12), cyl(0.018,2.35, at=(0.27,-0.84,1.54), segs=12), cyl(0.018,2.35, at=(-0.27,0.72,1.54), segs=12), cyl(0.018,2.35, at=(0.27,1.52,1.54), segs=12), cyl(0.018,2.35, at=(-0.27,3.5,1.54), segs=12), cyl(0.018,2.35, at=(0.27,3.5,1.54), segs=12)])
+grab_rails = pole_yellow([cyl(0.017,8.30, axis=y, at=(-0.27,0.55,2.16), segs=12), cyl(0.017,8.30, axis=y, at=(0.27,0.55,2.16), segs=12)]) | add(pole_yellow(cyl(0.02,1.60, axis=y, at=(1.15,-0.10,1.12), segs=12))) | add(pole_yellow([box(0.06,0.04,0.04, at=(1.17,-0.88,1.12)), box(0.06,0.04,0.04, at=(1.17,0.68,1.12))]))
+# ceiling struts and the guard hoops on the front wheel boxes
+grab_rails = grab_rails | add(pole_yellow([cyl(0.012,0.56, at=(-0.27,-3.58,2.43), segs=10), cyl(0.012,0.56, at=(-0.27,-1.55,2.43), segs=10), cyl(0.012,0.56, at=(-0.27,2.35,2.43), segs=10), cyl(0.012,0.56, at=(-0.27,4.68,2.43), segs=10), cyl(0.012,0.56, at=(0.27,-3.58,2.43), segs=10), cyl(0.012,0.56, at=(0.27,-1.55,2.43), segs=10), cyl(0.012,0.56, at=(0.27,2.35,2.43), segs=10), cyl(0.012,0.56, at=(0.27,4.68,2.43), segs=10)]))
+wheel_box_hoops = pole_yellow([tube([(-0.8,-3.85,1.12),(-0.8,-3.80,1.36),(-0.8,-2.70,1.36),(-0.8,-2.65,1.12)], r=0.016), tube([(0.8,-3.85,1.12),(0.8,-3.80,1.36),(0.8,-2.70,1.36),(0.8,-2.65,1.12)], r=0.016)])
+ceiling_lights = mat([box(0.11,9.4,0.018, at=(-0.62,0.1,2.688)), box(0.11,9.4,0.018, at=(0.62,0.1,2.688))], "ceiling_light", color=(0.98,0.97,0.92), emissive=(0.9,0.88,0.80), roughness=0.4)
+
+# ---------- driver area ----------
+driver_seat = _driver_seat | move(0.68,-4.66,0.38) | pivot((0.68,-4.66,0.38))
+_dash0 = extrude2d([(-5.79,0.38),(-5.50,0.38),(-5.48,0.96),(-5.33,1.03),(-5.40,1.13),(-5.78,1.09)], 0.16, 1.15) | rot(90,0,90)
+_cluster = mat(box(0.40,0.025,0.10) | rot(-35,0,0) | move(0.68,-5.352,1.095), "screen_glow", color=(0.15,0.75,0.65), emissive=(0.1,0.55,0.45), roughness=0.2)
+_buttons = mat([box(0.035,0.035,0.018, at=(0.97+i*0.055,-5.50,1.128)) for i in range(3)], "button_red", color=(0.85,0.12,0.08), roughness=0.35)
+dashboard = trim(_dash0) | add(trim(box(1.06,0.18,0.70, at=(-0.36,-5.70,0.73)) | bevel(sharp, 0.03))) | add(_cluster) | add(_buttons)
+steering_wheel = _steering | rot(-35,0,0) | move(0.68,-5.14,1.20) | pivot((0.68,-5.14,1.20))
+steering_column = trim(tube([(0.68,-5.46,0.86),(0.68,-5.155,1.18)], r=0.038))
+driver_partition = trim(box(0.74,0.045,1.20, at=(0.81,-4.12,0.97))) | add(glass(box(0.66,0.012,0.55, at=(0.81,-4.12,1.84)))) | add(pole_yellow([cyl(0.017,1.78, at=(0.45,-4.12,1.27), segs=10), cyl(0.017,1.78, at=(1.17,-4.12,1.27), segs=10)]))
+
+# ---------- ticket validators ----------
+ticket_validator_front = _validator | move(-0.28,-4.22,0.38) | pivot((-0.28,-4.22,0.38))
+ticket_validator_rear = _validator | move(-0.62,0.66,0.38) | pivot((-0.62,0.66,0.38))

@@ -1,0 +1,92 @@
+[
+ {
+  "check": "pin:sculta",
+  "ok": true,
+  "detail": "00e82449"
+ },
+ {
+  "check": "pin:hullyeah",
+  "ok": true,
+  "detail": "da43dee7"
+ },
+ {
+  "check": "pin:bonedry",
+  "ok": true,
+  "detail": "336d4b48"
+ },
+ {
+  "check": "pin:jolteon",
+  "ok": true,
+  "detail": "9c8e39de"
+ },
+ {
+  "check": "pin:loverocks",
+  "ok": true,
+  "detail": "2b0d00cf"
+ },
+ {
+  "check": "pin:potemkin3D",
+  "ok": true,
+  "detail": "6626577c"
+ },
+ {
+  "check": "pin:Fast-SDF-AO",
+  "ok": true,
+  "detail": "78811c3b"
+ },
+ {
+  "check": "smoke:sculta",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "smoke:hullyeah",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "smoke:jolteon",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "smoke:bonedry",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "blender",
+  "ok": true,
+  "detail": "blender.exe"
+ },
+ {
+  "check": "assets:manifests",
+  "ok": true,
+  "detail": "5 found"
+ },
+ {
+  "check": "assets:Bus",
+  "ok": true,
+  "detail": "1 checksums"
+ },
+ {
+  "check": "assets:Passenger",
+  "ok": true,
+  "detail": "1 checksums"
+ },
+ {
+  "check": "assets:Potemkin",
+  "ok": true,
+  "detail": "4 checksums"
+ },
+ {
+  "check": "assets:Rocks",
+  "ok": true,
+  "detail": "40 checksums"
+ },
+ {
+  "check": "assets:Street",
+  "ok": true,
+  "detail": "15 checksums"
+ }
+]

@@ -1,0 +1,38 @@
+{
+ "triangles": 2014,
+ "points": 0,
+ "points_hidden": 0,
+ "signed": true,
+ "res": [
+  240,
+  240,
+  96
+ ],
+ "f16": true,
+ "clip": 1.5,
+ "threads": 12,
+ "block": 8,
+ "search": "bvh-neighbour",
+ "grid_cell": 0.75,
+ "ms": {
+  "load": 2.699,
+  "grid": 0.003,
+  "bvh": 0.664,
+  "sign": 57.72,
+  "sign_wait": 0.002,
+  "distance": 131.185,
+  "total": 137.078
+ },
+ "limit": 1.228,
+ "blocks": 10800,
+ "blocks_culled": 4132,
+ "voxels_culled": 405960,
+ "distance_queries": 3073304,
+ "triangle_tests": 4673624,
+ "validate": {
+  "voxels": 2000,
+  "mismatches": 0,
+  "sign_errors": 0,
+  "ms": 9.037
+ }
+}

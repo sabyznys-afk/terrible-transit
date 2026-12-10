@@ -1,0 +1,329 @@
+{
+ "slice": "rocks",
+ "generator": {
+  "tool": "loverocks 1.0.0",
+  "commit": "2b0d00cf5d962ed9351b8cd54cd6f4ed720b1332",
+  "licence": "MIT",
+  "browser": "Chromium 159.0.8154.6 (SwiftShader)",
+  "sourceResolution": 144,
+  "lod1Budget": 500
+ },
+ "units": "metres",
+ "pivot": "centre of LOD0 base",
+ "front": "Unity +Z",
+ "textureChannels": {
+  "baseColour": "sRGB",
+  "normal": "linear, tangent space, OpenGL +Y (glTF)",
+  "orm": "linear; R = occlusion, G = roughness, B = metalness (0). Not the URP Lit mask layout (metallic R, smoothness A)."
+ },
+ "variants": [
+  {
+   "name": "Rock_Boulder",
+   "role": "boulder",
+   "rockType": "Split boulder",
+   "form": 1,
+   "seed": "tt-boulder-01",
+   "surface": {
+    "moss": 0,
+    "lichen": 0.35,
+    "wet": 0.3
+   },
+   "sizeMetres": {
+    "width": 1.4,
+    "height": 0.945,
+    "depth": 1.336
+   },
+   "sourceTriangles": 93480,
+   "fbx": "Rock_Boulder.fbx",
+   "fbxBytes": 143548,
+   "lods": [
+    {
+     "level": 0,
+     "mesh": "Rock_Boulder_LOD0",
+     "material": "M_Rock_Boulder_LOD0",
+     "triangles": 1986,
+     "vertices": 1779,
+     "textureSize": 512,
+     "textures": {
+      "baseColour": "Rock_Boulder_textures/Rock_Boulder_LOD0_BaseColor.png",
+      "normal": "Rock_Boulder_textures/Rock_Boulder_LOD0_Normal.png",
+      "orm": "Rock_Boulder_textures/Rock_Boulder_LOD0_ORM.png"
+     }
+    },
+    {
+     "level": 1,
+     "mesh": "Rock_Boulder_LOD1",
+     "material": "M_Rock_Boulder_LOD1",
+     "triangles": 492,
+     "vertices": 441,
+     "textureSize": 256,
+     "textures": {
+      "baseColour": "Rock_Boulder_textures/Rock_Boulder_LOD1_BaseColor.png",
+      "normal": "Rock_Boulder_textures/Rock_Boulder_LOD1_Normal.png",
+      "orm": "Rock_Boulder_textures/Rock_Boulder_LOD1_ORM.png"
+     }
+    },
+    {
+     "level": 2,
+     "mesh": "Rock_Boulder_LOD2",
+     "material": "M_Rock_Boulder_LOD2",
+     "triangles": 128,
+     "vertices": 127,
+     "textureSize": 256,
+     "textures": {
+      "baseColour": "Rock_Boulder_textures/Rock_Boulder_LOD2_BaseColor.png",
+      "normal": "Rock_Boulder_textures/Rock_Boulder_LOD2_Normal.png",
+      "orm": "Rock_Boulder_textures/Rock_Boulder_LOD2_ORM.png"
+     }
+    }
+   ],
+   "validator": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+   },
+   "glbSha256": "f35b5cdf6ed8d8ffdacc2fdffac7d1285787277b282487043937ae657d732e6a"
+  },
+  {
+   "name": "Rock_KerbStone",
+   "role": "path/kerb stone",
+   "rockType": "Path stone",
+   "form": 3,
+   "seed": "tt-kerb-01",
+   "surface": {
+    "moss": 0,
+    "lichen": 0.25,
+    "wet": 0.25
+   },
+   "sizeMetres": {
+    "width": 0.7,
+    "height": 0.36,
+    "depth": 0.544
+   },
+   "sourceTriangles": 97448,
+   "fbx": "Rock_KerbStone.fbx",
+   "fbxBytes": 141756,
+   "lods": [
+    {
+     "level": 0,
+     "mesh": "Rock_KerbStone_LOD0",
+     "material": "M_Rock_KerbStone_LOD0",
+     "triangles": 1982,
+     "vertices": 1744,
+     "textureSize": 512,
+     "textures": {
+      "baseColour": "Rock_KerbStone_textures/Rock_KerbStone_LOD0_BaseColor.png",
+      "normal": "Rock_KerbStone_textures/Rock_KerbStone_LOD0_Normal.png",
+      "orm": "Rock_KerbStone_textures/Rock_KerbStone_LOD0_ORM.png"
+     }
+    },
+    {
+     "level": 1,
+     "mesh": "Rock_KerbStone_LOD1",
+     "material": "M_Rock_KerbStone_LOD1",
+     "triangles": 498,
+     "vertices": 412,
+     "textureSize": 256,
+     "textures": {
+      "baseColour": "Rock_KerbStone_textures/Rock_KerbStone_LOD1_BaseColor.png",
+      "normal": "Rock_KerbStone_textures/Rock_KerbStone_LOD1_Normal.png",
+      "orm": "Rock_KerbStone_textures/Rock_KerbStone_LOD1_ORM.png"
+     }
+    },
+    {
+     "level": 2,
+     "mesh": "Rock_KerbStone_LOD2",
+     "material": "M_Rock_KerbStone_LOD2",
+     "triangles": 128,
+     "vertices": 111,
+     "textureSize": 256,
+     "textures": {
+      "baseColour": "Rock_KerbStone_textures/Rock_KerbStone_LOD2_BaseColor.png",
+      "normal": "Rock_KerbStone_textures/Rock_KerbStone_LOD2_Normal.png",
+      "orm": "Rock_KerbStone_textures/Rock_KerbStone_LOD2_ORM.png"
+     }
+    }
+   ],
+   "validator": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+   },
+   "glbSha256": "8e86016d3287fbe5cb53d9f15747c36a4b226011c1c87c50e86d9d23bec765df"
+  },
+  {
+   "name": "Rock_Slab",
+   "role": "upright slab",
+   "rockType": "Upright slab",
+   "form": 2,
+   "seed": "tt-slab-01",
+   "surface": {
+    "moss": 0,
+    "lichen": 0.35,
+    "wet": 0.3
+   },
+   "sizeMetres": {
+    "width": 1.352,
+    "height": 1.5,
+    "depth": 0.656
+   },
+   "sourceTriangles": 103860,
+   "fbx": "Rock_Slab.fbx",
+   "fbxBytes": 142316,
+   "lods": [
+    {
+     "level": 0,
+     "mesh": "Rock_Slab_LOD0",
+     "material": "M_Rock_Slab_LOD0",
+     "triangles": 1998,
+     "vertices": 1704,
+     "textureSize": 512,
+     "textures": {
+      "baseColour": "Rock_Slab_textures/Rock_Slab_LOD0_BaseColor.png",
+      "normal": "Rock_Slab_textures/Rock_Slab_LOD0_Normal.png",
+      "orm": "Rock_Slab_textures/Rock_Slab_LOD0_ORM.png"
+     }
+    },
+    {
+     "level": 1,
+     "mesh": "Rock_Slab_LOD1",
+     "material": "M_Rock_Slab_LOD1",
+     "triangles": 498,
+     "vertices": 470,
+     "textureSize": 256,
+     "textures": {
+      "baseColour": "Rock_Slab_textures/Rock_Slab_LOD1_BaseColor.png",
+      "normal": "Rock_Slab_textures/Rock_Slab_LOD1_Normal.png",
+      "orm": "Rock_Slab_textures/Rock_Slab_LOD1_ORM.png"
+     }
+    },
+    {
+     "level": 2,
+     "mesh": "Rock_Slab_LOD2",
+     "material": "M_Rock_Slab_LOD2",
+     "triangles": 128,
+     "vertices": 114,
+     "textureSize": 256,
+     "textures": {
+      "baseColour": "Rock_Slab_textures/Rock_Slab_LOD2_BaseColor.png",
+      "normal": "Rock_Slab_textures/Rock_Slab_LOD2_Normal.png",
+      "orm": "Rock_Slab_textures/Rock_Slab_LOD2_ORM.png"
+     }
+    }
+   ],
+   "validator": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+   },
+   "glbSha256": "ba9514875ea7b3c903e3e6f9cd822994a8bddd55efaa7ceeac43571b66a1e173"
+  },
+  {
+   "name": "Rock_GraniteBlock",
+   "role": "granite block",
+   "rockType": "Coarse granite",
+   "form": 8,
+   "seed": "tt-granite-01",
+   "surface": {
+    "moss": 0
+   },
+   "sizeMetres": {
+    "width": 0.9,
+    "height": 0.438,
+    "depth": 0.536
+   },
+   "sourceTriangles": 74288,
+   "fbx": "Rock_GraniteBlock.fbx",
+   "fbxBytes": 123468,
+   "lods": [
+    {
+     "level": 0,
+     "mesh": "Rock_GraniteBlock_LOD0",
+     "material": "M_Rock_GraniteBlock_LOD0",
+     "triangles": 2000,
+     "vertices": 1213,
+     "textureSize": 512,
+     "textures": {
+      "baseColour": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD0_BaseColor.png",
+      "normal": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD0_Normal.png",
+      "orm": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD0_ORM.png"
+     }
+    },
+    {
+     "level": 1,
+     "mesh": "Rock_GraniteBlock_LOD1",
+     "material": "M_Rock_GraniteBlock_LOD1",
+     "triangles": 498,
+     "vertices": 359,
+     "textureSize": 256,
+     "textures": {
+      "baseColour": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD1_BaseColor.png",
+      "normal": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD1_Normal.png",
+      "orm": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD1_ORM.png"
+     }
+    },
+    {
+     "level": 2,
+     "mesh": "Rock_GraniteBlock_LOD2",
+     "material": "M_Rock_GraniteBlock_LOD2",
+     "triangles": 128,
+     "vertices": 116,
+     "textureSize": 256,
+     "textures": {
+      "baseColour": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD2_BaseColor.png",
+      "normal": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD2_Normal.png",
+      "orm": "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD2_ORM.png"
+     }
+    }
+   ],
+   "validator": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+   },
+   "glbSha256": "ff696c8f71a5eefb39947be0192fc26733cc3e4ca989852c27e6e24c103ddb0a"
+  }
+ ],
+ "sha256": {
+  "Rock_Boulder.fbx": "743e795e567a59f714d79e836fdc8d2b491a826d506e413779ecdac0e78cb1a1",
+  "Rock_Boulder_textures/Rock_Boulder_LOD0_BaseColor.png": "44e0c4efd53b1accf9fc64eeb696ac30647f21548fc5d96cdc1c036b4b47358d",
+  "Rock_Boulder_textures/Rock_Boulder_LOD0_Normal.png": "c1b29999081ee7d9e66632c4d5e5bf59c3e304997f35b619b16ce820cff501ba",
+  "Rock_Boulder_textures/Rock_Boulder_LOD0_ORM.png": "14d988faea64c72f100ad32703030bbfdbdddac6faece72d24ce5d6d5c4f2c89",
+  "Rock_Boulder_textures/Rock_Boulder_LOD1_BaseColor.png": "af5c8ff372bc15859039b272413ec58d30e972ddd94cce096d354a95e68e94c7",
+  "Rock_Boulder_textures/Rock_Boulder_LOD1_Normal.png": "b10426c2b8840046874fe83b68a1e34034c345c342ee332f1c2829d432c3a0a3",
+  "Rock_Boulder_textures/Rock_Boulder_LOD1_ORM.png": "e4482fe008a032893829f3a28695164f9d9dff7f9ced9a406eabb3c2687c5c16",
+  "Rock_Boulder_textures/Rock_Boulder_LOD2_BaseColor.png": "3a8a46fccc79def546e16fc31ba47b98f5edffa001a9331dadec4a1aaecd5ba4",
+  "Rock_Boulder_textures/Rock_Boulder_LOD2_Normal.png": "29f049aef71745431ac103ffd7311067712f5dcbc590f0bc92708daa7198729d",
+  "Rock_Boulder_textures/Rock_Boulder_LOD2_ORM.png": "aff3a1af6810f58a2732ddc0eb6dbd34ee31b0cbc342fcbb0af80937df7d32dc",
+  "Rock_GraniteBlock.fbx": "1608f49d66767d30c29c9bc114cba8519ca585326de1bb160d5c8cefcc835647",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD0_BaseColor.png": "b999555e109491bbfd0826c146d151aaf8a4c3a29402e609f5f3740670acef11",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD0_Normal.png": "c6a1dd7b906f1fb0c76bdeddd410781fac21216e397da8f5abec7fd5b4322ea3",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD0_ORM.png": "1b020bf7874edfa18c1658316385334ef838403e921bafee2c7c3103c833fdab",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD1_BaseColor.png": "be3f68b60a4f36a55b5616bdbd56e3e4240fbe02b13752001a7917cea9284eb4",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD1_Normal.png": "6a89833ff249bd2fd2bf49bde8eb602ea497fad78868fee3dc7a6e974f847809",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD1_ORM.png": "3f3ce7c9c742c929a75c9d70d32b8f41941eb3bc3a7c7b0ab255c03ddfbf001a",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD2_BaseColor.png": "95991d9e8ca85d94dc8c51b6c680ddbb86141db2ed49cd4bdb6bfb8c4f71ff96",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD2_Normal.png": "0a7dd1a481df67926e2d36b2cb979ac2677f3305f27bb2402cd2f6023755cfcd",
+  "Rock_GraniteBlock_textures/Rock_GraniteBlock_LOD2_ORM.png": "274998f37b1e61fe62fdee49010c16f59388bc5f040c1e6e74aa27ee5e0faa89",
+  "Rock_KerbStone.fbx": "4c83c7ca8458ae31e62ca8ed9505aea01c2be95c5e62e4b823aa24644a757919",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD0_BaseColor.png": "47f8526cca574cce0dbaa968b48267dc7af8a4053f4da09eb62184f91829f40d",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD0_Normal.png": "b0a2b66c760f27f877bfe3f5e05a9c53914c8ca259457050e95382168a501ecf",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD0_ORM.png": "dd50b871650cbf88bfa062b87a314e9e82fb1914de2bfaf32871e070bba5cbde",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD1_BaseColor.png": "969f314762c4c2c1faaf129a790fd35cb9096fe3451113d2298b18adfd29416c",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD1_Normal.png": "b5013565dcb35b811c41b5e6e056adada1248567dda26f3906a76bf417be73ce",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD1_ORM.png": "652ddef66b91b57c73e6af8b0b0f39682af07c1a7b4095c5a2cacc1946142dea",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD2_BaseColor.png": "c5ae943266e61b2c7cd5a7d57d2bdfcc84d9700599bb3220d3b77d96bc01339b",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD2_Normal.png": "dfc933d6530783270732dd20b2bffe7d7c96752bae704609d234c74356296855",
+  "Rock_KerbStone_textures/Rock_KerbStone_LOD2_ORM.png": "f6b7861c8bba18a4cd8d08c30b3d788c38388501b119bfa43eb6a5d63d1dbd21",
+  "Rock_Slab.fbx": "ec0d072b495534624fde609c213474cf06da8fa37ce6e271d103a48d49859d36",
+  "Rock_Slab_textures/Rock_Slab_LOD0_BaseColor.png": "ef047c640541f81c273026978f2d6e23be6772b9a42d5397ab8912c11df5eb8e",
+  "Rock_Slab_textures/Rock_Slab_LOD0_Normal.png": "71950934f32f8a263c07ebc096735cdaec55a87d822b5a5c3c031a3a27799ca6",
+  "Rock_Slab_textures/Rock_Slab_LOD0_ORM.png": "02f902eee07328cd0cfadf8bdc26f729c569d3c3d917c7bd72abb4ec04681977",
+  "Rock_Slab_textures/Rock_Slab_LOD1_BaseColor.png": "fc08fedcd1fa6eeb9dec1e19303e3f55a6aeb43cf19541d510c36f5c45951799",
+  "Rock_Slab_textures/Rock_Slab_LOD1_Normal.png": "d420f7eef915320437af69b4398f6365cede501c9cf44aa21ca2d82e154834a4",
+  "Rock_Slab_textures/Rock_Slab_LOD1_ORM.png": "7354b1040ea352bf5a60b7dac693dce9f1238f3d5317f652f6cd261733180b24",
+  "Rock_Slab_textures/Rock_Slab_LOD2_BaseColor.png": "ef9e7dec2e2d5b07cfcf2e7297b3246181dd144322fff265dd484f7d8e759873",
+  "Rock_Slab_textures/Rock_Slab_LOD2_Normal.png": "b7b0083a224ee36ec39892c9982f4027ef19b5d9ad7681decd7c165edce8efb6",
+  "Rock_Slab_textures/Rock_Slab_LOD2_ORM.png": "e2bfdd43ce69d7c79271b2cd1143a27fa9092d47d40f7ef1ca01fb6f81e067de"
+ }
+}

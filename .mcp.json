@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tt-goal-planner": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/Tools/AssetPipeline/planner_mcp.py"]
+    }
+  }
+}

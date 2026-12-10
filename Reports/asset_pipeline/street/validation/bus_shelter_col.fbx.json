@@ -1,0 +1,100 @@
+{
+ "source": "bus_shelter_col.glb",
+ "target": "bus_shelter_col.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "UCX_ad_end_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [
+    "collision_hull"
+   ],
+   "uv": true
+  },
+  {
+   "name": "UCX_back_wall_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [
+    "collision_hull"
+   ],
+   "uv": true
+  },
+  {
+   "name": "UCX_glass_end_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [
+    "collision_hull"
+   ],
+   "uv": true
+  },
+  {
+   "name": "UCX_roof_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [
+    "collision_hull"
+   ],
+   "uv": true
+  },
+  {
+   "name": "ad_end",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "asset_pbr"
+   ],
+   "uv": true
+  },
+  {
+   "name": "back_wall",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "asset_pbr"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_end",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "asset_pbr"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof",
+   "tris": 12,
+   "verts": 24,
+   "materials": [
+    "asset_pbr"
+   ],
+   "uv": true
+  }
+ ],
+ "total_tris": 96,
+ "bounds_m_zup": {
+  "min": [
+   -1.7,
+   -0.77,
+   0.0
+  ],
+  "max": [
+   1.7,
+   0.83,
+   2.51
+  ],
+  "size": [
+   3.4,
+   1.6,
+   2.51
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": []
+}

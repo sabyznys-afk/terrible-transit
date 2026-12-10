@@ -1,0 +1,26 @@
+{
+ "asset": "TT_WN_Potemkin_StreetCorner",
+ "status": "pipeline test asset; placeholder-quality texture, not for shipping art",
+ "tool": "Potemkin3D 0.2.0, localBackend=procedural (no AI model); geometry from Sculta 0.4.6",
+ "mesh": "TT_WN_Potemkin_StreetCorner.fbx",
+ "base_color": "TT_WN_Potemkin_StreetCorner_base_color.png",
+ "normal": "TT_WN_Potemkin_StreetCorner_normal.png",
+ "orm": "TT_WN_Potemkin_StreetCorner_orm.png",
+ "color_space": {
+  "base_color": "sRGB",
+  "normal": "linear, OpenGL +Y",
+  "orm": "linear"
+ },
+ "orm_channels": {
+  "r": "ambient occlusion",
+  "g": "roughness",
+  "b": "metalness"
+ },
+ "source": "ASSET_PIPELINE_RECIPES/potemkin/street_corner.sculta",
+ "sha256": {
+  "TT_WN_Potemkin_StreetCorner.fbx": "b3f0359453b5a2d7727a15888568e1025172f81e17cb3358ab55c6f57d3353ce",
+  "TT_WN_Potemkin_StreetCorner_base_color.png": "5f1fe5f3827ca35e5bbed51ac7cd227dd152a8a397377a3c1a414c7bfb858cdc",
+  "TT_WN_Potemkin_StreetCorner_normal.png": "625a6652deb182440688938074faaf1c41b030eb18ed0d336c11606bfce0e8ea",
+  "TT_WN_Potemkin_StreetCorner_orm.png": "4e014afb8492453390e27ba4a72c7439561cc646ea5746d6ae0d0f35508bda70"
+ }
+}

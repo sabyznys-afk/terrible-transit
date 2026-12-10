@@ -1,0 +1,199 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fast-SDF-AO street-corner test (WebGL2)</title>
+<style>body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/","fast-sdf-ao":"/fsdf/src/index.js"}}</script>
+<script type="module">
+// Test harness only. Z-up metres throughout, so SDF texture axes equal world axes.
+import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { loadSDF, patchMaterialWithSDFAO, TracedSDFAO, GENERIC_SDF_AO_GLSL } from 'fast-sdf-ao';
+
+const W = 1280, H = 720, AW = 640, AH = 360;
+const cfg = await (await fetch('/out/config.json')).json();
+const { lo, span, dims, colors, bus, views } = cfg;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+document.body.appendChild(renderer.domElement);
+const gl = renderer.getContext();
+
+const field = await loadSDF('/out/street_corner.f16', { dims, format: 'f16', THREE });
+const obj = new OBJLoader().parse(await (await fetch('/out/street_corner.obj')).text());
+const meshes = [];
+obj.traverse(o => { if (o.isMesh) meshes.push(o); });
+for (const m of meshes) {
+  m.geometry.computeVertexNormals(); // non-indexed: flat face normals
+  m.userData.color = new THREE.Color(...colors[m.name]);
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xaec3d6);
+for (const m of meshes) scene.add(m);
+scene.add(new THREE.HemisphereLight(0xe8f1ff, 0x8a8076, 2.4));
+const sun = new THREE.DirectionalLight(0xfff0d8, 0.9);
+sun.position.set(-3, -5, 8);
+scene.add(sun);
+
+// A "moving" bus: never part of the baked SDF.
+const busMesh = new THREE.Mesh(new THREE.BoxGeometry(...bus.half.map(h => 2 * h)).toNonIndexed());
+busMesh.position.set(...bus.center);
+busMesh.userData.color = new THREE.Color(0.75, 0.52, 0.05);
+busMesh.visible = false;
+scene.add(busMesh);
+const all = [...meshes, busMesh];
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
+camera.up.set(0, 0, 1);
+function setView(name) {
+  camera.position.set(...views[name].position);
+  camera.lookAt(...views[name].target);
+  camera.updateMatrixWorld();
+}
+
+// ---- materials
+const sdf = { field, min: lo, span, radius: 1.12 };
+const std = m => new THREE.MeshStandardMaterial({ color: m.userData.color, roughness: 0.85 });
+const matOff = new Map(all.map(m => [m, std(m)]));
+const matOn = new Map(all.map(m => { const x = std(m); patchMaterialWithSDFAO(x, sdf); return [m, x]; }));
+const use = map => { for (const m of all) m.material = map.get(m); };
+
+// AO-only shaders. "mover" is our add-on, not a library feature: an analytic box SDF
+// for the bus, blended at 0.5 weight as the upstream README describes for its demo.
+const moverGLSL = GENERIC_SDF_AO_GLSL
+  .replace('precision highp sampler3D;', '')
+  .replace(/uniform [^;]+;/g, '')
+  .replace(/sdfSampleStatic/g, 'sdfSampleWithBus')
+  .replace(/sdfAOFourTap/g, 'sdfAOWithBus')
+  .replace(/vec3 multiBounceAO[\s\S]*$/, '')
+  .replace('return texture(uSdfField, uv).r;', 'return min(texture(uSdfField, uv).r, busDistance(pos));');
+function maskMaterial(withBus) {
+  return new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    uniforms: {
+      uSdfField: { value: field }, uSdfMin: { value: new THREE.Vector3(...lo) },
+      uSdfInvSpan: { value: new THREE.Vector3(...span.map(v => 1 / v)) }, uSdfRadius: { value: 1.12 },
+      uBusCenter: { value: new THREE.Vector3(...bus.center) }, uBusHalf: { value: new THREE.Vector3(...bus.half) },
+      uOutMode: { value: 0 },
+    },
+    vertexShader: `out vec3 vP; out vec3 vN;
+      void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; vN = normalize(mat3(modelMatrix)*normal);
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `precision highp float;
+      ${GENERIC_SDF_AO_GLSL}
+      uniform vec3 uBusCenter; uniform vec3 uBusHalf; uniform int uOutMode;
+      float busDistance(vec3 p){ vec3 q = abs(p - uBusCenter) - uBusHalf; return length(max(q,0.0)) + min(max(q.x,max(q.y,q.z)),0.0); }
+      ${withBus ? moverGLSL : ''}
+      in vec3 vP; in vec3 vN; out vec4 o;
+      void main(){ vec3 n = normalize(vN);
+        float ao = sdfAOFourTap(vP, n);
+        ${withBus ? 'ao = ao - 0.5 * (ao - sdfAOWithBus(vP, n));' : ''}
+        if (uOutMode == 1) o = vec4(vP, 1.0); else if (uOutMode == 2) o = vec4(n, 1.0); else o = vec4(ao, ao, ao, 1.0); }`,
+  });
+}
+const maskStatic = maskMaterial(false), maskBus = maskMaterial(true);
+
+const rt = new THREE.WebGLRenderTarget(AW, AH, { type: THREE.FloatType });
+function readPass(material, mode) {
+  material.uniforms.uOutMode.value = mode;
+  const bg = scene.background;
+  scene.background = null;
+  scene.overrideMaterial = material;
+  renderer.setRenderTarget(rt);
+  renderer.setClearColor(0, 0);
+  renderer.clear();
+  renderer.render(scene, camera);
+  const buf = new Float32Array(AW * AH * 4);
+  renderer.readRenderTargetPixels(rt, 0, 0, AW, AH, buf);
+  renderer.setRenderTarget(null);
+  scene.overrideMaterial = null;
+  scene.background = bg;
+  return buf;
+}
+
+const b64 = a => {
+  const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+const channel = (buf, c) => { const out = new Float32Array(AW * AH); for (let i = 0; i < out.length; i++) out[i] = buf[4 * i + c]; return out; };
+const xyz = buf => { const out = new Float32Array(AW * AH * 3); for (let i = 0; i < AW * AH; i++) for (let c = 0; c < 3; c++) out[3 * i + c] = buf[4 * i + c]; return out; };
+
+function shot() {
+  renderer.setRenderTarget(null);
+  renderer.setClearColor(0, 1);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL('image/png');
+}
+
+window.harness = {
+  info() {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return { webgl: gl.getParameter(gl.VERSION), renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown',
+      three: THREE.REVISION, meshes: meshes.length, triangles: meshes.reduce((s, m) => s + m.geometry.attributes.position.count / 3, 0) };
+  },
+  beauty(view, ao, withBus) {
+    setView(view);
+    busMesh.visible = withBus;
+    use(ao ? matOn : matOff);
+    return shot();
+  },
+  gbuffer(view, withBus) {
+    setView(view);
+    busMesh.visible = withBus;
+    return {
+      position: b64(xyz(readPass(maskStatic, 1))), normal: b64(xyz(readPass(maskStatic, 2))),
+      fourTap: b64(channel(readPass(maskStatic, 0), 0)), mover: b64(channel(readPass(maskBus, 0), 0)),
+    };
+  },
+  async traced(view, withBus, frames) {
+    setView(view);
+    busMesh.visible = withBus;
+    use(matOff);
+    const t0 = performance.now();
+    const ao = new TracedSDFAO(renderer, scene, camera, { THREE, field, min: lo, span, staticMeshes: meshes, width: W, height: H, quality: 'high' });
+    const buildMs = performance.now() - t0;
+    let out;
+    for (let i = 0; i < frames; i++) out = ao.update();
+    const target = ao.histories.find(h => h.textures[0] === out.aoTex);
+    // The history target is RG32F; copy it to RGBA32F so it can be read back.
+    const copy = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { t: { value: target.textures[0] } },
+      vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: 'precision highp float; uniform sampler2D t; out vec4 o; void main(){ o = texelFetch(t, ivec2(gl_FragCoord.xy), 0); }' });
+    const quad = ao._fsScene.children[0];
+    quad.material = copy;
+    renderer.setRenderTarget(rt);
+    renderer.render(ao._fsScene, ao._fsCam);
+    const buf = new Float32Array(AW * AH * 4);
+    renderer.readRenderTargetPixels(rt, 0, 0, AW, AH, buf);
+    renderer.setRenderTarget(null);
+    quad.material = ao.aoMaterial;
+    copy.dispose();
+    const bvh = { triangles: ao.contactResources.triangles, nodes: ao.contactResources.nodes, bytes: ao.contactResources.bytes };
+    ao.dispose();
+    return { ao: b64(channel(buf, 0)), buildMs, bvh };
+  },
+  // Wall time per frame, closed by a 1-pixel readback. Headless, indicative only.
+  timing(view, frames = 300) {
+    setView(view);
+    busMesh.visible = false;
+    const px = new Uint8Array(4);
+    const run = map => {
+      use(map);
+      renderer.render(scene, camera);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      const t0 = performance.now();
+      for (let i = 0; i < frames; i++) renderer.render(scene, camera);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return (performance.now() - t0) / frames;
+    };
+    const rounds = [0, 1, 2, 3, 4].map(() => [run(matOff), run(matOn)]);
+    const median = a => a.sort((x, y) => x - y)[2];
+    return { frames, rounds: 5, aoOffMs: median(rounds.map(r => r[0])), aoOnMs: median(rounds.map(r => r[1])) };
+  },
+  glError() { return gl.getError(); },
+};
+window.ready = true;
+</script>

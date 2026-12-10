@@ -1,0 +1,147 @@
+{
+ "revision": 0,
+ "plan": [
+  {
+   "goal": "bus",
+   "engine": "sculta",
+   "needs": []
+  },
+  {
+   "goal": "lod",
+   "engine": "hullyeah",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "collision",
+   "engine": "sculta",
+   "needs": []
+  },
+  {
+   "goal": "ucx",
+   "engine": "hullyeah",
+   "needs": [
+    "collision"
+   ]
+  },
+  {
+   "goal": "exterior_front_door_side",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "exterior_front_driver_side",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "exterior_rear_door_side",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "exterior_rear_driver_side",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "exterior_door_side_elevation",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "exterior_front_elevation",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "interior_aisle_rearward",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "interior_aisle_forward",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "interior_driver_cab",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "interior_rear_door_area",
+   "engine": "jolteon",
+   "needs": [
+    "bus"
+   ]
+  },
+  {
+   "goal": "model_seat",
+   "engine": "sculta",
+   "needs": []
+  },
+  {
+   "goal": "prop_seat",
+   "engine": "jolteon",
+   "needs": [
+    "model_seat"
+   ]
+  },
+  {
+   "goal": "model_driver_seat",
+   "engine": "sculta",
+   "needs": []
+  },
+  {
+   "goal": "prop_driver_seat",
+   "engine": "jolteon",
+   "needs": [
+    "model_driver_seat"
+   ]
+  },
+  {
+   "goal": "model_steering_wheel",
+   "engine": "sculta",
+   "needs": []
+  },
+  {
+   "goal": "prop_steering_wheel",
+   "engine": "jolteon",
+   "needs": [
+    "model_steering_wheel"
+   ]
+  },
+  {
+   "goal": "model_validator",
+   "engine": "sculta",
+   "needs": []
+  },
+  {
+   "goal": "prop_validator",
+   "engine": "jolteon",
+   "needs": [
+    "model_validator"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+  "goals": ["preview"],
+  "products": {
+    "shape": {
+      "engine": "sculta",
+      "code": "frame = box(0.8,0.8,0.05,z0=0) | cut(box(0.62,0.62,0.3)) | mat(\"frame\",color=(0.2,0.21,0.23),metallic=0.5,roughness=0.45)\nlid = box(0.72,0.72,0.035,at=(0,0,0.075)) | bevel(vertical,0.04,segs=3) | mat(\"lid\",color=(0.9,0.68,0.08),metallic=0.1,roughness=0.4)",
+      "output": "shape.glb"
+    },
+    "conditioned": {
+      "engine": "hullyeah",
+      "code": "asset = load(\"${shape}\") | weld(preserve_parts=true) | fix_normals() | uv_pack() | bake_maps(res=128) | decompose(per_part=true,max_hulls=6)",
+      "output": "conditioned.glb"
+    },
+    "animated": {
+      "engine": "bonedry",
+      "code": "assembly = load(\"${conditioned}\")\nrig = assembly | rig_from_parts(root=\"frame\",name=\"roof_hatch\")\n  | joint(\"hinge\",parent=\"frame\",child=\"lid\",type=\"hinge\",anchor=(0,0.36,0.06),axis=(-1,0,0))\nclip = rig | animate(name=\"open\",duration=1,fps=12,loop=false)\n  | actuate(\"hinge\",from=0,to=35)",
+      "output": "animated.glb"
+    },
+    "preview": {
+      "engine": "jolteon",
+      "code": "import(\"${animated}\",as=\"hatch\")\ncamera(fov=36) | frame(fill=0.7,az=32,el=28)\nenv(\"studio_3point\")\nrender(engine=\"fast\",res=(320,320),tone=\"agx\")",
+      "output": "preview.png",
+      "png_size": [320, 320]
+    }
+  }
+}

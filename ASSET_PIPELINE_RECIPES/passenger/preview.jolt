@@ -1,0 +1,7 @@
+# Jolteon character preview preset: studio three-quarter view of the rest pose (character faces -Y).
+# build.py copies this next to passenger_hier.glb. For another character change only the import path.
+hero = import("passenger_hier.glb", as="hero")
+floor = plane(8) | mat("floor", base=(0.35, 0.37, 0.40), rough=0.9) | hero(false)
+rig = env("studio_soft", ev=0.2) + area_light("key", size=(1.6, 2.0), ev=3.6, temp=5400) | aim(hero, az=-35, el=35, dist=4.0)
+cam = camera(lens=70) | frame(hero, fill=0.86, az=-62, el=8)
+render(engine="fast", res=(720, 960), tone="agx", strict=true)

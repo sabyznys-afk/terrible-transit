@@ -1,0 +1,48 @@
+// Skeleton + skin + clips for passenger.sculta (build.py copies both into Reports/ and runs this there).
+// bind_skin uses the bones that exist when it is called, so each mesh group is bound as soon as the
+// bones it may follow are in the skeleton: the backpack never follows an arm, the jacket never a leg.
+back = load("group_back.glb")
+face = load("group_face.glb")
+upper = load("group_upper.glb")
+lower = load("group_lower.glb")
+
+rig = skeleton("passenger")
+  | bone("pelvis", head=(0,0,0.92), tail=(0,0,1.07), tag="pelvis")
+  | bone("spine", parent="pelvis", head=(0,0,1.07), tail=(0,0,1.25), tag="spine")
+  | bone("chest", parent="spine", head=(0,0,1.25), tail=(0,0,1.48), tag="chest")
+  | bind_skin(mesh="back", res=64, stiffness=0.7, mode="lbs")
+  | bone("head", parent="chest", head=(0,0,1.50), tail=(0,0,1.73), tag="head")
+  | bind_skin(mesh="face", res=96, stiffness=0.7, mode="lbs")
+  | bone("upper_arm_L", parent="chest", head=(0,0.19,1.40), tail=(0,0.256,1.12), tag="arm_L")
+  | bone("forearm_L", parent="upper_arm_L", head=(0,0.256,1.12), tail=(0,0.290,0.87), tag="arm_L")
+  | bone("hand_L", parent="forearm_L", head=(0,0.290,0.87), tail=(0,0.298,0.77), tag="arm_L")
+  | bone("upper_arm_R", parent="chest", head=(0,-0.19,1.40), tail=(0,-0.256,1.12), tag="arm_R")
+  | bone("forearm_R", parent="upper_arm_R", head=(0,-0.256,1.12), tail=(0,-0.290,0.87), tag="arm_R")
+  | bone("hand_R", parent="forearm_R", head=(0,-0.290,0.87), tail=(0,-0.298,0.77), tag="arm_R")
+  | bind_skin(mesh="upper", res=96, stiffness=0.7, mode="lbs")
+  | bone("thigh_L", parent="pelvis", head=(0,0.095,0.92), tail=(0.07,0.10,0.505), tag="leg_L")
+  | bone("shin_L", parent="thigh_L", head=(0.07,0.10,0.505), tail=(0,0.10,0.085), tag="leg_L")
+  | bone("foot_L", parent="shin_L", head=(0,0.10,0.085), tail=(0.14,0.10,0.03), tag="foot_L")
+  | bone("thigh_R", parent="pelvis", head=(0,-0.095,0.92), tail=(0.07,-0.10,0.505), tag="leg_R")
+  | bone("shin_R", parent="thigh_R", head=(0.07,-0.10,0.505), tail=(0,-0.10,0.085), tag="leg_R")
+  | bone("foot_R", parent="shin_R", head=(0,-0.10,0.085), tail=(0.14,-0.10,0.03), tag="foot_R")
+  | bind_skin(mesh="lower", res=96, stiffness=0.7, mode="lbs")
+  | refine_skin(gate=true)
+
+idle = rig
+  | animate(name="idle", duration=4.0, fps=24, loop=true)
+  | idle_breathe(amp=1.0)
+  | lint(swept_collision=false, foot_slide=true, ldlj=true, skin_collapse=true)
+
+// walk_cycle only poses the first two arm bones, so the hands are made to follow the forearms
+// with a near-zero-lag secondary chain. Both clips use 24 fps and a length that is a whole number of
+// 24 fps frames (walk 0.8 m / 0.96 m/s = 20 frames), because the FBX bake in Blender samples at 24 fps.
+// Negative bounce puts the pelvis high at mid-stance and low at heel strike; with the knee 7 cm
+// forward in the rest pose this keeps the 2-bone IK in reach, so the planted foot stays on the ground.
+walk = rig
+  | animate(name="walk", fps=24, loop=true)
+  | walk_cycle(stride=0.8, speed=0.96, bounce=-0.011)
+  | secondary_chain(bones=["hand_L","hand_R"], halflife=0.0001)
+  | lint(swept_collision=false, foot_slide=true, ldlj=true, skin_collapse=true)
+
+pack = walk | pack_clips([idle])

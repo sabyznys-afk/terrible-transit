@@ -1,0 +1,56 @@
+{
+ "source": "Rock_Slab.glb",
+ "target": "Rock_Slab.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "Rock_Slab_LOD0",
+   "tris": 1998,
+   "verts": 1704,
+   "materials": [
+    "M_Rock_Slab_LOD0"
+   ],
+   "uv": true
+  },
+  {
+   "name": "Rock_Slab_LOD1",
+   "tris": 498,
+   "verts": 470,
+   "materials": [
+    "M_Rock_Slab_LOD1"
+   ],
+   "uv": true
+  },
+  {
+   "name": "Rock_Slab_LOD2",
+   "tris": 128,
+   "verts": 114,
+   "materials": [
+    "M_Rock_Slab_LOD2"
+   ],
+   "uv": true
+  }
+ ],
+ "total_tris": 2624,
+ "bounds_m_zup": {
+  "size": [
+   1.352,
+   0.656,
+   1.5
+  ],
+  "note": "LOD0, computed by rocks/build.mjs"
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": [
+  "Rock_Slab_LOD0_BaseColor.png",
+  "Rock_Slab_LOD0_Normal.png",
+  "Rock_Slab_LOD0_ORM.png",
+  "Rock_Slab_LOD1_BaseColor.png",
+  "Rock_Slab_LOD1_Normal.png",
+  "Rock_Slab_LOD1_ORM.png",
+  "Rock_Slab_LOD2_BaseColor.png",
+  "Rock_Slab_LOD2_Normal.png",
+  "Rock_Slab_LOD2_ORM.png"
+ ]
+}

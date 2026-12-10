@@ -1,0 +1,56 @@
+{
+ "source": "Rock_Boulder.glb",
+ "target": "Rock_Boulder.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "Rock_Boulder_LOD0",
+   "tris": 1986,
+   "verts": 1779,
+   "materials": [
+    "M_Rock_Boulder_LOD0"
+   ],
+   "uv": true
+  },
+  {
+   "name": "Rock_Boulder_LOD1",
+   "tris": 492,
+   "verts": 441,
+   "materials": [
+    "M_Rock_Boulder_LOD1"
+   ],
+   "uv": true
+  },
+  {
+   "name": "Rock_Boulder_LOD2",
+   "tris": 128,
+   "verts": 127,
+   "materials": [
+    "M_Rock_Boulder_LOD2"
+   ],
+   "uv": true
+  }
+ ],
+ "total_tris": 2606,
+ "bounds_m_zup": {
+  "size": [
+   1.4,
+   1.336,
+   0.945
+  ],
+  "note": "LOD0, computed by rocks/build.mjs"
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": [
+  "Rock_Boulder_LOD0_BaseColor.png",
+  "Rock_Boulder_LOD0_Normal.png",
+  "Rock_Boulder_LOD0_ORM.png",
+  "Rock_Boulder_LOD1_BaseColor.png",
+  "Rock_Boulder_LOD1_Normal.png",
+  "Rock_Boulder_LOD1_ORM.png",
+  "Rock_Boulder_LOD2_BaseColor.png",
+  "Rock_Boulder_LOD2_Normal.png",
+  "Rock_Boulder_LOD2_ORM.png"
+ ]
+}

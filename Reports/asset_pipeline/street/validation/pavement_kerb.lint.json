@@ -1,0 +1,1 @@
+{"clean":false,"findings":[{"severity":"warn","code":"PART_INTERSECTION","part":"kerb<->paving_slabs","message":"parts volumetrically interpenetrate (add clearance or boolean-union)"}],"contacts":[{"a":"kerb","b":"paving_slabs","kind":"Intersecting","min_distance":0.0}]}

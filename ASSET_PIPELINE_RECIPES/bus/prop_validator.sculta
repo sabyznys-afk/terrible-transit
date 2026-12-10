@@ -1,0 +1,2 @@
+# single prop export; build.py puts props.sculta in front
+prop_validator = _validator

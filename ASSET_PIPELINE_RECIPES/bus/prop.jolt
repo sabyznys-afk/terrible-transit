@@ -1,0 +1,5 @@
+# Jolteon preset: one prop, auto-framed on a neutral studio background. ${prop} is replaced by the model path.
+prop = import("${prop}")
+rig = env("studio_3point", ev=0.2, rot=20)
+cam = camera(fov=34) | frame(fill=0.72, az=-35, el=18)
+render(engine="fast", res=(480,480), tone="agx", strict=true)
