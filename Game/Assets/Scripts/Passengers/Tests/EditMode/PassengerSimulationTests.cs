@@ -55,6 +55,25 @@ namespace TerribleTransit.Passengers.Tests
             Assert.AreEqual(0, budget.Count(BodyKind.ActivePassenger)); float m = sim.Agents[0].Mood; sim.Step(1f, World(0)); Assert.AreEqual(m, sim.Agents[0].Mood);
         }
 
+        [Test] public void Alighting_A_Boarder_With_A_Preassigned_Seat_Does_Not_Create_A_Phantom_Seat()
+        {
+            var sim = new PassengerSimulation(new BodyBudget()); sim.SetLayout(1, 0, 10);
+            var queue = new List<PassengerAgent> { new PassengerAgent(0, "x", Card()) };
+            Assert.IsTrue(new BoardingFlow(1).RunQueue(queue, 10, 1f, 1f, true, 0, new DeterministicRng(1)).IsOk); Assert.IsTrue(queue[0].HoldsSeat);
+            sim.Add(queue[0]); sim.Alight(0);
+            sim.Add(new PassengerAgent(1, "x", Card())); sim.Add(new PassengerAgent(2, "x", Card()));
+            for (int i = 0; i < 60 * 3; i++) sim.Step(1f / 60f, World(0));
+            int seated = 0; foreach (var a in sim.Agents) if (a.State == PassengerState.Seated) seated++;
+            Assert.AreEqual(1, seated, "one seat, one sitter");
+        }
+
+        [Test] public void Upset_Lowers_Mood_And_Ignores_Unknown_Or_Bad_Input()
+        {
+            var sim = Make(1, out _); float m = sim.Agents[0].Mood;
+            sim.Upset(99, 0.5f); sim.Upset(0, -1f); sim.Upset(0, float.NaN); Assert.AreEqual(m, sim.Agents[0].Mood);
+            sim.Upset(0, 0.5f); Assert.AreEqual(m - 0.5f, sim.Agents[0].Mood, 1e-4f);
+        }
+
         [Test] public void Add_And_Ctor_Validation_And_Bad_Dt()
         {
             var sim = Make(1, out _); Assert.AreEqual(ErrorCode.Duplicate, sim.Add(new PassengerAgent(0, "x", Card())).Code); Assert.AreEqual(ErrorCode.InvalidArgument, sim.Add(null).Code);

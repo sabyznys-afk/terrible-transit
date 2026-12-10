@@ -10,14 +10,16 @@ A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone 
 
 ## Play the demo
 
-Stop within 12 m of a yellow stop sign to let people off and on; they board one at a time and pay a fare. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The bus has no roof so you can see inside.
+Stop within 12 m of a yellow stop sign: the doors open, people get off and board one at a time, and their fares are collected. The bus cannot move until the doors are closed. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The bus has no roof so you can see inside.
 
 Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play. To build a Windows executable (`Game/Build/TerribleTransit.exe`), run `Tools/Build/run_unity.ps1 -Mode build`.
 
 | Key | Gamepad | Action |
 |---|---|---|
 | W / S / A / D or arrows | left stick | throttle, brake, steer |
-| E | A | leave or take the wheel (nobody driving = Clunky Auto) |
+| E | A | leave the station, or take the wheel again |
+| 1 / 2 / 3 | RB (next) | be the driver, door operator or conductor; unmanned stations run themselves |
+| Space | X | open or close the doors; take a fare or settle a dispute |
 | R | Start | restart the route |
 | Esc | | quit |
 
@@ -38,8 +40,8 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 
 | Check | Result on `main` |
 |---|---|
-| Unity EditMode | 555 / 555 passed |
-| Unity PlayMode | 30 / 30 passed |
+| Unity EditMode | 557 / 557 passed |
+| Unity PlayMode | 33 / 33 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.

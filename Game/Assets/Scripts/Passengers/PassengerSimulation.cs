@@ -165,6 +165,9 @@ namespace TerribleTransit.Passengers
         static int PriorityOf(PassengerAgent a) => (int)((1f - a.Mood) * 100f);          // angrier = higher priority
         static void Enter(PassengerAgent a, PassengerState s) { a.State = s; a.StateTime = 0f; }
 
-        public void Alight(int id) { foreach (var a in _agents) if (a.Id == id) { if (a.State == PassengerState.Alighted) return; if (a.HoldsPrioritySeat) _priorityTaken--; else if (a.HoldsSeat) _normalTaken--; a.HoldsSeat = a.HoldsPrioritySeat = a.BlockingDoor = false; a.State = PassengerState.Alighted; if (a.IsActive) { _budget.Release(id); a.Tier = SimTier.Kinematic; } } }
+        /// <summary>One-off mood hit from outside the rule card (e.g. a fare dispute nobody handled). Unknown or alighted ids are ignored.</summary>
+        public void Upset(int id, float amount) { if (!(amount > 0f)) return; foreach (var a in _agents) if (a.Id == id && a.State != PassengerState.Alighted) a.Mood = Math.Max(0f, a.Mood - amount); }
+
+        public void Alight(int id) { foreach (var a in _agents) if (a.Id == id) { if (a.State == PassengerState.Alighted) return; if (a.State != PassengerState.Boarding) { if (a.HoldsPrioritySeat) _priorityTaken--; else if (a.HoldsSeat) _normalTaken--; } /* a boarder's spot (e.g. from BoardingFlow.RunQueue) was never counted */ a.HoldsSeat = a.HoldsPrioritySeat = a.BlockingDoor = false; a.State = PassengerState.Alighted; if (a.IsActive) { _budget.Release(id); a.Tier = SimTier.Kinematic; } } }
     }
 }

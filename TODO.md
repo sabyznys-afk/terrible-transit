@@ -9,9 +9,9 @@ Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (1
 - [x] **First playable scene:** `Assets/Scenes/Demo.unity`, driver only.
 - [x] **Stops and passengers in the demo:** boarding, alighting, fares, moods. Numbers are provisional.
 - [ ] **Try the demo by hand:** keyboard and gamepad controls are not covered by automated tests.
-- [ ] **Demo next:** doors and conductor as playable stations, sound, end-of-route summary.
-- [ ] **Passenger seat counters:** `PassengerSimulation.Alight` on a still-boarding passenger processed by `BoardingFlow.RunQueue` would count their seat as freed although it was never taken. Not reachable in the demo.
-- [ ] **B01 benchmark isolation:** its jitter result depends on what used the default physics scene before it (1.15 cm alone, 4.27 cm after the demo test). The demo test now uses its own physics scene; the benchmark itself should too.
+- [x] **Doors and conductor as playable stations, end-of-route summary.** Passenger seat counter bug fixed.
+- [ ] **Demo next:** mechanic and entertainer stations, star rating and pay (E02), sound.
+- [ ] **B01 benchmark is not reliable:** its pass at 40 bodies depends on PhysX state; in its own physics scene it reads 4.48 cm (limit 2). Needs your decision: [DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md).
 
 The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence: [Reports/b01_profiler_evidence.md](Reports/b01_profiler_evidence.md).
 
