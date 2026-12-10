@@ -21,6 +21,8 @@ for lane in sorted(by):
         org = "NEW V3" if t["new"] else ("moved" if t["done"] != t["orig_done"] else "V2")
         L.append(f"| {t['id']} | {t['name'][:110]} | {lab(t['start'])} | {lab(t['done'])} | {t['float']} | {', '.join(t['deps']) or '-'} | {t['kind']} | {t['accept'][:100]} | {t['verify'][:80]} | {org} |")
     L.append("")
+extra = D/"Production/addendum_bus_layout_board.md"
+if extra.exists(): L += extra.read_text(encoding="utf-8").rstrip().split("\n")
 open(D/"V3_EXECUTION_BOARD.md","w").write("\n".join(L))
 
 # ---------- verification matrix
@@ -41,6 +43,8 @@ for fid,f in sorted(F.items()):
 L += ["","## Traceability check","",f"Features with no implementing task: {orphans or 'none'}", f"Features referencing unknown task IDs: {bad or 'none'}"]
 used=set(x for f in F.values() for x in f["tasks"]); unmapped=sorted(set(T)-used, key=tid_key)
 L += [f"Tasks that implement no feature (support/process tasks, expected for infrastructure): {len(unmapped)} - {', '.join(unmapped)}"]
+extra = D/"Production/addendum_bus_layout_matrix.md"
+if extra.exists(): L += extra.read_text(encoding="utf-8").rstrip().split("\n")
 open(D/"COMPLETE_VERIFICATION_MATRIX.md","w").write("\n".join(L))
 
 # ---------- changelog

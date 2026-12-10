@@ -243,3 +243,9 @@ Simulation says (average 4-player crew): S1 2.2 h, S2 4.1 h, S3 7.4 h versus tar
 - Final lists of event names, rank names, cosmetics, achievements (OD-05, OD-06). Counts per list exist in the tracker; exact content does not exist yet and is written by content tasks K02-K05 under owner review.
 - Tutorial script wording and tone guide.
 - Store copy and trailer plan (I08, G-lane).
+
+## 6. City Bus vehicle specification (proposed, DR-0004, owner approval pending)
+- Capacity: **24 passenger seats** (F-111) plus 2 standing places. The 33-seat, 12 m test model does not conform and is kept only as an art test.
+- Body 14.5 x 2.55 x 3.10 m, two kerb doors (the middle one with a ramp), eight physical crew stations, roof access through a hatch with guard rails.
+- Positions, dimensions and rules: [BUS_INTERIOR_AND_8_PLAYER_LAYOUT.md](BUS_INTERIOR_AND_8_PLAYER_LAYOUT.md).
+- Open: how the 10-seat minibus carries eight roles.

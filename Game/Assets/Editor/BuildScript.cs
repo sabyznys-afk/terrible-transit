@@ -39,6 +39,19 @@ namespace TerribleTransit.Build
             Debug.Log("Demo scene written: " + ScenePath + " with " + game.RouteChunks.Length + " route chunks");
         }
 
+        /// <summary>Writes the eight-station interior greybox scene (a design prototype, not part of the player build).</summary>
+        [MenuItem("Terrible Transit/Create bus layout greybox scene")]
+        public static void CreateLayoutScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            var camera = Camera.main; camera.transform.position = new Vector3(8f, 7f, 9f); camera.transform.LookAt(new Vector3(0f, 1f, 0f));
+            var box = new GameObject("BusGreybox").AddComponent<BusGreybox>();
+            box.Layout = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Layout/city_bus_layout.json") ?? throw new System.Exception("greybox: missing layout data");
+            box.PassengerPrefab = Prefab(ArtDir + "/Prefabs/WN_Passenger.prefab");
+            EditorSceneManager.SaveScene(scene, "Assets/Scenes/BusLayoutGreybox.unity");
+            Debug.Log("Greybox scene written");
+        }
+
         static GameObject Prefab(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? throw new System.Exception("demo scene: missing " + path);
 
         static Material Mat(string name, Color color)

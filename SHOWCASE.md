@@ -46,7 +46,7 @@ Bus, passenger and street were made with open-source tools (`Game/Assets/Art/WN/
 | Check | Result on `main` |
 |---|---|
 | Unity EditMode | 557 / 557 passed |
-| Unity PlayMode | 39 / 39 passed (one test fixed and rerun with the demo set) |
+| Unity PlayMode | 55 / 55 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.

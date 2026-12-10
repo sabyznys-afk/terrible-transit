@@ -1,5 +1,6 @@
 {
  "asset": "TT_CityBus",
+ "design_status": "art test only: 12 m, 33 seats, 0.56 m aisle; the City Bus specification is 24 seats and DR-0004 proposes a 14.5 m body",
  "file": "TT_CityBus.fbx",
  "bytes": 1464044,
  "sha256": "a31d2cef4dc0b4f4aa3886dd7b039114f635ae8fb7bfe9497b89495be91bc48d",
