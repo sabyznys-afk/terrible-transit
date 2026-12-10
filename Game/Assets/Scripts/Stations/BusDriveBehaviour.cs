@@ -14,6 +14,8 @@ namespace TerribleTransit.Stations
         public float SpeedLimitMps = 30f; public float StationEfficiency = 1f;
         /// <summary>When set, the station's real efficiency (1.0 manned / 0.6 Clunky Auto) overrides StationEfficiency.</summary>
         public DriverStation Station;
+        /// <summary>Interlock (doors open, parked): the bus is told to stand whatever the driver or Clunky Auto wants.</summary>
+        public bool Hold;
         DriverCommand _cmd;
 
         public IRouteSource Route { get; private set; }
@@ -30,7 +32,9 @@ namespace TerribleTransit.Stations
         void FixedUpdate()
         {
             if (Controller == null) return;
-            _cmd.AgeSec += Time.fixedDeltaTime; Controller.Tick(Time.fixedDeltaTime, _cmd, SpeedLimitMps, Station != null ? Station.Efficiency : StationEfficiency); Apply();
+            _cmd.AgeSec += Time.fixedDeltaTime;
+            if (Hold) { Controller.Tick(Time.fixedDeltaTime, default, 0f, StationRules.ClunkyAutoEfficiency); Apply(); return; }
+            Controller.Tick(Time.fixedDeltaTime, _cmd, SpeedLimitMps, Station != null ? Station.Efficiency : StationEfficiency); Apply();
         }
 
         void Apply()

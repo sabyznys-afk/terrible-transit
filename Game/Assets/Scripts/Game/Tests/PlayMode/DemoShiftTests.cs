@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using TerribleTransit.Passengers;
+using TerribleTransit.Stations;
 
 namespace TerribleTransit.Game.PlayModeTests
 {
@@ -8,13 +9,17 @@ namespace TerribleTransit.Game.PlayModeTests
         static readonly float[] Stops = { 100f, 300f, 500f };
         static void Hold(DemoShift s, float at, float speed, float seconds) { for (float t = 0; t < seconds; t += 0.1f) s.Tick(0.1f, at, speed, null); }
 
-        [Test] public void Halting_At_A_Stop_Boards_The_Waiting_Passengers_One_By_One_And_Collects_Fares()
+        static int Boarded(DemoShift s) => s.Sim.Agents.Count;
+
+        [Test] public void Halting_At_A_Stop_Opens_The_Door_Boards_One_By_One_And_Collects_Fares()
         {
             var s = new DemoShift(Stops); int waiting = s.Waiting(0).Count;
             Assert.That(waiting, Is.InRange(DemoShift.MinWaiting, DemoShift.MaxWaiting));
-            s.Tick(0.1f, 100f, 0f, null); Assert.AreEqual(0, s.DockedStop); Assert.Less(s.Aboard, waiting, "boarding takes time");
+            s.Tick(0.1f, 100f, 0f, null); Assert.AreEqual(0, s.DockedStop); Assert.AreEqual(DoorState.Opening, s.Door.State); Assert.AreEqual(0, s.Aboard, "door first");
             Hold(s, 100f, 0f, 20f);
-            Assert.AreEqual(waiting, s.Aboard); Assert.AreEqual(waiting * DemoShift.Fare, s.Fares); Assert.AreEqual(0, s.Waiting(0).Count); Assert.AreEqual(1, s.NextStop);
+            Assert.AreEqual(waiting, Boarded(s)); Assert.AreEqual(0, s.Waiting(0).Count); Assert.AreEqual(1, s.NextStop);
+            Assert.AreEqual(DoorState.Closed, s.Door.State, "automatic door closes when everybody is in");
+            Assert.Greater(s.Fares, 0); Assert.LessOrEqual(s.Fares, waiting * DemoShift.Fare);
         }
 
         [Test] public void Driving_Past_A_Stop_Counts_It_As_Missed_And_Leaves_People_Waiting()
@@ -24,19 +29,118 @@ namespace TerribleTransit.Game.PlayModeTests
             Hold(s, 150f, 10f, 1f); Assert.AreEqual(1, s.Missed); Assert.AreEqual(waiting, s.Waiting(0).Count);
         }
 
-        [Test] public void Driving_Off_During_Boarding_Leaves_The_Rest_Behind()
+        [Test] public void A_Manned_Door_Waits_For_The_Player_And_Jams_On_A_Boarder()
         {
-            var s = new DemoShift(Stops); int waiting = s.Waiting(0).Count;
-            s.Tick(0.1f, 100f, 0f, null); s.Tick(0.1f, 101f, 3f, null);
-            Assert.AreEqual(-1, s.DockedStop); Assert.IsFalse(s.Boarding); Assert.AreEqual(waiting, s.Aboard + s.Waiting(0).Count, "nobody vanishes");
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 30; i++) s.Tick(0.1f, 100f, 0f, null, doorManned: true);
+            Assert.AreEqual(DoorState.Closed, s.Door.State, "nothing happens by itself"); Assert.AreEqual(0, s.Aboard);
+            Assert.IsTrue(s.DoorAction(0f).IsOk);
+            for (int i = 0; i < 17; i++) s.Tick(0.1f, 100f, 0f, null, doorManned: true);
+            Assert.AreEqual(DoorState.Open, s.Door.State); Assert.IsTrue(s.Boarding);
+            s.DoorAction(0f); s.Tick(0.1f, 100f, 0f, null, doorManned: true);
+            Assert.AreEqual(DoorState.Jammed, s.Door.State);
+            Assert.IsFalse(s.DoorAction(10f).IsOk, "jammed");
+        }
+
+        [Test] public void The_Doors_Cannot_Open_While_Moving()
+        {
+            var s = new DemoShift(Stops); Assert.IsFalse(s.DoorAction(5f).IsOk); Assert.AreEqual(DoorState.Closed, s.Door.State);
+        }
+
+        [Test] public void A_Manned_Conductor_Takes_Every_Fare_By_Button_And_Settles_Disputes()
+        {
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 200; i++) s.Tick(0.1f, 100f, 0f, null, conductorManned: true);
+            int queued = s.Conductor.Queue.Count; Assert.AreEqual(Boarded(s), queued, "nobody pays by themselves"); Assert.AreEqual(0, s.Fares);
+            for (int i = 0; i < queued * 2 && s.Conductor.Queue.Count > 0; i++) s.ConductorAction();
+            Assert.AreEqual(0, s.Conductor.Queue.Count); Assert.AreEqual(0, s.Conductor.Escalations); Assert.Greater(s.Fares, 0);
+        }
+
+        [Test] public void An_Unmanned_Conductor_Loses_Disputes_And_The_Passenger_Gets_Upset()
+        {
+            // the dispute roll is random per passenger, so try seeds until one produces a dispute
+            for (ulong seed = 1; seed < 30; seed++)
+            {
+                var s = new DemoShift(Stops, seed); Hold(s, 100f, 0f, 40f);
+                if (s.Conductor.Escalations == 0) continue;
+                Assert.Less(s.Fares, Boarded(s) * DemoShift.Fare); return;
+            }
+            Assert.Fail("no seed produced a fare dispute");
         }
 
         [Test] public void At_The_Terminus_Everybody_Gets_Off()
         {
             var s = new DemoShift(Stops);
-            Hold(s, 100f, 0f, 20f); Hold(s, 300f, 0f, 20f); int boarded = s.Fares / DemoShift.Fare;
+            Hold(s, 100f, 0f, 20f); Assert.IsFalse(s.Finished); Hold(s, 300f, 0f, 20f); int boarded = Boarded(s);
             Hold(s, 500f, 0f, 5f);
-            Assert.AreEqual(0, s.Aboard); Assert.AreEqual(boarded, s.Delivered + s.LeftAngry); Assert.AreEqual(-1, s.NextStop);
+            Assert.AreEqual(0, s.Aboard); Assert.AreEqual(boarded, s.Delivered + s.LeftAngry); Assert.AreEqual(-1, s.NextStop); Assert.IsTrue(s.Finished);
+        }
+
+        [Test] public void Flooring_It_Overheats_The_Engine_And_The_Mechanic_Can_Cool_It()
+        {
+            var s = new DemoShift(Stops) { MechanicManned = true, Throttle01 = 1f };
+            for (int i = 0; i < 400 && !s.Mechanic.Overheating; i++) s.Tick(0.1f, 20f, 10f, null);
+            Assert.IsTrue(s.Mechanic.Overheating); Assert.Less(s.Mechanic.PowerFactor, 1f);
+            Assert.IsTrue(s.MechanicAction(10f).IsOk); Assert.IsFalse(s.Mechanic.Overheating); Assert.AreEqual(1f, s.Mechanic.PowerFactor);
+        }
+
+        [Test] public void Nobody_At_The_Engine_Still_Gets_A_Blown_Fuse_Replaced_Eventually()
+        {
+            var s = new DemoShift(Stops) { Throttle01 = 1f };
+            for (int i = 0; i < 600 && !s.Mechanic.FuseBlown; i++) s.Tick(0.1f, 20f, 10f, null);
+            Assert.IsTrue(s.Mechanic.FuseBlown); s.Throttle01 = 0f;
+            for (float t = 0; t < DemoShift.AutoRepairSec + 1f; t += 0.1f) s.Tick(0.1f, 20f, 10f, null);
+            Assert.IsFalse(s.Mechanic.FuseBlown);
+        }
+
+        [Test] public void The_Entertainer_Cycles_The_Music_And_An_Unmanned_Radio_Just_Plays()
+        {
+            var s = new DemoShift(Stops); s.Tick(0.1f, 0f, 0f, null); Assert.AreEqual(EntertainerMode.Radio, s.Entertainer.Mode);
+            s.EntertainerManned = true;
+            s.EntertainerAction(); Assert.AreEqual(EntertainerMode.Karaoke, s.Entertainer.Mode);
+            s.EntertainerAction(); Assert.AreEqual(EntertainerMode.Off, s.Entertainer.Mode);
+            s.Tick(0.1f, 0f, 0f, null); Assert.AreEqual(EntertainerMode.Off, s.Entertainer.Mode, "a manned booth stays as set");
+        }
+
+        [Test] public void A_Manned_Navigator_Sees_Further_Ahead()
+        {
+            var s = new DemoShift(Stops);
+            Assert.AreEqual(1, s.StopsAhead(0f).Count, "automatic: only the stop 100 m away");
+            s.NavigatorManned = true; Assert.AreEqual(2, s.StopsAhead(0f).Count, "manned: 100 m and 300 m");
+        }
+
+        [Test] public void Boarders_Bring_Luggage_That_The_Roof_Operator_Straps_And_It_Leaves_With_Them()
+        {
+            for (ulong seed = 1; seed < 30; seed++)
+            {
+                var s = new DemoShift(Stops, seed) { RoofManned = true }; Hold(s, 100f, 0f, 20f);
+                if (s.Roof.Items.Count == 0) continue;
+                Assert.AreEqual(s.Roof.Items.Count, s.Unstrapped);
+                while (s.StrapLuggage().IsOk) { }
+                Assert.AreEqual(0, s.Unstrapped);
+                Hold(s, 300f, 0f, 20f); Hold(s, 500f, 0f, 5f);
+                Assert.AreEqual(0, s.Roof.Items.Count, "nobody left aboard, nothing left on the roof"); return;
+            }
+            Assert.Fail("no seed brought luggage");
+        }
+
+        [Test] public void A_Complaint_Can_Be_Stamped_And_Lapses_If_Nobody_Does()
+        {
+            for (ulong seed = 1; seed < 60; seed++)
+            {
+                var s = new DemoShift(Stops, seed); Hold(s, 100f, 0f, 20f);
+                for (int i = 0; i < 300 && s.Complaints.Count == 0; i++) s.Tick(0.1f, 120f, DemoShift.PeeveSpeedMps + 3f, null);
+                if (s.Complaints.Count == 0) continue;
+                var c = s.Complaints[0]; Assert.IsTrue(c.Genuine, "the bus really was too fast");
+                int before = s.Complaints.Count; Assert.IsTrue(s.Rule(true).IsOk);
+                Assert.AreEqual(before - 1, s.Complaints.Count); Assert.AreEqual(1, s.Supervisor.Upheld);
+                // standing still: upset passengers may still escalate and add new ones, but none outlives its time
+                for (float t = 0; t < DemoShift.ComplaintSec + 1f; t += 0.1f) s.Tick(0.1f, 120f, 0f, null);
+                foreach (var left in s.Complaints) Assert.Less(left.Age, DemoShift.ComplaintSec);
+                for (float t = 0; t < 120f; t += 0.1f) s.Tick(0.1f, 120f, 0f, null);
+                Assert.AreEqual(0, s.Complaints.Count, "everybody calmed down"); return;
+            }
+            Assert.Fail("no seed produced a complaint");
         }
 
         [Test] public void Speeding_Makes_Passengers_Angry()

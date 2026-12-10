@@ -2,16 +2,23 @@ using System;
 using System.Collections.Generic;
 using TerribleTransit.Contracts;
 using TerribleTransit.Passengers;
+using TerribleTransit.Stations;
 
 namespace TerribleTransit.Game
 {
     /// <summary>
     /// Stops and passengers of the demo: who waits where, boarding and alighting when the bus halts at a stop, fares and moods.
-    /// Pure C#; the scene only draws it. Door and conductor are unmanned (Clunky Auto). All numbers are PROVISIONAL.
+    /// Pure C#; the scene only draws it. The door and the conductor run themselves (Clunky Auto) unless a player mans them.
+    /// All numbers are PROVISIONAL.
     /// </summary>
     public sealed class DemoShift
     {
+        public struct Complaint { public int PassengerId; public float SpeedKph, Lurch, Age; public bool Genuine; }
+        public const float LuggageChance = 0.35f, AutoStrapSec = 8f, ComplaintSec = 20f, UpheldCheer = 0.4f, WrongRulingUpset = 0.3f;
+
         public const float DockDistanceM = 12f, DockSpeedMps = 0.5f, AutoEfficiency = 0.6f, PeeveSpeedMps = 17f, PeeveLurchMps2 = 4f;
+        public const float DisputeChance = 0.2f, PassChance = 0.2f, DisputeUpset = 0.6f;
+        public const float CoolAmount = 30f, CoolAbove = 70f, ServiceBelow = 50f, AutoRepairSec = 10f;
         public const int Seats = 16, PrioritySeats = 4, Capacity = 24, Fare = 2, MinWaiting = 2, MaxWaiting = 6;
 
         readonly float[] _stops; readonly bool[] _done;
@@ -19,18 +26,42 @@ namespace TerribleTransit.Game
         readonly List<PassengerAgent> _pending = new List<PassengerAgent>();   // admitted at the door, not through it yet
         readonly Dictionary<string, float> _world = new Dictionary<string, float> { { "bus.noise", 40f }, { "bus.ramp_deployed", 1f } };
         readonly DeterministicRng _rng;
-        float _secPerBoarding, _boardTimer;
+        float _boardTimer;
+
+        float _fareTimer, _repairTimer, _strapTimer;
+        readonly List<Complaint> _complaints = new List<Complaint>();
+
+        public NavigatorLogic Navigator { get; } = new NavigatorLogic();
+        public RoofLogic Roof { get; } = new RoofLogic();
+        public SupervisorLogic Supervisor { get; } = new SupervisorLogic();
+        public IReadOnlyList<Complaint> Complaints => _complaints;
+        public bool NavigatorManned, RoofManned, SupervisorManned;
+        public int Unstrapped { get { int n = 0; foreach (var l in Roof.Items) if (!l.Strapped) n++; return n; } }
+
+        public MechanicLogic Mechanic { get; } = new MechanicLogic();
+        public EntertainerLogic Entertainer { get; } = new EntertainerLogic();
+        public bool MechanicManned, EntertainerManned;
+        /// <summary>How hard the engine is being pushed, 0..1.</summary>
+        public float Throttle01;
 
         public PassengerSimulation Sim { get; }
+        public DoorLogic Door { get; } = new DoorLogic();
+        public ConductorLogic Conductor { get; } = new ConductorLogic();
         public int StopCount => _stops.Length;
         public float StopDistance(int i) => _stops[i];
         public IReadOnlyList<PassengerAgent> Waiting(int stop) => _waiting[stop];
         public int Delivered { get; private set; }
         public int LeftAngry { get; private set; }
-        public int Fares { get; private set; }
+        public int Fares => Conductor.Collected;
         public int Missed { get; private set; }
         public int DockedStop { get; private set; } = -1;
         public bool Boarding => _pending.Count > 0;
+        /// <summary>Passenger id of the first unresolved fare dispute, or -1.</summary>
+        public int OpenDispute { get { foreach (var t in Conductor.Queue) if (t.Dispute == DisputeState.Open) return t.PassengerId; return -1; } }
+        public bool Served(int stop) => _done[stop];
+        /// <summary>Every stop has been served or passed.</summary>
+        public bool Finished => NextStop < 0;
+        public int DisputesLost => Conductor.Escalations;
         /// <summary>First stop that is neither served nor passed, or -1.</summary>
         public int NextStop { get { for (int i = 0; i < _done.Length; i++) if (!_done[i]) return i; return -1; } }
         public int Aboard { get { int n = 0; foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) n++; return n; } }
@@ -45,7 +76,13 @@ namespace TerribleTransit.Game
             _rng = new DeterministicRng(seed);
             Sim = new PassengerSimulation(new TerribleTransit.Contracts.Reference.BodyBudget(), seed);
             Sim.SetLayout(Seats, PrioritySeats, Capacity);
-            Sim.Escalated += (id, act) => { if (act == EscalationAction.LeaveEarly) LeftAngry++; };
+            Sim.Escalated += (id, act) =>
+            {
+                if (act == EscalationAction.LeaveEarly) LeftAngry++;
+                if (act == EscalationAction.Complain || act == EscalationAction.CallSupervisor) AddComplaint(id);
+            };
+            var events = new List<CallOut>(); for (int i = 0; i < _stops.Length; i++) events.Add(new CallOut { Key = i.ToString(), DistanceMeters = _stops[i] });
+            Navigator.SetEvents(events);
 
             var ids = new List<string>(PassengerBehaviours.ArchetypeIds); ids.Sort(StringComparer.Ordinal);
             int next = 1;
@@ -65,44 +102,181 @@ namespace TerribleTransit.Game
             }
         }
 
-        public void Tick(float dt, float busDistanceM, float speedMps, IBusState bus)
+        /// <summary>The manned door operator's button: open when closed, close when open. Closing on someone still boarding jams the door.</summary>
+        public Result DoorAction(float speedMps) =>
+            Door.State == DoorState.Open || Door.State == DoorState.Opening ? Door.Close() : Door.Open(speedMps);
+
+        /// <summary>The manned conductor's button: settle an open dispute first, otherwise take the next fare.</summary>
+        public Result ConductorAction()
+        {
+            int dispute = OpenDispute;
+            if (dispute >= 0) return Conductor.Resolve(dispute, true);
+            var r = Conductor.ServeNext();
+            return r.IsOk ? Result.Ok : r.AsResult();
+        }
+
+        /// <summary>The manned mechanic's button: fixes the most urgent thing that can be fixed right now.</summary>
+        public Result MechanicAction(float speedMps)
+        {
+            if (Mechanic.FuseBlown) return Mechanic.ReplaceFuse();
+            if (Mechanic.Heat > CoolAbove) return Mechanic.Cool(CoolAmount);
+            if (Mechanic.TyreHealth < ServiceBelow) return Mechanic.ReplaceTyre(speedMps);
+            if (Mechanic.Fuel < ServiceBelow) return Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+            return Result.Fail(ErrorCode.InvalidState, "nothing to fix");
+        }
+
+        /// <summary>The manned entertainer's button: off, radio, karaoke, off...</summary>
+        public Result EntertainerAction() => Entertainer.SetMode(
+            Entertainer.Mode == EntertainerMode.Off ? EntertainerMode.Radio : Entertainer.Mode == EntertainerMode.Radio ? EntertainerMode.Karaoke : EntertainerMode.Off);
+
+        void TickMechanic(float dt, float speedMps)
+        {
+            Mechanic.Update(dt, speedMps, Throttle01, MechanicManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
+            bool broken = Mechanic.FuseBlown || Mechanic.OutOfFuel || Mechanic.TyreFlat;
+            if (MechanicManned || !broken) { _repairTimer = 0f; return; }
+            _repairTimer += dt;
+            if (_repairTimer < AutoRepairSec) return;      // nobody on board to fix it: Clunky Auto gets there eventually
+            _repairTimer = 0f;
+            if (Mechanic.FuseBlown) Mechanic.ReplaceFuse();
+            if (Mechanic.TyreFlat) Mechanic.ReplaceTyre(speedMps);
+            if (Mechanic.OutOfFuel) Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+        }
+
+        void TickEntertainer(float dt)
+        {
+            // unmanned: the radio just plays
+            if (!EntertainerManned && Entertainer.Mode != EntertainerMode.Radio) Entertainer.SetMode(EntertainerMode.Radio);
+            Entertainer.Update(dt);
+            _world["bus.noise"] = Entertainer.NoiseLevel;
+            float efficiency = EntertainerManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
+            var agents = Sim.Agents;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                int id = agents[i].Id;                      // taste in music and noise tolerance follow from the id
+                Sim.AdjustMood(id, Entertainer.MoodPerSecond(id % 5, 50f + id % 4 * 10f, efficiency) * dt);
+            }
+        }
+
+        /// <summary>Stops ahead as (index, metres). A manned navigator looks further than Clunky Auto.</summary>
+        public List<KeyValuePair<int, float>> StopsAhead(float busDistanceM)
+        {
+            var list = new List<KeyValuePair<int, float>>();
+            foreach (var c in Navigator.ActiveCallOuts(busDistanceM, NavigatorManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency))
+                list.Add(new KeyValuePair<int, float>(int.Parse(c.Key), c.DistanceMeters));
+            return list;
+        }
+
+        /// <summary>The manned roof operator's button: strap the next loose piece.</summary>
+        public Result StrapLuggage()
+        {
+            foreach (var l in Roof.Items) if (!l.Strapped) return Roof.Strap(l.Id);
+            return Result.Fail(ErrorCode.InvalidState, "nothing loose");
+        }
+
+        /// <summary>The manned supervisor's stamp on the oldest complaint. Right and upheld cheers the passenger, a wrong ruling upsets them.</summary>
+        public Result Rule(bool uphold)
+        {
+            if (_complaints.Count == 0) return Result.Fail(ErrorCode.InvalidState, "no complaint");
+            var c = _complaints[0];
+            var r = Supervisor.Rule(new Violation { PassengerId = c.PassengerId, CardId = "demo" + c.PassengerId, Genuine = c.Genuine }, uphold);
+            if (!r.IsOk) return r;
+            _complaints.RemoveAt(0);
+            if (uphold != c.Genuine) Sim.Upset(c.PassengerId, WrongRulingUpset); else if (uphold) Sim.AdjustMood(c.PassengerId, UpheldCheer);
+            return r;
+        }
+
+        void AddComplaint(int id)
+        {
+            foreach (var x in _complaints) if (x.PassengerId == id) return;
+            foreach (var a in Sim.Agents)
+                if (a.Id == id)
+                {
+                    _world.TryGetValue("bus.speed", out var speed); _world.TryGetValue("bus.lurch", out var lurch);
+                    _complaints.Add(new Complaint { PassengerId = id, SpeedKph = speed * 3.6f, Lurch = lurch, Genuine = !a.Card.IsSatisfied(_world) });
+                    return;
+                }
+        }
+
+        void TickRoofAndSupervisor(float dt, float lurch)
+        {
+            var agents = Sim.Agents;
+            for (int i = 0; i < agents.Count; i++) if (agents[i].State == PassengerState.Alighted) Roof.Unload(agents[i].Id);
+            if (!RoofManned) { _strapTimer += dt; if (_strapTimer >= AutoStrapSec) { _strapTimer = 0f; StrapLuggage(); } }
+            Roof.ApplyAcceleration(lurch, RoofManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
+
+            Supervisor.Update(dt);
+            for (int i = _complaints.Count - 1; i >= 0; i--)
+            {
+                var c = _complaints[i]; c.Age += dt;
+                if (c.Age >= ComplaintSec) _complaints.RemoveAt(i); else _complaints[i] = c;   // nobody stamped it: it just lapses
+            }
+        }
+
+        public void Tick(float dt, float busDistanceM, float speedMps, IBusState bus, bool doorManned = false, bool conductorManned = false)
         {
             if (!(dt > 0f)) return;
-            bool still = speedMps < DockSpeedMps;
 
-            if (DockedStop >= 0 && (!still || Math.Abs(busDistanceM - _stops[DockedStop]) > DockDistanceM))
+            int docked = -1;
+            if (speedMps < DockSpeedMps)
+                for (int i = 0; i < _stops.Length; i++) if (Math.Abs(busDistanceM - _stops[i]) <= DockDistanceM) { docked = i; break; }
+            if (DockedStop >= 0 && docked != DockedStop)
             {
-                foreach (var a in _pending) _waiting[DockedStop].Add(a);   // drove off while they were still outside
-                _pending.Clear(); DockedStop = -1;
+                _waiting[DockedStop].AddRange(_pending);   // drove off while they were still outside
+                _pending.Clear();
             }
-
+            DockedStop = docked;
             for (int i = 0; i < _stops.Length; i++)
-            {
-                if (_done[i]) continue;
-                if (still && Math.Abs(busDistanceM - _stops[i]) <= DockDistanceM) Serve(i, bus);
-                else if (busDistanceM > _stops[i] + DockDistanceM) { _done[i] = true; Missed++; }
-            }
+                if (!_done[i] && busDistanceM > _stops[i] + DockDistanceM) { _done[i] = true; Missed++; }
 
-            if (_pending.Count > 0)
+            float doorEfficiency = doorManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
+            if (!doorManned)
             {
-                _boardTimer += dt;
-                while (_pending.Count > 0 && _boardTimer >= _secPerBoarding)
+                bool wanted = DockedStop >= 0 && (!_done[DockedStop] || _pending.Count > 0);
+                if (wanted && Door.State == DoorState.Closed) Door.Open(speedMps);
+                else if (!wanted && Door.State == DoorState.Open) Door.Close();
+            }
+            Door.Update(dt, _pending.Count > 0, doorEfficiency);
+
+            if (Door.State == DoorState.Open && DockedStop >= 0)
+            {
+                if (!_done[DockedStop]) Serve(DockedStop, bus);
+                if (_pending.Count > 0)
                 {
-                    _boardTimer -= _secPerBoarding;
-                    var a = _pending[0]; _pending.RemoveAt(0);
-                    if (Sim.Add(a).IsOk) Fares += Fare;
+                    float each = BoardingFlow.DoorSecPerPassenger / doorEfficiency;
+                    _boardTimer += dt;
+                    while (_pending.Count > 0 && _boardTimer >= each) { _boardTimer -= each; var a = _pending[0]; _pending.RemoveAt(0); Board(a); }
                 }
             }
+
+            float conductorEfficiency = conductorManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
+            if (!conductorManned)
+            {
+                _fareTimer += dt;
+                if (_fareTimer >= BoardingFlow.FareSecPerPassenger / conductorEfficiency) { _fareTimer = 0f; Conductor.ServeNext(); }
+            }
+            Conductor.Update(dt, conductorEfficiency, id => Sim.Upset(id, DisputeUpset));
+
+            TickMechanic(dt, speedMps);
+            TickEntertainer(dt);
 
             _world["bus.speed"] = speedMps;
             var acc = bus != null ? bus.LocalAcceleration : default;
             _world["bus.lurch"] = (float)Math.Sqrt(acc.X * acc.X + acc.Z * acc.Z);
             Sim.Step(dt, _world, bus);
+            TickRoofAndSupervisor(dt, _world["bus.lurch"]);
+        }
+
+        void Board(PassengerAgent a)
+        {
+            if (!Sim.Add(a).IsOk) return;
+            if (_rng.NextFloat() < LuggageChance) Roof.Load(new Luggage { Id = a.Id, MassKg = 8f + 12f * _rng.NextFloat(), HeightM = 0.3f + 0.4f * _rng.NextFloat() });
+            bool disputes = _rng.NextFloat() < DisputeChance;
+            Conductor.Enqueue(new FareTicket { PassengerId = a.Id, Fare = Fare, Disputes = disputes, HasPass = !disputes && _rng.NextFloat() < PassChance });
         }
 
         void Serve(int stop, IBusState bus)
         {
-            _done[stop] = true; DockedStop = stop;
+            _done[stop] = true; Supervisor.NewStop();
             if (stop == _stops.Length - 1)
             {
                 var all = new List<int>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) all.Add(a.Id);
@@ -117,7 +291,7 @@ namespace TerribleTransit.Game
             if (!run.IsOk || run.Value.Boarded == 0) return;
             _waiting[stop].Clear();
             foreach (var a in queue) if (a.BoardIndex >= 0) _pending.Add(a); else _waiting[stop].Add(a);
-            _secPerBoarding = run.Value.DurationSec / run.Value.Boarded; _boardTimer = 0f;
+            _boardTimer = 0f;
         }
     }
 }
