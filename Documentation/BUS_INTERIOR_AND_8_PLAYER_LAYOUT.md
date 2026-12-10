@@ -2,7 +2,7 @@
 
 Date: 2026-12-10. Decision record: [DR-0004](Decisions/DR-0004-city-bus-14m5-eight-station-layout.md).
 
-**Status: recommended design, built as a Unity greybox and tested in geometry. Not approved by the owner, not played by anyone, and not in the playable demo** (the demo still uses the 12 m test model).
+**Status: layout approved by the owner on 2026-12-10 (DR-0004), tested in geometry, not played by anyone.**
 
 Single source of numbers: [`Game/Assets/Layout/city_bus_layout.json`](../Game/Assets/Layout/city_bus_layout.json). The greybox, the tests, the drawings and the station table are all generated from it:
 
@@ -150,7 +150,7 @@ Greybox scene: `Assets/Scenes/BusLayoutGreybox.unity` (menu "Terrible Transit > 
 
 ## 10. Open risks and decisions
 
-1. **Owner approval of 14.5 m** (changes the City Bus from the 12 m class).
+1. (closed) 14.5 m approved on 2026-12-10.
 2. **Minibus (10 seats) cannot hold eight stations at this scale.** It is the first-stage vehicle, so the design must say which stations double up there, or the minibus grows.
 3. Regional (32) and Highway (40) coaches must be re-planned with the same rule; they will not be shorter than this.
 4. Passenger-versus-crew collision rule and where more than 2 standing passengers go.

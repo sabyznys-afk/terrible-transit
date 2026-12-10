@@ -6,7 +6,7 @@ This records evidence for the spatial design only. It does not raise the status 
 
 | Item | Planned | Implemented | Automated test | Human verified |
 |---|---|---|---|---|
-| 14.5 m layout, 24 seats (F-111 spatial) | yes, awaiting approval | greybox only | yes: BusLayoutPlayModeTests | no |
+| 14.5 m layout, 24 seats (F-111 spatial) | yes, layout approved 2026-12-10 | greybox only | yes: BusLayoutPlayModeTests | no |
 | Eight station positions, reach, sight lines (F-030 to F-037 spatial) | yes | greybox only | yes | no |
 | Seats and doors reachable past a full crew (F-053 spatial) | yes | greybox only | yes, geometry search; no passenger movement | no |
 | Roof access and work spot (F-035 spatial) | yes | greybox only | yes, geometry sweep; no climbing | no |

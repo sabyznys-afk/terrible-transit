@@ -1,6 +1,6 @@
 # City bus size: 12 m, 14.5 m or 18 m articulated
 
-Date: 2026-12-10. Input for the owner's decision on [DR-0004](Decisions/DR-0004-city-bus-14m5-eight-station-layout.md). **Nothing here is decided.**
+Date: 2026-12-10. Input for [DR-0004](Decisions/DR-0004-city-bus-14m5-eight-station-layout.md). **The owner approved 14.5 m on 2026-12-10.**
 
 ## 1. How they were compared
 All three are Unity greybox layouts built by the same component and measured by the same test (`BusComparisonPlayModeTests`): same station bays, same seat size and 0.75 m row pitch, same capsules (crew 0.60 x 1.80 m, passenger 0.44 m), same camera. The 12 m and 18 m layouts are generated from the 14.5 m one by `Tools/Layout/make_variants.py`. Raw output: [Reports/bus_comparison.md](../Reports/bus_comparison.md).
@@ -63,4 +63,4 @@ If 14.5 m is rejected, the honest choices are: fewer seats (12 m), or crew stati
 - Players cannot pass each other side by side, and that is acceptable.
 - A tri-axle 14.5 m body is acceptable for the game's streets.
 
-Approval is a written yes or no. Until then no 14.5 m production model is started.
+Approved 2026-12-10; the production model was started after that.

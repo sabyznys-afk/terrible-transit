@@ -235,7 +235,7 @@ Critical chain (zero-float path to the RC checklist): T001 -> T002 -> J01 -> J12
 
 | ID | Task | Depends on | Acceptance |
 |---|---|---|---|
-| BL-01 | Owner approves or rejects the 14.5 m City Bus | DR-0004 | Decision recorded |
+| BL-01 | Done 2026-12-10: owner approved the 14.5 m City Bus | DR-0004 | Decision recorded |
 | BL-02 | Build the 14.5 m, 24-seat city bus art with station furniture, LODs, colliders, pivots, anchors (part of G05) | BL-01 | Layout tests pass against the model's colliders |
 | BL-03 | Crew movement and ladder climbing in the bus frame (part of A03) | BL-01 | Eight bots reach their stations in a lurching bus |
 | BL-04 | Host-side station distance rule, radius 0.5 m (part of C05, A15) | BL-01 | Claims from outside the zone are denied |

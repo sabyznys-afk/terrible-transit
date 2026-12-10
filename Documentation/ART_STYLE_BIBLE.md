@@ -1,6 +1,6 @@
 # Visual design specification: "Toybox Transit" (G01)
 
-Date: 2026-12-10. **Status: proposal for the owner. G01 is not done until the owner approves it.**
+Date: 2026-12-10. **Status: direction approved by the owner on 2026-12-10 (DR-0005). No asset is approved by that.**
 
 This document states the intended look first (sections 1 to 8) and then judges the existing assets against it (section 10). Where an existing asset disagrees with the intent, the asset changes, not the intent.
 

@@ -244,7 +244,7 @@ Simulation says (average 4-player crew): S1 2.2 h, S2 4.1 h, S3 7.4 h versus tar
 - Tutorial script wording and tone guide.
 - Store copy and trailer plan (I08, G-lane).
 
-## 6. City Bus vehicle specification (proposed, DR-0004, owner approval pending)
+## 6. City Bus vehicle specification (approved 2026-12-10, DR-0004)
 - Capacity: **24 passenger seats** (F-111) plus 2 standing places. The 33-seat, 12 m test model does not conform and is kept only as an art test.
 - Body 14.5 x 2.55 x 3.10 m, two kerb doors (the middle one with a ramp), eight physical crew stations, roof access through a hatch with guard rails.
 - Positions, dimensions and rules: [BUS_INTERIOR_AND_8_PLAYER_LAYOUT.md](BUS_INTERIOR_AND_8_PLAYER_LAYOUT.md).

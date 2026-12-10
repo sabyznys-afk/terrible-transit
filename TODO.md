@@ -12,8 +12,8 @@ Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (1
 - [x] **Doors and conductor as playable stations, end-of-route summary.** Passenger seat counter bug fixed.
 - [x] **Mechanic and entertainer in the demo:** engine heat, fuel, tyres, fuse; radio and karaoke change moods.
 - [x] **All eight stations are playable in the demo** (first rough version).
-- [ ] **Your decision: 14.5 m city bus** with eight crew stations ([comparison](Documentation/BUS_SIZE_COMPARISON.md), [layout](Documentation/BUS_INTERIOR_AND_8_PLAYER_LAYOUT.md), [DR-0004](Documentation/Decisions/DR-0004-city-bus-14m5-eight-station-layout.md)). Greybox built and tested; follow-ups BL-01 to BL-06 are in the execution board.
-- [ ] **Your approval: visual design specification** ([style](Documentation/ART_STYLE_BIBLE.md), [passengers](Documentation/PASSENGER_PRODUCTION_PLAN.md), [tracker](Documentation/ART_PRODUCTION_TRACKER.md)). Production art waits for it.
+- [x] **Decided (2026-12-10): 14.5 m city bus** with eight crew stations ([DR-0004](Documentation/Decisions/DR-0004-city-bus-14m5-eight-station-layout.md)) and the **Toybox Transit** style ([DR-0005](Documentation/Decisions/DR-0005-g01-toybox-transit-art-direction.md)).
+- [ ] **G01 production art:** bus, passengers, city revision, HUD ([tracker](Documentation/ART_PRODUCTION_TRACKER.md)). Nothing is production until it passes all seven gates and you approve it.
 - [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.
 - [ ] **Star rating and pay (E02):** blocked until E01 is closed and you choose the Stars rule (OD-01; three candidates in `Tools/Simulation/economy_sim.py`).
 - [ ] **B01 benchmark is not reliable:** its pass at 40 bodies depends on PhysX state; in its own physics scene it reads 4.48 cm (limit 2). Left as is for now by your decision: [DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md).
@@ -23,7 +23,7 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 ## Art pipeline (WN01)
 
 - [x] Tools pinned and installed, Goal Planner set up, three asset proofs imported into Unity ([matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md), [recipes](ASSET_PIPELINE_RECIPES/README.md)).
-- [x] Bus, passenger and street are in the demo (your go-ahead, 2026-12-10). The art style bible (G01) is still open.
+- [x] Bus, passenger and street are in the demo (your go-ahead, 2026-12-10). The art style bible (G01) was approved later the same day (DR-0005).
 - [ ] Demo art: sitting and walking passengers, more passenger models, measure frame time on a weak PC.
 - [ ] Textures for street and bus; fix rock colour and the Potemkin corner facing; passenger Humanoid retargeting.
 - [ ] Legal check of output rights from the GPL modelling tool (Sculta) before release.
