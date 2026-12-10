@@ -93,6 +93,10 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNull(game.BusVisual.GetComponentInChildren<CapsuleCollider>(), "passenger figures have no colliders");
             Assert.Greater(game.BusVisual.GetComponentsInChildren<MeshFilter>().Length, 10, "figures are drawn in the bus");
             Assert.AreEqual("", game.Summary(), "route not finished yet");
+            game.TakeStation(StationId.Entertainer); var mode = game.Shift.Entertainer.Mode; game.StationAction();
+            Assert.AreNotEqual(mode, game.Shift.Entertainer.Mode, "the action button reaches the manned station");
+            game.TakeStation(StationId.Mechanic); Assert.AreEqual(StationId.Mechanic, game.Station);
+            game.TakeStation(StationId.Driver); yield return null; yield return null;
             input.Brake = 0f;
 
             input.Throttle = 1f; yield return Sim(4f);

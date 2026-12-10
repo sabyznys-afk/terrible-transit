@@ -168,6 +168,9 @@ namespace TerribleTransit.Passengers
         /// <summary>One-off mood hit from outside the rule card (e.g. a fare dispute nobody handled). Unknown or alighted ids are ignored.</summary>
         public void Upset(int id, float amount) { if (!(amount > 0f)) return; foreach (var a in _agents) if (a.Id == id && a.State != PassengerState.Alighted) a.Mood = Math.Max(0f, a.Mood - amount); }
 
+        /// <summary>Continuous mood change from outside the rule card (music, announcements). Unknown or alighted ids and NaN are ignored.</summary>
+        public void AdjustMood(int id, float delta) { if (float.IsNaN(delta) || float.IsInfinity(delta)) return; foreach (var a in _agents) if (a.Id == id && a.State != PassengerState.Alighted) a.Mood = Math.Max(0f, Math.Min(1f, a.Mood + delta)); }
+
         public void Alight(int id) { foreach (var a in _agents) if (a.Id == id) { if (a.State == PassengerState.Alighted) return; if (a.State != PassengerState.Boarding) { if (a.HoldsPrioritySeat) _priorityTaken--; else if (a.HoldsSeat) _normalTaken--; } /* a boarder's spot (e.g. from BoardingFlow.RunQueue) was never counted */ a.HoldsSeat = a.HoldsPrioritySeat = a.BlockingDoor = false; a.State = PassengerState.Alighted; if (a.IsActive) { _budget.Release(id); a.Tier = SimTier.Kinematic; } } }
     }
 }

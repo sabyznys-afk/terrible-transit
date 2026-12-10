@@ -15,6 +15,7 @@ namespace TerribleTransit.Game
     {
         public const float DockDistanceM = 12f, DockSpeedMps = 0.5f, AutoEfficiency = 0.6f, PeeveSpeedMps = 17f, PeeveLurchMps2 = 4f;
         public const float DisputeChance = 0.2f, PassChance = 0.2f, DisputeUpset = 0.6f;
+        public const float CoolAmount = 30f, CoolAbove = 70f, ServiceBelow = 50f, AutoRepairSec = 10f;
         public const int Seats = 16, PrioritySeats = 4, Capacity = 24, Fare = 2, MinWaiting = 2, MaxWaiting = 6;
 
         readonly float[] _stops; readonly bool[] _done;
@@ -24,7 +25,13 @@ namespace TerribleTransit.Game
         readonly DeterministicRng _rng;
         float _boardTimer;
 
-        float _fareTimer;
+        float _fareTimer, _repairTimer;
+
+        public MechanicLogic Mechanic { get; } = new MechanicLogic();
+        public EntertainerLogic Entertainer { get; } = new EntertainerLogic();
+        public bool MechanicManned, EntertainerManned;
+        /// <summary>How hard the engine is being pushed, 0..1.</summary>
+        public float Throttle01;
 
         public PassengerSimulation Sim { get; }
         public DoorLogic Door { get; } = new DoorLogic();
@@ -91,6 +98,48 @@ namespace TerribleTransit.Game
             return r.IsOk ? Result.Ok : r.AsResult();
         }
 
+        /// <summary>The manned mechanic's button: fixes the most urgent thing that can be fixed right now.</summary>
+        public Result MechanicAction(float speedMps)
+        {
+            if (Mechanic.FuseBlown) return Mechanic.ReplaceFuse();
+            if (Mechanic.Heat > CoolAbove) return Mechanic.Cool(CoolAmount);
+            if (Mechanic.TyreHealth < ServiceBelow) return Mechanic.ReplaceTyre(speedMps);
+            if (Mechanic.Fuel < ServiceBelow) return Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+            return Result.Fail(ErrorCode.InvalidState, "nothing to fix");
+        }
+
+        /// <summary>The manned entertainer's button: off, radio, karaoke, off...</summary>
+        public Result EntertainerAction() => Entertainer.SetMode(
+            Entertainer.Mode == EntertainerMode.Off ? EntertainerMode.Radio : Entertainer.Mode == EntertainerMode.Radio ? EntertainerMode.Karaoke : EntertainerMode.Off);
+
+        void TickMechanic(float dt, float speedMps)
+        {
+            Mechanic.Update(dt, speedMps, Throttle01, MechanicManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
+            bool broken = Mechanic.FuseBlown || Mechanic.OutOfFuel || Mechanic.TyreFlat;
+            if (MechanicManned || !broken) { _repairTimer = 0f; return; }
+            _repairTimer += dt;
+            if (_repairTimer < AutoRepairSec) return;      // nobody on board to fix it: Clunky Auto gets there eventually
+            _repairTimer = 0f;
+            if (Mechanic.FuseBlown) Mechanic.ReplaceFuse();
+            if (Mechanic.TyreFlat) Mechanic.ReplaceTyre(speedMps);
+            if (Mechanic.OutOfFuel) Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+        }
+
+        void TickEntertainer(float dt)
+        {
+            // unmanned: the radio just plays
+            if (!EntertainerManned && Entertainer.Mode != EntertainerMode.Radio) Entertainer.SetMode(EntertainerMode.Radio);
+            Entertainer.Update(dt);
+            _world["bus.noise"] = Entertainer.NoiseLevel;
+            float efficiency = EntertainerManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
+            var agents = Sim.Agents;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                int id = agents[i].Id;                      // taste in music and noise tolerance follow from the id
+                Sim.AdjustMood(id, Entertainer.MoodPerSecond(id % 5, 50f + id % 4 * 10f, efficiency) * dt);
+            }
+        }
+
         public void Tick(float dt, float busDistanceM, float speedMps, IBusState bus, bool doorManned = false, bool conductorManned = false)
         {
             if (!(dt > 0f)) return;
@@ -134,6 +183,9 @@ namespace TerribleTransit.Game
                 if (_fareTimer >= BoardingFlow.FareSecPerPassenger / conductorEfficiency) { _fareTimer = 0f; Conductor.ServeNext(); }
             }
             Conductor.Update(dt, conductorEfficiency, id => Sim.Upset(id, DisputeUpset));
+
+            TickMechanic(dt, speedMps);
+            TickEntertainer(dt);
 
             _world["bus.speed"] = speedMps;
             var acc = bus != null ? bus.LocalAcceleration : default;

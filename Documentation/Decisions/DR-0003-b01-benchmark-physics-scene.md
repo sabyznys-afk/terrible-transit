@@ -1,6 +1,6 @@
 # DR-0003: Which physics scene the B01 pile benchmark is judged in
 
-Status: **open, needs the owner**. Date: 2026-12-10.
+Status: **deferred by the owner on 2026-12-10**: the benchmark stays as it is for now. The finding below stands. Date: 2026-12-10.
 
 ## What was measured
 
@@ -25,5 +25,5 @@ The current pass is therefore not evidence that the gate is met. A dedicated sce
 2. Keep the default scene and accept that the result depends on test order.
 3. Judge several seeds or layouts and gate on a percentile instead of the maximum.
 
-Until decided, the benchmark is unchanged. To apply option 1, create the scene with `LocalPhysicsMode.Physics3D` in `Run`
+The benchmark is unchanged. To apply option 1, create the scene with `LocalPhysicsMode.Physics3D` in `Run`
 and step it with `scene.GetPhysicsScene().Simulate`.

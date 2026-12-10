@@ -76,6 +76,32 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(0, s.Aboard); Assert.AreEqual(boarded, s.Delivered + s.LeftAngry); Assert.AreEqual(-1, s.NextStop); Assert.IsTrue(s.Finished);
         }
 
+        [Test] public void Flooring_It_Overheats_The_Engine_And_The_Mechanic_Can_Cool_It()
+        {
+            var s = new DemoShift(Stops) { MechanicManned = true, Throttle01 = 1f };
+            for (int i = 0; i < 400 && !s.Mechanic.Overheating; i++) s.Tick(0.1f, 20f, 10f, null);
+            Assert.IsTrue(s.Mechanic.Overheating); Assert.Less(s.Mechanic.PowerFactor, 1f);
+            Assert.IsTrue(s.MechanicAction(10f).IsOk); Assert.IsFalse(s.Mechanic.Overheating); Assert.AreEqual(1f, s.Mechanic.PowerFactor);
+        }
+
+        [Test] public void Nobody_At_The_Engine_Still_Gets_A_Blown_Fuse_Replaced_Eventually()
+        {
+            var s = new DemoShift(Stops) { Throttle01 = 1f };
+            for (int i = 0; i < 600 && !s.Mechanic.FuseBlown; i++) s.Tick(0.1f, 20f, 10f, null);
+            Assert.IsTrue(s.Mechanic.FuseBlown); s.Throttle01 = 0f;
+            for (float t = 0; t < DemoShift.AutoRepairSec + 1f; t += 0.1f) s.Tick(0.1f, 20f, 10f, null);
+            Assert.IsFalse(s.Mechanic.FuseBlown);
+        }
+
+        [Test] public void The_Entertainer_Cycles_The_Music_And_An_Unmanned_Radio_Just_Plays()
+        {
+            var s = new DemoShift(Stops); s.Tick(0.1f, 0f, 0f, null); Assert.AreEqual(EntertainerMode.Radio, s.Entertainer.Mode);
+            s.EntertainerManned = true;
+            s.EntertainerAction(); Assert.AreEqual(EntertainerMode.Karaoke, s.Entertainer.Mode);
+            s.EntertainerAction(); Assert.AreEqual(EntertainerMode.Off, s.Entertainer.Mode);
+            s.Tick(0.1f, 0f, 0f, null); Assert.AreEqual(EntertainerMode.Off, s.Entertainer.Mode, "a manned booth stays as set");
+        }
+
         [Test] public void Speeding_Makes_Passengers_Angry()
         {
             var s = new DemoShift(Stops);

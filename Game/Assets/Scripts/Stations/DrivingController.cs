@@ -19,6 +19,8 @@ namespace TerribleTransit.Stations
         public DriverLogic Driver { get; } = new DriverLogic();
         public HandlingProfile Profile { get; private set; }
         public bool Degraded { get; private set; }
+        /// <summary>0..1 share of the requested speed the vehicle can deliver (mechanical faults).</summary>
+        public float Power { get; set; } = 1f;
         public DriverOutput LastOutput { get; private set; }
 
         public DrivingController(BusRouteFollower bus, HandlingProfile profile)
@@ -36,7 +38,7 @@ namespace TerribleTransit.Stations
             Degraded = stationEfficiency >= 0.999f && !usable;
             float eff = usable ? stationEfficiency : StationRules.ClunkyAutoEfficiency;
             var o = Driver.Compute(usable ? cmd.Input : default, speedLimitMps, eff, dt);
-            LastOutput = o; Bus.TargetSpeedMps = o.TargetSpeedMps; Bus.SteerCommand = o.Steer; Bus.Step(dt);
+            LastOutput = o; Bus.TargetSpeedMps = o.TargetSpeedMps * Num.Clamp01(Power); Bus.SteerCommand = o.Steer; Bus.Step(dt);
         }
     }
 }
