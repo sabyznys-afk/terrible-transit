@@ -24,6 +24,14 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 | R | Start | restart the route |
 | Esc | | quit |
 
+## First art tests (not in the demo yet)
+
+A bus, an animated passenger and a city street made with open-source tools and imported into Unity. They live in `Game/Assets/Art/WN/` as separate proof scenes; the playable demo above still uses boxes.
+
+![Unity render: the test bus at a stop in the test street](Reports/asset_pipeline/unity/street_bus_stop.png)
+
+*Rendered by Unity from `WN_StreetProof.unity`. Flat colours, no textures on the street, blank building backs. Details: [tool compatibility matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md).*
+
 ## What works in code today
 
 | Area | What exists | Not there yet |

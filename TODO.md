@@ -18,6 +18,13 @@ Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (1
 
 The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence: [Reports/b01_profiler_evidence.md](Reports/b01_profiler_evidence.md).
 
+## Art pipeline (WN01)
+
+- [x] Tools pinned and installed, Goal Planner set up, three asset proofs imported into Unity ([matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md), [recipes](ASSET_PIPELINE_RECIPES/README.md)).
+- [ ] Look at the proof scenes by eye and decide on the art style (G01) before using them in the demo.
+- [ ] Textures for street and bus; fix rock colour and the Potemkin corner facing; passenger Humanoid retargeting.
+- [ ] Legal check of output rights from the GPL modelling tool (Sculta) before release.
+
 ## In progress
 
 - [ ] A02 lobby: real screens, Unity Transport then Steam, late join, host migration
