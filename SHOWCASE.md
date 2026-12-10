@@ -2,7 +2,7 @@
 
 A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone works a station on one badly run bus.
 
-> **State (2026-12-09): early development.** There is a first drivable demo with placeholder boxes: drive the route, stop at stops, pick up passengers. No art, no sound and no multiplayer yet.
+> **State (2026-12-10): early development.** There is a first drivable demo with test art: drive the route, stop at stops, pick up passengers, man any of the eight stations. No sound and no multiplayer yet.
 
 ![Demo: the bus halted at a stop with four passengers aboard](docs/img/demo.png)
 
@@ -10,7 +10,7 @@ A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone 
 
 ## Play the demo
 
-Stop within 12 m of a yellow stop sign: the doors open, people get off and board one at a time, and their fares are collected. The bus cannot move until the doors are closed. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The bus has no roof so you can see inside.
+Stop within 12 m of a bus stop: the doors open, people get off and board one at a time, and their fares are collected. The bus cannot move until the doors are closed. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The roof is taken off the bus so you can see inside.
 
 Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play. To build a Windows executable (`Game/Build/TerribleTransit.exe`), run `Tools/Build/run_unity.ps1 -Mode build`.
 
@@ -24,13 +24,9 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 | R | Start | restart the route |
 | Esc | | quit |
 
-## First art tests (not in the demo yet)
+## About the art
 
-A bus, an animated passenger and a city street made with open-source tools and imported into Unity. They live in `Game/Assets/Art/WN/` as separate proof scenes; the playable demo above still uses boxes.
-
-![Unity render: the test bus at a stop in the test street](Reports/asset_pipeline/unity/street_bus_stop.png)
-
-*Rendered by Unity from `WN_StreetProof.unity`. Flat colours, no textures on the street, blank building backs. Details: [tool compatibility matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md).*
+Bus, passenger and street were made with open-source tools (`Game/Assets/Art/WN/`). They are test art: flat colours, one passenger model with no sitting or walking in the game, blank building backs, and the performance has not been measured. Details: [tool compatibility matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md).
 
 ## What works in code today
 

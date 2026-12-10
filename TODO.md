@@ -21,7 +21,8 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 ## Art pipeline (WN01)
 
 - [x] Tools pinned and installed, Goal Planner set up, three asset proofs imported into Unity ([matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md), [recipes](ASSET_PIPELINE_RECIPES/README.md)).
-- [ ] Look at the proof scenes by eye and decide on the art style (G01) before using them in the demo.
+- [x] Bus, passenger and street are in the demo (your go-ahead, 2026-12-10). The art style bible (G01) is still open.
+- [ ] Demo art: sitting and walking passengers, more passenger models, measure frame time on a weak PC.
 - [ ] Textures for street and bus; fix rock colour and the Potemkin corner facing; passenger Humanoid retargeting.
 - [ ] Legal check of output rights from the GPL modelling tool (Sculta) before release.
 

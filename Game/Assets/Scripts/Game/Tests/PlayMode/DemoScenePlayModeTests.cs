@@ -79,6 +79,12 @@ namespace TerribleTransit.Game.PlayModeTests
             if (game.Shift.Door.State == DoorState.Closed) game.StationAction();
             yield return Sim(15f);
             Assert.AreEqual(DoorState.Open, game.Shift.Door.State, "a manned door stays open");
+            Assert.AreEqual(1f, game.BusArt.Open, "the door leaves are drawn open");
+            var street = GameObject.Find("Street");
+            Assert.Greater(street.GetComponentsInChildren<MeshRenderer>().Length, 200, "street art along the route");
+            Assert.IsEmpty(street.GetComponentsInChildren<Collider>(), "scenery has no colliders");
+            Assert.IsEmpty(game.BusVisual.GetComponentsInChildren<Collider>(), "the bus model is picture only");
+            Assert.Greater(game.BusVisual.GetComponentsInChildren<SkinnedMeshRenderer>().Length, 0, "passenger models aboard");
             Assert.AreEqual(0f, game.Bus.Controller.Bus.SpeedKph, 0.5f, "parked at the stop for the picture");
             Save(game);
             game.TakeStation(StationId.Driver); input.Brake = 0f; input.Throttle = 1f; float held = game.BusDistance; yield return Sim(2f);
@@ -90,7 +96,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(0, game.Shift.Conductor.Queue.Count);
             game.TakeStation(StationId.Driver); input.Brake = 1f; yield return null; yield return null;
             Assert.Greater(game.Shift.Aboard, 0, "passengers boarded"); Assert.Greater(game.Shift.Fares, 0);
-            Assert.IsNull(game.BusVisual.GetComponentInChildren<CapsuleCollider>(), "passenger figures have no colliders");
+            Assert.IsEmpty(game.BusVisual.GetComponentsInChildren<Collider>(), "passenger figures have no colliders");
             Assert.Greater(game.BusVisual.GetComponentsInChildren<MeshFilter>().Length, 10, "figures are drawn in the bus");
             Assert.AreEqual("", game.Summary(), "route not finished yet");
             game.TakeStation(StationId.Entertainer); var mode = game.Shift.Entertainer.Mode; game.StationAction();

@@ -14,6 +14,7 @@ namespace TerribleTransit.Build
     {
         public const string ScenePath = "Assets/Scenes/Demo.unity";
         const string RouteDir = "Assets/Routes/Stage1/RouteA_DowntownLoop";
+        const string ArtDir = "Assets/Art/WN";
 
         [MenuItem("Terrible Transit/Create demo scene")]
         public static void CreateDemoScene()
@@ -25,20 +26,20 @@ namespace TerribleTransit.Build
             game.StringsEn = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UI/Localization/Tables/en.txt");
             game.StringsCs = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UI/Localization/Tables/cs.txt");
             game.RoadMaterial = Mat("Road", new Color(0.16f, 0.16f, 0.18f));
-            game.BlockMaterial = Mat("Block", new Color(0.62f, 0.60f, 0.55f));
-            game.StopMaterial = Mat("Stop", new Color(0.95f, 0.75f, 0.10f));
             game.GroundMaterial = Mat("Ground", new Color(0.30f, 0.42f, 0.26f));
-            game.BusMaterial = Mat("Bus", new Color(0.85f, 0.30f, 0.12f));
-            game.GlassMaterial = Mat("Glass", new Color(0.20f, 0.32f, 0.45f));
-            game.WheelMaterial = Mat("Wheel", new Color(0.06f, 0.06f, 0.06f));
-            game.PassengerMaterial = Mat("Passenger", new Color(0.20f, 0.70f, 0.75f));
-            game.AngryMaterial = Mat("Angry", new Color(0.90f, 0.08f, 0.08f));
+            game.BusPrefab = Prefab(ArtDir + "/Prefabs/TT_CityBus.prefab");
+            game.PassengerPrefab = Prefab(ArtDir + "/Prefabs/WN_Passenger.prefab");
+            game.StreetModules = Directory.GetFiles(ArtDir + "/Prefabs/Street", "*.prefab").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => Prefab(p.Replace('\\', '/'))).ToArray();
+            game.StreetLayout = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtDir + "/Street/layout.json");
+            if (game.StreetLayout == null || game.StreetModules.Length == 0) throw new System.Exception("demo scene: missing street art");
             if (game.RouteChunks.Length == 0 || game.RouteChunks.Any(c => c == null) || game.StringsEn == null || game.StringsCs == null) throw new System.Exception("demo scene: missing route or string assets");
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("Demo scene written: " + ScenePath + " with " + game.RouteChunks.Length + " route chunks");
         }
+
+        static GameObject Prefab(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? throw new System.Exception("demo scene: missing " + path);
 
         static Material Mat(string name, Color color)
         {
