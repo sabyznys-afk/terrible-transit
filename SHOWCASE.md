@@ -18,8 +18,9 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 |---|---|---|
 | W / S / A / D or arrows | left stick | throttle, brake, steer |
 | E | A | leave the station, or take the wheel again |
-| 1 / 2 / 3 / 4 / 5 | RB (next) | be the driver, door operator, conductor, mechanic or entertainer; unmanned stations run themselves |
-| Space | X | doors; fares and disputes; cool or repair the engine; change the music |
+| 1 to 8 | RB (next) | driver, doors, conductor, mechanic, entertainer, navigator, roof, supervisor; unmanned stations run themselves |
+| Space | X | doors; fares; repair; music; strap luggage; uphold a complaint |
+| F | Y | reject a complaint |
 | R | Start | restart the route |
 | Esc | | quit |
 
@@ -41,7 +42,7 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 | Check | Result on `main` |
 |---|---|
 | Unity EditMode | 557 / 557 passed |
-| Unity PlayMode | 36 / 36 passed |
+| Unity PlayMode | 39 / 39 passed (one test fixed and rerun with the demo set) |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.

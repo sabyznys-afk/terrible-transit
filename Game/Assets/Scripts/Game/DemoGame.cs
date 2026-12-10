@@ -33,15 +33,24 @@ namespace TerribleTransit.Game
         public ConductorStation ConductorStation { get; private set; }
         public MechanicStation MechanicStation { get; private set; }
         public EntertainerStation EntertainerStation { get; private set; }
+        public NavigatorStation NavigatorStation { get; private set; }
+        public RoofOperatorStation RoofStation { get; private set; }
+        public SupervisorStation SupervisorStation { get; private set; }
+        readonly Dictionary<StationId, StationBase> _others = new Dictionary<StationId, StationBase>();
+        static readonly StationId[] Order = { StationId.Driver, StationId.DoorOperator, StationId.Conductor, StationId.Mechanic, StationId.Entertainer, StationId.Navigator, StationId.RoofOperator, StationId.Supervisor };
+        static readonly string[] StationKeys = { "driver", "door", "conductor", "mechanic", "entertainer", "navigator", "roof", "supervisor" };
         /// <summary>The local player left the wheel while standing: the bus stays where it is.</summary>
         public bool Parked { get; private set; }
         /// <summary>Station the local player mans, or null.</summary>
-        public StationId? Station =>
-            Cockpit.Operator == LocalPlayer ? StationId.Driver :
-            DoorStation.Operator == LocalPlayer ? StationId.DoorOperator :
-            ConductorStation.Operator == LocalPlayer ? StationId.Conductor :
-            MechanicStation.Operator == LocalPlayer ? StationId.Mechanic :
-            EntertainerStation.Operator == LocalPlayer ? StationId.Entertainer : (StationId?)null;
+        public StationId? Station
+        {
+            get
+            {
+                if (Cockpit.Operator == LocalPlayer) return StationId.Driver;
+                foreach (var pair in _others) if (pair.Value.Operator == LocalPlayer) return pair.Key;
+                return null;
+            }
+        }
 
         RouteSource _route; ILocalization _loc; Text _help, _status, _summary;
         readonly Dictionary<int, MeshRenderer> _figures = new Dictionary<int, MeshRenderer>();
@@ -84,6 +93,11 @@ namespace TerribleTransit.Game
             ConductorStation = sim.AddComponent<ConductorStation>(); ConductorStation.Init(registry);
             MechanicStation = sim.AddComponent<MechanicStation>(); MechanicStation.Init(registry);
             EntertainerStation = sim.AddComponent<EntertainerStation>(); EntertainerStation.Init(registry);
+            NavigatorStation = sim.AddComponent<NavigatorStation>(); NavigatorStation.Init(registry);
+            RoofStation = sim.AddComponent<RoofOperatorStation>(); RoofStation.Init(registry);
+            SupervisorStation = sim.AddComponent<SupervisorStation>(); SupervisorStation.Init(registry);
+            _others.Clear();
+            foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
             _figures.Clear(); Shift = new DemoShift(_stopDistances);
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, LocalPlayer, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = LocalPlayer;
@@ -130,6 +144,7 @@ namespace TerribleTransit.Game
             if (Bus == null || Shift == null) return;
             var b = Bus.Controller.Bus;
             Shift.MechanicManned = MechanicStation.IsManned; Shift.EntertainerManned = EntertainerStation.IsManned;
+            Shift.NavigatorManned = NavigatorStation.IsManned; Shift.RoofManned = RoofStation.IsManned; Shift.SupervisorManned = SupervisorStation.IsManned;
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
             Shift.Tick(Time.fixedDeltaTime, BusDistance, b.SpeedKph / 3.6f, b, DoorStation.IsManned, ConductorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
@@ -193,9 +208,20 @@ namespace TerribleTransit.Game
             if (mechanic.Overheating) lines.Add(_loc.T("game.fault.heat"));
             lines.Add(_loc.T("game.music." + Shift.Entertainer.Mode.ToString().ToLowerInvariant()));
 
+            if (Shift.Roof.Items.Count > 0) lines.Add(string.Format(_loc.T("game.roof"), Shift.Roof.Items.Count, Shift.Unstrapped, Shift.Roof.Lost));
+            if (Shift.Complaints.Count > 0) lines.Add(string.Format(_loc.T("game.complaints"), Shift.Complaints.Count));
+
             var station = Station;
-            lines.Add(_loc.T(station == StationId.Driver ? "game.station.driver" : station == StationId.DoorOperator ? "game.station.door" : station == StationId.Conductor ? "game.station.conductor"
-                : station == StationId.Mechanic ? "game.station.mechanic" : station == StationId.Entertainer ? "game.station.entertainer" : "game.station.none"));
+            lines.Add(_loc.T("game.station." + (station.HasValue ? StationKeys[System.Array.IndexOf(Order, station.Value)] : "none")));
+            if (station == StationId.Navigator)
+                foreach (var ahead in Shift.StopsAhead(BusDistance).Take(3)) lines.Add(string.Format(_loc.T("game.callout"), Mathf.RoundToInt(ahead.Value), Shift.Waiting(ahead.Key).Count));
+            if (station == StationId.RoofOperator) lines.Add(_loc.T("game.action.strap"));
+            if (station == StationId.Supervisor && Shift.Complaints.Count > 0)
+            {
+                var c = Shift.Complaints[0];
+                lines.Add(string.Format(_loc.T("game.complaint"), Mathf.RoundToInt(c.SpeedKph), Mathf.RoundToInt(DemoShift.PeeveSpeedMps * 3.6f), c.Lurch.ToString("0.0"), DemoShift.PeeveLurchMps2.ToString("0.0")));
+                lines.Add(string.Format(_loc.T("game.action.rule"), Shift.Supervisor.StampsLeft));
+            }
             if (station == StationId.Mechanic) lines.Add(_loc.T("game.action.repair"));
             if (station == StationId.Entertainer) lines.Add(_loc.T("game.action.music"));
             if (station == StationId.DoorOperator) lines.Add(_loc.T(Shift.Door.State == DoorState.Open || Shift.Door.State == DoorState.Opening ? "game.action.close" : "game.action.open"));
@@ -214,6 +240,8 @@ namespace TerribleTransit.Game
             string.Format(_loc.T("game.summary.missed"), Shift.Missed),
             string.Format(_loc.T("game.summary.walked"), Shift.LeftAngry),
             string.Format(_loc.T("game.summary.disputes"), Shift.DisputesLost),
+            string.Format(_loc.T("game.summary.luggage"), Shift.Roof.Lost),
+            string.Format(_loc.T("game.summary.rulings"), Shift.Supervisor.Upheld, Shift.Supervisor.Upheld + Shift.Supervisor.Overruled),
         });
 
         public void ToggleSeat() { if (Station.HasValue) TakeStation(null); else TakeStation(StationId.Driver); }
@@ -224,21 +252,16 @@ namespace TerribleTransit.Game
             var now = Station;
             if (now == wanted) return;
             if (now == StationId.Driver) { Parked = Bus.Controller.Bus.SpeedKph / 3.6f < DemoShift.DockSpeedMps; Cockpit.Leave(LocalPlayer); }
-            else if (now == StationId.DoorOperator) DoorStation.SetOperator(PlayerId.None);
-            else if (now == StationId.Conductor) ConductorStation.SetOperator(PlayerId.None);
-            else if (now == StationId.Mechanic) MechanicStation.SetOperator(PlayerId.None);
-            else if (now == StationId.Entertainer) EntertainerStation.SetOperator(PlayerId.None);
+            else if (now.HasValue) _others[now.Value].SetOperator(PlayerId.None);
 
             if (wanted == StationId.Driver) { Parked = false; Cockpit.Interact(LocalPlayer); }
-            else if (wanted == StationId.DoorOperator) DoorStation.Interact(LocalPlayer);
-            else if (wanted == StationId.Conductor) ConductorStation.Interact(LocalPlayer);
-            else if (wanted == StationId.Mechanic) MechanicStation.Interact(LocalPlayer);
-            else if (wanted == StationId.Entertainer) EntertainerStation.Interact(LocalPlayer);
+            else if (wanted.HasValue) _others[wanted.Value].Interact(LocalPlayer);
         }
 
-        static StationId NextStation(StationId? now) =>
-            now == StationId.Driver ? StationId.DoorOperator : now == StationId.DoorOperator ? StationId.Conductor :
-            now == StationId.Conductor ? StationId.Mechanic : now == StationId.Mechanic ? StationId.Entertainer : StationId.Driver;
+        static StationId NextStation(StationId? now) => Order[now.HasValue ? (System.Array.IndexOf(Order, now.Value) + 1) % Order.Length : 0];
+
+        /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
+        public void StationSecondAction() { if (Station == StationId.Supervisor) Shift.Rule(false); }
 
         /// <summary>The action button of the manned station.</summary>
         public void StationAction()
@@ -247,6 +270,8 @@ namespace TerribleTransit.Game
             else if (Station == StationId.Conductor) Shift.ConductorAction();
             else if (Station == StationId.Mechanic) Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
             else if (Station == StationId.Entertainer) Shift.EntertainerAction();
+            else if (Station == StationId.RoofOperator) Shift.StrapLuggage();
+            else if (Station == StationId.Supervisor) Shift.Rule(true);
         }
 
         Transform BuildBusVisual(Transform parent)
@@ -272,10 +297,10 @@ namespace TerribleTransit.Game
             var edge = t.gameObject.AddComponent<Outline>(); edge.effectColor = new Color(0f, 0f, 0f, 0.8f); edge.effectDistance = new Vector2(1.5f, -1.5f);   // readable on the bright sky; the copies below inherit it
             _help = t;
             var s = Instantiate(t, go.transform); s.name = "StatusText"; var sr = s.rectTransform;
-            sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0f, 1f); sr.anchoredPosition = new Vector2(24f, -64f); sr.sizeDelta = new Vector2(520f, 430f);
+            sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0f, 1f); sr.anchoredPosition = new Vector2(24f, -64f); sr.sizeDelta = new Vector2(620f, 540f);
             s.alignment = TextAnchor.UpperLeft; s.fontSize = 22; _status = s;
             var u = Instantiate(t, go.transform); u.name = "SummaryText"; var ur = u.rectTransform;
-            ur.anchorMin = ur.anchorMax = ur.pivot = new Vector2(0.5f, 0.5f); ur.anchoredPosition = new Vector2(0f, 90f); ur.sizeDelta = new Vector2(700f, 260f);
+            ur.anchorMin = ur.anchorMax = ur.pivot = new Vector2(0.5f, 0.5f); ur.anchoredPosition = new Vector2(0f, 90f); ur.sizeDelta = new Vector2(700f, 340f);
             u.alignment = TextAnchor.MiddleCenter; u.fontSize = 32; u.text = ""; _summary = u;
         }
 
@@ -288,6 +313,10 @@ namespace TerribleTransit.Game
             if (Input.GetKeyDown(KeyCode.Alpha3)) TakeStation(StationId.Conductor);
             if (Input.GetKeyDown(KeyCode.Alpha4)) TakeStation(StationId.Mechanic);
             if (Input.GetKeyDown(KeyCode.Alpha5)) TakeStation(StationId.Entertainer);
+            if (Input.GetKeyDown(KeyCode.Alpha6)) TakeStation(StationId.Navigator);
+            if (Input.GetKeyDown(KeyCode.Alpha7)) TakeStation(StationId.RoofOperator);
+            if (Input.GetKeyDown(KeyCode.Alpha8)) TakeStation(StationId.Supervisor);
+            if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.JoystickButton3)) StationSecondAction();
             if (Input.GetKeyDown(KeyCode.JoystickButton5)) TakeStation(NextStation(Station));
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
             if (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.JoystickButton7)) SpawnBus(new KeyboardGamepadInput());

@@ -11,7 +11,8 @@ Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (1
 - [ ] **Try the demo by hand:** keyboard and gamepad controls are not covered by automated tests.
 - [x] **Doors and conductor as playable stations, end-of-route summary.** Passenger seat counter bug fixed.
 - [x] **Mechanic and entertainer in the demo:** engine heat, fuel, tyres, fuse; radio and karaoke change moods.
-- [ ] **Demo next:** navigator, roof and supervisor stations; sound.
+- [x] **All eight stations are playable in the demo** (first rough version).
+- [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.
 - [ ] **Star rating and pay (E02):** blocked until E01 is closed and you choose the Stars rule (OD-01; three candidates in `Tools/Simulation/economy_sim.py`).
 - [ ] **B01 benchmark is not reliable:** its pass at 40 bodies depends on PhysX state; in its own physics scene it reads 4.48 cm (limit 2). Left as is for now by your decision: [DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md).
 

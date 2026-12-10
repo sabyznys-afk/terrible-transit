@@ -102,6 +102,47 @@ namespace TerribleTransit.Game.PlayModeTests
             s.Tick(0.1f, 0f, 0f, null); Assert.AreEqual(EntertainerMode.Off, s.Entertainer.Mode, "a manned booth stays as set");
         }
 
+        [Test] public void A_Manned_Navigator_Sees_Further_Ahead()
+        {
+            var s = new DemoShift(Stops);
+            Assert.AreEqual(1, s.StopsAhead(0f).Count, "automatic: only the stop 100 m away");
+            s.NavigatorManned = true; Assert.AreEqual(2, s.StopsAhead(0f).Count, "manned: 100 m and 300 m");
+        }
+
+        [Test] public void Boarders_Bring_Luggage_That_The_Roof_Operator_Straps_And_It_Leaves_With_Them()
+        {
+            for (ulong seed = 1; seed < 30; seed++)
+            {
+                var s = new DemoShift(Stops, seed) { RoofManned = true }; Hold(s, 100f, 0f, 20f);
+                if (s.Roof.Items.Count == 0) continue;
+                Assert.AreEqual(s.Roof.Items.Count, s.Unstrapped);
+                while (s.StrapLuggage().IsOk) { }
+                Assert.AreEqual(0, s.Unstrapped);
+                Hold(s, 300f, 0f, 20f); Hold(s, 500f, 0f, 5f);
+                Assert.AreEqual(0, s.Roof.Items.Count, "nobody left aboard, nothing left on the roof"); return;
+            }
+            Assert.Fail("no seed brought luggage");
+        }
+
+        [Test] public void A_Complaint_Can_Be_Stamped_And_Lapses_If_Nobody_Does()
+        {
+            for (ulong seed = 1; seed < 60; seed++)
+            {
+                var s = new DemoShift(Stops, seed); Hold(s, 100f, 0f, 20f);
+                for (int i = 0; i < 300 && s.Complaints.Count == 0; i++) s.Tick(0.1f, 120f, DemoShift.PeeveSpeedMps + 3f, null);
+                if (s.Complaints.Count == 0) continue;
+                var c = s.Complaints[0]; Assert.IsTrue(c.Genuine, "the bus really was too fast");
+                int before = s.Complaints.Count; Assert.IsTrue(s.Rule(true).IsOk);
+                Assert.AreEqual(before - 1, s.Complaints.Count); Assert.AreEqual(1, s.Supervisor.Upheld);
+                // standing still: upset passengers may still escalate and add new ones, but none outlives its time
+                for (float t = 0; t < DemoShift.ComplaintSec + 1f; t += 0.1f) s.Tick(0.1f, 120f, 0f, null);
+                foreach (var left in s.Complaints) Assert.Less(left.Age, DemoShift.ComplaintSec);
+                for (float t = 0; t < 120f; t += 0.1f) s.Tick(0.1f, 120f, 0f, null);
+                Assert.AreEqual(0, s.Complaints.Count, "everybody calmed down"); return;
+            }
+            Assert.Fail("no seed produced a complaint");
+        }
+
         [Test] public void Speeding_Makes_Passengers_Angry()
         {
             var s = new DemoShift(Stops);

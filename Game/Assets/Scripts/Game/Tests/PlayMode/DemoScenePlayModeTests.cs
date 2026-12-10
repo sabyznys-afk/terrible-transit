@@ -96,6 +96,11 @@ namespace TerribleTransit.Game.PlayModeTests
             game.TakeStation(StationId.Entertainer); var mode = game.Shift.Entertainer.Mode; game.StationAction();
             Assert.AreNotEqual(mode, game.Shift.Entertainer.Mode, "the action button reaches the manned station");
             game.TakeStation(StationId.Mechanic); Assert.AreEqual(StationId.Mechanic, game.Station);
+            foreach (var id in new[] { StationId.Navigator, StationId.RoofOperator, StationId.Supervisor })
+            {
+                game.TakeStation(id); Assert.AreEqual(id, game.Station, "all eight stations can be manned");
+                game.StationAction(); game.StationSecondAction(); yield return null;
+            }
             game.TakeStation(StationId.Driver); yield return null; yield return null;
             input.Brake = 0f;
 

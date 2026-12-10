@@ -13,6 +13,9 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class DemoShift
     {
+        public struct Complaint { public int PassengerId; public float SpeedKph, Lurch, Age; public bool Genuine; }
+        public const float LuggageChance = 0.35f, AutoStrapSec = 8f, ComplaintSec = 20f, UpheldCheer = 0.4f, WrongRulingUpset = 0.3f;
+
         public const float DockDistanceM = 12f, DockSpeedMps = 0.5f, AutoEfficiency = 0.6f, PeeveSpeedMps = 17f, PeeveLurchMps2 = 4f;
         public const float DisputeChance = 0.2f, PassChance = 0.2f, DisputeUpset = 0.6f;
         public const float CoolAmount = 30f, CoolAbove = 70f, ServiceBelow = 50f, AutoRepairSec = 10f;
@@ -25,7 +28,15 @@ namespace TerribleTransit.Game
         readonly DeterministicRng _rng;
         float _boardTimer;
 
-        float _fareTimer, _repairTimer;
+        float _fareTimer, _repairTimer, _strapTimer;
+        readonly List<Complaint> _complaints = new List<Complaint>();
+
+        public NavigatorLogic Navigator { get; } = new NavigatorLogic();
+        public RoofLogic Roof { get; } = new RoofLogic();
+        public SupervisorLogic Supervisor { get; } = new SupervisorLogic();
+        public IReadOnlyList<Complaint> Complaints => _complaints;
+        public bool NavigatorManned, RoofManned, SupervisorManned;
+        public int Unstrapped { get { int n = 0; foreach (var l in Roof.Items) if (!l.Strapped) n++; return n; } }
 
         public MechanicLogic Mechanic { get; } = new MechanicLogic();
         public EntertainerLogic Entertainer { get; } = new EntertainerLogic();
@@ -65,7 +76,13 @@ namespace TerribleTransit.Game
             _rng = new DeterministicRng(seed);
             Sim = new PassengerSimulation(new TerribleTransit.Contracts.Reference.BodyBudget(), seed);
             Sim.SetLayout(Seats, PrioritySeats, Capacity);
-            Sim.Escalated += (id, act) => { if (act == EscalationAction.LeaveEarly) LeftAngry++; };
+            Sim.Escalated += (id, act) =>
+            {
+                if (act == EscalationAction.LeaveEarly) LeftAngry++;
+                if (act == EscalationAction.Complain || act == EscalationAction.CallSupervisor) AddComplaint(id);
+            };
+            var events = new List<CallOut>(); for (int i = 0; i < _stops.Length; i++) events.Add(new CallOut { Key = i.ToString(), DistanceMeters = _stops[i] });
+            Navigator.SetEvents(events);
 
             var ids = new List<string>(PassengerBehaviours.ArchetypeIds); ids.Sort(StringComparer.Ordinal);
             int next = 1;
@@ -140,6 +157,61 @@ namespace TerribleTransit.Game
             }
         }
 
+        /// <summary>Stops ahead as (index, metres). A manned navigator looks further than Clunky Auto.</summary>
+        public List<KeyValuePair<int, float>> StopsAhead(float busDistanceM)
+        {
+            var list = new List<KeyValuePair<int, float>>();
+            foreach (var c in Navigator.ActiveCallOuts(busDistanceM, NavigatorManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency))
+                list.Add(new KeyValuePair<int, float>(int.Parse(c.Key), c.DistanceMeters));
+            return list;
+        }
+
+        /// <summary>The manned roof operator's button: strap the next loose piece.</summary>
+        public Result StrapLuggage()
+        {
+            foreach (var l in Roof.Items) if (!l.Strapped) return Roof.Strap(l.Id);
+            return Result.Fail(ErrorCode.InvalidState, "nothing loose");
+        }
+
+        /// <summary>The manned supervisor's stamp on the oldest complaint. Right and upheld cheers the passenger, a wrong ruling upsets them.</summary>
+        public Result Rule(bool uphold)
+        {
+            if (_complaints.Count == 0) return Result.Fail(ErrorCode.InvalidState, "no complaint");
+            var c = _complaints[0];
+            var r = Supervisor.Rule(new Violation { PassengerId = c.PassengerId, CardId = "demo" + c.PassengerId, Genuine = c.Genuine }, uphold);
+            if (!r.IsOk) return r;
+            _complaints.RemoveAt(0);
+            if (uphold != c.Genuine) Sim.Upset(c.PassengerId, WrongRulingUpset); else if (uphold) Sim.AdjustMood(c.PassengerId, UpheldCheer);
+            return r;
+        }
+
+        void AddComplaint(int id)
+        {
+            foreach (var x in _complaints) if (x.PassengerId == id) return;
+            foreach (var a in Sim.Agents)
+                if (a.Id == id)
+                {
+                    _world.TryGetValue("bus.speed", out var speed); _world.TryGetValue("bus.lurch", out var lurch);
+                    _complaints.Add(new Complaint { PassengerId = id, SpeedKph = speed * 3.6f, Lurch = lurch, Genuine = !a.Card.IsSatisfied(_world) });
+                    return;
+                }
+        }
+
+        void TickRoofAndSupervisor(float dt, float lurch)
+        {
+            var agents = Sim.Agents;
+            for (int i = 0; i < agents.Count; i++) if (agents[i].State == PassengerState.Alighted) Roof.Unload(agents[i].Id);
+            if (!RoofManned) { _strapTimer += dt; if (_strapTimer >= AutoStrapSec) { _strapTimer = 0f; StrapLuggage(); } }
+            Roof.ApplyAcceleration(lurch, RoofManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
+
+            Supervisor.Update(dt);
+            for (int i = _complaints.Count - 1; i >= 0; i--)
+            {
+                var c = _complaints[i]; c.Age += dt;
+                if (c.Age >= ComplaintSec) _complaints.RemoveAt(i); else _complaints[i] = c;   // nobody stamped it: it just lapses
+            }
+        }
+
         public void Tick(float dt, float busDistanceM, float speedMps, IBusState bus, bool doorManned = false, bool conductorManned = false)
         {
             if (!(dt > 0f)) return;
@@ -191,18 +263,20 @@ namespace TerribleTransit.Game
             var acc = bus != null ? bus.LocalAcceleration : default;
             _world["bus.lurch"] = (float)Math.Sqrt(acc.X * acc.X + acc.Z * acc.Z);
             Sim.Step(dt, _world, bus);
+            TickRoofAndSupervisor(dt, _world["bus.lurch"]);
         }
 
         void Board(PassengerAgent a)
         {
             if (!Sim.Add(a).IsOk) return;
+            if (_rng.NextFloat() < LuggageChance) Roof.Load(new Luggage { Id = a.Id, MassKg = 8f + 12f * _rng.NextFloat(), HeightM = 0.3f + 0.4f * _rng.NextFloat() });
             bool disputes = _rng.NextFloat() < DisputeChance;
             Conductor.Enqueue(new FareTicket { PassengerId = a.Id, Fare = Fare, Disputes = disputes, HasPass = !disputes && _rng.NextFloat() < PassChance });
         }
 
         void Serve(int stop, IBusState bus)
         {
-            _done[stop] = true;
+            _done[stop] = true; Supervisor.NewStop();
             if (stop == _stops.Length - 1)
             {
                 var all = new List<int>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) all.Add(a.Id);

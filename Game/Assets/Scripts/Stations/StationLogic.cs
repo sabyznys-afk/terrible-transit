@@ -147,6 +147,8 @@ namespace TerribleTransit.Stations
         readonly List<Luggage> _items = new List<Luggage>(); public IReadOnlyList<Luggage> Items => _items; public int Lost { get; private set; }
         public float TotalMass { get { float m = 0; foreach (var l in _items) m += l.MassKg; return m; } }
         public Result Load(Luggage l) { if (!(l.MassKg > 0f) || !(l.HeightM > 0f)) return Result.Fail(ErrorCode.InvalidArgument, "luggage"); foreach (var x in _items) if (x.Id == l.Id) return Result.Fail(ErrorCode.Duplicate, "id"); if (_items.Count >= RackSlots) return Result.Fail(ErrorCode.QuotaExceeded, "rack full"); if (TotalMass + l.MassKg > MaxRackMassKg) return Result.Fail(ErrorCode.Denied, "too heavy"); _items.Add(l); return Result.Ok; }
+        /// <summary>Takes a piece off the rack (its owner got off). False if it is not there.</summary>
+        public bool Unload(int id) { for (int i = 0; i < _items.Count; i++) if (_items[i].Id == id) { _items.RemoveAt(i); return true; } return false; }
         public Result Strap(int id) { for (int i = 0; i < _items.Count; i++) if (_items[i].Id == id) { var l = _items[i]; l.Strapped = true; _items[i] = l; return Result.Ok; } return Result.Fail(ErrorCode.NotFound, "luggage"); }
         /// <summary>Apply lateral/longitudinal acceleration magnitude; returns ids lost this call. Manned (efficiency 1) halves the effective force via tension checks.</summary>
         public List<int> ApplyAcceleration(float accelMps2, float efficiency)
