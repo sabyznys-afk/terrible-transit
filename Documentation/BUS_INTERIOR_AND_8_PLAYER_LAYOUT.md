@@ -49,7 +49,7 @@ Spatial rule used for all three: a standing crew bay takes 0.95 m of the width, 
 |---|---|---|---|
 | Usable floor (L x 2.36 m) | 11.72 m, 27.7 m² | 14.22 m, 33.6 m² | about 17.4 m, about 41 m² minus the joint |
 | Eight stations | yes | yes | yes |
-| Passenger seats with the rule | about 15 (calculated, not built) | **24 (built and tested)** | 30 or more (estimate) |
+| Passenger seats with the rule | 12 (greybox, measured) | **24 (built and tested)** | 27 (greybox, measured) |
 | Meets 24-seat spec | **no** | yes | yes |
 | Narrowest way past a station | same rule | 0.73 m | wider |
 | Physics and networking | unchanged | unchanged: one rigid bus frame | two moving frames, joint collision, A03/A04 doubled |
@@ -57,6 +57,8 @@ Spatial rule used for all three: a standing crew bay takes 0.95 m of the width, 
 | Art cost | interior rebuild | new body and interior | body, bellows, two frames, extra animation |
 | Vehicle progression | fits | long for a city bus; coaches must be re-sized after it | outgrows every later vehicle |
 | Boarding | two doors | two doors | three doors |
+
+Measured side by side with pictures: [BUS_SIZE_COMPARISON.md](BUS_SIZE_COMPARISON.md).
 
 **Recommendation: B, a 14.5 x 2.55 x 3.10 m tri-axle city bus.** A cannot carry the 24 seats the design promises once the crew has room to work. C buys space the game does not need at the price of the hardest engineering in the project (a second moving frame for players, objects and networking). Widening the body was also considered and rejected: beyond 2.55 m it no longer fits the 3.5 m street lane with mirrors.
 

@@ -13,8 +13,7 @@ namespace TerribleTransit.Game.PlayModeTests
     /// <summary>Checks the eight-station interior in real PhysX geometry: occupancy, reach, routes, roof access and sight lines.</summary>
     public class BusLayoutPlayModeTests
     {
-        const float Cell = 0.05f;
-        BusGreybox _bus; Scene _scene; PhysicsScene _physics; readonly Collider[] _hits = new Collider[32];
+        BusGreybox _bus; Scene _scene; PhysicsScene _physics; BusGeometry _geometry; readonly Collider[] _hits = new Collider[32];
 
         [UnitySetUp] public IEnumerator SetUp()
         {
@@ -26,7 +25,7 @@ namespace TerribleTransit.Game.PlayModeTests
             _scene = SceneManager.GetSceneByPath("Assets/Scenes/BusLayoutGreybox.unity");
             _physics = _scene.GetPhysicsScene(); yield return null;
             foreach (var root in _scene.GetRootGameObjects()) { var b = root.GetComponentInChildren<BusGreybox>(); if (b != null) _bus = b; }
-            Assert.IsNotNull(_bus, "greybox in scene"); Physics.SyncTransforms();
+            Assert.IsNotNull(_bus, "greybox in scene"); _geometry = new BusGeometry(_bus); Physics.SyncTransforms();
         }
 
         [UnityTearDown] public IEnumerator TearDown() { if (_scene.isLoaded) yield return SceneManager.UnloadSceneAsync(_scene); }
@@ -34,39 +33,10 @@ namespace TerribleTransit.Game.PlayModeTests
         BusLayout D => _bus.Data;
         Vector3 W(Vector3 local) => _bus.transform.TransformPoint(local);
 
-        /// <summary>Names of everything an upright capsule standing on <paramref name="floor"/> would intersect.</summary>
-        List<string> Touching(float x, float z, float floor, float radius, float height, Collider ignore = null)
-        {
-            var low = W(new Vector3(x, floor + radius + 0.03f, z)); var high = W(new Vector3(x, floor + height - radius, z));
-            int n = _physics.OverlapCapsule(low, high, radius - 0.005f, _hits, ~0, QueryTriggerInteraction.Ignore);
-            var names = new List<string>();
-            for (int i = 0; i < n; i++) if (_hits[i] != ignore) names.Add(_hits[i].name);
-            return names;
-        }
+        List<string> Touching(float x, float z, float floor, float radius, float height, Collider ignore = null) => _geometry.Touching(x, z, floor, radius, height, ignore);
+        bool Walk(Vector2 from, Vector2 to, float floor, float radius, float height, Collider ignore = null) => _geometry.Walk(from, to, floor, radius, height, ignore);
+        Vector2 Entry(BusLayout.Door door) => _geometry.Entry(door);
 
-        /// <summary>Grid search over the floor: can a capsule walk from one point to another?</summary>
-        bool Walk(Vector2 from, Vector2 to, float floor, float radius, float height, Collider ignore = null)
-        {
-            var start = Key(from); var goal = Key(to);
-            var queue = new Queue<Vector2Int>(); var seen = new HashSet<Vector2Int> { start }; queue.Enqueue(start);
-            while (queue.Count > 0)
-            {
-                var c = queue.Dequeue();
-                if ((c - goal).sqrMagnitude <= 1) return true;
-                foreach (var step in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
-                {
-                    var n = c + step;
-                    if (Mathf.Abs(n.x * Cell) > D.halfWidth || Mathf.Abs(n.y * Cell) > D.halfLength || !seen.Add(n)) continue;
-                    if (Touching(n.x * Cell, n.y * Cell, floor, radius, height, ignore).Count == 0) queue.Enqueue(n);
-                }
-            }
-            return false;
-        }
-
-        static Vector2Int Key(Vector2 p) => new Vector2Int(Mathf.RoundToInt(p.x / Cell), Mathf.RoundToInt(p.y / Cell));
-        Vector2 Entry(BusLayout.Door door) => new Vector2(D.halfWidth - 0.45f, door.z);
-
-        // Guards against checks that pass because the physics queries see nothing.
         [Test] public void The_Checks_Notice_Collisions_And_A_Blocked_Aisle()
         {
             var seat = D.seats[0]; CollectionAssert.IsNotEmpty(Touching(seat.x, seat.z, D.floorY, D.crewRadius, 1.80f), "standing in a seat");
@@ -132,9 +102,7 @@ namespace TerribleTransit.Game.PlayModeTests
                 foreach (var seat in D.seats)
                 {
                     i++;
-                    // the aisle spot beside the seat's row: singles are entered from 0.49, the driver-side pairs from -0.06
-                    float x = seat.x > 0f ? 0.49f : seat.z < -2.5f ? -0.06f : -0.49f;
-                    Assert.IsTrue(Walk(Entry(door), new Vector2(x, seat.z), D.floorY, D.passengerRadius, 1.75f), "seat " + i + " from the " + door.id + " door");
+                    Assert.IsTrue(Walk(Entry(door), new Vector2(_geometry.AisleX(seat), seat.z), D.floorY, D.passengerRadius, 1.75f), "seat " + i + " from the " + door.id + " door");
                 }
             }
             var all = new List<Vector2>(); foreach (var p in D.seats) all.Add(new Vector2(p.x, p.z)); foreach (var p in D.standing) all.Add(new Vector2(p.x, p.z));
@@ -220,7 +188,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Object.Destroy(cam.gameObject); SceneManager.SetActiveScene(active);
         }
 
-        static void Shot(Camera cam, string name, int w, int h)
+        internal static void Shot(Camera cam, string name, int w, int h)
         {
             var rt = new RenderTexture(w, h, 24); cam.targetTexture = rt; cam.Render();
             var old = RenderTexture.active; RenderTexture.active = rt;

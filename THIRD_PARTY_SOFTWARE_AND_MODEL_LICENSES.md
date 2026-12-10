@@ -10,7 +10,7 @@ Rule: none of the tools below is bundled in the game. Only produced assets (FBX,
 | Flag | Item | Action |
 |---|---|---|
 | **GPL** | sculta (GPL-3.0-or-later), including its bundled goal planner | Dev-only. Never copy its code or binaries into the game or an installer |
-| **GPL output risk** | sculta `text3d` copies its built-in 5x7 glyph bitmaps into the mesh. Used by `street/modules/building_shop`, `bus_stop_sign`, `road_sign` recipes | **Recommended before release:** replace that lettering (own glyphs, an OFL font, or Unity text), or get a legal opinion |
+| **GPL output risk (resolved in the current recipes)** | sculta `text3d` copies its built-in 5x7 glyph bitmaps into the mesh. The street lettering now uses our own box strokes; no recipe calls `text3d` (checked 2026-12-10) | Keep it that way (`ASSET_PIPELINE_RECIPES/README.md` rule 5). Provenance per asset: [Documentation/ART_PRODUCTION_TRACKER.md](Documentation/ART_PRODUCTION_TRACKER.md) |
 | **Noncommercial** | sillage (PolyForm Noncommercial 1.0.0) | RESEARCH-ONLY; do not install; no code or output in production |
 | **Noncommercial** | FLUX.1 [dev], FLUX.1 Kontext [dev], FLUX.2 [klein] 9B | BLOCKED |
 | **Territory** | Hunyuan3D 2.0 / 2.1 licences exclude EU, UK, South Korea, outputs included | BLOCKED |
@@ -25,7 +25,7 @@ Rule: none of the tools below is bundled in the game. Only produced assets (FBX,
 - GPL-3.0 section 2 covers a program's output only if the output itself constitutes a covered work. The GNU GPL FAQ says the same, with an exception where the program copies parts of itself into the output.
 - Meshes computed from our own `.sculta` scripts are therefore generally understood to be ours, not GPL.
 - What was found copied into outputs:
-  - `text3d` glyph shapes (from `crates/sculta-core/src/primitives.rs`): see the flag above. Whether a tiny bitmap font is protectable varies by jurisdiction; this is unresolved.
+  - `text3d` glyph shapes (from `crates/sculta-core/src/primitives.rs`): no longer used by any shipped asset. Earlier versions of three street modules did use it and remain in git history.
   - GLB metadata string `generator: "sculta-core ..."`: a name and version, no code.
   - SVG drawings contain program-generated markup and name font families; no font file is embedded. Drawings do not ship.
 - No `include_bytes!`/`include_str!` of fonts or textures was found in sculta (only its grammar file). This was a targeted search, not a full source review.
@@ -105,3 +105,39 @@ potemkin3D's in-page SAM 2.1 blockout check downloads weights on first use: do n
 ## 7. If any third-party code ever ships
 
 Re-audit first. Include required notices (MIT, BSD, Apache `NOTICE`, OFL). Never ship sculta, Blender, sillage, LGPL libraries or potemkin3D sample media on the basis of this document.
+
+## 8. One line per dependency: licence, output rights, bundled content, redistribution
+
+Added 2026-12-10. "Not reviewed" means exactly that. **No item here is cleared for commercial release**; that needs the owner and, for the marked rows, legal advice.
+
+### 8.1 Asset tools (none ships with the game)
+| Tool | Tool licence | Rights in what it generates (our reading) | Third-party content that can end up in output | Needed to redistribute the output | Open |
+|---|---|---|---|---|---|
+| Sculta | GPL-3.0-or-later | output of our own scripts is ours unless it copies parts of Sculta | `text3d` glyphs (not used now) | nothing | legal opinion on GPL output |
+| Hullyeah | MIT or Apache-2.0 | ours; tool licence does not claim output | none found; compiled-in micro-models of unchecked origin affect processing | nothing found | model training data not checked |
+| BoneDry | MIT | ours | procedural clip generators: the `idle_breathe` and `walk_cycle` motion is produced by its code | nothing found | whether generated motion carries any notice duty: not reviewed |
+| Jolteon | MIT | previews only | not in the game | nothing | none |
+| Loverocks | MIT | likely ours | erosion maps (LibreTerrain, MIT and Apache-2.0) are sampled into rock textures | include those notices if rocks ship | rocks are currently rejected on style |
+| Potemkin3D | Apache-2.0 | unclear for its procedural painter | procedural texture from its code | not determined | rejected on style; do not ship |
+| Fast-SDF-AO | MIT | experiment only | none used | nothing | none |
+| Goal Planner (in Sculta) | GPL-3.0 | orchestrates only | none | nothing | none |
+| Sillage | PolyForm Noncommercial | **no commercial use** | n/a (not installed) | not permitted | blocked |
+| Blender 5.3 | GPL-3.0-or-later | files made with it are ours (GPL covers the program) | none in our FBX files | nothing | official FAQ page not retrieved |
+| ffmpeg (GPL build) | GPL | previews only | none | nothing | none |
+| Python, matplotlib (layout drawings) | PSF; matplotlib licence (BSD-style) | drawings are ours | text is drawn with matplotlib fonts (DejaVu by default) | drawings do not ship | not re-read |
+
+### 8.2 What ships inside the player build
+| Dependency | Version | Licence | Redistribution | Open |
+|---|---|---|---|---|
+| Unity engine runtime and built-in modules | 6000.4.0f1 | Unity Terms of Service, per seat and revenue tier | permitted for built games under the owner's Unity plan | **owner must confirm the plan tier** |
+| Universal Render Pipeline | 17.4.0 | Unity Companion License | allowed with Unity projects | package licence files not re-read here |
+| Netcode for GameObjects | 2.10.0 | declared in manifest; licence file not read | not determined here | read before release |
+| Input System, Localization, Test Framework | 1.19.0, 1.5.8, 1.6.0 | Unity packages; licence files not read | test framework does not ship | read before release |
+| Built-in font used by the demo HUD | engine default | not reviewed | not determined | replace with an OFL font (style spec section 9) |
+| Transitive Unity packages | see `Game/Packages/packages-lock.json` | not audited | not determined | audit before release |
+
+### 8.3 Development and test only
+| Dependency | Licence | Ships |
+|---|---|---|
+| NUnit 3.14, NUnit3TestAdapter 4.5, Microsoft.NET.Test.Sdk 17.9 | MIT (as declared by the packages; not re-read) | no |
+| Rust, Node, Chromium, Playwright, w64devkit | sections 3, 4 and 6 | no |

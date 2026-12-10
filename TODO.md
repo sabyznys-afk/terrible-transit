@@ -12,7 +12,8 @@ Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (1
 - [x] **Doors and conductor as playable stations, end-of-route summary.** Passenger seat counter bug fixed.
 - [x] **Mechanic and entertainer in the demo:** engine heat, fuel, tyres, fuse; radio and karaoke change moods.
 - [x] **All eight stations are playable in the demo** (first rough version).
-- [ ] **Your decision: 14.5 m city bus** with eight crew stations ([layout](Documentation/BUS_INTERIOR_AND_8_PLAYER_LAYOUT.md), [DR-0004](Documentation/Decisions/DR-0004-city-bus-14m5-eight-station-layout.md)). Greybox built and tested; follow-ups BL-01 to BL-06 are in the execution board.
+- [ ] **Your decision: 14.5 m city bus** with eight crew stations ([comparison](Documentation/BUS_SIZE_COMPARISON.md), [layout](Documentation/BUS_INTERIOR_AND_8_PLAYER_LAYOUT.md), [DR-0004](Documentation/Decisions/DR-0004-city-bus-14m5-eight-station-layout.md)). Greybox built and tested; follow-ups BL-01 to BL-06 are in the execution board.
+- [ ] **Your approval: visual design specification** ([style](Documentation/ART_STYLE_BIBLE.md), [passengers](Documentation/PASSENGER_PRODUCTION_PLAN.md), [tracker](Documentation/ART_PRODUCTION_TRACKER.md)). Production art waits for it.
 - [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.
 - [ ] **Star rating and pay (E02):** blocked until E01 is closed and you choose the Stars rule (OD-01; three candidates in `Tools/Simulation/economy_sim.py`).
 - [ ] **B01 benchmark is not reliable:** its pass at 40 bodies depends on PhysX state; in its own physics scene it reads 4.48 cm (limit 2). Left as is for now by your decision: [DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md).

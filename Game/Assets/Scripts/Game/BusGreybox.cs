@@ -100,7 +100,7 @@ namespace TerribleTransit.Game
             body.GetComponent<Renderer>().sharedMaterial = Paint(CrewColours[(int)s.Id % CrewColours.Length]);
             Crew[s.Id] = body.GetComponent<CapsuleCollider>();
 
-            var control = GameObject.CreatePrimitive(PrimitiveType.Sphere); control.name = "Control_" + s.id; Destroy(control.GetComponent<Collider>());
+            var control = GameObject.CreatePrimitive(PrimitiveType.Sphere); control.name = "Control_" + s.id; var marker = control.GetComponent<Collider>(); marker.enabled = false; Destroy(marker);
             control.transform.SetParent(transform, false); control.transform.localPosition = s.Control; control.transform.localScale = Vector3.one * 0.12f;
             control.GetComponent<Renderer>().sharedMaterial = Paint(CrewColours[(int)s.Id % CrewColours.Length]);
         }

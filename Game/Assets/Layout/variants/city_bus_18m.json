@@ -1,0 +1,400 @@
+{
+ "name": "City Bus 18.0 m comparison variant",
+ "units": "metres, bus-local Unity axes: x right (kerb and doors), y up, z forward; origin on the ground under the body centre",
+ "bodyLength": 18.0,
+ "bodyWidth": 2.55,
+ "bodyHeight": 3.1,
+ "halfWidth": 1.18,
+ "halfLength": 8.86,
+ "floorY": 0.38,
+ "ceilingY": 2.69,
+ "roofY": 2.93,
+ "crewRadius": 0.3,
+ "crewHeight": 1.8,
+ "crewEye": 1.62,
+ "zoneRadius": 0.5,
+ "maxReach": 0.8,
+ "passengerRadius": 0.22,
+ "seatWidth": 0.44,
+ "seatLength": 0.5,
+ "seatHeight": 1.1,
+ "doors": [
+  {
+   "id": "front",
+   "z": 7.9,
+   "width": 1.3
+  },
+  {
+   "id": "middle",
+   "z": 3.05,
+   "width": 1.3
+  }
+ ],
+ "doorHeight": 2.1,
+ "hatch": {
+  "x": 0.5,
+  "z": 1.05,
+  "size": 0.7
+ },
+ "roofWalk": {
+  "x0": -0.35,
+  "x1": 0.85,
+  "z0": -3.75,
+  "z1": 1.4,
+  "rail": 1.0
+ },
+ "roofWork": {
+  "x": 0.2,
+  "z": -1.25,
+  "cx": -0.45,
+  "cy": 3.68,
+  "cz": -1.25
+ },
+ "roofSolids": [],
+ "solids": [
+  {
+   "id": "dashboard_driver",
+   "kind": "dash",
+   "x": -0.655,
+   "y": 0.76,
+   "z": 8.56,
+   "w": 0.99,
+   "h": 0.76,
+   "l": 0.46
+  },
+  {
+   "id": "dashboard_kerb",
+   "kind": "dash",
+   "x": 0.37,
+   "y": 0.73,
+   "z": 8.74,
+   "w": 1.06,
+   "h": 0.7,
+   "l": 0.18
+  },
+  {
+   "id": "driver_partition",
+   "kind": "partition",
+   "x": -0.81,
+   "y": 0.955,
+   "z": 7.12,
+   "w": 0.74,
+   "h": 1.15,
+   "l": 0.04
+  },
+  {
+   "id": "navigator_desk",
+   "kind": "console",
+   "x": -0.81,
+   "y": 1.23,
+   "z": 7.035,
+   "w": 0.74,
+   "h": 0.1,
+   "l": 0.13
+  },
+  {
+   "id": "wheelbox_front_left",
+   "kind": "wheelbox",
+   "x": -0.96,
+   "y": 0.76,
+   "z": 6.15,
+   "w": 0.44,
+   "h": 0.76,
+   "l": 1.32
+  },
+  {
+   "id": "conductor_counter",
+   "kind": "wheelbox",
+   "x": 0.96,
+   "y": 0.76,
+   "z": 6.15,
+   "w": 0.44,
+   "h": 0.76,
+   "l": 1.32
+  },
+  {
+   "id": "entertainer_console",
+   "kind": "console",
+   "x": -1.005,
+   "y": 0.88,
+   "z": 4.55,
+   "w": 0.35,
+   "h": 1.0,
+   "l": 1.2
+  },
+  {
+   "id": "door_pedestal",
+   "kind": "console",
+   "x": 1.005,
+   "y": 0.88,
+   "z": 2.1,
+   "w": 0.35,
+   "h": 1.0,
+   "l": 0.5
+  },
+  {
+   "id": "roof_ladder",
+   "kind": "ladder",
+   "x": 1.12,
+   "y": 1.535,
+   "z": 1.05,
+   "w": 0.12,
+   "h": 2.31,
+   "l": 0.5
+  },
+  {
+   "id": "supervisor_desk",
+   "kind": "console",
+   "x": -1.005,
+   "y": 0.77,
+   "z": 0.15,
+   "w": 0.35,
+   "h": 0.78,
+   "l": 1.1
+  },
+  {
+   "id": "mechanic_panel",
+   "kind": "console",
+   "x": 0.0,
+   "y": 1.14,
+   "z": -8.735,
+   "w": 2.0,
+   "h": 1.52,
+   "l": 0.25
+  }
+ ],
+ "stations": [
+  {
+   "id": "Driver",
+   "x": -0.68,
+   "y": 0.38,
+   "z": 7.66,
+   "height": 1.35,
+   "eye": 1.22,
+   "cx": -0.68,
+   "cy": 1.2,
+   "cz": 8.14,
+   "controls": "wheel, pedals, dashboard",
+   "approach": "through the gap right of the driver partition",
+   "obstruct": "no: the cockpit is a dead end"
+  },
+  {
+   "id": "Navigator",
+   "x": -0.43,
+   "y": 0.38,
+   "z": 6.65,
+   "height": 1.8,
+   "eye": 1.62,
+   "cx": -0.55,
+   "cy": 1.28,
+   "cz": 7.0,
+   "controls": "map desk on the driver partition, call-out microphone",
+   "approach": "from the aisle, faces forward over the driver",
+   "obstruct": "walkers pass on the kerb side"
+  },
+  {
+   "id": "Conductor",
+   "x": 0.42,
+   "y": 0.38,
+   "z": 5.7,
+   "height": 1.8,
+   "eye": 1.62,
+   "cx": 0.8,
+   "cy": 1.17,
+   "cz": 5.7,
+   "controls": "ticket counter and fare box on the right front wheel box",
+   "approach": "from the front door, two steps back",
+   "obstruct": "walkers pass on the driver side"
+  },
+  {
+   "id": "Entertainer",
+   "x": -0.5,
+   "y": 0.38,
+   "z": 4.55,
+   "height": 1.8,
+   "eye": 1.62,
+   "cx": -0.84,
+   "cy": 1.38,
+   "cz": 4.55,
+   "controls": "radio, karaoke deck, PA microphone",
+   "approach": "from the aisle, faces the wall console",
+   "obstruct": "walkers pass on the kerb side"
+  },
+  {
+   "id": "DoorOperator",
+   "x": 0.45,
+   "y": 0.38,
+   "z": 2.05,
+   "height": 1.8,
+   "eye": 1.62,
+   "cx": 0.84,
+   "cy": 1.38,
+   "cz": 2.05,
+   "controls": "door and ramp levers on a pedestal beside the middle door",
+   "approach": "from the aisle, behind the doorway",
+   "obstruct": "never stands in the doorway; walkers pass on the driver side"
+  },
+  {
+   "id": "RoofOperator",
+   "x": 0.5,
+   "y": 0.38,
+   "z": 1.05,
+   "height": 1.8,
+   "eye": 1.62,
+   "cx": 1.06,
+   "cy": 1.4,
+   "cz": 1.05,
+   "controls": "ladder, roof hatch above, luggage straps on the roof",
+   "approach": "from the aisle, climbs straight up through the hatch",
+   "obstruct": "walkers pass on the driver side"
+  },
+  {
+   "id": "Supervisor",
+   "x": -0.5,
+   "y": 0.38,
+   "z": 0.15,
+   "height": 1.8,
+   "eye": 1.62,
+   "cx": -0.84,
+   "cy": 1.16,
+   "cz": 0.15,
+   "controls": "dispatch desk: rule cards, stamps, rest-call button",
+   "approach": "from the aisle, faces the wall desk",
+   "obstruct": "walkers pass on the kerb side"
+  },
+  {
+   "id": "Mechanic",
+   "x": 0.0,
+   "y": 0.38,
+   "z": -8.3,
+   "height": 1.8,
+   "eye": 1.62,
+   "cx": 0.0,
+   "cy": 1.4,
+   "cz": -8.61,
+   "controls": "engine hatch, fuse box, coolant valve on the rear wall",
+   "approach": "down the aisle to the rear end",
+   "obstruct": "end of the bus: nobody needs to pass"
+  }
+ ],
+ "seats": [
+  {
+   "x": -0.955,
+   "z": 5.95
+  },
+  {
+   "x": -0.955,
+   "z": 5.4
+  },
+  {
+   "x": 0.955,
+   "z": 4.95
+  },
+  {
+   "x": 0.955,
+   "z": 4.15
+  },
+  {
+   "x": -0.955,
+   "z": 3.6
+  },
+  {
+   "x": -0.955,
+   "z": 2.85
+  },
+  {
+   "x": -0.955,
+   "z": 1.35
+  },
+  {
+   "x": 0.955,
+   "z": 0.25
+  },
+  {
+   "x": 0.955,
+   "z": -0.45
+  },
+  {
+   "x": -0.96,
+   "z": -1.05
+  },
+  {
+   "x": -0.52,
+   "z": -1.05
+  },
+  {
+   "x": 0.955,
+   "z": -1.05
+  },
+  {
+   "x": -0.96,
+   "z": -4.05
+  },
+  {
+   "x": -0.52,
+   "z": -4.05
+  },
+  {
+   "x": 0.955,
+   "z": -4.05
+  },
+  {
+   "x": -0.96,
+   "z": -4.8
+  },
+  {
+   "x": -0.52,
+   "z": -4.8
+  },
+  {
+   "x": 0.955,
+   "z": -4.8
+  },
+  {
+   "x": -0.96,
+   "z": -5.55
+  },
+  {
+   "x": -0.52,
+   "z": -5.55
+  },
+  {
+   "x": 0.955,
+   "z": -5.55
+  },
+  {
+   "x": -0.96,
+   "z": -6.3
+  },
+  {
+   "x": -0.52,
+   "z": -6.3
+  },
+  {
+   "x": 0.955,
+   "z": -6.3
+  },
+  {
+   "x": -0.96,
+   "z": -7.05
+  },
+  {
+   "x": -0.52,
+   "z": -7.05
+  },
+  {
+   "x": 0.955,
+   "z": -7.05
+  }
+ ],
+ "standing": [
+  {
+   "x": -0.8,
+   "z": 0.1
+  },
+  {
+   "x": -0.8,
+   "z": 0.6
+  }
+ ]
+}

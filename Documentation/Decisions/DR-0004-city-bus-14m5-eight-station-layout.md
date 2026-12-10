@@ -11,8 +11,8 @@ The design promises a 24-seat City Bus run by up to eight players. The 12 m test
 - Layout data in `Game/Assets/Layout/city_bus_layout.json`; rationale and alternatives in `Documentation/BUS_INTERIOR_AND_8_PLAYER_LAYOUT.md`.
 
 ## Rejected
-- Keep 12 m: about 15 seats once the crew has room.
-- 18 m articulated: second moving frame for physics, cameras and networking.
+- Keep 12 m: 12 seats once the crew has room (measured, `Documentation/BUS_SIZE_COMPARISON.md`).
+- 18 m articulated: 27 seats, at the price of a second moving frame for physics, cameras and networking.
 - Wider body: no longer fits the street lane.
 
 ## Consequences if approved
