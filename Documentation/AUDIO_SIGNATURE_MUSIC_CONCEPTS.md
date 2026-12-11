@@ -130,3 +130,15 @@ Original instrumental theme with a handmade toy-workshop sound. Marimba, vibraph
 ```
 Original instrumental comic-caper road-show theme, bouncy, energetic, warm humour. 128 BPM, short-long swing, major key with bluesy notes. Trumpet, trombone with playful slides, sousaphone bass, clarinet, bassoon, stomping drums, hand claps, washboard, cowbell, offbeat upright piano, a few pizzicato strings. A rattling ratchet runs under the groove like the vehicle playing along. A four-note brass motif (two quick notes, a held note, a downward slide) returns on a different instrument in every section. One small surprise every 16 bars: a one-beat stop with an early drum fill, a descending bassoon line, or two bars of half-time. Must stay pleasant after many repeats. 2 to 3 minutes, seamless loop, no fade, no ending. Tight live-band mix, room for sound effects. Instrumental only, no vocals, no honk gags. Original, no resemblance to any existing song or game.
 ```
+
+## Owner decision and first generated tracks (2026-12-11)
+- **Concept B (Toybox Transit) is rejected by the owner.** Do not generate or use it. The soundtrack direction is A (Grand Road Trip) and C (Chaotic Comedy Roadshow); the recommendation to borrow B's colours for menus no longer applies.
+- The owner generated two tracks outside the repository: `D:\Open Road Hops.wav` (A-style) and `D:\The Rattling Road-Show.wav` (C-style). **Not in the repository, not in the game.** Which tool, plan and licence produced them is not yet recorded, and the repository is public, so they stay out until that is known (see "Next steps").
+- Measured from the files (Python, read only; not a listening review):
+
+| File | Length | Format | Peak | Average level | Ending |
+|---|---|---|---|---|---|
+| Open Road Hops | 178.8 s | 48 kHz stereo 16-bit | -2.5 dBFS | about -17 dBFS RMS | fades out (last second about -38 dB): a finished song, **not a seamless loop** |
+| The Rattling Road-Show | 90.8 s | 48 kHz stereo 16-bit | -3.1 dBFS | about -18 dBFS RMS | the last second is still full level but the final 0.1 s drops (about -17 dB): probably a hard cut or short tail, to be checked by ear and at the loop point |
+
+- To use them as gameplay loops they need a seam check, a loop point chosen at a bar boundary, and a short crossfade; Open Road Hops would need a cut before its fade. Both are usable as menu, results or title pieces as they are, once rights are confirmed.
