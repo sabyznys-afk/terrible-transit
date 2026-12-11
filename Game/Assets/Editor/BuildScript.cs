@@ -63,11 +63,16 @@ namespace TerribleTransit.Build
             return m;
         }
 
-        public static void BuildWindows64()
+        public static void BuildWindows64() => Player("Build/TerribleTransit.exe", BuildOptions.None);
+
+        /// <summary>A development player: only it exposes the rendering counters the performance report needs.</summary>
+        public static void BuildWindows64Development() => Player("Build/Dev/TerribleTransit.exe", BuildOptions.Development);
+
+        static void Player(string path, BuildOptions options)
         {
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath }, locationPathName = "Build/TerribleTransit.exe", target = BuildTarget.StandaloneWindows64, options = BuildOptions.None
+                scenes = new[] { ScenePath }, locationPathName = path, target = BuildTarget.StandaloneWindows64, options = options
             });
             Debug.Log($"Build result: {report.summary.result}, errors {report.summary.totalErrors}, size {report.summary.totalSize} bytes");
             if (report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
