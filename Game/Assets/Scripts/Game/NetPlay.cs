@@ -12,8 +12,8 @@ using UnityEngine;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// Hosting and joining a shift over UDP (LAN or the same machine), its small menu (N or the gamepad's Back button), and the
-    /// command-line switches the automated multi-process test uses.
+    /// Hosting and joining a shift over UDP (LAN or the same machine) and the command-line switches the automated
+    /// multi-process test uses. The screens are MenuController's.
     /// </summary>
     public sealed class NetPlay : MonoBehaviour
     {
@@ -21,10 +21,20 @@ namespace TerribleTransit.Game
         public DemoGame Game;
         public SessionService Session { get; private set; }
         public CrewLink Link { get; private set; }
-        public bool MenuOpen { get; private set; }
+        public LobbyCrew Lobby { get; private set; }
+        /// <summary>Why the last host or join attempt did not work; empty when it did.</summary>
+        public string Message => _message;
+        /// <summary>A new session object exists and nothing has happened on it yet.</summary>
+        public event Action<SessionService> Created;
+        /// <summary>The session is over; true when we did not ask for that (refused, host gone).</summary>
+        public event Action<bool> Left;
+        /// <summary>The scene is being torn down: stop listening, nothing may be rebuilt.</summary>
+        public event Action Closing;
+        /// <summary>Raised each frame after the transport was read.</summary>
+        public event Action Polled;
         /// <summary>Fraction of outgoing packets thrown away; only for the automated checks (-ttLoss).</summary>
         public float Loss;
-        string _address = "127.0.0.1", _message = "";
+        string _message = "";
         UdpTransport _transport;
 
         static string Build => "tt-demo-" + Application.version;
@@ -40,11 +50,12 @@ namespace TerribleTransit.Game
         public bool Host(IPAddress advertise, int port, string name = "Host")
         {
             Leave();
-            _transport = new UdpTransport(port, advertise) { SimulatedLoss = Loss };
-            Session = new SessionService(_transport, name, Now, (ulong)Now()); Session.SetBuildId(Build);
+            try { _transport = new UdpTransport(port, advertise) { SimulatedLoss = Loss }; }
+            catch (SocketException e) { _message = e.Message; return false; }
+            Open(name);
             var r = Session.CreateSession(SessionOptions.Default("demo", Build));
             if (!r.IsOk) { _message = r.Detail; Leave(); return false; }
-            Hook(); _message = "";
+            _message = "";
             return true;
         }
 
@@ -53,11 +64,19 @@ namespace TerribleTransit.Game
             Leave();
             if (!IPAddress.TryParse(address, out var ip) || ip.AddressFamily != AddressFamily.InterNetwork) { _message = Game.Text("net.bad_address"); return false; }
             _transport = new UdpTransport(0, IPAddress.IsLoopback(ip) ? IPAddress.Loopback : IPAddress.Any) { SimulatedLoss = Loss };
-            Session = new SessionService(_transport, name, Now, (ulong)Now()); Session.SetBuildId(Build);
+            Open(name);
             var r = Session.Join(UdpTransport.Address(ip, port).ToString(CultureInfo.InvariantCulture));
             if (!r.IsOk) { _message = r.Detail; Leave(); return false; }
-            Hook(); _message = Game.Text("net.connecting");
+            _message = Game.Text("net.connecting");
             return true;
+        }
+
+        void Open(string name)
+        {
+            Session = new SessionService(_transport, name, Now, (ulong)Now()); Session.SetBuildId(Build);
+            Lobby = new LobbyCrew(Session);
+            Created?.Invoke(Session);          // the menu listens first, then our own rules below
+            Hook();
         }
 
         void Hook()
@@ -67,14 +86,14 @@ namespace TerribleTransit.Game
             session.StateChanged += (was, now) =>
             {
                 if (session != Session) return;
-                if (now == SessionState.Lobby && !session.IsHost) { _message = ""; session.SetReady(true); }
+                if (now == SessionState.Lobby && !session.IsHost) { _message = ""; if (_automated) session.SetReady(true); }
                 if (now == SessionState.InShift) Begin();
                 if (now == SessionState.HostLost) { _message = Game.Text("net.host_lost"); _drop = true; }
-                if (now == SessionState.None && Link == null && _message == Game.Text("net.connecting")) _message = Game.Text("net.refused") + " (" + session.LastLeaveReason + ")";
+                if (now == SessionState.None && !session.IsHost) { _message = Game.Text("net.refused") + " (" + session.LastLeaveReason + ")"; _drop = true; }
             };
         }
 
-        bool _drop;
+        bool _drop, _automated;
 
         public bool StartShift()
         {
@@ -89,23 +108,32 @@ namespace TerribleTransit.Game
         {
             Game.Restart();
             Link = new CrewLink(Session, Game);
-            MenuOpen = false;
+            if (Session.IsHost) Game.AssignStations(Lobby.Picks);
         }
 
-        public void Leave()
+        public void Leave() => Close(false);
+
+        void Close(bool dropped)
         {
+            _drop = false;
+            if (Session == null && _transport == null) return;
+            var s = Session; Session = null;
+            Left?.Invoke(dropped);
             bool wasPlaying = Link != null;
             Link?.Dispose(); Link = null;
-            if (Session != null) { var s = Session; Session = null; s.Leave(LeaveReason.Local); }
+            Lobby?.Dispose(); Lobby = null;
+            s?.Leave(LeaveReason.Local);
             _transport?.Shutdown(); _transport = null;
             if (wasPlaying) Game.Restart();
         }
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.JoystickButton6)) MenuOpen = !MenuOpen;
             _transport?.Poll();
-            if (_drop) { _drop = false; Leave(); MenuOpen = true; }
+            Polled?.Invoke();
+            // a join that is refused or never answered ends without any state change: only the role goes back to none
+            if (Session != null && !Session.IsHost && Session.Role == SessionRole.None) { _message = Game.Text("net.refused") + " (" + Session.LastLeaveReason + ")"; _drop = true; }
+            if (_drop) Close(true);
             Link?.Tick(Time.unscaledDeltaTime, Game.LocalInput);
             Automate(Time.unscaledDeltaTime);
         }
@@ -113,37 +141,10 @@ namespace TerribleTransit.Game
         // quitting: tell the others we are gone, but do not touch scene objects that may already be destroyed
         void OnDestroy()
         {
+            Closing?.Invoke();
             Link = null;
             if (Session != null) { var s = Session; Session = null; s.Leave(LeaveReason.Local); }
             _transport?.Shutdown();
-        }
-
-        void OnGUI()
-        {
-            if (!MenuOpen) return;
-            float scale = Mathf.Max(1f, Screen.height / 800f);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            var area = new Rect(Screen.width / scale / 2f - 180f, 120f, 360f, 420f);
-            GUILayout.BeginArea(area, GUI.skin.box);
-            GUILayout.Label(Game.Text("net.title"));
-            if (Session == null)
-            {
-                if (GUILayout.Button(Game.Text("net.host"), GUILayout.Height(36))) Host(LocalAddress(), DefaultPort);
-                GUILayout.Space(10);
-                GUILayout.Label(Game.Text("net.address"));
-                _address = GUILayout.TextField(_address, 15, GUILayout.Height(28));
-                if (GUILayout.Button(Game.Text("net.join"), GUILayout.Height(36))) Join(_address, DefaultPort);
-            }
-            else
-            {
-                if (Session.IsHost) GUILayout.Label(string.Format(Game.Text("net.hosting"), UdpTransport.EndPointOf(Session.HostAddress).Address));
-                foreach (var p in Session.Players) GUILayout.Label((p.IsHost ? "★ " : "• ") + p.Name + (p.Connected ? "" : " …"));
-                if (Session.IsHost && Session.State == SessionState.Lobby && GUILayout.Button(Game.Text("net.start"), GUILayout.Height(36))) StartShift();
-                if (GUILayout.Button(Game.Text("net.leave"), GUILayout.Height(30))) Leave();
-            }
-            GUILayout.Label(_message);
-            if (GUILayout.Button(Game.Text("net.close"), GUILayout.Height(26))) MenuOpen = false;
-            GUILayout.EndArea();
         }
 
         // ------------------------------------------------------------ automated multi-process check
@@ -162,6 +163,7 @@ namespace TerribleTransit.Game
         {
             if (_args == null) _args = Arguments();
             if (_done || !_args.TryGetValue("Net", out var role) || Game.Bus == null) return;
+            _automated = true;
             _age += dt;
             int port = int.Parse(Arg("Port", DefaultPort.ToString()), CultureInfo.InvariantCulture);
             if (_step == 0)

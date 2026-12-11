@@ -12,7 +12,7 @@ namespace TerribleTransit.UI
     /// Rules: session state decides which screens are legal; Back/Leave to Title while in a session leaves the session;
     /// a session that ends unexpectedly shows a reason-specific screen (ConnectionError or HostLost), local leaves show Title.
     /// Caller pumps the transport and then calls Tick() (a refused/timed-out Join produces no state change in SessionService).
-    /// This is logic only: there is no real Unity UI behind these screens yet.
+    /// This is logic only: TerribleTransit.Game.MenuController draws it.
     /// </summary>
     public sealed class SessionMenuBridge : IDisposable
     {
@@ -60,6 +60,8 @@ namespace TerribleTransit.UI
         public Result Leave() { Result r; _localLeave = true; try { r = _svc.Leave(LeaveReason.Local); } finally { _localLeave = false; } _offer = null; ShowTitle(); return r; }
         /// <summary>Call after pumping the transport: detects a Join that was refused or never connected.</summary>
         public void Tick() { CheckJoinFailure(); }
+        /// <summary>The app called SessionService.Join itself: watch that attempt for refusal.</summary>
+        public void ExpectJoin() { _joining = true; }
 
         // ------------------------------------------------------------ menu -> session
         void OnCommand(string id)
@@ -143,7 +145,7 @@ namespace TerribleTransit.UI
             switch (st)
             {
                 case SessionState.Lobby: return s == Screen.Lobby || s == Screen.RouteSelect;
-                case SessionState.Loading: case SessionState.InShift: return s == Screen.InShift;
+                case SessionState.Loading: case SessionState.InShift: return s == Screen.InShift || s >= Screen.Settings && s <= Screen.SettingsAccessibility;   // settings open over a running shift
                 case SessionState.Results: return s == Screen.Results;
                 case SessionState.Reconnecting: case SessionState.Recovering: return s == Screen.Reconnecting;
                 case SessionState.HostLost: return s == Screen.HostLost;

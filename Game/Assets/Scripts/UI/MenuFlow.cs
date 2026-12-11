@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TerribleTransit.UI
 {
-    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift }
+    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift, Join }
 
     /// <summary>
     /// Menu architecture (F02). Pure logic: each screen is a UiNavigator with focusables; Confirm on an item navigates, Back pops the stack.
@@ -27,7 +27,8 @@ namespace TerribleTransit.UI
 
         public MenuFlow()
         {
-            Def(Screen.Title, new Item { Id = "play", LabelKey = "menu.title.play", Goto = Screen.Lobby, Do = () => Command?.Invoke("play") }, I("garage", "menu.title.garage", Screen.Garage), I("settings", "menu.title.settings", Screen.Settings), I("quit", "menu.title.quit", Screen.Quit));
+            Def(Screen.Title, new Item { Id = "play", LabelKey = "menu.title.play", Goto = Screen.Lobby, Do = () => Command?.Invoke("play") }, I("garage", "menu.title.garage", Screen.Garage), I("settings", "menu.title.settings", Screen.Settings), I("join", "menu.title.join", Screen.Join), I("quit", "menu.title.quit", Screen.Quit));
+            Def(Screen.Join, A("connect", "menu.join.connect", () => Command?.Invoke("join")), Bk("back", "menu.common.back"));
             Def(Screen.Garage, Bk("back", "menu.common.back"));
             Def(Screen.Lobby, A("ready", "menu.lobby.ready", () => { ReadyToggles++; Command?.Invoke("ready"); }), I("route", "menu.lobby.route", Screen.RouteSelect), I("results", "menu.lobby.finish", Screen.Results), A("start", "menu.lobby.start", () => Command?.Invoke("start")), Bk("leave", "menu.lobby.leave"));
             Def(Screen.RouteSelect, A("route.a", "menu.route.a", () => { SelectedRoute = "route.a"; }, true), A("route.b", "menu.route.b", () => { SelectedRoute = "route.b"; }, true), Bk("back", "menu.common.back"));
@@ -42,10 +43,12 @@ namespace TerribleTransit.UI
             Show(Screen.Title, false);
         }
 
-        static Item I(string id, string key, Screen to) => new Item { Id = id, LabelKey = key, Goto = to };
-        static Item A(string id, string key, Action a, bool back = false) => new Item { Id = id, LabelKey = key, Do = a, Back = back };
-        static Item Bk(string id, string key) => new Item { Id = id, LabelKey = key, Back = true };
+        public static Item I(string id, string key, Screen to) => new Item { Id = id, LabelKey = key, Goto = to };
+        public static Item A(string id, string key, Action a, bool back = false) => new Item { Id = id, LabelKey = key, Do = a, Back = back };
+        public static Item Bk(string id, string key) => new Item { Id = id, LabelKey = key, Back = true };
         void Def(Screen s, params Item[] items) { _screens[s] = new List<Item>(items); }
+        /// <summary>A build shapes the graph: replaces what one screen offers. Run Validate() after.</summary>
+        public void Define(Screen s, params Item[] items) { Def(s, items); if (s == Current) Show(s, false); }
 
         void Show(Screen s, bool push)
         {

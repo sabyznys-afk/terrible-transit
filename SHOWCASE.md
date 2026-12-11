@@ -17,14 +17,13 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 | Key | Gamepad | Action |
 |---|---|---|
 | W / S / A / D or arrows | left stick | throttle, brake, steer |
-| N | Back | play together: host or join by IP address |
+| Esc | Start | menu: resume, restart, settings, leave |
 | H | | hide or show the key help |
 | E | A | leave the station, or take the wheel again |
 | 1 to 8 | RB (next) | driver, doors, conductor, mechanic, entertainer, navigator, roof, supervisor; unmanned stations run themselves |
 | Space | X | doors; fares; repair; music; strap luggage; uphold a complaint |
 | F | Y | reject a complaint |
-| R | Start | restart the route |
-| Esc | | quit |
+| R | | restart the route (playing alone) |
 
 ## About the art
 
@@ -54,6 +53,12 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.
+
+## Menus
+
+The game opens on a title screen: play alone, host, or join. The crew room shows who is on board and which station each has chosen. Settings: language (English, Czech), full screen, vertical sync, interface size, steady camera.
+
+![Crew room](docs/img/menu/lobby.png)
 
 ## Performance
 

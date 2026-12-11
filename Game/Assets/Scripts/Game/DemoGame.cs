@@ -35,6 +35,8 @@ namespace TerribleTransit.Game
         public DriverHudView Hud { get; private set; }
         public ShiftHud ShiftHud { get; private set; }
         public NetPlay Net { get; private set; }
+        public MenuController Menu { get; private set; }
+        public GameSettings Settings { get; private set; }
         public Camera Camera { get; private set; }
         public Canvas HelpCanvas => ShiftHud.Canvas;
         public Transform BusVisual => BusArt?.Root;
@@ -73,7 +75,7 @@ namespace TerribleTransit.Game
             return null;
         }
 
-        RouteSource _route; ILocalization _loc; DriverInputBehaviour _input; GameObject _world;
+        RouteSource _route; LocalizationService _loc; DriverInputBehaviour _input; GameObject _world;
         List<float> _stopDistances; float _speed;
         Vector3 _prevPos, _curPos; Quaternion _prevRot, _curRot;
         readonly Dictionary<ulong, string> _names = new Dictionary<ulong, string>();
@@ -89,8 +91,10 @@ namespace TerribleTransit.Game
             if (!baked.IsOk) { Debug.LogError("Route failed to bake: " + baked.Detail); enabled = false; return; }
             _route = new RouteSource("downtown", baked.Value);
 
-            var loc = new LocalizationService(Application.systemLanguage == SystemLanguage.Czech ? "cs" : "en");
-            loc.Add(StringTable.Parse("en", StringsEn.text).Value); loc.Add(StringTable.Parse("cs", StringsCs.text).Value); _loc = loc;
+            Settings = GameSettings.Load();
+            _loc = new LocalizationService("en");
+            _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
+            _loc.Language = Settings.EffectiveLanguage;
 
             FindStops();
             RouteScenery.Build(_route, _stopDistances, StreetLayout.text, StreetModules, RoadMaterial, GroundMaterial);
@@ -100,8 +104,9 @@ namespace TerribleTransit.Game
 
             Hud = DriverHudView.Create(_loc);
             ShiftHud = ShiftHud.Create(_loc);
-            SpawnBus(input: new KeyboardGamepadInput());
+            SpawnBus(input: PlayerControls());
             Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
+            Menu = gameObject.AddComponent<MenuController>(); Menu.Init(this, _loc);
             var report = PerfProbe.RequestedReport();
             if (report != null) { var probe = gameObject.AddComponent<PerfProbe>(); probe.Game = this; probe.ReportPath = report; }
         }
@@ -140,7 +145,9 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Start the route again with whatever input is in use.</summary>
-        public void Restart() => SpawnBus(new KeyboardGamepadInput());
+        public void Restart() => SpawnBus(PlayerControls());
+
+        KeyboardGamepadInput PlayerControls() => new KeyboardGamepadInput { Blocked = () => Menu != null && Menu.Open };
 
         /// <summary>Called by CrewLink when a network shift begins (link set) or ends (null).</summary>
         public void Attach(CrewLink link, PlayerId me)
@@ -221,6 +228,15 @@ namespace TerribleTransit.Game
             if (wanted.HasValue) Link.Send(CrewCommand.Take, wanted.Value); else Link.Send(CrewCommand.Release);
         }
 
+        /// <summary>Host, at the start of a network shift: seat everybody as chosen in the lobby. With no choice the host drives.</summary>
+        public void AssignStations(ulong[] picks)
+        {
+            TakeStationFor(Me, null);
+            for (int i = 0; i < picks.Length; i++) if (picks[i] != 0) TakeStationFor(new PlayerId(picks[i]), (StationId)i);
+            if (!StationOf(Me).HasValue && Cockpit.Operator.IsNone) TakeStationFor(Me, StationId.Driver);
+            Parked = false;
+        }
+
         /// <summary>Host rules for moving any player. A station somebody else mans is refused and nothing changes.</summary>
         public void TakeStationFor(PlayerId player, StationId? wanted)
         {
@@ -269,8 +285,7 @@ namespace TerribleTransit.Game
         void Update()
         {
             if (Bus == null) return;
-            bool menu = Net != null && Net.MenuOpen;
-            if (!menu)
+            if (Menu == null || !Menu.Blocking)
             {
                 if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleSeat();
                 for (int i = 0; i < ShiftHud.Order.Length; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) TakeStation(ShiftHud.Order[i]);
@@ -278,9 +293,8 @@ namespace TerribleTransit.Game
                 if (Input.GetKeyDown(KeyCode.JoystickButton5)) TakeStation(NextStation(Station));
                 if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
                 if (Input.GetKeyDown(KeyCode.H)) ShiftHud.ToggleHelp();
-                if ((Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.JoystickButton7)) && Link == null) Restart();
+                if (Input.GetKeyDown(KeyCode.R) && Link == null) Restart();
             }
-            if (Input.GetKeyDown(KeyCode.Escape)) Application.Quit();
 
             _hudTimer -= Time.unscaledDeltaTime;                 // text ten times a second: building strings every frame is waste
             if (_hudTimer > 0f) return;
@@ -316,7 +330,7 @@ namespace TerribleTransit.Game
         {
             var want = BusVisual.position + BusVisual.rotation * new Vector3(0f, 7f, -15f);
             var t = Camera.transform;
-            t.position = snap ? want : Vector3.Lerp(t.position, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
+            t.position = snap || Settings.SteadyCamera ? want : Vector3.Lerp(t.position, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
             t.LookAt(BusVisual.position + BusVisual.rotation * new Vector3(0f, 0f, 3f));   // keeps the bus above the station panel
         }
     }

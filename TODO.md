@@ -17,7 +17,8 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (1
 - [x] **Playing together over a local network:** host and up to seven clients, new HUD in the G01 style, English and Czech ([net check](Tools/Validation/net_smoke.py), [performance](Reports/perf_demo.md)). Tested as eight programs on one PC only.
 - [ ] **Multiplayer next:** two real computers; reconnect after a dropped link; client-side smoothing of passengers and prediction for the driver (A04); Steam transport (A01).
 - [ ] **Walking crew (BL-03, A03):** players are still camera and keys; there are no crew characters.
-- [ ] **Menus:** the network window is plain; main menu, lobby with role choice, tutorial, settings and pause are not built.
+- [x] **Menus:** title, join, crew room with station choice, pause, settings (language, display, interface size, steady camera), connection errors.
+- [ ] **Menus next:** tutorial, results screen with progression, session browser, audio settings (needs sound), key rebinding, rounded font and role icons.
 - [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.
 - [ ] **Star rating and pay (E02):** blocked until E01 is closed and you choose the Stars rule (OD-01; three candidates in `Tools/Simulation/economy_sim.py`).
 - [ ] **B01 benchmark is not reliable:** its pass at 40 bodies depends on PhysX state; in its own physics scene it reads 4.48 cm (limit 2). Left as is for now by your decision: [DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md).
@@ -38,7 +39,7 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 - [ ] A02 lobby: real screens, Steam transport (a plain UDP one works on a LAN), late join, host migration
 - [ ] C10 driver: audio, feel tuning after playtest, new Input System
 - [ ] C11-C17 other stations: connect to the bus, passengers, HUD and audio
-- [ ] F02 menus: build the real Unity UI on top of the menu logic
+- [ ] F02 menus: real UI built; open: results screen, garage, route choice, rejoin
 - [ ] H03 music: audio files and AudioMixer
 - [ ] T002 project setup: package versions and CI
 

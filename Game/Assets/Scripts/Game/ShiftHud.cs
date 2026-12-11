@@ -24,7 +24,7 @@ namespace TerribleTransit.Game
         Text _route, _crowd, _hint, _plateNumber, _plateName, _status, _prompt, _alerts, _summary, _help;
         Image _plate, _ring, _ringBack;
         GameObject _alertPanel, _summaryPanel, _helpPanel, _ringRoot;
-        readonly Text[] _crewState = new Text[8]; readonly Image[] _crewMark = new Image[8];
+        readonly Text[] _crewState = new Text[8], _crewName = new Text[8]; readonly Image[] _crewMark = new Image[8];
         static Sprite _round, _donut;
 
         public string RouteText => _route.text;
@@ -61,7 +61,7 @@ namespace TerribleTransit.Game
                 var mark = Box(crew, "Mark" + i, new Vector2(0, 1), new Vector2(10, -9 - i * 25), new Vector2(22, 22)).GetComponent<Image>();
                 mark.color = Tok(RoleColours[i]); _crewMark[i] = mark;
                 var n = Line((RectTransform)mark.transform, 0, 0, 22, 22, 15, Ink); n.alignment = TextAnchor.MiddleCenter; n.fontStyle = FontStyle.Bold; n.text = (i + 1).ToString();
-                var name = Line(crew, 40, -9 - i * 25, 112, 22, 15, UiTokens.Text); name.text = _loc.T("hud.role." + Keys[i]); name.alignment = TextAnchor.MiddleLeft;
+                var name = Line(crew, 40, -9 - i * 25, 112, 22, 15, UiTokens.Text); _crewName[i] = name; name.text = _loc.T("hud.role." + Keys[i]); name.alignment = TextAnchor.MiddleLeft;
                 _crewState[i] = Line(crew, 154, -9 - i * 25, 100, 22, 15, UiTokens.TextMuted); _crewState[i].alignment = TextAnchor.MiddleRight;
                 n.rectTransform.anchoredPosition = Vector2.zero;
             }
@@ -87,6 +87,9 @@ namespace TerribleTransit.Game
             _summary = Line((RectTransform)_summaryPanel.transform, 20, -16, 520, 300, 24, UiTokens.Text); _summary.alignment = TextAnchor.MiddleCenter;
             _summaryPanel.SetActive(false); _alertPanel.SetActive(false);
         }
+
+        /// <summary>After a language change; everything else is rewritten by the next Render.</summary>
+        public void Relabel() { for (int i = 0; i < 8; i++) _crewName[i].text = _loc.T("hud.role." + Keys[i]); }
 
         public void ToggleHelp() => _helpPanel.SetActive(!_helpPanel.activeSelf);
 

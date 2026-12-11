@@ -10,8 +10,12 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class KeyboardGamepadInput : IInputService, IAxisInputSource
     {
+        /// <summary>True while a menu owns the keys: the controls then read as released.</summary>
+        public System.Func<bool> Blocked;
+
         public float Axis(string action, PlayerId player)
         {
+            if (Blocked != null && Blocked()) return 0f;
             if (action == DriverActions.Steer) return Input.GetAxisRaw("Horizontal");
             float v = Input.GetAxisRaw("Vertical");
             if (action == DriverActions.Throttle) return Mathf.Max(0f, v);

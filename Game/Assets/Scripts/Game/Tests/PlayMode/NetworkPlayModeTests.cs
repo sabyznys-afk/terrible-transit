@@ -68,7 +68,10 @@ namespace TerribleTransit.Game.PlayModeTests
             const int port = 47813;
             Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna"));
             Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
-            yield return Until(() => host.Net.Session.PlayerCount == 2 && host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client joins and is ready");
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
+            Assert.IsFalse(host.Net.StartShift(), "no start before everyone is ready");
+            Assert.IsTrue(client.Net.Session.SetReady(true).IsOk);
+            yield return Until(() => host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client is ready");
             Assert.IsTrue(host.Net.StartShift());
             yield return Until(() => client.Link != null && host.Link != null && client.Link.StatesReceived > 3 && client.Link.PassengerStatesReceived > 1, "shift state reaches the client");
             Assert.IsTrue(client.Replica); Assert.IsFalse(host.Replica);
