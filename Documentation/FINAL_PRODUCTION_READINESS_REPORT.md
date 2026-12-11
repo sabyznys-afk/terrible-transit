@@ -24,7 +24,8 @@ Test runs and task-by-task status: [MASTER_STATUS.md](../MASTER_STATUS.md). This
 | Grab and throw, lurch force on objects, audio and music logic, 3 further routes | yes | **no** | yes | no | no |
 | Humanoid ragdoll (`c4f15c2`) | yes | **no** | yes (PhysX, PGS) | no | no |
 | Join a running shift, come back after a drop | yes | yes | yes (one PC) | no | no |
-| Steam, sound, tutorial, route events, rejoin with the old identity, host migration | **no** | - | - | - | - |
+| Sound layer with placeholder sounds ([AUDIO.md](AUDIO.md)) | yes | yes | yes (no audio device) | no | no |
+| Steam, recorded sound or soundtrack, tutorial, route events, rejoin with the old identity, host migration | **no** | - | - | - | - |
 
 ## Not verified
 - Two physical computers, a real router, internet play, host loss, a weak PC.

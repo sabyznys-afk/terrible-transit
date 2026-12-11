@@ -15,6 +15,10 @@ namespace TerribleTransit.Game
         public bool SteadyCamera;             // the camera does not lag behind the bus
         public bool VSync = true;
         public bool Fullscreen = true;
+        /// <summary>Volume of each audio bus (Master, Music, Sfx, Ambience, Ui, VoiceChat) in steps of 0 to <see cref="VolumeSteps"/>.</summary>
+        public int[] Volumes = { 7, 10, 10, 10, 10, 10 };
+        public const int VolumeSteps = 10;
+        public static float Volume01(int step) => Mathf.Clamp(step, 0, VolumeSteps) / (float)VolumeSteps;
 
         public string Name => string.IsNullOrWhiteSpace(PlayerName) ? "Player" : PlayerName.Trim();
         public string EffectiveLanguage => Language != "" ? Language : Application.systemLanguage == SystemLanguage.Czech ? "cs" : "en";
@@ -28,7 +32,13 @@ namespace TerribleTransit.Game
             SteadyCamera = PlayerPrefs.GetInt(Prefix + "steadyCamera", 0) == 1,
             VSync = PlayerPrefs.GetInt(Prefix + "vsync", 1) == 1,
             Fullscreen = PlayerPrefs.GetInt(Prefix + "fullscreen", 1) == 1,
-        };
+        }.WithVolumes();
+
+        GameSettings WithVolumes()
+        {
+            for (int i = 0; i < Volumes.Length; i++) Volumes[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "volume" + i, Volumes[i]), 0, VolumeSteps);
+            return this;
+        }
 
         public void Save()
         {
@@ -39,6 +49,7 @@ namespace TerribleTransit.Game
             PlayerPrefs.SetInt(Prefix + "steadyCamera", SteadyCamera ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "vsync", VSync ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "fullscreen", Fullscreen ? 1 : 0);
+            for (int i = 0; i < Volumes.Length; i++) PlayerPrefs.SetInt(Prefix + "volume" + i, Volumes[i]);
             PlayerPrefs.Save();
         }
     }

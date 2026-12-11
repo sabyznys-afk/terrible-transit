@@ -60,6 +60,7 @@ namespace TerribleTransit.Game
         /// <summary>Where this player's driving comes from.</summary>
         public IInputService LocalInput { get; set; }
 
+        public GameAudio Audio { get; private set; }
         public CrewWorld CrewWorld { get; private set; }
         /// <summary>Host and offline: the walking crew. Null on a client.</summary>
         public CrewRoster Roster { get; private set; }
@@ -136,6 +137,7 @@ namespace TerribleTransit.Game
 
             Hud = DriverHudView.Create(_loc);
             ShiftHud = ShiftHud.Create(_loc);
+            Audio = GameAudio.Create(transform); Audio.Apply(Settings);
             SpawnBus(input: PlayerControls());
             Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
             Menu = gameObject.AddComponent<MenuController>(); Menu.Init(this, _loc);
@@ -534,6 +536,8 @@ namespace TerribleTransit.Game
             Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
+            Audio.Paused = Menu != null && Menu.Open;
+            Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
             bool cutaway = !FirstPerson && !OnRoof;
             if (cutaway != BusArt.Cutaway) BusArt.SetCutaway(cutaway);
             BusArt.SetLuggage(View.RoofItems, View.Unstrapped, CrewWorld.Layout.roofWork.z - 0.5f, CrewWorld.Layout.roofY, RoadMaterial);

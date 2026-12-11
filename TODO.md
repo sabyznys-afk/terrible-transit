@@ -30,7 +30,9 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8
 - [x] **Results and progression (demo):** stars and pay at the end of the route, saved company, stages, your rule of 3 good shifts in the last 5 ([DR-0006](Documentation/Decisions/DR-0006-od01-stars-rule.md)).
 - [ ] **Progression, still to do:** judge the star formula and stage numbers by playing (all provisional); close E01 and build E02 proper (three currencies, Chaos Bonus, duplicate protection, company save shared with the crew); leaving before the end books nothing.
 - [ ] **Menus next:** tutorial, session browser, audio settings (needs sound), key rebinding, rounded font and role icons.
-- [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.
+- [x] **Sound layer:** mixer, voices, engine, street, radio, door, fare and footstep sounds, volume settings. All placeholders ([AUDIO.md](Documentation/AUDIO.md)).
+- [ ] **Sound next:** recorded sounds and music, menu tune, listen and tune by ear, AudioMixer asset.
+- [ ] **Demo next:** navigator detour choice (needs a route with a branch); rest calls for the supervisor.
 - [x] **B01 benchmark made repeatable:** own physics scene and the 5 s settling rule you had decided; limit unchanged ([DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md)).
 
 The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence: [Reports/b01_profiler_evidence.md](Reports/b01_profiler_evidence.md).

@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using TerribleTransit.Audio;
+using TerribleTransit.Contracts;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// The game's sound: a mixer with one gain per <see cref="AudioBusId"/> (names as in the audio architecture; a Unity AudioMixer
+    /// asset can replace the gains later), a pool of voices limited by <see cref="VoiceLimiter"/>, the looping engine, street and
+    /// radio beds, and the event sounds. Sounds come from <see cref="AudioCues"/> over the replicated view, so a joined player hears
+    /// what the host's shift does without any sound message. All clips are PLACEHOLDERS (<see cref="PlaceholderSounds"/>).
+    /// </summary>
+    public sealed class GameAudio : MonoBehaviour
+    {
+        public const int Voices = 12;
+        static readonly int[] Priority = { 6, 6, 4, 5, 5, 6, 5, 5, 7, 3, 8, 1 };       // by GameSound
+
+        readonly Dictionary<GameSound, AudioClip> _clips = new Dictionary<GameSound, AudioClip>();
+        readonly Dictionary<GameLoop, AudioClip> _loops = new Dictionary<GameLoop, AudioClip>();
+        readonly Dictionary<GameSound, int> _played = new Dictionary<GameSound, int>();
+        readonly AudioCues _cues = new AudioCues();
+        readonly FootstepCues _steps = new FootstepCues();
+        readonly List<GameSound> _events = new List<GameSound>();
+        readonly List<ulong> _stepping = new List<ulong>();
+        readonly VoiceLimiter _limiter = new VoiceLimiter(Voices);
+        AudioSource[] _pool; int[] _voiceIds; int _nextVoice = 1;
+        AudioSource _engine, _ambience, _music;
+        readonly float[] _volume = { 1f, 1f, 1f, 1f, 1f, 1f };      // by AudioBusId, 0..1
+
+        /// <summary>The sound is paused (a menu is open over the shift).</summary>
+        public bool Paused;
+        /// <summary>What the loops are asked to do now (for tests and for debugging without an audio device).</summary>
+        public float EnginePitch { get; private set; } = 0.8f;
+        public float EngineVolume { get; private set; }
+        public GameLoop? MusicPlaying { get; private set; }
+        public int ActiveVoices => _limiter.Active;
+
+        public static GameAudio Create(Transform parent)
+        {
+            var a = new GameObject("Audio").AddComponent<GameAudio>(); a.transform.SetParent(parent, false);
+            return a;
+        }
+
+        /// <summary>Automated runs (batch mode, any -tt argument, or -mute) never make a sound: the owner's speakers stay quiet during checks.</summary>
+        public static bool AutomatedRun
+        {
+            get
+            {
+                if (Application.isBatchMode) return true;
+                foreach (var a in System.Environment.GetCommandLineArgs()) if (a == "-mute" || a.StartsWith("-tt")) return true;
+                return false;
+            }
+        }
+
+        void Awake()
+        {
+            if (AutomatedRun) AudioListener.volume = 0f;
+            foreach (var s in PlaceholderSounds.AllSounds()) _clips[s] = PlaceholderSounds.Clip(s);
+            foreach (var l in PlaceholderSounds.AllLoops()) _loops[l] = PlaceholderSounds.Clip(l);
+            _pool = new AudioSource[Voices]; _voiceIds = new int[Voices];
+            for (int i = 0; i < Voices; i++) _pool[i] = Source("voice" + i, false);
+            _engine = Source("engine", true); _engine.clip = _loops[GameLoop.Engine];
+            _ambience = Source("ambience", true); _ambience.clip = _loops[GameLoop.Ambience];
+            _music = Source("music", true);
+        }
+
+        AudioSource Source(string name, bool loop)
+        {
+            var s = new GameObject(name).AddComponent<AudioSource>(); s.transform.SetParent(transform, false);
+            s.playOnAwake = false; s.loop = loop; s.spatialBlend = 0f; s.dopplerLevel = 0f; s.rolloffMode = AudioRolloffMode.Linear; s.minDistance = 2f; s.maxDistance = 25f;
+            return s;
+        }
+
+        // ------------------------------------------------------------ mixer
+        /// <summary>Set one bus, 0..1.</summary>
+        public void SetVolume(AudioBusId bus, float volume01) => _volume[(int)bus] = float.IsNaN(volume01) ? 0f : Mathf.Clamp01(volume01);
+        public float Volume(AudioBusId bus) => _volume[(int)bus];
+        /// <summary>What a source on this bus plays at: its own bus times the master.</summary>
+        public float BusGain(AudioBusId bus) => bus == AudioBusId.Master ? _volume[0] : _volume[0] * _volume[(int)bus];
+
+        public void Apply(GameSettings s) { for (int i = 0; i < _volume.Length; i++) _volume[i] = GameSettings.Volume01(s.Volumes[i]); }
+
+        // ------------------------------------------------------------ one-shots
+        public int Played(GameSound sound) => _played.TryGetValue(sound, out int n) ? n : 0;
+
+        /// <summary>Play an event sound; at a world position it is heard from there, otherwise it is flat. False when the voice limit refused it.</summary>
+        public bool Play(GameSound sound, Vector3? at = null)
+        {
+            var bus = sound == GameSound.UiClick ? AudioBusId.Ui : AudioBusId.Sfx;
+            int id = _nextVoice++;
+            if (!_limiter.TryStart(id, Priority[(int)sound], out int evicted)) return false;
+            if (evicted >= 0) for (int i = 0; i < Voices; i++) if (_voiceIds[i] == evicted) { _pool[i].Stop(); _voiceIds[i] = 0; }
+            int slot = -1;
+            for (int i = 0; i < Voices && slot < 0; i++) if (_voiceIds[i] == 0) slot = i;
+            for (int i = 0; i < Voices && slot < 0; i++) if (!_pool[i].isPlaying) { _limiter.Stop(_voiceIds[i]); slot = i; }
+            if (slot < 0) { _limiter.Stop(id); return false; }
+            var s = _pool[slot]; _voiceIds[slot] = id;
+            s.clip = _clips[sound]; s.volume = BusGain(bus); s.pitch = 1f;
+            if (at.HasValue) { s.transform.position = at.Value; s.spatialBlend = 1f; } else s.spatialBlend = 0f;
+            s.Play(); _played[sound] = Played(sound) + 1;
+            return true;
+        }
+
+        // a voice whose clip has ended is free again
+        void Release()
+        {
+            for (int i = 0; i < Voices; i++)
+                if (_voiceIds[i] != 0 && !_pool[i].isPlaying) { _limiter.Stop(_voiceIds[i]); _voiceIds[i] = 0; }
+        }
+
+        // ------------------------------------------------------------ the shift
+        /// <summary>Call once per frame with what the screen shows. <paramref name="busBody"/> places the footsteps.</summary>
+        public void Tick(ShiftView v, Transform busBody, PlayerId me, float dt, bool inShift, float floorY)
+        {
+            if (AutomatedRun && AudioListener.volume != 0f) AudioListener.volume = 0f;
+            Release();
+            if (!inShift) { _cues.Reset(); _steps.Reset(); Loops(null, 0f); return; }
+
+            _events.Clear(); _cues.Read(v, _events);
+            foreach (var e in _events) Play(e);
+
+            _stepping.Clear(); _steps.Read(v, dt, _stepping);
+            foreach (var who in _stepping)
+            {
+                if (!v.TryCrew(who, out var c)) continue;
+                if (who == me.Value) Play(GameSound.Footstep);
+                else Play(GameSound.Footstep, busBody.TransformPoint(new Vector3(c.X, floorY, c.Z)));
+            }
+            Loops(v, v.SpeedKph / 3.6f);
+        }
+
+        void Loops(ShiftView v, float speedMps)
+        {
+            bool on = v != null && !Paused;
+            float speed01 = Mathf.Clamp01(speedMps / 18f);
+            EnginePitch = Mathf.Lerp(0.8f, 2.0f, speed01);
+            EngineVolume = on ? (v.FuseBlown ? 0.2f : 0.25f + 0.5f * speed01) : 0f;
+            Drive(_engine, on, EngineVolume * BusGain(AudioBusId.Sfx), EnginePitch);
+            Drive(_ambience, on, (0.5f + 0.5f * speed01) * BusGain(AudioBusId.Ambience), 1f);
+
+            GameLoop? tune = on && v.Music == TerribleTransit.Stations.EntertainerMode.Radio ? GameLoop.Radio : on && v.Music == TerribleTransit.Stations.EntertainerMode.Karaoke ? GameLoop.Karaoke : (GameLoop?)null;
+            if (tune != MusicPlaying)
+            {
+                MusicPlaying = tune; _music.Stop();
+                if (tune.HasValue) { _music.clip = _loops[tune.Value]; _music.Play(); }
+            }
+            _music.volume = 0.6f * BusGain(AudioBusId.Music);
+        }
+
+        static void Drive(AudioSource s, bool on, float volume, float pitch)
+        {
+            s.volume = volume; s.pitch = pitch;
+            if (on && !s.isPlaying) s.Play(); else if (!on && s.isPlaying) s.Pause();
+        }
+    }
+}

@@ -20,7 +20,7 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 | Menu and lobby (F02) | READY FOR REVIEW | `129b60c`; automated tests only, nobody has used it by hand |
 | Walking crew (BL-03) | READY FOR REVIEW | Automated tests and eight processes on one PC; not tried by hand. Roof luggage is strapped at the rack. Placeholder figures |
 | Results and progression in the demo | IN PROGRESS | Stars, pay, four stages, DR-0006 rule. The results screen shows the three parts and the quality. Provisional numbers; E01 open, E02 not built |
-| Sound | NOT STARTED | Audio logic exists (H01, H03); no audio files, nothing plays |
+| Sound | IN PROGRESS | Mixer, voice pool, events from the shift and volume settings are in the game; every sound is a generated placeholder; nobody has listened. [AUDIO.md](Documentation/AUDIO.md) |
 | Steam (A01) | NOT STARTED | |
 | Test on two physical computers; test on a weak PC | NOT STARTED | |
 | Unity in CI (J01) | BLOCKED | `unity.yml` needs a self-hosted runner; its 3 runs were cancelled |

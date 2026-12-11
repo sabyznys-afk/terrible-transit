@@ -26,6 +26,8 @@ namespace TerribleTransit.Game
         public bool Paused { get; private set; }
         /// <summary>A menu is on screen.</summary>
         public bool Open => Flow.Current != Screen.InShift || Paused;
+        /// <summary>The shift itself is on screen (not a menu page), so its sounds may play.</summary>
+        public bool OnShiftScreen => Flow.Current == Screen.InShift;
         /// <summary>Game keys are for the menu: it is open, or it was closed by a key press this very frame.</summary>
         public bool Blocking => Open || Time.frameCount == _closedFrame;
         public Canvas Canvas { get; private set; }
@@ -94,9 +96,18 @@ namespace TerribleTransit.Game
                 MenuFlow.A("language", "menu.settings.language", () => Change(() => s.Language = s.EffectiveLanguage == "cs" ? "en" : "cs")),
                 MenuFlow.A("fullscreen", "menu.settings.fullscreen", () => Change(() => s.Fullscreen = !s.Fullscreen)),
                 MenuFlow.A("vsync", "menu.settings.vsync", () => Change(() => s.VSync = !s.VSync)),
+                MenuFlow.I("audio", "menu.settings.audio", Screen.SettingsAudio),
                 MenuFlow.I("controls", "menu.settings.controls", Screen.SettingsControls),
                 MenuFlow.I("access", "menu.settings.accessibility", Screen.SettingsAccessibility),
                 MenuFlow.Bk("back", "menu.common.back"));
+            var volumes = new List<MenuFlow.Item>();
+            for (int i = 0; i < VolumeKeys.Length; i++)
+            {
+                int bus = i;
+                volumes.Add(MenuFlow.A("volume." + i, "menu.volume." + VolumeKeys[i], () => Change(() => s.Volumes[bus] = (s.Volumes[bus] + 1) % (GameSettings.VolumeSteps + 1))));
+            }
+            volumes.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.SettingsAudio, volumes.ToArray());
             Flow.Define(Screen.SettingsAccessibility,
                 MenuFlow.A("scale", "menu.settings.text_size", () => Change(() => s.UiScale = (s.UiScale + 1) % GameSettings.UiScales.Length)),
                 MenuFlow.A("camera", "menu.settings.steady_camera", () => Change(() => s.SteadyCamera = !s.SteadyCamera)),
@@ -185,6 +196,7 @@ namespace TerribleTransit.Game
         {
             var s = _game.Settings;
             _loc.Language = s.EffectiveLanguage;
+            _game.Audio?.Apply(s);
             QualitySettings.vSyncCount = s.VSync ? 1 : 0;
             if (!_unattended && !Application.isEditor) UnityEngine.Screen.fullScreenMode = s.Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             var size = DriverHudView.Reference / GameSettings.UiScales[s.UiScale];
@@ -208,6 +220,7 @@ namespace TerribleTransit.Game
             if (!Open) return;
             if (action == UiAction.Back && Flow.Current == Screen.InShift) { Paused = false; _closedFrame = Time.frameCount; _dirty = true; return; }   // Back resumes; it never leaves
             Flow.Handle(action);
+            if (action != UiAction.Back || Flow.Current != Screen.InShift) _game.Audio?.Play(GameSound.UiClick);
             _dirty = true;
             if (Flow.QuitRequested) Application.Quit();
         }
@@ -327,6 +340,8 @@ namespace TerribleTransit.Game
             }
         }
 
+        static readonly string[] VolumeKeys = { "master", "music", "effects", "ambience", "interface", "voice" };
+
         static int StationOfItem(MenuFlow.Item item) => item.Id.StartsWith("station.") ? int.Parse(item.Id.Substring(8)) : -1;
 
         string Caption(MenuFlow.Item item)
@@ -345,6 +360,7 @@ namespace TerribleTransit.Game
                 case "language": return label + ": " + T("menu.settings.language_name");
                 case "fullscreen": return label + ": " + OnOff(s.Fullscreen);
                 case "vsync": return label + ": " + OnOff(s.VSync);
+                case string v when v.StartsWith("volume."): return label + ": " + s.Volumes[int.Parse(v.Substring(7))] * 10 + " %";
                 case "scale": return label + ": " + Mathf.RoundToInt(GameSettings.UiScales[s.UiScale] * 100f) + " %";
                 case "camera": return label + ": " + OnOff(s.SteadyCamera);
                 case "ready":
@@ -365,6 +381,7 @@ namespace TerribleTransit.Game
                 case Screen.Join: return "menu.head.join";
                 case Screen.Lobby: return "menu.head.lobby";
                 case Screen.InShift: return "menu.head.pause";
+                case Screen.SettingsAudio: return "menu.settings.audio";
                 case Screen.SettingsControls: return "menu.settings.controls";
                 case Screen.SettingsAccessibility: return "menu.settings.accessibility";
                 case Screen.Quit: return "menu.title.quit";
