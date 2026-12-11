@@ -27,14 +27,14 @@ namespace TerribleTransit.Game.PlayModeTests
         {
             var shift = new DemoShift(new[] { 100f, 300f });
             var a = new ShiftView(); a.Read(shift, 42f); a.SpeedKph = 31f; a.Operators[(int)StationId.Mechanic] = 7; a.BusPosition = new Vector3(1f, 2f, 3f);
-            a.Stars = 4; a.CashEarned = 250; a.CompanyStage = 1; a.CompanyShifts = 3; a.CompanyCash = 900; a.GoodShifts = 2; a.Promoted = true;
+            a.PartServed = 81; a.PartKept = 100; a.PartCare = 75; a.PartQuality = 88; a.Stars = 4; a.CashEarned = 250; a.CompanyStage = 1; a.CompanyShifts = 3; a.CompanyCash = 900; a.GoodShifts = 2; a.Promoted = true;
             var scalars = a.EncodeScalars(); var people = a.EncodePassengers();
             Assert.LessOrEqual(scalars.Length, ShiftView.ScalarLimit); Assert.LessOrEqual(people.Length, ShiftView.PassengerLimit);
             var b = new ShiftView();
             Assert.IsTrue(b.DecodeScalars(scalars)); Assert.IsTrue(b.DecodePassengers(people));
             Assert.AreEqual(42f, b.BusDistance); Assert.AreEqual(31f, b.SpeedKph); Assert.AreEqual(7ul, b.Operators[(int)StationId.Mechanic]); Assert.AreEqual(a.BusPosition, b.BusPosition);
             Assert.AreEqual(a.Passengers.Count, b.Passengers.Count);
-            Assert.AreEqual(4, b.Stars); Assert.AreEqual(250, b.CashEarned); Assert.AreEqual(1, b.CompanyStage); Assert.AreEqual(3, b.CompanyShifts); Assert.AreEqual(900, b.CompanyCash); Assert.AreEqual(2, b.GoodShifts); Assert.IsTrue(b.Promoted);
+            Assert.AreEqual(81, b.PartServed); Assert.AreEqual(100, b.PartKept); Assert.AreEqual(75, b.PartCare); Assert.AreEqual(88, b.PartQuality); Assert.AreEqual(4, b.Stars); Assert.AreEqual(250, b.CashEarned); Assert.AreEqual(1, b.CompanyStage); Assert.AreEqual(3, b.CompanyShifts); Assert.AreEqual(900, b.CompanyCash); Assert.AreEqual(2, b.GoodShifts); Assert.IsTrue(b.Promoted);
             Assert.IsTrue(a.Passengers.Zip(b.Passengers, (x, y) => x.Id == y.Id && x.Stop == y.Stop && x.Archetype == y.Archetype && x.State == y.State).All(same => same));
             Assert.IsFalse(b.DecodeScalars(scalars.Take(scalars.Length - 1).ToArray()));
             Assert.IsFalse(b.DecodePassengers(new byte[] { 3, 1, 2 }));
@@ -134,12 +134,20 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.Greater(client.Link.CrewStatesReceived - crew, 1.5f * people, "and the other way round");
 
             yield return null;
-            Assert.Less(Vector3.Distance(client.BusVisual.position, host.BusVisual.position), 3f, "both pictures show the bus in the same place");
+            // the test itself delays every packet by 150 ms (+40 ms jitter), and the picture eases after it: allow that much travel
+            Assert.Less(Vector3.Distance(client.BusVisual.position, host.BusVisual.position), 1f + host.View.SpeedKph / 3.6f * 0.45f, "both pictures show the bus in the same place");
 
             var leaver = client.Me;
             client.Net.Leave();
             yield return Until(() => host.Net.Session.PlayerCount == 1 && host.Cockpit.Operator.IsNone && !host.Roster.Has(leaver), "a leaver frees the station and takes their body along");
             Assert.IsFalse(client.Replica); Assert.AreEqual(StationId.Driver, client.Station, "back to an offline game");
+
+            // and may come back while the shift runs
+            Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => client.Link != null && client.Replica && client.Link.StatesReceived > 3, "joins the running shift");
+            yield return Until(() => host.Roster.Has(client.Me) && client.View.TryCrew(client.Me.Value, out _), "climbs aboard, at a stop or after a few seconds", 30f);
+            client.Net.Leave();
+            yield return Until(() => host.Net.Session.PlayerCount == 1, "leaves again");
 
             host.Net.Leave();
         }

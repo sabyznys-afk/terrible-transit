@@ -86,6 +86,7 @@ game.parked = Zaparkováno
 game.summary.title_net = Trasa dokončena - Esc: menu
 game.roof.climb = C / LB: vylez nahoru a dojdi k nosiči zavazadel
 hud.walking = Jdeš na stanoviště: {0}
+hud.board_next_stop = Nastoupíš na příští zastávce
 hud.taken = Obsazeno: {0}
 hud.no_way = Nedá se dojít na stanoviště: {0}
 game.summary.title = Konec trasy - R pro novou jízdu
@@ -117,6 +118,7 @@ game.action.rule = Mezerník: uznat, F: zamítnout (razítek {0})
 game.summary.luggage = Ztracená zavazadla: {0}
 game.result.stars = Hvězdy: {0} z 5
 game.result.cash = Výdělek: {0}
+game.result.parts = Zastávky {0} %, cestující {1} %, péče {2} % = kvalita {3} %
 game.result.stage = Stupeň {0}: směny {1} z {2}, peníze {3} z {4}
 game.result.rule = Směny alespoň na {0} hvězdy: {1} (potřeba {2} z posledních {3})
 game.result.promoted = Firma postupuje na stupeň {0}!

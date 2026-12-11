@@ -57,6 +57,17 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(5, c.Recent.Count, "only the last five are kept");
         }
 
+        [Test] public void The_Parts_Add_Up_To_The_Quality_That_Sets_The_Stars()
+        {
+            var s = new ShiftStats { Stops = 16, Missed = 3, Delivered = 20, LeftAngry = 5, Mistakes = 3 };
+            Progression.Parts(s, out int served, out int kept, out int care, out int quality);
+            Assert.AreEqual(81, served); Assert.AreEqual(80, kept); Assert.AreEqual(75, care);
+            Assert.AreEqual((int)System.Math.Round(Progression.Quality(s) * 100f), quality);
+            Assert.AreEqual(Progression.Stars(s), 1 + (int)System.Math.Round(4f * System.Math.Max(0f, System.Math.Min(1f, (Progression.Quality(s) - 0.45f) / 0.5f))));
+            Progression.Parts(default, out served, out kept, out care, out quality);
+            Assert.AreEqual(0, served); Assert.AreEqual(0, kept); Assert.AreEqual(100, care); Assert.AreEqual(20, quality, "nothing served still earns the care share: R3 in PROGRESSION_BALANCE.md");
+        }
+
         [Test] public void The_Company_Survives_Saving_And_Rejects_Damage()
         {
             var c = With(3, 4, 2);

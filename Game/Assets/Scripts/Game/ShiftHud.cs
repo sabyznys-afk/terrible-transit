@@ -145,7 +145,7 @@ namespace TerribleTransit.Game
         {
             if (v.Stars == 0) return "";
             var stage = Progression.Stages[v.CompanyStage];
-            var head = "\n" + F("game.result.stars", v.Stars) + "   " + F("game.result.cash", v.CashEarned) + "\n";
+            var head = "\n" + F("game.result.stars", v.Stars) + "   " + F("game.result.cash", v.CashEarned) + "\n" + F("game.result.parts", v.PartServed, v.PartKept, v.PartCare, v.PartQuality) + "\n";
             if (v.Promoted) return head + F("game.result.promoted", v.CompanyStage + 1);
             if (v.CompanyStage == Progression.Stages.Length - 1) return head + F("game.result.last", v.CompanyStage + 1, v.CompanyShifts);
             return head + F("game.result.stage", v.CompanyStage + 1, v.CompanyShifts, stage.MinShifts, v.CompanyCash, stage.CashGate) +

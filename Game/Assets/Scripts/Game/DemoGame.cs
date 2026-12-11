@@ -168,7 +168,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
-            ShiftStars = 0; ShiftCash = 0; _promoted = false; _heading = null; _noticeFor = 0f; Notice = "";
+            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = "";
             _lastForward = sim.transform.forward; _yawRate = 0f;
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
@@ -247,10 +247,13 @@ namespace TerribleTransit.Game
             Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled
         };
 
+        int _partServed, _partKept, _partCare, _partQuality;
+
         void BookShift()
         {
             var stats = Stats();
             ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats);
+            Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = Company.Record(ShiftStars, ShiftCash);
             if (!KeepProgress) return;
             PlayerPrefs.SetString(CompanyKey, Company.Write()); PlayerPrefs.Save();
@@ -338,6 +341,7 @@ namespace TerribleTransit.Game
             foreach (var pair in _others) View.Operators[(int)pair.Key] = pair.Value.Operator.Value;
             Roster.Read(View.Crew);
             View.Stars = ShiftStars; View.CashEarned = ShiftCash; View.Promoted = _promoted;
+            View.PartServed = _partServed; View.PartKept = _partKept; View.PartCare = _partCare; View.PartQuality = _partQuality;
             View.CompanyStage = Company.Stage; View.CompanyShifts = Company.Shifts; View.CompanyCash = Company.Cash; View.GoodShifts = Company.GoodShifts;
         }
 
@@ -505,7 +509,7 @@ namespace TerribleTransit.Game
             _hudTimer = 0.1f;
             _names.Clear();
             if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) _names[p.Id.Value] = p.Name;
-            ShiftHud.Networked = Link != null; ShiftHud.Notice = Notice; ShiftHud.AtRack = AtRack;
+            ShiftHud.Networked = Link != null; ShiftHud.Notice = Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
             ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
         }
 

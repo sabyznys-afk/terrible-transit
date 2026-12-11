@@ -87,6 +87,7 @@ game.summary.title = Route finished - press R to drive again
 game.summary.title_net = Route finished - Esc: menu
 game.roof.climb = C / LB: climb up and go to the luggage rack
 hud.walking = Walking to: {0}
+hud.board_next_stop = You climb aboard at the next stop
 hud.taken = {0} is taken
 hud.no_way = Could not get to: {0}
 game.summary.delivered = Passengers delivered: {0}
@@ -118,6 +119,7 @@ game.summary.luggage = Luggage lost: {0}
 game.summary.rulings = Complaints judged right: {0} of {1}
 game.result.stars = Stars: {0} of 5
 game.result.cash = Earned: {0}
+game.result.parts = Stops {0} %, passengers {1} %, care {2} % = quality {3} %
 game.result.stage = Stage {0}: shifts {1} of {2}, money {3} of {4}
 game.result.rule = Shifts with {0} stars or more: {1} (need {2} of the last {3})
 game.result.promoted = The company moves up to stage {0}!

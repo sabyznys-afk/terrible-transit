@@ -61,6 +61,9 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(game.ShiftCash, game.Company.Cash);
             StringAssert.Contains("1", game.Summary());
             StringAssert.Contains(game.Text("game.result.cash").Replace("{0}", game.ShiftCash.ToString()), game.Summary());
+            Progression.Parts(game.Stats(), out int ps, out int pk, out int pc, out int pq);
+            StringAssert.Contains(game.Text("game.result.parts").Replace("{0}", ps.ToString()).Replace("{1}", pk.ToString()).Replace("{2}", pc.ToString()).Replace("{3}", pq.ToString()), game.Summary(), "the screen says why");
+            Assert.AreEqual(0, ps, "nothing was served");
             Picture(game, "results");
             StringAssert.Contains(game.Text("game.summary.title"), game.Summary());
             game.ShiftHud.Networked = true;

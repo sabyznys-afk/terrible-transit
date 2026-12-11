@@ -45,6 +45,16 @@ namespace TerribleTransit.Game
             return ServedWeight * served + KeptWeight * kept + CareWeight * care;
         }
 
+        /// <summary>The three parts of <see cref="Quality"/> and the total, in whole percent, for the results screen.</summary>
+        public static void Parts(in ShiftStats s, out int served, out int kept, out int care, out int quality)
+        {
+            float a = s.Stops > 0 ? Clamp((s.Stops - s.Missed) / (float)s.Stops) : 0f;
+            int rode = s.Delivered + s.LeftAngry;
+            float b = rode > 0 ? Clamp(s.Delivered / (float)rode) : 0f;
+            float c = 1f - Clamp(s.Mistakes / MistakesForZeroCare);
+            served = (int)Math.Round(a * 100f); kept = (int)Math.Round(b * 100f); care = (int)Math.Round(c * 100f); quality = (int)Math.Round(Quality(s) * 100f);
+        }
+
         public static int Stars(in ShiftStats s) => 1 + (int)Math.Round(4f * Clamp((Quality(s) - OneStarQuality) / FiveStarSpan));
 
         public static int Cash(int stage, in ShiftStats s) =>
