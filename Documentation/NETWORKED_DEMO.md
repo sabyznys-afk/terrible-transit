@@ -28,7 +28,8 @@ One shift played by a host and up to seven clients on a local network, with the 
 - A client who drives has no speed-limit and next-stop driver HUD, only the speed in the station panel.
 - No prediction: a driving client feels the round trip. On a real network this needs A04.
 - Passenger walking is animated on each screen separately; positions inside the bus can differ slightly between players.
-- Players are not visible: there are no crew characters (BL-03, A03).
+- Crew (BL-03): the host walks every body (`CrewRoster` over `CrewWorld`) and sends their positions 20 times a second (`ObjectState`, 145 bytes at eight players). Clients send walking input with the driving axes at 30 Hz and ask for a station with the same request as before; their body then walks there. A client sees its own steps one round trip late: there is no prediction.
+- A walk started by a number key squeezes past a colleague when it is stuck; walking by hand does not.
 - No host discovery or session browser: the address is typed in (not possible with a gamepad alone; the last address is remembered).
 - Menus use the engine's built-in font and plain panels; no icons yet. No audio settings (there is no sound) and no key rebinding.
 

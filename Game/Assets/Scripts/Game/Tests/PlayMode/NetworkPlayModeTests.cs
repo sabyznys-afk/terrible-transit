@@ -80,11 +80,24 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(host.View.Passengers.Count, client.View.Passengers.Count);
             Assert.Greater(client.Crowd.Riders.Count(), 0, "the client draws the passengers");
 
+            yield return Until(() => client.View.Crew.Count == 2 && client.Figures.Count == 2, "the client draws both crew");
+            Assert.IsTrue(client.View.TryCrew(client.Me.Value, out var before));
+
             client.TakeStation(StationId.DoorOperator);
             yield return Until(() => client.Station == StationId.DoorOperator && host.StationOf(client.Me) == StationId.DoorOperator, "client mans the doors");
             yield return new WaitForSecondsRealtime(0.3f);       // the HUD refreshes ten times a second
             Assert.AreEqual("Ben", host.ShiftHud.CrewText(StationId.DoorOperator));
             Assert.AreEqual("Anna", client.ShiftHud.CrewText(StationId.Driver));
+
+            yield return Until(() => client.View.TryCrew(client.Me.Value, out var c) && Vector2.Distance(new Vector2(c.X, c.Z), new Vector2(before.X, before.Z)) > 0.3f, "the client sees itself walk there");
+            Assert.IsTrue(host.Roster.TryGet(client.Me, out var there) && host.CrewWorld.CanUseStation(there, StationId.DoorOperator), "the host put them at the doors");
+
+            // walking with the keys travels to the host and back (away from the station, which leaves it)
+            client.WalkControls = () => new TerribleTransit.Crew.CrewInput { MoveZ = -1f };
+            yield return Until(() => !host.StationOf(client.Me).HasValue, "the client walks away from the doors");
+            client.WalkControls = () => default;
+            client.TakeStation(StationId.DoorOperator);
+            yield return Until(() => host.StationOf(client.Me) == StationId.DoorOperator && client.Station == StationId.DoorOperator, "and walks back");
 
             client.TakeStation(StationId.Driver);                       // taken by the host: refused
             int accepted = host.Link.CommandsAccepted;
@@ -105,8 +118,9 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return null;
             Assert.Less(Vector3.Distance(client.BusVisual.position, host.BusVisual.position), 3f, "both pictures show the bus in the same place");
 
+            var leaver = client.Me;
             client.Net.Leave();
-            yield return Until(() => host.Net.Session.PlayerCount == 1 && host.Cockpit.Operator.IsNone, "a leaver frees the station");
+            yield return Until(() => host.Net.Session.PlayerCount == 1 && host.Cockpit.Operator.IsNone && !host.Roster.Has(leaver), "a leaver frees the station and takes their body along");
             Assert.IsFalse(client.Replica); Assert.AreEqual(StationId.Driver, client.Station, "back to an offline game");
 
             host.Net.Leave();

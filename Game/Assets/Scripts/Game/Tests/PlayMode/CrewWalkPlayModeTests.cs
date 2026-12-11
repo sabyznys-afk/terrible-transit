@@ -1,0 +1,248 @@
+using System.Collections;
+using System.IO;
+using NUnit.Framework;
+using TerribleTransit.Contracts;
+using TerribleTransit.Crew;
+using TerribleTransit.Stations;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace TerribleTransit.Game.PlayModeTests
+{
+    /// <summary>Walking crew in the committed demo scene: the station walk, the walls and each other, doors, ladder and a moving bus.</summary>
+    public class CrewWalkPlayModeTests
+    {
+        sealed class Scripted : IInputService, IAxisInputSource
+        {
+            public float Throttle, Steer, Brake;
+            public bool Pressed(string a, PlayerId p) => false; public string GlyphFor(string a) => a;
+            public float Axis(string a, PlayerId p) => a == DriverActions.Throttle ? Throttle : a == DriverActions.Steer ? Steer : a == DriverActions.Brake ? Brake : 0f;
+        }
+
+        static readonly PlayerId Mate = new PlayerId(2);
+        float _scale; Scene _previous, _isolated;
+        DemoGame _game; Scripted _drive; CrewInput _walk;
+
+        [SetUp] public void SetUp()
+        {
+            _scale = Time.timeScale; Time.timeScale = 4f; _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("CrewTest", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+        }
+
+        [UnityTearDown] public IEnumerator TearDown()
+        {
+            Time.timeScale = _scale;
+            SceneManager.SetActiveScene(_previous);
+            var demo = SceneManager.GetSceneByPath("Assets/Scenes/Demo.unity");
+            if (demo.isLoaded) yield return SceneManager.UnloadSceneAsync(demo);
+            yield return SceneManager.UnloadSceneAsync(_isolated);
+        }
+
+        IEnumerator Load()
+        {
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+            yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            yield return null; yield return null;
+            _game = Object.FindFirstObjectByType<DemoGame>();
+            _drive = new Scripted(); _walk = default;
+            _game.SpawnBus(_drive); _game.WalkControls = () => _walk;
+            yield return Sim(0.3f);
+        }
+
+        static IEnumerator Sim(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
+
+        static IEnumerator Until(System.Func<bool> done, string what, float seconds)
+        {
+            float end = Time.time + seconds;
+            while (!done()) { Assert.Less(Time.time, end, "timed out: " + what); yield return null; }
+        }
+
+        CrewState Of(PlayerId player)
+        {
+            Assert.IsTrue(_game.Roster.TryGet(player, out var s), "player has a body");
+            return s;
+        }
+
+        void AssertInsideBus(CrewState s, string when)
+        {
+            var layout = _game.CrewWorld.Layout;
+            Assert.LessOrEqual(Mathf.Abs(s.X), layout.halfWidth - layout.crewRadius + 0.001f, "inside the side walls " + when);
+            Assert.LessOrEqual(Mathf.Abs(s.Z), layout.halfLength - layout.crewRadius + 0.001f, "inside the end walls " + when);
+        }
+
+        [UnityTest] public IEnumerator A_Player_Walks_To_Every_Station_And_Mans_It_On_Arrival()
+        {
+            yield return Load();
+            Assert.IsTrue(_game.CrewWorld.CanUseStation(Of(_game.Me), StationId.Driver), "starts at the wheel");
+            foreach (var id in new[] { StationId.DoorOperator, StationId.Conductor, StationId.Mechanic, StationId.Entertainer, StationId.Navigator, StationId.RoofOperator, StationId.Supervisor, StationId.Driver })
+            {
+                var from = Of(_game.Me);
+                _game.GoToStation(id);
+                yield return Until(() => _game.Station == id, "walk to " + id, 25f);
+                var at = Of(_game.Me);
+                Assert.IsTrue(_game.CrewWorld.CanUseStation(at, id), "stands at " + id);
+                Assert.Greater(Vector2.Distance(new Vector2(from.X, from.Z), new Vector2(at.X, at.Z)), 0.2f, "really moved to " + id);
+                yield return Sim(0.4f);
+                var body = _game.Figures.Of(_game.Me);
+                Assert.AreEqual(id, body.Station); Assert.Less(Vector2.Distance(new Vector2(body.Root.localPosition.x, body.Root.localPosition.z), new Vector2(at.X, at.Z)), 0.2f, "figure is where the body is");
+                Assert.AreEqual((System.Array.IndexOf(ShiftHud.Order, id) + 1).ToString(), body.Tag.text, "number over the head");
+            }
+        }
+
+        [UnityTest] public IEnumerator Walls_And_Other_Crew_Stop_A_Walker_And_Walking_Away_Leaves_The_Station()
+        {
+            yield return Load();
+            _game.TakeStation(StationId.Conductor);
+            _game.AddCrew(Mate); _game.TakeStationFor(Mate, StationId.DoorOperator);
+            var mate = Of(Mate);
+
+            _walk = new CrewInput { MoveX = -1f }; yield return Sim(3f);
+            AssertInsideBus(Of(_game.Me), "after walking into the left wall");
+            _walk = new CrewInput { MoveZ = -1f }; yield return Sim(2f);
+            Assert.IsNull(_game.Station, "walking out of reach leaves the station");
+
+            for (int i = 0; i < 40; i++)
+            {
+                var me = Of(_game.Me); mate = Of(Mate);
+                var to = new Vector2(mate.X - me.X, mate.Z - me.Z).normalized;
+                _walk = new CrewInput { MoveX = to.x, MoveZ = to.y };
+                yield return Sim(0.25f);
+                me = Of(_game.Me); mate = Of(Mate);
+                Assert.Greater(Vector2.Distance(new Vector2(me.X, me.Z), new Vector2(mate.X, mate.Z)), 2f * _game.CrewWorld.Radius - 0.01f, "two bodies never overlap");
+                AssertInsideBus(me, "while pushing against a colleague");
+            }
+            Assert.AreEqual(StationId.DoorOperator, _game.StationOf(Mate), "a braced colleague keeps their station");
+        }
+
+        [UnityTest] public IEnumerator Nobody_Falls_Out_While_The_Bus_Accelerates_Turns_And_Brakes()
+        {
+            yield return Load();
+            _game.AddCrew(Mate);                                   // stands loose in the aisle, holding nothing
+            var start = Of(Mate); float farthest = 0f;
+            for (int phase = 0; phase < 6; phase++)
+            {
+                _drive.Throttle = phase % 2 == 0 ? 1f : 0f; _drive.Brake = phase % 2 == 0 ? 0f : 1f; _drive.Steer = phase < 3 ? 1f : -1f;
+                float end = Time.time + 4f;
+                while (Time.time < end)
+                {
+                    var s = Of(Mate); AssertInsideBus(s, "in phase " + phase);
+                    farthest = Mathf.Max(farthest, Vector2.Distance(new Vector2(s.X, s.Z), new Vector2(start.X, start.Z)));
+                    yield return null;
+                }
+            }
+            Assert.Greater(farthest, 0.02f, "hard braking moved the loose passenger of the crew");
+            Assert.IsTrue(_game.CrewWorld.CanUseStation(Of(_game.Me), StationId.Driver), "the seated driver was not pushed");
+        }
+
+        [UnityTest] public IEnumerator Doors_Let_Crew_Out_Only_While_Open_And_A_Departing_Bus_Has_Them_Back_Inside()
+        {
+            yield return Load();
+            var layout = _game.CrewWorld.Layout;
+            _game.AddCrew(Mate);
+            _game.TakeStation(StationId.DoorOperator);
+            var door = layout.doors[1];                            // the middle door
+            IEnumerator Walk(float x, float z, float seconds)
+            {
+                float end = Time.time + seconds;
+                while (Time.time < end)
+                {
+                    var s = Of(Mate); var to = new Vector2(x - s.X, z - s.Z);
+                    if (to.magnitude < 0.08f) break;
+                    to.Normalize(); _game.WalkWishFor(Mate, new CrewInput { MoveX = to.x, MoveZ = to.y });
+                    yield return null;
+                }
+                _game.WalkWishFor(Mate, default);
+            }
+            yield return Walk(0.1f, door.z, 6f);
+            yield return Walk(2.0f, door.z, 3f);
+            AssertInsideBus(Of(Mate), "with the door shut");
+
+            _game.StationAction();
+            yield return Until(() => _game.Shift.Door.State == DoorState.Open, "doors open", 10f);
+            yield return Walk(2.0f, door.z, 6f);
+            Assert.IsTrue(_game.CrewWorld.IsOutside(Of(Mate)), "walked out to the kerb");
+
+            _game.StationAction();
+            yield return Until(() => _game.Shift.Door.State == DoorState.Closed, "doors close", 20f);
+            _game.TakeStation(StationId.Driver); _drive.Throttle = 1f;
+            yield return Until(() => !_game.CrewWorld.IsOutside(Of(Mate)), "back inside once the bus leaves", 15f);
+            yield return Sim(0.5f);
+            AssertInsideBus(Of(Mate), "after the bus left");
+        }
+
+        [UnityTest] public IEnumerator The_Ladder_Leads_To_The_Roof_And_Back_And_First_Person_Sits_At_The_Eyes()
+        {
+            yield return Load();
+            _game.GoToStation(StationId.RoofOperator);
+            yield return Until(() => _game.Station == StationId.RoofOperator, "walk to the roof station", 25f);
+            _walk = new CrewInput { Climb = true }; yield return Sim(0.3f); _walk = default; yield return Sim(0.3f);
+            Assert.AreEqual(CrewLevel.Roof, Of(_game.Me).Level, "climbed up");
+            Assert.Greater(_game.Figures.Of(_game.Me).Root.localPosition.y, 2.5f, "figure on the roof");
+            _walk = new CrewInput { Climb = true }; yield return Sim(0.3f); _walk = default; yield return Sim(0.3f);
+            Assert.AreEqual(CrewLevel.Cabin, Of(_game.Me).Level, "climbed down");
+
+            _game.TakeStation(StationId.Conductor); yield return Sim(0.3f);
+            _game.SetFirstPerson(true); yield return null; yield return null;
+            var body = _game.Figures.Of(_game.Me);
+            Assert.Less(Vector3.Distance(_game.Camera.transform.position, body.Root.position + _game.BusVisual.up * _game.CrewWorld.Layout.crewEye), 0.05f, "camera at the eyes");
+            Assert.IsFalse(body.Figure.gameObject.activeSelf, "own figure hidden");
+            Picture("first_person");
+            _game.SetFirstPerson(false); yield return null; yield return null;
+            Assert.IsTrue(body.Figure.gameObject.activeSelf);
+        }
+
+        [UnityTest] public IEnumerator Eight_Crew_Sent_From_One_Spot_All_Reach_Their_Stations()
+        {
+            yield return Load();
+            _game.TakeStation(StationId.Supervisor);
+            var wanted = new[] { StationId.Driver, StationId.DoorOperator, StationId.Conductor, StationId.Mechanic, StationId.Entertainer, StationId.Navigator, StationId.RoofOperator };
+            for (int i = 0; i < wanted.Length; i++) _game.AddCrew(new PlayerId((ulong)(i + 2)));      // they appear crowded in the aisle
+            yield return Sim(0.5f);
+            for (int i = 0; i < wanted.Length; i++) _game.GoToStationFor(new PlayerId((ulong)(i + 2)), wanted[i]);
+            yield return Until(() =>
+            {
+                for (int i = 0; i < wanted.Length; i++) if (_game.StationOf(new PlayerId((ulong)(i + 2))) != wanted[i]) return false;
+                return true;
+            }, "everybody gets there", 30f);
+            Assert.AreEqual(StationId.Supervisor, _game.Station, "the player already seated was not disturbed");
+        }
+
+        [UnityTest] public IEnumerator Eight_Crew_Stand_At_Eight_Stations_And_A_Picture_Is_Saved()
+        {
+            yield return Load();
+            for (int i = 1; i < ShiftHud.Order.Length; i++) { var p = new PlayerId((ulong)(i + 1)); _game.AddCrew(p); _game.TakeStationFor(p, ShiftHud.Order[i]); }
+            yield return Sim(1f);
+            Assert.AreEqual(8, _game.Figures.Count);
+            for (int i = 0; i < ShiftHud.Order.Length; i++)
+            {
+                var p = new PlayerId((ulong)(i + 1));
+                Assert.AreEqual(ShiftHud.Order[i], _game.StationOf(p));
+                Assert.IsTrue(_game.CrewWorld.CanUseStation(Of(p), ShiftHud.Order[i]), ShiftHud.Order[i] + " has room for its operator");
+            }
+            Picture("chase_view");
+            _game.Camera.transform.position = _game.BusVisual.TransformPoint(new Vector3(6.5f, 10.5f, -1.5f));
+            _game.Camera.transform.LookAt(_game.BusVisual.TransformPoint(new Vector3(0f, 0.6f, 0.2f)));
+            var view = new PlayerId[8]; for (int i = 0; i < view.Length; i++) view[i] = new PlayerId((ulong)(i + 1));
+            foreach (var p in view) _game.Figures.Of(p).Tag.transform.rotation = _game.Camera.transform.rotation;
+            Picture("eight_crew");
+        }
+
+        void Picture(string name)
+        {
+            var camera = _game.Camera;
+            var rt = new RenderTexture(1280, 800, 24); camera.targetTexture = rt; camera.Render();
+            var old = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 800, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1280, 800), 0, 0); tex.Apply();
+            RenderTexture.active = old; camera.targetTexture = null;
+            var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "docs", "img", "crew"));
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder, name + ".png"), tex.EncodeToPNG());
+            Object.Destroy(tex); rt.Release(); Object.Destroy(rt);
+        }
+    }
+}

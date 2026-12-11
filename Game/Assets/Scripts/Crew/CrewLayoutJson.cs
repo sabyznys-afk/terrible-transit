@@ -16,7 +16,7 @@ namespace TerribleTransit.Crew
             var l = new CrewLayout
             {
                 halfWidth = Num(root, "halfWidth"), halfLength = Num(root, "halfLength"), floorY = Num(root, "floorY"), roofY = Num(root, "roofY"),
-                crewRadius = Num(root, "crewRadius"), crewHeight = Num(root, "crewHeight"), zoneRadius = Num(root, "zoneRadius"),
+                crewRadius = Num(root, "crewRadius"), crewHeight = Num(root, "crewHeight"), crewEye = Num(root, "crewEye"), zoneRadius = Num(root, "zoneRadius"),
                 seatWidth = Num(root, "seatWidth"), seatLength = Num(root, "seatLength"),
                 doors = Map(root, "doors", o => new CrewLayout.Door { id = Str(o, "id"), z = Num(o, "z"), width = Num(o, "width") }),
                 solids = Map(root, "solids", Solid), roofSolids = Map(root, "roofSolids", Solid),

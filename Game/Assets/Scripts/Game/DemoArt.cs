@@ -11,6 +11,9 @@ namespace TerribleTransit.Game
         float _open;
 
         public Transform Root { get; }
+        readonly List<Renderer> _lid = new List<Renderer>();
+        /// <summary>Cut away: the roof is taken off so the inside can be seen from outside.</summary>
+        public void SetCutaway(bool cutaway) { foreach (var r in _lid) r.enabled = !cutaway; }
         /// <summary>0 closed, 1 fully open.</summary>
         public float Open => _open;
 
@@ -19,7 +22,7 @@ namespace TerribleTransit.Game
             Root = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, parent).transform; Root.name = "BusVisual";
             foreach (var r in Root.GetComponentsInChildren<Renderer>(true))
                 if ((r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder")) || r.name.StartsWith("body_upper") || r.name.StartsWith("interior_lining") || r.name.StartsWith("ceiling_"))
-                    r.enabled = false;
+                    { _lid.Add(r); r.enabled = false; }
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))
                     _leaves.Add(new Leaf { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Swing = t.name.Contains("_leaf_a") ? 90f : -90f });

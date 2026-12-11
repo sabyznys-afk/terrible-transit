@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &745499715
+--- !u!1 &1209066653
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 745499717}
-  - component: {fileID: 745499716}
+  - component: {fileID: 1209066655}
+  - component: {fileID: 1209066654}
   m_Layer: 0
   m_Name: DemoGame
   m_TagString: Untagged
@@ -136,13 +136,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &745499716
+--- !u!114 &1209066654
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 745499715}
+  m_GameObject: {fileID: 1209066653}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e46695a19b2f68d47ba7ca40a5092193, type: 3}
@@ -192,14 +192,15 @@ MonoBehaviour:
   - {fileID: 1552997909007630417, guid: f7fa8fc12095f9449b65794abaa0ef68, type: 3}
   - {fileID: 2695517796563803787, guid: b9a7cecb1a89555498bce3a98d389eaa, type: 3}
   StreetLayout: {fileID: 4900000, guid: 56d301a7d1e6f6c46a469879897ba685, type: 3}
+  BusLayoutData: {fileID: 4900000, guid: 90e743f1bf8a7c54d8c35b1c1a06ab15, type: 3}
   SpeedLimitMps: 13.9
---- !u!4 &745499717
+--- !u!4 &1209066655
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 745499715}
+  m_GameObject: {fileID: 1209066653}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -212,4 +213,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 745499717}
+  - {fileID: 1209066655}

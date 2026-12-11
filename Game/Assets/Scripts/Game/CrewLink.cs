@@ -30,7 +30,10 @@ namespace TerribleTransit.Game
         readonly ISessionService _session; readonly DemoGame _game;
         readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         readonly Dictionary<ulong, RemoteDriver> _drivers = new Dictionary<ulong, RemoteDriver>();
+        readonly Dictionary<ulong, float> _walkAge = new Dictionary<ulong, float>();
+        readonly List<ulong> _silent = new List<ulong>();
         float _stateTimer, _passengerTimer, _inputTimer;
+        public int CrewStatesReceived { get; private set; }
 
         public bool IsHost => _session.IsHost;
         /// <summary>Snapshots received (client) or commands accepted (host); for diagnostics and tests.</summary>
@@ -51,6 +54,7 @@ namespace TerribleTransit.Game
             {
                 _subscriptions.Add(session.Subscribe(NetMessageKind.BusState, OnState));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.PassengerState, OnPassengers));
+                _subscriptions.Add(session.Subscribe(NetMessageKind.ObjectState, OnCrew));
             }
             game.Attach(this, session.LocalPlayer);
         }
@@ -74,7 +78,7 @@ namespace TerribleTransit.Game
             if (command > (byte)CrewCommand.SecondAction || station > (byte)StationId.Supervisor) return;
             switch ((CrewCommand)command)
             {
-                case CrewCommand.Take: _game.TakeStationFor(from, (StationId)station); break;
+                case CrewCommand.Take: _game.GoToStationFor(from, (StationId)station); break;      // they have to walk there
                 case CrewCommand.Release: _game.TakeStationFor(from, null); break;
                 case CrewCommand.Action: _game.StationActionFor(from); break;
                 case CrewCommand.SecondAction: _game.StationSecondActionFor(from); break;
@@ -86,8 +90,10 @@ namespace TerribleTransit.Game
         {
             var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
             var r = new ByteReader(bytes);
-            float throttle = r.F32(), brake = r.F32(), steer = r.F32();
+            float throttle = r.F32(), brake = r.F32(), steer = r.F32(), moveX = r.F32(), moveZ = r.F32(); byte climb = r.U8();
             if (!r.Ok || !r.AtEnd) return;
+            _walkAge[from.Value] = 0f;
+            _game.WalkWishFor(from, new TerribleTransit.Crew.CrewInput { MoveX = DriverInputAdapter.Sanitize(moveX), MoveZ = DriverInputAdapter.Sanitize(moveZ), Climb = climb != 0 });
             if (!_drivers.TryGetValue(from.Value, out var d))
             {
                 d = new RemoteDriver();
@@ -100,7 +106,8 @@ namespace TerribleTransit.Game
         void OnPlayerLeft(PlayerId player, LeaveReason reason)
         {
             _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
-            _drivers.Remove(player.Value);
+            _game.RemoveCrew(player);
+            _drivers.Remove(player.Value); _walkAge.Remove(player.Value);
         }
 
         void OnState(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
@@ -115,11 +122,25 @@ namespace TerribleTransit.Game
             if (_game.View.DecodePassengers(bytes)) PassengerStatesReceived++;
         }
 
+        void OnCrew(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
+            if (_game.View.DecodeCrew(bytes)) CrewStatesReceived++;
+        }
+
         /// <summary>Call once per frame.</summary>
         public void Tick(float dt, IInputService localInput)
         {
             if (IsHost)
             {
+                foreach (var p in _session.Players) _game.AddCrew(p.Id);
+                _silent.Clear();
+                foreach (var key in _walkAge.Keys) _silent.Add(key);
+                foreach (var key in _silent)
+                {
+                    float age = _walkAge[key] + dt; _walkAge[key] = age;
+                    if (age > InputTimeout) { _game.WalkWishFor(new PlayerId(key), default); _walkAge.Remove(key); }      // silent player: stand still
+                }
                 foreach (var d in _drivers.Values)
                 {
                     d.Age += dt;
@@ -127,15 +148,23 @@ namespace TerribleTransit.Game
                     d.Adapter.Update(dt);
                 }
                 _stateTimer += dt; _passengerTimer += dt;
-                if (_stateTimer >= StateInterval) { _stateTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.BusState, NetChannel.UnreliableSequenced, _game.View.EncodeScalars()); }
+                if (_stateTimer >= StateInterval)
+                {
+                    _stateTimer = 0f;
+                    _session.Send(PlayerId.None, NetMessageKind.BusState, NetChannel.UnreliableSequenced, _game.View.EncodeScalars());
+                    _session.Send(PlayerId.None, NetMessageKind.ObjectState, NetChannel.UnreliableSequenced, _game.View.EncodeCrew());
+                }
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
                 return;
             }
             _inputTimer += dt;
-            if (_inputTimer < InputInterval || _game.Station != StationId.Driver || !(localInput is IAxisInputSource axes)) return;
+            if (_inputTimer < InputInterval) return;
             _inputTimer = 0f;
+            var axes = _game.Station == StationId.Driver ? localInput as IAxisInputSource : null;
+            var walk = _game.LocalWalk();
             var w = new ByteWriter();
-            w.F32(axes.Axis(DriverActions.Throttle, _session.LocalPlayer)); w.F32(axes.Axis(DriverActions.Brake, _session.LocalPlayer)); w.F32(axes.Axis(DriverActions.Steer, _session.LocalPlayer));
+            w.F32(axes?.Axis(DriverActions.Throttle, _session.LocalPlayer) ?? 0f); w.F32(axes?.Axis(DriverActions.Brake, _session.LocalPlayer) ?? 0f); w.F32(axes?.Axis(DriverActions.Steer, _session.LocalPlayer) ?? 0f);
+            w.F32(walk.MoveX); w.F32(walk.MoveZ); w.U8((byte)(walk.Climb ? 1 : 0));
             _session.Send(PlayerId.None, NetMessageKind.PlayerInput, NetChannel.UnreliableSequenced, w.ToArray());
         }
     }

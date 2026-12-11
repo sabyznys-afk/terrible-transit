@@ -18,6 +18,8 @@ namespace TerribleTransit.Crew
         public float PushX, PushZ;
         /// <summary>Set by the host while the player is seated or holding on (for example at the wheel): the bus does not push them.</summary>
         public bool Braced;
+        /// <summary>Set by the host to get somebody out of a jam: this body and the others pass each other. Walls and furniture still stop it.</summary>
+        public bool Squeezing;
         /// <summary>The climb button was down in the last step (climbing happens on the press, not while held).</summary>
         public bool ClimbHeld;
         public CrewEvents Events;

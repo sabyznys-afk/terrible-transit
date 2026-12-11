@@ -154,7 +154,7 @@ Greybox scene: `Assets/Scenes/BusLayoutGreybox.unity` (menu "Terrible Transit > 
 2. **Minibus (10 seats) cannot hold eight stations at this scale.** It is the first-stage vehicle, so the design must say which stations double up there, or the minibus grows.
 3. Regional (32) and Highway (40) coaches must be re-planned with the same rule; they will not be shorter than this.
 4. Passenger-versus-crew collision rule and where more than 2 standing passengers go.
-5. Two people cannot pass side by side (needs 1.2 m). Possibly good chaos, possibly frustrating: playtest.
+5. Two people cannot pass side by side (needs 1.2 m). Possibly good chaos, possibly frustrating: playtest. Since BL-03 (2026-12-11): confirmed in the walking code for the rear 2+1 rows; between z -2.28 and 6.60 there is room. A walk started by a number key squeezes past when stuck, because eight players starting in one spot otherwise block each other for good.
 6. Roof height 4.73 m with a player on top: routes need defined bridge clearances.
 7. A 14.5 m tri-axle body swings more in curves; handling and street geometry were not re-tuned.
 8. Rear wheel boxes and engine space are simplified in the greybox.

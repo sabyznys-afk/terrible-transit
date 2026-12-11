@@ -30,6 +30,7 @@ namespace TerribleTransit.Build
             game.BusPrefab = Prefab(ArtDir + "/Prefabs/TT_CityBus14.prefab");
             game.PassengerPrefabs = new[] { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" }.Select(n => Prefab(ArtDir + "/Prefabs/Passengers/" + n + ".prefab")).ToArray();
             game.StreetModules = Directory.GetFiles(ArtDir + "/Prefabs/Street", "*.prefab").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => Prefab(p.Replace('\\', '/'))).ToArray();
+            game.BusLayoutData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Layout/city_bus_layout.json") ?? throw new System.Exception("demo scene: missing bus layout data");
             game.StreetLayout = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtDir + "/Street/layout.json");
             if (game.StreetLayout == null || game.StreetModules.Length == 0) throw new System.Exception("demo scene: missing street art");
             if (game.RouteChunks.Length == 0 || game.RouteChunks.Any(c => c == null) || game.StringsEn == null || game.StringsCs == null) throw new System.Exception("demo scene: missing route or string assets");

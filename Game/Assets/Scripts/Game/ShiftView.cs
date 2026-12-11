@@ -30,6 +30,7 @@ namespace TerribleTransit.Game
         /// <summary>Operator of each station, indexed by StationId; 0 = nobody.</summary>
         public readonly ulong[] Operators = new ulong[8];
         public readonly List<PassengerSight> Passengers = new List<PassengerSight>();
+        public readonly List<CrewSight> Crew = new List<CrewSight>();
 
         public int Aboard { get { int n = 0; foreach (var p in Passengers) if (p.Stop < 0 && p.State != PassengerState.Alighted) n++; return n; } }
         public int Angry { get { int n = 0; foreach (var p in Passengers) if (p.Stop < 0 && p.State == PassengerState.Agitated) n++; return n; } }
@@ -97,6 +98,45 @@ namespace TerribleTransit.Game
             System.Array.Copy(ops, Operators, 8);
             return true;
         }
+
+        /// <summary>True and the crew member when this player has a body.</summary>
+        public bool TryCrew(ulong player, out CrewSight sight)
+        {
+            foreach (var c in Crew) if (c.Player == player) { sight = c; return true; }
+            sight = default; return false;
+        }
+
+        public byte[] EncodeCrew()
+        {
+            var w = new ByteWriter();
+            int count = Mathf.Min(Crew.Count, CrewRoster.Size);
+            w.U8((byte)count);
+            for (int i = 0; i < count; i++)
+            {
+                var c = Crew[i];
+                w.U64(c.Player); w.U8((byte)((int)c.Level | (c.Moving ? 128 : 0))); w.F32(c.X); w.F32(c.Z); w.F32(c.Yaw);
+            }
+            return w.ToArray();
+        }
+
+        public bool DecodeCrew(byte[] data)
+        {
+            var r = new ByteReader(data);
+            int count = r.U8();
+            if (count > CrewRoster.Size) return false;
+            var list = new List<CrewSight>(count);
+            for (int i = 0; i < count && r.Ok; i++)
+            {
+                ulong player = r.U64(); int level = r.U8(); float x = r.F32(), z = r.F32(), yaw = r.F32();
+                if ((level & 127) > 1 || !Finite(x) || !Finite(z) || !Finite(yaw)) return false;
+                list.Add(new CrewSight { Player = player, Level = (TerribleTransit.Crew.CrewLevel)(level & 127), Moving = (level & 128) != 0, X = x, Z = z, Yaw = yaw });
+            }
+            if (!r.Ok || !r.AtEnd) return false;
+            Crew.Clear(); Crew.AddRange(list);
+            return true;
+        }
+
+        static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
 
         public byte[] EncodePassengers()
         {

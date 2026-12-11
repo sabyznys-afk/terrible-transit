@@ -14,7 +14,7 @@ namespace TerribleTransit.Crew
         public sealed class Walk { public float x0, x1, z0, z1; }
         public sealed class Work { public float x, z; }
 
-        public float halfWidth, halfLength, floorY, roofY, crewRadius, crewHeight, zoneRadius, seatWidth, seatLength;
+        public float halfWidth, halfLength, floorY, roofY, crewRadius, crewHeight, crewEye, zoneRadius, seatWidth, seatLength;
         public Door[] doors;
         public Hatch hatch;
         public Walk roofWalk;

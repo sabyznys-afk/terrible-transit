@@ -15,7 +15,9 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (1
 - [ ] **G01 production art:** bus, passengers, city revision, HUD ([tracker](Documentation/ART_PRODUCTION_TRACKER.md)). Nothing is production until it passes all seven gates and you approve it.
 - [x] **Playing together over a local network:** host and up to seven clients, new HUD in the G01 style, English and Czech ([net check](Tools/Validation/net_smoke.py), [performance](Reports/perf_demo.md)). Tested as eight programs on one PC only.
 - [ ] **Multiplayer next:** two real computers; reconnect after a dropped link; client-side smoothing of passengers and prediction for the driver (A04); Steam transport (A01).
-- [ ] **Walking crew (BL-03, A03):** players are still camera and keys; there are no crew characters.
+- [x] **Walking crew (BL-03):** walking, collisions, doors, ladder, first person, shown to all players. Tested by automation only.
+- [ ] **Walking crew, still to do:** try it by hand; crew models and animations (passenger rig for now); gamepad ladder and view buttons; client-side prediction; strap luggage from the roof; passengers as obstacles.
+- [ ] **Your call after trying it:** two people cannot pass each other in the rear aisle. A number-key walk squeezes past when stuck; walking by hand does not.
 - [x] **Menus:** title, join, crew room with station choice, pause, settings (language, display, interface size, steady camera), connection errors.
 - [ ] **Menus next:** tutorial, results screen with progression, session browser, audio settings (needs sound), key rebinding, rounded font and role icons.
 - [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.

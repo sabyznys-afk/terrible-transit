@@ -191,7 +191,7 @@ namespace TerribleTransit.Crew
             float min = 2f * Radius - Tolerance;
             for (int j = 0; j < count; j++)
             {
-                if (j == self || !crew[j].Active || crew[j].Level != level) continue;
+                if (j == self || !crew[j].Active || crew[j].Level != level || crew[j].Squeezing) continue;
                 float dx = x - crew[j].X, dz = z - crew[j].Z;
                 if (dx * dx + dz * dz < min * min) return false;
             }
@@ -298,9 +298,9 @@ namespace TerribleTransit.Crew
                 if (level == CrewLevel.Cabin)
                     for (int i = 0; i < _leaves.Length; i++)
                         if (!doors.Passable(i)) pushed |= PushOut(_leaves[i], ref x, ref z);
-                for (int j = 0; j < count; j++)
+                for (int j = 0; j < count && !crew[self].Squeezing; j++)
                 {
-                    if (j == self || !crew[j].Active || crew[j].Level != level) continue;
+                    if (j == self || !crew[j].Active || crew[j].Level != level || crew[j].Squeezing) continue;
                     float ox = x - crew[j].X, oz = z - crew[j].Z, d2 = ox * ox + oz * oz, min = 2f * Radius;
                     if (d2 >= (min - Tolerance / 2f) * (min - Tolerance / 2f) || d2 < 1e-8f) continue;
                     float scale = (min + Skin) / MathF.Sqrt(d2);
@@ -308,7 +308,7 @@ namespace TerribleTransit.Crew
                 }
                 if (!pushed) break;
             }
-            if (!IsWalkable(level, x, z, doors) || !ClearOfCrew(crew, count, self, level, x, z)) return false;
+            if (!IsWalkable(level, x, z, doors) || (!crew[self].Squeezing && !ClearOfCrew(crew, count, self, level, x, z))) return false;
             float movedX = x - crew[self].X, movedZ = z - crew[self].Z;
             if (movedX * movedX + movedZ * movedZ > 4f * (dx * dx + dz * dz) + 1e-6f) return false;   // never jump
             crew[self].X = x; crew[self].Z = z;
@@ -370,7 +370,7 @@ namespace TerribleTransit.Crew
 
             bool valid = !badLevel && IsWalkable(s.Level, s.X, s.Z, doors) && (s.Level == CrewLevel.Roof || doors.BusStopped || s.X <= Layout.halfWidth);
             // Of an overlapping pair only the higher index moves.
-            if (valid && ClearOfCrew(crew, i, -1, s.Level, s.X, s.Z)) return;
+            if (valid && (s.Squeezing || ClearOfCrew(crew, i, -1, s.Level, s.X, s.Z))) return;
 
             // A door that shuts on somebody while the bus stands pushes them to the side their body is mostly on.
             if (!valid && !badLevel && s.Level == CrewLevel.Cabin && doors.BusStopped && Finite(s.X) && Finite(s.Z)

@@ -2,7 +2,7 @@
 
 A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone works a station on one badly run bus.
 
-> **State (2026-12-11): early development.** There is a first drivable demo with the 14.5 m bus and the new passengers: drive the route, stop at stops, pick up passengers, man any of the eight stations, alone or with up to seven others over a local network. No sound yet.
+> **State (2026-12-11): early development.** There is a first drivable demo with the 14.5 m bus and the new passengers: drive the route, stop at stops, pick up passengers, walk the crew to any of the eight stations, alone or with up to seven others over a local network. No sound yet.
 
 ![Demo: the bus halted at a stop with four passengers aboard](docs/img/demo.png)
 
@@ -16,14 +16,24 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 
 | Key | Gamepad | Action |
 |---|---|---|
-| W / S / A / D or arrows | left stick | throttle, brake, steer |
+| W / S / A / D or arrows | left stick | at the wheel: throttle, brake, steer; otherwise: walk |
 | Esc | Start | menu: resume, restart, settings, leave |
 | H | | hide or show the key help |
-| E | A | leave the station, or take the wheel again |
-| 1 to 8 | RB (next) | driver, doors, conductor, mechanic, entertainer, navigator, roof, supervisor; unmanned stations run themselves |
+| E | A | leave the station; or man the one you stand at, else walk to the wheel |
+| C | | climb the ladder at the roof hatch |
+| V | | first-person view (right mouse button: look around) |
+| 1 to 8 | RB (next) | walk to: driver, doors, conductor, mechanic, entertainer, navigator, roof, supervisor; unmanned stations run themselves |
 | Space | X | doors; fares; repair; music; strap luggage; uphold a complaint |
 | F | Y | reject a complaint |
 | R | | restart the route (playing alone) |
+
+## Walking crew
+
+Every player has a body in the bus, in the colour and number of their station. Walls, seats, furniture and colleagues stop you; braking and turning push whoever is not holding on; you can step out through an open door when the bus stands. The figures are the passenger models for now.
+
+![Eight crew at their stations](docs/img/crew/eight_crew.png)
+
+![First-person view from inside the bus](docs/img/crew/first_person.png)
 
 ## About the art
 
@@ -37,7 +47,7 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 |---|---|---|
 | Driving | Driver input drives the bus along a route; per-bus handling; falls back to a "Clunky Auto" when nobody drives | Tuning by play |
 | Driver cockpit | Input adapter, speed/next-stop HUD, enter and leave the seat | New Input System is switched off; the demo uses the old one |
-| Stations | All eight playable from the keyboard or gamepad | Walking to a station inside the bus |
+| Stations | All eight playable; the crew walks between them | Station animations; strapping luggage from the roof itself |
 | Passengers | 16 archetypes with different behaviour; 8 animated characters (walking, sitting, falling) | Characters for the other 8 archetypes |
 | Grab and throw | Real PhysX tests: continuous collision stopped 100 of 100 thrown crates at a thin wall | In-game hands and carrying |
 | Routes | Four routes built from chunks, with validated spawn tables | Visible streets |
@@ -48,8 +58,8 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 
 | Check | Result on `main` |
 |---|---|
-| Unity EditMode | 568 / 568 passed |
-| Unity PlayMode | 71 / 71 passed |
+| Unity EditMode | 595 passed, 1 skipped (allocation counter not available in Unity) |
+| Unity PlayMode | 78 / 78 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.

@@ -189,7 +189,7 @@ namespace TerribleTransit.Game
                     if (want == StationId.Driver) Game.LocalInput = new ScriptedDrive();
                 }
                 else if (_step == 3 && Game.Station != want && _inShift > _nextTry && _inShift < 8f) { _nextTry = _inShift + 1f; Game.TakeStation(want); }
-                if (_inShift > 10f && _step == 3) { _step = 4; if (want == StationId.Entertainer || want == StationId.Mechanic) Game.StationAction(); }
+                if (_inShift > 10f && _step == 3 && Game.Station == want) { _step = 4; if (want == StationId.Entertainer || want == StationId.Mechanic) Game.StationAction(); }
             }
             float length = float.Parse(Arg("Seconds", "20"), CultureInfo.InvariantCulture);
             if (_inShift < length && _age < length + 60f) return;
