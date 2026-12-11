@@ -4,7 +4,8 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8
 
 ## Next, in order
 
-- [ ] **Ragdoll:** two PlayMode tests fail (joint overshoots by 42 degrees on a hard hit, limit 15; a foot sinks 19 cm into a moving floor, limit 15). Measured 2026-12-11: the TGS solver fixes the foot (11 of 12 pass) but makes the joints worse (61 degrees), so switching it is not enough. Next candidates: a smaller physics step (project-wide), or rebuilding the ragdoll on ArticulationBody joints. Not used by the game yet.
+- [x] **Ragdoll on `main`:** 12 of 12 PhysX tests pass since the bone spin is capped at 7 rad/s (joint overshoot 42 to 5.7 degrees; the foot no longer sinks). PR 2 is superseded, still open.
+- [ ] **Ragdoll, still to do:** use it in the game (a fall that knocks a passenger or crew member over), replicate it, test it inside the bus and against other players, measure it in the player build. Hard-hit result is MEASURED on PGS only.
 - [x] **First playable scene:** `Assets/Scenes/Demo.unity`, driver only.
 - [x] **Stops and passengers in the demo:** boarding, alighting, fares, moods. Numbers are provisional.
 - [ ] **Try the demo by hand:** keyboard and gamepad controls are not covered by automated tests.
@@ -16,6 +17,9 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8
 - [x] **Playing together over a local network:** host and up to seven clients, new HUD in the G01 style, English and Czech ([net check](Tools/Validation/net_smoke.py), [performance](Reports/perf_demo.md)). Tested as eight programs on one PC only.
 - [x] **Delay and jitter simulation; a lost-state bug it found is fixed.**
 - [x] **A joined player's own walking answers at once** (prediction, tested with a 0.3 s round trip; not felt by a person yet).
+- [x] **Joining a running shift and coming back after a drop** (not tested on two computers).
+- [x] **Results screen explains the stars.**
+- [ ] **Open question:** a bus without a driver keeps rolling at its last speed and never stops at stops. Intended, or should it stop?
 - [ ] **Multiplayer next:** two real computers (script ready: `Tools/Validation/two_pc.ps1`); reconnect after a dropped link; client-side smoothing of passengers and prediction for the driver (A04); Steam transport (A01).
 - [x] **Walking crew (BL-03):** walking, collisions, doors, ladder, first person, shown to all players. Tested by automation only.
 - [ ] **Walking crew, still to do:** try it by hand; crew models and animations (passenger rig for now); passengers as obstacles.

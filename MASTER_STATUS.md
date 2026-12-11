@@ -6,8 +6,8 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 | Check | Result | Where recorded |
 |---|---|---|
 | `run_all.py` (Python checks + 52 .NET contract tests) | 7/7 PASS on 2026-12-11 | run for this snapshot |
-| Unity EditMode | 596 passed, 1 skipped | `Reports/editmode.xml` (this PC only, git-ignored) |
-| Unity PlayMode | 87/87 | `Reports/playmode.xml` (this PC only, git-ignored; run included the menu work) |
+| Unity EditMode | 598 passed, 1 skipped | `Reports/editmode.xml` (this PC only, git-ignored) |
+| Unity PlayMode | 100/100 (includes 12 ragdoll tests) | `Reports/playmode.xml` (this PC only, git-ignored; run included the menu work) |
 | Eight player processes on one PC: no loss; 10 % loss; 5 % loss with 60 ms delay and 40 ms jitter | pass | commit messages and `Documentation/NETWORKED_DEMO.md`; no report file |
 | Demo frame time, i5-12400F + RTX 4060 | MEASURED 4.53 ms mean, 5.17 ms p95 | `Reports/perf_demo.md` |
 | GitHub `validate` workflow | passing; Python and contract checks plus secret scan, **no Unity** | GitHub Actions |
@@ -16,10 +16,10 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 | Area | Status | Notes |
 |---|---|---|
 | Demo scene `Game/Assets/Scenes/Demo.unity` + Windows build | IN PROGRESS | One route (Downtown Loop), 14.5 m bus, 8 stations, animated passengers, HUD (English, Czech). Art is candidate, none is production |
-| LAN multiplayer (own UDP transport, host decides) | IN PROGRESS | Tested on one PC only, with simulated loss, delay and jitter. `two_pc.ps1` is ready for the two-computer check, which has not been run. Own walking is predicted, the bus is not. No encryption, reconnect, late join or host migration |
+| LAN multiplayer (own UDP transport, host decides) | IN PROGRESS | Tested on one PC only, with simulated loss, delay and jitter. `two_pc.ps1` is ready for the two-computer check, which has not been run. Own walking is predicted, the bus is not. A player can join a running shift (boards at a stop or after 6 s) and a dropped player can come back the same way; a kept seat is given to a newcomer when the session is full. Rejoin tokens are issued but never reach the client, so the old identity is not restored. No encryption, reconnect, late join or host migration |
 | Menu and lobby (F02) | READY FOR REVIEW | `129b60c`; automated tests only, nobody has used it by hand |
 | Walking crew (BL-03) | READY FOR REVIEW | Automated tests and eight processes on one PC; not tried by hand. Roof luggage is strapped at the rack. Placeholder figures |
-| Results and progression in the demo | IN PROGRESS | Stars, pay, four stages, DR-0006 rule. Provisional numbers; E01 open, E02 not built |
+| Results and progression in the demo | IN PROGRESS | Stars, pay, four stages, DR-0006 rule. The results screen shows the three parts and the quality. Provisional numbers; E01 open, E02 not built |
 | Sound | NOT STARTED | Audio logic exists (H01, H03); no audio files, nothing plays |
 | Steam (A01) | NOT STARTED | |
 | Test on two physical computers; test on a weak PC | NOT STARTED | |
@@ -43,7 +43,7 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 | B03 lurch force | IN PROGRESS | Not used by the game; no tuning UI |
 | B04 body budget | IN PROGRESS | The demo has no loose physics bodies; soak is simulated ticks |
 | B05 handling profiles | IN PROGRESS | The demo uses City only |
-| C02 grab/throw/ragdoll | IN PROGRESS | Not in the game. Earlier `done` covered a capsule stand-in (`e19390c`). Humanoid ragdoll is on `wip/c02-ragdoll` (PR 2, open), PlayMode 29/31 |
+| C02 grab/throw/ragdoll | IN PROGRESS | Humanoid ragdoll is on `main` (`c4f15c2`), PhysX tests 12/12, **not used by the game yet** (no passenger falls into one, no replication, no bus-interior test). PR 2 (`wip/c02-ragdoll`) is superseded and still open; nothing was deleted |
 | C10-C17 eight stations | IN PROGRESS | In the demo and tested; no sound, no hands-on test |
 | F01 UI framework | IN PROGRESS | No glyph system or prefab library; navigation reaches players only with the menu |
 | H01, H03 audio and music | IN PROGRESS | Logic only |

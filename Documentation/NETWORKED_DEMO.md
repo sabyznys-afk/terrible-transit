@@ -16,13 +16,19 @@ One shift played by a host and up to seven clients on a local network, with the 
 | 10 % packet loss does not break the shift | done on loopback | `net_smoke.py --loss 0.10` |
 | Two real computers | **not tested** | |
 | Added delay and jitter (60 ms + up to 40 ms each way, 5 % loss) | the shift works on loopback; a number-key walk starts on screen after a median of about 0.23 s; walking by hand is predicted (`NetworkPlayModeTests`, 0.3 s round trip) | `net_smoke.py --loss 0.05 --delay 60 --jitter 40` (MEASURED, one PC) |
-| Reconnect after a dropped link, late join, host migration | **not implemented** | |
+| Late join into a running shift; a dropped player comes back the same way | done | `SessionServiceTests`, `NetworkPlayModeTests` |
+| A 3 s outage with all packets lost keeps the connection and loses nothing reliable | done | `UdpTransportTests` |
+| Rejoin with the old identity (token) | **not working**: the host issues a token on a drop, but no message carries it to the client | `SessionServiceTests` use the host event only |
+| Host migration | **not implemented** | |
 
 ## How it works
 - The host (and the offline game) runs the simulation and fills a `ShiftView`: everything a screen shows. `ShiftHud` and `PassengerCrowd` read only that, so host and client draw with the same code.
 - `CrewLink`: the host sends the scalar part 20 times and the passenger list 10 times a second (unreliable; under 1000 bytes). Clients send station requests (reliable) and driving axes 30 times a second. The host validates; a client never changes the simulation.
 - `UdpTransport` implements `ITransportAdapter`. It has no encryption and no NAT traversal: **development and LAN only**. Steam (A01) is still the shipping transport.
 - `NetPlay` owns the socket and session. `MenuController` draws the screens over `MenuFlow` and `SessionMenuBridge`; `LobbyCrew` holds the station choices (host decides). Port 47700 (UDP). Windows may ask for a firewall permission when hosting.
+
+## Joining a running shift
+`SessionService` accepts a `Hello` in the lobby and while a shift runs; it then sends the shift start to that peer. The host adds the newcomer's body while the bus stands, or after 6 s if it does not stop (an empty driver's seat keeps the bus rolling). Until then the newcomer sees "You climb aboard at the next stop". A seat kept for a dropped player is given up when the session is full. Somebody who dropped has no body (found 2026-12-11: the host re-created it every frame).
 
 ## Known limitations
 - A client who drives has no speed-limit and next-stop driver HUD, only the speed in the station panel.

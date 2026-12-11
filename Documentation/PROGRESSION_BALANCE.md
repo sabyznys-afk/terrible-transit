@@ -20,7 +20,7 @@ Nothing here is measured from people playing. The table is computed from the for
 3. **Idle play earns money.** Driving past everything pays 80. It never promotes (one star), but would fund any future shop (open decision OD-02/03, risk X1).
 4. **Quitting is free.** Leaving before the end books nothing, so a bad shift can be thrown away and the 3-of-5 window kept clean.
 5. **Only the host's company moves.** Clients see the host's result and keep nothing.
-6. The results screen lists the counts but not **why** the stars came out as they did.
+6. ~~The results screen did not say why the stars came out as they did.~~ Done 2026-12-11: it shows stops served, passengers kept, care and the quality in percent. It also shows the problem of finding 3 directly: driving past everything reads "care 100 %" and 20 % quality.
 7. `economy_sim.py` (a MODEL, its own quality formula) reports that 4 and 5 stars are hard for casual crews. That cannot be compared with the game's formula until real shifts are recorded.
 
 ## Recommendations (need the owner's yes; the DR-0006 rule itself stays)
@@ -30,6 +30,6 @@ Nothing here is measured from people playing. The table is computed from the for
 | R2 | Raise the five-star mark so that it needs a nearly clean shift. |
 | R3 | Pay nothing when nobody was delivered. |
 | R4 | Book an abandoned shift as one star once the first stop has been served. |
-| R5 | Show the three parts (stops, passengers, care) on the results screen. |
+| R5 | ~~Show the three parts on the results screen.~~ Done (a display change only; the formula is untouched). |
 
 Tune R1 and R2 after a handful of real shifts, not before.
