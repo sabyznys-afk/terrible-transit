@@ -196,6 +196,51 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsTrue(body.Figure.gameObject.activeSelf);
         }
 
+        [UnityTest] public IEnumerator The_Roof_Operator_Straps_Luggage_Up_At_The_Rack_And_Keeps_The_Job_There()
+        {
+            yield return Load();
+            _game.TakeStation(StationId.RoofOperator);
+            _game.Shift.Roof.Load(new Luggage { Id = 901, MassKg = 10f, HeightM = 0.4f });
+            _game.Shift.Roof.Load(new Luggage { Id = 902, MassKg = 10f, HeightM = 0.4f });
+            yield return Sim(0.3f);
+            _game.StationAction();
+            Assert.AreEqual(2, _game.Shift.Unstrapped, "the straps cannot be reached from the cabin");
+
+            _walk = new CrewInput { Climb = true }; yield return Sim(0.3f); _walk = default; yield return Sim(0.3f);
+            var rack = _game.CrewWorld.Layout.roofWork;
+            float end = Time.time + 10f;
+            while (Time.time < end && !_game.CrewWorld.CanUseRoofWork(Of(_game.Me)))
+            {
+                var s = Of(_game.Me); var to = new Vector2(rack.x - s.X, rack.z - s.Z).normalized;
+                _walk = new CrewInput { MoveX = to.x, MoveZ = to.y }; yield return null;
+            }
+            _walk = default; yield return Sim(0.5f);
+            Assert.IsTrue(_game.CrewWorld.CanUseRoofWork(Of(_game.Me)), "reached the rack");
+            Assert.AreEqual(StationId.RoofOperator, _game.Station, "walking on the roof keeps the job");
+            Assert.IsFalse(_game.BusArt.Cutaway, "the roof is drawn while you stand on it");
+            Assert.AreEqual(2, _game.BusArt.LuggageShown);
+            Picture("roof_work");
+
+            _game.StationAction(); _game.StationAction(); yield return Sim(0.3f);
+            Assert.AreEqual(0, _game.Shift.Unstrapped, "strapped from the rack");
+        }
+
+        [UnityTest] public IEnumerator Choosing_A_Station_Says_What_Happens()
+        {
+            yield return Load();
+            _game.AddCrew(Mate); _game.TakeStationFor(Mate, StationId.Conductor);
+            yield return Sim(0.3f);
+            _game.GoToStation(StationId.Conductor);
+            Assert.AreEqual(StationId.Driver, _game.Station, "a taken station is refused");
+            StringAssert.Contains(_game.Text("hud.role.conductor"), _game.Notice);
+            _game.GoToStation(StationId.Mechanic);
+            yield return Sim(0.3f);
+            StringAssert.Contains(_game.Text("hud.role.mechanic"), _game.Notice);
+            yield return Until(() => _game.Station == StationId.Mechanic, "arrives", 25f);
+            yield return Sim(0.3f);
+            Assert.AreEqual("", _game.Notice, "nothing left to say");
+        }
+
         [UnityTest] public IEnumerator Eight_Crew_Sent_From_One_Spot_All_Reach_Their_Stations()
         {
             yield return Load();

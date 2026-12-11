@@ -33,6 +33,12 @@ namespace TerribleTransit.Game
         public string PromptText => _prompt.text;
         public string AlertText => _alertPanel.activeSelf ? _alerts.text : "";
         public string SummaryText => _summaryPanel.activeSelf ? _summary.text : "";
+        /// <summary>A network shift: R does not restart it.</summary>
+        public bool Networked;
+        /// <summary>One line about what this player is trying to do; empty when there is nothing to say.</summary>
+        public string Notice = "";
+        /// <summary>The roof operator stands where the straps are.</summary>
+        public bool AtRack;
         public string CrewText(StationId id) => _crewState[System.Array.IndexOf(Order, id)].text;
 
         static Color Tok(uint c) => new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, (byte)(c >> 24));
@@ -117,6 +123,7 @@ namespace TerribleTransit.Game
             if (v.Dispute) alerts.Add(_loc.T("game.fare.dispute"));
             if (v.Complaints > 0) alerts.Add(F("game.complaints", v.Complaints));
             if (v.Unstrapped > 0) alerts.Add(F("hud.loose", v.Unstrapped));
+            if (Notice.Length > 0) alerts.Add(Notice);
             _alertPanel.SetActive(alerts.Count > 0);
             if (alerts.Count > 0)
             {
@@ -130,7 +137,7 @@ namespace TerribleTransit.Game
             bool finished = v.Finished;
             _summaryPanel.SetActive(finished);
             if (finished)
-                Set(_summary, string.Join("\n", _loc.T("game.summary.title"), F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
+                Set(_summary, string.Join("\n", _loc.T(Networked ? "game.summary.title_net" : "game.summary.title"), F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
                     F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)));
         }
 
@@ -178,7 +185,7 @@ namespace TerribleTransit.Game
                     status = v.NextStop >= 0 ? F("game.callout", Mathf.Max(0, Mathf.RoundToInt(v.NextStopDistance)), v.NextStopWaiting) : _loc.T("game.route_end"); prompt = _loc.T("hud.navigator");
                     break;
                 case StationId.RoofOperator:
-                    status = F("game.roof", v.RoofItems, v.Unstrapped, v.RoofLost); prompt = _loc.T("game.action.strap"); meter = v.RoofItems == 0 ? 1f : 1f - (float)v.Unstrapped / v.RoofItems;
+                    status = F("game.roof", v.RoofItems, v.Unstrapped, v.RoofLost); prompt = _loc.T(AtRack ? "game.action.strap" : "game.roof.climb"); meter = v.RoofItems == 0 ? 1f : 1f - (float)v.Unstrapped / v.RoofItems;
                     break;
                 case StationId.Supervisor:
                     status = v.Complaints > 0 ? F("game.complaint", Mathf.RoundToInt(v.ComplaintKph), Mathf.RoundToInt(DemoShift.PeeveSpeedMps * 3.6f), v.ComplaintLurch.ToString("0.0"), DemoShift.PeeveLurchMps2.ToString("0.0")) : F("game.complaints", 0);

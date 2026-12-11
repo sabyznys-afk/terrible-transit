@@ -68,8 +68,13 @@ namespace TerribleTransit.Game
         public System.Func<CrewInput> WalkControls { get; set; }
         /// <summary>Camera through your own eyes instead of the one following the bus.</summary>
         public bool FirstPerson { get; private set; }
-        float _lookYaw, _yawRate; Vector3 _lastForward = Vector3.forward;
+        float _lookYaw, _lookPitch, _yawRate; Vector3 _lastForward = Vector3.forward;
         readonly List<(PlayerId, StationId)> _arrived = new List<(PlayerId, StationId)>();
+
+        /// <summary>What to tell this player about the station they asked for.</summary>
+        public string Notice { get; private set; } = "";
+        StationId? _heading; float _headingFor, _noticeFor;
+        const float HeadingTimeout = 25f, NoticeSeconds = 3f;
 
         public const string CompanyKey = "tt.company";
         /// <summary>The company's progress (DR-0006). Booked by whoever runs the simulation: offline or the host.</summary>
@@ -162,7 +167,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
-            ShiftStars = 0; ShiftCash = 0; _promoted = false;
+            ShiftStars = 0; ShiftCash = 0; _promoted = false; _heading = null; _noticeFor = 0f; Notice = "";
             _lastForward = sim.transform.forward; _yawRate = 0f;
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
@@ -275,7 +280,9 @@ namespace TerribleTransit.Game
             foreach (StationId id in ShiftHud.Order)
             {
                 var player = OperatorOf(id);
-                if (id != StationId.Driver && !player.IsNone && Roster.TryGet(player, out var s) && !s.Braced && !CrewWorld.CanUseStation(s, id)) Claim(player, null);
+                if (id == StationId.Driver || player.IsNone || !Roster.TryGet(player, out var s)) continue;
+                if (id == StationId.RoofOperator && s.Level == CrewLevel.Roof) continue;      // the straps are up there (DR-0004)
+                if (!s.Braced && !CrewWorld.CanUseStation(s, id)) Claim(player, null);
             }
         }
 
@@ -291,7 +298,7 @@ namespace TerribleTransit.Game
             {
                 var move = new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
                 if (FirstPerson) move = Quaternion.Euler(0f, _lookYaw, 0f) * move;   // forward is where you look
-                input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = Input.GetKey(KeyCode.C) };
+                input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.JoystickButton4) };
             }
             if (Station == StationId.Driver) { input.MoveX = 0f; input.MoveZ = 0f; }
             return input;
@@ -341,8 +348,38 @@ namespace TerribleTransit.Game
         /// <summary>Walk to a station and man it on arrival (the number keys).</summary>
         public void GoToStation(StationId wanted)
         {
+            if (Station == wanted) return;
+            ulong holder = View.Operators[(int)wanted];
+            if (holder != 0 && holder != Me.Value) { Say("hud.taken", wanted); _heading = null; return; }
+            _heading = wanted; _headingFor = 0f; _noticeFor = 0f;
             if (Replica) Link.Send(CrewCommand.Take, wanted); else GoToStationFor(Me, wanted);
         }
+
+        void Say(string key, StationId station)
+        {
+            Notice = string.Format(_loc.T(key), _loc.T("hud.role." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, station)]));
+            _noticeFor = NoticeSeconds;
+        }
+
+        // Works the same for a host and a client: only what the shift view says is used.
+        void Follow(float dt)
+        {
+            if (_heading.HasValue)
+            {
+                var goal = _heading.Value; ulong holder = View.Operators[(int)goal];
+                var walk = LocalWalk();
+                _headingFor += dt;
+                if (Station == goal || walk.MoveX != 0f || walk.MoveZ != 0f) { _heading = null; Notice = ""; return; }
+                if (holder != 0 && holder != Me.Value) { _heading = null; Say("hud.taken", goal); return; }
+                if (_headingFor > HeadingTimeout) { _heading = null; Say("hud.no_way", goal); return; }
+                Say("hud.walking", goal); return;
+            }
+            if (_noticeFor > 0f) { _noticeFor -= dt; if (_noticeFor <= 0f) Notice = ""; }
+        }
+
+        /// <summary>Is this player's body at the luggage rack on the roof (from what the screen knows).</summary>
+        public bool AtRack => View.TryCrew(Me.Value, out var c) && CrewWorld.CanUseRoofWork(new CrewState { Active = true, Level = c.Level, X = c.X, Z = c.Z });
+        bool OnRoof => View.TryCrew(Me.Value, out var c) && c.Level == CrewLevel.Roof;
 
         /// <summary>Host rules: a station somebody else mans is refused. The old station is left as the walk starts.</summary>
         public void GoToStationFor(PlayerId player, StationId wanted)
@@ -410,7 +447,7 @@ namespace TerribleTransit.Game
             else if (station == StationId.Conductor) Shift.ConductorAction();
             else if (station == StationId.Mechanic) Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
             else if (station == StationId.Entertainer) Shift.EntertainerAction();
-            else if (station == StationId.RoofOperator) Shift.StrapLuggage();
+            else if (station == StationId.RoofOperator) { if (Roster.TryGet(player, out var s) && CrewWorld.CanUseRoofWork(s)) Shift.StrapLuggage(); }
             else if (station == StationId.Supervisor) Shift.Rule(true);
         }
 
@@ -434,7 +471,12 @@ namespace TerribleTransit.Game
                 if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleSeat();
                 for (int i = 0; i < ShiftHud.Order.Length; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) GoToStation(ShiftHud.Order[i]);
                 if (Input.GetKeyDown(KeyCode.V)) SetFirstPerson(!FirstPerson);
-                if (FirstPerson && Input.GetMouseButton(1)) _lookYaw += Input.GetAxis("Mouse X") * 4f;
+                if (Input.GetKeyDown(KeyCode.JoystickButton9)) SetFirstPerson(!FirstPerson);
+                if (FirstPerson && Input.GetMouseButton(1))
+                {
+                    _lookYaw += Input.GetAxis("Mouse X") * 4f;
+                    _lookPitch = Mathf.Clamp(_lookPitch - Input.GetAxis("Mouse Y") * 3f, -70f, 70f);
+                }
                 if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.JoystickButton3)) StationSecondAction();
                 if (Input.GetKeyDown(KeyCode.JoystickButton5)) GoToStation(NextStation(Station));
                 if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
@@ -442,11 +484,13 @@ namespace TerribleTransit.Game
                 if (Input.GetKeyDown(KeyCode.R) && Link == null) Restart();
             }
 
+            Follow(Time.deltaTime);
             _hudTimer -= Time.unscaledDeltaTime;                 // text ten times a second: building strings every frame is waste
             if (_hudTimer > 0f) return;
             _hudTimer = 0.1f;
             _names.Clear();
             if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) _names[p.Id.Value] = p.Name;
+            ShiftHud.Networked = Link != null; ShiftHud.Notice = Notice; ShiftHud.AtRack = AtRack;
             ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
         }
 
@@ -470,12 +514,15 @@ namespace TerribleTransit.Game
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
+            bool cutaway = !FirstPerson && !OnRoof;
+            if (cutaway != BusArt.Cutaway) BusArt.SetCutaway(cutaway);
+            BusArt.SetLuggage(View.RoofItems, View.Unstrapped, CrewWorld.Layout.roofWork.z - 0.5f, CrewWorld.Layout.roofY, RoadMaterial);
             PlaceCamera(false);
         }
 
         public void SetFirstPerson(bool on)
         {
-            FirstPerson = on; _lookYaw = 0f;
+            FirstPerson = on; _lookYaw = 0f; _lookPitch = 8f;
             BusArt.SetCutaway(!on);
             Camera.nearClipPlane = on ? 0.08f : 0.3f;
             Camera.fieldOfView = on ? 75f : 60f;
@@ -488,7 +535,7 @@ namespace TerribleTransit.Game
             if (FirstPerson && Figures.Of(Me) is CrewFigures.Body body && body.Root != null)
             {
                 t.position = body.Root.position + BusVisual.up * (Station == StationId.Driver ? 1.22f : CrewWorld.Layout.crewEye);
-                t.rotation = BusVisual.rotation * Quaternion.Euler(8f, _lookYaw, 0f);
+                t.rotation = BusVisual.rotation * Quaternion.Euler(_lookPitch, _lookYaw, 0f);
                 return;
             }
             var want = BusVisual.position + BusVisual.rotation * new Vector3(0f, 7f, -15f);

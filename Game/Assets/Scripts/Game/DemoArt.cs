@@ -13,7 +13,54 @@ namespace TerribleTransit.Game
         public Transform Root { get; }
         readonly List<Renderer> _lid = new List<Renderer>();
         /// <summary>Cut away: the roof is taken off so the inside can be seen from outside.</summary>
-        public void SetCutaway(bool cutaway) { foreach (var r in _lid) r.enabled = !cutaway; }
+        public void SetCutaway(bool cutaway)
+        {
+            Cutaway = cutaway;
+            foreach (var r in _lid) r.enabled = !cutaway && !r.name.StartsWith("roof_bag_");     // the bags are ours to place
+            if (_luggage != null) _luggage.gameObject.SetActive(!cutaway);
+        }
+        public bool Cutaway { get; private set; }
+
+        Transform _luggage; readonly List<Renderer> _bags = new List<Renderer>(), _straps = new List<Renderer>();
+        public int LuggageShown { get; private set; }
+        static readonly Color Case = new Color32(0x05, 0x75, 0x7F, 255), Loose = new Color32(0xD8, 0x5A, 0x30, 255), Strap = new Color32(0xFA, 0xA6, 0x14, 255);
+
+        /// <summary>One case per piece of luggage on the rack: strapped ones carry an amber belt, loose ones are red and askew.</summary>
+        public void SetLuggage(int items, int unstrapped, float rackZ, float deckY, Material material)
+        {
+            if (_luggage == null)
+            {
+                _luggage = new GameObject("Luggage").transform; _luggage.SetParent(Root, false); _luggage.gameObject.SetActive(!Cutaway);
+            }
+            int shown = Mathf.Clamp(items, 0, 10);
+            while (_bags.Count < shown)
+            {
+                int i = _bags.Count;
+                var bag = Box(_luggage, new Vector3(-0.78f, deckY + 0.34f + (i / 5) * 0.34f, rackZ - 1.1f + (i % 5) * 0.55f), new Vector3(0.5f, 0.3f, 0.42f), material);
+                var belt = Box(bag.transform, Vector3.zero, new Vector3(1.04f, 1.06f, 0.18f), material);
+                _bags.Add(bag); _straps.Add(belt);
+            }
+            var block = new MaterialPropertyBlock();
+            for (int i = 0; i < _bags.Count; i++)
+            {
+                bool on = i < shown, loose = i >= shown - unstrapped;
+                _bags[i].gameObject.SetActive(on);
+                if (!on) continue;
+                block.SetColor("_BaseColor", loose ? Loose : Case); _bags[i].SetPropertyBlock(block);
+                _bags[i].transform.localRotation = Quaternion.Euler(0f, loose ? 14f : 0f, loose ? 6f : 0f);
+                _straps[i].enabled = !loose; block.SetColor("_BaseColor", Strap); _straps[i].SetPropertyBlock(block);
+            }
+            LuggageShown = shown;
+        }
+
+        static Renderer Box(Transform parent, Vector3 position, Vector3 size, Material material)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "case";
+            var c = g.GetComponent<Collider>(); c.enabled = false; Object.Destroy(c);
+            g.transform.SetParent(parent, false); g.transform.localPosition = position; g.transform.localScale = size;
+            var r = g.GetComponent<Renderer>(); if (material != null) r.sharedMaterial = material;
+            return r;
+        }
         /// <summary>0 closed, 1 fully open.</summary>
         public float Open => _open;
 

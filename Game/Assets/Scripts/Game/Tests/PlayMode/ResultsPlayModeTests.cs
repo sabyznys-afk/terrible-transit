@@ -62,6 +62,10 @@ namespace TerribleTransit.Game.PlayModeTests
             StringAssert.Contains("1", game.Summary());
             StringAssert.Contains(game.Text("game.result.cash").Replace("{0}", game.ShiftCash.ToString()), game.Summary());
             Picture(game, "results");
+            StringAssert.Contains(game.Text("game.summary.title"), game.Summary());
+            game.ShiftHud.Networked = true;
+            game.ShiftHud.Render(game.View, game.Me, game.Station, new System.Collections.Generic.Dictionary<ulong, string>(), DemoShift.Capacity, 0f, "");
+            StringAssert.Contains(game.Text("game.summary.title_net"), game.Summary(), "nobody is told to press R in a network shift");
 
             game.Restart(); yield return null; yield return null;
             Assert.AreEqual(0, game.ShiftStars, "the new shift is not judged yet");
