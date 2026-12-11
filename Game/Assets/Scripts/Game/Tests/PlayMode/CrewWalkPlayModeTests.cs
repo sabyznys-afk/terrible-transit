@@ -88,6 +88,21 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.Greater(hard.Z, 0.3f, "braking at 4 m/s2 slides it forward");
         }
 
+        [UnityTest] public IEnumerator The_Bus_Body_Squats_Dives_And_Leans_With_Its_Real_Motion()
+        {
+            yield return Load();
+            float minPitch = 0f, maxPitch = 0f, maxRoll = 0f, maxTilt = 0f;
+            void Watch() { minPitch = Mathf.Min(minPitch, _game.Suspension.Pitch); maxPitch = Mathf.Max(maxPitch, _game.Suspension.Pitch); maxRoll = Mathf.Max(maxRoll, Mathf.Abs(_game.Suspension.Roll)); maxTilt = Mathf.Max(maxTilt, Quaternion.Angle(_game.BusVisual.rotation, _game.Bus.transform.rotation)); }
+            _drive.Throttle = 1f; for (float end = Time.time + 6f; Time.time < end;) { Watch(); yield return null; }
+            Assert.Less(minPitch, -0.3f, "the tail squats while pulling away");
+            _drive.Throttle = 0f; _drive.Steer = 1f; for (float end = Time.time + 3f; Time.time < end;) { Watch(); yield return null; }
+            _drive.Steer = 0f; _drive.Brake = 1f; for (float end = Time.time + 4f; Time.time < end;) { Watch(); yield return null; }
+            Assert.Greater(maxPitch, 0.8f, "the nose dives under braking");
+            Assert.Greater(maxRoll, 0.2f, "the body leans in the corner");
+            Assert.Greater(maxTilt, 0.8f, "the picture of the bus really is tilted against the simulated bus");
+            Assert.Less(maxTilt, 5f, "but within comfort limits (camera rides on it)");
+        }
+
         [UnityTest] public IEnumerator A_Button_That_Does_Nothing_Says_Why()
         {
             yield return Load();

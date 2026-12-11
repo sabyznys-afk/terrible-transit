@@ -70,6 +70,11 @@ namespace TerribleTransit.Game
         /// <summary>Camera through your own eyes instead of the one following the bus.</summary>
         public bool FirstPerson { get; private set; }
         float _lookYaw, _lookPitch, _yawRate; Vector3 _lastForward = Vector3.forward;
+        /// <summary>The bus body on its springs (visual only; the same accelerations that push the crew drive it).</summary>
+        public BusSuspension Suspension { get; } = new BusSuspension();
+        Quaternion _tilt = Quaternion.identity; Vector3 _seenForward = Vector3.forward, _seenPos; float _seenYawRate, _seenVLat, _seenALat;
+        /// <summary>Sideways acceleration of the bus as the screen sees it, m/s2 (right turn positive).</summary>
+        public float LateralAccel { get; private set; }
         readonly List<(PlayerId, StationId)> _arrived = new List<(PlayerId, StationId)>();
 
         /// <summary>What to tell this player about the station they asked for.</summary>
@@ -177,6 +182,7 @@ namespace TerribleTransit.Game
             Bags = new LooseBags(CrewWorld); SpawnBags(); _landings = 0;
             ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
+            Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
             Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial);
@@ -569,6 +575,28 @@ namespace TerribleTransit.Game
         }
 
         // The bus moves in FixedUpdate (or with network messages); the picture eases between poses so it stays smooth.
+        /// <summary>Tilt the body with the acceleration it has and remember the sideways push for the riders.</summary>
+        void RideOnSprings()
+        {
+            float dt = Time.deltaTime; if (dt <= 0f) return;
+            var forward = BusVisual.rotation * Quaternion.Inverse(_tilt) * Vector3.forward;
+            float turn = Vector3.SignedAngle(_seenForward, forward, Vector3.up) * Mathf.Deg2Rad / dt;
+            _seenForward = forward; _seenYawRate = Mathf.Lerp(_seenYawRate, Mathf.Clamp(turn, -1.5f, 1.5f), 1f - Mathf.Exp(-8f * dt));
+            // sideways push = the turn of the route (speed x yaw rate) plus the lane change the driver steers (change of the sideways speed)
+            var right = Vector3.Cross(Vector3.up, forward);
+            float vLat = Vector3.Dot(BusVisual.position - _seenPos, right) / dt; _seenPos = BusVisual.position;
+            if (Mathf.Abs(vLat) > 8f) vLat = 0f;                                        // a teleport (restart, resync) is not a lane change
+            float aLat = (vLat - _seenVLat) / dt; _seenVLat = vLat;
+            _seenALat = Mathf.Lerp(_seenALat, Mathf.Clamp(aLat, -8f, 8f), 1f - Exp8(dt));
+            float speed = View.SpeedKph / 3.6f; LateralAccel = speed * _seenYawRate + _seenALat;
+            Suspension.Scale = Settings.SteadyCamera ? 0.35f : 1f;
+            Suspension.Step(dt, View.Lurch, LateralAccel);
+            _tilt = Suspension.Tilt;
+            BusVisual.rotation = BusVisual.rotation * _tilt;
+        }
+
+        static float Exp8(float dt) => Mathf.Exp(-8f * dt);
+
         void LateUpdate()
         {
             if (Bus == null) return;
@@ -576,7 +604,8 @@ namespace TerribleTransit.Game
             {
                 float k = 1f - Mathf.Exp(-15f * Time.deltaTime);
                 bool far = (BusVisual.position - View.BusPosition).sqrMagnitude > 25f;
-                BusVisual.SetPositionAndRotation(far ? View.BusPosition : Vector3.Lerp(BusVisual.position, View.BusPosition, k), far ? View.BusRotation : Quaternion.Slerp(BusVisual.rotation, View.BusRotation, k));
+                var shown = BusVisual.rotation * Quaternion.Inverse(_tilt);           // the pose without the body tilt
+                BusVisual.SetPositionAndRotation(far ? View.BusPosition : Vector3.Lerp(BusVisual.position, View.BusPosition, k), far ? View.BusRotation : Quaternion.Slerp(shown, View.BusRotation, k));
             }
             else
             {
@@ -585,11 +614,12 @@ namespace TerribleTransit.Game
                 float a = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
                 BusVisual.SetPositionAndRotation(Vector3.Lerp(_prevPos, _curPos, a), Quaternion.Slerp(_prevRot, _curRot, a));
             }
+            RideOnSprings();
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
-            Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
+            Crowd.Lateral = LateralAccel; Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }

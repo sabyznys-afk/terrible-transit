@@ -14,6 +14,8 @@ namespace TerribleTransit.Game
         public const float WalkSpeed = 1.6f, LurchMps2 = 2.5f, FallMps2 = 4.2f, SleepAfter = 6f, FallCooldown = 4f;
         /// <summary>Standing riders who fell so far (the shift can tell the sim and the audio).</summary>
         public int Falls { get; private set; }
+        /// <summary>Sideways acceleration of the bus (right turn positive), set by the game before each Tick: a sharp corner throws standing riders like a brake does.</summary>
+        public float Lateral;
 
         public sealed class Rider
         {
@@ -73,7 +75,7 @@ namespace TerribleTransit.Game
                     continue;
                 }
                 if (!r.Aboard) Board(r, a, bus);
-                Ride(r, a, dt, view.Lurch, view.Music);
+                Ride(r, a, dt, Mathf.Abs(Lateral) > Mathf.Abs(view.Lurch) ? Lateral : view.Lurch, view.Music);
             }
             _gone.Clear();
             foreach (var pair in _riders) if (!seen.Contains(pair.Key)) _gone.Add(pair.Key);
