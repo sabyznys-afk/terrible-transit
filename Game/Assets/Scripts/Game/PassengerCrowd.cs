@@ -27,6 +27,9 @@ namespace TerribleTransit.Game
         public IEnumerable<Rider> Riders => _riders.Values;
         public Rider Of(int id) => _riders.TryGetValue(id, out var r) ? r : null;
 
+        // reused every frame so that drawing forty people allocates nothing
+        readonly HashSet<int> _seen = new HashSet<int>(); readonly Dictionary<int, int> _queue = new Dictionary<int, int>(); readonly List<int> _gone = new List<int>();
+
         public PassengerCrowd(GameObject[] models, BusSeats seats) { _models = models; _seats = seats; }
 
         public static string ModelFor(string archetype, IReadOnlyList<string> available)
@@ -36,53 +39,54 @@ namespace TerribleTransit.Game
             return available[hash % available.Count];
         }
 
-        Rider Get(PassengerAgent a, Transform parent)
+        Rider Get(in PassengerSight a, Transform parent)
         {
             if (_riders.TryGetValue(a.Id, out var r) && r.Root != null) return r;
             var names = _models.Select(m => m.GetComponent<PassengerFigure>().Archetype).ToList();
-            var prefab = _models[names.IndexOf(ModelFor(a.ArchetypeId, names))];
+            var prefab = _models[names.IndexOf(ModelFor(ShiftView.ArchetypeName(a.Archetype), names))];
             var g = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, parent); g.name = "Passenger" + a.Id;
             r = new Rider { Id = a.Id, Root = g.transform, Figure = g.GetComponent<PassengerFigure>() };
             r.Figure.Dress(a.Id);
             return _riders[a.Id] = r;
         }
 
-        /// <summary>One frame. lurch is the bus's forward acceleration in m/s2 (negative when braking).</summary>
-        public void Tick(float dt, DemoShift shift, Transform bus, Transform world, System.Func<float, Pose> stopSpot, float lurch)
+        /// <summary>One frame. Draws whoever the view lists; a rider who is no longer listed walks out of the bus.</summary>
+        public void Tick(float dt, ShiftView view, Transform bus, Transform world, System.Func<int, int, Pose> waitingSpot)
         {
-            var seen = new HashSet<int>();
-            for (int s = 0; s < shift.StopCount; s++)
+            var seen = _seen; seen.Clear();
+            var queue = _queue; queue.Clear();
+            foreach (var a in view.Passengers)
             {
-                var queue = shift.Waiting(s);
-                for (int i = 0; i < queue.Count; i++)
+                if (a.State == PassengerState.Alighted) continue;
+                var r = Get(a, a.Stop < 0 ? bus : world); seen.Add(a.Id);
+                if (a.Stop >= 0)
                 {
-                    var r = Get(queue[i], world); seen.Add(r.Id);
-                    var p = stopSpot(shift.StopDistance(s) + 3f - i * 0.8f);
+                    queue.TryGetValue(a.Stop, out int place); queue[a.Stop] = place + 1;
+                    var p = waitingSpot(a.Stop, place);
                     r.Root.SetPositionAndRotation(p.position, p.rotation); r.Figure.Tick(dt); r.Figure.Set(PassengerPose.idle);
-                }
-            }
-            foreach (var a in shift.Sim.Agents)
-            {
-                if (a.State == PassengerState.Alighted)
-                {
-                    if (_riders.TryGetValue(a.Id, out var out_) && out_.Root != null && (out_.Aboard || out_.Leaving)) { seen.Add(a.Id); Leave(out_, dt); if (out_.Leaving && !out_.Walking && !out_.Figure.Busy) seen.Remove(a.Id); }
                     continue;
                 }
-                var r = Get(a, bus); seen.Add(r.Id);
                 if (!r.Aboard) Board(r, a, bus);
-                Ride(r, a, dt, lurch, shift);
+                Ride(r, a, dt, view.Lurch, view.Music);
             }
-            foreach (var k in _riders.Keys.Where(k => !seen.Contains(k)).ToList())
+            _gone.Clear();
+            foreach (var pair in _riders) if (!seen.Contains(pair.Key)) _gone.Add(pair.Key);
+            foreach (var k in _gone)
             {
                 var r = _riders[k];
+                if (r.Root != null && r.Aboard)
+                {
+                    Leave(r, dt);
+                    if (r.Walking || r.Figure.Busy) continue;
+                }
                 if (r.Root != null) Object.Destroy(r.Root.gameObject);
                 _riders.Remove(k);
             }
         }
 
-        void Board(Rider r, PassengerAgent a, Transform bus)
+        void Board(Rider r, in PassengerSight a, Transform bus)
         {
-            r.Aboard = true; r.Root.SetParent(bus, false);
+            r.Aboard = true; r.Leaving = false; r.Root.SetParent(bus, false);
             Claim(r, a);
             var door = _seats.Door; var target = Spot(r);
             r.Root.localPosition = new Vector3(door.x + 0.35f, door.y, door.z); r.Root.localRotation = Quaternion.Euler(0f, -90f, 0f);
@@ -93,7 +97,7 @@ namespace TerribleTransit.Game
             r.Figure.Play(PassengerPose.board_step, 0.6f);
         }
 
-        void Claim(Rider r, PassengerAgent a)
+        void Claim(Rider r, in PassengerSight a)
         {
             if (a.HoldsSeat)
             {
@@ -125,7 +129,7 @@ namespace TerribleTransit.Game
             return true;
         }
 
-        void Ride(Rider r, PassengerAgent a, float dt, float lurch, DemoShift shift)
+        void Ride(Rider r, in PassengerSight a, float dt, float lurch, TerribleTransit.Stations.EntertainerMode music)
         {
             var f = r.Figure; f.Tick(dt);
             bool angry = a.State == PassengerState.Agitated;
@@ -138,7 +142,7 @@ namespace TerribleTransit.Game
             {
                 if (!r.SatDown) { r.SatDown = true; f.Play(PassengerPose.sit_down, 0.8f); }
                 r.Seated += dt;
-                bool asleep = !angry && a.ArchetypeId == "sally" && r.Seated > SleepAfter && Mathf.Abs(lurch) < LurchMps2;
+                bool asleep = !angry && ShiftView.ArchetypeName(a.Archetype) == "sally" && r.Seated > SleepAfter && Mathf.Abs(lurch) < LurchMps2;
                 if (Mathf.Abs(lurch) >= LurchMps2) r.Seated = 0f;
                 Look(f, angry ? PassengerFace.Angry : asleep ? PassengerFace.Asleep : PassengerFace.Calm);
                 f.Set(asleep ? PassengerPose.sleep : PassengerPose.sit_idle);
@@ -150,13 +154,13 @@ namespace TerribleTransit.Game
                 else if (!f.Busy && f.Pose == PassengerPose.fall) f.Play(PassengerPose.get_up, 1.3f);
                 else if (!f.Busy && Mathf.Abs(lurch) >= LurchMps2 && r.Gesture <= 0f) { f.Play(PassengerPose.react_lurch, 0.9f); r.Gesture = 2f; }
                 else if (!f.Busy && angry && !r.WasAngry) f.Play(PassengerPose.react_complain, 1.6f);
-                else if (!f.Busy && r.Gesture <= 0f && shift.Entertainer.Mode == TerribleTransit.Stations.EntertainerMode.Karaoke && a.Mood > 0.75f) { f.Play(PassengerPose.react_cheer, 1.2f); r.Gesture = 5f + (a.Id % 5); }
+                else if (!f.Busy && r.Gesture <= 0f && music == TerribleTransit.Stations.EntertainerMode.Karaoke && a.Mood > 0.75f) { f.Play(PassengerPose.react_cheer, 1.2f); r.Gesture = 5f + (a.Id % 5); }
                 else f.Set(angry ? PassengerPose.angry_idle : PassengerPose.idle_hold_rail);
             }
             r.WasAngry = angry;
         }
 
-        void MoveToSeat(Rider r, PassengerAgent a)
+        void MoveToSeat(Rider r, in PassengerSight a)
         {
             Claim(r, a);
             if (r.Seat < 0) return;

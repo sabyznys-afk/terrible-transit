@@ -2,18 +2,17 @@ using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Contracts;
 using TerribleTransit.Localization;
-using TerribleTransit.Passengers;
 using TerribleTransit.Routes;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// First playable scene: one bus, one route, the driver cockpit and its HUD. The world is built at start from the serialized route
-    /// chunks, string tables and WN01 art (assigned by TerribleTransit.Build.BuildScript.CreateDemoScene).
+    /// The playable scene: one bus, one route, eight stations. Alone or as the host of a network shift this runs the simulation;
+    /// as a client it only draws the ShiftView the host sends. The world is built at start from the serialized route chunks,
+    /// string tables and art (assigned by TerribleTransit.Build.BuildScript.CreateDemoScene).
     /// </summary>
     public sealed class DemoGame : MonoBehaviour
     {
@@ -22,15 +21,26 @@ namespace TerribleTransit.Game
         public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules; public TextAsset StreetLayout;
         public float SpeedLimitMps = 13.9f;   // 50 km/h, PROVISIONAL
 
+        /// <summary>The player of an offline game, and the host of a network one.</summary>
         public static readonly PlayerId LocalPlayer = new PlayerId(1);
+        /// <summary>Who this screen belongs to.</summary>
+        public PlayerId Me { get; private set; } = LocalPlayer;
+        public CrewLink Link { get; private set; }
+        /// <summary>A client: the host runs the simulation, this side only draws.</summary>
+        public bool Replica => Link != null && !Link.IsHost;
+        public ShiftView View { get; private set; } = new ShiftView();
+
         public BusDriveBehaviour Bus { get; private set; }
         public DriverCockpit Cockpit { get; private set; }
         public DriverHudView Hud { get; private set; }
+        public ShiftHud ShiftHud { get; private set; }
+        public NetPlay Net { get; private set; }
         public Camera Camera { get; private set; }
-        public Canvas HelpCanvas { get; private set; }
+        public Canvas HelpCanvas => ShiftHud.Canvas;
         public Transform BusVisual => BusArt?.Root;
         public DemoBusArt BusArt { get; private set; }
         public DemoShift Shift { get; private set; }
+        public PassengerCrowd Crowd { get; private set; }
         public DoorOperatorStation DoorStation { get; private set; }
         public ConductorStation ConductorStation { get; private set; }
         public MechanicStation MechanicStation { get; private set; }
@@ -39,30 +49,38 @@ namespace TerribleTransit.Game
         public RoofOperatorStation RoofStation { get; private set; }
         public SupervisorStation SupervisorStation { get; private set; }
         readonly Dictionary<StationId, StationBase> _others = new Dictionary<StationId, StationBase>();
-        static readonly StationId[] Order = { StationId.Driver, StationId.DoorOperator, StationId.Conductor, StationId.Mechanic, StationId.Entertainer, StationId.Navigator, StationId.RoofOperator, StationId.Supervisor };
-        static readonly string[] StationKeys = { "driver", "door", "conductor", "mechanic", "entertainer", "navigator", "roof", "supervisor" };
-        /// <summary>The local player left the wheel while standing: the bus stays where it is.</summary>
+        /// <summary>The bus was left standing by its driver: it stays where it is.</summary>
         public bool Parked { get; private set; }
-        /// <summary>Station the local player mans, or null.</summary>
-        public StationId? Station
-        {
-            get
-            {
-                if (Cockpit.Operator == LocalPlayer) return StationId.Driver;
-                foreach (var pair in _others) if (pair.Value.Operator == LocalPlayer) return pair.Key;
-                return null;
-            }
-        }
-
-        RouteSource _route; ILocalization _loc; Text _help, _status, _summary;
-        /// <summary>The passenger models.</summary>
-        public PassengerCrowd Crowd { get; private set; }
         /// <summary>Forward acceleration of the bus, m/s2, smoothed; negative when braking.</summary>
         public float Lurch { get; private set; }
-        float _speed;
-        List<float> _stopDistances;
-        DriverInputBehaviour _input; GameObject _world;
+        /// <summary>Where this player's driving comes from.</summary>
+        public IInputService LocalInput { get; set; }
+
+        /// <summary>Station this player mans, or null.</summary>
+        public StationId? Station => Replica ? FromView(Me) : StationOf(Me);
+
+        public StationId? StationOf(PlayerId player)
+        {
+            if (player.IsNone) return null;
+            if (Cockpit.Operator == player) return StationId.Driver;
+            foreach (var pair in _others) if (pair.Value.Operator == player) return pair.Key;
+            return null;
+        }
+
+        StationId? FromView(PlayerId player)
+        {
+            for (int i = 0; i < View.Operators.Length; i++) if (View.Operators[i] == player.Value) return (StationId)i;
+            return null;
+        }
+
+        RouteSource _route; ILocalization _loc; DriverInputBehaviour _input; GameObject _world;
+        List<float> _stopDistances; float _speed;
         Vector3 _prevPos, _curPos; Quaternion _prevRot, _curRot;
+        readonly Dictionary<ulong, string> _names = new Dictionary<ulong, string>();
+
+        float _hudTimer;
+
+        public string Text(string key) => _loc.T(key);
 
         void Start()
         {
@@ -81,15 +99,19 @@ namespace TerribleTransit.Game
             var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
 
             Hud = DriverHudView.Create(_loc);
-            BuildHelp();
+            ShiftHud = ShiftHud.Create(_loc);
             SpawnBus(input: new KeyboardGamepadInput());
+            Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
+            var report = PerfProbe.RequestedReport();
+            if (report != null) { var probe = gameObject.AddComponent<PerfProbe>(); probe.Game = this; probe.ReportPath = report; }
         }
 
-        /// <summary>(Re)creates the bus at the route start with the local player seated. Tests pass their own input service.</summary>
+        /// <summary>(Re)creates the bus at the route start with this player at the wheel. Tests pass their own input service.</summary>
         public void SpawnBus(IInputService input)
         {
             if (_world != null) DestroyImmediate(_world);
             _world = new GameObject("BusWorld");
+            LocalInput = input;
 
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, HandlingProfiles.City); Bus.SpeedLimitMps = SpeedLimitMps;
@@ -104,16 +126,32 @@ namespace TerribleTransit.Game
             SupervisorStation = sim.AddComponent<SupervisorStation>(); SupervisorStation.Init(registry);
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
-            Shift = new DemoShift(_stopDistances); Lurch = 0f; _speed = 0f;
-            _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, LocalPlayer, Cockpit.Station, Bus);
-            var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = LocalPlayer;
-            Cockpit.Interact(LocalPlayer);
+            Shift = new DemoShift(_stopDistances); Lurch = 0f; _speed = 0f; View = new ShiftView();
+            _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, Me, Cockpit.Station, Bus);
+            var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
+            Cockpit.Interact(Me);
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform);
             Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual));
             _curPos = _prevPos = Bus.transform.position; _curRot = _prevRot = Bus.transform.rotation;
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
+            FillView();
             PlaceCamera(true);
+        }
+
+        /// <summary>Start the route again with whatever input is in use.</summary>
+        public void Restart() => SpawnBus(new KeyboardGamepadInput());
+
+        /// <summary>Called by CrewLink when a network shift begins (link set) or ends (null).</summary>
+        public void Attach(CrewLink link, PlayerId me)
+        {
+            if (Bus != null && StationOf(Me).HasValue) TakeStationFor(Me, null);
+            Link = link; Me = me;
+            if (link == null) return;
+            _input.Adapter.LocalPlayer = me;
+            Bus.GetComponent<DriverHudPresenter>().LocalPlayer = me;
+            if (link.IsHost) { TakeStationFor(me, StationId.Driver); return; }
+            Bus.enabled = false; _input.enabled = false;           // the host drives the simulation
         }
 
         void FindStops()
@@ -126,6 +164,7 @@ namespace TerribleTransit.Game
                 foreach (var t in _route.StopPositions(c)) _stopDistances.Add(before + t * length);
                 before += length;
             }
+            _stopDistances.Sort();
         }
 
         /// <summary>Metres driven along the route.</summary>
@@ -133,6 +172,7 @@ namespace TerribleTransit.Game
         {
             get
             {
+                if (Replica) return View.BusDistance;
                 var b = Bus.Controller.Bus; float d = 0f;
                 for (int c = 0; c < b.RouteChunk; c++) d += _route.GetChunk(c).Value.LengthMeters;
                 return d + b.RouteT * _route.GetChunk(b.RouteChunk).Value.LengthMeters;
@@ -141,164 +181,134 @@ namespace TerribleTransit.Game
 
         void FixedUpdate()
         {
-            if (Bus == null || Shift == null) return;
+            if (Bus == null || Shift == null || Replica) return;
             var b = Bus.Controller.Bus;
             float speed = b.SpeedKph / 3.6f;
             Lurch = Mathf.Lerp(Lurch, (speed - _speed) / Time.fixedDeltaTime, 0.2f); _speed = speed;
             Shift.MechanicManned = MechanicStation.IsManned; Shift.EntertainerManned = EntertainerStation.IsManned;
             Shift.NavigatorManned = NavigatorStation.IsManned; Shift.RoofManned = RoofStation.IsManned; Shift.SupervisorManned = SupervisorStation.IsManned;
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
-            Shift.Tick(Time.fixedDeltaTime, BusDistance, b.SpeedKph / 3.6f, b, DoorStation.IsManned, ConductorStation.IsManned);
+            Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
             Bus.Controller.Power = Shift.Mechanic.PowerFactor;
         }
 
-        void DrawPassengers() => Crowd.Tick(Time.deltaTime, Shift, BusVisual, _world.transform, StopSpot, Lurch);
-
-        Pose StopSpot(float distance)
+        /// <summary>Host and offline: describe the shift as it is now.</summary>
+        void FillView()
         {
-            var at = RouteScenery.Point(_route, distance, 4.3f, 0.15f, out var facing);
+            View.Read(Shift, BusDistance);
+            View.BusPosition = Bus.transform.position; View.BusRotation = Bus.transform.rotation;
+            View.SpeedKph = Bus.Controller.Bus.SpeedKph; View.Lurch = Lurch; View.Parked = Parked; View.AtEnd = Bus.Controller.Bus.AtEnd;
+            View.Operators[(int)StationId.Driver] = Cockpit.Operator.Value;
+            foreach (var pair in _others) View.Operators[(int)pair.Key] = pair.Value.Operator.Value;
+        }
+
+        Pose WaitingSpot(int stop, int place)
+        {
+            var at = RouteScenery.Point(_route, _stopDistances[Mathf.Clamp(stop, 0, _stopDistances.Count - 1)] + 3f - place * 0.8f, 4.3f, 0.15f, out var facing);
             return new Pose(at, facing * Quaternion.Euler(0f, -90f, 0f));   // looking at the road
         }
 
-        string Status()
-        {
-            var lines = new List<string> { string.Format(_loc.T("game.shift.score"), Shift.Aboard, DemoShift.Capacity, Shift.Delivered, Shift.Fares) };
-            int next = Shift.NextStop;
-            if (Shift.Boarding) lines.Add(_loc.T("game.shift.boarding"));
-            else if (Shift.DockedStop >= 0 && Shift.Served(Shift.DockedStop) && Shift.Door.State == DoorState.Closed) lines.Add(_loc.T("game.shift.go"));
-            else if (next >= 0 && Shift.StopDistance(next) - BusDistance < 60f) lines.Add(string.Format(_loc.T("game.shift.brake"), Shift.Waiting(next).Count));
-            else if (next >= 0) lines.Add(string.Format(_loc.T("game.shift.waiting"), Shift.Waiting(next).Count));
-            if (Shift.Angry > 0) lines.Add(string.Format(_loc.T("game.shift.angry"), Shift.Angry));
-            if (Shift.Missed + Shift.LeftAngry > 0) lines.Add(string.Format(_loc.T("game.shift.lost"), Shift.Missed, Shift.LeftAngry));
-            lines.Add(_loc.T("game.door." + Shift.Door.State.ToString().ToLowerInvariant()));
-            lines.Add(string.Format(_loc.T("game.fare.queue"), Shift.Conductor.Queue.Count));
-            if (Shift.OpenDispute >= 0) lines.Add(_loc.T("game.fare.dispute"));
-
-            var mechanic = Shift.Mechanic;
-            lines.Add(string.Format(_loc.T("game.engine"), Mathf.RoundToInt(mechanic.Heat), Mathf.RoundToInt(mechanic.Fuel), Mathf.RoundToInt(mechanic.TyreHealth)));
-            if (mechanic.FuseBlown) lines.Add(_loc.T("game.fault.fuse"));
-            if (mechanic.Overheating) lines.Add(_loc.T("game.fault.heat"));
-            lines.Add(_loc.T("game.music." + Shift.Entertainer.Mode.ToString().ToLowerInvariant()));
-
-            if (Shift.Roof.Items.Count > 0) lines.Add(string.Format(_loc.T("game.roof"), Shift.Roof.Items.Count, Shift.Unstrapped, Shift.Roof.Lost));
-            if (Shift.Complaints.Count > 0) lines.Add(string.Format(_loc.T("game.complaints"), Shift.Complaints.Count));
-
-            var station = Station;
-            lines.Add(_loc.T("game.station." + (station.HasValue ? StationKeys[System.Array.IndexOf(Order, station.Value)] : "none")));
-            if (station == StationId.Navigator)
-                foreach (var ahead in Shift.StopsAhead(BusDistance).Take(3)) lines.Add(string.Format(_loc.T("game.callout"), Mathf.RoundToInt(ahead.Value), Shift.Waiting(ahead.Key).Count));
-            if (station == StationId.RoofOperator) lines.Add(_loc.T("game.action.strap"));
-            if (station == StationId.Supervisor && Shift.Complaints.Count > 0)
-            {
-                var c = Shift.Complaints[0];
-                lines.Add(string.Format(_loc.T("game.complaint"), Mathf.RoundToInt(c.SpeedKph), Mathf.RoundToInt(DemoShift.PeeveSpeedMps * 3.6f), c.Lurch.ToString("0.0"), DemoShift.PeeveLurchMps2.ToString("0.0")));
-                lines.Add(string.Format(_loc.T("game.action.rule"), Shift.Supervisor.StampsLeft));
-            }
-            if (station == StationId.Mechanic) lines.Add(_loc.T("game.action.repair"));
-            if (station == StationId.Entertainer) lines.Add(_loc.T("game.action.music"));
-            if (station == StationId.DoorOperator) lines.Add(_loc.T(Shift.Door.State == DoorState.Open || Shift.Door.State == DoorState.Opening ? "game.action.close" : "game.action.open"));
-            if (station == StationId.Conductor) lines.Add(_loc.T(Shift.OpenDispute >= 0 ? "game.action.settle" : "game.action.fare"));
-            if (station == StationId.Driver && Shift.Door.State != DoorState.Closed) lines.Add(_loc.T("game.doors_hold"));
-            if (Parked) lines.Add(_loc.T("game.parked"));
-            return string.Join("\n", lines);
-        }
-
-        /// <summary>Shown once every stop is served or passed; empty before that.</summary>
-        public string Summary() => !Shift.Finished ? "" : string.Join("\n", new[]
-        {
-            _loc.T("game.summary.title"),
-            string.Format(_loc.T("game.summary.delivered"), Shift.Delivered),
-            string.Format(_loc.T("game.summary.fares"), Shift.Fares),
-            string.Format(_loc.T("game.summary.missed"), Shift.Missed),
-            string.Format(_loc.T("game.summary.walked"), Shift.LeftAngry),
-            string.Format(_loc.T("game.summary.disputes"), Shift.DisputesLost),
-            string.Format(_loc.T("game.summary.luggage"), Shift.Roof.Lost),
-            string.Format(_loc.T("game.summary.rulings"), Shift.Supervisor.Upheld, Shift.Supervisor.Upheld + Shift.Supervisor.Overruled),
-        });
+        /// <summary>The end-of-route summary; empty before that.</summary>
+        public string Summary() => ShiftHud.SummaryText;
 
         public void ToggleSeat() { if (Station.HasValue) TakeStation(null); else TakeStation(StationId.Driver); }
 
-        /// <summary>Move the local player to the driver, door or conductor station; null leaves everything to Clunky Auto.</summary>
+        /// <summary>Move this player to a station; null leaves it to Clunky Auto.</summary>
         public void TakeStation(StationId? wanted)
         {
-            var now = Station;
+            if (!Replica) { TakeStationFor(Me, wanted); return; }
+            if (wanted.HasValue) Link.Send(CrewCommand.Take, wanted.Value); else Link.Send(CrewCommand.Release);
+        }
+
+        /// <summary>Host rules for moving any player. A station somebody else mans is refused and nothing changes.</summary>
+        public void TakeStationFor(PlayerId player, StationId? wanted)
+        {
+            var now = StationOf(player);
             if (now == wanted) return;
-            if (now == StationId.Driver) { Parked = Bus.Controller.Bus.SpeedKph / 3.6f < DemoShift.DockSpeedMps; Cockpit.Leave(LocalPlayer); }
+            if (wanted.HasValue && !(wanted == StationId.Driver ? Cockpit.CanInteract(player) : _others[wanted.Value].CanInteract(player))) return;
+            if (now == StationId.Driver) { Parked = Bus.Controller.Bus.SpeedKph / 3.6f < DemoShift.DockSpeedMps; Cockpit.Leave(player); }
             else if (now.HasValue) _others[now.Value].SetOperator(PlayerId.None);
 
-            if (wanted == StationId.Driver) { Parked = false; Cockpit.Interact(LocalPlayer); }
-            else if (wanted.HasValue) _others[wanted.Value].Interact(LocalPlayer);
+            if (wanted == StationId.Driver) { Parked = false; Cockpit.Interact(player); }
+            else if (wanted.HasValue) _others[wanted.Value].Interact(player);
         }
 
-        static StationId NextStation(StationId? now) => Order[now.HasValue ? (System.Array.IndexOf(Order, now.Value) + 1) % Order.Length : 0];
-
-        /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
-        public void StationSecondAction() { if (Station == StationId.Supervisor) Shift.Rule(false); }
+        static StationId NextStation(StationId? now) => ShiftHud.Order[now.HasValue ? (System.Array.IndexOf(ShiftHud.Order, now.Value) + 1) % ShiftHud.Order.Length : 0];
 
         /// <summary>The action button of the manned station.</summary>
-        public void StationAction()
+        public void StationAction() { if (Replica) Link.Send(CrewCommand.Action); else StationActionFor(Me); }
+
+        /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
+        public void StationSecondAction() { if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me); }
+
+        public void StationSecondActionFor(PlayerId player) { if (StationOf(player) == StationId.Supervisor) Shift.Rule(false); }
+
+        public void StationActionFor(PlayerId player)
         {
-            if (Station == StationId.DoorOperator) Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
-            else if (Station == StationId.Conductor) Shift.ConductorAction();
-            else if (Station == StationId.Mechanic) Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
-            else if (Station == StationId.Entertainer) Shift.EntertainerAction();
-            else if (Station == StationId.RoofOperator) Shift.StrapLuggage();
-            else if (Station == StationId.Supervisor) Shift.Rule(true);
+            var station = StationOf(player);
+            if (station == StationId.DoorOperator) Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
+            else if (station == StationId.Conductor) Shift.ConductorAction();
+            else if (station == StationId.Mechanic) Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
+            else if (station == StationId.Entertainer) Shift.EntertainerAction();
+            else if (station == StationId.RoofOperator) Shift.StrapLuggage();
+            else if (station == StationId.Supervisor) Shift.Rule(true);
         }
 
-        void BuildHelp()
+        string Help()
         {
-            var go = new GameObject("Help", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler)); HelpCanvas = go.GetComponent<Canvas>(); HelpCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = DriverHudView.Reference; scaler.matchWidthOrHeight = 0.5f;
-            var t = new GameObject("HelpText", typeof(RectTransform)).AddComponent<Text>(); var rt = t.rectTransform; rt.SetParent(go.transform, false);
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f); rt.anchoredPosition = new Vector2(-24f, 24f); rt.sizeDelta = new Vector2(520f, 180f);
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = 20; t.color = Color.white; t.alignment = TextAnchor.LowerRight; t.raycastTarget = false;
-            var edge = t.gameObject.AddComponent<Outline>(); edge.effectColor = new Color(0f, 0f, 0f, 0.8f); edge.effectDistance = new Vector2(1.5f, -1.5f);   // readable on the bright sky; the copies below inherit it
-            _help = t;
-            var s = Instantiate(t, go.transform); s.name = "StatusText"; var sr = s.rectTransform;
-            sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0f, 1f); sr.anchoredPosition = new Vector2(24f, -64f); sr.sizeDelta = new Vector2(620f, 540f);
-            s.alignment = TextAnchor.UpperLeft; s.fontSize = 22; _status = s;
-            var u = Instantiate(t, go.transform); u.name = "SummaryText"; var ur = u.rectTransform;
-            ur.anchorMin = ur.anchorMax = ur.pivot = new Vector2(0.5f, 0.5f); ur.anchoredPosition = new Vector2(0f, 90f); ur.sizeDelta = new Vector2(700f, 340f);
-            u.alignment = TextAnchor.MiddleCenter; u.fontSize = 32; u.text = ""; _summary = u;
+            var lines = new List<string>();
+            if (View.Operators[(int)StationId.Driver] != Me.Value && !View.Parked) lines.Add(_loc.T("game.autopilot"));
+            lines.Add(_loc.T(Station.HasValue ? "game.help.leave" : "game.help.take"));
+            lines.Add(_loc.T("game.help.stations"));
+            lines.Add(_loc.T("net.help"));
+            lines.Add(_loc.T("game.help.restart"));
+            return string.Join("\n", lines);
         }
 
         void Update()
         {
             if (Bus == null) return;
-            if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleSeat();
-            if (Input.GetKeyDown(KeyCode.Alpha1)) TakeStation(StationId.Driver);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) TakeStation(StationId.DoorOperator);
-            if (Input.GetKeyDown(KeyCode.Alpha3)) TakeStation(StationId.Conductor);
-            if (Input.GetKeyDown(KeyCode.Alpha4)) TakeStation(StationId.Mechanic);
-            if (Input.GetKeyDown(KeyCode.Alpha5)) TakeStation(StationId.Entertainer);
-            if (Input.GetKeyDown(KeyCode.Alpha6)) TakeStation(StationId.Navigator);
-            if (Input.GetKeyDown(KeyCode.Alpha7)) TakeStation(StationId.RoofOperator);
-            if (Input.GetKeyDown(KeyCode.Alpha8)) TakeStation(StationId.Supervisor);
-            if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.JoystickButton3)) StationSecondAction();
-            if (Input.GetKeyDown(KeyCode.JoystickButton5)) TakeStation(NextStation(Station));
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
-            if (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.JoystickButton7)) SpawnBus(new KeyboardGamepadInput());
+            bool menu = Net != null && Net.MenuOpen;
+            if (!menu)
+            {
+                if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleSeat();
+                for (int i = 0; i < ShiftHud.Order.Length; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) TakeStation(ShiftHud.Order[i]);
+                if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.JoystickButton3)) StationSecondAction();
+                if (Input.GetKeyDown(KeyCode.JoystickButton5)) TakeStation(NextStation(Station));
+                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
+                if (Input.GetKeyDown(KeyCode.H)) ShiftHud.ToggleHelp();
+                if ((Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.JoystickButton7)) && Link == null) Restart();
+            }
             if (Input.GetKeyDown(KeyCode.Escape)) Application.Quit();
 
-            var lines = new List<string> { _loc.T("game.help.drive"), _loc.T(Station.HasValue ? "game.help.leave" : "game.help.take"), _loc.T("game.help.stations"), _loc.T("game.help.restart"), _loc.T("game.help.quit") };
-            if (Cockpit.Operator != LocalPlayer && !Parked) lines.Insert(0, _loc.T("game.autopilot"));
-            if (Bus.Controller.Bus.AtEnd) lines.Insert(0, _loc.T("game.route_end"));
-            var text = string.Join("\n", lines); if (_help.text != text) _help.text = text;
-            var status = Status(); if (_status.text != status) _status.text = status;
-            var summary = Summary(); if (_summary.text != summary) _summary.text = summary;
+            _hudTimer -= Time.unscaledDeltaTime;                 // text ten times a second: building strings every frame is waste
+            if (_hudTimer > 0f) return;
+            _hudTimer = 0.1f;
+            _names.Clear();
+            if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) _names[p.Id.Value] = p.Name;
+            ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
         }
 
-        // The bus moves in FixedUpdate; the picture interpolates between the last two poses so it stays smooth at any frame rate.
+        // The bus moves in FixedUpdate (or with network messages); the picture eases between poses so it stays smooth.
         void LateUpdate()
         {
             if (Bus == null) return;
-            if (Bus.transform.position != _curPos || Bus.transform.rotation != _curRot) { _prevPos = _curPos; _prevRot = _curRot; _curPos = Bus.transform.position; _curRot = Bus.transform.rotation; }
-            float a = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
-            BusVisual.SetPositionAndRotation(Vector3.Lerp(_prevPos, _curPos, a), Quaternion.Slerp(_prevRot, _curRot, a));
-            BusArt.SetDoors(Shift.Door.State == DoorState.Open || Shift.Door.State == DoorState.Opening, Time.deltaTime);
-            DrawPassengers();
+            if (Replica)
+            {
+                float k = 1f - Mathf.Exp(-15f * Time.deltaTime);
+                bool far = (BusVisual.position - View.BusPosition).sqrMagnitude > 25f;
+                BusVisual.SetPositionAndRotation(far ? View.BusPosition : Vector3.Lerp(BusVisual.position, View.BusPosition, k), far ? View.BusRotation : Quaternion.Slerp(BusVisual.rotation, View.BusRotation, k));
+            }
+            else
+            {
+                FillView();
+                if (Bus.transform.position != _curPos || Bus.transform.rotation != _curRot) { _prevPos = _curPos; _prevRot = _curRot; _curPos = Bus.transform.position; _curRot = Bus.transform.rotation; }
+                float a = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
+                BusVisual.SetPositionAndRotation(Vector3.Lerp(_prevPos, _curPos, a), Quaternion.Slerp(_prevRot, _curRot, a));
+            }
+            BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
+            Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             PlaceCamera(false);
         }
 
@@ -307,7 +317,7 @@ namespace TerribleTransit.Game
             var want = BusVisual.position + BusVisual.rotation * new Vector3(0f, 7f, -15f);
             var t = Camera.transform;
             t.position = snap ? want : Vector3.Lerp(t.position, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
-            t.LookAt(BusVisual.position + BusVisual.rotation * new Vector3(0f, 1.5f, 6f));
+            t.LookAt(BusVisual.position + BusVisual.rotation * new Vector3(0f, 0f, 3f));   // keeps the bus above the station panel
         }
     }
 }

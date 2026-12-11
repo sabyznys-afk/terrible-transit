@@ -1,6 +1,6 @@
 # To-do list
 
-Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (19 done, 13 in progress, out of 133 planned).
+Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (19 done, 13 in progress, out of 133 planned).
 
 ## Next, in order
 
@@ -14,6 +14,10 @@ Updated 2026-12-09. Source of truth for task status: `AI/Registry/state.json` (1
 - [x] **All eight stations are playable in the demo** (first rough version).
 - [x] **Decided (2026-12-10): 14.5 m city bus** with eight crew stations ([DR-0004](Documentation/Decisions/DR-0004-city-bus-14m5-eight-station-layout.md)) and the **Toybox Transit** style ([DR-0005](Documentation/Decisions/DR-0005-g01-toybox-transit-art-direction.md)).
 - [ ] **G01 production art:** bus, passengers, city revision, HUD ([tracker](Documentation/ART_PRODUCTION_TRACKER.md)). Nothing is production until it passes all seven gates and you approve it.
+- [x] **Playing together over a local network:** host and up to seven clients, new HUD in the G01 style, English and Czech ([net check](Tools/Validation/net_smoke.py), [performance](Reports/perf_demo.md)). Tested as eight programs on one PC only.
+- [ ] **Multiplayer next:** two real computers; reconnect after a dropped link; client-side smoothing of passengers and prediction for the driver (A04); Steam transport (A01).
+- [ ] **Walking crew (BL-03, A03):** players are still camera and keys; there are no crew characters.
+- [ ] **Menus:** the network window is plain; main menu, lobby with role choice, tutorial, settings and pause are not built.
 - [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.
 - [ ] **Star rating and pay (E02):** blocked until E01 is closed and you choose the Stars rule (OD-01; three candidates in `Tools/Simulation/economy_sim.py`).
 - [ ] **B01 benchmark is not reliable:** its pass at 40 bodies depends on PhysX state; in its own physics scene it reads 4.48 cm (limit 2). Left as is for now by your decision: [DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md).
@@ -24,13 +28,14 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 
 - [x] Tools pinned and installed, Goal Planner set up, three asset proofs imported into Unity ([matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md), [recipes](ASSET_PIPELINE_RECIPES/README.md)).
 - [x] Bus, passenger and street are in the demo (your go-ahead, 2026-12-10). The art style bible (G01) was approved later the same day (DR-0005).
-- [ ] Demo art: sitting and walking passengers, more passenger models, measure frame time on a weak PC.
+- [x] Sitting, walking and falling passengers, eight models.
+- [ ] Eight more passenger models; measure frame time on a weak PC.
 - [ ] Textures for street and bus; fix rock colour and the Potemkin corner facing; passenger Humanoid retargeting.
 - [ ] Legal check of output rights from the GPL modelling tool (Sculta) before release.
 
 ## In progress
 
-- [ ] A02 lobby: real screens, Unity Transport then Steam, late join, host migration
+- [ ] A02 lobby: real screens, Steam transport (a plain UDP one works on a LAN), late join, host migration
 - [ ] C10 driver: audio, feel tuning after playtest, new Input System
 - [ ] C11-C17 other stations: connect to the bus, passengers, HUD and audio
 - [ ] F02 menus: build the real Unity UI on top of the menu logic
@@ -42,8 +47,7 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 - [ ] A03 player movement inside the moving bus
 - [ ] A04 bus replication and driver prediction
 - [ ] E02 currencies, Chaos Bonus, star rating
-- [ ] F03 HUD per station, ping wheel, Needs Board
-- [ ] G01 art style bible and test frame
+- [ ] F03 HUD: ping wheel and Needs Board (station panels exist)
 
 ## Needs the owner
 

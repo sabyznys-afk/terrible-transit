@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using TerribleTransit.Contracts;
+using TerribleTransit.Net;
+using TerribleTransit.Stations;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3 }
+
+    /// <summary>
+    /// Carries one shift over a session (host authoritative). Clients send only what they want to do: a station to take, its
+    /// two buttons, and driving axes. The host runs the whole simulation and sends back the ShiftView everybody draws.
+    /// </summary>
+    public sealed class CrewLink : IDisposable
+    {
+        public const float StateInterval = 0.05f, PassengerInterval = 0.1f, InputInterval = 1f / 30f, InputTimeout = 0.5f;
+
+        /// <summary>A remote driver's controls as the host last heard them.</summary>
+        sealed class RemoteDriver : IInputService, IAxisInputSource
+        {
+            public float Throttle, Brake, Steer, Age;
+            public DriverInputAdapter Adapter;
+            public float Axis(string action, PlayerId p) => action == DriverActions.Throttle ? Throttle : action == DriverActions.Brake ? Brake : action == DriverActions.Steer ? Steer : 0f;
+            public bool Pressed(string action, PlayerId p) => Axis(action, p) > 0.5f;
+            public string GlyphFor(string action) => action;
+        }
+
+        readonly ISessionService _session; readonly DemoGame _game;
+        readonly List<IDisposable> _subscriptions = new List<IDisposable>();
+        readonly Dictionary<ulong, RemoteDriver> _drivers = new Dictionary<ulong, RemoteDriver>();
+        float _stateTimer, _passengerTimer, _inputTimer;
+
+        public bool IsHost => _session.IsHost;
+        /// <summary>Snapshots received (client) or commands accepted (host); for diagnostics and tests.</summary>
+        public int StatesReceived { get; private set; }
+        public int PassengerStatesReceived { get; private set; }
+        public int CommandsAccepted { get; private set; }
+
+        public CrewLink(ISessionService session, DemoGame game)
+        {
+            _session = session ?? throw new ArgumentNullException(nameof(session)); _game = game;
+            if (session.IsHost)
+            {
+                _subscriptions.Add(session.Subscribe(NetMessageKind.StationOperate, OnCommand));
+                _subscriptions.Add(session.Subscribe(NetMessageKind.PlayerInput, OnInput));
+                session.PlayerLeft += OnPlayerLeft;
+            }
+            else
+            {
+                _subscriptions.Add(session.Subscribe(NetMessageKind.BusState, OnState));
+                _subscriptions.Add(session.Subscribe(NetMessageKind.PassengerState, OnPassengers));
+            }
+            game.Attach(this, session.LocalPlayer);
+        }
+
+        public void Dispose()
+        {
+            foreach (var s in _subscriptions) s.Dispose();
+            _subscriptions.Clear();
+            _session.PlayerLeft -= OnPlayerLeft;
+            _game.Attach(null, DemoGame.LocalPlayer);
+        }
+
+        /// <summary>Client: ask the host for something.</summary>
+        public void Send(CrewCommand command, StationId station = StationId.Driver) =>
+            _session.Send(PlayerId.None, NetMessageKind.StationOperate, NetChannel.ReliableOrdered, new[] { (byte)command, (byte)station });
+
+        void OnCommand(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            if (payload.Count != 2) return;
+            byte command = payload.Array[payload.Offset], station = payload.Array[payload.Offset + 1];
+            if (command > (byte)CrewCommand.SecondAction || station > (byte)StationId.Supervisor) return;
+            switch ((CrewCommand)command)
+            {
+                case CrewCommand.Take: _game.TakeStationFor(from, (StationId)station); break;
+                case CrewCommand.Release: _game.TakeStationFor(from, null); break;
+                case CrewCommand.Action: _game.StationActionFor(from); break;
+                case CrewCommand.SecondAction: _game.StationSecondActionFor(from); break;
+            }
+            CommandsAccepted++;
+        }
+
+        void OnInput(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
+            var r = new ByteReader(bytes);
+            float throttle = r.F32(), brake = r.F32(), steer = r.F32();
+            if (!r.Ok || !r.AtEnd) return;
+            if (!_drivers.TryGetValue(from.Value, out var d))
+            {
+                d = new RemoteDriver();
+                d.Adapter = new DriverInputAdapter(d, from, _game.Cockpit.Station, _game.Bus.PushInput, _game.Bus.ClearInput);
+                _drivers[from.Value] = d;
+            }
+            d.Throttle = Mathf.Clamp01(DriverInputAdapter.Sanitize(throttle)); d.Brake = Mathf.Clamp01(DriverInputAdapter.Sanitize(brake)); d.Steer = DriverInputAdapter.Sanitize(steer); d.Age = 0f;
+        }
+
+        void OnPlayerLeft(PlayerId player, LeaveReason reason)
+        {
+            _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
+            _drivers.Remove(player.Value);
+        }
+
+        void OnState(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
+            if (_game.View.DecodeScalars(bytes)) StatesReceived++;
+        }
+
+        void OnPassengers(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
+            if (_game.View.DecodePassengers(bytes)) PassengerStatesReceived++;
+        }
+
+        /// <summary>Call once per frame.</summary>
+        public void Tick(float dt, IInputService localInput)
+        {
+            if (IsHost)
+            {
+                foreach (var d in _drivers.Values)
+                {
+                    d.Age += dt;
+                    if (d.Age > InputTimeout) { d.Throttle = 0f; d.Steer = 0f; }      // silent driver: roll, do not accelerate
+                    d.Adapter.Update(dt);
+                }
+                _stateTimer += dt; _passengerTimer += dt;
+                if (_stateTimer >= StateInterval) { _stateTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.BusState, NetChannel.UnreliableSequenced, _game.View.EncodeScalars()); }
+                if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
+                return;
+            }
+            _inputTimer += dt;
+            if (_inputTimer < InputInterval || _game.Station != StationId.Driver || !(localInput is IAxisInputSource axes)) return;
+            _inputTimer = 0f;
+            var w = new ByteWriter();
+            w.F32(axes.Axis(DriverActions.Throttle, _session.LocalPlayer)); w.F32(axes.Axis(DriverActions.Brake, _session.LocalPlayer)); w.F32(axes.Axis(DriverActions.Steer, _session.LocalPlayer));
+            _session.Send(PlayerId.None, NetMessageKind.PlayerInput, NetChannel.UnreliableSequenced, w.ToArray());
+        }
+    }
+}

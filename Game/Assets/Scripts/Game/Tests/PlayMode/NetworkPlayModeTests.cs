@@ -1,0 +1,123 @@
+using System.Collections;
+using System.Linq;
+using System.Net;
+using NUnit.Framework;
+using TerribleTransit.Contracts;
+using TerribleTransit.Stations;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace TerribleTransit.Game.PlayModeTests
+{
+    /// <summary>
+    /// A host and a client demo in one process, talking over real loopback UDP sockets. This checks the protocol and the replica,
+    /// not two machines: the multi-process run is Tools/Validation/net_smoke.py.
+    /// </summary>
+    public class NetworkPlayModeTests
+    {
+        sealed class Scripted : IInputService, IAxisInputSource
+        {
+            public float Throttle;
+            public bool Pressed(string a, PlayerId p) => false; public string GlyphFor(string a) => a;
+            public float Axis(string a, PlayerId p) => a == DriverActions.Throttle ? Throttle : 0f;
+        }
+
+        [Test] public void The_Shift_View_Survives_The_Wire_And_Rejects_Damage()
+        {
+            var shift = new DemoShift(new[] { 100f, 300f });
+            var a = new ShiftView(); a.Read(shift, 42f); a.SpeedKph = 31f; a.Operators[(int)StationId.Mechanic] = 7; a.BusPosition = new Vector3(1f, 2f, 3f);
+            var scalars = a.EncodeScalars(); var people = a.EncodePassengers();
+            Assert.LessOrEqual(scalars.Length, ShiftView.ScalarLimit); Assert.LessOrEqual(people.Length, ShiftView.PassengerLimit);
+            var b = new ShiftView();
+            Assert.IsTrue(b.DecodeScalars(scalars)); Assert.IsTrue(b.DecodePassengers(people));
+            Assert.AreEqual(42f, b.BusDistance); Assert.AreEqual(31f, b.SpeedKph); Assert.AreEqual(7ul, b.Operators[(int)StationId.Mechanic]); Assert.AreEqual(a.BusPosition, b.BusPosition);
+            Assert.AreEqual(a.Passengers.Count, b.Passengers.Count);
+            Assert.IsTrue(a.Passengers.Zip(b.Passengers, (x, y) => x.Id == y.Id && x.Stop == y.Stop && x.Archetype == y.Archetype && x.State == y.State).All(same => same));
+            Assert.IsFalse(b.DecodeScalars(scalars.Take(scalars.Length - 1).ToArray()));
+            Assert.IsFalse(b.DecodePassengers(new byte[] { 3, 1, 2 }));
+            Assert.AreEqual(a.Passengers.Count, b.Passengers.Count, "a damaged message changes nothing");
+        }
+
+        Scene _previous, _isolated;
+
+        static IEnumerator Until(System.Func<bool> done, string what, float seconds = 10f)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (!done()) { Assert.Less(Time.realtimeSinceStartup, end, "timed out: " + what); yield return null; }
+        }
+
+        [UnityTest] public IEnumerator Host_And_Client_Share_One_Shift_Over_Udp()
+        {
+            _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("NetTest", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+            for (int i = 0; i < 2; i++)
+            {
+#if UNITY_EDITOR
+                yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+                yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            }
+            yield return null; yield return null;
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None);
+            Assert.AreEqual(2, games.Length);
+            var host = games[0]; var client = games[1];
+
+            const int port = 47813;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna"));
+            Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client joins and is ready");
+            Assert.IsTrue(host.Net.StartShift());
+            yield return Until(() => client.Link != null && host.Link != null && client.Link.StatesReceived > 3 && client.Link.PassengerStatesReceived > 1, "shift state reaches the client");
+            Assert.IsTrue(client.Replica); Assert.IsFalse(host.Replica);
+            Assert.AreNotEqual(host.Me, client.Me);
+            Assert.AreEqual(StationId.Driver, host.Station);
+            Assert.AreEqual(host.View.Passengers.Count, client.View.Passengers.Count);
+            Assert.Greater(client.Crowd.Riders.Count(), 0, "the client draws the passengers");
+
+            client.TakeStation(StationId.DoorOperator);
+            yield return Until(() => client.Station == StationId.DoorOperator && host.StationOf(client.Me) == StationId.DoorOperator, "client mans the doors");
+            yield return new WaitForSecondsRealtime(0.3f);       // the HUD refreshes ten times a second
+            Assert.AreEqual("Ben", host.ShiftHud.CrewText(StationId.DoorOperator));
+            Assert.AreEqual("Anna", client.ShiftHud.CrewText(StationId.Driver));
+
+            client.TakeStation(StationId.Driver);                       // taken by the host: refused
+            int accepted = host.Link.CommandsAccepted;
+            yield return Until(() => host.Link.CommandsAccepted > accepted, "request arrives");
+            Assert.AreEqual(StationId.DoorOperator, host.StationOf(client.Me)); Assert.AreEqual(StationId.Driver, host.Station);
+
+            client.StationAction();
+            yield return Until(() => host.Shift.Door.State != DoorState.Closed && client.View.Door != DoorState.Closed, "client opens the doors");
+            client.StationAction();
+            yield return Until(() => host.Shift.Door.State == DoorState.Closed, "client closes the doors", 20f);
+
+            host.TakeStation(StationId.Conductor);
+            client.TakeStation(StationId.Driver);
+            yield return Until(() => client.Station == StationId.Driver, "client takes the wheel");
+            var drive = new Scripted { Throttle = 1f }; client.LocalInput = drive;
+            float start = host.BusDistance;
+            yield return Until(() => host.BusDistance > start + 8f && client.View.BusDistance > start + 5f, "the client drives the host's bus", 20f);
+            yield return null;
+            Assert.Less(Vector3.Distance(client.BusVisual.position, host.BusVisual.position), 3f, "both pictures show the bus in the same place");
+
+            client.Net.Leave();
+            yield return Until(() => host.Net.Session.PlayerCount == 1 && host.Cockpit.Operator.IsNone, "a leaver frees the station");
+            Assert.IsFalse(client.Replica); Assert.AreEqual(StationId.Driver, client.Station, "back to an offline game");
+
+            host.Net.Leave();
+        }
+
+        [UnityTearDown] public IEnumerator TearDown()
+        {
+            if (!_isolated.IsValid()) yield break;
+            foreach (var net in Object.FindObjectsByType<NetPlay>(FindObjectsSortMode.None)) net.Leave();
+            SceneManager.SetActiveScene(_previous);
+            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+                if (SceneManager.GetSceneAt(i).path == "Assets/Scenes/Demo.unity") yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
+            yield return SceneManager.UnloadSceneAsync(_isolated);
+            _isolated = default;
+        }
+    }
+}

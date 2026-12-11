@@ -72,7 +72,7 @@ namespace TerribleTransit.Net
             try
             {
                 _socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { Blocking = false, ReceiveBufferSize = 1 << 20, SendBufferSize = 1 << 20 };
-                _socket.Bind(new IPEndPoint(IPAddress.Any, port));
+                _socket.Bind(new IPEndPoint(IPAddress.IsLoopback(_advertise) ? IPAddress.Loopback : IPAddress.Any, port));
                 return Result.Ok;
             }
             catch (SocketException e) { _socket?.Close(); _socket = null; return Result.Fail(ErrorCode.InvalidState, "socket: " + e.SocketErrorCode); }

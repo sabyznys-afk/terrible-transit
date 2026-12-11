@@ -1,6 +1,6 @@
 {
     "name": "TerribleTransit.Game",
     "rootNamespace": "TerribleTransit.Game",
-    "references": [ "TerribleTransit.Contracts", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Routes", "TerribleTransit.Localization", "TerribleTransit.UI", "TerribleTransit.Passengers", "UnityEngine.UI" ],
+    "references": [ "TerribleTransit.Contracts", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Routes", "TerribleTransit.Localization", "TerribleTransit.UI", "TerribleTransit.Passengers", "TerribleTransit.Net", "UnityEngine.UI" ],
     "autoReferenced": true
 }
