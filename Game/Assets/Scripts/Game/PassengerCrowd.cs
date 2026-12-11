@@ -16,13 +16,19 @@ namespace TerribleTransit.Game
         public int Falls { get; private set; }
         /// <summary>Sideways acceleration of the bus (right turn positive), set by the game before each Tick: a sharp corner throws standing riders like a brake does.</summary>
         public float Lateral;
+        /// <summary>Where a fall becomes real physics on the visible skeleton (set by the game; null = the animated fall only, as in tests without a physics scene).</summary>
+        public RagdollWorld Physics;
+        /// <summary>Falls that were played as a ragdoll, and how many of the riders are tumbling right now.</summary>
+        public int Tumbles { get; private set; }
+        public int TumblingNow { get { int n = 0; foreach (var r in _riders.Values) if (r.Tumble != null && r.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll) n++; return n; } }
+        Transform _bus, _world;
 
         public sealed class Rider
         {
             public int Id; public PassengerFigure Figure; public Transform Root;
             public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
-            internal bool SatDown, WasAngry; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
+            public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
             public bool Walking => Path.Count > 0;
         }
 
@@ -61,6 +67,7 @@ namespace TerribleTransit.Game
         /// <summary>One frame. Draws whoever the view lists; a rider who is no longer listed walks out of the bus.</summary>
         public void Tick(float dt, ShiftView view, Transform bus, Transform world, System.Func<int, int, Pose> waitingSpot)
         {
+            _bus = bus; _world = world;
             var seen = _seen; seen.Clear();
             var queue = _queue; queue.Clear();
             foreach (var a in view.Passengers)
@@ -82,6 +89,7 @@ namespace TerribleTransit.Game
             foreach (var k in _gone)
             {
                 var r = _riders[k];
+                if (r.Root != null && TickTumble(r)) continue;          // a rider who is on the floor gets up before walking out
                 if (r.Root != null && r.Aboard)
                 {
                     Leave(r, dt);
@@ -140,6 +148,7 @@ namespace TerribleTransit.Game
         void Ride(Rider r, in PassengerSight a, float dt, float lurch, TerribleTransit.Stations.EntertainerMode music)
         {
             var f = r.Figure; f.Tick(dt);
+            if (TickTumble(r)) return;
             bool angry = a.State == PassengerState.Agitated;
             if (a.HoldsSeat && r.Seat < 0) MoveToSeat(r, a);          // the seat was given out after they got on
             if (Walk(r, dt)) { Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm); return; }
@@ -162,7 +171,7 @@ namespace TerribleTransit.Game
                 r.Cool -= dt; float hard = Mathf.Abs(lurch) / r.Brace;
                 r.Pending = hard >= LurchMps2 ? r.Pending + dt : 0f;
                 bool jolt = r.Pending >= r.Delay;
-                if (!f.Busy && jolt && hard >= FallMps2 && r.Cool <= 0f) { f.Play(PassengerPose.fall, 1.4f); r.Gesture = 2.6f; r.Cool = FallCooldown; Falls++; }
+                if (!f.Busy && jolt && hard >= FallMps2 && r.Cool <= 0f) { r.Gesture = 2.6f; r.Cool = FallCooldown; Falls++; if (Tumble(r, lurch)) Tumbles++; else f.Play(PassengerPose.fall, 1.4f); }
                 else if (!f.Busy && f.Pose == PassengerPose.fall) f.Play(PassengerPose.get_up, 1.3f);
                 else if (!f.Busy && jolt && hard >= LurchMps2 && r.Gesture <= 0f) { f.Play(PassengerPose.react_lurch, 0.9f); r.Gesture = 2f; }
                 else if (!f.Busy && angry && !r.WasAngry) f.Play(PassengerPose.react_complain, 1.6f);
@@ -170,6 +179,24 @@ namespace TerribleTransit.Game
                 else f.Set(angry ? PassengerPose.angry_idle : PassengerPose.idle_hold_rail);
             }
             r.WasAngry = angry;
+        }
+
+        /// <summary>Throw the visible skeleton into the physics world, shoved the way the bus was accelerating. False = no physics available (the animated fall plays instead).</summary>
+        bool Tumble(Rider r, float lurch)
+        {
+            if (Physics == null || _bus == null || _world == null) return false;
+            if (r.Tumble == null) { r.Tumble = r.Root.GetComponent<SkeletonRagdoll>(); if (r.Tumble == null) r.Tumble = r.Root.gameObject.AddComponent<SkeletonRagdoll>(); }
+            var a = _bus.forward * lurch + _bus.right * Lateral;                     // the push the rider feels the other way round: they keep going
+            var shove = a.sqrMagnitude > 1e-4f ? -a.normalized * Mathf.Min(a.magnitude, 8f) * 8f : Vector3.zero;
+            return r.Tumble.Knock(_world, Physics.Velocity, shove + Vector3.up * 12f);
+        }
+
+        /// <summary>True while the rider's skeleton is on the floor; gets them up when they have settled.</summary>
+        bool TickTumble(Rider r)
+        {
+            var t = r.Tumble; if (t == null || t.Current != SkeletonRagdoll.Phase.Ragdoll) return false;
+            if (t.ReadyToRecover) { var f = r.Figure; t.Recover(_bus, Physics.HalfWidth, Physics.HalfLength, _ => f.Play(PassengerPose.get_up, 1.3f)); return false; }
+            return true;
         }
 
         void MoveToSeat(Rider r, in PassengerSight a)

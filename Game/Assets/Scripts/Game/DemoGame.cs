@@ -72,6 +72,8 @@ namespace TerribleTransit.Game
         float _lookYaw, _lookPitch, _yawRate; Vector3 _lastForward = Vector3.forward;
         /// <summary>The bus body on its springs (visual only; the same accelerations that push the crew drive it).</summary>
         public BusSuspension Suspension { get; } = new BusSuspension();
+        /// <summary>A hard fall of a standing rider is real physics on the visible skeleton (needs the bus shell; tests may switch it off).</summary>
+        public bool RagdollPassengers = true;
         Quaternion _tilt = Quaternion.identity; Vector3 _seenForward = Vector3.forward, _seenPos; float _seenYawRate, _seenVLat, _seenALat;
         /// <summary>Sideways acceleration of the bus as the screen sees it, m/s2 (right turn positive).</summary>
         public float LateralAccel { get; private set; }
@@ -187,6 +189,7 @@ namespace TerribleTransit.Game
             BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
             Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial);
             Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual));
+            if (RagdollPassengers) { Crowd.Physics = new RagdollWorld(CrewWorld.Layout, _world.transform); Crowd.Physics.Snap(Bus.transform.position, Bus.transform.rotation); }
             _curPos = _prevPos = Bus.transform.position; _curRot = _prevRot = Bus.transform.rotation;
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
             FillView();
@@ -239,6 +242,7 @@ namespace TerribleTransit.Game
 
         void FixedUpdate()
         {
+            if (Crowd?.Physics != null) { var src = Replica ? BusVisual : Bus.transform; if (src != null) Crowd.Physics.Follow(src.position, src.rotation, Time.fixedDeltaTime); }
             if (Bus == null || Shift == null || Replica) return;
             var b = Bus.Controller.Bus;
             float speed = b.SpeedKph / 3.6f;

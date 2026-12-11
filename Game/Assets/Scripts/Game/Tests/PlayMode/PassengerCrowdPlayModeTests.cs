@@ -151,6 +151,32 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.LessOrEqual(_crowd.Falls - before, 2 * standing, "at most about one fall per rider per 4 s cooldown");
         }
 
+        [UnityTest] public IEnumerator A_Hard_Brake_Throws_Riders_As_Real_Ragdolls_And_Everybody_Gets_Up_Again()
+        {
+            var layout = TerribleTransit.Crew.CrewLayoutJson.Parse(File.ReadAllText("Assets/Layout/city_bus_layout.json"));
+            _crowd.Physics = new RagdollWorld(layout, _world); _crowd.Physics.Snap(_bus.position, _bus.rotation);
+            var ps = _scene.GetPhysicsScene();
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 24; i++) s.Sim.Add(new PassengerAgent(900 + i, "carl", new RuleCardData { CardId = "r" + i, ArchetypeId = "carl" }));
+            Run(s, 200f, 45f); yield return null;
+            int standing = _crowd.Riders.Count(r => r.Aboard && r.Seat < 0 && !r.Walking); Assert.Greater(standing, 0);
+            int most = 0, frames = 0;
+            for (; frames < 700; frames++)
+            {
+                float lurch = frames < 20 ? -7f : 0f;                                    // one hard stop, then calm
+                s.Tick(Step, 200f, 0f, null); Show(s, lurch);
+                _crowd.Physics.Follow(_bus.position, _bus.rotation, Step);
+                for (int k = 0; k < 5; k++) ps.Simulate(0.02f);
+                most = Mathf.Max(most, _crowd.TumblingNow);
+                yield return null;
+                if (frames > 60 && most > 0 && _crowd.TumblingNow == 0 && _crowd.Riders.All(r => r.Tumble == null || r.Tumble.Current == SkeletonRagdoll.Phase.Animated)) break;
+            }
+            Assert.Greater(_crowd.Tumbles, 0, "somebody was thrown as a ragdoll, not just animated"); Assert.Greater(most, 0);
+            Assert.AreEqual(0, _crowd.TumblingNow, "everybody got up again (after " + frames + " frames)");
+            Assert.LessOrEqual(_crowd.Tumbles, 2 * standing, "no endless falling");
+            foreach (var r in _crowd.Riders.Where(r => r.Aboard)) Assert.AreEqual(0, r.Root.GetComponentsInChildren<Rigidbody>().Length, "no physics left on " + r.Id);
+        }
+
         [UnityTest] public IEnumerator Forty_Passengers_Are_All_Drawn_And_A_Picture_Is_Saved()
         {
             var s = new DemoShift(Stops);

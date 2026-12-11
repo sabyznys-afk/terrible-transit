@@ -103,6 +103,50 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.Less(maxTilt, 5f, "but within comfort limits (camera rides on it)");
         }
 
+        static string Diag(SkeletonRagdoll rd, GameObject g)
+        {
+            var a = rd.GetComponent<Animator>(); var s = a.GetCurrentAnimatorStateInfo(0); var n = a.GetNextAnimatorStateInfo(0);
+            return $"animator enabled {a.enabled} active {a.isActiveAndEnabled} speed {a.speed} cull {a.cullingMode} state {(s.IsName("idle_hold_rail") ? "idle_hold_rail" : s.IsName("get_up") ? "get_up" : s.IsName("idle") ? "idle" : s.shortNameHash.ToString())} t {s.normalizedTime:F2} inTransition {a.IsInTransition(0)} pelvis local {rd.Pelvis.localPosition} rootLocal {g.transform.localPosition} timeScale {Time.timeScale} root-world-scale {g.transform.lossyScale}";
+        }
+        static float Elapsed(SkeletonRagdoll r) => r.Elapsed;
+        static string Ray(PhysicsScene ps, Transform bus) { bool h = ps.Raycast(bus.position + Vector3.up * 3f, Vector3.down, out var hit, 10f); return h ? hit.collider.name + " at " + hit.point : "none"; }
+
+        [UnityTest] public IEnumerator A_Passenger_Skeleton_Tumbles_In_The_Moving_Bus_Stays_Inside_And_Gets_Up()
+        {
+            yield return Load();
+            var shell = _game.Crowd.Physics; Assert.IsNotNull(shell, "the bus shell exists");
+            var ps = _game.BusVisual.gameObject.scene.GetPhysicsScene();       // the test loads the game in its own physics scene, which Unity does not step by itself
+            _drive.Throttle = 1f; for (float end = Time.time + 5f; Time.time < end;) { yield return new WaitForFixedUpdate(); ps.Simulate(Time.fixedDeltaTime); }          // up to speed first, the shell following
+            var layout = _game.CrewWorld.Layout; var bus = _game.BusVisual;
+            var g = Object.Instantiate(_game.PassengerPrefabs[0], bus); g.transform.localPosition = new Vector3(0f, layout.floorY, 0f); g.transform.localRotation = Quaternion.identity;
+            var rd = g.AddComponent<SkeletonRagdoll>(); Assert.IsTrue(rd.Usable, "the passenger rig is a valid humanoid");
+            var worldGo = new GameObject("TumbleWorld"); SceneManager.MoveGameObjectToScene(worldGo, bus.gameObject.scene); var world = worldGo.transform;     // same physics scene as the bus shell
+            float Height() => bus.InverseTransformPoint(rd.Pelvis.position).y - layout.floorY;
+            float standing = Height(); Assert.Greater(standing, 0.6f, "pelvis height when standing");
+            Assert.IsTrue(rd.Knock(world, shell.Velocity, bus.forward * 40f), "knocked");
+            Assert.AreEqual(12, rd.BodyCount); Assert.IsFalse(rd.GetComponent<Animator>().enabled, "the animation yields to physics");
+            Assert.IsNull(g.GetComponentInParent<DemoGame>(), "the tumbling figure left the moving bus hierarchy"); Assert.AreSame(world, g.transform.parent);
+            _drive.Throttle = 0f; _drive.Brake = 1f;                                                               // and the bus brakes hard while they lie there
+            float lowest = standing; string outside = null;
+            for (float end = Time.time + 6f; Time.time < end && !rd.ReadyToRecover;)
+            {
+                yield return new WaitForFixedUpdate(); ps.Simulate(Time.fixedDeltaTime); yield return null; var p = bus.InverseTransformPoint(rd.Pelvis.position); lowest = Mathf.Min(lowest, Height());
+                if (outside == null && (Mathf.Abs(p.x) > layout.halfWidth + 0.05f || Mathf.Abs(p.z) > layout.halfLength + 0.05f || p.y < layout.floorY - 0.3f)) outside = $"t={Elapsed(rd):F2}s ray {Ray(ps, bus)} follows {shell.Follows} target {shell.LastTarget} v {shell.Velocity} shellRb {shell.Root.GetComponent<Rigidbody>().position} shell {shell.Root.position} bus {bus.position} floorBounds {shell.Root.Find("floor").GetComponent<Collider>().bounds} bodyKinematic {rd.Pelvis.GetComponent<Rigidbody>().isKinematic} layerPelvis {rd.Pelvis.gameObject.layer} shellLayer {shell.Root.Find("floor").gameObject.layer} local pelvis {p} floorY {layout.floorY} half {layout.halfWidth}x{layout.halfLength} speed {_game.View.SpeedKph:F1}";
+            }
+            Assert.IsTrue(rd.ReadyToRecover, "settled or timed out"); Assert.Less(lowest, 0.4f, "the body ended up on the floor, not standing"); Assert.IsNull(outside, "never left the cabin or fell through the floor");
+            rd.Recover(bus, layout.halfWidth, layout.halfLength, a => a.CrossFadeInFixedTime("get_up", 0.1f));
+            Assert.AreEqual(SkeletonRagdoll.Phase.Blending, rd.Current); Assert.IsTrue(rd.GetComponent<Animator>().enabled);
+            Assert.AreSame(bus, g.transform.parent); Assert.AreEqual(0, g.GetComponentsInChildren<Rigidbody>().Length, "the physics parts are gone again");
+            for (float end = Time.time + 1.5f; Time.time < end;) yield return null;
+            rd.GetComponent<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate;       // no camera looks at this test passenger, and a culled animator stops writing the pose
+            yield return null; yield return null; float afterGetUp = Height();
+            rd.GetComponent<Animator>().CrossFadeInFixedTime("idle_hold_rail", 0.15f, 0);                     // what the crowd does once the get-up has played
+            for (float end = Time.time + 1.5f; Time.time < end;) yield return null;
+            Assert.AreEqual(SkeletonRagdoll.Phase.Animated, rd.Current);
+            Assert.Greater(Height(), 0.55f, "standing again after the get-up animation (pelvis height at the end of get_up: " + afterGetUp.ToString("F2") + "; " + Diag(rd, g) + ")");
+            var lp = bus.InverseTransformPoint(rd.Pelvis.position); Assert.LessOrEqual(Mathf.Abs(lp.x), layout.halfWidth); Assert.LessOrEqual(Mathf.Abs(lp.z), layout.halfLength);
+        }
+
         [UnityTest] public IEnumerator A_Button_That_Does_Nothing_Says_Why()
         {
             yield return Load();
