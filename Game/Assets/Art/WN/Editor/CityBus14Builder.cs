@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace TerribleTransit.WN.Editor
+{
+    /// <summary>Imports the 14.5 m city bus and writes its prefab: three materials, convex colliders, LODs and gameplay anchors.</summary>
+    public static class CityBus14Builder
+    {
+        public const string Folder = "Assets/Art/WN/CityBus14";
+        public const string Fbx = Folder + "/TT_CityBus14.fbx";
+        public const string Prefab = "Assets/Art/WN/Prefabs/TT_CityBus14.prefab";
+        const string Palette = Folder + "/TT_CityBus14_textures/TT_CityBus14_tt_palette.png";
+
+        // dropped entirely at the farthest level: nobody can see inside from there
+        static readonly string[] Interior = { "seat_", "grab_", "control_", "station_plate_", "interior_lining", "dashboard", "driver_", "steering_column",
+            "navigator_desk", "fare_box", "entertainer_", "door_pedestal", "door_sill_marks", "roof_access_ladder", "supervisor_desk", "mechanic_panel", "ceiling_lights", "floor", "wheel_housings" };
+
+        [MenuItem("Terrible Transit/Build the 14.5 m city bus prefab")]
+        public static void Build()
+        {
+            var texture = (TextureImporter)AssetImporter.GetAtPath(Palette);
+            if (texture == null) throw new InvalidOperationException("palette texture missing: " + Palette);
+            texture.mipmapEnabled = false; texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
+            texture.textureCompression = TextureImporterCompression.Uncompressed; texture.sRGBTexture = true; texture.maxTextureSize = 512;
+            texture.SaveAndReimport();
+            var map = AssetDatabase.LoadAssetAtPath<Texture2D>(Palette);
+
+            WNProofBuilder.ConfigureModel(Fbx);
+            WNProofBuilder.RemapMaterials(Fbx, Folder + "/Materials", m =>
+            {
+                if (m.name.StartsWith("tt_glass")) return new WNProofBuilder.MatSpec { Srgb = new Color(0.55f, 0.72f, 0.80f, 0.22f), Smoothness = 0.85f, Transparent = true };
+                bool glow = m.name.Contains("glow");
+                return new WNProofBuilder.MatSpec { Srgb = Color.white, Smoothness = 0.25f, BaseMap = map, Emission = glow ? Color.white * 0.6f : Color.black };
+            });
+            var glowing = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Materials/tt_palette_glow.mat");
+            if (glowing != null) { glowing.SetTexture("_EmissionMap", map); EditorUtility.SetDirty(glowing); }
+
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Fbx));
+            int colliders = WNProofBuilder.AddUcxColliders(instance);
+            var counts = AddLods(instance);
+            AddAnchors(instance, JObject.Parse(File.ReadAllText("Assets/Layout/city_bus_layout.json")));
+            PrefabUtility.SaveAsPrefabAsset(instance, Prefab);
+            Object.DestroyImmediate(instance);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"City bus 14.5 prefab: {colliders} colliders, triangles LOD0 {counts[0]} LOD1 {counts[1]} LOD2 {counts[2]}");
+        }
+
+        static int[] AddLods(GameObject root)
+        {
+            var levels = new[] { new Dictionary<string, Renderer>(), new Dictionary<string, Renderer>(), new Dictionary<string, Renderer>() };
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var name = WNProofBuilder.LodBaseName(r.name, out var level);
+                levels[level][name] = r;
+            }
+            foreach (var name in levels[0].Keys)
+                for (int i = 1; i < 3; i++) if (!levels[i].ContainsKey(name)) levels[i][name] = levels[i - 1][name];
+            var far = levels[2].Where(kv => !Interior.Any(p => kv.Key.StartsWith(p))).Select(kv => kv.Value).ToArray();
+            var used = new[] { levels[0].Values.ToArray(), levels[1].Values.ToArray(), far };
+            // interior parts that never appear far away still belong to the group, so they switch off with it
+            var group = root.GetComponent<LODGroup>(); if (group == null) group = root.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(0.35f, used[0]), new LOD(0.12f, used[1]), new LOD(0.01f, used[2]) });
+            group.RecalculateBounds();
+            var all = used.SelectMany(u => u).Distinct();
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) if (!all.Contains(r)) r.enabled = false;
+            return used.Select(u => u.Sum(r => (int)(r.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) > 0 ? Triangles(r) : 0))).ToArray();
+        }
+
+        static int Triangles(Renderer r)
+        {
+            var mesh = r.GetComponent<MeshFilter>().sharedMesh; long indices = 0;
+            for (int i = 0; i < mesh.subMeshCount; i++) indices += mesh.GetIndexCount(i);
+            return (int)(indices / 3);
+        }
+
+        /// <summary>Empties the game attaches things to, placed from the layout file (bus-local, y up, z forward).</summary>
+        static void AddAnchors(GameObject root, JObject layout)
+        {
+            var anchors = new GameObject("Anchors").transform; anchors.SetParent(root.transform, false);
+            void Add(string name, float x, float y, float z)
+            {
+                var t = new GameObject(name).transform; t.SetParent(anchors, false); t.position = new Vector3(x, y, z);
+            }
+            float floor = (float)layout["floorY"];
+            int i = 0; foreach (var s in layout["seats"]) Add($"Seat_{i++:00}", (float)s["x"], floor, (float)s["z"]);
+            i = 0; foreach (var s in layout["standing"]) Add($"Standing_{i++}", (float)s["x"], floor, (float)s["z"]);
+            foreach (var s in layout["stations"])
+            {
+                Add("Station_" + (string)s["id"], (float)s["x"], (float)s["y"], (float)s["z"]);
+                Add("Control_" + (string)s["id"], (float)s["cx"], (float)s["cy"], (float)s["cz"]);
+            }
+            foreach (var d in layout["doors"]) Add("Door_" + (string)d["id"], (float)layout["halfWidth"], floor, (float)d["z"]);
+            Add("Hatch", (float)layout["hatch"]["x"], (float)layout["roofY"], (float)layout["hatch"]["z"]);
+            Add("RoofWork", (float)layout["roofWork"]["x"], (float)layout["roofY"], (float)layout["roofWork"]["z"]);
+        }
+    }
+}

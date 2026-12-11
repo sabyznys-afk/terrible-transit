@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &1609399060
+--- !u!1 &745499715
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1609399062}
-  - component: {fileID: 1609399061}
+  - component: {fileID: 745499717}
+  - component: {fileID: 745499716}
   m_Layer: 0
   m_Name: DemoGame
   m_TagString: Untagged
@@ -136,13 +136,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1609399061
+--- !u!114 &745499716
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1609399060}
+  m_GameObject: {fileID: 745499715}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e46695a19b2f68d47ba7ca40a5092193, type: 3}
@@ -165,8 +165,16 @@ MonoBehaviour:
   StringsCs: {fileID: 4900000, guid: 0aefec039c6a01e47899536beca746bc, type: 3}
   RoadMaterial: {fileID: 2100000, guid: b96ce024d8e0e8f4ca1927558332847e, type: 2}
   GroundMaterial: {fileID: 2100000, guid: e9c1162bd006bb64c9ef9d6a4d513083, type: 2}
-  BusPrefab: {fileID: 8064860524139252577, guid: ba1ba04dfa2cbc046b5c7aac55209e49, type: 3}
-  PassengerPrefab: {fileID: 5273464441409026320, guid: 99d77a050b0aa8d4fa4591a8e6857296, type: 3}
+  BusPrefab: {fileID: 9060334334170619614, guid: 9ba26f78ce70de64b82811a6838463d0, type: 3}
+  PassengerPrefabs:
+  - {fileID: 7367325540112827050, guid: 560c7fa32009eda43b641e4aeb591bd2, type: 3}
+  - {fileID: 2840935218529471841, guid: 1d3633f4d76db24438a5d39814da0258, type: 3}
+  - {fileID: 2547089912295088042, guid: 17f041e30a787be41a5b7b5b814506e3, type: 3}
+  - {fileID: 3168466023277668446, guid: 2710d8d970fdf9a458af8d6758b23a54, type: 3}
+  - {fileID: 345681925033958488, guid: c23bf597ab719f14e9bd286f05d4dfd3, type: 3}
+  - {fileID: 8884912724897331216, guid: c13090c62935bb24ab86915d05945ae6, type: 3}
+  - {fileID: 7152309797433079813, guid: 939697c9c66e23a40b403ad654a08c08, type: 3}
+  - {fileID: 5078275595984115891, guid: c8f43fe61a5df2d41b23f6ae91d0323e, type: 3}
   StreetModules:
   - {fileID: 3422756079433585447, guid: a21cbf90c4ec64d46bb97d3f8622cece, type: 3}
   - {fileID: 7593467272450211517, guid: 69d97027d62c4104b8a2fd695f832e2d, type: 3}
@@ -185,13 +193,13 @@ MonoBehaviour:
   - {fileID: 2695517796563803787, guid: b9a7cecb1a89555498bce3a98d389eaa, type: 3}
   StreetLayout: {fileID: 4900000, guid: 56d301a7d1e6f6c46a469879897ba685, type: 3}
   SpeedLimitMps: 13.9
---- !u!4 &1609399062
+--- !u!4 &745499717
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1609399060}
+  m_GameObject: {fileID: 745499715}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -204,4 +212,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1609399062}
+  - {fileID: 745499717}

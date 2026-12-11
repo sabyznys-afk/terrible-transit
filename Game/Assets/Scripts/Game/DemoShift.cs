@@ -19,7 +19,7 @@ namespace TerribleTransit.Game
         public const float DockDistanceM = 12f, DockSpeedMps = 0.5f, AutoEfficiency = 0.6f, PeeveSpeedMps = 17f, PeeveLurchMps2 = 4f;
         public const float DisputeChance = 0.2f, PassChance = 0.2f, DisputeUpset = 0.6f;
         public const float CoolAmount = 30f, CoolAbove = 70f, ServiceBelow = 50f, AutoRepairSec = 10f;
-        public const int Seats = 16, PrioritySeats = 4, Capacity = 24, Fare = 2, MinWaiting = 2, MaxWaiting = 6;
+        public const int Seats = 24, PrioritySeats = 4, Capacity = 26, Fare = 2, MinWaiting = 2, MaxWaiting = 6;   // seats and capacity: the approved layout (DR-0004)
 
         readonly float[] _stops; readonly bool[] _done;
         readonly List<PassengerAgent>[] _waiting;

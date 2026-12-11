@@ -1,0 +1,3538 @@
+{
+ "source": "palette.glb",
+ "target": "TT_CityBus14.fbx",
+ "blender": "5.3.0",
+ "meshes": [
+  {
+   "name": "UCX_conductor_counter_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_dashboard_driver_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_dashboard_kerb_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_door_front_leaf_a_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_door_front_leaf_b_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_door_middle_leaf_a_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_door_middle_leaf_b_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_door_pedestal_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_driver_partition_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_entertainer_console_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_floor_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_guard_back_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_guard_left_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_guard_right_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_header_front_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_header_middle_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_hvac_rear_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_luggage_rack_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_mechanic_panel_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_navigator_desk_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_pod_front_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_rack_rail_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_roof_back_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_roof_front_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_roof_ladder_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_roof_left_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_roof_right_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_00_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_01_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_02_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_03_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_04_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_05_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_06_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_07_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_08_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_09_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_10_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_11_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_12_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_13_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_14_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_15_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_16_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_17_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_18_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_19_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_20_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_21_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_22_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_seat_23_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_supervisor_desk_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wall_front_header_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wall_front_low_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wall_left_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wall_rear_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wall_right_0_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wall_right_1_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wall_right_end_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheel_fl_tyre_01",
+   "tris": 54,
+   "verts": 29,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheel_fr_tyre_01",
+   "tris": 54,
+   "verts": 29,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheel_ml_tyre_01",
+   "tris": 54,
+   "verts": 29,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheel_mr_tyre_01",
+   "tris": 54,
+   "verts": 29,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheel_rl_tyre_01",
+   "tris": 54,
+   "verts": 29,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheel_rr_tyre_01",
+   "tris": 54,
+   "verts": 29,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheelbox_front_left_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheelbox_rear1_left_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheelbox_rear1_right_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheelbox_rear2_left_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "UCX_wheelbox_rear2_right_01",
+   "tris": 12,
+   "verts": 8,
+   "materials": [],
+   "uv": true
+  },
+  {
+   "name": "body_lower",
+   "tris": 718,
+   "verts": 1437,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_lower_LOD1",
+   "tris": 718,
+   "verts": 1437,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_lower_LOD2",
+   "tris": 718,
+   "verts": 1437,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_stripe",
+   "tris": 182,
+   "verts": 372,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_stripe_LOD1",
+   "tris": 182,
+   "verts": 372,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_stripe_LOD2",
+   "tris": 182,
+   "verts": 372,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_upper",
+   "tris": 452,
+   "verts": 838,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_upper_LOD1",
+   "tris": 452,
+   "verts": 838,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_upper_LOD2",
+   "tris": 452,
+   "verts": 838,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_window_band",
+   "tris": 772,
+   "verts": 1630,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_window_band_LOD1",
+   "tris": 772,
+   "verts": 1630,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "body_window_band_LOD2",
+   "tris": 772,
+   "verts": 1630,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "bumper_front",
+   "tris": 84,
+   "verts": 199,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "bumper_front_LOD1",
+   "tris": 84,
+   "verts": 199,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "bumper_front_LOD2",
+   "tris": 84,
+   "verts": 199,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "bumper_rear",
+   "tris": 84,
+   "verts": 200,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "bumper_rear_LOD1",
+   "tris": 84,
+   "verts": 200,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "bumper_rear_LOD2",
+   "tris": 84,
+   "verts": 200,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "ceiling_lights",
+   "tris": 88,
+   "verts": 228,
+   "materials": [
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "ceiling_lights_LOD1",
+   "tris": 88,
+   "verts": 228,
+   "materials": [
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "ceiling_lights_LOD2",
+   "tris": 88,
+   "verts": 228,
+   "materials": [
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Conductor",
+   "tris": 120,
+   "verts": 254,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Conductor_LOD1",
+   "tris": 120,
+   "verts": 254,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Conductor_LOD2",
+   "tris": 120,
+   "verts": 254,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_DoorOperator",
+   "tris": 380,
+   "verts": 793,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_DoorOperator_LOD1",
+   "tris": 380,
+   "verts": 793,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_DoorOperator_LOD2",
+   "tris": 380,
+   "verts": 793,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Driver",
+   "tris": 1034,
+   "verts": 2031,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Driver_LOD1",
+   "tris": 1034,
+   "verts": 2031,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Driver_LOD2",
+   "tris": 1034,
+   "verts": 2031,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Entertainer",
+   "tris": 200,
+   "verts": 416,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Entertainer_LOD1",
+   "tris": 200,
+   "verts": 416,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Entertainer_LOD2",
+   "tris": 200,
+   "verts": 416,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Mechanic",
+   "tris": 536,
+   "verts": 1080,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Mechanic_LOD1",
+   "tris": 536,
+   "verts": 1080,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Mechanic_LOD2",
+   "tris": 536,
+   "verts": 1080,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Navigator",
+   "tris": 314,
+   "verts": 644,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Navigator_LOD1",
+   "tris": 314,
+   "verts": 644,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Navigator_LOD2",
+   "tris": 314,
+   "verts": 644,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_RoofOperator",
+   "tris": 156,
+   "verts": 322,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_RoofOperator_LOD1",
+   "tris": 156,
+   "verts": 322,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_RoofOperator_LOD2",
+   "tris": 156,
+   "verts": 322,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Supervisor",
+   "tris": 294,
+   "verts": 631,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Supervisor_LOD1",
+   "tris": 294,
+   "verts": 631,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "control_Supervisor_LOD2",
+   "tris": 294,
+   "verts": 631,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "dashboard",
+   "tris": 348,
+   "verts": 796,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "dashboard_LOD1",
+   "tris": 348,
+   "verts": 796,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "dashboard_LOD2",
+   "tris": 348,
+   "verts": 796,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "destination_sign_front",
+   "tris": 754,
+   "verts": 1678,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "destination_sign_front_LOD1",
+   "tris": 754,
+   "verts": 1678,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "destination_sign_front_LOD2",
+   "tris": 754,
+   "verts": 1678,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_front_leaf_a",
+   "tris": 224,
+   "verts": 511,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_front_leaf_a_LOD1",
+   "tris": 224,
+   "verts": 511,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_front_leaf_a_LOD2",
+   "tris": 224,
+   "verts": 511,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_front_leaf_b",
+   "tris": 224,
+   "verts": 512,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_front_leaf_b_LOD1",
+   "tris": 224,
+   "verts": 512,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_front_leaf_b_LOD2",
+   "tris": 224,
+   "verts": 512,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_middle_leaf_a",
+   "tris": 224,
+   "verts": 511,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_middle_leaf_a_LOD1",
+   "tris": 224,
+   "verts": 511,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_middle_leaf_a_LOD2",
+   "tris": 224,
+   "verts": 511,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_middle_leaf_b",
+   "tris": 224,
+   "verts": 512,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_middle_leaf_b_LOD1",
+   "tris": 224,
+   "verts": 512,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_middle_leaf_b_LOD2",
+   "tris": 224,
+   "verts": 512,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_pedestal",
+   "tris": 198,
+   "verts": 424,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_pedestal_LOD1",
+   "tris": 198,
+   "verts": 424,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_pedestal_LOD2",
+   "tris": 198,
+   "verts": 424,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_sill_marks",
+   "tris": 24,
+   "verts": 60,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_sill_marks_LOD1",
+   "tris": 24,
+   "verts": 60,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "door_sill_marks_LOD2",
+   "tris": 24,
+   "verts": 60,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "driver_partition",
+   "tris": 168,
+   "verts": 379,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "driver_partition_LOD1",
+   "tris": 168,
+   "verts": 379,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "driver_partition_LOD2",
+   "tris": 168,
+   "verts": 379,
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "driver_seat",
+   "tris": 564,
+   "verts": 1251,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "driver_seat_LOD1",
+   "tris": 290,
+   "verts": 668,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "driver_seat_LOD2",
+   "tris": 120,
+   "verts": 285,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "entertainer_console",
+   "tris": 492,
+   "verts": 1012,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "entertainer_console_LOD1",
+   "tris": 492,
+   "verts": 1012,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "entertainer_console_LOD2",
+   "tris": 492,
+   "verts": 1012,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "fare_box",
+   "tris": 168,
+   "verts": 422,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "fare_box_LOD1",
+   "tris": 168,
+   "verts": 422,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "fare_box_LOD2",
+   "tris": 168,
+   "verts": 422,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "floor",
+   "tris": 76,
+   "verts": 149,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "floor_LOD1",
+   "tris": 76,
+   "verts": 149,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "floor_LOD2",
+   "tris": 76,
+   "verts": 149,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "front_grille",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "front_grille_LOD1",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "front_grille_LOD2",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_rear",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_rear_LOD1",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_rear_LOD2",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_side_left",
+   "tris": 96,
+   "verts": 240,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_side_left_LOD1",
+   "tris": 96,
+   "verts": 240,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_side_left_LOD2",
+   "tris": 96,
+   "verts": 240,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_side_right",
+   "tris": 84,
+   "verts": 210,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_side_right_LOD1",
+   "tris": 84,
+   "verts": 210,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_side_right_LOD2",
+   "tris": 84,
+   "verts": 210,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_windscreen",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_windscreen_LOD1",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "glass_windscreen_LOD2",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_glass"
+   ],
+   "uv": true
+  },
+  {
+   "name": "grab_rails",
+   "tris": 832,
+   "verts": 1719,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "grab_rails_LOD1",
+   "tris": 242,
+   "verts": 583,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "grab_rails_LOD2",
+   "tris": 242,
+   "verts": 583,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "headlight_left",
+   "tris": 274,
+   "verts": 635,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "headlight_left_LOD1",
+   "tris": 84,
+   "verts": 204,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "headlight_left_LOD2",
+   "tris": 32,
+   "verts": 83,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "headlight_right",
+   "tris": 274,
+   "verts": 640,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "headlight_right_LOD1",
+   "tris": 82,
+   "verts": 198,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "headlight_right_LOD2",
+   "tris": 34,
+   "verts": 82,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "interior_lining",
+   "tris": 1172,
+   "verts": 2423,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "interior_lining_LOD1",
+   "tris": 1172,
+   "verts": 2423,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "interior_lining_LOD2",
+   "tris": 1172,
+   "verts": 2423,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mechanic_panel",
+   "tris": 930,
+   "verts": 2294,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mechanic_panel_LOD1",
+   "tris": 930,
+   "verts": 2294,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mechanic_panel_LOD2",
+   "tris": 930,
+   "verts": 2294,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mirror_left",
+   "tris": 224,
+   "verts": 519,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mirror_left_LOD1",
+   "tris": 82,
+   "verts": 189,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mirror_left_LOD2",
+   "tris": 44,
+   "verts": 110,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mirror_right",
+   "tris": 222,
+   "verts": 514,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mirror_right_LOD1",
+   "tris": 82,
+   "verts": 191,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "mirror_right_LOD2",
+   "tris": 46,
+   "verts": 117,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "navigator_desk",
+   "tris": 148,
+   "verts": 340,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "navigator_desk_LOD1",
+   "tris": 148,
+   "verts": 340,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "navigator_desk_LOD2",
+   "tris": 148,
+   "verts": 340,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "number_plate_front",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "number_plate_front_LOD1",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "number_plate_front_LOD2",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "number_plate_rear",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "number_plate_rear_LOD1",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "number_plate_rear_LOD2",
+   "tris": 12,
+   "verts": 30,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "ramp_middle",
+   "tris": 86,
+   "verts": 206,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "ramp_middle_LOD1",
+   "tris": 86,
+   "verts": 206,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "ramp_middle_LOD2",
+   "tris": 86,
+   "verts": 206,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "rear_engine_grille",
+   "tris": 220,
+   "verts": 570,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "rear_engine_grille_LOD1",
+   "tris": 220,
+   "verts": 570,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "rear_engine_grille_LOD2",
+   "tris": 220,
+   "verts": 570,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_access_ladder",
+   "tris": 620,
+   "verts": 1236,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_access_ladder_LOD1",
+   "tris": 620,
+   "verts": 1236,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_access_ladder_LOD2",
+   "tris": 620,
+   "verts": 1236,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_1",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_1_LOD1",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_1_LOD2",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_2",
+   "tris": 112,
+   "verts": 278,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_2_LOD1",
+   "tris": 112,
+   "verts": 278,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_2_LOD2",
+   "tris": 112,
+   "verts": 278,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_3",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_3_LOD1",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_3_LOD2",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_4",
+   "tris": 112,
+   "verts": 278,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_4_LOD1",
+   "tris": 112,
+   "verts": 278,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_4_LOD2",
+   "tris": 112,
+   "verts": 278,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_5",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_5_LOD1",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_bag_5_LOD2",
+   "tris": 112,
+   "verts": 277,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_guard_rails",
+   "tris": 348,
+   "verts": 726,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_guard_rails_LOD1",
+   "tris": 348,
+   "verts": 726,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_guard_rails_LOD2",
+   "tris": 348,
+   "verts": 726,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hatch_lid",
+   "tris": 118,
+   "verts": 266,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hatch_lid_LOD1",
+   "tris": 118,
+   "verts": 266,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hatch_lid_LOD2",
+   "tris": 118,
+   "verts": 266,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hatch_rim",
+   "tris": 64,
+   "verts": 156,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hatch_rim_LOD1",
+   "tris": 64,
+   "verts": 156,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hatch_rim_LOD2",
+   "tris": 64,
+   "verts": 156,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hvac_rear",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hvac_rear_LOD1",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_hvac_rear_LOD2",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_luggage_rack",
+   "tris": 620,
+   "verts": 1595,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_luggage_rack_LOD1",
+   "tris": 620,
+   "verts": 1595,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_luggage_rack_LOD2",
+   "tris": 620,
+   "verts": 1595,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_pod_front",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_pod_front_LOD1",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_pod_front_LOD2",
+   "tris": 44,
+   "verts": 114,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_rack_rail",
+   "tris": 200,
+   "verts": 414,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_rack_rail_LOD1",
+   "tris": 200,
+   "verts": 414,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "roof_rack_rail_LOD2",
+   "tris": 200,
+   "verts": 414,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "route_number_rear",
+   "tris": 136,
+   "verts": 325,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "route_number_rear_LOD1",
+   "tris": 136,
+   "verts": 325,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "route_number_rear_LOD2",
+   "tris": 136,
+   "verts": 325,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_0",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_0_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_0_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_1",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_10",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_10_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_10_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_11",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_11_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_11_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_12",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_12_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_12_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_13",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_13_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_13_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_14",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_14_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_14_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_15",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_15_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_15_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_16",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_16_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_16_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_17",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_17_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_17_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_18",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_18_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_18_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_19",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_19_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_19_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_1_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_1_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_2",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_20",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_20_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_20_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_21",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_21_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_21_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_22",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_22_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_22_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_23",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_23_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_23_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_2_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_2_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_3",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_3_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_3_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_4",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_4_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_4_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_5",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_5_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_5_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_6",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_6_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_6_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_7",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_7_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_7_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_8",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_8_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_8_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_9",
+   "tris": 468,
+   "verts": 995,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_9_LOD1",
+   "tris": 172,
+   "verts": 381,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "seat_p_9_LOD2",
+   "tris": 90,
+   "verts": 219,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Conductor",
+   "tris": 134,
+   "verts": 304,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Conductor_LOD1",
+   "tris": 134,
+   "verts": 304,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Conductor_LOD2",
+   "tris": 134,
+   "verts": 304,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_DoorOperator",
+   "tris": 140,
+   "verts": 319,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_DoorOperator_LOD1",
+   "tris": 140,
+   "verts": 319,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_DoorOperator_LOD2",
+   "tris": 140,
+   "verts": 319,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Driver",
+   "tris": 72,
+   "verts": 173,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Driver_LOD1",
+   "tris": 72,
+   "verts": 173,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Driver_LOD2",
+   "tris": 72,
+   "verts": 173,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Entertainer",
+   "tris": 114,
+   "verts": 261,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Entertainer_LOD1",
+   "tris": 114,
+   "verts": 261,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Entertainer_LOD2",
+   "tris": 114,
+   "verts": 261,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Mechanic",
+   "tris": 168,
+   "verts": 387,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Mechanic_LOD1",
+   "tris": 168,
+   "verts": 387,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Mechanic_LOD2",
+   "tris": 168,
+   "verts": 387,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Navigator",
+   "tris": 140,
+   "verts": 324,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Navigator_LOD1",
+   "tris": 140,
+   "verts": 324,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Navigator_LOD2",
+   "tris": 140,
+   "verts": 324,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_RoofOperator",
+   "tris": 156,
+   "verts": 346,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_RoofOperator_LOD1",
+   "tris": 156,
+   "verts": 346,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_RoofOperator_LOD2",
+   "tris": 156,
+   "verts": 346,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Supervisor",
+   "tris": 90,
+   "verts": 213,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Supervisor_LOD1",
+   "tris": 90,
+   "verts": 213,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "station_plate_Supervisor_LOD2",
+   "tris": 90,
+   "verts": 213,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "steering_column",
+   "tris": 44,
+   "verts": 94,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "steering_column_LOD1",
+   "tris": 44,
+   "verts": 94,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "steering_column_LOD2",
+   "tris": 44,
+   "verts": 94,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "supervisor_desk",
+   "tris": 132,
+   "verts": 329,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "supervisor_desk_LOD1",
+   "tris": 132,
+   "verts": 329,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "supervisor_desk_LOD2",
+   "tris": 132,
+   "verts": 329,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "tail_light_left",
+   "tris": 188,
+   "verts": 450,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "tail_light_left_LOD1",
+   "tris": 68,
+   "verts": 167,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "tail_light_left_LOD2",
+   "tris": 44,
+   "verts": 106,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "tail_light_right",
+   "tris": 188,
+   "verts": 450,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "tail_light_right_LOD1",
+   "tris": 68,
+   "verts": 166,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "tail_light_right_LOD2",
+   "tris": 44,
+   "verts": 105,
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_arch_trims",
+   "tris": 888,
+   "verts": 1768,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_arch_trims_LOD1",
+   "tris": 478,
+   "verts": 1018,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_arch_trims_LOD2",
+   "tris": 478,
+   "verts": 1018,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fl_rim",
+   "tris": 804,
+   "verts": 1513,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fl_rim_LOD1",
+   "tris": 348,
+   "verts": 697,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fl_rim_LOD2",
+   "tris": 126,
+   "verts": 317,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fl_tyre",
+   "tris": 448,
+   "verts": 779,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fl_tyre_LOD1",
+   "tris": 222,
+   "verts": 424,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fl_tyre_LOD2",
+   "tris": 222,
+   "verts": 424,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fr_rim",
+   "tris": 804,
+   "verts": 1512,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fr_rim_LOD1",
+   "tris": 348,
+   "verts": 697,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fr_rim_LOD2",
+   "tris": 128,
+   "verts": 314,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fr_tyre",
+   "tris": 448,
+   "verts": 779,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fr_tyre_LOD1",
+   "tris": 222,
+   "verts": 425,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_fr_tyre_LOD2",
+   "tris": 222,
+   "verts": 425,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_housings",
+   "tris": 664,
+   "verts": 1518,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_housings_LOD1",
+   "tris": 664,
+   "verts": 1518,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_housings_LOD2",
+   "tris": 664,
+   "verts": 1518,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_ml_rim",
+   "tris": 804,
+   "verts": 1512,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_ml_rim_LOD1",
+   "tris": 346,
+   "verts": 700,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_ml_rim_LOD2",
+   "tris": 128,
+   "verts": 320,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_ml_tyre",
+   "tris": 448,
+   "verts": 779,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_ml_tyre_LOD1",
+   "tris": 222,
+   "verts": 424,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_ml_tyre_LOD2",
+   "tris": 222,
+   "verts": 424,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_mr_rim",
+   "tris": 804,
+   "verts": 1510,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_mr_rim_LOD1",
+   "tris": 344,
+   "verts": 691,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_mr_rim_LOD2",
+   "tris": 128,
+   "verts": 321,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_mr_tyre",
+   "tris": 448,
+   "verts": 779,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_mr_tyre_LOD1",
+   "tris": 222,
+   "verts": 425,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_mr_tyre_LOD2",
+   "tris": 222,
+   "verts": 425,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rl_rim",
+   "tris": 804,
+   "verts": 1513,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rl_rim_LOD1",
+   "tris": 348,
+   "verts": 699,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rl_rim_LOD2",
+   "tris": 128,
+   "verts": 318,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rl_tyre",
+   "tris": 448,
+   "verts": 779,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rl_tyre_LOD1",
+   "tris": 222,
+   "verts": 424,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rl_tyre_LOD2",
+   "tris": 222,
+   "verts": 424,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rr_rim",
+   "tris": 804,
+   "verts": 1512,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rr_rim_LOD1",
+   "tris": 344,
+   "verts": 690,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rr_rim_LOD2",
+   "tris": 128,
+   "verts": 317,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rr_tyre",
+   "tris": 448,
+   "verts": 779,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rr_tyre_LOD1",
+   "tris": 222,
+   "verts": 424,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "wheel_rr_tyre_LOD2",
+   "tris": 222,
+   "verts": 424,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "windscreen_wipers",
+   "tris": 88,
+   "verts": 202,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "windscreen_wipers_LOD1",
+   "tris": 88,
+   "verts": 202,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  },
+  {
+   "name": "windscreen_wipers_LOD2",
+   "tris": 88,
+   "verts": 202,
+   "materials": [
+    "tt_palette"
+   ],
+   "uv": true
+  }
+ ],
+ "total_tris": 86032,
+ "bounds_m_zup": {
+  "min": [
+   -1.525,
+   -7.52,
+   0.0
+  ],
+  "max": [
+   1.525,
+   7.341,
+   3.955
+  ],
+  "size": [
+   3.05,
+   14.861,
+   3.955
+  ]
+ },
+ "armatures": [],
+ "actions": [],
+ "textures": [
+  "TT_CityBus14_tt_palette.png"
+ ]
+}

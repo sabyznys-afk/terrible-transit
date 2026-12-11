@@ -19,7 +19,7 @@ namespace TerribleTransit.Game
     {
         public TextAsset[] RouteChunks; public TextAsset StringsEn, StringsCs;
         public Material RoadMaterial, GroundMaterial;
-        public GameObject BusPrefab, PassengerPrefab; public GameObject[] StreetModules; public TextAsset StreetLayout;
+        public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules; public TextAsset StreetLayout;
         public float SpeedLimitMps = 13.9f;   // 50 km/h, PROVISIONAL
 
         public static readonly PlayerId LocalPlayer = new PlayerId(1);
@@ -55,7 +55,11 @@ namespace TerribleTransit.Game
         }
 
         RouteSource _route; ILocalization _loc; Text _help, _status, _summary;
-        readonly Dictionary<int, DemoFigure> _figures = new Dictionary<int, DemoFigure>();
+        /// <summary>The passenger models.</summary>
+        public PassengerCrowd Crowd { get; private set; }
+        /// <summary>Forward acceleration of the bus, m/s2, smoothed; negative when braking.</summary>
+        public float Lurch { get; private set; }
+        float _speed;
         List<float> _stopDistances;
         DriverInputBehaviour _input; GameObject _world;
         Vector3 _prevPos, _curPos; Quaternion _prevRot, _curRot;
@@ -100,12 +104,13 @@ namespace TerribleTransit.Game
             SupervisorStation = sim.AddComponent<SupervisorStation>(); SupervisorStation.Init(registry);
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
-            _figures.Clear(); Shift = new DemoShift(_stopDistances);
+            Shift = new DemoShift(_stopDistances); Lurch = 0f; _speed = 0f;
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, LocalPlayer, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = LocalPlayer;
             Cockpit.Interact(LocalPlayer);
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform);
+            Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual));
             _curPos = _prevPos = Bus.transform.position; _curRot = _prevRot = Bus.transform.rotation;
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
             PlaceCamera(true);
@@ -138,6 +143,8 @@ namespace TerribleTransit.Game
         {
             if (Bus == null || Shift == null) return;
             var b = Bus.Controller.Bus;
+            float speed = b.SpeedKph / 3.6f;
+            Lurch = Mathf.Lerp(Lurch, (speed - _speed) / Time.fixedDeltaTime, 0.2f); _speed = speed;
             Shift.MechanicManned = MechanicStation.IsManned; Shift.EntertainerManned = EntertainerStation.IsManned;
             Shift.NavigatorManned = NavigatorStation.IsManned; Shift.RoofManned = RoofStation.IsManned; Shift.SupervisorManned = SupervisorStation.IsManned;
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
@@ -146,43 +153,12 @@ namespace TerribleTransit.Game
             Bus.Controller.Power = Shift.Mechanic.PowerFactor;
         }
 
-        // Passengers stand in a row at their stop, then sit or stand in the bus (there is no sitting pose: seated ones are sunk a little).
-        static readonly float[] SeatRows = { 2.1f, 1.35f, -1.1f, -2.34f }, SeatBases = { 0.38f, 0.38f, 0.38f, 0.80f }, SeatColumns = { 0.945f, -0.945f, 0.5f, -0.5f };
+        void DrawPassengers() => Crowd.Tick(Time.deltaTime, Shift, BusVisual, _world.transform, StopSpot, Lurch);
 
-        void DrawPassengers()
+        Pose StopSpot(float distance)
         {
-            var seen = new HashSet<int>();
-            for (int s = 0; s < Shift.StopCount; s++)
-            {
-                var queue = Shift.Waiting(s);
-                for (int i = 0; i < queue.Count; i++)
-                {
-                    var at = RouteScenery.Point(_route, Shift.StopDistance(s) + 3f - i * 0.7f, 4.3f, 0.15f, out var facing);
-                    var f = Figure(queue[i].Id, _world.transform, false, seen);
-                    f.Root.SetPositionAndRotation(at, facing * Quaternion.Euler(0f, -90f, 0f));   // looking at the road
-                }
-            }
-            int seat = 0, standing = 0;
-            foreach (var a in Shift.Sim.Agents)
-            {
-                if (a.State == PassengerState.Alighted) continue;
-                Vector3 at;
-                if (a.HoldsSeat) { int row = seat / SeatColumns.Length % SeatRows.Length; at = new Vector3(SeatColumns[seat % SeatColumns.Length], SeatBases[row] - 0.3f, SeatRows[row]); seat++; }
-                else { at = new Vector3(0f, 0.38f, 3.0f - standing * 0.5f); standing++; }
-                var f = Figure(a.Id, BusVisual, a.State == PassengerState.Agitated, seen);
-                f.Root.localPosition = at; f.Root.localRotation = Quaternion.identity;
-            }
-            var gone = _figures.Keys.Where(k => !seen.Contains(k)).ToList();
-            foreach (var k in gone) { if (_figures[k].Root != null) Destroy(_figures[k].Root.gameObject); _figures.Remove(k); }
-        }
-
-        DemoFigure Figure(int id, Transform parent, bool angry, HashSet<int> seen)
-        {
-            seen.Add(id);
-            if (!_figures.TryGetValue(id, out var f) || f.Root == null) _figures[id] = f = new DemoFigure(PassengerPrefab, id, parent);
-            if (f.Root.parent != parent) f.Root.SetParent(parent, false);
-            f.SetAngry(angry);
-            return f;
+            var at = RouteScenery.Point(_route, distance, 4.3f, 0.15f, out var facing);
+            return new Pose(at, facing * Quaternion.Euler(0f, -90f, 0f));   // looking at the road
         }
 
         string Status()

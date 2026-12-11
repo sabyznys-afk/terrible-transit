@@ -27,8 +27,8 @@ namespace TerribleTransit.Build
             game.StringsCs = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UI/Localization/Tables/cs.txt");
             game.RoadMaterial = Mat("Road", new Color(0.16f, 0.16f, 0.18f));
             game.GroundMaterial = Mat("Ground", new Color(0.30f, 0.42f, 0.26f));
-            game.BusPrefab = Prefab(ArtDir + "/Prefabs/TT_CityBus.prefab");
-            game.PassengerPrefab = Prefab(ArtDir + "/Prefabs/WN_Passenger.prefab");
+            game.BusPrefab = Prefab(ArtDir + "/Prefabs/TT_CityBus14.prefab");
+            game.PassengerPrefabs = new[] { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" }.Select(n => Prefab(ArtDir + "/Prefabs/Passengers/" + n + ".prefab")).ToArray();
             game.StreetModules = Directory.GetFiles(ArtDir + "/Prefabs/Street", "*.prefab").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => Prefab(p.Replace('\\', '/'))).ToArray();
             game.StreetLayout = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtDir + "/Street/layout.json");
             if (game.StreetLayout == null || game.StreetModules.Length == 0) throw new System.Exception("demo scene: missing street art");

@@ -1,0 +1,41 @@
+{
+ "asset": "TT_CityBus14",
+ "stage": "candidate, not production: owner approval of the asset is pending",
+ "file": "TT_CityBus14.fbx",
+ "sha256": "57a482356b83bd657de6d993eaee1ecb5043815b7cd8b4443d4d1caa47e2b0b2",
+ "files": [
+  {
+   "file": "TT_CityBus14.fbx",
+   "bytes": 2150188,
+   "sha256": "57a482356b83bd657de6d993eaee1ecb5043815b7cd8b4443d4d1caa47e2b0b2"
+  },
+  {
+   "file": "TT_CityBus14_textures/TT_CityBus14_tt_palette.png",
+   "bytes": 5703,
+   "sha256": "51dcf6280195100a3a793aa468b18c40409857331e1ec36535ffefefde432c68"
+  }
+ ],
+ "units": "metres",
+ "layout": "Game/Assets/Layout/city_bus_layout.json (positions are generated from it)",
+ "bounds_m_zup": {
+  "size": [
+   3.05,
+   14.861,
+   3.955
+  ]
+ },
+ "triangles": {
+  "LOD0": 38460,
+  "LOD1": 25076,
+  "LOD2": 21404
+ },
+ "parts": 110,
+ "colliders": 70,
+ "materials": [
+  "tt_palette",
+  "tt_palette_glow",
+  "tt_glass"
+ ],
+ "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
+ "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (with the seat prototypes and sign lettering of ../bus). No external models, textures or engine fonts."
+}

@@ -7,13 +7,14 @@ namespace TerribleTransit.Game.PlayModeTests
     public sealed class BusGeometry
     {
         public const float Cell = 0.05f;
-        readonly BusGreybox _bus; readonly Collider[] _hits = new Collider[32];
+        readonly Transform _root; readonly BusLayout _layout; readonly Collider[] _hits = new Collider[64];
         public PhysicsScene Physics { get; }
 
-        public BusGeometry(BusGreybox bus) { _bus = bus; Physics = bus.gameObject.scene.GetPhysicsScene(); }
+        public BusGeometry(BusGreybox bus) : this(bus.transform, bus.Data, bus.gameObject.scene.GetPhysicsScene()) { }
+        public BusGeometry(Transform root, BusLayout layout, PhysicsScene physics) { _root = root; _layout = layout; Physics = physics; }
 
-        BusLayout D => _bus.Data;
-        Vector3 W(Vector3 local) => _bus.transform.TransformPoint(local);
+        BusLayout D => _layout;
+        Vector3 W(Vector3 local) => _root.TransformPoint(local);
         public Vector2 Entry(BusLayout.Door door) => new Vector2(D.halfWidth - 0.45f, door.z);
 
         /// <summary>Names of everything an upright capsule standing on <paramref name="floor"/> would intersect.</summary>

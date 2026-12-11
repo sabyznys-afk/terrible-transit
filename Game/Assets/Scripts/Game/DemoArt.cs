@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace TerribleTransit.Game
 {
-    /// <summary>The WN01 bus model as the demo shows it: roof taken off so the passengers can be seen, doors that fold open.</summary>
+    /// <summary>The city bus model as the demo shows it: roof taken off so the passengers can be seen, doors that fold open.</summary>
     public sealed class DemoBusArt
     {
         sealed class Leaf { public Transform Part; public Quaternion Rest; public float Swing; }
@@ -18,7 +18,7 @@ namespace TerribleTransit.Game
         {
             Root = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, parent).transform; Root.name = "BusVisual";
             foreach (var r in Root.GetComponentsInChildren<Renderer>(true))
-                if (r.name.StartsWith("roof_") || r.name.StartsWith("body_upper") || r.name.StartsWith("interior_lining") || r.name.StartsWith("ceiling_"))
+                if ((r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder")) || r.name.StartsWith("body_upper") || r.name.StartsWith("interior_lining") || r.name.StartsWith("ceiling_"))
                     r.enabled = false;
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))

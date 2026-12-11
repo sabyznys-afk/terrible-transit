@@ -2,7 +2,7 @@
 
 A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone works a station on one badly run bus.
 
-> **State (2026-12-10): early development.** There is a first drivable demo with test art: drive the route, stop at stops, pick up passengers, man any of the eight stations. No sound and no multiplayer yet.
+> **State (2026-12-11): early development.** There is a first drivable demo with the 14.5 m bus and the new passengers: drive the route, stop at stops, pick up passengers, man any of the eight stations. No sound and no multiplayer yet.
 
 ![Demo: the bus halted at a stop with four passengers aboard](docs/img/demo.png)
 
@@ -26,7 +26,9 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 
 ## About the art
 
-Bus, passenger and street were made with open-source tools (`Game/Assets/Art/WN/`). They are test art: flat colours, one passenger model with no sitting or walking in the game, blank building backs, and the performance has not been measured. Details: [tool compatibility matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md).
+The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit with blank building backs. Nothing is accepted as production art and performance has not been measured. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md).
+
+![Forty passengers in the bus with the roof removed](docs/img/bus14/bus14_forty_passengers.png)
 
 ## What works in code today
 
@@ -34,8 +36,8 @@ Bus, passenger and street were made with open-source tools (`Game/Assets/Art/WN/
 |---|---|---|
 | Driving | Driver input drives the bus along a route; per-bus handling; falls back to a "Clunky Auto" when nobody drives | Tuning by play |
 | Driver cockpit | Input adapter, speed/next-stop HUD, enter and leave the seat | New Input System is switched off; the demo uses the old one |
-| Stations | Rules for all eight: driver, navigator, conductor, door, mechanic, roof, entertainer, supervisor | Only the driver is wired to the world |
-| Passengers | 16 archetypes with different behaviour (boarding, seats, complaints, getting off) | Models, animation, real traits from design |
+| Stations | All eight playable from the keyboard or gamepad | Walking to a station inside the bus |
+| Passengers | 16 archetypes with different behaviour; 8 animated characters (walking, sitting, falling) | Characters for the other 8 archetypes |
 | Grab and throw | Real PhysX tests: continuous collision stopped 100 of 100 thrown crates at a thin wall | In-game hands and carrying |
 | Routes | Four routes built from chunks, with validated spawn tables | Visible streets |
 | Lobby | Create, join, rejoin, host loss, error states, connected to menu logic (loopback transport) | Real UI, Steam or Unity Transport |
@@ -45,8 +47,8 @@ Bus, passenger and street were made with open-source tools (`Game/Assets/Art/WN/
 
 | Check | Result on `main` |
 |---|---|
-| Unity EditMode | 557 / 557 passed |
-| Unity PlayMode | 56 / 56 passed |
+| Unity EditMode | 568 / 568 passed |
+| Unity PlayMode | 65 / 66 passed; the failure is the B01 physics benchmark, known to depend on PhysX state ([DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md)) |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.

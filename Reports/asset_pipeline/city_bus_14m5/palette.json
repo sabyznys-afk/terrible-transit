@@ -1,0 +1,9 @@
+{
+ "colours": 31,
+ "source_materials": 33,
+ "result_materials": [
+  "tt_palette",
+  "tt_palette_glow",
+  "tt_glass"
+ ]
+}

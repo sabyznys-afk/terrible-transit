@@ -8,6 +8,8 @@ Use only the stages an asset needs. All tools are development-only.
 | Task | Tool | Recipe |
 |---|---|---|
 | Hard-surface parts, vehicles, props, buildings | Sculta | `bus/`, `street/` |
+| The 14.5 m city bus | Sculta, Hullyeah, Blender | `city_bus_14m5/build.py` |
+| Passenger characters and clips | Blender | `passengers_g01/build.py` |
 | Mesh repair, LODs, convex colliders | Hullyeah | `bus/` (collider proxies and LODs) |
 | Rigging, idle/walk clips | BoneDry | `passenger/` |
 | Previews, contact sheets | Jolteon | `bus/*.jolt`, `street/` |

@@ -17,10 +17,10 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-DECIMATE = re.compile(r"^(wheel_(fl|fr|rl|rr)_(tyre|rim)|seat_|driver_seat|steering_wheel|ticket_validator_|"
+DECIMATE = re.compile(r"^(wheel_\w\w_(tyre|rim)|seat_|driver_seat|steering_wheel|ticket_validator_|"
                       r"headlight_|tail_light_|mirror_|wheel_arch_trims|grab_)")
 # At LOD2 the poles collapse to slivers and the wheels and arch trims turn visibly polygonal, so LOD2 reuses LOD1.
-LOD1_ONLY = re.compile(r"^(grab_|wheel_(fl|fr|rl|rr)_tyre|wheel_arch_trims)")
+LOD1_ONLY = re.compile(r"^(grab_|wheel_\w\w_tyre|wheel_arch_trims)")
 
 
 def tris(obj):

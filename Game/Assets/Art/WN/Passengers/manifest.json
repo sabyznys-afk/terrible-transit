@@ -1,0 +1,371 @@
+{
+ "asset": "G01 passengers",
+ "stage": "candidate, not production: owner approval is pending",
+ "files": [
+  {
+   "file": "brad.fbx",
+   "bytes": 496556,
+   "sha256": "9a5e4302b7b68a350f5f10452ad76915d5a8e2854f04bcea5836fc0b8820b1c2"
+  },
+  {
+   "file": "carl.fbx",
+   "bytes": 498028,
+   "sha256": "59642b81fb44bb62071eccb14cc765b6d1807531661501ca332dfa5a9a775dc2"
+  },
+  {
+   "file": "chad.fbx",
+   "bytes": 503980,
+   "sha256": "47a38006e4294d7bb6d969e440faa935c7d493fa5016106f8b0e245a2039a900"
+  },
+  {
+   "file": "gertrude.fbx",
+   "bytes": 510684,
+   "sha256": "29a083fc6ca3dee5364ed835b28c20992239fa3bfbae9c0ea70b0049a0e3afcd"
+  },
+  {
+   "file": "karen.fbx",
+   "bytes": 510268,
+   "sha256": "be6104a6c28c7bcfd03d3d406f50b532189290285c36c10319de4bd55838d2cd"
+  },
+  {
+   "file": "passenger_anims.fbx",
+   "bytes": 2729420,
+   "sha256": "2c89046b7a709f2b01b5bf40de99aa1a9fd625fcf77b8692d8e603e3e1dddaa6"
+  },
+  {
+   "file": "passenger_palette_a.png",
+   "bytes": 2450,
+   "sha256": "515b4838dfb6065a30705d6c0d96210806a86422d6c0d98691b968bba3253018"
+  },
+  {
+   "file": "passenger_palette_b.png",
+   "bytes": 2453,
+   "sha256": "310f1166a7f812108c52e4da5d6c9fa049af29a99d3e7d8a5ab598bd504b9ecf"
+  },
+  {
+   "file": "passenger_palette_upset.png",
+   "bytes": 2446,
+   "sha256": "ac39e87ffc29b8e106970b42ce46d06300ec91e3cdd901a6af1a06598eedddf8"
+  },
+  {
+   "file": "sally.fbx",
+   "bytes": 515132,
+   "sha256": "a9d0d33699de6732cf50f6c28a741b095e31cc3874f9d8b0cb1c5b67547ed8c4"
+  },
+  {
+   "file": "stan.fbx",
+   "bytes": 501820,
+   "sha256": "8093c0745f515a74ee2c909aa040b98b24b8318d6dfd04e18ba99ceb863b206a"
+  },
+  {
+   "file": "zed.fbx",
+   "bytes": 516300,
+   "sha256": "fb26a0801c693bf1121c993b0be30fe7e22bb3aa2335d365d118e7b547d59e03"
+  }
+ ],
+ "units": "metres",
+ "characters": {
+  "carl": {
+   "height_m": 1.76,
+   "body_top_m": 1.76,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2620,
+    "face_calm": 292,
+    "face_angry": 348,
+    "face_asleep": 256,
+    "hair_a": 288,
+    "hair_b": 332,
+    "prop": 140,
+    "body_LOD1": 1124,
+    "hair_a_LOD1": 100,
+    "hair_b_LOD1": 112,
+    "prop_LOD1": 60,
+    "body_LOD2": 444,
+    "hair_a_LOD2": 64,
+    "hair_b_LOD2": 76,
+    "prop_LOD2": 32
+   },
+   "triangles_shown": 3440,
+   "triangles_lod": [
+    3440,
+    1644,
+    552
+   ]
+  },
+  "gertrude": {
+   "height_m": 1.55,
+   "body_top_m": 1.55,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2620,
+    "face_calm": 292,
+    "face_angry": 348,
+    "face_asleep": 256,
+    "hair_a": 420,
+    "hair_b": 420,
+    "prop": 176,
+    "body_LOD1": 1124,
+    "hair_a_LOD1": 156,
+    "hair_b_LOD1": 156,
+    "prop_LOD1": 84,
+    "body_LOD2": 444,
+    "hair_a_LOD2": 84,
+    "hair_b_LOD2": 84,
+    "prop_LOD2": 40
+   },
+   "triangles_shown": 3564,
+   "triangles_lod": [
+    3564,
+    1712,
+    568
+   ]
+  },
+  "zed": {
+   "height_m": 1.93,
+   "body_top_m": 1.93,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2620,
+    "face_calm": 292,
+    "face_angry": 348,
+    "face_asleep": 256,
+    "hair_a": 356,
+    "hair_b": 420,
+    "prop": 376,
+    "body_LOD1": 1124,
+    "hair_a_LOD1": 146,
+    "hair_b_LOD1": 156,
+    "prop_LOD1": 144,
+    "body_LOD2": 444,
+    "hair_a_LOD2": 40,
+    "hair_b_LOD2": 84,
+    "prop_LOD2": 60
+   },
+   "triangles_shown": 3764,
+   "triangles_lod": [
+    3764,
+    1772,
+    588
+   ]
+  },
+  "brad": {
+   "height_m": 1.83,
+   "body_top_m": 1.83,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2620,
+    "face_calm": 292,
+    "face_angry": 348,
+    "face_asleep": 256,
+    "hair_a": 268,
+    "hair_b": 332,
+    "prop": 108,
+    "body_LOD1": 1124,
+    "hair_a_LOD1": 92,
+    "hair_b_LOD1": 112,
+    "prop_LOD1": 48,
+    "body_LOD2": 444,
+    "hair_a_LOD2": 76,
+    "hair_b_LOD2": 76,
+    "prop_LOD2": 20
+   },
+   "triangles_shown": 3408,
+   "triangles_lod": [
+    3408,
+    1632,
+    540
+   ]
+  },
+  "stan": {
+   "height_m": 1.68,
+   "body_top_m": 1.68,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2620,
+    "face_calm": 292,
+    "face_angry": 348,
+    "face_asleep": 256,
+    "hair_a": 268,
+    "hair_b": 332,
+    "prop": 176,
+    "body_LOD1": 1124,
+    "hair_a_LOD1": 92,
+    "hair_b_LOD1": 112,
+    "prop_LOD1": 84,
+    "body_LOD2": 444,
+    "hair_a_LOD2": 76,
+    "hair_b_LOD2": 76,
+    "prop_LOD2": 40
+   },
+   "triangles_shown": 3476,
+   "triangles_lod": [
+    3476,
+    1668,
+    560
+   ]
+  },
+  "sally": {
+   "height_m": 1.68,
+   "body_top_m": 1.68,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2620,
+    "face_calm": 292,
+    "face_angry": 348,
+    "face_asleep": 256,
+    "hair_a": 396,
+    "hair_b": 420,
+    "prop": 420,
+    "body_LOD1": 1124,
+    "hair_a_LOD1": 148,
+    "hair_b_LOD1": 156,
+    "prop_LOD1": 144,
+    "body_LOD2": 444,
+    "hair_a_LOD2": 84,
+    "hair_b_LOD2": 84,
+    "prop_LOD2": 60
+   },
+   "triangles_shown": 3808,
+   "triangles_lod": [
+    3808,
+    1772,
+    588
+   ]
+  },
+  "chad": {
+   "height_m": 1.9,
+   "body_top_m": 1.9,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2620,
+    "face_calm": 292,
+    "face_angry": 348,
+    "face_asleep": 256,
+    "hair_a": 420,
+    "hair_b": 332,
+    "prop": 120,
+    "body_LOD1": 1124,
+    "hair_a_LOD1": 156,
+    "hair_b_LOD1": 112,
+    "prop_LOD1": 48,
+    "body_LOD2": 444,
+    "hair_a_LOD2": 84,
+    "hair_b_LOD2": 76,
+    "prop_LOD2": 20
+   },
+   "triangles_shown": 3508,
+   "triangles_lod": [
+    3508,
+    1676,
+    548
+   ]
+  },
+  "karen": {
+   "height_m": 1.7,
+   "body_top_m": 1.7,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2620,
+    "face_calm": 292,
+    "face_angry": 348,
+    "face_asleep": 256,
+    "hair_a": 420,
+    "hair_b": 420,
+    "prop": 140,
+    "body_LOD1": 1124,
+    "hair_a_LOD1": 156,
+    "hair_b_LOD1": 156,
+    "prop_LOD1": 60,
+    "body_LOD2": 444,
+    "hair_a_LOD2": 84,
+    "hair_b_LOD2": 84,
+    "prop_LOD2": 32
+   },
+   "triangles_shown": 3528,
+   "triangles_lod": [
+    3528,
+    1688,
+    560
+   ]
+  }
+ },
+ "clips": {
+  "idle": {
+   "frames": 91,
+   "seconds": 3.0,
+   "loop": true
+  },
+  "idle_hold_rail": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true
+  },
+  "walk": {
+   "frames": 33,
+   "seconds": 1.067,
+   "loop": true
+  },
+  "board_step": {
+   "frames": 31,
+   "seconds": 1.0,
+   "loop": false
+  },
+  "exit_step": {
+   "frames": 31,
+   "seconds": 1.0,
+   "loop": false
+  },
+  "sit_down": {
+   "frames": 25,
+   "seconds": 0.8,
+   "loop": false
+  },
+  "sit_idle": {
+   "frames": 91,
+   "seconds": 3.0,
+   "loop": true
+  },
+  "stand_up": {
+   "frames": 25,
+   "seconds": 0.8,
+   "loop": false
+  },
+  "sleep": {
+   "frames": 121,
+   "seconds": 4.0,
+   "loop": true
+  },
+  "react_lurch": {
+   "frames": 29,
+   "seconds": 0.933,
+   "loop": false
+  },
+  "react_complain": {
+   "frames": 49,
+   "seconds": 1.6,
+   "loop": false
+  },
+  "react_cheer": {
+   "frames": 37,
+   "seconds": 1.2,
+   "loop": false
+  },
+  "angry_idle": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true
+  },
+  "fall": {
+   "frames": 25,
+   "seconds": 0.8,
+   "loop": false
+  },
+  "get_up": {
+   "frames": 41,
+   "seconds": 1.333,
+   "loop": false
+  }
+ },
+ "provenance": "Generated by ASSET_PIPELINE_RECIPES/passengers_g01/make.py with Blender. Meshes, skeleton, palettes and keyframes are all written in that script; no external models, textures or motion capture."
+}

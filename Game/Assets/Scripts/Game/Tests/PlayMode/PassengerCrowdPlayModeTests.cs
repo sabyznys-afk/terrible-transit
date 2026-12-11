@@ -1,0 +1,162 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using TerribleTransit.Passengers;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace TerribleTransit.Game.PlayModeTests
+{
+#if UNITY_EDITOR
+    /// <summary>The passenger models doing what the simulation says: boarding, walking to a seat, reacting, leaving.</summary>
+    public class PassengerCrowdPlayModeTests
+    {
+        const float Step = 0.1f;
+        static readonly float[] Stops = { 100f, 300f, 500f };
+        static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" };
+        Scene _scene; Transform _bus, _world; PassengerCrowd _crowd; GameObject[] _models;
+
+        [SetUp] public void SetUp()
+        {
+            _scene = SceneManager.CreateScene("CrowdCheck", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            var previous = SceneManager.GetActiveScene(); SceneManager.SetActiveScene(_scene);
+            _bus = Object.Instantiate(Load("Assets/Art/WN/Prefabs/TT_CityBus14.prefab")).transform;
+            foreach (var c in _bus.GetComponentsInChildren<Collider>()) c.enabled = false;
+            _world = new GameObject("World").transform;
+            _models = Names.Select(n => Load($"Assets/Art/WN/Prefabs/Passengers/{n}.prefab")).ToArray();
+            _crowd = new PassengerCrowd(_models, BusSeats.Read(_bus));
+            SceneManager.SetActiveScene(previous);
+        }
+
+        [UnityTearDown] public IEnumerator TearDown() { yield return SceneManager.UnloadSceneAsync(_scene); }
+
+        static GameObject Load(string path)
+        {
+            var g = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Assert.IsNotNull(g, path); return g;
+        }
+
+        static Pose Spot(float d) => new Pose(new Vector3(6f, 0.15f, d), Quaternion.identity);
+        void Show(DemoShift s, float lurch = 0f) => _crowd.Tick(Step, s, _bus, _world, Spot, lurch);
+        void Run(DemoShift s, float at, float seconds, float lurch = 0f) { for (float t = 0; t < seconds; t += Step) { s.Tick(Step, at, 0f, null); Show(s, lurch); } }
+
+        [Test] public void Every_Model_Is_A_Humanoid_With_Three_Levels_Of_Detail_Inside_The_Budget()
+        {
+            var budget = new[] { 4000, 2000, 700 };
+            foreach (var model in _models)
+            {
+                var figure = model.GetComponent<PassengerFigure>();
+                Assert.IsTrue(figure.Animator.avatar.isHuman && figure.Animator.avatar.isValid, model.name);
+                var lods = model.GetComponent<LODGroup>().GetLODs();
+                Assert.AreEqual(3, lods.Length, model.name);
+                for (int level = 0; level < 3; level++)
+                {
+                    long Tris(Renderer r) => ((SkinnedMeshRenderer)r).sharedMesh.GetIndexCount(0) / 3;
+                    var shown = lods[level].renderers.Where(r => !r.name.StartsWith("face_angry") && !r.name.StartsWith("face_asleep") && !r.name.StartsWith("hair_b"));
+                    Assert.LessOrEqual(shown.Sum(Tris), budget[level], model.name + " LOD" + level);
+                }
+            }
+        }
+
+        [UnityTest] public IEnumerator Clips_Actually_Move_The_Body()
+        {
+            var seen = new List<string>();
+            var g = Object.Instantiate(_models[0]); SceneManager.MoveGameObjectToScene(g, _scene);
+            var animator = g.GetComponent<Animator>(); animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var figure = g.GetComponent<PassengerFigure>();
+            Transform Bone(HumanBodyBones b) => animator.GetBoneTransform(b);
+            yield return null;
+            Vector3 Hips() => g.transform.InverseTransformPoint(Bone(HumanBodyBones.Hips).position);
+            Vector3 Hand() => g.transform.InverseTransformPoint(Bone(HumanBodyBones.RightHand).position);
+            Vector3 Head() => g.transform.InverseTransformPoint(Bone(HumanBodyBones.Head).position);
+            IEnumerator Pose(PassengerPose p) { figure.Play(p, 0f); animator.Play(p.ToString(), 0, p == PassengerPose.walk ? 0.25f : 0.999f); animator.Update(0f); yield return null; }
+
+            yield return Pose(PassengerPose.idle); animator.Play("idle", 0, 0f); animator.Update(0f);
+            float standing = Hips().y, headStanding = Head().y;
+            Assert.Greater(standing, 0.6f, "stands on its feet"); Assert.Less(Hand().y, standing + 0.2f, "arms hang, not a T-pose");
+            animator.Play("sit_idle", 0, 0f); animator.Update(0f); Assert.Less(Hips().y, standing - 0.12f, "sits lower");
+            animator.Play("idle_hold_rail", 0, 0f); animator.Update(0f); Assert.Greater(Hand().y, headStanding - 0.15f, "reaches for the rail");
+            animator.Play("fall", 0, 0.99f); animator.Update(0f); Assert.Less(Head().y, 0.6f, "ends on the floor");
+            animator.Play("get_up", 0, 0.99f); animator.Update(0f); Assert.AreEqual(headStanding, Head().y, 0.1f, "and gets up again");
+            Object.Destroy(g);
+        }
+
+        [UnityTest] public IEnumerator Passengers_Board_Walk_To_Their_Own_Seat_Sit_Down_And_Leave()
+        {
+            var s = new DemoShift(Stops);
+            Show(s);
+            int waiting = s.Waiting(0).Count;
+            Assert.AreEqual(s.StopCount > 0 ? Enumerable.Range(0, s.StopCount).Sum(i => s.Waiting(i).Count) : 0, _crowd.Riders.Count(), "everybody waiting is drawn");
+            for (int i = 0; i < 300 && s.Aboard == 0; i++) { s.Tick(Step, 100f, 0f, null); Show(s); }
+            var first = _crowd.Of(s.Sim.Agents[0].Id);
+            Assert.IsTrue(first.Aboard && first.Walking, "walks in through the door");
+            Assert.AreEqual(_bus, first.Root.parent);
+            Run(s, 100f, 40f);
+            yield return null;
+            var riders = _crowd.Riders.Where(r => r.Aboard).ToList();
+            Assert.AreEqual(waiting, riders.Count);
+            Assert.IsTrue(riders.All(r => !r.Walking), "everybody arrived");
+            var seated = riders.Where(r => r.Seat >= 0).ToList();
+            Assert.Greater(seated.Count, 0);
+            Assert.AreEqual(seated.Count, seated.Select(r => r.Seat).Distinct().Count(), "one person per seat");
+            Assert.IsTrue(seated.All(r => r.Figure.Pose == PassengerPose.sit_idle || r.Figure.Pose == PassengerPose.sleep || r.Figure.Pose == PassengerPose.sit_down));
+
+            var leaver = seated[0];
+            s.Sim.Alight(leaver.Id);
+            Show(s); Assert.IsTrue(leaver.Leaving);
+            for (int i = 0; i < 250 && _crowd.Of(leaver.Id) != null; i++) Show(s);
+            Assert.IsNull(_crowd.Of(leaver.Id), "gone after walking out");
+        }
+
+        [UnityTest] public IEnumerator Standing_Passengers_Stumble_And_Fall_With_Hard_Driving_And_Recover()
+        {
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 24; i++) s.Sim.Add(new PassengerAgent(900 + i, "carl", new RuleCardData { CardId = "f" + i, ArchetypeId = "carl" }));
+            Run(s, 200f, 45f); yield return null;
+            var standing = _crowd.Riders.Where(r => r.Aboard && r.Seat < 0 && !r.Walking).ToList();
+            Assert.Greater(standing.Count, 0, "more people than seats leaves some standing");
+            var one = standing[0];
+            Run(s, 200f, 0.3f, -3.5f); Assert.AreEqual(PassengerPose.react_lurch, one.Figure.Pose);
+            Run(s, 200f, 3f); Run(s, 200f, 0.2f, -7f); Assert.AreEqual(PassengerPose.fall, one.Figure.Pose);
+            Run(s, 200f, 1.6f); Assert.AreEqual(PassengerPose.get_up, one.Figure.Pose);
+            Run(s, 200f, 3f);
+            Assert.That(one.Figure.Pose, Is.EqualTo(PassengerPose.idle_hold_rail).Or.EqualTo(PassengerPose.angry_idle));
+        }
+
+        [UnityTest] public IEnumerator Forty_Passengers_Are_All_Drawn_And_A_Picture_Is_Saved()
+        {
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 40; i++) s.Sim.Add(new PassengerAgent(900 + i, Names[i % Names.Length], new RuleCardData { CardId = "p" + i, ArchetypeId = Names[i % Names.Length] }));
+            var active = SceneManager.GetActiveScene(); SceneManager.SetActiveScene(_scene);
+            // between stops, and kept content: a crowded bus would otherwise lose upset riders before they are counted
+            for (float t = 0; t < 40f; t += Step) { foreach (var a in s.Sim.Agents) s.Sim.AdjustMood(a.Id, 1f); s.Tick(Step, 200f, 0f, null); Show(s); }
+            SceneManager.SetActiveScene(active);
+            Assert.AreEqual(40, s.Aboard, "all forty are still on board in the simulation");
+            var riders = _crowd.Riders.Where(r => r.Aboard).ToList();
+            Assert.AreEqual(40, riders.Count);
+            Assert.IsTrue(riders.All(r => Mathf.Abs(r.Root.localPosition.x) < 1.25f && r.Root.localPosition.z > -7.25f && r.Root.localPosition.z < 7.25f), "everybody is inside the 14.5 m bus");
+            Assert.GreaterOrEqual(riders.Count(r => r.Seat >= 0), 20, "the seats fill up");
+            Assert.AreEqual(riders.Count(r => r.Seat >= 0), riders.Where(r => r.Seat >= 0).Select(r => r.Seat).Distinct().Count(), "one person per seat");
+            yield return null;
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;
+            SceneManager.SetActiveScene(_scene);
+            var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+            var cam = new GameObject("Cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.62f, 0.76f, 0.90f);
+            foreach (var r in _bus.GetComponentsInChildren<Renderer>()) if (r.name.StartsWith("roof_") || r.name.StartsWith("body_upper") || r.name.StartsWith("body_window_band") || r.name.StartsWith("interior_lining") || r.name.StartsWith("ceiling_") || r.name.StartsWith("glass_")) r.enabled = false;
+            cam.fieldOfView = 50f; cam.transform.position = new Vector3(8f, 9f, 5f); cam.transform.LookAt(new Vector3(0f, 0.8f, -0.8f));
+            yield return null; yield return null;
+            var rt = new RenderTexture(1600, 900, 24) { antiAliasing = 4 }; cam.targetTexture = rt; cam.Render();
+            var old = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); tex.Apply();
+            RenderTexture.active = old; cam.targetTexture = null;
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "docs", "img", "bus14"));
+            Directory.CreateDirectory(dir); File.WriteAllBytes(Path.Combine(dir, "bus14_forty_passengers.png"), tex.EncodeToPNG());
+            Object.Destroy(tex); rt.Release(); Object.Destroy(rt);
+            SceneManager.SetActiveScene(active);
+        }
+    }
+#endif
+}

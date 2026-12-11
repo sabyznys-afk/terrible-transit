@@ -1,0 +1,213 @@
+using System.Collections.Generic;
+using System.Linq;
+using TerribleTransit.Passengers;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// Shows the passengers the simulation knows about: waiting at stops, walking from the door to a seat, sitting, standing,
+    /// reacting to the driving and walking out. Presentation only: it reads the shift and never changes it.
+    /// </summary>
+    public sealed class PassengerCrowd
+    {
+        public const float WalkSpeed = 1.6f, LurchMps2 = 2.5f, FallMps2 = 5.5f, SleepAfter = 6f;
+
+        public sealed class Rider
+        {
+            public int Id; public PassengerFigure Figure; public Transform Root;
+            public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
+            internal readonly Queue<Vector3> Path = new Queue<Vector3>();
+            internal bool SatDown, WasAngry; internal float Gesture;
+            public bool Walking => Path.Count > 0;
+        }
+
+        readonly Dictionary<int, Rider> _riders = new Dictionary<int, Rider>();
+        readonly GameObject[] _models; readonly BusSeats _seats;
+        public IEnumerable<Rider> Riders => _riders.Values;
+        public Rider Of(int id) => _riders.TryGetValue(id, out var r) ? r : null;
+
+        public PassengerCrowd(GameObject[] models, BusSeats seats) { _models = models; _seats = seats; }
+
+        public static string ModelFor(string archetype, IReadOnlyList<string> available)
+        {
+            if (available.Contains(archetype)) return archetype;
+            int hash = 0; foreach (var c in archetype) hash = (hash * 31 + c) & 0x7fffffff;   // archetypes without a model of their own borrow one
+            return available[hash % available.Count];
+        }
+
+        Rider Get(PassengerAgent a, Transform parent)
+        {
+            if (_riders.TryGetValue(a.Id, out var r) && r.Root != null) return r;
+            var names = _models.Select(m => m.GetComponent<PassengerFigure>().Archetype).ToList();
+            var prefab = _models[names.IndexOf(ModelFor(a.ArchetypeId, names))];
+            var g = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, parent); g.name = "Passenger" + a.Id;
+            r = new Rider { Id = a.Id, Root = g.transform, Figure = g.GetComponent<PassengerFigure>() };
+            r.Figure.Dress(a.Id);
+            return _riders[a.Id] = r;
+        }
+
+        /// <summary>One frame. lurch is the bus's forward acceleration in m/s2 (negative when braking).</summary>
+        public void Tick(float dt, DemoShift shift, Transform bus, Transform world, System.Func<float, Pose> stopSpot, float lurch)
+        {
+            var seen = new HashSet<int>();
+            for (int s = 0; s < shift.StopCount; s++)
+            {
+                var queue = shift.Waiting(s);
+                for (int i = 0; i < queue.Count; i++)
+                {
+                    var r = Get(queue[i], world); seen.Add(r.Id);
+                    var p = stopSpot(shift.StopDistance(s) + 3f - i * 0.8f);
+                    r.Root.SetPositionAndRotation(p.position, p.rotation); r.Figure.Tick(dt); r.Figure.Set(PassengerPose.idle);
+                }
+            }
+            foreach (var a in shift.Sim.Agents)
+            {
+                if (a.State == PassengerState.Alighted)
+                {
+                    if (_riders.TryGetValue(a.Id, out var out_) && out_.Root != null && (out_.Aboard || out_.Leaving)) { seen.Add(a.Id); Leave(out_, dt); if (out_.Leaving && !out_.Walking && !out_.Figure.Busy) seen.Remove(a.Id); }
+                    continue;
+                }
+                var r = Get(a, bus); seen.Add(r.Id);
+                if (!r.Aboard) Board(r, a, bus);
+                Ride(r, a, dt, lurch, shift);
+            }
+            foreach (var k in _riders.Keys.Where(k => !seen.Contains(k)).ToList())
+            {
+                var r = _riders[k];
+                if (r.Root != null) Object.Destroy(r.Root.gameObject);
+                _riders.Remove(k);
+            }
+        }
+
+        void Board(Rider r, PassengerAgent a, Transform bus)
+        {
+            r.Aboard = true; r.Root.SetParent(bus, false);
+            Claim(r, a);
+            var door = _seats.Door; var target = Spot(r);
+            r.Root.localPosition = new Vector3(door.x + 0.35f, door.y, door.z); r.Root.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            r.Path.Clear();
+            r.Path.Enqueue(new Vector3(0f, door.y, door.z));
+            r.Path.Enqueue(new Vector3(0f, door.y, target.z));
+            r.Path.Enqueue(target);
+            r.Figure.Play(PassengerPose.board_step, 0.6f);
+        }
+
+        void Claim(Rider r, PassengerAgent a)
+        {
+            if (a.HoldsSeat)
+            {
+                var taken = new HashSet<int>(_riders.Values.Where(o => o != r && o.Aboard && !o.Leaving).Select(o => o.Seat));
+                for (int i = 0; i < _seats.Seats.Count; i++) if (!taken.Contains(i)) { r.Seat = i; return; }
+            }
+            var used = new HashSet<int>(_riders.Values.Where(o => o != r && o.Aboard && !o.Leaving).Select(o => o.Standing));
+            int n = 0; while (used.Contains(n)) n++;
+            r.Standing = n;
+        }
+
+        Vector3 Spot(Rider r)
+        {
+            if (r.Seat >= 0) return _seats.Seats[r.Seat];
+            // the marked standing places first, then along the aisle
+            if (r.Standing < _seats.Standing.Count) return _seats.Standing[r.Standing];
+            // then two files down the aisle, between the first and the last row of seats, never beyond the bus
+            int k = r.Standing - _seats.Standing.Count, rows = Mathf.Max(1, Mathf.FloorToInt((_seats.Front - _seats.Rear) / 0.55f) + 1);
+            return new Vector3(k % 2 == 0 ? -0.18f : 0.18f, _seats.Door.y, _seats.Front - (k / 2 % rows) * 0.55f);
+        }
+
+        bool Walk(Rider r, float dt)
+        {
+            if (r.Path.Count == 0) return false;
+            var to = r.Path.Peek(); var from = r.Root.localPosition; var step = to - from;
+            if (step.magnitude <= WalkSpeed * dt) { r.Root.localPosition = to; r.Path.Dequeue(); }
+            else { r.Root.localPosition = from + step.normalized * (WalkSpeed * dt); r.Root.localRotation = Quaternion.LookRotation(new Vector3(step.x, 0f, step.z).normalized + Vector3.forward * 1e-4f); }
+            r.Figure.Set(PassengerPose.walk);
+            return true;
+        }
+
+        void Ride(Rider r, PassengerAgent a, float dt, float lurch, DemoShift shift)
+        {
+            var f = r.Figure; f.Tick(dt);
+            bool angry = a.State == PassengerState.Agitated;
+            if (a.HoldsSeat && r.Seat < 0) MoveToSeat(r, a);          // the seat was given out after they got on
+            if (Walk(r, dt)) { Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm); return; }
+            r.Root.localRotation = Quaternion.identity;
+            bool seated = r.Seat >= 0;
+            r.Gesture -= dt;
+            if (seated)
+            {
+                if (!r.SatDown) { r.SatDown = true; f.Play(PassengerPose.sit_down, 0.8f); }
+                r.Seated += dt;
+                bool asleep = !angry && a.ArchetypeId == "sally" && r.Seated > SleepAfter && Mathf.Abs(lurch) < LurchMps2;
+                if (Mathf.Abs(lurch) >= LurchMps2) r.Seated = 0f;
+                Look(f, angry ? PassengerFace.Angry : asleep ? PassengerFace.Asleep : PassengerFace.Calm);
+                f.Set(asleep ? PassengerPose.sleep : PassengerPose.sit_idle);
+            }
+            else
+            {
+                Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm);
+                if (!f.Busy && Mathf.Abs(lurch) >= FallMps2) { f.Play(PassengerPose.fall, 1.4f); r.Gesture = 2.6f; }
+                else if (!f.Busy && f.Pose == PassengerPose.fall) f.Play(PassengerPose.get_up, 1.3f);
+                else if (!f.Busy && Mathf.Abs(lurch) >= LurchMps2 && r.Gesture <= 0f) { f.Play(PassengerPose.react_lurch, 0.9f); r.Gesture = 2f; }
+                else if (!f.Busy && angry && !r.WasAngry) f.Play(PassengerPose.react_complain, 1.6f);
+                else if (!f.Busy && r.Gesture <= 0f && shift.Entertainer.Mode == TerribleTransit.Stations.EntertainerMode.Karaoke && a.Mood > 0.75f) { f.Play(PassengerPose.react_cheer, 1.2f); r.Gesture = 5f + (a.Id % 5); }
+                else f.Set(angry ? PassengerPose.angry_idle : PassengerPose.idle_hold_rail);
+            }
+            r.WasAngry = angry;
+        }
+
+        void MoveToSeat(Rider r, PassengerAgent a)
+        {
+            Claim(r, a);
+            if (r.Seat < 0) return;
+            r.Standing = -1;
+            var target = _seats.Seats[r.Seat];
+            if (r.Path.Count == 0) r.Path.Enqueue(new Vector3(0f, _seats.Door.y, r.Root.localPosition.z));
+            else { var next = r.Path.Peek(); r.Path.Clear(); r.Path.Enqueue(next); }
+            r.Path.Enqueue(new Vector3(0f, _seats.Door.y, target.z));
+            r.Path.Enqueue(target);
+        }
+
+        static void Look(PassengerFigure f, PassengerFace face) { if (f.Face != face) f.SetFace(face); }
+
+        void Leave(Rider r, float dt)
+        {
+            var f = r.Figure; f.Tick(dt);
+            if (!r.Leaving)
+            {
+                r.Leaving = true; r.Path.Clear();
+                var door = _seats.Door; var at = r.Root.localPosition;
+                r.Path.Enqueue(new Vector3(0f, door.y, at.z));
+                r.Path.Enqueue(new Vector3(0f, door.y, door.z));
+                r.Path.Enqueue(new Vector3(door.x + 0.2f, door.y, door.z));
+                r.Path.Enqueue(new Vector3(door.x + 1.1f, 0f, door.z));
+                if (r.Seat >= 0 && r.SatDown) f.Play(PassengerPose.stand_up, 0.8f);
+            }
+            if (!f.Busy) Walk(r, dt);
+        }
+    }
+
+    /// <summary>Where passengers can be inside the bus, read from the bus model's anchors (bus-local).</summary>
+    public sealed class BusSeats
+    {
+        public readonly List<Vector3> Seats = new List<Vector3>(), Standing = new List<Vector3>();
+        public Vector3 Door;
+        /// <summary>Forward and rear ends of the seated area.</summary>
+        public float Front => Seats.Count == 0 ? 0f : Seats.Max(p => p.z);
+        public float Rear => Seats.Count == 0 ? 0f : Seats.Min(p => p.z);
+
+        public static BusSeats Read(Transform bus)
+        {
+            var s = new BusSeats();
+            var anchors = bus.Find("Anchors");
+            if (anchors == null) throw new System.InvalidOperationException("the bus model has no anchors: " + bus.name);
+            foreach (Transform t in anchors)
+            {
+                if (t.name.StartsWith("Seat_")) s.Seats.Add(t.localPosition);
+                else if (t.name.StartsWith("Standing_")) s.Standing.Add(t.localPosition);
+                else if (t.name == "Door_front") s.Door = t.localPosition;
+            }
+            return s;
+        }
+    }
+}
