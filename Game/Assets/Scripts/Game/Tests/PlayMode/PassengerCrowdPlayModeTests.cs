@@ -106,6 +106,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsTrue(seated.All(r => r.Figure.Pose == PassengerPose.sit_idle || r.Figure.Pose == PassengerPose.sleep || r.Figure.Pose == PassengerPose.sit_down));
 
             var leaver = seated[0];
+            s.Door.Open(0f); s.Door.Update(5f, false, 1f);                    // people leave at a stop with the door open
             s.Sim.Alight(leaver.Id);
             Show(s); Assert.IsTrue(leaver.Leaving);
             for (int i = 0; i < 250 && _crowd.Of(leaver.Id) != null; i++) Show(s);
@@ -149,6 +150,34 @@ namespace TerribleTransit.Game.PlayModeTests
             Run(s, 200f, 8f, -7f);
             Assert.Greater(_crowd.Falls, before, "a hard brake throws somebody");
             Assert.LessOrEqual(_crowd.Falls - before, 2 * standing, "at most about one fall per rider per 4 s cooldown");
+        }
+
+        [UnityTest] public IEnumerator Somebody_Who_Is_Leaving_Waits_At_A_Shut_Door_Until_It_Opens()
+        {
+            var s = new DemoShift(Stops); Show(s);
+            for (int i = 0; i < 300 && s.Aboard == 0; i++) { s.Tick(Step, 100f, 0f, null); Show(s); }
+            Run(s, 100f, 40f); yield return null;
+            var leaver = _crowd.Riders.First(r => r.Aboard && r.Seat >= 0 && !r.Walking);
+            Assert.AreEqual(TerribleTransit.Stations.DoorState.Closed, s.Door.State, "the door is shut between stops");
+            s.Sim.Alight(leaver.Id);
+            for (int i = 0; i < 300; i++) Show(s);                                    // plenty of time to walk to the door
+            Assert.IsNotNull(_crowd.Of(leaver.Id), "still inside: the door is shut");
+            Assert.Greater(_crowd.WaitedAtDoor, 0); Assert.Less(_crowd.Of(leaver.Id).Root.localPosition.x, _crowd.Of(leaver.Id).Root.parent.InverseTransformPoint(_bus.position).x + 5f);
+            Assert.GreaterOrEqual(_crowd.Of(leaver.Id).Root.localPosition.y, BusSeats.Read(_bus).Door.y - 0.06f, "never went down the steps through a closed door");
+            s.Door.Open(0f); s.Door.Update(5f, false, 1f);
+            for (int i = 0; i < 250 && _crowd.Of(leaver.Id) != null; i++) Show(s);
+            Assert.IsNull(_crowd.Of(leaver.Id), "walked out once the door opened");
+        }
+
+        [UnityTest] public IEnumerator A_Boarding_Passenger_Walks_From_The_Stop_To_The_Door_Without_Jumping()
+        {
+            var s = new DemoShift(Stops); Show(s);
+            for (int i = 0; i < 300 && s.Aboard == 0; i++) { s.Tick(Step, 100f, 0f, null); Show(s); }
+            var first = _crowd.Of(s.Sim.Agents[0].Id); Assert.IsNotNull(first); Assert.IsTrue(first.Aboard);
+            var last = first.Root.position; float worst = 0f; int frames = 0;
+            while (first.Walking && frames++ < 600) { s.Tick(Step, 100f, 0f, null); Show(s); worst = Mathf.Max(worst, Vector3.Distance(last, first.Root.position)); last = first.Root.position; }
+            Assert.Less(frames, 600, "arrives"); Assert.Less(worst, 0.4f, "moves a step at a time: no vanishing at the stop and no popping up at the door");
+            yield return null;
         }
 
         [UnityTest] public IEnumerator A_Hard_Brake_Throws_Riders_As_Real_Ragdolls_And_Everybody_Gets_Up_Again()

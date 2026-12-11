@@ -21,14 +21,16 @@ namespace TerribleTransit.Game
         /// <summary>Falls that were played as a ragdoll, and how many of the riders are tumbling right now.</summary>
         public int Tumbles { get; private set; }
         public int TumblingNow { get { int n = 0; foreach (var r in _riders.Values) if (r.Tumble != null && r.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll) n++; return n; } }
-        Transform _bus, _world;
+        Transform _bus, _world; bool _doorOpen;
+        /// <summary>Riders that stood waiting at a closed door while leaving (for tests and audio).</summary>
+        public int WaitedAtDoor { get; private set; }
 
         public sealed class Rider
         {
             public int Id; public PassengerFigure Figure; public Transform Root;
             public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
-            public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
+            public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
             public bool Walking => Path.Count > 0;
         }
 
@@ -67,7 +69,7 @@ namespace TerribleTransit.Game
         /// <summary>One frame. Draws whoever the view lists; a rider who is no longer listed walks out of the bus.</summary>
         public void Tick(float dt, ShiftView view, Transform bus, Transform world, System.Func<int, int, Pose> waitingSpot)
         {
-            _bus = bus; _world = world;
+            _bus = bus; _world = world; _doorOpen = view.Door == TerribleTransit.Stations.DoorState.Open;
             var seen = _seen; seen.Clear();
             var queue = _queue; queue.Clear();
             foreach (var a in view.Passengers)
@@ -102,15 +104,18 @@ namespace TerribleTransit.Game
 
         void Board(Rider r, in PassengerSight a, Transform bus)
         {
-            r.Aboard = true; r.Leaving = false; r.Root.SetParent(bus, false);
+            bool fromStop = r.Root.parent != bus;                                    // false: appeared aboard (joined late), no stop to walk from
+            r.Aboard = true; r.Leaving = false; r.Root.SetParent(bus, true);      // keeps where they stand: they walk to the door from the stop
             Claim(r, a);
             var door = _seats.Door; var target = Spot(r);
-            r.Root.localPosition = new Vector3(door.x + 0.35f, door.y, door.z); r.Root.localRotation = Quaternion.Euler(0f, -90f, 0f);
             r.Path.Clear();
+            if (!fromStop) { r.Root.localPosition = new Vector3(door.x + 0.35f, door.y, door.z); r.Root.localRotation = Quaternion.Euler(0f, -90f, 0f); }
+            var here = r.Root.localPosition;
+            if (here.x > door.x + 1.3f || Mathf.Abs(here.z - door.z) > 0.6f) r.Path.Enqueue(new Vector3(door.x + 1.1f, 0f, door.z));   // across the kerb to the door
+            r.Path.Enqueue(new Vector3(door.x + 0.35f, door.y, door.z));
             r.Path.Enqueue(new Vector3(0f, door.y, door.z));
             r.Path.Enqueue(new Vector3(0f, door.y, target.z));
             r.Path.Enqueue(target);
-            r.Figure.Play(PassengerPose.board_step, 0.6f);
         }
 
         void Claim(Rider r, in PassengerSight a)
@@ -226,7 +231,14 @@ namespace TerribleTransit.Game
                 r.Path.Enqueue(new Vector3(door.x + 1.1f, 0f, door.z));
                 if (r.Seat >= 0 && r.SatDown) f.Play(PassengerPose.stand_up, 0.8f);
             }
-            if (!f.Busy) Walk(r, dt);
+            if (f.Busy) return;
+            // the last two steps go through the door: nobody walks through it while it is shut
+            if (r.Path.Count <= 2 && !_doorOpen && r.Root.localPosition.y >= _seats.Door.y - 0.05f)
+            {
+                if (!r.WaitedForDoor) { r.WaitedForDoor = true; WaitedAtDoor++; }
+                f.Set(PassengerPose.idle_hold_rail); return;
+            }
+            Walk(r, dt);
         }
     }
 
