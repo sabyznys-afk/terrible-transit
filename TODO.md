@@ -4,7 +4,7 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (1
 
 ## Next, in order
 
-- [ ] **Ragdoll:** two PlayMode tests fail (joint overshoots by 42 degrees on a hard hit, limit 15; a foot sinks 19 cm into a moving floor, limit 15). Candidates: TGS solver or a smaller physics step, both project-wide.
+- [ ] **Ragdoll:** two PlayMode tests fail (joint overshoots by 42 degrees on a hard hit, limit 15; a foot sinks 19 cm into a moving floor, limit 15). Measured 2026-12-11: the TGS solver fixes the foot (11 of 12 pass) but makes the joints worse (61 degrees), so switching it is not enough. Next candidates: a smaller physics step (project-wide), or rebuilding the ragdoll on ArticulationBody joints. Not used by the game yet.
 - [x] **First playable scene:** `Assets/Scenes/Demo.unity`, driver only.
 - [x] **Stops and passengers in the demo:** boarding, alighting, fares, moods. Numbers are provisional.
 - [ ] **Try the demo by hand:** keyboard and gamepad controls are not covered by automated tests.
