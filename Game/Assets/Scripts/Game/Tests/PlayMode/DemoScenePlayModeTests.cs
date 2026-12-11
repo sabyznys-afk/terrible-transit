@@ -58,6 +58,8 @@ namespace TerribleTransit.Game.PlayModeTests
             var bus = game.Bus.Controller.Bus;
             Assert.Greater(bus.SpeedKph, 20f, "throttle accelerates"); Assert.Greater(Vector3.Distance(start, game.Bus.transform.position), 30f, "bus travels");
             Assert.Less(Vector3.Distance(game.BusVisual.position, game.Bus.transform.position), 2f, "picture follows the simulation");
+            Assert.GreaterOrEqual(game.BusArt.WheelCount, 4, "the model's tyres and rims are found");
+            float turned = game.BusArt.WheelAngle; yield return Sim(0.5f); Assert.AreNotEqual(turned, game.BusArt.WheelAngle, "a moving bus turns its wheels");
             input.Steer = 1f; yield return Sim(2f); Assert.Greater(bus.LateralOffsetM, 0.5f, "steering moves right in the lane");
             input.Steer = 0f;
             Assert.IsTrue(game.Hud.gameObject.activeSelf, "HUD visible at the wheel");

@@ -16,6 +16,8 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class CrewRoster
     {
+        /// <summary>Slower than this and a pushing body counts as standing still (no walk cycle).</summary>
+        public const float MinWalkMetresPerSecond = 0.15f;
         public const int Size = 8;
         const float StuckSeconds = 0.8f;
         const int MaxReplans = 8;
@@ -24,7 +26,7 @@ namespace TerribleTransit.Game
 
         sealed class Member
         {
-            public ulong Player; public CrewInput Wish; public float Yaw;
+            public ulong Player; public CrewInput Wish; public float Yaw, PrevX, PrevZ;
             public StationId? Goal; public CrewPathFollower Follower; public readonly List<CrewWaypoint> Path = new List<CrewWaypoint>();
             public float Stuck, LastX, LastZ; public int Replans; public bool Moving;
         }
@@ -133,6 +135,7 @@ namespace TerribleTransit.Game
                 if (_state[i].Squeezing && !m.Goal.HasValue && !Overlapping(i)) _state[i].Squeezing = false;
             }
 
+            for (int i = 0; i < Size; i++) { _members[i].PrevX = _state[i].X; _members[i].PrevZ = _state[i].Z; }
             World.Step(_state, _inputs, Size, dt, accelX, accelZ, doors);
 
             for (int i = 0; i < Size; i++)
@@ -140,7 +143,9 @@ namespace TerribleTransit.Game
                 var m = _members[i];
                 if (m.Player == 0) continue;
                 float mx = _inputs[i].MoveX, mz = _inputs[i].MoveZ;
-                m.Moving = mx != 0f || mz != 0f;
+                // the walk cycle and the facing follow what the body actually did, so pushing against a wall does not skate on the spot
+                float dx = _state[i].X - m.PrevX, dz = _state[i].Z - m.PrevZ;
+                m.Moving = (mx != 0f || mz != 0f) && (dx * dx + dz * dz) > MinWalkMetresPerSecond * MinWalkMetresPerSecond * dt * dt;
                 if (m.Moving) m.Yaw = UnityEngine.Mathf.Atan2(mx, mz) * UnityEngine.Mathf.Rad2Deg;
                 if (m.Goal.HasValue) Unstick(i, dt, doors);
             }

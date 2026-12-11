@@ -7,6 +7,14 @@ namespace TerribleTransit.Game
     public sealed class DemoBusArt
     {
         sealed class Leaf { public Transform Part; public Quaternion Rest; public float Swing; }
+        sealed class Wheel { public Transform Part; public Quaternion Rest; }
+        readonly List<Wheel> _wheels = new List<Wheel>();
+        float _rolled;
+        /// <summary>Tyre radius used to turn the wheels with the ground speed (assumed, not read from the model).</summary>
+        public const float WheelRadius = 0.5f;
+        public int WheelCount => _wheels.Count;
+        /// <summary>Total angle the wheels have turned, degrees.</summary>
+        public float WheelAngle => _rolled * Mathf.Rad2Deg;
         readonly List<Leaf> _leaves = new List<Leaf>();
         float _open;
 
@@ -71,8 +79,18 @@ namespace TerribleTransit.Game
                 if ((r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder")) || r.name.StartsWith("body_upper") || r.name.StartsWith("interior_lining") || r.name.StartsWith("ceiling_"))
                     { _lid.Add(r); r.enabled = false; }
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("wheel_") && (t.name.EndsWith("_tyre") || t.name.EndsWith("_rim")))
+                    _wheels.Add(new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation });
+            foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))
                     _leaves.Add(new Leaf { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Swing = t.name.Contains("_leaf_a") ? 90f : -90f });
+        }
+
+        /// <summary>Roll the wheels about their axles (the bus's lateral axis) with the ground speed.</summary>
+        public void Roll(float speedMps, float dt)
+        {
+            _rolled = Mathf.Repeat(_rolled + speedMps / WheelRadius * dt, Mathf.PI * 2f);
+            foreach (var w in _wheels) w.Part.rotation = Root.rotation * Quaternion.AngleAxis(_rolled * Mathf.Rad2Deg, Vector3.right) * w.Rest;
         }
 
         public void SetDoors(bool open, float dt)

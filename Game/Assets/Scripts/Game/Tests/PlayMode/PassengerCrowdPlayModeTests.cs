@@ -120,11 +120,35 @@ namespace TerribleTransit.Game.PlayModeTests
             var standing = _crowd.Riders.Where(r => r.Aboard && r.Seat < 0 && !r.Walking).ToList();
             Assert.Greater(standing.Count, 0, "more people than seats leaves some standing");
             var one = standing[0];
-            Run(s, 200f, 0.3f, -3.5f); Assert.AreEqual(PassengerPose.react_lurch, one.Figure.Pose);
-            Run(s, 200f, 3f); Run(s, 200f, 0.2f, -7f); Assert.AreEqual(PassengerPose.fall, one.Figure.Pose);
+            Run(s, 200f, 0.4f, -4.5f); Assert.AreEqual(PassengerPose.react_lurch, one.Figure.Pose);
+            Run(s, 200f, 3f); Run(s, 200f, 0.5f, -7f); Assert.AreEqual(PassengerPose.fall, one.Figure.Pose);
             Run(s, 200f, 1.6f); Assert.AreEqual(PassengerPose.get_up, one.Figure.Pose);
             Run(s, 200f, 3f);
             Assert.That(one.Figure.Pose, Is.EqualTo(PassengerPose.idle_hold_rail).Or.EqualTo(PassengerPose.angry_idle));
+        }
+
+        // 3 m/s2 of braking is above the flinch level for most riders (2.5) but thick-skinned Carl keeps his balance 1.3 times better (PassengerCrowd.Rider.Brace)
+        IEnumerator Brake(string who, System.Action<PassengerCrowd.Rider> check)
+        {
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 24; i++) { var a = i < 22 ? "carl" : who; s.Sim.Add(new PassengerAgent(900 + i, a, new RuleCardData { CardId = "n" + i, ArchetypeId = a })); }
+            Run(s, 200f, 45f); yield return null;
+            var one = _crowd.Riders.FirstOrDefault(r => r.Id >= 922 && r.Aboard && r.Seat < 0 && !r.Walking);
+            Assert.IsNotNull(one, "one of the last two stands: " + string.Join(",", _crowd.Riders.Where(r => r.Aboard && r.Seat < 0 && !r.Walking).Select(r => r.Id)));
+            Run(s, 200f, 0.6f, -3f); check(one);
+        }
+        [UnityTest] public IEnumerator Thick_Skinned_Carl_Does_Not_Flinch_At_The_Same_Brake() => Brake("carl", r => Assert.AreNotEqual(PassengerPose.react_lurch, r.Figure.Pose));
+
+        [UnityTest] public IEnumerator Nobody_Falls_Twice_In_A_Row_Under_A_Brake_That_Never_Lets_Up()
+        {
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 24; i++) s.Sim.Add(new PassengerAgent(900 + i, "carl", new RuleCardData { CardId = "f" + i, ArchetypeId = "carl" }));
+            Run(s, 200f, 45f); yield return null;
+            int standing = _crowd.Riders.Count(r => r.Aboard && r.Seat < 0 && !r.Walking); Assert.Greater(standing, 0);
+            int before = _crowd.Falls;
+            Run(s, 200f, 8f, -7f);
+            Assert.Greater(_crowd.Falls, before, "a hard brake throws somebody");
+            Assert.LessOrEqual(_crowd.Falls - before, 2 * standing, "at most about one fall per rider per 4 s cooldown");
         }
 
         [UnityTest] public IEnumerator Forty_Passengers_Are_All_Drawn_And_A_Picture_Is_Saved()

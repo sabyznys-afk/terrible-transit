@@ -34,6 +34,8 @@ namespace TerribleTransit.Game
         public float EnginePitch { get; private set; } = 0.8f;
         public float EngineVolume { get; private set; }
         public GameLoop? MusicPlaying { get; private set; }
+        /// <summary>Where the music loop is, seconds (it must not fall back to 0 when a menu closes).</summary>
+        public float PlaybackTime { get; private set; }
         public int ActiveVoices => _limiter.Active;
 
         public static GameAudio Create(Transform parent)
@@ -139,12 +141,16 @@ namespace TerribleTransit.Game
             Drive(_engine, on, EngineVolume * BusGain(AudioBusId.Sfx), EnginePitch);
             Drive(_ambience, on, (0.5f + 0.5f * speed01) * BusGain(AudioBusId.Ambience), 1f);
 
-            GameLoop? tune = on && v.Music == TerribleTransit.Stations.EntertainerMode.Radio ? GameLoop.Radio : on && v.Music == TerribleTransit.Stations.EntertainerMode.Karaoke ? GameLoop.Karaoke : (GameLoop?)null;
+            // the tune keeps its place while a menu is open: only a change of setting (or leaving the shift) stops it
+            bool inShift = v != null;
+            GameLoop? tune = inShift && v.Music == TerribleTransit.Stations.EntertainerMode.Radio ? GameLoop.Radio : inShift && v.Music == TerribleTransit.Stations.EntertainerMode.Karaoke ? GameLoop.Karaoke : (GameLoop?)null;
             if (tune != MusicPlaying)
             {
                 MusicPlaying = tune; _music.Stop();
                 if (tune.HasValue) { _music.clip = _loops[tune.Value]; _music.Play(); }
             }
+            if (tune.HasValue) { if (Paused && _music.isPlaying) _music.Pause(); else if (!Paused) _music.UnPause(); }
+            PlaybackTime = _music.time;
             _music.volume = 0.6f * BusGain(AudioBusId.Music);
         }
 

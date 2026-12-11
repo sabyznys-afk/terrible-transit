@@ -54,6 +54,17 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Sim(0.3f);
         }
 
+        [UnityTest] public IEnumerator Pushing_Into_A_Wall_Does_Not_Play_The_Walk_Cycle()
+        {
+            yield return Load();
+            _game.GoToStation(StationId.Conductor); yield return Until(() => _game.Station == StationId.Conductor, "walk to the conductor", 25f);
+            var sights = new System.Collections.Generic.List<CrewSight>();
+            bool Moving() { sights.Clear(); _game.Roster.Read(sights); foreach (var c in sights) if (c.Player == DemoGame.LocalPlayer.Value) return c.Moving; Assert.Fail("player not in the crew"); return false; }
+            _walk = new CrewInput { MoveZ = 1f }; yield return Sim(0.4f); Assert.IsTrue(Moving(), "walking down the aisle " + string.Join(";", sights.ConvertAll(c => c.Player + " " + c.X + "," + c.Z + " " + c.Level + " " + c.Moving)) + " station " + _game.Station);
+            _walk = new CrewInput { MoveX = -1f }; yield return Sim(3f);                  // out to the wall and on pushing
+            Assert.IsFalse(Moving(), "leaning on the wall is not walking");
+        }
+
         static IEnumerator Sim(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
 
         static IEnumerator Until(System.Func<bool> done, string what, float seconds)

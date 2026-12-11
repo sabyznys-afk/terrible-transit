@@ -11,14 +11,16 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class PassengerCrowd
     {
-        public const float WalkSpeed = 1.6f, LurchMps2 = 2.5f, FallMps2 = 5.5f, SleepAfter = 6f;
+        public const float WalkSpeed = 1.6f, LurchMps2 = 2.5f, FallMps2 = 4.2f, SleepAfter = 6f, FallCooldown = 4f;
+        /// <summary>Standing riders who fell so far (the shift can tell the sim and the audio).</summary>
+        public int Falls { get; private set; }
 
         public sealed class Rider
         {
             public int Id; public PassengerFigure Figure; public Transform Root;
             public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
-            internal bool SatDown, WasAngry; internal float Gesture;
+            internal bool SatDown, WasAngry; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
             public bool Walking => Path.Count > 0;
         }
 
@@ -47,6 +49,10 @@ namespace TerribleTransit.Game
             var g = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, parent); g.name = "Passenger" + a.Id;
             r = new Rider { Id = a.Id, Root = g.transform, Figure = g.GetComponent<PassengerFigure>() };
             r.Figure.Dress(a.Id);
+            // how well this person keeps their feet: thick-skinned Carl ignores a brake that throws terrified Gertrude, everyone else varies a little
+            string arch = ShiftView.ArchetypeName(a.Archetype);
+            r.Brace = (arch == "carl" ? 1.35f : arch == "gertrude" ? 0.75f : 1f) * (0.95f + 0.1f * ((a.Id * 37) % 11) / 10f);
+            r.Delay = 0.05f + 0.2f * ((a.Id * 53) % 7) / 6f;
             return _riders[a.Id] = r;
         }
 
@@ -150,9 +156,13 @@ namespace TerribleTransit.Game
             else
             {
                 Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm);
-                if (!f.Busy && Mathf.Abs(lurch) >= FallMps2) { f.Play(PassengerPose.fall, 1.4f); r.Gesture = 2.6f; }
+                // each rider answers a jolt a moment later and at their own strength; the same person does not fall again straight after getting up
+                r.Cool -= dt; float hard = Mathf.Abs(lurch) / r.Brace;
+                r.Pending = hard >= LurchMps2 ? r.Pending + dt : 0f;
+                bool jolt = r.Pending >= r.Delay;
+                if (!f.Busy && jolt && hard >= FallMps2 && r.Cool <= 0f) { f.Play(PassengerPose.fall, 1.4f); r.Gesture = 2.6f; r.Cool = FallCooldown; Falls++; }
                 else if (!f.Busy && f.Pose == PassengerPose.fall) f.Play(PassengerPose.get_up, 1.3f);
-                else if (!f.Busy && Mathf.Abs(lurch) >= LurchMps2 && r.Gesture <= 0f) { f.Play(PassengerPose.react_lurch, 0.9f); r.Gesture = 2f; }
+                else if (!f.Busy && jolt && hard >= LurchMps2 && r.Gesture <= 0f) { f.Play(PassengerPose.react_lurch, 0.9f); r.Gesture = 2f; }
                 else if (!f.Busy && angry && !r.WasAngry) f.Play(PassengerPose.react_complain, 1.6f);
                 else if (!f.Busy && r.Gesture <= 0f && music == TerribleTransit.Stations.EntertainerMode.Karaoke && a.Mood > 0.75f) { f.Play(PassengerPose.react_cheer, 1.2f); r.Gesture = 5f + (a.Id % 5); }
                 else f.Set(angry ? PassengerPose.angry_idle : PassengerPose.idle_hold_rail);

@@ -116,7 +116,10 @@ namespace TerribleTransit.Game.PlayModeTests
                 v.Music = EntertainerMode.Karaoke; audio.Tick(v, bus, me, 0.02f, true, 0f); Assert.AreEqual(GameLoop.Karaoke, audio.MusicPlaying);
                 v.Music = EntertainerMode.Off; audio.Tick(v, bus, me, 0.02f, true, 0f); Assert.IsNull(audio.MusicPlaying);
                 audio.Tick(v, bus, me, 0.02f, false, 0f); Assert.AreEqual(0f, audio.EngineVolume, "menus have no engine");
+                v.Music = EntertainerMode.Radio; audio.Tick(v, bus, me, 0.02f, true, 0f);
                 audio.Paused = true; audio.Tick(v, bus, me, 0.02f, true, 0f); Assert.AreEqual(0f, audio.EngineVolume, "paused");
+                Assert.AreEqual(GameLoop.Radio, audio.MusicPlaying, "a menu pauses the tune, it does not restart it");
+                audio.Paused = false; audio.Tick(v, bus, me, 0.02f, true, 0f); Assert.AreEqual(GameLoop.Radio, audio.MusicPlaying);
             }
             finally { Object.DestroyImmediate(bus.gameObject); Object.DestroyImmediate(go); }
         }

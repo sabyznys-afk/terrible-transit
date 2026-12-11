@@ -101,7 +101,7 @@ namespace TerribleTransit.Game
                 MenuFlow.I("access", "menu.settings.accessibility", Screen.SettingsAccessibility),
                 MenuFlow.Bk("back", "menu.common.back"));
             var volumes = new List<MenuFlow.Item>();
-            for (int i = 0; i < VolumeKeys.Length; i++)
+            for (int i = 0; i < VolumeKeys.Length - 1; i++)       // no voice chat row until voice exists
             {
                 int bus = i;
                 volumes.Add(MenuFlow.A("volume." + i, "menu.volume." + VolumeKeys[i], () => Change(() => s.Volumes[bus] = (s.Volumes[bus] + 1) % (GameSettings.VolumeSteps + 1))));

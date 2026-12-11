@@ -533,6 +533,7 @@ namespace TerribleTransit.Game
                 BusVisual.SetPositionAndRotation(Vector3.Lerp(_prevPos, _curPos, a), Quaternion.Slerp(_prevRot, _curRot, a));
             }
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
+            BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
             Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
