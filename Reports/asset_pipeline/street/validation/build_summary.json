@@ -31,46 +31,47 @@
    ]
   },
   "building_block": {
-   "parts": 10,
+   "parts": 12,
    "watertight": true,
    "lint_codes": {
-    "FLOATING_SHELL": 4,
-    "THIN_WALL": 2,
+    "FLOATING_SHELL": 6,
+    "THIN_WALL": 4,
     "EXTREME_ASPECT": 1,
-    "PART_INTERSECTION": 12
+    "PART_INTERSECTION": 15
    },
-   "tris": 1616,
+   "tris": 1904,
    "size_unity_m": [
-    12.0,
+    12.06,
     13.91,
     8.0
    ]
   },
   "building_shop": {
-   "parts": 13,
+   "parts": 15,
    "watertight": true,
    "lint_codes": {
-    "FLOATING_SHELL": 5,
-    "THIN_WALL": 3,
-    "PART_INTERSECTION": 17
+    "FLOATING_SHELL": 7,
+    "THIN_WALL": 5,
+    "PART_INTERSECTION": 20
    },
-   "tris": 2042,
+   "tris": 2234,
    "size_unity_m": [
-    10.0,
+    10.06,
     10.19,
     7.9
    ]
   },
   "building_townhouse": {
-   "parts": 10,
+   "parts": 12,
    "watertight": true,
    "lint_codes": {
-    "FLOATING_SHELL": 5,
-    "PART_INTERSECTION": 12
+    "FLOATING_SHELL": 7,
+    "THIN_WALL": 1,
+    "PART_INTERSECTION": 15
    },
-   "tris": 720,
+   "tris": 816,
    "size_unity_m": [
-    8.0,
+    8.06,
     9.46,
     7.7
    ]
@@ -223,30 +224,30 @@
   "contact_sheet": {
    "exit": 0,
    "summary": [
-    "FAIL [16025.6ms cpu:pt 16spp] 1280x720 hash=99b35ad1842a63ba strict=FAIL",
+    "FAIL [14625.2ms cpu:pt 16spp] 1280x720 hash=6fde21cc9dfed48d strict=FAIL",
     "cam: pos=(-1.00,-42.00,28.00) fov=34 clear=28.02m clip=3996 nan=0",
-    "photo: Y_p05=0.36 p50=0.75 p95=0.76 | black=0.0% blown=0.0% stdev=0.13 | noise_p95=0.197 (0.0% conv)"
+    "photo: Y_p05=0.36 p50=0.75 p95=0.76 | black=0.0% blown=0.0% stdev=0.13 | noise_p95=0.198 (0.0% conv)"
    ]
   },
   "street_overview": {
    "exit": 0,
    "summary": [
-    "OK [223.4ms cpu:fast] 1280x720 hash=f399bd0e41488e83 strict=PASS",
+    "OK [208.2ms cpu:fast] 1280x720 hash=2ee14e09fb1195f9 strict=PASS",
     "cam: pos=(3.00,13.00,13.00) fov=48 clear=13.22m clip=2416 nan=0",
-    "photo: Y_p05=0.17 p50=0.41 p95=0.67 | black=0.0% blown=0.0% stdev=0.18 | noise_p95=0.000 (100.0% conv)"
+    "photo: Y_p05=0.17 p50=0.41 p95=0.67 | black=0.0% blown=0.0% stdev=0.19 | noise_p95=0.000 (100.0% conv)"
    ]
   },
   "street_bus_stop": {
    "exit": 0,
    "summary": [
-    "OK [251.6ms cpu:fast] 1280x720 hash=05f07b3ceefd94e1 strict=PASS",
+    "OK [227.3ms cpu:fast] 1280x720 hash=d03026cbee93f41f strict=PASS",
     "cam: pos=(3.00,-17.00,2.60) fov=55 clear=2.60m clip=3092 nan=0",
     "photo: Y_p05=0.17 p50=0.35 p95=0.64 | black=0.0% blown=0.0% stdev=0.16 | noise_p95=0.000 (100.0% conv)"
    ]
   }
  },
  "placements": 94,
- "assembled_tris": 42814,
- "seconds_sculta": 22.26,
- "seconds_total": 150.14
+ "assembled_tris": 45118,
+ "seconds_sculta": 13.13,
+ "seconds_total": 131.8
 }

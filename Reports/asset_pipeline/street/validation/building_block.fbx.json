@@ -22,6 +22,24 @@
    "uv": false
   },
   {
+   "name": "end_glass",
+   "tris": 144,
+   "verts": 288,
+   "materials": [
+    "tt_window_glass"
+   ],
+   "uv": false
+  },
+  {
+   "name": "end_window_frames",
+   "tris": 144,
+   "verts": 288,
+   "materials": [
+    "tt_metal_dark"
+   ],
+   "uv": false
+  },
+  {
    "name": "entrance_canopy",
    "tris": 12,
    "verts": 24,
@@ -94,20 +112,20 @@
    "uv": false
   }
  ],
- "total_tris": 1616,
+ "total_tris": 1904,
  "bounds_m_zup": {
   "min": [
-   -6.0,
+   -6.03,
    -1.0,
    -0.02
   ],
   "max": [
-   6.0,
+   6.03,
    7.0,
    13.89
   ],
   "size": [
-   12.0,
+   12.06,
    8.0,
    13.91
   ]

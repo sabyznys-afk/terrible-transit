@@ -33,13 +33,13 @@
   },
   {
    "file": "building_block.fbx",
-   "sha256": "8f0b1bb2be669c51d9a10fd669620207260cdc5aba9c5d33ea1e0277e42eea57",
-   "bytes": 62700,
-   "tris": 1616,
+   "sha256": "2d380ff37ee7a9c54e617c42911b4c5110da2f69dcb1024e8a4ae662bb3d4a05",
+   "bytes": 71164,
+   "tris": 1904,
    "collider_file": null,
    "collider_tris": 0,
    "size_unity_xyz_m": [
-    12.0,
+    12.06,
     13.91,
     8.0
    ],
@@ -47,13 +47,13 @@
   },
   {
    "file": "building_shop.fbx",
-   "sha256": "799ebb84ac991364c2aab61e10c07e28bdc4924bf5ef0f68edc74afb6ea61e5d",
-   "bytes": 78188,
-   "tris": 2042,
+   "sha256": "7960bfe774630b9cd6b6cd573ea15139256e1133208c9e0585b5dd1d8abead26",
+   "bytes": 85292,
+   "tris": 2234,
    "collider_file": null,
    "collider_tris": 0,
    "size_unity_xyz_m": [
-    10.0,
+    10.06,
     10.19,
     7.9
    ],
@@ -61,13 +61,13 @@
   },
   {
    "file": "building_townhouse.fbx",
-   "sha256": "ab204d6b45ca3bc7c88ba7c60c07c5538767edcb9bb80550ba0602af88c640c5",
-   "bytes": 54140,
-   "tris": 720,
+   "sha256": "cbef97c09bb236e2a6ce4eb28888c38ac8494020851c309cb4a7cb7012a16518",
+   "bytes": 59868,
+   "tris": 816,
    "collider_file": null,
    "collider_tris": 0,
    "size_unity_xyz_m": [
-    8.0,
+    8.06,
     9.46,
     7.7
    ],

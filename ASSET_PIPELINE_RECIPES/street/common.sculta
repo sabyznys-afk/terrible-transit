@@ -30,3 +30,7 @@ def holes(n, x0, dx, z, w, h) = [box(w, 0.5, h, at=(x0+dx*i, 0, z)) for i in ran
 def panes(n, x0, dx, z, w, h) = [box(w+0.02, 0.05, h+0.02, at=(x0+dx*i, 0.235, z)) for i in range(n)]
 def frames(n, x0, dx, z, w, h) = [box(w+0.04, 0.09, h+0.04, at=(x0+dx*i, 0.17, z)) | cut(box(w-0.12, 0.4, h-0.12, at=(x0+dx*i, 0.17, z))) | add(box(0.05, 0.07, h-0.08, at=(x0+dx*i, 0.17, z))) for i in range(n)]
 def sills(n, x0, dx, z, w) = [box(w+0.20, 0.30, 0.09, at=(x0+dx*i, 0.08, z)) for i in range(n)]
+
+# Flat windows on both end walls (x = +/-half): the chase camera sees them through gaps and at corners.
+def end_panes(n, y0, dy, z, w, h, half) = union([box(0.06, w, h, at=(-half, y0+dy*i, z)) for i in range(n)]) | add([box(0.06, w, h, at=(half, y0+dy*i, z)) for i in range(n)])
+def end_frames(n, y0, dy, z, w, h, half) = union([box(0.04, w+0.16, h+0.16, at=(-half, y0+dy*i, z)) for i in range(n)]) | add([box(0.04, w+0.16, h+0.16, at=(half, y0+dy*i, z)) for i in range(n)])

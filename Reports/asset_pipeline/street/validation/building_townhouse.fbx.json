@@ -40,6 +40,24 @@
    "uv": false
   },
   {
+   "name": "end_glass",
+   "tris": 48,
+   "verts": 96,
+   "materials": [
+    "tt_window_glass"
+   ],
+   "uv": false
+  },
+  {
+   "name": "end_window_frames",
+   "tris": 48,
+   "verts": 96,
+   "materials": [
+    "tt_frame_white"
+   ],
+   "uv": false
+  },
+  {
    "name": "plinth",
    "tris": 24,
    "verts": 48,
@@ -94,20 +112,20 @@
    "uv": false
   }
  ],
- "total_tris": 720,
+ "total_tris": 816,
  "bounds_m_zup": {
   "min": [
-   -4.0,
+   -4.03,
    -0.35,
    -0.01
   ],
   "max": [
-   4.0,
+   4.03,
    7.35,
    9.45
   ],
   "size": [
-   8.0,
+   8.06,
    7.7,
    9.46
   ]

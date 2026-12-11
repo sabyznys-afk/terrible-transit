@@ -16,3 +16,5 @@ plinth = slate(box(3.35, 0.1, 0.4, at=(-2.325,0,0.2)) | add(box(3.35, 0.1, 0.4, 
 roof = slate(extrude2d([(-0.35,6.3),(7.35,6.3),(3.5,8.6)], 0, W) | rot(90,0,90) | move(-W/2,0,0))
 chimney = brick(box(0.9, 0.7, 1.8, at=(-2.6,4.2,8.2)))
 chimney_pots = stone([cyl(0.13, 0.4, segs=10, at=(-2.8+0.4*i,4.2,9.25)) for i in range(2)])
+end_glass = glass_win(end_panes(2, 2.0, 3.0, 4.6, 1.1, 1.4, W/2))
+end_window_frames = frame_white(end_frames(2, 2.0, 3.0, 4.6, 1.1, 1.4, W/2))
