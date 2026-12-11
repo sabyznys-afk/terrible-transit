@@ -75,6 +75,24 @@ namespace TerribleTransit.Net.Tests
             CollectionAssert.AreEqual(Enumerable.Range(0, 40).ToList(), got, "shuffled on the way, delivered in order");
         }
 
+        [Test] public void A_Three_Second_Outage_Keeps_The_Connection_And_Loses_Nothing_Reliable()
+        {
+            long now = 0;
+            var h = new UdpTransport(0, null, () => now); var c = new UdpTransport(0, null, () => now); _made.Add(h); _made.Add(c);
+            h.StartHost(TransportConfig.Default); c.Connect(h.LocalPeerId, TransportConfig.Default);
+            PumpUntil(() => h.ConnectedPeerCount == 1 && c.State == TransportState.Running, _made);
+            var got = new List<int>(); h.DataReceived += (p, ch, s) => got.Add(s.Array[s.Offset]);
+            void Run(int ms) { for (int t = 0; t < ms; t += 50) { now += 50; h.Poll(); c.Poll(); Thread.Sleep(1); } }
+
+            h.SimulatedLoss = c.SimulatedLoss = 1f;
+            for (int i = 0; i < 5; i++) c.Send(h.LocalPeerId, NetChannel.ReliableOrdered, new ArraySegment<byte>(new[] { (byte)i }));
+            Run(3000);
+            Assert.IsEmpty(got); Assert.AreEqual(1, h.ConnectedPeerCount, "still counted in"); Assert.AreEqual(TransportState.Running, c.State);
+            h.SimulatedLoss = c.SimulatedLoss = 0f;
+            Run(3000); PumpUntil(() => got.Count == 5, _made);
+            CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4 }, got);
+        }
+
         [Test] public void A_Silent_Peer_Times_Out_And_A_Missing_Host_Fails_The_Connect()
         {
             var cfg = TransportConfig.Default; cfg.IdleTimeoutMs = 600; cfg.ConnectTimeoutMs = 600;

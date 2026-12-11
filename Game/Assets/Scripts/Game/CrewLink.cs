@@ -76,6 +76,7 @@ namespace TerribleTransit.Game
             if (payload.Count != 2) return;
             byte command = payload.Array[payload.Offset], station = payload.Array[payload.Offset + 1];
             if (command > (byte)CrewCommand.SecondAction || station > (byte)StationId.Supervisor) return;
+            if (!_game.Roster.Has(from)) return;             // not aboard yet
             switch ((CrewCommand)command)
             {
                 case CrewCommand.Take: _game.GoToStationFor(from, (StationId)station); break;      // they have to walk there
@@ -103,11 +104,14 @@ namespace TerribleTransit.Game
             d.Throttle = Mathf.Clamp01(DriverInputAdapter.Sanitize(throttle)); d.Brake = Mathf.Clamp01(DriverInputAdapter.Sanitize(brake)); d.Steer = DriverInputAdapter.Sanitize(steer); d.Age = 0f;
         }
 
+        const float BoardWaitSeconds = 6f;
+        readonly Dictionary<ulong, float> _boardWait = new Dictionary<ulong, float>();
+
         void OnPlayerLeft(PlayerId player, LeaveReason reason)
         {
             _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
             _game.RemoveCrew(player);
-            _drivers.Remove(player.Value); _walkAge.Remove(player.Value);
+            _drivers.Remove(player.Value); _walkAge.Remove(player.Value); _boardWait.Remove(player.Value);
         }
 
         void OnState(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
@@ -150,7 +154,14 @@ namespace TerribleTransit.Game
         {
             if (IsHost)
             {
-                foreach (var p in _session.Players) _game.AddCrew(p.Id);
+                // newcomers climb aboard while the bus stands (F-020), or after BoardWaitSeconds if it never does (nobody at the wheel);
+                // somebody who dropped has no body even if the seat is kept
+                foreach (var p in _session.Players)
+                {
+                    if (!p.Connected || _game.Roster.Has(p.Id)) { _boardWait.Remove(p.Id.Value); continue; }
+                    _boardWait.TryGetValue(p.Id.Value, out float waited); waited += dt; _boardWait[p.Id.Value] = waited;
+                    if (_game.Doors.BusStopped || waited > BoardWaitSeconds) _game.AddCrew(p.Id);
+                }
                 _silent.Clear();
                 foreach (var key in _walkAge.Keys) _silent.Add(key);
                 foreach (var key in _silent)

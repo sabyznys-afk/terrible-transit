@@ -82,6 +82,16 @@ namespace TerribleTransit.Net.Tests
             var r = new Rig(2); int lost = 0; r.Clients[0].HostLost += () => lost++; r.Host.Leave(LeaveReason.Local); r.Pump(); Assert.AreEqual(SessionState.None, r.Host.State); Assert.AreEqual(1, lost); Assert.AreEqual(SessionState.HostLost, r.Clients[0].State); Assert.IsTrue(r.Clients[0].Leave(LeaveReason.HostLost).IsOk); Assert.AreEqual(SessionState.None, r.Clients[0].State);
         }
 
+        [Test] public void A_Newcomer_Joins_A_Running_Shift_And_May_Take_A_Dropped_Players_Seat()
+        {
+            var r = new Rig(2, 3); r.Host.SetReady(true); foreach (var c in r.Clients) c.SetReady(true); r.Pump(); Assert.IsTrue(r.Host.StartShift(new ShiftStartParams { ShiftSeed = 7 }).IsOk); r.Pump();
+            r.Ts[2].SimulateCrash(); r.Pump(400);          // the second client's cable is pulled; its seat is kept
+            Assert.AreEqual(2, r.Host.PlayerCount); Assert.AreEqual(3, r.Host.Players.Count);
+            var late = r.AddClient("Back");
+            Assert.AreEqual(SessionState.InShift, late.State, "straight into the shift"); Assert.AreEqual(7, late.LastShift.ShiftSeed);
+            Assert.AreEqual(3, r.Host.PlayerCount); Assert.AreEqual(3, r.Host.Players.Count, "the empty seat was given up");
+        }
+
         [Test] public void Timeout_Disconnect_Keeps_Slot_Issues_Token_And_Rejoin_Works_Once()
         {
             var r = new Rig(2); var c = r.Clients[0]; var pid = c.LocalPlayer; RejoinToken tok = default; var left = new List<LeaveReason>(); r.Host.RejoinTokenIssued += t => tok = t; r.Host.PlayerLeft += (id, w) => left.Add(w);

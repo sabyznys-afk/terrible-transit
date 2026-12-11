@@ -267,10 +267,13 @@ namespace TerribleTransit.Net
                 if (build != BuildId) { Reject(peer, LeaveReason.VersionMismatch); return; }
                 if (env.Kind == NetMessageKind.Hello)
                 {
-                    if (State != SessionState.Lobby) { Reject(peer, LeaveReason.Kicked); return; }
-                    int used = 0; foreach (var mm in _members) used++; if (used >= _opts.MaxPlayers) { Reject(peer, LeaveReason.FullSession); return; }
+                    if (State != SessionState.Lobby && State != SessionState.InShift) { Reject(peer, LeaveReason.Kicked); return; }
+                    // a seat kept for somebody who dropped goes to a newcomer when there is no other (F-020)
+                    if (_members.Count >= _opts.MaxPlayers) { int gone = _members.FindIndex(x2 => !x2.Connected); if (gone >= 0) { _tokens.Revoke(_members[gone].Id); _members.RemoveAt(gone); } }
+                    if (_members.Count >= _opts.MaxPlayers) { Reject(peer, LeaveReason.FullSession); return; }
                     var m = new Member { Id = new PlayerId(_nextPlayerId++), Name = Sanitize(x), Connected = true, Peer = peer }; _members.Add(m); pr.Player = m.Id; pr.Handshaken = true;
                     AckJoin(peer, m); PlayerJoined?.Invoke(Info(m));
+                    if (State == SessionState.InShift) SendRaw(peer, NetMessageKind.StartShift, NetChannel.ReliableOrdered, EncShift(LastShift));
                 }
                 else
                 {
