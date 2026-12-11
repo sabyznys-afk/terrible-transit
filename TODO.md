@@ -1,6 +1,6 @@
 # To-do list
 
-Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (19 done, 13 in progress, out of 133 planned).
+Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8 done, 28 in progress, out of 133 planned).
 
 ## Next, in order
 
@@ -19,9 +19,10 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (1
 - [ ] **Walking crew, still to do:** try it by hand; crew models and animations (passenger rig for now); gamepad ladder and view buttons; client-side prediction; strap luggage from the roof; passengers as obstacles.
 - [ ] **Your call after trying it:** two people cannot pass each other in the rear aisle. A number-key walk squeezes past when stuck; walking by hand does not.
 - [x] **Menus:** title, join, crew room with station choice, pause, settings (language, display, interface size, steady camera), connection errors.
-- [ ] **Menus next:** tutorial, results screen with progression, session browser, audio settings (needs sound), key rebinding, rounded font and role icons.
+- [x] **Results and progression (demo):** stars and pay at the end of the route, saved company, stages, your rule of 3 good shifts in the last 5 ([DR-0006](Documentation/Decisions/DR-0006-od01-stars-rule.md)).
+- [ ] **Progression, still to do:** judge the star formula and stage numbers by playing (all provisional); close E01 and build E02 proper (three currencies, Chaos Bonus, duplicate protection, company save shared with the crew); leaving before the end books nothing.
+- [ ] **Menus next:** tutorial, session browser, audio settings (needs sound), key rebinding, rounded font and role icons.
 - [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.
-- [ ] **Star rating and pay (E02):** blocked until E01 is closed and you choose the Stars rule (OD-01; three candidates in `Tools/Simulation/economy_sim.py`).
 - [x] **B01 benchmark made repeatable:** own physics scene and the 5 s settling rule you had decided; limit unchanged ([DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md)).
 
 The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence: [Reports/b01_profiler_evidence.md](Reports/b01_profiler_evidence.md).
@@ -40,7 +41,7 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 - [ ] A02 lobby: real screens, Steam transport (a plain UDP one works on a LAN), late join, host migration
 - [ ] C10 driver: audio, feel tuning after playtest, new Input System
 - [ ] C11-C17 other stations: connect to the bus, passengers, HUD and audio
-- [ ] F02 menus: real UI built; open: results screen, garage, route choice, rejoin
+- [ ] F02 menus: real UI built; open: results buttons, garage, route choice, rejoin
 - [ ] H03 music: audio files and AudioMixer
 - [ ] T002 project setup: package versions and CI
 

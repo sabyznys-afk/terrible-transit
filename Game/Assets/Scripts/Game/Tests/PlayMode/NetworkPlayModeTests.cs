@@ -27,12 +27,14 @@ namespace TerribleTransit.Game.PlayModeTests
         {
             var shift = new DemoShift(new[] { 100f, 300f });
             var a = new ShiftView(); a.Read(shift, 42f); a.SpeedKph = 31f; a.Operators[(int)StationId.Mechanic] = 7; a.BusPosition = new Vector3(1f, 2f, 3f);
+            a.Stars = 4; a.CashEarned = 250; a.CompanyStage = 1; a.CompanyShifts = 3; a.CompanyCash = 900; a.GoodShifts = 2; a.Promoted = true;
             var scalars = a.EncodeScalars(); var people = a.EncodePassengers();
             Assert.LessOrEqual(scalars.Length, ShiftView.ScalarLimit); Assert.LessOrEqual(people.Length, ShiftView.PassengerLimit);
             var b = new ShiftView();
             Assert.IsTrue(b.DecodeScalars(scalars)); Assert.IsTrue(b.DecodePassengers(people));
             Assert.AreEqual(42f, b.BusDistance); Assert.AreEqual(31f, b.SpeedKph); Assert.AreEqual(7ul, b.Operators[(int)StationId.Mechanic]); Assert.AreEqual(a.BusPosition, b.BusPosition);
             Assert.AreEqual(a.Passengers.Count, b.Passengers.Count);
+            Assert.AreEqual(4, b.Stars); Assert.AreEqual(250, b.CashEarned); Assert.AreEqual(1, b.CompanyStage); Assert.AreEqual(3, b.CompanyShifts); Assert.AreEqual(900, b.CompanyCash); Assert.AreEqual(2, b.GoodShifts); Assert.IsTrue(b.Promoted);
             Assert.IsTrue(a.Passengers.Zip(b.Passengers, (x, y) => x.Id == y.Id && x.Stop == y.Stop && x.Archetype == y.Archetype && x.State == y.State).All(same => same));
             Assert.IsFalse(b.DecodeScalars(scalars.Take(scalars.Length - 1).ToArray()));
             Assert.IsFalse(b.DecodePassengers(new byte[] { 3, 1, 2 }));

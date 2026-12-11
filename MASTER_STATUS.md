@@ -7,7 +7,7 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 |---|---|---|
 | `run_all.py` (Python checks + 52 .NET contract tests) | 7/7 PASS on 2026-12-11 | run for this snapshot |
 | Unity EditMode | 595 passed, 1 skipped | `Reports/editmode.xml` (this PC only, git-ignored) |
-| Unity PlayMode | 78/78 (after the B01 benchmark was made to follow DR-0002 and DR-0003) | `Reports/playmode.xml` (this PC only, git-ignored; run included the menu work) |
+| Unity PlayMode | 85/85 (after the B01 benchmark was made to follow DR-0002 and DR-0003) | `Reports/playmode.xml` (this PC only, git-ignored; run included the menu work) |
 | Eight player processes on one PC, 0 % and 10 % loss | pass | commit messages and `Documentation/NETWORKED_DEMO.md`; no report file |
 | Demo frame time, i5-12400F + RTX 4060 | MEASURED 4.53 ms mean, 5.17 ms p95 | `Reports/perf_demo.md` |
 | GitHub `validate` workflow | passing; Python and contract checks plus secret scan, **no Unity** | GitHub Actions |
@@ -19,6 +19,7 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 | LAN multiplayer (own UDP transport, host decides) | IN PROGRESS | Tested on one PC only. No encryption, prediction, reconnect, late join or host migration |
 | Menu and lobby (F02) | READY FOR REVIEW | `129b60c`; automated tests only, nobody has used it by hand |
 | Walking crew (BL-03) | READY FOR REVIEW | Automated tests and eight processes on one PC; not tried by hand. Placeholder figures, no client prediction |
+| Results and progression in the demo | IN PROGRESS | Stars, pay, four stages, DR-0006 rule. Provisional numbers; E01 open, E02 not built |
 | Sound | NOT STARTED | Audio logic exists (H01, H03); no audio files, nothing plays |
 | Steam (A01) | NOT STARTED | |
 | Test on two physical computers; test on a weak PC | NOT STARTED | |

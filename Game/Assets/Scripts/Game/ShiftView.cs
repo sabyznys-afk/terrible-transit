@@ -26,6 +26,8 @@ namespace TerribleTransit.Game
         public bool Boarding, Docked, Parked, AtEnd, Finished, Dispute, FuseBlown, Overheating;
         public int Delivered, Fares, Missed, LeftAngry, DisputesLost, FareQueue, RoofItems, Unstrapped, RoofLost, Complaints, Stamps, Upheld, Overruled;
         public float Heat, Fuel, Tyres, ComplaintKph, ComplaintLurch;
+        /// <summary>Result of a finished shift and where the host's company stands; Stars is 0 while the shift runs.</summary>
+        public int Stars, CashEarned, CompanyStage, CompanyShifts, CompanyCash, GoodShifts; public bool Promoted;
         public int NextStop = -1, NextStopWaiting; public float NextStopDistance;
         /// <summary>Operator of each station, indexed by StationId; 0 = nobody.</summary>
         public readonly ulong[] Operators = new ulong[8];
@@ -75,6 +77,8 @@ namespace TerribleTransit.Game
             foreach (var n in new[] { Delivered, Fares, Missed, LeftAngry, DisputesLost, FareQueue, RoofItems, Unstrapped, RoofLost, Complaints, Stamps, Upheld, Overruled, NextStop, NextStopWaiting }) w.I32(n);
             w.F32(Heat); w.F32(Fuel); w.F32(Tyres); w.F32(ComplaintKph); w.F32(ComplaintLurch); w.F32(NextStopDistance);
             foreach (var o in Operators) w.U64(o);
+            w.U8((byte)Stars); w.U8((byte)CompanyStage); w.U8((byte)GoodShifts); w.U8((byte)(Promoted ? 1 : 0));
+            w.I32(CashEarned); w.I32(CompanyShifts); w.I32(CompanyCash);
             return w.ToArray();
         }
 
@@ -87,6 +91,8 @@ namespace TerribleTransit.Game
             var n = new int[15]; for (int i = 0; i < n.Length; i++) n[i] = r.I32();
             var g = new float[6]; for (int i = 0; i < g.Length; i++) g[i] = r.F32();
             var ops = new ulong[8]; for (int i = 0; i < ops.Length; i++) ops[i] = r.U64();
+            int stars = r.U8(), stage = r.U8(), good = r.U8(), promoted = r.U8(), earned = r.I32(), shifts = r.I32(), cash = r.I32();
+            if (stars > 5 || stage >= Progression.Stages.Length || good > Progression.Window) return false;
             if (!r.Ok || !r.AtEnd || !System.Enum.IsDefined(typeof(DoorState), (int)door) || !System.Enum.IsDefined(typeof(EntertainerMode), (int)music)) return false;
             foreach (var v in f) if (float.IsNaN(v) || float.IsInfinity(v)) return false;
             foreach (var v in g) if (float.IsNaN(v) || float.IsInfinity(v)) return false;
@@ -96,6 +102,7 @@ namespace TerribleTransit.Game
             Delivered = n[0]; Fares = n[1]; Missed = n[2]; LeftAngry = n[3]; DisputesLost = n[4]; FareQueue = n[5]; RoofItems = n[6]; Unstrapped = n[7]; RoofLost = n[8]; Complaints = n[9]; Stamps = n[10]; Upheld = n[11]; Overruled = n[12]; NextStop = n[13]; NextStopWaiting = n[14];
             Heat = g[0]; Fuel = g[1]; Tyres = g[2]; ComplaintKph = g[3]; ComplaintLurch = g[4]; NextStopDistance = g[5];
             System.Array.Copy(ops, Operators, 8);
+            Stars = stars; CompanyStage = stage; GoodShifts = good; Promoted = promoted != 0; CashEarned = earned; CompanyShifts = shifts; CompanyCash = cash;
             return true;
         }
 

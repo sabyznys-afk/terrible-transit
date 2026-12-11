@@ -83,8 +83,8 @@ namespace TerribleTransit.Game
             _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(380, 92)).gameObject;
             _help = Line((RectTransform)_helpPanel.transform, 12, -8, 356, 78, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
 
-            _summaryPanel = Box(root, "Summary", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(560, 330)).gameObject;
-            _summary = Line((RectTransform)_summaryPanel.transform, 20, -16, 520, 300, 24, UiTokens.Text); _summary.alignment = TextAnchor.MiddleCenter;
+            _summaryPanel = Box(root, "Summary", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(620, 440)).gameObject;
+            _summary = Line((RectTransform)_summaryPanel.transform, 20, -16, 580, 408, 23, UiTokens.Text); _summary.alignment = TextAnchor.MiddleCenter;
             _summaryPanel.SetActive(false); _alertPanel.SetActive(false);
         }
 
@@ -131,7 +131,18 @@ namespace TerribleTransit.Game
             _summaryPanel.SetActive(finished);
             if (finished)
                 Set(_summary, string.Join("\n", _loc.T("game.summary.title"), F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
-                    F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled)));
+                    F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)));
+        }
+
+        string Verdict(ShiftView v)
+        {
+            if (v.Stars == 0) return "";
+            var stage = Progression.Stages[v.CompanyStage];
+            var head = "\n" + F("game.result.stars", v.Stars) + "   " + F("game.result.cash", v.CashEarned) + "\n";
+            if (v.Promoted) return head + F("game.result.promoted", v.CompanyStage + 1);
+            if (v.CompanyStage == Progression.Stages.Length - 1) return head + F("game.result.last", v.CompanyStage + 1, v.CompanyShifts);
+            return head + F("game.result.stage", v.CompanyStage + 1, v.CompanyShifts, stage.MinShifts, v.CompanyCash, stage.CashGate) +
+                "\n" + F("game.result.rule", stage.StarsNeeded, v.GoodShifts, Progression.GoodShiftsNeeded, Progression.Window);
         }
 
         void RenderStation(ShiftView v, StationId? you, float doorOpen)

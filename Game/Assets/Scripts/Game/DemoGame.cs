@@ -71,6 +71,16 @@ namespace TerribleTransit.Game
         float _lookYaw, _yawRate; Vector3 _lastForward = Vector3.forward;
         readonly List<(PlayerId, StationId)> _arrived = new List<(PlayerId, StationId)>();
 
+        public const string CompanyKey = "tt.company";
+        /// <summary>The company's progress (DR-0006). Booked by whoever runs the simulation: offline or the host.</summary>
+        public Company Company { get; private set; } = new Company();
+        /// <summary>Whether progress is read from and written to this PC; automated runs leave it alone.</summary>
+        public bool KeepProgress { get; set; }
+        /// <summary>Stars and money of the finished shift; 0 stars while it runs.</summary>
+        public int ShiftStars { get; private set; }
+        public int ShiftCash { get; private set; }
+        bool _promoted;
+
         /// <summary>Station this player mans, or null.</summary>
         public StationId? Station => Replica ? FromView(Me) : StationOf(Me);
 
@@ -105,6 +115,8 @@ namespace TerribleTransit.Game
             _route = new RouteSource("downtown", baked.Value);
 
             Settings = GameSettings.Load();
+            KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt"));
+            if (KeepProgress && Company.TryParse(PlayerPrefs.GetString(CompanyKey, ""), out var saved)) Company = saved;
             _loc = new LocalizationService("en");
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
             _loc.Language = Settings.EffectiveLanguage;
@@ -150,6 +162,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
+            ShiftStars = 0; ShiftCash = 0; _promoted = false;
             _lastForward = sim.transform.forward; _yawRate = 0f;
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
@@ -218,6 +231,23 @@ namespace TerribleTransit.Game
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
             Bus.Controller.Power = Shift.Mechanic.PowerFactor;
             StepCrew(Time.fixedDeltaTime, speed);
+            if (Shift.Finished && ShiftStars == 0) BookShift();
+        }
+
+        /// <summary>What the finished route is judged on. Whoever is still aboard did not get where they were going.</summary>
+        public ShiftStats Stats() => new ShiftStats
+        {
+            Stops = Shift.StopCount, Missed = Shift.Missed, Delivered = Shift.Delivered, LeftAngry = Shift.LeftAngry + Shift.Aboard,
+            Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled
+        };
+
+        void BookShift()
+        {
+            var stats = Stats();
+            ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats);
+            _promoted = Company.Record(ShiftStars, ShiftCash);
+            if (!KeepProgress) return;
+            PlayerPrefs.SetString(CompanyKey, Company.Write()); PlayerPrefs.Save();
         }
 
         /// <summary>Which doors the crew can walk through right now.</summary>
@@ -285,6 +315,8 @@ namespace TerribleTransit.Game
             View.Operators[(int)StationId.Driver] = Cockpit.Operator.Value;
             foreach (var pair in _others) View.Operators[(int)pair.Key] = pair.Value.Operator.Value;
             Roster.Read(View.Crew);
+            View.Stars = ShiftStars; View.CashEarned = ShiftCash; View.Promoted = _promoted;
+            View.CompanyStage = Company.Stage; View.CompanyShifts = Company.Shifts; View.CompanyCash = Company.Cash; View.GoodShifts = Company.GoodShifts;
         }
 
         Pose WaitingSpot(int stop, int place)

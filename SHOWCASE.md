@@ -27,6 +27,12 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 | F | Y | reject a complaint |
 | R | | restart the route (playing alone) |
 
+## Results and progression
+
+At the end of the route the shift gets 1 to 5 stars and pays money. The company moves to the next of four stages when it has done enough shifts, earned enough, and 3 of the last 5 shifts reached the stars the stage asks. The numbers are not tuned by play yet. The host's company is the one that counts.
+
+![Results after a route](docs/img/results/results.png)
+
 ## Walking crew
 
 Every player has a body in the bus, in the colour and number of their station. Walls, seats, furniture and colleagues stop you; braking and turning push whoever is not holding on; you can step out through an open door when the bus stands. The figures are the passenger models for now.
@@ -59,7 +65,7 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 | Check | Result on `main` |
 |---|---|
 | Unity EditMode | 595 passed, 1 skipped (allocation counter not available in Unity) |
-| Unity PlayMode | 78 / 78 passed |
+| Unity PlayMode | 85 / 85 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.
