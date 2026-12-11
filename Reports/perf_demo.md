@@ -6,17 +6,17 @@ Machine: 12th Gen Intel(R) Core(TM) i5-12400F; NVIDIA GeForce RTX 4060 (Direct3D
 
 | Measure | Target | release build | development build |
 |---|---|---|---|
-| Frame time mean, ms | <= 16.6 | 4.49 | 4.65 |
-| Frame time median, ms |  | 4.44 | 4.62 |
-| Frame time p95, ms | <= 16.6 | 5.13 | 5.3 |
-| Frame time p99, ms |  | 5.51 | 5.64 |
-| Worst frame, ms |  | 6.4 | 6.66 |
+| Frame time mean, ms | <= 16.6 | 4.53 | 4.61 |
+| Frame time median, ms |  | 4.5 | 4.53 |
+| Frame time p95, ms | <= 16.6 | 5.17 | 5.16 |
+| Frame time p99, ms |  | 5.56 | 5.54 |
+| Worst frame, ms |  | 6.5 | 360.11 |
 | Batches | <= 1,500 | not available | not available |
-| SetPass calls | <= 150 | 30 | 56 |
-| Triangles | <= 1,500,000 | 957,591 | 1,361,244 |
-| Used memory, bytes | <= 2,147,483,648 | 149,714,345 | 536,288,820 |
-| Managed allocation per frame, bytes |  | not available | 2,057 |
+| SetPass calls | <= 150 | 28 | 56 |
+| Triangles | <= 1,500,000 | 1,129,243 | 1,391,202 |
+| Used memory, bytes | <= 2,147,483,648 | 150,852,625 | 542,445,503 |
+| Managed allocation per frame, bytes |  | not available | 2,056 |
 | Passengers aboard |  | 40 | 40 |
-| Metres driven while measuring |  | 352.94 | 352.94 |
+| Metres driven while measuring |  | 352.94 | 352.7 |
 
 Command: `python Tools/Validation/perf_report.py`.

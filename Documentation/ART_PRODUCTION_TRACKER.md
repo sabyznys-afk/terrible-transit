@@ -29,7 +29,7 @@ Decisions: 14.5 m bus ([DR-0004](Decisions/DR-0004-city-bus-14m5-eight-station-l
 |---|---|
 | 14.5 m bus: 24 seats, 8 stations, LOD0/1/2 = 38,450 / 25,064 / 9,564 triangles (measured in Unity), 70 colliders, anchors, hinge and wheel pivots | `ProductionBusPlayModeTests`, [pictures](../docs/img/bus14/) |
 | 8 passenger characters, 15 clips, LOD0 about 3.4 to 3.8 thousand triangles; boarding, sitting, standing, stumbling, falling, leaving | `PassengerCrowdPlayModeTests`, [40 aboard](../docs/img/bus14/bus14_forty_passengers.png) |
-| Street kit (previous style) | demo test |
+| Street kit (previous style; end walls of the three buildings now have windows) | demo test, [contact sheet](../Reports/asset_pipeline/street/contact_sheet.png) |
 | Checksums of all manifest files | `verify_toolchain.py --assets-only` 8/8 |
 
 ### Open before either family can be called production

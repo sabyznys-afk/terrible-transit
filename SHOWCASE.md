@@ -28,7 +28,7 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 
 ## About the art
 
-The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit with blank building backs. Nothing is accepted as production art and performance has not been measured. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md).
+The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit (windows added to the end walls; backs are blank). Nothing is accepted as production art and performance has not been measured. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md).
 
 ![Forty passengers in the bus with the roof removed](docs/img/bus14/bus14_forty_passengers.png)
 
@@ -57,7 +57,7 @@ Last local runs; there is no CI result yet.
 
 ## Performance
 
-Measured in the release build on one PC (i5-12400F, RTX 4060), 1920x1080, 40 passengers and eight crew stand-ins aboard: 4.5 ms mean frame time, 5.1 ms at the 95th percentile. A weaker PC has **not** been measured. [Full table](Reports/perf_demo.md).
+Measured in the release build on one PC (i5-12400F, RTX 4060), 1920x1080, 40 passengers and eight crew stand-ins aboard: 4.5 ms mean frame time, 5.2 ms at the 95th percentile. A weaker PC has **not** been measured. [Full table](Reports/perf_demo.md).
 
 ## Graphs
 
@@ -69,5 +69,6 @@ Each graph states whether its numbers are **measured**, **simulated** or a **mod
 ## More
 
 - [To-do list](TODO.md)
+- [Playing together: what works and what does not](Documentation/NETWORKED_DEMO.md)
 - [One-page overview](docs/OVERVIEW.md)
 - [All documents](docs/INDEX.md)
