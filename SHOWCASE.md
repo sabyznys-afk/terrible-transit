@@ -49,7 +49,7 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 | Check | Result on `main` |
 |---|---|
 | Unity EditMode | 568 / 568 passed |
-| Unity PlayMode | 67 / 68 passed; the failure is the B01 physics benchmark, known to depend on PhysX state ([DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md)) |
+| Unity PlayMode | 71 / 71 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.

@@ -7,7 +7,7 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 |---|---|---|
 | `run_all.py` (Python checks + 52 .NET contract tests) | 7/7 PASS on 2026-12-11 | run for this snapshot |
 | Unity EditMode | 568/568 | `Reports/editmode.xml` (this PC only, git-ignored) |
-| Unity PlayMode | 70/71; fails: B01 benchmark (jitter 3.25 cm at 24 bodies, limit 2) | `Reports/playmode.xml` (this PC only, git-ignored; run included the menu work) |
+| Unity PlayMode | 71/71 (after the B01 benchmark was made to follow DR-0002 and DR-0003) | `Reports/playmode.xml` (this PC only, git-ignored; run included the menu work) |
 | Eight player processes on one PC, 0 % and 10 % loss | pass | commit messages and `Documentation/NETWORKED_DEMO.md`; no report file |
 | Demo frame time, i5-12400F + RTX 4060 | MEASURED 4.53 ms mean, 5.17 ms p95 | `Reports/perf_demo.md` |
 | GitHub `validate` workflow | passing; Python and contract checks plus secret scan, **no Unity** | GitHub Actions |
@@ -17,7 +17,7 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 |---|---|---|
 | Demo scene `Game/Assets/Scenes/Demo.unity` + Windows build | IN PROGRESS | One route (Downtown Loop), 14.5 m bus, 8 stations, animated passengers, HUD (English, Czech). Art is candidate, none is production |
 | LAN multiplayer (own UDP transport, host decides) | IN PROGRESS | Tested on one PC only. No encryption, prediction, reconnect, late join or host migration |
-| Menu and lobby (F02) | READY FOR REVIEW | being committed |
+| Menu and lobby (F02) | READY FOR REVIEW | `129b60c`; automated tests only, nobody has used it by hand |
 | Walking crew characters | NOT STARTED | |
 | Sound | NOT STARTED | Audio logic exists (H01, H03); no audio files, nothing plays |
 | Steam (A01) | NOT STARTED | |
@@ -38,7 +38,7 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 | L01 string tables and lint | VERIFIED COMPLETE | |
 | A02 lobby and join | IN PROGRESS | No Steam transport |
 | A09 network emulation | IN PROGRESS | Used by tests only; no overlay in the game |
-| B01 physics spike | IN PROGRESS | Benchmark is unreliable (DR-0002, DR-0003); change deferred by the owner |
+| B01 physics spike | IN PROGRESS | Benchmark now repeatable and passing (DR-0003); a late slip in a pile remains possible (1 of 72 layouts) |
 | B03 lurch force | IN PROGRESS | Not used by the game; no tuning UI |
 | B04 body budget | IN PROGRESS | The demo has no loose physics bodies; soak is simulated ticks |
 | B05 handling profiles | IN PROGRESS | The demo uses City only |

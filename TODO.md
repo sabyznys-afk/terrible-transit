@@ -4,7 +4,6 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (1
 
 ## Next, in order
 
-- [ ] **B01 jitter:** host physics passes (p95 0.36 ms of 4 ms at 60 bodies). Jitter, judged 5 s after cruising starts ([DR-0002](Documentation/Decisions/DR-0002-b01-jitter-settling.md)), is 2.64 cm against 2 cm: one crate slipping off the top of the pile. Tune loose-body physics.
 - [ ] **Ragdoll:** two PlayMode tests fail (joint overshoots by 42 degrees on a hard hit, limit 15; a foot sinks 19 cm into a moving floor, limit 15). Candidates: TGS solver or a smaller physics step, both project-wide.
 - [x] **First playable scene:** `Assets/Scenes/Demo.unity`, driver only.
 - [x] **Stops and passengers in the demo:** boarding, alighting, fares, moods. Numbers are provisional.
@@ -21,7 +20,7 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (1
 - [ ] **Menus next:** tutorial, results screen with progression, session browser, audio settings (needs sound), key rebinding, rounded font and role icons.
 - [ ] **Demo next:** sound; navigator detour choice (needs a route with a branch); rest calls for the supervisor.
 - [ ] **Star rating and pay (E02):** blocked until E01 is closed and you choose the Stars rule (OD-01; three candidates in `Tools/Simulation/economy_sim.py`).
-- [ ] **B01 benchmark is not reliable:** its pass at 40 bodies depends on PhysX state; in its own physics scene it reads 4.48 cm (limit 2). Left as is for now by your decision: [DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md).
+- [x] **B01 benchmark made repeatable:** own physics scene and the 5 s settling rule you had decided; limit unchanged ([DR-0003](Documentation/Decisions/DR-0003-b01-benchmark-physics-scene.md)).
 
 The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence: [Reports/b01_profiler_evidence.md](Reports/b01_profiler_evidence.md).
 
