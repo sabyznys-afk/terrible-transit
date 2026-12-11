@@ -13,3 +13,5 @@ Acceleration presses the loose bodies against the back wall. When it stops, the 
 
 ## Consequence
 The gate still **fails** under this rule: 2.64 cm against 2 cm, from a crate on top of the pile slipping and landing about 14.5 s into the cruise. The whole-cruise value stays in the report as information.
+
+2026-12-11: the same rule is now also applied by the pile benchmark `BusLocalPhysicsBench`, which had not implemented it (see DR-0003).
