@@ -37,6 +37,10 @@ namespace TerribleTransit.Net
 
         /// <summary>Test hook: share of outgoing datagrams thrown away, 0..1.</summary>
         public float SimulatedLoss; DeterministicRng _loss = new DeterministicRng(7);
+        /// <summary>Test hooks: every outgoing datagram waits this long, plus up to the jitter (so datagrams can overtake each other).</summary>
+        public int SimulatedDelayMs, SimulatedJitterMs;
+        readonly List<(long At, byte[] Packet, IPEndPoint To)> _held = new List<(long, byte[], IPEndPoint)>();
+        bool _closing;
 
         public TransportState State { get; private set; } = TransportState.Idle;
         public ulong LocalPeerId { get; private set; }
@@ -100,6 +104,7 @@ namespace TerribleTransit.Net
         {
             if (State == TransportState.Idle) return;
             var reason = IsHost ? DisconnectReason.HostShutdown : DisconnectReason.Local;
+            _closing = true; _held.Clear();                       // goodbyes are not held back
             foreach (var p in _peers.Values)
             {
                 for (int i = 0; i < 3; i++) Write(p.End, Kind.Bye, new[] { (byte)reason });       // no reply is waited for, so say it three times
@@ -110,7 +115,7 @@ namespace TerribleTransit.Net
 
         void Close()
         {
-            _peers.Clear(); _socket?.Close(); _socket = null; LocalPeerId = 0; IsHost = false; State = TransportState.Idle;
+            _peers.Clear(); _held.Clear(); _closing = false; _socket?.Close(); _socket = null; LocalPeerId = 0; IsHost = false; State = TransportState.Idle;
         }
 
         public Result Send(ulong peerId, NetChannel channel, ArraySegment<byte> payload)
@@ -151,6 +156,7 @@ namespace TerribleTransit.Net
 
         public void Poll()
         {
+            if (_held.Count > 0) Release();
             if (_socket != null) Receive();
             if (_socket != null) Maintain();
             while (_events.Count > 0) _events.Dequeue().Invoke();
@@ -297,8 +303,30 @@ namespace TerribleTransit.Net
         {
             if (_socket == null) return;
             if (SimulatedLoss > 0f && _loss.NextFloat() < SimulatedLoss) return;
+            if (!_closing && (SimulatedDelayMs > 0 || SimulatedJitterMs > 0))
+            {
+                _held.Add((_clock() + SimulatedDelayMs + (long)(_loss.NextFloat() * SimulatedJitterMs), packet, to));
+                return;
+            }
+            Put(to, packet);
+        }
+
+        void Put(IPEndPoint to, byte[] packet)
+        {
             try { _socket.SendTo(packet, to); }
             catch (SocketException) { }                       // full buffer or unreachable: same as a lost datagram
+        }
+
+        void Release()
+        {
+            long now = _clock(); int keep = 0;
+            for (int i = 0; i < _held.Count; i++)
+            {
+                var h = _held[i];
+                if (h.At <= now) { if (_socket != null) Put(h.To, h.Packet); }
+                else _held[keep++] = h;
+            }
+            _held.RemoveRange(keep, _held.Count - keep);
         }
 
         static void Put(byte[] d, int at, uint v) { d[at] = (byte)v; d[at + 1] = (byte)(v >> 8); d[at + 2] = (byte)(v >> 16); d[at + 3] = (byte)(v >> 24); }

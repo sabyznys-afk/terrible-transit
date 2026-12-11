@@ -68,6 +68,7 @@ namespace TerribleTransit.Game.PlayModeTests
             var host = games[0]; var client = games[1];
 
             const int port = 47813;
+            host.Net.JitterMs = 40;                             // packets overtake each other, none is lost
             Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna"));
             Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
             yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
@@ -117,6 +118,12 @@ namespace TerribleTransit.Game.PlayModeTests
             var drive = new Scripted { Throttle = 1f }; client.LocalInput = drive;
             float start = host.BusDistance;
             yield return Until(() => host.BusDistance > start + 8f && client.View.BusDistance > start + 5f, "the client drives the host's bus", 20f);
+            int bus = client.Link.StatesReceived, crew = client.Link.CrewStatesReceived, people = client.Link.PassengerStatesReceived;
+            yield return Until(() => client.Link.PassengerStatesReceived >= people + 20, "two seconds of shift");
+            people = client.Link.PassengerStatesReceived - people;     // half the rate of the other two, never discarded
+            Assert.Greater(client.Link.StatesReceived - bus, 1.5f * people, "the bus state is not thrown away because the crew message overtook it");
+            Assert.Greater(client.Link.CrewStatesReceived - crew, 1.5f * people, "and the other way round");
+
             yield return null;
             Assert.Less(Vector3.Distance(client.BusVisual.position, host.BusVisual.position), 3f, "both pictures show the bus in the same place");
 

@@ -26,6 +26,8 @@ def main():
     ap.add_argument("--loss", type=float, default=0.0)
     ap.add_argument("--seconds", type=int, default=25)
     ap.add_argument("--port", type=int, default=47790)
+    ap.add_argument("--delay", type=int, default=0, help="added one-way delay per process, ms")
+    ap.add_argument("--jitter", type=int, default=0, help="added random extra delay, ms")
     args = ap.parse_args()
     if not EXE.exists():
         print("no player build:", EXE)
@@ -35,7 +37,7 @@ def main():
     procs = []
     for i, name in enumerate(names):
         command = [str(EXE), "-batchmode", "-nographics", "-logFile", str(out / f"{name}.log"),
-                   "-ttPort", str(args.port), "-ttName", name, "-ttLoss", str(args.loss), "-ttReport", str(out / f"{name}.json")]
+                   "-ttPort", str(args.port), "-ttName", name, "-ttLoss", str(args.loss), "-ttDelay", str(args.delay), "-ttJitter", str(args.jitter), "-ttReport", str(out / f"{name}.json")]
         if i == 0:
             command += ["-ttNet", "host", "-ttPlayers", str(args.players), "-ttTake", HOST_STATION, "-ttSeconds", str(args.seconds + 6)]
         else:
@@ -98,7 +100,10 @@ def main():
         check(min(distances) > 20, f"the client at the wheel did not move the bus: {distances}")
         check(max(distances) - min(distances) < 5, f"clients disagree where the bus is: {distances}")
 
-    print(f"players {args.players}, simulated loss {args.loss:.0%}, logs {out}")
+    print(f"players {args.players}, simulated loss {args.loss:.0%}, delay {args.delay} ms, jitter {args.jitter} ms, logs {out}")
+    waits = sorted(c["responseMs"] for c in clients if c.get("responseMs", -1) >= 0)
+    if waits:
+        print(f"  clients saw their own body move after {waits[0]} to {waits[-1]} ms (median {waits[len(waits) // 2]})")
     for name in names:
         if name in reports:
             r = reports[name]

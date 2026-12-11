@@ -34,6 +34,9 @@ namespace TerribleTransit.Game
         public event Action Polled;
         /// <summary>Fraction of outgoing packets thrown away; only for the automated checks (-ttLoss).</summary>
         public float Loss;
+        /// <summary>Added one-way delay and jitter of outgoing packets, milliseconds; only for the automated checks (-ttDelay, -ttJitter).</summary>
+        public int DelayMs, JitterMs;
+        float _asked = -1f; int _responseMs = -1; CrewSight _from;
         string _message = "";
         UdpTransport _transport;
 
@@ -50,7 +53,7 @@ namespace TerribleTransit.Game
         public bool Host(IPAddress advertise, int port, string name = "Host")
         {
             Leave();
-            try { _transport = new UdpTransport(port, advertise) { SimulatedLoss = Loss }; }
+            try { _transport = new UdpTransport(port, advertise) { SimulatedLoss = Loss, SimulatedDelayMs = DelayMs, SimulatedJitterMs = JitterMs }; }
             catch (SocketException e) { _message = e.Message; return false; }
             Open(name);
             var r = Session.CreateSession(SessionOptions.Default("demo", Build));
@@ -63,7 +66,7 @@ namespace TerribleTransit.Game
         {
             Leave();
             if (!IPAddress.TryParse(address, out var ip) || ip.AddressFamily != AddressFamily.InterNetwork) { _message = Game.Text("net.bad_address"); return false; }
-            _transport = new UdpTransport(0, IPAddress.IsLoopback(ip) ? IPAddress.Loopback : IPAddress.Any) { SimulatedLoss = Loss };
+            _transport = new UdpTransport(0, IPAddress.IsLoopback(ip) ? IPAddress.Loopback : IPAddress.Any) { SimulatedLoss = Loss, SimulatedDelayMs = DelayMs, SimulatedJitterMs = JitterMs };
             Open(name);
             var r = Session.Join(UdpTransport.Address(ip, port).ToString(CultureInfo.InvariantCulture));
             if (!r.IsOk) { _message = r.Detail; Leave(); return false; }
@@ -169,7 +172,8 @@ namespace TerribleTransit.Game
             if (_step == 0)
             {
                 Loss = float.Parse(Arg("Loss", "0"), CultureInfo.InvariantCulture);
-                if (role == "host") Host(IPAddress.Loopback, port); else Join(Arg("Address", "127.0.0.1"), port, Arg("Name", "Bot"));
+                DelayMs = int.Parse(Arg("Delay", "0"), CultureInfo.InvariantCulture); JitterMs = int.Parse(Arg("Jitter", "0"), CultureInfo.InvariantCulture);
+                if (role == "host") Host(IPAddress.Parse(Arg("Address", "127.0.0.1")), port, Arg("Name", "Host")); else Join(Arg("Address", "127.0.0.1"), port, Arg("Name", "Bot"));
                 _step = 1;
             }
             if (_step == 1 && role == "host" && Session != null && Session.PlayerCount >= int.Parse(Arg("Players", "2"), CultureInfo.InvariantCulture) && Session.Players.All(p => p.IsHost || p.Ready))
@@ -185,12 +189,16 @@ namespace TerribleTransit.Game
                 if (_step < 3 && (role == "host" || _inShift > 1f))
                 {
                     _step = 3; _nextTry = _inShift + 1f;
+                    if (Game.View.TryCrew(Game.Me.Value, out _from)) _asked = Time.realtimeSinceStartup;
                     Game.TakeStation(want);
                     if (want == StationId.Driver) Game.LocalInput = new ScriptedDrive();
                 }
                 else if (_step == 3 && Game.Station != want && _inShift > _nextTry && _inShift < 8f) { _nextTry = _inShift + 1f; Game.TakeStation(want); }
                 if (_inShift > 10f && _step == 3 && Game.Station == want) { _step = 4; if (want == StationId.Entertainer || want == StationId.Mechanic) Game.StationAction(); }
             }
+            // how long from asking to seeing your own body move: the delay a player feels
+            if (_asked >= 0f && _responseMs < 0 && Game.View.TryCrew(Game.Me.Value, out var body) && (Mathf.Abs(body.X - _from.X) > 0.02f || Mathf.Abs(body.Z - _from.Z) > 0.02f))
+                _responseMs = Mathf.RoundToInt((Time.realtimeSinceStartup - _asked) * 1000f);
             float length = float.Parse(Arg("Seconds", "20"), CultureInfo.InvariantCulture);
             if (_inShift < length && _age < length + 60f) return;
             _done = true;
@@ -203,7 +211,7 @@ namespace TerribleTransit.Game
                 $"\"operators\":[{string.Join(",", v.Operators)}]", $"\"busDistance\":{v.BusDistance.ToString("0.0", CultureInfo.InvariantCulture)}",
                 $"\"passengers\":{v.Passengers.Count}", $"\"music\":\"{v.Music}\"",
                 $"\"states\":{(Link == null ? 0 : Link.StatesReceived)}", $"\"passengerStates\":{(Link == null ? 0 : Link.PassengerStatesReceived)}",
-                $"\"commands\":{(Link == null ? 0 : Link.CommandsAccepted)}"
+                $"\"commands\":{(Link == null ? 0 : Link.CommandsAccepted)}", $"\"responseMs\":{_responseMs}"
             }) + "}";
             if (_args.TryGetValue("Report", out var path)) File.WriteAllText(path, text);
             Debug.Log("ttNet report " + text);

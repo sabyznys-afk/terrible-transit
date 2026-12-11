@@ -124,8 +124,25 @@ namespace TerribleTransit.Game
 
         void OnCrew(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
         {
-            var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
-            if (_game.View.DecodeCrew(bytes)) CrewStatesReceived++;
+            if (payload.Count < 2) return;
+            ushort number = (ushort)(payload.Array[payload.Offset] | (payload.Array[payload.Offset + 1] << 8));
+            if (CrewStatesReceived > 0 && (short)(number - _crewSeen) <= 0) return;      // older than what is on screen
+            var bytes = new byte[payload.Count - 2]; Buffer.BlockCopy(payload.Array, payload.Offset + 2, bytes, 0, bytes.Length);
+            if (_game.View.DecodeCrew(bytes)) { _crewSeen = number; CrewStatesReceived++; }
+        }
+
+        // The transport keeps one order for its whole sequenced channel, so only one kind of state may use it
+        // (the bus). The crew goes unordered and carries its own number.
+        ushort _crewNumber, _crewSeen;
+
+        byte[] CrewMessage()
+        {
+            var body = _game.View.EncodeCrew();
+            var message = new byte[body.Length + 2];
+            _crewNumber++;
+            message[0] = (byte)_crewNumber; message[1] = (byte)(_crewNumber >> 8);
+            Buffer.BlockCopy(body, 0, message, 2, body.Length);
+            return message;
         }
 
         /// <summary>Call once per frame.</summary>
@@ -152,7 +169,7 @@ namespace TerribleTransit.Game
                 {
                     _stateTimer = 0f;
                     _session.Send(PlayerId.None, NetMessageKind.BusState, NetChannel.UnreliableSequenced, _game.View.EncodeScalars());
-                    _session.Send(PlayerId.None, NetMessageKind.ObjectState, NetChannel.UnreliableSequenced, _game.View.EncodeCrew());
+                    _session.Send(PlayerId.None, NetMessageKind.ObjectState, NetChannel.Unreliable, CrewMessage());
                 }
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
                 return;

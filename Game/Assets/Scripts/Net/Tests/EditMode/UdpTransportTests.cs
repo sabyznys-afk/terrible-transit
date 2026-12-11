@@ -53,6 +53,28 @@ namespace TerribleTransit.Net.Tests
             Assert.IsTrue(c.TryGetStats(h.LocalPeerId, out var stats)); Assert.Greater(stats.Retransmits, 0);
         }
 
+        [Test] public void Simulated_Latency_Holds_Datagrams_Back_And_Jitter_Keeps_Reliable_Order()
+        {
+            long now = 0;
+            var h = new UdpTransport(0, null, () => now); var c = new UdpTransport(0, null, () => now); _made.Add(h); _made.Add(c);
+            h.StartHost(TransportConfig.Default); c.Connect(h.LocalPeerId, TransportConfig.Default);
+            PumpUntil(() => h.ConnectedPeerCount == 1 && c.State == TransportState.Running, _made);
+            var got = new List<int>(); h.DataReceived += (p, ch, s) => got.Add(s.Array[s.Offset]);
+
+            c.SimulatedDelayMs = 100;
+            c.Send(h.LocalPeerId, NetChannel.ReliableOrdered, new ArraySegment<byte>(new byte[] { 1 }));
+            for (int i = 0; i < 20; i++) { c.Poll(); h.Poll(); Thread.Sleep(2); }
+            Assert.IsEmpty(got, "still on the way");
+            now += 100;
+            PumpUntil(() => got.Count == 1, _made);
+            CollectionAssert.AreEqual(new[] { 1 }, got);
+
+            got.Clear(); c.SimulatedJitterMs = 80;
+            for (int i = 0; i < 40; i++) c.Send(h.LocalPeerId, NetChannel.ReliableOrdered, new ArraySegment<byte>(new[] { (byte)i }));
+            for (int i = 0; i < 100 && got.Count < 40; i++) { now += 20; for (int k = 0; k < 5; k++) { c.Poll(); h.Poll(); Thread.Sleep(1); } }
+            CollectionAssert.AreEqual(Enumerable.Range(0, 40).ToList(), got, "shuffled on the way, delivered in order");
+        }
+
         [Test] public void A_Silent_Peer_Times_Out_And_A_Missing_Host_Fails_The_Connect()
         {
             var cfg = TransportConfig.Default; cfg.IdleTimeoutMs = 600; cfg.ConnectTimeoutMs = 600;
