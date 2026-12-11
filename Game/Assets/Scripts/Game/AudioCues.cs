@@ -10,19 +10,19 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class AudioCues
     {
-        public const float BumpLurch = 4f;
+        public const float BumpLurch = 4f, BrakeLurch = 2.5f, BrakeMinKph = 5f;
 
-        bool _has, _fuse, _docked, _finished, _bump;
-        DoorState _door; int _fares, _delivered, _missed, _angry, _roofLost, _rulings;
+        bool _has, _fuse, _docked, _finished, _bump, _brake;
+        DoorState _door; int _fares, _delivered, _missed, _angry, _roofLost, _rulings, _complaints, _loose;
 
         public void Reset() { _has = false; }
 
         public void Read(ShiftView v, List<GameSound> into)
         {
             int rulings = v.Upheld + v.Overruled;
-            bool bump = System.Math.Abs(v.Lurch) > BumpLurch;
+            bool bump = System.Math.Abs(v.Lurch) > BumpLurch, brake = v.Lurch < -BrakeLurch && v.SpeedKph > BrakeMinKph;
             // a counter that went down means a new shift: start again silently
-            if (!_has || v.Delivered < _delivered || v.Missed < _missed || v.Fares < _fares || v.LeftAngry < _angry || rulings < _rulings) { Remember(v, rulings, bump); return; }
+            if (!_has || v.Delivered < _delivered || v.Missed < _missed || v.Fares < _fares || v.LeftAngry < _angry || rulings < _rulings) { Remember(v, rulings, bump, brake); return; }
 
             if (v.Door != _door)
             {
@@ -34,16 +34,18 @@ namespace TerribleTransit.Game
             if (v.Missed > _missed) into.Add(GameSound.Missed);
             if (v.FuseBlown && !_fuse) into.Add(GameSound.Fuse);
             if ((bump && !_bump) || v.RoofLost > _roofLost) into.Add(GameSound.Bump);
+            if (brake && !_brake) into.Add(GameSound.BrakeHiss);
+            if (v.Complaints > _complaints || v.Unstrapped > _loose) into.Add(GameSound.Warning);
             if (v.Docked && !_docked) into.Add(GameSound.StopChime);
             if (rulings > _rulings) into.Add(GameSound.Stamp);
             if (v.Finished && !_finished) into.Add(GameSound.RouteEnd);
-            Remember(v, rulings, bump);
+            Remember(v, rulings, bump, brake);
         }
 
-        void Remember(ShiftView v, int rulings, bool bump)
+        void Remember(ShiftView v, int rulings, bool bump, bool brake)
         {
             _has = true; _door = v.Door; _fares = v.Fares; _delivered = v.Delivered; _missed = v.Missed; _angry = v.LeftAngry; _roofLost = v.RoofLost;
-            _rulings = rulings; _fuse = v.FuseBlown; _docked = v.Docked; _finished = v.Finished; _bump = bump;
+            _rulings = rulings; _fuse = v.FuseBlown; _docked = v.Docked; _finished = v.Finished; _bump = bump; _brake = brake; _complaints = v.Complaints; _loose = v.Unstrapped;
         }
     }
 

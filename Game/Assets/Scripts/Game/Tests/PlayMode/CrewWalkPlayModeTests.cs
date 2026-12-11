@@ -54,6 +54,15 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Sim(0.3f);
         }
 
+        [UnityTest] public IEnumerator A_Button_That_Does_Nothing_Says_Why()
+        {
+            yield return Load();
+            _game.GoToStation(StationId.Mechanic); yield return Until(() => _game.Station == StationId.Mechanic, "walk to the mechanic", 25f);
+            _game.StationAction();                                                         // a fresh bus: nothing needs fixing
+            Assert.AreEqual(_game.Text("hud.fail.mechanic"), _game.Notice);
+            Assert.IsFalse(string.IsNullOrEmpty(_game.Notice));
+        }
+
         [UnityTest] public IEnumerator Pushing_Into_A_Wall_Does_Not_Play_The_Walk_Cycle()
         {
             yield return Load();

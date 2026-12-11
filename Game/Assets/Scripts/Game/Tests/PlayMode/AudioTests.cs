@@ -32,6 +32,16 @@ namespace TerribleTransit.Game.PlayModeTests
 
         static ShiftView View() => new ShiftView();
 
+        [Test] public void Hard_Braking_Hisses_Once_And_A_New_Complaint_Or_Loose_Bag_Warns()
+        {
+            var cues = new AudioCues(); var v = View(); var got = new List<GameSound>(); v.SpeedKph = 40f; cues.Read(v, got);
+            v.Lurch = -3f; cues.Read(v, got); cues.Read(v, got); v.Lurch = 0f; cues.Read(v, got);
+            CollectionAssert.AreEqual(new[] { GameSound.BrakeHiss }, got, "one hiss per brake");
+            got.Clear(); v.Complaints++; cues.Read(v, got); cues.Read(v, got); v.Unstrapped++; cues.Read(v, got);
+            CollectionAssert.AreEqual(new[] { GameSound.Warning, GameSound.Warning }, got);
+            got.Clear(); v.SpeedKph = 2f; v.Lurch = -3f; cues.Read(v, got); Assert.IsEmpty(got, "no hiss when nearly stopped");
+        }
+
         [Test] public void The_View_Produces_Each_Event_Once_And_The_First_View_Is_Silent()
         {
             var cues = new AudioCues(); var v = View(); var got = new List<GameSound>();

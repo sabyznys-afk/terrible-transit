@@ -74,6 +74,7 @@ namespace TerribleTransit.Game
 
         /// <summary>What to tell this player about the station they asked for.</summary>
         public string Notice { get; private set; } = "";
+        int _roofLost = -1;
         StationId? _heading; float _headingFor, _noticeFor;
         const float HeadingTimeout = 25f, NoticeSeconds = 3f;
 
@@ -170,7 +171,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
-            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = "";
+            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
@@ -454,22 +455,32 @@ namespace TerribleTransit.Game
         static StationId NextStation(StationId? now) => ShiftHud.Order[now.HasValue ? (System.Array.IndexOf(ShiftHud.Order, now.Value) + 1) % ShiftHud.Order.Length : 0];
 
         /// <summary>The action button of the manned station.</summary>
-        public void StationAction() { if (Replica) Link.Send(CrewCommand.Action); else StationActionFor(Me); }
+        public void StationAction()
+        {
+            if (Replica) { Link.Send(CrewCommand.Action); return; }
+            var r = StationActionFor(Me);
+            if (r.HasValue && !r.Value.IsOk && Station.HasValue)       // tell the player why nothing happened
+            {
+                Notice = _loc.T("hud.fail." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, Station.Value)]); _noticeFor = NoticeSeconds;
+            }
+        }
 
         /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
         public void StationSecondAction() { if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me); }
 
         public void StationSecondActionFor(PlayerId player) { if (StationOf(player) == StationId.Supervisor) Shift.Rule(false); }
 
-        public void StationActionFor(PlayerId player)
+        /// <summary>What the manned station's button did, or null when the player has no button.</summary>
+        public Result? StationActionFor(PlayerId player)
         {
             var station = StationOf(player);
-            if (station == StationId.DoorOperator) Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
-            else if (station == StationId.Conductor) Shift.ConductorAction();
-            else if (station == StationId.Mechanic) Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
-            else if (station == StationId.Entertainer) Shift.EntertainerAction();
-            else if (station == StationId.RoofOperator) { if (Roster.TryGet(player, out var s) && CrewWorld.CanUseRoofWork(s)) Shift.StrapLuggage(); }
-            else if (station == StationId.Supervisor) Shift.Rule(true);
+            if (station == StationId.DoorOperator) return Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
+            if (station == StationId.Conductor) return Shift.ConductorAction();
+            if (station == StationId.Mechanic) return Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
+            if (station == StationId.Entertainer) return Shift.EntertainerAction();
+            if (station == StationId.RoofOperator) return Roster.TryGet(player, out var s) && CrewWorld.CanUseRoofWork(s) ? Shift.StrapLuggage() : Result.Fail(ErrorCode.InvalidState, "not at the rack");
+            if (station == StationId.Supervisor) return Shift.Rule(true);
+            return null;
         }
 
         string Help()
@@ -537,6 +548,8 @@ namespace TerribleTransit.Game
             Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
+            if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
+            _roofLost = View.RoofLost;
             Audio.Paused = Menu != null && Menu.Open;
             Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
             bool cutaway = !FirstPerson && !OnRoof;

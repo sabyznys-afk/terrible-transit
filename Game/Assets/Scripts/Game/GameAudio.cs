@@ -14,7 +14,7 @@ namespace TerribleTransit.Game
     public sealed class GameAudio : MonoBehaviour
     {
         public const int Voices = 12;
-        static readonly int[] Priority = { 6, 6, 4, 5, 5, 6, 5, 5, 7, 3, 8, 1 };       // by GameSound
+        static readonly int[] Priority = { 6, 6, 4, 5, 5, 6, 5, 5, 7, 3, 8, 1, 4, 7 };       // by GameSound
 
         readonly Dictionary<GameSound, AudioClip> _clips = new Dictionary<GameSound, AudioClip>();
         readonly Dictionary<GameLoop, AudioClip> _loops = new Dictionary<GameLoop, AudioClip>();

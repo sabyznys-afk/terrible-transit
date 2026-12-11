@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TerribleTransit.Game
 {
     /// <summary>Every one-shot sound the game can ask for.</summary>
-    public enum GameSound { DoorOpen, DoorClose, Fare, Angry, Missed, Fuse, Bump, StopChime, RouteEnd, Stamp, UiClick, Footstep }
+    public enum GameSound { DoorOpen, DoorClose, Fare, Angry, Missed, Fuse, Bump, StopChime, RouteEnd, Stamp, UiClick, Footstep, BrakeHiss, Warning }
 
     /// <summary>Looping beds.</summary>
     public enum GameLoop { Engine, Ambience, Radio, Karaoke }
@@ -59,6 +59,10 @@ namespace TerribleTransit.Game
                     return Make(0.15f, (t, p) => 0.7f * Sine(200f, t) * (float)Math.Exp(-40f * t) + 0.4f * Noise(rnd) * (float)Math.Exp(-80f * t));
                 case GameSound.UiClick:
                     return Make(0.05f, (t, p) => 0.5f * Sine(1200f, t) * (1f - p));
+                case GameSound.BrakeHiss:
+                    { float low = 0f; return Make(0.8f, (t, p) => { low += 0.5f * (Noise(rnd) - low); return 0.55f * (Noise(rnd) - low) * Env(p, 0.04f, 2.5f); }); }
+                case GameSound.Warning:
+                    return Make(0.5f, (t, p) => (t % 0.25f < 0.14f ? 1f : 0f) * 0.4f * Square(880f, t) * (1f - 0.5f * p));
                 case GameSound.Footstep:
                     { float low = 0f; return Make(0.12f, (t, p) => { low += 0.25f * (Noise(rnd) - low); return 0.9f * low * (float)Math.Exp(-35f * t) + 0.4f * Sine(110f, t) * (float)Math.Exp(-45f * t); }); }
             }
