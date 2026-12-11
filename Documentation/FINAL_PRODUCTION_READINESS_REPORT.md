@@ -1,34 +1,40 @@
-# Final Production Readiness Report (planning stage)
+# Production Readiness Report
 
-Date: 2026-12-09, before Day 1. Verdict: **plan ready to start; production not started; environment unverified.**
+Date: 2026-12-11. Verdict: **early development. A playable demo exists; the game is not ready for release.**
+Task-by-task status: [MASTER_STATUS.md](../MASTER_STATUS.md).
 
-## What is verified (commands were run and passed)
+## Verified (automated runs on one PC)
 | Claim | Evidence |
 |---|---|
-| V3 schedule has 133 tasks (111 V2 retained), 147 features (132 retained), no dependency, horizon or holiday errors | `python Tools/Validation/schedule_v3.py --check` |
-| Every feature maps to at least one real task; all 14 documents exist | `Tools/Validation/check_plan.py`, `gen_data_docs.py` |
-| Contracts package compiles (netstandard2.1, warnings as errors) and 52 .NET tests pass; mutation checks showed tests can fail | `dotnet test` in the planning sandbox |
-| Task claim lock is exclusive and respects dependencies | manual test of `task_registry.py` |
-| Skill registry valid (20 skills) | `validate_skills.py` |
-| Secret scan finds no secrets in the package | `secret_scan.py` |
+| Demo scene: one route, 14.5 m bus, eight stations, animated passengers, HUD | PlayMode tests (`DemoShiftTests`, `ProductionBusPlayModeTests`, `PassengerCrowdPlayModeTests`) |
+| Host and join over the project's own UDP transport | `NetworkPlayModeTests`, `UdpTransportTests`; `net_smoke.py` pass with eight processes, recorded in commit messages |
+| Unity EditMode 568/568, PlayMode 70/71 (B01 benchmark fails) | `Reports/editmode.xml`, `Reports/playmode.xml` (local, git-ignored) |
+| Plan consistency, lint, 52 .NET contract tests | `python Tools/Validation/run_all.py` |
+| Release build, 40 passengers: 4.53 ms mean frame (MEASURED, i5-12400F, RTX 4060) | `Reports/perf_demo.md` |
 
-## What is a model, not a measurement
-- Economy (`Reports/economy_sim_report.md`): constants ASSUMED. It flags progression slower than target and Stars 4/5 too hard for casual/average 4-player crews, plus an AFK-farm exploit.
-- Bandwidth (`Reports/bandwidth_sim_report.md`): 35.6 KB/s baseline worst case, 23-27 with levers; transport overhead ASSUMED.
-- Capacity (`Reports/capacity_model.md`): 18 of 30 days exceed 12 agent slots at multiplier 1.0; human review exceeds 4 h/day on most days.
+## Built, not finished
+- Menu and lobby: READY FOR REVIEW, being committed.
+- Grab/throw, lurch force, audio and music logic, three of the four routes: code and tests, not in the game.
+- Humanoid ragdoll: branch `wip/c02-ragdoll` (PR 2), failing tests.
 
-## What is NOT verified
-- Unity compile of the contracts, any gameplay code (none written), any Steam integration.
-- Agent throughput, Antigravity capabilities, runner/CI workflows on a real machine.
-- The owner's PC, GitHub repo, Unity install and licence (see STUDIO_ENVIRONMENT_AUDIT).
-- Steam rules were checked during planning; recheck at submission.
-- Tester availability on holiday-adjacent dates.
+## Not verified or not there
+- Two physical computers, real latency or NAT, host loss, a weak PC.
+- Keyboard and gamepad feel: no hands-on playtest recorded.
+- No walking crew characters, no sound, no Steam integration.
+- No production art asset.
+- Unity is not built or tested in CI (no self-hosted runner). The repository is public; settle that before adding one.
+- B01 physics benchmark: its result depends on PhysX state (DR-0002, DR-0003). A pass is no evidence the gate is met.
 
-## Readiness by evidence ladder
-All 147 features: none (not started). Contracts: implemented, automated tests passed (outside Unity). No feature is integrated, human verified, or RC ready.
+## Models, not measurements
+- Economy (`Reports/economy_sim_report.md`): ASSUMED constants; flags slow progression, hard Stars 4/5 and an AFK-farm exploit.
+- Bandwidth (`Reports/bandwidth_sim_report.md`): transport overhead ASSUMED; not compared with the demo's real traffic.
+- Capacity (`Reports/capacity_model.md`): agent productivity ASSUMED.
 
-## Go/no-go
-- **Go** for Day 1 tasks T005, O01, T004, T001-T003, A01 once the owner connects a folder and approves environment setup.
-- **Owner decisions needed by D3:** OD-01..OD-08 (`MASTER_DECISIONS.md`).
-- **Do not promise** a public release by 8 Jan 2027; earliest realistic is about 11-15 Jan and depends on Steam review.
-- Largest schedule risk: unmeasured agent productivity (T004), then holiday human availability.
+## Highest evidence rung
+Automated tests passed. Nothing is human verified, RC ready or approved for release.
+
+## Next gates
+- Try the demo by hand (keyboard and gamepad).
+- Run the network check between two computers.
+- Steam transport spike (A01).
+- Do not promise a public release by 8 Jan 2027 (planning estimate, not re-checked).

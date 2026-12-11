@@ -1,12 +1,60 @@
-# MASTER_STATUS (update after every gate and daily during the push)
-Date of this snapshot: 2026-12-09 (before Day 1).
+# MASTER_STATUS
+Snapshot: 2026-12-11, code at `b843645`. Statuses: NOT STARTED, IN PROGRESS, BLOCKED, READY FOR REVIEW, VERIFIED COMPLETE.
+VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded passing run, documented. It does not mean a person has tried it: no hands-on playtest is recorded.
 
-| Area | State | Evidence |
+## Test evidence
+| Check | Result | Where recorded |
 |---|---|---|
-| Contracts v1.1.0 | implemented; 52 plain-.NET tests pass in the planning sandbox | `dotnet test` run during planning |
-| Contracts in Unity | compiled and 52 contract tests pass in Unity 6000.4.0f1 EditMode (2026-12-09) | Reports/editmode.xml, Reports/autonomous_run_report.md |
-| Economy / bandwidth sims | implemented; outputs are MODELS with ASSUMED constants | Reports/*.md |
-| V3 schedule | computed, 133 tasks, no errors | Tools/Validation/schedule_v3.py |
-| Game features | logic-level prototypes only (stations, routes, bus follower, passengers, boarding, audio/UI/loc cores); no playable scene | Reports/autonomous_run_report.md |
-| PC audit, GitHub, runner, Unity install | PC audit done, Unity 6000.4.0f1 installed, git initialised locally; GitHub remote, gh, runner NOT done | Reports/production_environment_readiness.md |
-| Public release | not approved; earliest feasible date is after RC (see plan) | - |
+| `run_all.py` (Python checks + 52 .NET contract tests) | 7/7 PASS on 2026-12-11 | run for this snapshot |
+| Unity EditMode | 568/568 | `Reports/editmode.xml` (this PC only, git-ignored) |
+| Unity PlayMode | 70/71; fails: B01 benchmark (jitter 3.25 cm at 24 bodies, limit 2) | `Reports/playmode.xml` (this PC only, git-ignored; run included the menu work) |
+| Eight player processes on one PC, 0 % and 10 % loss | pass | commit messages and `Documentation/NETWORKED_DEMO.md`; no report file |
+| Demo frame time, i5-12400F + RTX 4060 | MEASURED 4.53 ms mean, 5.17 ms p95 | `Reports/perf_demo.md` |
+| GitHub `validate` workflow | passing; Python and contract checks plus secret scan, **no Unity** | GitHub Actions |
+
+## What exists
+| Area | Status | Notes |
+|---|---|---|
+| Demo scene `Game/Assets/Scenes/Demo.unity` + Windows build | IN PROGRESS | One route (Downtown Loop), 14.5 m bus, 8 stations, animated passengers, HUD (English, Czech). Art is candidate, none is production |
+| LAN multiplayer (own UDP transport, host decides) | IN PROGRESS | Tested on one PC only. No encryption, prediction, reconnect, late join or host migration |
+| Menu and lobby (F02) | READY FOR REVIEW | being committed |
+| Walking crew characters | NOT STARTED | |
+| Sound | NOT STARTED | Audio logic exists (H01, H03); no audio files, nothing plays |
+| Steam (A01) | NOT STARTED | |
+| Test on two physical computers; test on a weak PC | NOT STARTED | |
+| Unity in CI (J01) | BLOCKED | `unity.yml` needs a self-hosted runner; its 3 runs were cancelled |
+| Public release | NOT STARTED | Not approved |
+
+## Tasks (registry: `AI/Registry/state.json`, `done` = VERIFIED COMPLETE)
+| Task | Status | Why / what is missing |
+|---|---|---|
+| T003 contracts | VERIFIED COMPLETE | |
+| B02 route follower | VERIFIED COMPLETE | |
+| C01 interaction framework | VERIFIED COMPLETE | |
+| C04 Clunky Auto | VERIFIED COMPLETE | |
+| D01 Rule Card model and evaluator | VERIFIED COMPLETE | The demo builds simple cards in code; the 16 authored cards are not loaded |
+| D02 passenger AI | VERIFIED COMPLETE | 40-passenger budget measured in the editor, not in CI |
+| D03 boarding flow | VERIFIED COMPLETE | Boarding times are ASSUMED; the 40-passenger scenario is EditMode, not PlayMode |
+| L01 string tables and lint | VERIFIED COMPLETE | |
+| A02 lobby and join | IN PROGRESS | No Steam transport |
+| A09 network emulation | IN PROGRESS | Used by tests only; no overlay in the game |
+| B01 physics spike | IN PROGRESS | Benchmark is unreliable (DR-0002, DR-0003); change deferred by the owner |
+| B03 lurch force | IN PROGRESS | Not used by the game; no tuning UI |
+| B04 body budget | IN PROGRESS | The demo has no loose physics bodies; soak is simulated ticks |
+| B05 handling profiles | IN PROGRESS | The demo uses City only |
+| C02 grab/throw/ragdoll | IN PROGRESS | Not in the game. Earlier `done` covered a capsule stand-in (`e19390c`). Humanoid ragdoll is on `wip/c02-ragdoll` (PR 2, open), PlayMode 29/31 |
+| C10-C17 eight stations | IN PROGRESS | In the demo and tested; no sound, no hands-on test |
+| F01 UI framework | IN PROGRESS | No glyph system or prefab library; navigation reaches players only with the menu |
+| H01, H03 audio and music | IN PROGRESS | Logic only |
+| K01 route format | IN PROGRESS | Used by the demo; "author a chunk in under 5 minutes" never measured |
+| K02, K03 routes | IN PROGRESS | 4 routes pass headless tests; only Route A is in the game |
+| K04 Stage 3 routes | NOT STARTED | No Stage 3 chunks. Commit `b36fcf5`, labelled K04, added spawn tables for the 4 existing routes |
+| T001 repo setup, T002 Unity project | IN PROGRESS | `main` unprotected; no Unity compile in CI |
+| G01, G05, G06 art | IN PROGRESS | Direction and bus layout approved (DR-0004, DR-0005); no asset approved |
+| J01 CI | BLOCKED | No self-hosted runner |
+
+## Before registering a runner
+The repository is **public** and `unity.yml` runs on pull requests. A self-hosted runner on the owner's PC could then run code from a stranger's pull request. Decide first: make the repository private, or restrict workflows from forks.
+
+## Plan
+V3 schedule: 133 tasks, 147 features, no errors (`schedule_v3.py --check`). Economy, bandwidth and capacity reports in `Reports/` are MODELS with ASSUMED constants.

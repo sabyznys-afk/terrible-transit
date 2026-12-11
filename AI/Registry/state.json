@@ -5,7 +5,7 @@
  },
  "A09": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "B01": {
   "agent": "claude-code",
@@ -17,15 +17,15 @@
  },
  "B03": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "B04": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "B05": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "C01": {
   "agent": "claude-code",
@@ -33,7 +33,7 @@
  },
  "C02": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "C04": {
   "agent": "claude-code",
@@ -85,39 +85,59 @@
  },
  "F01": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "F02": {
   "agent": "claude-code",
   "status": "in_progress"
  },
+ "G01": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "G05": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
+ "G06": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
  "H01": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "H03": {
   "agent": "claude-code",
   "status": "in_progress"
  },
+ "J01": {
+  "agent": "claude-code",
+  "status": "in_progress"
+ },
  "K01": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "K02": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "K03": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "in_progress"
  },
  "K04": {
   "agent": "claude-code",
-  "status": "done"
+  "status": "todo"
  },
  "L01": {
   "agent": "claude-code",
   "status": "done"
+ },
+ "T001": {
+  "agent": "claude-code",
+  "status": "in_progress"
  },
  "T002": {
   "agent": "claude-code",
