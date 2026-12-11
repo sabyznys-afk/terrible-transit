@@ -14,9 +14,12 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8
 - [x] **Decided (2026-12-10): 14.5 m city bus** with eight crew stations ([DR-0004](Documentation/Decisions/DR-0004-city-bus-14m5-eight-station-layout.md)) and the **Toybox Transit** style ([DR-0005](Documentation/Decisions/DR-0005-g01-toybox-transit-art-direction.md)).
 - [ ] **G01 production art:** bus, passengers, city revision, HUD ([tracker](Documentation/ART_PRODUCTION_TRACKER.md)). Nothing is production until it passes all seven gates and you approve it.
 - [x] **Playing together over a local network:** host and up to seven clients, new HUD in the G01 style, English and Czech ([net check](Tools/Validation/net_smoke.py), [performance](Reports/perf_demo.md)). Tested as eight programs on one PC only.
-- [ ] **Multiplayer next:** two real computers; reconnect after a dropped link; client-side smoothing of passengers and prediction for the driver (A04); Steam transport (A01).
+- [x] **Delay and jitter simulation; a lost-state bug it found is fixed.**
+- [ ] **Multiplayer next:** two real computers (script ready: `Tools/Validation/two_pc.ps1`); prediction of your own walking; reconnect after a dropped link; client-side smoothing of passengers and prediction for the driver (A04); Steam transport (A01).
 - [x] **Walking crew (BL-03):** walking, collisions, doors, ladder, first person, shown to all players. Tested by automation only.
-- [ ] **Walking crew, still to do:** try it by hand; crew models and animations (passenger rig for now); gamepad ladder and view buttons; client-side prediction; strap luggage from the roof; passengers as obstacles.
+- [ ] **Walking crew, still to do:** try it by hand; crew models and animations (passenger rig for now); client-side prediction; passengers as obstacles.
+- [x] **Roof work and feedback:** luggage is shown on the rack and strapped from there; messages when a station is taken or you are walking to it; gamepad ladder (LB) and view (right stick press), not tried with a real gamepad; first-person look up and down.
+- [ ] **Your call after trying it:** recommendations R1 to R5 in the [balance review](Documentation/PROGRESSION_BALANCE.md).
 - [ ] **Your call after trying it:** two people cannot pass each other in the rear aisle. A number-key walk squeezes past when stuck; walking by hand does not.
 - [x] **Menus:** title, join, crew room with station choice, pause, settings (language, display, interface size, steady camera), connection errors.
 - [x] **Results and progression (demo):** stars and pay at the end of the route, saved company, stages, your rule of 3 good shifts in the last 5 ([DR-0006](Documentation/Decisions/DR-0006-od01-stars-rule.md)).

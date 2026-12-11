@@ -15,7 +15,7 @@ One shift played by a host and up to seven clients on a local network, with the 
 | A leaver's station goes back to automatic; clients return offline when the host quits | station: tested. Host loss: implemented, **not tested** | `NetworkPlayModeTests` |
 | 10 % packet loss does not break the shift | done on loopback | `net_smoke.py --loss 0.10` |
 | Two real computers | **not tested** | |
-| Latency (delay and jitter) | **not tested** | |
+| Added delay and jitter (60 ms + up to 40 ms each way, 5 % loss) | the shift works on loopback; a client sees its own body move after a median of about 0.23 s | `net_smoke.py --loss 0.05 --delay 60 --jitter 40` (MEASURED, one PC) |
 | Reconnect after a dropped link, late join, host migration | **not implemented** | |
 
 ## How it works
@@ -28,7 +28,8 @@ One shift played by a host and up to seven clients on a local network, with the 
 - A client who drives has no speed-limit and next-stop driver HUD, only the speed in the station panel.
 - No prediction: a driving client feels the round trip. On a real network this needs A04.
 - Passenger walking is animated on each screen separately; positions inside the bus can differ slightly between players.
-- Crew (BL-03): the host walks every body (`CrewRoster` over `CrewWorld`) and sends their positions 20 times a second (`ObjectState`, 145 bytes at eight players). Clients send walking input with the driving axes at 30 Hz and ask for a station with the same request as before; their body then walks there. A client sees its own steps one round trip late: there is no prediction.
+- Crew (BL-03): the host walks every body (`CrewRoster` over `CrewWorld`) and sends their positions 20 times a second (`ObjectState`, unordered, with its own message number).
+- The transport has one order for its whole `UnreliableSequenced` channel. Only the bus state may use it from the host: a second kind there gets one of the two thrown away whenever they overtake each other (found and fixed 2026-12-11; about 45 % of bus states were lost under jitter). Clients send walking input with the driving axes at 30 Hz and ask for a station with the same request as before; their body then walks there. A client sees its own steps one round trip late: there is no prediction.
 - A walk started by a number key squeezes past a colleague when it is stuck; walking by hand does not.
 - No host discovery or session browser: the address is typed in (not possible with a gamepad alone; the last address is remembered).
 - Menus use the engine's built-in font and plain panels; no icons yet. No audio settings (there is no sound) and no key rebinding.
@@ -40,4 +41,17 @@ python Tools/Validation/net_smoke.py
 ```powershell
 python Tools/Validation/net_smoke.py --loss 0.10
 ```
-Both start eight copies of `Game/Build/TerribleTransit.exe` on this PC.
+```powershell
+python Tools/Validation/net_smoke.py --loss 0.05 --delay 60 --jitter 40
+```
+All start eight copies of `Game/Build/TerribleTransit.exe` on this PC.
+
+## Two computers (not yet run)
+Copy `Game/Build` and `Tools/Validation/two_pc.ps1` to the second PC, same network. On the first:
+```powershell
+powershell -ExecutionPolicy Bypass -File Tools/Validation/two_pc.ps1 -Role host
+```
+On the second, with the address the first one printed:
+```powershell
+powershell -ExecutionPolicy Bypass -File two_pc.ps1 -Role join -Address 192.168.1.10
+```

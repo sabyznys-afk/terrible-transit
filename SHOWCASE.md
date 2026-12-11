@@ -10,7 +10,7 @@ A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone 
 
 ## Play the demo
 
-Stop within 12 m of a bus stop: the doors open, people get off and board one at a time, and their fares are collected. The bus cannot move until the doors are closed. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The roof is taken off the bus so you can see inside.
+Stop within 12 m of a bus stop: the doors open, people get off and board one at a time, and their fares are collected. The bus cannot move until the doors are closed. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The roof is taken off the bus so you can see inside, and put back when you stand on it or look from your own eyes.
 
 Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play. To build a Windows executable (`Game/Build/TerribleTransit.exe`), run `Tools/Build/run_unity.ps1 -Mode build`.
 
@@ -35,6 +35,8 @@ At the end of the route the shift gets 1 to 5 stars and pays money. The company 
 
 ## Walking crew
 
+![The roof operator at the luggage rack](docs/img/crew/roof_work.png)
+
 Every player has a body in the bus, in the colour and number of their station. Walls, seats, furniture and colleagues stop you; braking and turning push whoever is not holding on; you can step out through an open door when the bus stands. The figures are the passenger models for now.
 
 ![Eight crew at their stations](docs/img/crew/eight_crew.png)
@@ -53,7 +55,7 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 |---|---|---|
 | Driving | Driver input drives the bus along a route; per-bus handling; falls back to a "Clunky Auto" when nobody drives | Tuning by play |
 | Driver cockpit | Input adapter, speed/next-stop HUD, enter and leave the seat | New Input System is switched off; the demo uses the old one |
-| Stations | All eight playable; the crew walks between them | Station animations; strapping luggage from the roof itself |
+| Stations | All eight playable; the crew walks between them | Station animations |
 | Passengers | 16 archetypes with different behaviour; 8 animated characters (walking, sitting, falling) | Characters for the other 8 archetypes |
 | Grab and throw | Real PhysX tests: continuous collision stopped 100 of 100 thrown crates at a thin wall | In-game hands and carrying |
 | Routes | Four routes built from chunks, with validated spawn tables | Visible streets |
@@ -64,8 +66,8 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 
 | Check | Result on `main` |
 |---|---|
-| Unity EditMode | 595 passed, 1 skipped (allocation counter not available in Unity) |
-| Unity PlayMode | 85 / 85 passed |
+| Unity EditMode | 596 passed, 1 skipped (allocation counter not available in Unity) |
+| Unity PlayMode | 87 / 87 passed |
 | .NET contract tests | 52 / 52 passed |
 
 Last local runs; there is no CI result yet.
