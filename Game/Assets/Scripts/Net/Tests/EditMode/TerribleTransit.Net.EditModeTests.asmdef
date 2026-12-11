@@ -1,7 +1,7 @@
 {
   "name": "TerribleTransit.Net.EditModeTests",
   "rootNamespace": "TerribleTransit.Net.Tests",
-  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Net", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Net", "TerribleTransit.Contracts.Tests", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
   "includePlatforms": [ "Editor" ], "excludePlatforms": [],
   "allowUnsafeCode": false, "overrideReferences": true, "precompiledReferences": [ "nunit.framework.dll" ],
   "autoReferenced": false, "defineConstraints": [ "UNITY_INCLUDE_TESTS" ], "versionDefines": [], "noEngineReferences": false
