@@ -26,7 +26,7 @@ namespace TerribleTransit.Game
         readonly List<PassengerAgent> _pending = new List<PassengerAgent>();   // admitted at the door, not through it yet
         readonly Dictionary<string, float> _world = new Dictionary<string, float> { { "bus.noise", 40f }, { "bus.ramp_deployed", 1f } };
         readonly DeterministicRng _rng;
-        float _boardTimer;
+        float _boardTimer; int _nextId = 1;
 
         float _fareTimer, _repairTimer, _strapTimer;
         readonly List<Complaint> _complaints = new List<Complaint>();
@@ -100,6 +100,23 @@ namespace TerribleTransit.Game
                     _waiting[s].Add(new PassengerAgent(next++, arch, card));
                 }
             }
+            _nextId = next;
+        }
+
+        /// <summary>A crowd turns up at a stop that has not been served yet (a route event). Uses the caller's random numbers so the shift's own sequence is not disturbed. Returns how many were added.</summary>
+        public int AddCrowdAt(int stop, int count, DeterministicRng rng)
+        {
+            if (stop < 0 || stop >= _stops.Length - 1 || _done[stop] || count <= 0 || rng == null) return 0;
+            var ids = new List<string>(PassengerBehaviours.ArchetypeIds); ids.Sort(StringComparer.Ordinal);
+            for (int k = 0; k < count; k++)
+            {
+                string arch = ids[Math.Min(ids.Count - 1, (int)(rng.NextFloat() * ids.Count))];
+                var card = new RuleCardData { CardId = "demo" + _nextId, ArchetypeId = arch };
+                card.PeeveAny.Add(new Condition("bus.speed", CompareOp.Gt, PeeveSpeedMps));
+                card.PeeveAny.Add(new Condition("bus.lurch", CompareOp.Gt, PeeveLurchMps2));
+                _waiting[stop].Add(new PassengerAgent(_nextId++, arch, card));
+            }
+            return count;
         }
 
         /// <summary>The manned door operator's button: open when closed, close when open. Closing on someone still boarding jams the door.</summary>

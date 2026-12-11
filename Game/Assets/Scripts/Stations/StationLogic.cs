@@ -134,6 +134,8 @@ namespace TerribleTransit.Stations
         public Result Cool(float amount) { if (!(amount > 0f)) return Result.Fail(ErrorCode.InvalidArgument, "amount"); Heat = Math.Max(20f, Heat - amount); return Result.Ok; }
         public Result Refuel(float amount, float busSpeedMps) { if (busSpeedMps > 0.5f) return Result.Fail(ErrorCode.Denied, "bus moving"); if (!(amount > 0f)) return Result.Fail(ErrorCode.InvalidArgument, "amount"); Fuel = Math.Min(FuelTank, Fuel + amount); return Result.Ok; }
         public Result ReplaceTyre(float busSpeedMps) { if (busSpeedMps > 0.5f) return Result.Fail(ErrorCode.Denied, "bus moving"); TyreHealth = 100f; return Result.Ok; }
+        /// <summary>A breakdown that happens TO the bus (a route event), not caused by driving.</summary>
+        public void Fault(MechanicFault kind) { if (kind == MechanicFault.Fuse) FuseBlown = true; else if (kind == MechanicFault.Tyre) TyreHealth = 0f; else Heat = HeatMax; }
         public Result ReplaceFuse() { if (!FuseBlown) return Result.Fail(ErrorCode.InvalidState, "fuse ok"); FuseBlown = false; return Result.Ok; }
     }
 
@@ -162,6 +164,8 @@ namespace TerribleTransit.Stations
 
     // ---------------------------------------------------------------- C16 Entertainer
     public enum EntertainerMode { Off, Radio, Karaoke, PA }
+    /// <summary>Something that breaks on its own (route events).</summary>
+    public enum MechanicFault { Fuse, Tyre, Overheat }
 
     /// <summary>Entertainer: radio, karaoke and PA change passenger mood by genre match. Karaoke raises noise; PA has a cooldown.</summary>
     public sealed class EntertainerLogic

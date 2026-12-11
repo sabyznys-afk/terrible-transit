@@ -72,6 +72,12 @@ namespace TerribleTransit.Game
         float _lookYaw, _lookPitch, _yawRate; Vector3 _lastForward = Vector3.forward;
         /// <summary>The bus body on its springs (visual only; the same accelerations that push the crew drive it).</summary>
         public BusSuspension Suspension { get; } = new BusSuspension();
+        /// <summary>The things that happen on this shift's road (host and solo; replicas see their effects, not the plan).</summary>
+        public ShiftEvents Events { get; private set; }
+        /// <summary>Seed of the road events: different on each shift of the company, the same when the same shift is played again.</summary>
+        public ulong ShiftSeed => 1UL + (ulong)Company.Shifts * 7919UL + (ulong)Company.Stage * 104729UL;
+        /// <summary>Road events can be switched off (tests that need a quiet road).</summary>
+        public bool RoadEvents = true;
         /// <summary>A hard fall of a standing rider is real physics on the visible skeleton (needs the bus shell; tests may switch it off).</summary>
         public bool RagdollPassengers = true;
         Quaternion _tilt = Quaternion.identity; Vector3 _seenForward = Vector3.forward, _seenPos; float _seenYawRate, _seenVLat, _seenALat;
@@ -177,6 +183,7 @@ namespace TerribleTransit.Game
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
             Shift = new DemoShift(_stopDistances); Lurch = 0f; _speed = 0f; View = new ShiftView();
+            Events = new ShiftEvents(ShiftSeed, _stopDistances); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, Me, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
@@ -251,6 +258,7 @@ namespace TerribleTransit.Game
             Shift.NavigatorManned = NavigatorStation.IsManned; Shift.RoofManned = RoofStation.IsManned; Shift.SupervisorManned = SupervisorStation.IsManned;
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
+            if (RoadEvents) Events.Tick(BusDistance, speed, Shift, NavigatorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
             Bus.Controller.Power = Shift.Mechanic.PowerFactor;
             StepCrew(Time.fixedDeltaTime, speed);
@@ -579,6 +587,17 @@ namespace TerribleTransit.Game
         }
 
         // The bus moves in FixedUpdate (or with network messages); the picture eases between poses so it stays smooth.
+        void Announce(string key, GameSound sound) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; Audio.Play(sound); }
+
+        void OnEventWarned(ShiftEvent e) => Announce(ShiftEvents.Key(e, "warn"), GameSound.Warning);
+
+        void OnEventHappened(ShiftEvent e)
+        {
+            if (e.Outcome == ShiftEventOutcome.Avoided) { Announce(ShiftEvents.Key(e, "avoided"), GameSound.StopChime); return; }
+            if (e.Kind == ShiftEventKind.Pothole) { Suspension.PitchRate += 14f * e.Effect; Suspension.RollRate += 9f * e.Effect; }      // the body bounces on its springs
+            Announce(ShiftEvents.Key(e, "hit"), e.Kind == ShiftEventKind.Pothole ? GameSound.Bump : e.Kind == ShiftEventKind.BlownFuse || e.Kind == ShiftEventKind.FlatTyre ? GameSound.Fuse : GameSound.Warning);
+        }
+
         /// <summary>Tilt the body with the acceleration it has and remember the sideways push for the riders.</summary>
         void RideOnSprings()
         {
