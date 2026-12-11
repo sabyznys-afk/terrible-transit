@@ -54,6 +54,40 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Sim(0.3f);
         }
 
+        static (bool, float, float) At(float x, float z) => (true, x, z);
+
+        [UnityTest] public IEnumerator Suitcases_Lie_In_The_Aisle_And_Can_Be_Carried_Put_Down_And_Thrown()
+        {
+            yield return Load();
+            Assert.AreEqual(3, _game.Bags.All.Count, "three cases at the start of a shift");
+            foreach (var b in _game.Bags.All) Assert.IsTrue(_game.CrewWorld.IsWalkable(CrewLevel.Cabin, b.X, b.Z, CrewDoors.Moving), "in the aisle, not in a seat");
+
+
+            var bags = new LooseBags(_game.CrewWorld); var bag = bags.Spawn(0.1f, 0f); const ulong me = 7;
+            var near = new CrewState { Active = true, Level = CrewLevel.Cabin, X = 0.1f, Z = 0.6f };
+            var far = new CrewState { Active = true, Level = CrewLevel.Cabin, X = 0.1f, Z = 4f };
+            Assert.IsFalse(bags.Grab(me, far), "out of reach"); Assert.IsTrue(bags.Grab(me, near)); Assert.IsFalse(bags.Grab(me, near), "one case at a time");
+            bags.Step(0.02f, 0f, 0f, CrewDoors.Moving, id => At(0.1f, 1f)); Assert.AreEqual(1f, bag.Z, 1e-4f, "it travels with the carrier");
+            Assert.IsTrue(bags.Throw(me, near, 180f)); Assert.IsTrue(bag.Airborne);
+            float apex = 0f; for (int i = 0; i < 100 && bag.Airborne; i++) { bags.Step(0.02f, 0f, 0f, CrewDoors.Moving, id => At(0f, 0f)); apex = Mathf.Max(apex, bag.Y); }
+            Assert.IsFalse(bag.Airborne, "it comes down"); Assert.AreEqual(1, bags.Landings); Assert.Greater(apex, 1.2f, "it flew");
+            Assert.Less(bag.Z, near.Z, "thrown toward the rear (yaw 180)"); Assert.IsTrue(_game.CrewWorld.IsWalkable(CrewLevel.Cabin, bag.X, bag.Z, CrewDoors.Moving), "never inside a wall");
+
+            Assert.IsTrue(bags.Grab(me, new CrewState { Active = true, Level = CrewLevel.Cabin, X = bag.X, Z = bag.Z }));
+            Assert.IsTrue(bags.Drop(me, new CrewState { Active = true, Level = CrewLevel.Cabin, X = 0.1f, Z = 2f }, 0f, CrewDoors.Moving)); Assert.IsNull(bags.Carrying(me));
+            yield return Sim(0.5f);
+        }
+
+        [Test] public void A_Lying_Case_Slides_Under_Hard_Braking_But_Not_Under_Gentle_Driving()
+        {
+            var world = new CrewWorld(CrewLayoutJson.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Layout/city_bus_layout.json"))));
+            var bags = new LooseBags(world); var gentle = bags.Spawn(0.1f, 0f); var hard = bags.Spawn(0.1f, 0f);
+            for (int i = 0; i < 50; i++) bags.Step(0.02f, 0f, 1.5f, CrewDoors.Moving, id => (false, 0f, 0f));
+            Assert.AreEqual(0f, gentle.Z, 1e-4f, "friction holds it at 1.5 m/s2");
+            hard.Z = 0f; for (int i = 0; i < 50; i++) { hard.VX = 0; bags.Step(0.02f, 0f, -4f, CrewDoors.Moving, id => (false, 0f, 0f)); }
+            Assert.Greater(hard.Z, 0.3f, "braking at 4 m/s2 slides it forward");
+        }
+
         [UnityTest] public IEnumerator A_Button_That_Does_Nothing_Says_Why()
         {
             yield return Load();
@@ -164,6 +198,7 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Load();
             var layout = _game.CrewWorld.Layout;
             _game.AddCrew(Mate);
+            _drive.Brake = 1f; yield return Until(() => _game.View.SpeedKph < 0.2f, "the bus stopped at the wheel", 40f);    // the doors only work at a standstill
             _game.TakeStation(StationId.DoorOperator);
             var door = layout.doors[1];                            // the middle door
             IEnumerator Walk(float x, float z, float seconds)
@@ -182,6 +217,7 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Walk(2.0f, door.z, 3f);
             AssertInsideBus(Of(Mate), "with the door shut");
 
+            yield return Until(() => _game.Station == StationId.DoorOperator && _game.View.SpeedKph < 0.5f, "at the door station with the bus stopped", 40f);
             _game.StationAction();
             yield return Until(() => _game.Shift.Door.State == DoorState.Open, "doors open", 10f);
             yield return Walk(2.0f, door.z, 6f);
@@ -219,7 +255,10 @@ namespace TerribleTransit.Game.PlayModeTests
         [UnityTest] public IEnumerator The_Roof_Operator_Straps_Luggage_Up_At_The_Rack_And_Keeps_The_Job_There()
         {
             yield return Load();
+            _drive.Brake = 1f; yield return Until(() => _game.View.SpeedKph < 0.2f, "the bus stopped at the wheel", 40f);
             _game.TakeStation(StationId.RoofOperator);
+            // loose luggage is lost to any jolt, and the bus brakes to a halt when the driver leaves the wheel: load it once it stands still
+            yield return Until(() => _game.View.SpeedKph < 0.2f && Mathf.Abs(_game.Lurch) < 0.3f, "the bus standing still", 60f);
             _game.Shift.Roof.Load(new Luggage { Id = 901, MassKg = 10f, HeightM = 0.4f });
             _game.Shift.Roof.Load(new Luggage { Id = 902, MassKg = 10f, HeightM = 0.4f });
             yield return Sim(0.3f);

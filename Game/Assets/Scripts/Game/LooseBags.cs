@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using TerribleTransit.Crew;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// Suitcases lying in the aisle that a walking crew member can pick up, carry, put down and throw. They obey the bus: braking
+    /// slides them forward, a corner pushes them sideways, and walls stop them. Pure logic over <see cref="CrewWorld"/> (no engine
+    /// objects), so the same rules run on a host and in tests.
+    /// MULTIPLAYER (not done): this is host state. A client would send grab/drop/throw as commands and be shown the bag list in the
+    /// shift view; today it works for a solo player and for the host only.
+    /// </summary>
+    public sealed class LooseBags
+    {
+        public sealed class Bag
+        {
+            public int Id; public float X, Z, Y, VX, VZ, VY;
+            /// <summary>The player carrying it, or 0.</summary>
+            public ulong Carrier;
+            public bool Airborne;
+        }
+
+        public const float GrabRadius = 1.1f, CarryHeight = 1.0f, RestHeight = 0.15f;
+        /// <summary>Deceleration of a bag sliding on the floor, m/s2. A bus pushing harder than this makes it slide (about 0.25 g).</summary>
+        public const float Friction = 2.5f;
+        public const float Gravity = 9.81f, ThrowSpeed = 7f, ThrowLift = 2.6f, DropAhead = 0.6f, MaxSlide = 8f;
+
+        readonly CrewWorld _world;
+        readonly List<Bag> _bags = new List<Bag>();
+        int _nextId = 1;
+
+        public LooseBags(CrewWorld world) { _world = world; }
+        public IReadOnlyList<Bag> All => _bags;
+        /// <summary>Counts every time a thrown bag has come down (the game plays a thud for each).</summary>
+        public int Landings { get; private set; }
+
+        public Bag Spawn(float x, float z)
+        {
+            var b = new Bag { Id = _nextId++, X = x, Z = z, Y = RestHeight };
+            _bags.Add(b); return b;
+        }
+
+        public void Clear() { _bags.Clear(); }
+        public Bag Carrying(ulong player) { foreach (var b in _bags) if (b.Carrier == player) return b; return null; }
+
+        /// <summary>Pick up the nearest bag within reach. False when the hands are full or nothing is near.</summary>
+        public bool Grab(ulong player, in CrewState at)
+        {
+            if (at.Level != CrewLevel.Cabin || Carrying(player) != null) return false;
+            Bag best = null; float bestD = GrabRadius * GrabRadius;
+            foreach (var b in _bags)
+            {
+                if (b.Carrier != 0 || b.Airborne) continue;
+                float dx = b.X - at.X, dz = b.Z - at.Z, d = dx * dx + dz * dz;
+                if (d <= bestD) { bestD = d; best = b; }
+            }
+            if (best == null) return false;
+            best.Carrier = player; best.VX = best.VZ = best.VY = 0f; return true;
+        }
+
+        /// <summary>Put the carried bag down just ahead (or where the carrier stands when ahead is a wall).</summary>
+        public bool Drop(ulong player, in CrewState at, float yawDegrees, in CrewDoors doors)
+        {
+            var b = Carrying(player); if (b == null) return false;
+            Direction(yawDegrees, out float dx, out float dz);
+            float x = at.X + dx * DropAhead, z = at.Z + dz * DropAhead;
+            if (!_world.IsWalkable(CrewLevel.Cabin, x, z, doors)) { x = at.X; z = at.Z; }
+            b.Carrier = 0; b.X = x; b.Z = z; b.Y = RestHeight; b.VX = b.VZ = b.VY = 0f; b.Airborne = false; return true;
+        }
+
+        /// <summary>Throw the carried bag the way the carrier faces. It keeps the carrier's own speed in the bus out of it (the bus is the frame).</summary>
+        public bool Throw(ulong player, in CrewState at, float yawDegrees)
+        {
+            var b = Carrying(player); if (b == null) return false;
+            Direction(yawDegrees, out float dx, out float dz);
+            b.Carrier = 0; b.X = at.X; b.Z = at.Z; b.Y = CarryHeight; b.VX = dx * ThrowSpeed; b.VZ = dz * ThrowSpeed; b.VY = ThrowLift; b.Airborne = true; return true;
+        }
+
+        static void Direction(float yawDegrees, out float dx, out float dz)
+        {
+            float r = yawDegrees * 0.0174532925f; dx = (float)System.Math.Sin(r); dz = (float)System.Math.Cos(r);
+        }
+
+        /// <summary>Advance the bags. <paramref name="carrierAt"/> says where a carrying player stands.</summary>
+        public void Step(float dt, float busAccelX, float busAccelZ, in CrewDoors doors, System.Func<ulong, (bool found, float x, float z)> carrierAt)
+        {
+            if (!(dt > 0f)) return;
+            if (dt > 0.05f) dt = 0.05f;
+            foreach (var b in _bags)
+            {
+                if (b.Carrier != 0)
+                {
+                    var p = carrierAt(b.Carrier);
+                    if (!p.found) b.Carrier = 0;                  // the carrier left: the bag stays where it was
+                    else { b.X = p.x; b.Z = p.z; b.Y = CarryHeight; }
+                    if (b.Carrier != 0) continue;
+                }
+                if (b.Airborne)
+                {
+                    b.VY -= Gravity * dt; b.Y += b.VY * dt;
+                    Move(b, b.VX * dt, b.VZ * dt, doors, bounce: true);
+                    if (b.Y <= RestHeight) { b.Y = RestHeight; b.Airborne = false; b.VX *= 0.5f; b.VZ *= 0.5f; b.VY = 0f; Landings++; }
+                    continue;
+                }
+                // on the floor: the bus pulls the floor from under it (inertia), sliding friction brings it to rest
+                float ax = -busAccelX, az = -busAccelZ, speed = (float)System.Math.Sqrt(b.VX * b.VX + b.VZ * b.VZ);
+                float push = (float)System.Math.Sqrt(ax * ax + az * az);
+                if (speed < 0.02f && push <= Friction) { b.VX = b.VZ = 0f; continue; }          // stuck by friction
+                b.VX += ax * dt; b.VZ += az * dt;
+                speed = (float)System.Math.Sqrt(b.VX * b.VX + b.VZ * b.VZ);
+                if (speed > 0f)
+                {
+                    float slow = System.Math.Min(speed, Friction * dt);
+                    b.VX -= b.VX / speed * slow; b.VZ -= b.VZ / speed * slow;
+                    float cap = MaxSlide / System.Math.Max(MaxSlide, speed); b.VX *= cap; b.VZ *= cap;
+                }
+                Move(b, b.VX * dt, b.VZ * dt, doors, bounce: false);
+            }
+        }
+
+        void Move(Bag b, float dx, float dz, in CrewDoors doors, bool bounce)
+        {
+            if (_world.IsWalkable(CrewLevel.Cabin, b.X + dx, b.Z + dz, doors)) { b.X += dx; b.Z += dz; return; }
+            // slide along a wall on whichever axis is free, otherwise stop (or bounce back a little in the air)
+            bool freeX = _world.IsWalkable(CrewLevel.Cabin, b.X + dx, b.Z, doors), freeZ = _world.IsWalkable(CrewLevel.Cabin, b.X, b.Z + dz, doors);
+            if (freeX) b.X += dx; else b.VX = bounce ? -b.VX * 0.3f : 0f;
+            if (freeZ) b.Z += dz; else b.VZ = bounce ? -b.VZ * 0.3f : 0f;
+        }
+    }
+}

@@ -61,10 +61,31 @@ namespace TerribleTransit.Game
             LuggageShown = shown;
         }
 
+        readonly List<Renderer> _floorBags = new List<Renderer>();
+        /// <summary>One case per bag lying in, carried through or flying across the cabin (placeholder boxes, not final art).</summary>
+        public void SetFloorBags(IReadOnlyList<LooseBags.Bag> bags, float floorY, Material material, float time)
+        {
+            while (_floorBags.Count < bags.Count)
+            {
+                var r = Box(Root, Vector3.zero, new Vector3(0.5f, 0.3f, 0.36f), material); r.name = "floor_bag";
+                var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", Case); r.SetPropertyBlock(block);
+                Box(r.transform, Vector3.zero, new Vector3(1.04f, 1.06f, 0.18f), material).SetPropertyBlock(StrapBlock());
+                _floorBags.Add(r);
+            }
+            for (int i = 0; i < _floorBags.Count; i++)
+            {
+                bool on = i < bags.Count; _floorBags[i].gameObject.SetActive(on); if (!on) continue;
+                var b = bags[i];
+                _floorBags[i].transform.localPosition = new Vector3(b.X, floorY + b.Y, b.Z);
+                _floorBags[i].transform.localRotation = Quaternion.Euler(b.Airborne ? time * 540f : 0f, 20f * i, b.Airborne ? time * 300f : 0f);
+            }
+        }
+        static MaterialPropertyBlock StrapBlock() { var p = new MaterialPropertyBlock(); p.SetColor("_BaseColor", Strap); return p; }
+
         static Renderer Box(Transform parent, Vector3 position, Vector3 size, Material material)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "case";
-            var c = g.GetComponent<Collider>(); c.enabled = false; Object.Destroy(c);
+            var c = g.GetComponent<Collider>(); Object.DestroyImmediate(c);      // at once: a collider that lives to the end of the frame can jolt the bus body
             g.transform.SetParent(parent, false); g.transform.localPosition = position; g.transform.localScale = size;
             var r = g.GetComponent<Renderer>(); if (material != null) r.sharedMaterial = material;
             return r;

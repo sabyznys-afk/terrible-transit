@@ -75,6 +75,9 @@ namespace TerribleTransit.Game
         /// <summary>What to tell this player about the station they asked for.</summary>
         public string Notice { get; private set; } = "";
         int _roofLost = -1;
+        /// <summary>Suitcases in the aisle: G picks one up or puts it down, T throws it. Host and solo only (see LooseBags).</summary>
+        public LooseBags Bags { get; private set; }
+        int _landings;
         StationId? _heading; float _headingFor, _noticeFor;
         const float HeadingTimeout = 25f, NoticeSeconds = 3f;
 
@@ -171,6 +174,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
+            Bags = new LooseBags(CrewWorld); SpawnBags(); _landings = 0;
             ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
 
@@ -281,6 +285,7 @@ namespace TerribleTransit.Game
 
             if (Roster.Has(Me)) Roster.Wish(Me, LocalWalk());
             _arrived.Clear();
+            Bags.Step(dt, speed * _yawRate, Lurch, Doors, id => Roster.TryGet(new PlayerId(id), out var c) ? (true, c.X, c.Z) : (false, 0f, 0f));
             Roster.Step(dt, speed * _yawRate, Lurch, Doors, StationOf, _arrived);
             foreach (var (player, station) in _arrived) Claim(player, station);
             // whoever has walked out of reach of their station has left it
@@ -455,6 +460,41 @@ namespace TerribleTransit.Game
         static StationId NextStation(StationId? now) => ShiftHud.Order[now.HasValue ? (System.Array.IndexOf(ShiftHud.Order, now.Value) + 1) % ShiftHud.Order.Length : 0];
 
         /// <summary>The action button of the manned station.</summary>
+        void SpawnBags()
+        {
+            // three cases in the aisle, wherever there is room
+            int placed = 0;
+            for (float z = 1.5f; z > -6f && placed < 3; z -= 0.5f)
+                foreach (float x in new[] { 0.1f, 0f, -0.1f })
+                    if (CrewWorld.IsWalkable(CrewLevel.Cabin, x, z, CrewDoors.Moving)) { Bags.Spawn(x, z); placed++; z -= 1.5f; break; }
+        }
+
+        bool BagHands(out CrewState me, out float yaw)
+        {
+            yaw = 0f; me = default;
+            if (Replica) { Notice = _loc.T("hud.bag_net"); _noticeFor = NoticeSeconds; return false; }
+            if (Station.HasValue || !Roster.TryGet(Me, out me)) { Notice = _loc.T("hud.bag_station"); _noticeFor = NoticeSeconds; return false; }
+            if (View.TryCrew(Me.Value, out var sight)) yaw = sight.Yaw;
+            return true;
+        }
+
+        /// <summary>G: pick up the nearest case, or put the one in your hands down.</summary>
+        public void GrabOrDropBag()
+        {
+            if (!BagHands(out var me, out float yaw)) return;
+            string say;
+            if (Bags.Carrying(Me.Value) != null) { Bags.Drop(Me.Value, me, yaw, Doors); say = "hud.bag_dropped"; }
+            else say = Bags.Grab(Me.Value, me) ? "hud.bag_grabbed" : "hud.bag_none";
+            Notice = _loc.T(say); _noticeFor = NoticeSeconds;
+        }
+
+        /// <summary>T: throw the case you carry the way you face.</summary>
+        public void ThrowBag()
+        {
+            if (!BagHands(out var me, out float yaw)) return;
+            Notice = _loc.T(Bags.Throw(Me.Value, me, yaw) ? "hud.bag_thrown" : "hud.bag_empty"); _noticeFor = NoticeSeconds;
+        }
+
         public void StationAction()
         {
             if (Replica) { Link.Send(CrewCommand.Action); return; }
@@ -512,6 +552,8 @@ namespace TerribleTransit.Game
                 if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.JoystickButton3)) StationSecondAction();
                 if (Input.GetKeyDown(KeyCode.JoystickButton5)) GoToStation(NextStation(Station));
                 if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
+                if (Input.GetKeyDown(KeyCode.G) || Input.GetKeyDown(KeyCode.JoystickButton1)) GrabOrDropBag();
+                if (Input.GetKeyDown(KeyCode.T) || Input.GetKeyDown(KeyCode.JoystickButton8)) ThrowBag();
                 if (Input.GetKeyDown(KeyCode.H)) ShiftHud.ToggleHelp();
                 if (Input.GetKeyDown(KeyCode.R) && Link == null) Restart();
             }
@@ -545,6 +587,8 @@ namespace TerribleTransit.Game
             }
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
+            BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
+            if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
             Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
