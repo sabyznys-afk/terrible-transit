@@ -1,0 +1,26 @@
+namespace TerribleTransit.Crew
+{
+    /// <summary>
+    /// Plain copy of the parts of Assets/Layout/city_bus_layout.json that walking needs.
+    /// Bus-local metres: x right (kerb and doors), y up, z forward. Field names match the JSON.
+    /// </summary>
+    public sealed class CrewLayout
+    {
+        public sealed class Solid { public string id; public float x, y, z, w, h, l; }
+        public sealed class Station { public string id; public float x, y, z; }
+        public sealed class Door { public string id; public float z, width; }
+        public sealed class Spot { public float x, z; }
+        public sealed class Hatch { public float x, z, size; }
+        public sealed class Walk { public float x0, x1, z0, z1; }
+        public sealed class Work { public float x, z; }
+
+        public float halfWidth, halfLength, floorY, roofY, crewRadius, crewHeight, zoneRadius, seatWidth, seatLength;
+        public Door[] doors;
+        public Hatch hatch;
+        public Walk roofWalk;
+        public Work roofWork;
+        public Solid[] solids, roofSolids;
+        public Station[] stations;
+        public Spot[] seats;
+    }
+}
