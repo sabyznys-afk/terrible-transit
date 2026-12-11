@@ -112,3 +112,21 @@ Not every intensity level needs a separate piece: a sensible plan is one signatu
 2. Generate a short test of the motif (30 to 60 seconds) before a full track; check recognisability, loop seam and how it sits under engine and effects.
 3. Record source, tool, plan, prompt, date and licence in `AUDIO.md` before any file is added to the project; mark the track as placeholder until it has been listened to in the game.
 4. Hook it into the existing music playback (`GameAudio`, music bus, position kept across pause).
+
+## Short versions for generators with a 1000-character limit
+Same concepts, each under 1000 characters (763, 790 and 869 counted), paste into the style field.
+
+**A: Grand Road Trip**
+```
+Original instrumental road-trip theme, warm, optimistic, quirky. 112 BPM, major key, gentle swing. Bright trumpet doubled by plucked acoustic guitar carries a singable five-note rising motif with a hop on the third note. Strummed guitar, upright bass, brushed drums, tambourine, warm organ, glockenspiel, small strings. A ratchet and tiny bicycle bell keep time like the vehicle itself. Start with guitar and ratchet, trumpet states the motif, then band and strings lift it. One comic stumble: a shortened bar, a one-beat pause, then recovery. Dynamics rise over 90 seconds then fall back. 3 minutes, seamless loop, no fade, no ending. Warm analogue mix, room for sound effects. Instrumental only, no vocals. Original, no resemblance to any existing song or game.
+```
+
+**B: Toybox Transit**
+```
+Original instrumental theme with a handmade toy-workshop sound. Marimba, vibraphone, celesta and music box play a catchy six-note hook with one off-beat accent. Pizzicato strings, wood blocks, tin percussion, rubbery wobbling synth bass, finger clicks, wind-up motor texture. 104 BPM, bright major key, surprising chord changes, a recurring 7/8 bar gives a quirky limp. Whimsical but sophisticated, not a nursery rhyme, no cartoon boings. Hook alone first, then bass and pizzicato, one-beat stop-time breaks, a bridge that slows like a toy running down and winds back up. Density changes every eight bars. 2 to 3 minutes, seamless loop, no fade, no ending. Clean modern mix, crisp, room for sound effects. Instrumental only, no vocals. Original, no resemblance to any existing song or game.
+```
+
+**C: Chaotic Comedy Roadshow**
+```
+Original instrumental comic-caper road-show theme, bouncy, energetic, warm humour. 128 BPM, short-long swing, major key with bluesy notes. Trumpet, trombone with playful slides, sousaphone bass, clarinet, bassoon, stomping drums, hand claps, washboard, cowbell, offbeat upright piano, a few pizzicato strings. A rattling ratchet runs under the groove like the vehicle playing along. A four-note brass motif (two quick notes, a held note, a downward slide) returns on a different instrument in every section. One small surprise every 16 bars: a one-beat stop with an early drum fill, a descending bassoon line, or two bars of half-time. Must stay pleasant after many repeats. 2 to 3 minutes, seamless loop, no fade, no ending. Tight live-band mix, room for sound effects. Instrumental only, no vocals, no honk gags. Original, no resemblance to any existing song or game.
+```
