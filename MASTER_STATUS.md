@@ -16,9 +16,9 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 | Area | Status | Notes |
 |---|---|---|
 | Demo scene `Game/Assets/Scenes/Demo.unity` + Windows build | IN PROGRESS | One route (Downtown Loop), 14.5 m bus, 8 stations, animated passengers, HUD (English, Czech). Art is candidate, none is production |
-| LAN multiplayer (own UDP transport, host decides) | IN PROGRESS | Tested on one PC only, with simulated loss, delay and jitter. `two_pc.ps1` is ready for the two-computer check, which has not been run. No encryption, prediction, reconnect, late join or host migration |
+| LAN multiplayer (own UDP transport, host decides) | IN PROGRESS | Tested on one PC only, with simulated loss, delay and jitter. `two_pc.ps1` is ready for the two-computer check, which has not been run. Own walking is predicted, the bus is not. No encryption, reconnect, late join or host migration |
 | Menu and lobby (F02) | READY FOR REVIEW | `129b60c`; automated tests only, nobody has used it by hand |
-| Walking crew (BL-03) | READY FOR REVIEW | Automated tests and eight processes on one PC; not tried by hand. Roof luggage is strapped at the rack. Placeholder figures, no client prediction |
+| Walking crew (BL-03) | READY FOR REVIEW | Automated tests and eight processes on one PC; not tried by hand. Roof luggage is strapped at the rack. Placeholder figures |
 | Results and progression in the demo | IN PROGRESS | Stars, pay, four stages, DR-0006 rule. Provisional numbers; E01 open, E02 not built |
 | Sound | NOT STARTED | Audio logic exists (H01, H03); no audio files, nothing plays |
 | Steam (A01) | NOT STARTED | |

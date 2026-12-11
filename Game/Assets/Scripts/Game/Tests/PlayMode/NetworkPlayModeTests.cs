@@ -69,6 +69,7 @@ namespace TerribleTransit.Game.PlayModeTests
 
             const int port = 47813;
             host.Net.JitterMs = 40;                             // packets overtake each other, none is lost
+            host.Net.DelayMs = client.Net.DelayMs = 150;        // a long way apart: 0.3 s there and back
             Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna"));
             Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
             yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
@@ -96,9 +97,17 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsTrue(host.Roster.TryGet(client.Me, out var there) && host.CrewWorld.CanUseStation(there, StationId.DoorOperator), "the host put them at the doors");
 
             // walking with the keys travels to the host and back (away from the station, which leaves it)
+            yield return new WaitForSecondsRealtime(1f);                // standing still, both sides agree
+            Vector2 Own() { Assert.IsTrue(client.View.TryCrew(client.Me.Value, out var c)); return new Vector2(c.X, c.Z); }
+            var stood = Own();
             client.WalkControls = () => new TerribleTransit.Crew.CrewInput { MoveZ = -1f };
+            yield return new WaitForSeconds(0.15f);
+            Assert.Greater(Vector2.Distance(Own(), stood), 0.08f, "your own step shows at once, not a round trip later");
             yield return Until(() => !host.StationOf(client.Me).HasValue, "the client walks away from the doors");
             client.WalkControls = () => default;
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.IsTrue(host.Roster.TryGet(client.Me, out var stopped));
+            Assert.Less(Vector2.Distance(Own(), new Vector2(stopped.X, stopped.Z)), 0.1f, "and afterwards both agree where you ended up");
             client.TakeStation(StationId.DoorOperator);
             yield return Until(() => host.StationOf(client.Me) == StationId.DoorOperator && client.Station == StationId.DoorOperator, "and walks back");
 

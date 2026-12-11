@@ -15,9 +15,10 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8
 - [ ] **G01 production art:** bus, passengers, city revision, HUD ([tracker](Documentation/ART_PRODUCTION_TRACKER.md)). Nothing is production until it passes all seven gates and you approve it.
 - [x] **Playing together over a local network:** host and up to seven clients, new HUD in the G01 style, English and Czech ([net check](Tools/Validation/net_smoke.py), [performance](Reports/perf_demo.md)). Tested as eight programs on one PC only.
 - [x] **Delay and jitter simulation; a lost-state bug it found is fixed.**
-- [ ] **Multiplayer next:** two real computers (script ready: `Tools/Validation/two_pc.ps1`); prediction of your own walking; reconnect after a dropped link; client-side smoothing of passengers and prediction for the driver (A04); Steam transport (A01).
+- [x] **A joined player's own walking answers at once** (prediction, tested with a 0.3 s round trip; not felt by a person yet).
+- [ ] **Multiplayer next:** two real computers (script ready: `Tools/Validation/two_pc.ps1`); reconnect after a dropped link; client-side smoothing of passengers and prediction for the driver (A04); Steam transport (A01).
 - [x] **Walking crew (BL-03):** walking, collisions, doors, ladder, first person, shown to all players. Tested by automation only.
-- [ ] **Walking crew, still to do:** try it by hand; crew models and animations (passenger rig for now); client-side prediction; passengers as obstacles.
+- [ ] **Walking crew, still to do:** try it by hand; crew models and animations (passenger rig for now); passengers as obstacles.
 - [x] **Roof work and feedback:** luggage is shown on the rack and strapped from there; messages when a station is taken or you are walking to it; gamepad ladder (LB) and view (right stick press), not tried with a real gamepad; first-person look up and down.
 - [ ] **Your call after trying it:** recommendations R1 to R5 in the [balance review](Documentation/PROGRESSION_BALANCE.md).
 - [ ] **Your call after trying it:** two people cannot pass each other in the rear aisle. A number-key walk squeezes past when stuck; walking by hand does not.

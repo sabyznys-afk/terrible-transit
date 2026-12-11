@@ -127,6 +127,7 @@ namespace TerribleTransit.Game
             _loc.Language = Settings.EffectiveLanguage;
 
             CrewWorld = new CrewWorld(CrewLayoutJson.Parse(BusLayoutData.text));
+            _own = new OwnWalk(CrewWorld);
             FindStops();
             RouteScenery.Build(_route, _stopDistances, StreetLayout.text, StreetModules, RoadMaterial, GroundMaterial);
 
@@ -189,7 +190,7 @@ namespace TerribleTransit.Game
         {
             if (Bus != null && StationOf(Me).HasValue) TakeStationFor(Me, null);
             if (Me != me) Roster?.Remove(Me);
-            Link = link; Me = me;
+            Link = link; Me = me; _own.Forget();
             if (link == null) return;
             _input.Adapter.LocalPlayer = me;
             Bus.GetComponent<DriverHudPresenter>().LocalPlayer = me;
@@ -302,6 +303,20 @@ namespace TerribleTransit.Game
             }
             if (Station == StationId.Driver) { input.MoveX = 0f; input.MoveZ = 0f; }
             return input;
+        }
+
+        OwnWalk _own;
+
+        /// <summary>Called by CrewLink on a client when the host's crew positions have just been read into the view.</summary>
+        public void HostCrewArrived() { if (View.TryCrew(Me.Value, out var mine)) _own.Heard(mine); }
+
+        CrewDoors SeenDoors
+        {
+            get
+            {
+                bool stopped = View.SpeedKph / 3.6f < DemoShift.DockSpeedMps, open = View.Door == DoorState.Open;
+                return stopped ? CrewDoors.Stopped(open, open) : CrewDoors.Moving;
+            }
         }
 
         public void AddCrew(PlayerId player) { Roster?.Add(player); }
@@ -513,6 +528,7 @@ namespace TerribleTransit.Game
             }
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
+            if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
             bool cutaway = !FirstPerson && !OnRoof;
             if (cutaway != BusArt.Cutaway) BusArt.SetCutaway(cutaway);

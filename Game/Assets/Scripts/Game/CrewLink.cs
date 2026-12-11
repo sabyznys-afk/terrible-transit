@@ -128,7 +128,7 @@ namespace TerribleTransit.Game
             ushort number = (ushort)(payload.Array[payload.Offset] | (payload.Array[payload.Offset + 1] << 8));
             if (CrewStatesReceived > 0 && (short)(number - _crewSeen) <= 0) return;      // older than what is on screen
             var bytes = new byte[payload.Count - 2]; Buffer.BlockCopy(payload.Array, payload.Offset + 2, bytes, 0, bytes.Length);
-            if (_game.View.DecodeCrew(bytes)) { _crewSeen = number; CrewStatesReceived++; }
+            if (_game.View.DecodeCrew(bytes)) { _crewSeen = number; CrewStatesReceived++; _game.HostCrewArrived(); }
         }
 
         // The transport keeps one order for its whole sequenced channel, so only one kind of state may use it

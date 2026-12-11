@@ -37,6 +37,6 @@ Test runs and task-by-task status: [MASTER_STATUS.md](../MASTER_STATUS.md). This
 ## Next gates
 1. The owner plays the demo (keyboard and gamepad).
 2. `Tools/Validation/two_pc.ps1` between two computers.
-3. Client-side prediction of one's own walking.
+3. Driver prediction for a joined player (A04).
 4. Steam transport spike (A01): needs a Steamworks account and App ID.
 5. Do not promise a public release by 8 Jan 2027 (planning estimate, not re-checked).
