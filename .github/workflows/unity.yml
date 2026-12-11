@@ -4,6 +4,8 @@ name: unity
 on: { pull_request: { paths: ['Game/**', 'Tools/Build/**'] }, merge_group: {} }
 jobs:
   compile-and-editmode:
+    # never run a pull request from a fork on the self-hosted machine: the repository is public
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, windows, unity]
     timeout-minutes: 45
     steps:
