@@ -67,3 +67,4 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 - [ ] Allow switching Unity input handling to "Both", so gamepad and new Input System code can compile
 - [ ] Steamworks app and AppID (I01)
 - [ ] Art and audio assets
+- [ ] **Ragdoll into the game (blocker measured by reading code, 2026-12-11):** the ragdoll is 16 primitive capsules/boxes without a skinned mesh, the shown passengers and crew are `PassengerFigure`/`CrewFigures` meshes driven by animation poses, and the visual bus has no floor/wall colliders for a dynamic body. Needs: (1) a mesh bound to the 16 bones or a swap to capsule-bodied figures, (2) a collider shell for the bus interior that moves with the bus, (3) a trigger from `ShiftView.Lurch` above `PassengerCrowd.FallMps2` for standing passengers (the animated `fall` pose exists), (4) a replicated start/recover event, not per-frame bones. Not started.

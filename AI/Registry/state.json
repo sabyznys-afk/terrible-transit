@@ -1,11 +1,13 @@
 {
  "A02": {
   "agent": "claude-code",
-  "status": "in_progress"
+  "status": "in_progress",
+  "evidence": "Implemented+automated-tested incl. joining a running shift (1254624). Rejoin tokens never reach the client: identity restore missing."
  },
  "A09": {
   "agent": "claude-code",
-  "status": "in_progress"
+  "status": "in_progress",
+  "evidence": "Implemented+automated-tested (delay/jitter/loss/outage, 8 processes on ONE PC). Not run on two physical PCs."
  },
  "B01": {
   "agent": "claude-code",
@@ -33,7 +35,8 @@
  },
  "C02": {
   "agent": "claude-code",
-  "status": "in_progress"
+  "status": "in_progress",
+  "evidence": "Ragdoll integrated into main (c4f15c2), 12/12 PhysX tests. NOT integrated into the playable game, not replicated, not manually tested."
  },
  "C04": {
   "agent": "claude-code",
@@ -105,7 +108,8 @@
  },
  "H01": {
   "agent": "claude-code",
-  "status": "in_progress"
+  "status": "in_progress",
+  "evidence": "Placeholder procedural sound layer in game (9253e63), automated-tested without an audio device. Never listened to; no recorded sounds, no AudioMixer asset, no music."
  },
  "H03": {
   "agent": "claude-code",
