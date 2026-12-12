@@ -37,11 +37,14 @@ namespace TerribleTransit.Game
             Slab("ceiling", new Vector3(0f, floor + WallHeight + WallThickness * 0.5f, 0f), new Vector3(2f * w, WallThickness, 2f * l));
         }
 
+        static PhysicsMaterial _shellMat;
+        static PhysicsMaterial ShellMaterial => _shellMat != null ? _shellMat : _shellMat = new PhysicsMaterial("BusShell") { dynamicFriction = 0.7f, staticFriction = 0.7f, bounciness = 0f, hideFlags = HideFlags.HideAndDontSave };
+
         void Slab(string name, Vector3 centre, Vector3 size)
         {
             var g = new GameObject(name); g.transform.SetParent(_go.transform, false); g.transform.localPosition = centre;
             var c = g.AddComponent<BoxCollider>(); c.size = size;
-            c.sharedMaterial = new PhysicsMaterial("BusShell") { dynamicFriction = 0.7f, staticFriction = 0.7f, bounciness = 0f, hideFlags = HideFlags.HideAndDontSave };
+            c.sharedMaterial = ShellMaterial;
         }
 
         /// <summary>Call once per FixedUpdate with the bus pose of THIS physics step.</summary>

@@ -61,7 +61,7 @@ namespace TerribleTransit.Game
         /// <summary>Put the carried bag down just ahead (or where the carrier stands when ahead is a wall).</summary>
         public bool Drop(ulong player, in CrewState at, float yawDegrees, in CrewDoors doors)
         {
-            var b = Carrying(player); if (b == null) return false;
+            var b = Carrying(player); if (b == null || at.Level != CrewLevel.Cabin) return false;       // no bags up the ladder
             Direction(yawDegrees, out float dx, out float dz);
             float x = at.X + dx * DropAhead, z = at.Z + dz * DropAhead;
             if (!_world.IsWalkable(CrewLevel.Cabin, x, z, doors)) { x = at.X; z = at.Z; }
@@ -71,7 +71,7 @@ namespace TerribleTransit.Game
         /// <summary>Throw the carried bag the way the carrier faces. It keeps the carrier's own speed in the bus out of it (the bus is the frame).</summary>
         public bool Throw(ulong player, in CrewState at, float yawDegrees)
         {
-            var b = Carrying(player); if (b == null) return false;
+            var b = Carrying(player); if (b == null || at.Level != CrewLevel.Cabin) return false;
             Direction(yawDegrees, out float dx, out float dz);
             b.Carrier = 0; b.X = at.X; b.Z = at.Z; b.Y = CarryHeight; b.VX = dx * ThrowSpeed; b.VZ = dz * ThrowSpeed; b.VY = ThrowLift; b.Airborne = true; return true;
         }
@@ -91,7 +91,7 @@ namespace TerribleTransit.Game
                 if (b.Carrier != 0)
                 {
                     var p = carrierAt(b.Carrier);
-                    if (!p.found) b.Carrier = 0;                  // the carrier left: the bag stays where it was
+                    if (!p.found) { b.Carrier = 0; b.Y = RestHeight; b.VX = b.VZ = b.VY = 0f; b.Airborne = false; }     // the carrier left: the bag drops where it was
                     else { b.X = p.x; b.Z = p.z; b.Y = CarryHeight; }
                     if (b.Carrier != 0) continue;
                 }

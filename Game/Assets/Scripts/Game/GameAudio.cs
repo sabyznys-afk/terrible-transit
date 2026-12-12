@@ -14,7 +14,7 @@ namespace TerribleTransit.Game
     public sealed class GameAudio : MonoBehaviour
     {
         public const int Voices = 12;
-        static readonly int[] Priority = { 6, 6, 4, 5, 5, 6, 5, 5, 7, 3, 8, 1, 4, 7 };       // by GameSound
+        static readonly int[] Priority = { 6, 6, 4, 5, 5, 6, 5, 5, 7, 3, 8, 1, 4, 7, 3, 7, 6, 3 };       // by GameSound (Thud, RoadWarn, RoadHit, BagWhoosh appended)
 
         readonly Dictionary<GameSound, AudioClip> _clips = new Dictionary<GameSound, AudioClip>();
         readonly Dictionary<GameLoop, AudioClip> _loops = new Dictionary<GameLoop, AudioClip>();
@@ -37,6 +37,12 @@ namespace TerribleTransit.Game
         /// <summary>Where the music loop is, seconds (it must not fall back to 0 when a menu closes).</summary>
         public float PlaybackTime { get; private set; }
         public int ActiveVoices => _limiter.Active;
+        /// <summary>Engine load now, -1 (braking) .. 1 (full throttle): the smoothed acceleration of the bus. For tests and debugging.</summary>
+        public float EngineLoad { get; private set; }
+        /// <summary>Entries in the priority table; must equal the number of <see cref="GameSound"/> values (a test checks it).</summary>
+        public static int PriorityCount => Priority.Length;
+        public const float FullThrottleMps2 = 3f, LoadSmoothSeconds = 0.25f;
+        float _lastMps; bool _hasLastMps;
 
         public static GameAudio Create(Transform parent)
         {
@@ -117,7 +123,7 @@ namespace TerribleTransit.Game
         {
             if (AutomatedRun && AudioListener.volume != 0f) AudioListener.volume = 0f;
             Release();
-            if (!inShift) { _cues.Reset(); _steps.Reset(); Loops(null, 0f); return; }
+            if (!inShift) { _cues.Reset(); _steps.Reset(); _hasLastMps = false; Loops(null, 0f, dt); return; }
 
             _events.Clear(); _cues.Read(v, _events);
             foreach (var e in _events) Play(e);
@@ -129,15 +135,35 @@ namespace TerribleTransit.Game
                 if (who == me.Value) Play(GameSound.Footstep);
                 else Play(GameSound.Footstep, busBody.TransformPoint(new Vector3(c.X, floorY, c.Z)));
             }
-            Loops(v, v.SpeedKph / 3.6f);
+            Loops(v, v.SpeedKph / 3.6f, dt);
         }
 
-        void Loops(ShiftView v, float speedMps)
+        /// <summary>
+        /// The engine's target pitch and volume: the speed curve as before, plus the load. Pushing (load &gt; 0) revs it up and makes it
+        /// louder; braking (load &lt; 0) lets it fall a little. A blown fuse stays at the old low volume. Pure, so a test can call it.
+        /// </summary>
+        public static void EngineResponse(float speedMps, float loadMinus1To1, bool fuseBlown, out float pitch, out float volume)
+        {
+            float speed01 = Mathf.Clamp01(float.IsNaN(speedMps) ? 0f : speedMps / 18f), load = float.IsNaN(loadMinus1To1) ? 0f : Mathf.Clamp(loadMinus1To1, -1f, 1f);
+            pitch = Mathf.Clamp(Mathf.Lerp(0.8f, 2.0f, speed01) + 0.18f * load, 0.6f, 2.2f);
+            volume = fuseBlown ? 0.2f : Mathf.Clamp01(0.25f + 0.5f * speed01 + 0.2f * Mathf.Max(load, 0f) - 0.05f * Mathf.Max(-load, 0f));
+        }
+
+        void Loops(ShiftView v, float speedMps, float dt)
         {
             bool on = v != null && !Paused;
+            // load = smoothed acceleration; no allocation, one exponential per frame. The first frame after a menu or restart only sets the baseline.
+            if (v == null || !_hasLastMps) { EngineLoad = 0f; }
+            else if (dt > 0f)
+            {
+                float accel = Mathf.Clamp((speedMps - _lastMps) / dt / FullThrottleMps2, -1f, 1f);
+                EngineLoad = Mathf.Lerp(EngineLoad, float.IsNaN(accel) ? 0f : accel, 1f - Mathf.Exp(-dt / LoadSmoothSeconds));
+            }
+            _lastMps = speedMps; _hasLastMps = v != null;
             float speed01 = Mathf.Clamp01(speedMps / 18f);
-            EnginePitch = Mathf.Lerp(0.8f, 2.0f, speed01);
-            EngineVolume = on ? (v.FuseBlown ? 0.2f : 0.25f + 0.5f * speed01) : 0f;
+            EngineResponse(speedMps, EngineLoad, v != null && v.FuseBlown, out float pitch, out float volume);
+            EnginePitch = pitch;
+            EngineVolume = on ? volume : 0f;
             Drive(_engine, on, EngineVolume * BusGain(AudioBusId.Sfx), EnginePitch);
             Drive(_ambience, on, (0.5f + 0.5f * speed01) * BusGain(AudioBusId.Ambience), 1f);
 

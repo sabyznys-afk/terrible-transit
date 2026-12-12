@@ -166,6 +166,7 @@ namespace TerribleTransit.Game
         public void SpawnBus(IInputService input)
         {
             if (_world != null) DestroyImmediate(_world);
+            _restartAsk = -100f;
             _world = new GameObject("BusWorld");
             LocalInput = input;
 
@@ -207,7 +208,8 @@ namespace TerribleTransit.Game
         public void Restart() => SpawnBus(PlayerControls());
 
         public const float RestartConfirmSeconds = 3f, PadLookDegPerSec = 110f;
-        static float PadAxis(string name) { try { return Input.GetAxisRaw(name); } catch (System.ArgumentException) { return 0f; } }
+        static bool _padAxesMissing;
+        static float PadAxis(string name) { if (_padAxesMissing) return 0f; try { return Input.GetAxisRaw(name); } catch (System.ArgumentException) { _padAxesMissing = true; return 0f; } }
         float _restartAsk = -100f;
         /// <summary>The R key throws the whole shift away, so the first press only asks; a second press within a few seconds does it.</summary>
         public bool ConfirmRestart(float now)
@@ -520,7 +522,8 @@ namespace TerribleTransit.Game
         public void ThrowBag()
         {
             if (!BagHands(out var me, out float yaw)) return;
-            Notice = _loc.T(Bags.Throw(Me.Value, me, yaw) ? "hud.bag_thrown" : "hud.bag_empty"); _noticeFor = NoticeSeconds;
+            bool thrown = Bags.Throw(Me.Value, me, yaw); if (thrown) View.BagThrows++;
+            Notice = _loc.T(thrown ? "hud.bag_thrown" : "hud.bag_empty"); _noticeFor = NoticeSeconds;
         }
 
         public void StationAction()
@@ -603,22 +606,22 @@ namespace TerribleTransit.Game
         }
 
         // The bus moves in FixedUpdate (or with network messages); the picture eases between poses so it stays smooth.
-        void Announce(string key, GameSound sound) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; Audio.Play(sound); }
+        void Announce(string key, GameSound? sound = null) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; if (sound.HasValue) Audio.Play(sound.Value); }
 
-        void OnEventWarned(ShiftEvent e) => Announce(ShiftEvents.Key(e, "warn"), GameSound.Warning);
+        void OnEventWarned(ShiftEvent e) { Announce(ShiftEvents.Key(e, "warn")); View.RoadWarnings++; }
 
         void OnEventHappened(ShiftEvent e)
         {
             if (e.Outcome == ShiftEventOutcome.Avoided) { Announce(ShiftEvents.Key(e, "avoided"), GameSound.StopChime); return; }
             if (e.Kind == ShiftEventKind.Pothole) { Suspension.PitchRate += 14f * e.Effect; Suspension.RollRate += 9f * e.Effect; }      // the body bounces on its springs
-            Announce(ShiftEvents.Key(e, "hit"), e.Kind == ShiftEventKind.Pothole ? GameSound.Bump : e.Kind == ShiftEventKind.BlownFuse || e.Kind == ShiftEventKind.FlatTyre ? GameSound.Fuse : GameSound.Warning);
+            Announce(ShiftEvents.Key(e, "hit")); View.RoadHits++;
         }
 
         /// <summary>Tilt the body with the acceleration it has and remember the sideways push for the riders.</summary>
         void RideOnSprings()
         {
             float dt = Time.deltaTime; if (dt <= 0f) return;
-            var forward = BusVisual.rotation * Quaternion.Inverse(_tilt) * Vector3.forward;
+            var forward = BusVisual.rotation * Vector3.forward;                    // the pose was just set without the tilt, in every mode
             float turn = Vector3.SignedAngle(_seenForward, forward, Vector3.up) * Mathf.Deg2Rad / dt;
             _seenForward = forward; _seenYawRate = Mathf.Lerp(_seenYawRate, Mathf.Clamp(turn, -1.5f, 1.5f), 1f - Mathf.Exp(-8f * dt));
             // sideways push = the turn of the route (speed x yaw rate) plus the lane change the driver steers (change of the sideways speed)
@@ -656,9 +659,10 @@ namespace TerribleTransit.Game
             RideOnSprings();
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
-            BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
+            BusArt.SetFloorBags(Replica ? System.Array.Empty<LooseBags.Bag>() : Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);     // a client has no bags yet (not replicated): none is drawn
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
             Crowd.Lateral = LateralAccel; Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
+            View.Tumbles = Crowd.Tumbles;
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }

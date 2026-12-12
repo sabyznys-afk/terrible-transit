@@ -21,7 +21,7 @@ namespace TerribleTransit.Game
         /// <summary>Falls that were played as a ragdoll, and how many of the riders are tumbling right now.</summary>
         public int Tumbles { get; private set; }
         public int TumblingNow { get { int n = 0; foreach (var r in _riders.Values) if (r.Tumble != null && r.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll) n++; return n; } }
-        Transform _bus, _world; bool _doorOpen;
+        Transform _bus, _world; bool _doorOpen; float _viewLurch;
         /// <summary>Riders that stood waiting at a closed door while leaving (for tests and audio).</summary>
         public int WaitedAtDoor { get; private set; }
 
@@ -69,7 +69,7 @@ namespace TerribleTransit.Game
         /// <summary>One frame. Draws whoever the view lists; a rider who is no longer listed walks out of the bus.</summary>
         public void Tick(float dt, ShiftView view, Transform bus, Transform world, System.Func<int, int, Pose> waitingSpot)
         {
-            _bus = bus; _world = world; _doorOpen = view.Door == TerribleTransit.Stations.DoorState.Open;
+            _viewLurch = view.Lurch; _bus = bus; _world = world; _doorOpen = view.Door == TerribleTransit.Stations.DoorState.Open;
             var seen = _seen; seen.Clear();
             var queue = _queue; queue.Clear();
             foreach (var a in view.Passengers)
@@ -191,7 +191,7 @@ namespace TerribleTransit.Game
         {
             if (Physics == null || _bus == null || _world == null) return false;
             if (r.Tumble == null) { r.Tumble = r.Root.GetComponent<SkeletonRagdoll>(); if (r.Tumble == null) r.Tumble = r.Root.gameObject.AddComponent<SkeletonRagdoll>(); }
-            var a = _bus.forward * lurch + _bus.right * Lateral;                     // the push the rider feels the other way round: they keep going
+            var a = _bus.forward * _viewLurch + _bus.right * Lateral;                     // the push the rider feels the other way round: they keep going
             var shove = a.sqrMagnitude > 1e-4f ? -a.normalized * Mathf.Min(a.magnitude, 8f) * 8f : Vector3.zero;
             return r.Tumble.Knock(_world, Physics.Velocity, shove + Vector3.up * 12f);
         }
@@ -200,7 +200,7 @@ namespace TerribleTransit.Game
         bool TickTumble(Rider r)
         {
             var t = r.Tumble; if (t == null || t.Current != SkeletonRagdoll.Phase.Ragdoll) return false;
-            if (t.ReadyToRecover) { var f = r.Figure; t.Recover(_bus, Physics.HalfWidth, Physics.HalfLength, _ => f.Play(PassengerPose.get_up, 1.3f)); return false; }
+            if (t.IsReadyToRecover(Physics.Velocity)) { var f = r.Figure; t.Recover(_bus, Physics.HalfWidth, Physics.HalfLength, _ => f.Play(PassengerPose.get_up, 1.3f)); return false; }
             return true;
         }
 

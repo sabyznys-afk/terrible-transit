@@ -78,6 +78,18 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Sim(0.5f);
         }
 
+        [Test] public void A_Bag_Cannot_Be_Put_Down_Or_Thrown_From_The_Roof_And_Drops_When_Its_Carrier_Vanishes()
+        {
+            var world = new CrewWorld(CrewLayoutJson.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Layout/city_bus_layout.json"))));
+            var bags = new LooseBags(world); var bag = bags.Spawn(0.1f, 0f); const ulong me = 9;
+            Assert.IsTrue(bags.Grab(me, new CrewState { Active = true, Level = CrewLevel.Cabin, X = 0.1f, Z = 0.3f }));
+            var roof = new CrewState { Active = true, Level = CrewLevel.Roof, X = 0.1f, Z = 0.3f };
+            Assert.IsFalse(bags.Drop(me, roof, 0f, CrewDoors.Moving), "no putting a case down on the roof"); Assert.IsFalse(bags.Throw(me, roof, 0f), "no throwing from up there"); Assert.IsNotNull(bags.Carrying(me));
+            bags.Step(0.02f, 0f, 0f, CrewDoors.Moving, id => (true, 0.1f, 0.3f)); Assert.AreEqual(LooseBags.CarryHeight, bag.Y, 1e-4f);
+            bags.Step(0.02f, 0f, 0f, CrewDoors.Moving, id => (false, 0f, 0f));
+            Assert.IsNull(bags.Carrying(me), "the carrier is gone"); Assert.AreEqual(LooseBags.RestHeight, bag.Y, 1e-4f, "the case lies on the floor, it does not hang in the air");
+        }
+
         [Test] public void A_Lying_Case_Slides_Under_Hard_Braking_But_Not_Under_Gentle_Driving()
         {
             var world = new CrewWorld(CrewLayoutJson.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Layout/city_bus_layout.json"))));
@@ -128,12 +140,12 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNull(g.GetComponentInParent<DemoGame>(), "the tumbling figure left the moving bus hierarchy"); Assert.AreSame(world, g.transform.parent);
             _drive.Throttle = 0f; _drive.Brake = 1f;                                                               // and the bus brakes hard while they lie there
             float lowest = standing; string outside = null;
-            for (float end = Time.time + 6f; Time.time < end && !rd.ReadyToRecover;)
+            for (float end = Time.time + 6f; Time.time < end && !rd.IsReadyToRecover(shell.Velocity);)
             {
                 yield return new WaitForFixedUpdate(); ps.Simulate(Time.fixedDeltaTime); yield return null; var p = bus.InverseTransformPoint(rd.Pelvis.position); lowest = Mathf.Min(lowest, Height());
                 if (outside == null && (Mathf.Abs(p.x) > layout.halfWidth + 0.05f || Mathf.Abs(p.z) > layout.halfLength + 0.05f || p.y < layout.floorY - 0.3f)) outside = $"t={Elapsed(rd):F2}s ray {Ray(ps, bus)} follows {shell.Follows} target {shell.LastTarget} v {shell.Velocity} shellRb {shell.Root.GetComponent<Rigidbody>().position} shell {shell.Root.position} bus {bus.position} floorBounds {shell.Root.Find("floor").GetComponent<Collider>().bounds} bodyKinematic {rd.Pelvis.GetComponent<Rigidbody>().isKinematic} layerPelvis {rd.Pelvis.gameObject.layer} shellLayer {shell.Root.Find("floor").gameObject.layer} local pelvis {p} floorY {layout.floorY} half {layout.halfWidth}x{layout.halfLength} speed {_game.View.SpeedKph:F1}";
             }
-            Assert.IsTrue(rd.ReadyToRecover, "settled or timed out"); Assert.Less(lowest, 0.4f, "the body ended up on the floor, not standing"); Assert.IsNull(outside, "never left the cabin or fell through the floor");
+            Assert.IsTrue(rd.IsReadyToRecover(shell.Velocity), "settled or timed out"); Assert.Less(lowest, 0.4f, "the body ended up on the floor, not standing"); Assert.IsNull(outside, "never left the cabin or fell through the floor");
             rd.Recover(bus, layout.halfWidth, layout.halfLength, a => a.CrossFadeInFixedTime("get_up", 0.1f));
             Assert.AreEqual(SkeletonRagdoll.Phase.Blending, rd.Current); Assert.IsTrue(rd.GetComponent<Animator>().enabled);
             Assert.AreSame(bus, g.transform.parent); Assert.AreEqual(0, g.GetComponentsInChildren<Rigidbody>().Length, "the physics parts are gone again");

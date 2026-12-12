@@ -115,16 +115,16 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>The rig lay still long enough (or long enough at all) to get up.</summary>
-        public bool ReadyToRecover
+        public bool ReadyToRecover => IsReadyToRecover(Vector3.zero);
+
+        /// <summary>Same, but "lying still" is measured against the floor: pass the velocity of the bus (the shell) so a body at rest on a moving bus counts as settled.</summary>
+        public bool IsReadyToRecover(Vector3 floorVelocity)
         {
-            get
-            {
-                if (Current != Phase.Ragdoll) return false;
-                if (Elapsed >= MaxSeconds) return true;
-                if (Elapsed < MinSeconds) return false;
-                foreach (var p in _parts) if (p.Body != null && p.Body.linearVelocity.sqrMagnitude > SettledSpeed * SettledSpeed) return false;
-                return true;
-            }
+            if (Current != Phase.Ragdoll) return false;
+            if (Elapsed >= MaxSeconds) return true;
+            if (Elapsed < MinSeconds) return false;
+            foreach (var p in _parts) if (p.Body != null && (p.Body.linearVelocity - floorVelocity).sqrMagnitude > SettledSpeed * SettledSpeed) return false;
+            return true;
         }
 
         /// <summary>Remove the physics, stand the figure up where the pelvis lies (inside the cabin), play the get-up and blend into it.</summary>
@@ -133,6 +133,8 @@ namespace TerribleTransit.Game
             if (Current != Phase.Ragdoll) return;
             var wp = new Vector3[_parts.Count]; var wr = new Quaternion[_parts.Count];
             for (int i = 0; i < _parts.Count; i++) { wp[i] = _parts[i].Bone.position; wr[i] = _parts[i].Bone.rotation; }
+            if (bus == null) bus = _home;
+            if (bus == null) bus = transform;                                  // nothing to stand in: stay where the pelvis lies
             var pelvisLocal = bus.InverseTransformPoint(_parts[0].Bone.position);
             TearDown();
             transform.SetParent(bus != null ? bus : _home, false);

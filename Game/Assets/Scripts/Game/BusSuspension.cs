@@ -18,7 +18,7 @@ namespace TerribleTransit.Game
         /// <summary>Spring: natural frequency rad/s and damping ratio (0.6 settles with one small overshoot).</summary>
         public const float Omega = 7f, Damping = 0.6f;
 
-        /// <summary>Body angles, degrees: positive pitch = nose down, positive roll = right side down.</summary>
+        /// <summary>Body angles, degrees: positive pitch = nose down, positive roll = right side UP (a right turn gives positive roll).</summary>
         public float Pitch, Roll, PitchRate, RollRate;
         /// <summary>1 = full motion; less for players who asked for a steadier picture.</summary>
         public float Scale = 1f;
@@ -30,8 +30,8 @@ namespace TerribleTransit.Game
             if (float.IsNaN(longAccel) || float.IsInfinity(longAccel)) longAccel = 0f;
             if (float.IsNaN(lateralAccel) || float.IsInfinity(lateralAccel)) lateralAccel = 0f;
             float pitchTo = Mathf.Clamp(-longAccel * PitchPerAccel, -MaxPitch, MaxPitch) * Scale;
-            // the body leans to the outside of the corner: a right turn (acceleration to the right) lifts the right side
-            float rollTo = Mathf.Clamp(-lateralAccel * RollPerAccel, -MaxRoll, MaxRoll) * Scale;
+            // the body leans to the OUTSIDE of the corner: a right turn throws the weight left and lifts the right side. Positive roll is a turn about +z, which lifts +x.
+            float rollTo = Mathf.Clamp(lateralAccel * RollPerAccel, -MaxRoll, MaxRoll) * Scale;
             int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.01f)); float h = dt / steps;     // small steps keep the spring stable at any frame rate
             for (int i = 0; i < steps; i++)
             {

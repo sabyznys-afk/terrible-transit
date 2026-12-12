@@ -5,7 +5,9 @@ using UnityEngine;
 namespace TerribleTransit.Game
 {
     /// <summary>Every one-shot sound the game can ask for.</summary>
-    public enum GameSound { DoorOpen, DoorClose, Fare, Angry, Missed, Fuse, Bump, StopChime, RouteEnd, Stamp, UiClick, Footstep, BrakeHiss, Warning }
+    public enum GameSound { DoorOpen, DoorClose, Fare, Angry, Missed, Fuse, Bump, StopChime, RouteEnd, Stamp, UiClick, Footstep, BrakeHiss, Warning,
+        // appended (never reorder the ones above: GameAudio.Priority and the noise seeds are indexed by value)
+        Thud, RoadWarn, RoadHit, BagWhoosh }
 
     /// <summary>Looping beds.</summary>
     public enum GameLoop { Engine, Ambience, Radio, Karaoke }
@@ -65,6 +67,14 @@ namespace TerribleTransit.Game
                     return Make(0.5f, (t, p) => (t % 0.25f < 0.14f ? 1f : 0f) * 0.4f * Square(880f, t) * (1f - 0.5f * p));
                 case GameSound.Footstep:
                     { float low = 0f; return Make(0.12f, (t, p) => { low += 0.25f * (Noise(rnd) - low); return 0.9f * low * (float)Math.Exp(-35f * t) + 0.4f * Sine(110f, t) * (float)Math.Exp(-45f * t); }); }
+                case GameSound.Thud:        // a soft body landing: low thump plus a dull, filtered rustle of clothes
+                    { float low = 0f; return Shot(0.35f, (t, p) => { low += 0.15f * (Noise(rnd) - low); return 0.75f * Sine(62f - 20f * p, t) * (float)Math.Exp(-13f * t) + 0.5f * low * (float)Math.Exp(-30f * t); }); }
+                case GameSound.RoadWarn:    // two soft rising bell notes, unlike the square-wave Warning
+                    return Shot(0.5f, (t, p) => { int n = t < 0.25f ? 0 : 1; float local = t - n * 0.25f, f = n == 0 ? 660f : 880f; return 0.5f * (Sine(f, t) + 0.3f * Sine(2f * f, t)) * (float)Math.Exp(-9f * local); });
+                case GameSound.RoadHit:     // a crunch: low knock, noise burst and a metallic clank
+                    return Shot(0.45f, (t, p) => 0.7f * Sine(95f - 40f * p, t) * (float)Math.Exp(-8f * t) + 0.5f * Noise(rnd) * (float)Math.Exp(-22f * t) + 0.25f * Sine(310f, t) * Sine(37f, t) * (float)Math.Exp(-14f * t));
+                case GameSound.BagWhoosh:   // air: noise through a filter that opens and closes
+                    { float low = 0f; return Shot(0.4f, (t, p) => { float s = (float)Math.Sin(Math.PI * p); low += (0.04f + 0.5f * s * s) * (Noise(rnd) - low); return 2f * low * s * s; }); }
             }
             return new float[Rate / 10];
         }
@@ -106,6 +116,14 @@ namespace TerribleTransit.Game
             int n = Math.Max(1, (int)(seconds * Rate)); var data = new float[n];
             for (int i = 0; i < n; i++) { float t = i / (float)Rate; data[i] = Mathf.Clamp(f(t, i / (float)n), -1f, 1f); }
             return data;
+        }
+
+        /// <summary>A one-shot that is never longer than <see cref="MaxShotSeconds"/>, never clips (soft limit at 0.9) and starts and ends at silence.</summary>
+        public const float MaxShotSeconds = 0.6f;
+        static float[] Shot(float seconds, Func<float, float, float> f)
+        {
+            if (seconds > MaxShotSeconds) seconds = MaxShotSeconds;
+            return Make(seconds, (t, p) => 0.9f * (float)Math.Tanh(f(t, p)) * Math.Min(1f, t / 0.003f) * Math.Min(1f, (seconds - t) / 0.02f));
         }
 
         static float Sine(float hz, float t) => (float)Math.Sin(2.0 * Math.PI * hz * t);

@@ -26,6 +26,8 @@ namespace TerribleTransit.Game
         public bool Boarding, Docked, Parked, AtEnd, Finished, Dispute, FuseBlown, Overheating;
         public int Delivered, Fares, Missed, LeftAngry, DisputesLost, FareQueue, RoofItems, Unstrapped, RoofLost, Complaints, Stamps, Upheld, Overruled;
         public float Heat, Fuel, Tyres, ComplaintKph, ComplaintLurch;
+        /// <summary>Sound-only counters kept on THIS machine (not encoded, not sent): rising edges make a sound in AudioCues. DemoGame fills them.</summary>
+        public int Tumbles, BagThrows, RoadWarnings, RoadHits;
         /// <summary>Result of a finished shift and where the host's company stands; Stars is 0 while the shift runs.</summary>
         public int Stars, CashEarned, CompanyStage, CompanyShifts, CompanyCash, GoodShifts; public bool Promoted;
         /// <summary>Why the stars came out as they did: whole percent of stops served, passengers kept, care, and the total.</summary>

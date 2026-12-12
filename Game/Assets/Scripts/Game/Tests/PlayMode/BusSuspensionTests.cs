@@ -19,7 +19,7 @@ namespace TerribleTransit.Game.PlayModeTests
         [Test] public void A_Right_Turn_Leans_The_Body_Outward_To_The_Left_And_Left_Turn_The_Other_Way()
         {
             var s = new BusSuspension(); Run(s, 3f, 0f, 3f); float right = s.Roll;
-            Assert.Less(right, -1f, "right turn: right side rises (negative roll = left side down)"); Assert.GreaterOrEqual(right, -BusSuspension.MaxRoll * 1.15f);
+            Assert.Greater(right, 1f, "right turn: the right side rises, the body leans outward (positive roll lifts +x)"); Assert.LessOrEqual(right, BusSuspension.MaxRoll * 1.15f);
             var l = new BusSuspension(); Run(l, 3f, 0f, -3f); Assert.AreEqual(-right, l.Roll, 0.05f, "mirror image");
         }
 
