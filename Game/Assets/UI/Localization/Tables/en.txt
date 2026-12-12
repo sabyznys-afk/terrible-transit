@@ -221,3 +221,4 @@ event.blownfuse.avoided = The fuse held.
 event.flattyre.warn = A strange thumping from the wheels.
 event.flattyre.hit = Flat tyre! The bus has no power.
 event.flattyre.avoided = The tyre held.
+hud.restart_confirm = Press R again to start the shift over.

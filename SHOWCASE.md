@@ -2,7 +2,7 @@
 
 A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone works a station on one badly run bus.
 
-> **State (2026-12-11): early development.** There is a first drivable demo with the 14.5 m bus and the new passengers: drive the route, stop at stops, pick up passengers, walk the crew to any of the eight stations, alone or with up to seven others over a local network. No sound yet.
+> **State (2026-12-12): early development.** There is a first drivable demo with the 14.5 m bus and the new passengers: drive the route, stop at stops, pick up passengers, walk the crew to any of the eight stations, alone or with up to seven others over a local network. Sound is placeholder only (see below).
 
 ![Demo: the bus halted at a stop with four passengers aboard](docs/img/demo.png)
 
@@ -43,6 +43,17 @@ Every player has a body in the bus, in the colour and number of their station. W
 
 ![First-person view from inside the bus](docs/img/crew/first_person.png)
 
+## Newer in the demo (2026-12-12)
+
+Implemented and checked by automated tests only; nobody has played or listened to these by hand, and the values are not tuned.
+
+- **Sound layer:** generated placeholder sounds, a code mixer and volume settings. Nothing is recorded; no music is in the game. [Audio](Documentation/AUDIO.md).
+- **Passengers:** falls tuned, wheels turn, the walk cycle follows real movement, boarding walks from the stop to the door and leaving waits at a shut door. Carryable suitcases (pick up, carry, put down, throw, slide when braking). Failed station actions say why; a lost bag is announced; brake hiss and warning sounds.
+- **Body roll:** the bus body pitches and rolls on springs from real acceleration (visual only; riders react to sideways push).
+- **Ragdoll:** passengers can go limp on the real skeleton inside a solid bus shell. Playing alone or hosting only, not sent to other players, provisional values.
+- **Road events:** seeded pothole, low bridge, rush hour, blown fuse and flat tyre, with warnings and crew counterplay.
+- **Music:** only concept prompts exist; the owner rejected the "Toybox Transit" concept. Two owner-generated tracks are outside the repo with unknown licence.
+
 ## About the art
 
 The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit (windows added to the end walls; backs are blank). Nothing is accepted as production art and performance has not been measured. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md).
@@ -60,17 +71,18 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 | Grab and throw | Real PhysX tests: continuous collision stopped 100 of 100 thrown crates at a thin wall | In-game hands and carrying |
 | Routes | Four routes built from chunks, with validated spawn tables | Visible streets |
 | Playing together | Host runs the shift; clients see the same bus, passengers and HUD and operate their stations; UDP on a local network; checked with eight programs on one PC, also with 10 % packet loss | A test between real computers, Steam, internet play, reconnect, host migration |
-| Music and menus | Adaptive music logic, menu flow, English and Czech strings | Audio files, AudioMixer, real screens |
+| Music and menus | Adaptive music logic, menu flow, English and Czech strings | Recorded audio, AudioMixer asset, real screens |
 
 ## Tests
 
 | Check | Result on `main` |
 |---|---|
-| Unity EditMode | 596 passed, 1 skipped (allocation counter not available in Unity) |
-| Unity PlayMode | 87 / 87 passed |
+| Unity EditMode | 598 passed, 1 skipped (allocation counter not available in Unity) |
+| Unity PlayMode | 131 / 131 passed |
+| Windows build / 8-process LAN smoke | succeeded / PASS (local) |
 | .NET contract tests | 52 / 52 passed |
 
-Last local runs; there is no CI result yet.
+Measured locally. GitHub Actions "validate" (python, contracts, secret scan; no Unity) is green for every commit up to 396fbab; Unity tests are not run in CI.
 
 ## Menus
 

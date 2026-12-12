@@ -36,7 +36,7 @@
  "C02": {
   "agent": "claude-code",
   "status": "in_progress",
-  "evidence": "Ragdoll integrated into main (c4f15c2), 12/12 PhysX tests. NOT integrated into the playable game, not replicated, not manually tested."
+  "evidence": "Ragdoll integrated into main (c4f15c2), 12/12 PhysX tests. Update (35bac9b): real ragdoll now drives the visible passenger skeleton inside a kinematic bus collision shell, solo/host only, NOT replicated, values provisional, automated-tested only (PlayMode 131/131 locally), not manually played."
  },
  "C04": {
   "agent": "claude-code",
@@ -96,7 +96,8 @@
  },
  "G01": {
   "agent": "claude-code",
-  "status": "in_progress"
+  "status": "in_progress",
+  "evidence": "Implemented and automated-tested (not manually played): passenger falls tuned, wheels turn, walk cycle follows movement, failed-action notices, brake hiss and warning placeholder sounds, carryable suitcases, boarding walks from the stop and leaving waits at a shut door (7a5c525, b854e80, bb19f5c, 442929b), seeded road events pothole/low bridge/rush hour/blown fuse/flat tyre (396fbab). Local: PlayMode 131/131, EditMode 598 with 1 skipped, Windows build ok, 8-process LAN net smoke PASS. CI validate (no Unity) green. Event values not tuned by play."
  },
  "G05": {
   "agent": "claude-code",
@@ -113,7 +114,8 @@
  },
  "H03": {
   "agent": "claude-code",
-  "status": "in_progress"
+  "status": "in_progress",
+  "evidence": "Concept prompts only (df8c694, 24de030, 38059a6): owner rejected concept B Toybox Transit. Two owner-generated tracks exist outside the repo, licence unknown, NOT in the repo, not used by the game. Nobody has listened in game; all game audio remains placeholder."
  },
  "J01": {
   "agent": "claude-code",

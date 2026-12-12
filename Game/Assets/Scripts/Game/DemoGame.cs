@@ -206,6 +206,16 @@ namespace TerribleTransit.Game
         /// <summary>Start the route again with whatever input is in use.</summary>
         public void Restart() => SpawnBus(PlayerControls());
 
+        public const float RestartConfirmSeconds = 3f, PadLookDegPerSec = 110f;
+        static float PadAxis(string name) { try { return Input.GetAxisRaw(name); } catch (System.ArgumentException) { return 0f; } }
+        float _restartAsk = -100f;
+        /// <summary>The R key throws the whole shift away, so the first press only asks; a second press within a few seconds does it.</summary>
+        public bool ConfirmRestart(float now)
+        {
+            if (now - _restartAsk <= RestartConfirmSeconds) { _restartAsk = -100f; return true; }
+            _restartAsk = now; Notice = _loc.T("hud.restart_confirm"); _noticeFor = NoticeSeconds; return false;
+        }
+
         KeyboardGamepadInput PlayerControls() => new KeyboardGamepadInput { Blocked = () => Menu != null && Menu.Open };
 
         /// <summary>Called by CrewLink when a network shift begins (link set) or ends (null).</summary>
@@ -562,6 +572,12 @@ namespace TerribleTransit.Game
                 for (int i = 0; i < ShiftHud.Order.Length; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) GoToStation(ShiftHud.Order[i]);
                 if (Input.GetKeyDown(KeyCode.V)) SetFirstPerson(!FirstPerson);
                 if (Input.GetKeyDown(KeyCode.JoystickButton9)) SetFirstPerson(!FirstPerson);
+                if (FirstPerson)
+                {
+                    // the right stick looks around (axes are in ProjectSettings/InputManager.asset); never throws if a build lacks them
+                    float px = PadAxis("Look Pad X"), py = PadAxis("Look Pad Y");
+                    _lookYaw += px * PadLookDegPerSec * Time.unscaledDeltaTime; _lookPitch = Mathf.Clamp(_lookPitch - py * PadLookDegPerSec * 0.7f * Time.unscaledDeltaTime, -70f, 70f);
+                }
                 if (FirstPerson && Input.GetMouseButton(1))
                 {
                     _lookYaw += Input.GetAxis("Mouse X") * 4f;
@@ -573,7 +589,7 @@ namespace TerribleTransit.Game
                 if (Input.GetKeyDown(KeyCode.G) || Input.GetKeyDown(KeyCode.JoystickButton1)) GrabOrDropBag();
                 if (Input.GetKeyDown(KeyCode.T) || Input.GetKeyDown(KeyCode.JoystickButton8)) ThrowBag();
                 if (Input.GetKeyDown(KeyCode.H)) ShiftHud.ToggleHelp();
-                if (Input.GetKeyDown(KeyCode.R) && Link == null) Restart();
+                if (Input.GetKeyDown(KeyCode.R) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();
             }
 
             Follow(Time.deltaTime);

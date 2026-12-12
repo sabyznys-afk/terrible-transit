@@ -147,6 +147,15 @@ namespace TerribleTransit.Game.PlayModeTests
             var lp = bus.InverseTransformPoint(rd.Pelvis.position); Assert.LessOrEqual(Mathf.Abs(lp.x), layout.halfWidth); Assert.LessOrEqual(Mathf.Abs(lp.z), layout.halfLength);
         }
 
+        [UnityTest] public IEnumerator R_Needs_A_Second_Press_Before_It_Throws_The_Shift_Away()
+        {
+            yield return Load();
+            Assert.IsFalse(_game.ConfirmRestart(10f), "the first press only asks"); Assert.IsFalse(string.IsNullOrEmpty(_game.Notice));
+            Assert.IsTrue(_game.ConfirmRestart(11.5f), "a second press soon after confirms");
+            Assert.IsFalse(_game.ConfirmRestart(12f), "and the next one asks again");
+            Assert.IsFalse(_game.ConfirmRestart(20f), "a press long after the first does not count as a confirmation");
+        }
+
         [UnityTest] public IEnumerator A_Button_That_Does_Nothing_Says_Why()
         {
             yield return Load();

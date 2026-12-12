@@ -221,3 +221,4 @@ event.blownfuse.avoided = Pojistka vydržela.
 event.flattyre.warn = Z kol se ozývá divné bouchání.
 event.flattyre.hit = Defekt! Autobus nemá výkon.
 event.flattyre.avoided = Pneumatika vydržela.
+hud.restart_confirm = Stiskni R znovu a směna začne od začátku.
