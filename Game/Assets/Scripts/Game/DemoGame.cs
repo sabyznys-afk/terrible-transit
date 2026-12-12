@@ -87,7 +87,7 @@ namespace TerribleTransit.Game
 
         /// <summary>What to tell this player about the station they asked for.</summary>
         public string Notice { get; private set; } = "";
-        int _roofLost = -1;
+        int _roofLost = -1, _seenWarn = -1, _seenHit = -1, _seenAvoid = -1;
         /// <summary>Suitcases in the aisle: G picks one up or puts it down, T throws it. Host and solo only (see LooseBags).</summary>
         public LooseBags Bags { get; private set; }
         int _landings;
@@ -190,7 +190,7 @@ namespace TerribleTransit.Game
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
             Bags = new LooseBags(CrewWorld); SpawnBags(); _landings = 0;
-            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1;
+            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1; _seenWarn = _seenHit = _seenAvoid = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
 
@@ -608,13 +608,24 @@ namespace TerribleTransit.Game
         // The bus moves in FixedUpdate (or with network messages); the picture eases between poses so it stays smooth.
         void Announce(string key, GameSound? sound = null) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; if (sound.HasValue) Audio.Play(sound.Value); }
 
-        void OnEventWarned(ShiftEvent e) { Announce(ShiftEvents.Key(e, "warn")); View.RoadWarnings++; }
+        /// <summary>A client has no event plan: it sees the counts rise in the replicated view and tells the player the same thing the host heard (sound comes from AudioCues).</summary>
+        void ShowRoadEventsFromView()
+        {
+            string key = null;
+            if (_seenWarn >= 0 && View.RoadWarnings > _seenWarn) key = "event." + ((ShiftEventKind)View.LastWarnKind).ToString().ToLowerInvariant() + ".warn";
+            else if (_seenHit >= 0 && View.RoadHits > _seenHit) key = "event." + ((ShiftEventKind)View.LastHitKind).ToString().ToLowerInvariant() + ".hit";
+            else if (_seenAvoid >= 0 && View.RoadAvoids > _seenAvoid) key = "event." + ((ShiftEventKind)View.LastHitKind).ToString().ToLowerInvariant() + ".avoided";
+            _seenWarn = View.RoadWarnings; _seenHit = View.RoadHits; _seenAvoid = View.RoadAvoids;       // joining a shift in progress, or a new shift, starts quietly
+            if (key != null) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; if (key == "event.pothole.hit") { Suspension.PitchRate += 10f; Suspension.RollRate += 6f; } }
+        }
+
+        void OnEventWarned(ShiftEvent e) { Announce(ShiftEvents.Key(e, "warn")); View.RoadWarnings++; View.LastWarnKind = (byte)e.Kind; }
 
         void OnEventHappened(ShiftEvent e)
         {
-            if (e.Outcome == ShiftEventOutcome.Avoided) { Announce(ShiftEvents.Key(e, "avoided"), GameSound.StopChime); return; }
+            if (e.Outcome == ShiftEventOutcome.Avoided) { Announce(ShiftEvents.Key(e, "avoided"), GameSound.StopChime); View.RoadAvoids++; View.LastHitKind = (byte)e.Kind; return; }
             if (e.Kind == ShiftEventKind.Pothole) { Suspension.PitchRate += 14f * e.Effect; Suspension.RollRate += 9f * e.Effect; }      // the body bounces on its springs
-            Announce(ShiftEvents.Key(e, "hit")); View.RoadHits++;
+            Announce(ShiftEvents.Key(e, "hit")); View.RoadHits++; View.LastHitKind = (byte)e.Kind;
         }
 
         /// <summary>Tilt the body with the acceleration it has and remember the sideways push for the riders.</summary>
@@ -667,6 +678,7 @@ namespace TerribleTransit.Game
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
             _roofLost = View.RoofLost;
+            if (Replica) ShowRoadEventsFromView();
             Audio.Paused = Menu != null && Menu.Open;
             Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
             bool cutaway = !FirstPerson && !OnRoof;

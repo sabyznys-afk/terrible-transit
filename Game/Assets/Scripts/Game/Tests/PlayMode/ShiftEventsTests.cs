@@ -45,9 +45,22 @@ namespace TerribleTransit.Game.PlayModeTests
                     Assert.Greater(e.At, last, "in route order"); last = e.At; Assert.IsTrue(ids.Add(e.Id), "unique ids");
                     Assert.Greater(e.At, Stops[0], e.ToString()); Assert.Less(e.At, Stops[Stops.Length - 1], e.ToString());
                     if (e.Kind == ShiftEventKind.RushHour) Assert.Less(e.Stop, Stops.Length - 1, "nobody boards at the terminus");
-                    else foreach (var s in Stops) Assert.Greater(System.Math.Abs(e.At - s), 50f, "not on top of a stop: " + e);
+                    else foreach (var s in Stops) Assert.Greater(System.Math.Abs(e.At - s), ShiftEvents.StopMarginM - 1f, "not on top of a stop: " + e);
                 }
             }
+        }
+
+        static readonly float[] CityStops = { 75f, 195f, 270f, 390f, 525f, 645f, 720f, 840f, 975f, 1095f, 1170f, 1290f, 1425f, 1545f, 1620f, 1740f };
+
+        [Test] public void The_Real_City_Route_With_Its_Short_Stop_Gaps_Gets_Events_Every_Shift()
+        {
+            for (ulong seed = 1; seed < 100; seed++)
+            {
+                var plan = ShiftEvents.Plan(seed, CityStops);
+                Assert.GreaterOrEqual(plan.Count, ShiftEvents.MinEvents, "seed " + seed + " has too few events");
+                foreach (var e in plan) { Assert.Greater(e.At, CityStops[0]); Assert.Less(e.At, CityStops[CityStops.Length - 1]); }
+            }
+            Assert.Greater(Enumerable.Range(1, 30).Select(s => string.Join("|", ShiftEvents.Plan((ulong)s, CityStops).Select(e => e.Kind))).Distinct().Count(), 10, "and they differ");
         }
 
         [Test] public void An_Event_Is_Announced_Ahead_Further_With_A_Navigator_And_Lands_Exactly_Once()
@@ -98,6 +111,18 @@ namespace TerribleTransit.Game.PlayModeTests
             var (tyreShift, tyreEvents, tyreEv) = Setup(ShiftEventKind.FlatTyre);
             tyreEvents.Tick(tyreEv.At + 1f, 8f, tyreShift, false); Assert.IsTrue(tyreShift.Mechanic.TyreFlat); Assert.AreEqual(0f, tyreShift.Mechanic.PowerFactor);
             Assert.IsFalse(tyreShift.MechanicAction(8f).IsOk, "not while rolling"); Assert.IsTrue(tyreShift.MechanicAction(0f).IsOk); Assert.IsFalse(tyreShift.Mechanic.TyreFlat);
+        }
+
+        [Test] public void The_Road_Event_Counts_Travel_In_The_Replicated_View_And_Bad_Kinds_Are_Refused()
+        {
+            var a = new ShiftView(); a.RoadWarnings = 3; a.RoadHits = 2; a.RoadAvoids = 1; a.LastWarnKind = (byte)ShiftEventKind.LowBridge; a.LastHitKind = (byte)ShiftEventKind.FlatTyre;
+            var bytes = a.EncodeScalars(); Assert.LessOrEqual(bytes.Length, ShiftView.ScalarLimit, "still fits the snapshot limit");
+            var b = new ShiftView(); Assert.IsTrue(b.DecodeScalars(bytes));
+            Assert.AreEqual(3, b.RoadWarnings); Assert.AreEqual(2, b.RoadHits); Assert.AreEqual(1, b.RoadAvoids); Assert.AreEqual((byte)ShiftEventKind.LowBridge, b.LastWarnKind); Assert.AreEqual((byte)ShiftEventKind.FlatTyre, b.LastHitKind);
+            var bad = (byte[])bytes.Clone(); bad[bad.Length - 1] = 99;                                    // an event kind that does not exist
+            var c = new ShiftView(); c.RoadHits = 7; Assert.IsFalse(c.DecodeScalars(bad)); Assert.AreEqual(7, c.RoadHits, "a refused message changes nothing");
+            var neg = (byte[])bytes.Clone(); neg[neg.Length - 2 - 12 + 3] = 0xFF;                           // top byte of RoadWarnings: a negative count
+            Assert.IsFalse(new ShiftView().DecodeScalars(neg));
         }
 
         [Test] public void A_Whole_Shift_Drive_Meets_Every_Planned_Event_In_Order_Without_Errors()

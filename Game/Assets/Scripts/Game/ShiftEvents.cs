@@ -32,8 +32,10 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class ShiftEvents
     {
-        public const float MinGapM = 350f, WarnM = 130f, WarnManM = 260f, StopMarginM = 80f, PotholeSlowMps = 4f, PotholeFastMps = 16f;
-        public const float BridgeClearanceM = 0.55f, BridgeClearanceCrewM = 0.9f, EventChance = 0.65f;
+        public const float MinGapM = 90f, WarnM = 70f, WarnManM = 140f, StopMarginM = 25f, PotholeSlowMps = 4f, PotholeFastMps = 16f;
+        /// <summary>A shift always gets at least this many events when the route has room for them (the city route has stops only 75 to 135 m apart).</summary>
+        public const int MinEvents = 3;
+        public const float BridgeClearanceM = 0.55f, BridgeClearanceCrewM = 0.9f, EventChance = 0.3f;
 
         readonly List<ShiftEvent> _events; readonly DeterministicRng _rng;
         public IReadOnlyList<ShiftEvent> All => _events;
@@ -56,16 +58,23 @@ namespace TerribleTransit.Game
             var list = new List<ShiftEvent>(); if (stops == null || stops.Count < 2) return list;
             var rng = new DeterministicRng(seed ^ 0xe7e47UL); int id = 1;
             var s = new List<float>(stops); s.Sort();
+            var chosen = new List<int>(); var rest = new List<int>();
             for (int i = 0; i + 1 < s.Count; i++)
             {
+                if (s[i + 1] - s[i] < MinGapM) continue;
+                if (rng.NextFloat() <= EventChance) chosen.Add(i); else rest.Add(i);
+            }
+            while (chosen.Count < MinEvents && rest.Count > 0) { int k = Math.Min(rest.Count - 1, (int)(rng.NextFloat() * rest.Count)); chosen.Add(rest[k]); rest.RemoveAt(k); }
+            chosen.Sort();
+            foreach (int i in chosen)
+            {
                 float gap = s[i + 1] - s[i];
-                if (gap < MinGapM || rng.NextFloat() > EventChance) continue;
                 var kind = (ShiftEventKind)Math.Min(4, (int)(rng.NextFloat() * 5));
                 var e = new ShiftEvent { Id = id++, Kind = kind };
                 if (kind == ShiftEventKind.RushHour)
                 {
                     if (i + 1 >= s.Count - 1) { kind = ShiftEventKind.Pothole; e.Kind = kind; }      // nobody boards at the terminus
-                    else { e.Stop = i + 1; e.At = s[i + 1] - StopMarginM - 30f; }
+                    else { e.Stop = i + 1; e.At = Math.Max(s[i] + StopMarginM, s[i + 1] - StopMarginM - 30f); }
                 }
                 if (e.Kind != ShiftEventKind.RushHour) e.At = s[i] + StopMarginM + (gap - 2f * StopMarginM) * (0.3f + 0.4f * rng.NextFloat());
                 list.Add(e);

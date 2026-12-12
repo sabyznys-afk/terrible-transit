@@ -152,6 +152,43 @@ namespace TerribleTransit.Game.PlayModeTests
             host.Net.Leave();
         }
 
+        [UnityTest] public IEnumerator A_Client_Hears_Of_Road_Events_The_Host_Plans()
+        {
+            _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("NetTestRoad", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+            for (int i = 0; i < 2; i++)
+            {
+#if UNITY_EDITOR
+                yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+                yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            }
+            yield return null; yield return null;
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1];
+            const int port = 47814;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna")); Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
+            Assert.IsTrue(client.Net.Session.SetReady(true).IsOk);
+            yield return Until(() => host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client is ready");
+            Assert.IsTrue(host.Net.StartShift());
+            yield return Until(() => client.Link != null && host.Link != null && client.Link.StatesReceived > 3, "shift state reaches the client");
+            Assert.Greater(host.Events.All.Count, 0, "this route has road events; stops at " + string.Join(", ", Enumerable.Range(0, host.Shift.StopCount).Select(i => host.Shift.StopDistance(i).ToString("F0"))) + " seed " + host.ShiftSeed);
+            host.RoadEvents = false;                                    // drive them by hand instead of by the bus
+            var first = host.Events.All[0];
+            host.Events.Tick(first.At - 1f, 10f, host.Shift, true);     // warned, not landed
+            Assert.GreaterOrEqual(host.View.RoadWarnings, 1, "the host counted the warning itself");          // a second event can be inside the same warning distance
+            yield return Until(() => client.View.RoadWarnings == host.View.RoadWarnings, "the client is told of the warnings");
+            Assert.AreEqual(host.View.LastWarnKind, client.View.LastWarnKind);
+            yield return Until(() => client.Notice.Length > 0, "and shows it");
+            Assert.AreEqual(host.Notice, client.Notice, "the same words as on the host");
+            host.Events.Tick(first.At + 1f, 10f, host.Shift, true);
+            Assert.GreaterOrEqual(host.View.RoadHits + host.View.RoadAvoids, 1);
+            yield return Until(() => client.View.RoadHits == host.View.RoadHits && client.View.RoadAvoids == host.View.RoadAvoids, "then of what came of it");
+            Assert.AreEqual(host.View.LastHitKind, client.View.LastHitKind);
+        }
+
         [UnityTearDown] public IEnumerator TearDown()
         {
             if (!_isolated.IsValid()) yield break;
