@@ -40,7 +40,9 @@ namespace TerribleTransit.Game
         string _message = "";
         UdpTransport _transport;
 
-        static string Build => "tt-demo-" + Application.version;
+        /// <summary>Raise when a message changes shape, so that older builds are refused instead of misreading it (2: passenger needs).</summary>
+        const int WireFormat = 2;
+        static string Build => "tt-demo-" + Application.version + "-w" + WireFormat;
         static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
         /// <summary>The first IPv4 address of this machine that others on the network can reach, or loopback.</summary>

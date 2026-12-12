@@ -565,26 +565,34 @@ namespace TerribleTransit.Game
         /// <summary>The second button: the supervisor rejects a complaint with it; away from any station it helps the passenger beside you.</summary>
         public void StationSecondAction()
         {
-            if (Station == null && Reachable() < 0) { BagSay("hud.need.nobody"); return; }
+            if (Station == null)
+            {
+                int id = Reachable();
+                if (id < 0) BagSay("hud.need.nobody");
+                else if (Replica) Link.SendHelp(id);
+                else HelpPassengerFor(Me, id);
+                return;
+            }
             if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me);
         }
 
         public void StationSecondActionFor(PlayerId player)
         {
-            var station = StationOf(player);
-            if (station == StationId.Supervisor) Shift.Rule(false);
-            else if (station == null) HelpPassengerFor(player);
+            if (StationOf(player) == StationId.Supervisor) Shift.Rule(false);
         }
 
         /// <summary>The passenger this screen's walking player could help, or -1.</summary>
         int Reachable() => Station == null && View.TryCrew(Me.Value, out var c) && c.Level == CrewLevel.Cabin ? Crowd.NearestAsking(new Vector3(c.X, 0f, c.Z)) : -1;
 
-        /// <summary>Host: a crew member who is away from a station soothes the nearest passenger who is asking for something.</summary>
-        void HelpPassengerFor(PlayerId who)
+        /// <summary>
+        /// Host: a crew member who is away from a station soothes a passenger who is asking for something. The screen that
+        /// pressed the button chose the passenger beside its player; the host checks the rest (in the cabin, no station,
+        /// that rider still asking). Distance is not re-checked: the host's seating can differ from that screen's.
+        /// </summary>
+        public void HelpPassengerFor(PlayerId who, int passengerId)
         {
-            if (Roster == null || !Roster.TryGet(who, out var me) || me.Level != CrewLevel.Cabin) return;
-            int id = Crowd.NearestAsking(new Vector3(me.X, 0f, me.Z));
-            bool helped = id >= 0 && Shift.Needs.Attend(Shift.Sim, id, out _);
+            if (Roster == null || StationOf(who) != null || !Roster.TryGet(who, out var me) || me.Level != CrewLevel.Cabin) return;
+            bool helped = Shift.Needs.Attend(Shift.Sim, passengerId, out _);
             if (who == Me) BagSay(helped ? "hud.need.helped" : "hud.need.nobody");
         }
 

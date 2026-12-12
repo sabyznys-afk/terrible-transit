@@ -65,11 +65,11 @@ namespace TerribleTransit.Passengers.Tests
         [Test] public void A_Bored_Rider_Wants_Karaoke_And_Is_Thankful_When_It_Plays()
         {
             Start("need: music rider.boredom >= 0.2\n");
-            SettleIn(); Run(NeedSystem.GraceSec + 3f);      // left waiting a little, so there is a mood to win back
+            SettleIn(); Run(NeedSystem.GraceSec + 12f);     // left waiting, so there is a mood to win back
             Assert.AreEqual(NeedKind.Music, _needs.Of(1));
             float mood = A().Mood;
             _world[NeedSystem.Karaoke] = 1f; Run(0.2f);
-            Assert.AreEqual(NeedKind.Thanks, _needs.Of(1)); Assert.Greater(A().Mood, mood); Assert.Less(A().Boredom, 0.05f); Assert.AreEqual(1, _needs.Met);
+            Assert.AreEqual(NeedKind.Thanks, _needs.Of(1)); Assert.Greater(A().Mood, mood + NeedSystem.MetCheer - 0.05f, "a jump that slow recovery cannot produce"); Assert.Less(A().Boredom, 0.05f); Assert.AreEqual(1, _needs.Met);
             Run(NeedSystem.ThanksSec + 0.2f); Assert.AreEqual(NeedKind.None, _needs.Of(1), "the thanks passes");
         }
 

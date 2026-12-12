@@ -24,7 +24,7 @@ Open `Game/` in Unity 6000.4.0f1, load `Assets/Scenes/Demo.unity` and press Play
 | V | | first-person view (right mouse button: look around) |
 | 1 to 8 | RB (next) | walk to: driver, doors, conductor, mechanic, entertainer, navigator, roof, supervisor; unmanned stations run themselves |
 | Space | X | doors; fares; repair; music; strap luggage; uphold a complaint |
-| F | Y | reject a complaint |
+| F | Y | reject a complaint; away from a station, help the passenger beside you |
 | R | | restart the route (playing alone) |
 
 ## Results and progression
@@ -54,6 +54,10 @@ Implemented and checked by automated tests only; nobody has played or listened t
 - **Road events:** seeded pothole, low bridge, rush hour, blown fuse and flat tyre, with warnings and crew counterplay.
 - **Music:** only concept prompts exist; the owner rejected the "Toybox Transit" concept. Two owner-generated tracks are outside the repo with unknown licence.
 
+## Passengers who want things
+
+Riders now ask: karaoke, quiet, a gentler ride, or a word with somebody. A sign appears over their head and a board top left says which station can help. Away from a station, F (gamepad Y) helps the passenger beside you. Ignore them and they get upset, and some of them then complain or walk out. Checked by automated tests only; not tuned by play.
+
 ## About the art
 
 The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit (windows added to the end walls; backs are blank). Nothing is accepted as production art and performance has not been measured. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md).
@@ -77,8 +81,8 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 
 | Check | Result on `main` |
 |---|---|
-| Unity EditMode | 598 passed, 1 skipped (allocation counter not available in Unity) |
-| Unity PlayMode | 131 / 131 passed |
+| Unity EditMode | 611 passed, 1 skipped (allocation counter not available in Unity) |
+| Unity PlayMode | 162 / 162 passed |
 | Windows build / 8-process LAN smoke | succeeded / PASS (local) |
 | .NET contract tests | 52 / 52 passed |
 

@@ -1,6 +1,6 @@
 # To-do list
 
-Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8 done, 28 in progress, out of 133 planned).
+Updated 2026-12-12. Source of truth for task status: `AI/Registry/state.json` (8 done, 29 in progress, out of 133 planned).
 
 ## Next, in order
 
@@ -66,7 +66,7 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 - [ ] A03 player movement inside the moving bus
 - [ ] A04 bus replication and driver prediction
 - [ ] E02 currencies, Chaos Bonus, star rating
-- [ ] F03 HUD: ping wheel and Needs Board (station panels exist)
+- [ ] F03 HUD: ping wheel (station panels exist; a first Needs Board is in the demo under D06)
 
 ## Needs the owner
 

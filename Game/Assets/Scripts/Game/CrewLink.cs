@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace TerribleTransit.Game
 {
-    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3 }
+    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3, Help = 4 }
 
     /// <summary>
     /// Carries one shift over a session (host authoritative). Clients send only what they want to do: a station to take, its
@@ -74,6 +74,14 @@ namespace TerribleTransit.Game
         public void Send(CrewCommand command, StationId station = StationId.Driver) =>
             _session.Send(PlayerId.None, NetMessageKind.StationOperate, NetChannel.ReliableOrdered, new[] { (byte)command, (byte)station });
 
+        /// <summary>
+        /// Client: help this passenger. The id travels with the command because every screen seats the riders itself,
+        /// so the host cannot tell from the crew member's position whom that screen showed beside them.
+        /// </summary>
+        public void SendHelp(int passengerId) =>
+            _session.Send(PlayerId.None, NetMessageKind.StationOperate, NetChannel.ReliableOrdered,
+                new[] { (byte)CrewCommand.Help, (byte)0, (byte)passengerId, (byte)(passengerId >> 8), (byte)(passengerId >> 16), (byte)(passengerId >> 24) });
+
         /// <summary>Client: G (pick up / put down) or T (throw). The host decides; the result comes back in the bag list.</summary>
         public void SendBag(bool throwIt) =>
             _session.Send(PlayerId.None, throwIt ? NetMessageKind.ThrowIntent : NetMessageKind.GrabIntent, NetChannel.ReliableOrdered, new byte[] { 1 });
@@ -101,9 +109,10 @@ namespace TerribleTransit.Game
 
         void OnCommand(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
         {
-            if (payload.Count != 2) return;
+            if (payload.Count < 2) return;
             byte command = payload.Array[payload.Offset], station = payload.Array[payload.Offset + 1];
-            if (command > (byte)CrewCommand.SecondAction || station > (byte)StationId.Supervisor) return;
+            if (command > (byte)CrewCommand.Help || station > (byte)StationId.Supervisor) return;
+            if (payload.Count != (command == (byte)CrewCommand.Help ? 6 : 2)) return;
             if (!_game.Roster.Has(from)) return;             // not aboard yet
             switch ((CrewCommand)command)
             {
@@ -111,6 +120,7 @@ namespace TerribleTransit.Game
                 case CrewCommand.Release: _game.TakeStationFor(from, null); break;
                 case CrewCommand.Action: _game.StationActionFor(from); break;
                 case CrewCommand.SecondAction: _game.StationSecondActionFor(from); break;
+                case CrewCommand.Help: _game.HelpPassengerFor(from, BitConverter.ToInt32(payload.Array, payload.Offset + 2)); break;
             }
             CommandsAccepted++;
         }

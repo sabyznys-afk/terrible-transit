@@ -166,6 +166,21 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Until(() => client.Crowd.Of(901).Need == NeedKind.Thanks, () => "and the client sees the heart");
         }
 
+        [Test] public void A_Thankful_Rider_Chimes_Once_And_Again_Only_For_A_New_Thanks()
+        {
+            var cues = new AudioCues(); var view = new ShiftView(); var heard = new System.Collections.Generic.List<GameSound>();
+            void Read(NeedKind need)
+            {
+                view.Passengers.Clear(); view.Passengers.Add(new PassengerSight { Id = 7, Need = need });
+                heard.Clear(); cues.Read(view, heard);
+            }
+            Read(NeedKind.Thanks); CollectionAssert.DoesNotContain(heard, GameSound.Thanks, "the first view only sets the baseline");
+            Read(NeedKind.Chat); CollectionAssert.DoesNotContain(heard, GameSound.Thanks);
+            Read(NeedKind.Thanks); CollectionAssert.Contains(heard, GameSound.Thanks);
+            Read(NeedKind.Thanks); CollectionAssert.DoesNotContain(heard, GameSound.Thanks, "one chime, however long the heart shows");
+            Read(NeedKind.None); Read(NeedKind.Thanks); CollectionAssert.Contains(heard, GameSound.Thanks);
+        }
+
         [Test] public void Every_Seat_And_Standing_Place_Can_Be_Helped_From_Somewhere_A_Crew_Member_Can_Stand()
         {
             var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/WN/Prefabs/TT_CityBus14.prefab");
@@ -196,7 +211,7 @@ namespace TerribleTransit.Game.PlayModeTests
             var tex = new Texture2D(1280, 800, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1280, 800), 0, 0); tex.Apply();
             RenderTexture.active = old; cam.targetTexture = null;
             foreach (var c in canvases) c.renderMode = RenderMode.ScreenSpaceOverlay;
-            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Reports", "needs"));
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "docs", "img", "needs"));
             Directory.CreateDirectory(dir);
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             Object.Destroy(tex); rt.Release(); Object.Destroy(rt);
