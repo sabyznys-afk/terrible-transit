@@ -37,6 +37,12 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8
 
 The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence: [Reports/b01_profiler_evidence.md](Reports/b01_profiler_evidence.md).
 
+## Passenger needs (D06, 2026-12-12)
+
+- [x] **Riders ask for things:** a sign over the head (karaoke, quiet, gentler ride, a word), a Needs Board top left saying who can fix it, F / Y to help the passenger beside you, a heart and chime when met. Needs come from the `need:` lines of the rule cards. Host decides, clients see it.
+- [ ] **Try it by hand:** are the signs readable from the chase camera, are there too many or too few requests, is the karaoke against quiet argument fun? Every number is a guess.
+- [ ] **Needs, still to do:** recorded sounds and a real icon set (the signs are code-made placeholders), seat and temperature needs, a line about helped passengers on the results screen, stars for helping (owner decision).
+
 ## Art pipeline (WN01)
 
 - [x] Tools pinned and installed, Goal Planner set up, three asset proofs imported into Unity ([matrix](ASSET_PIPELINE_TOOL_COMPATIBILITY_MATRIX.md), [recipes](ASSET_PIPELINE_RECIPES/README.md)).

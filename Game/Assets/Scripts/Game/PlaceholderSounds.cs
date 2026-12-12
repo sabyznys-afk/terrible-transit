@@ -7,7 +7,7 @@ namespace TerribleTransit.Game
     /// <summary>Every one-shot sound the game can ask for.</summary>
     public enum GameSound { DoorOpen, DoorClose, Fare, Angry, Missed, Fuse, Bump, StopChime, RouteEnd, Stamp, UiClick, Footstep, BrakeHiss, Warning,
         // appended (never reorder the ones above: GameAudio.Priority and the noise seeds are indexed by value)
-        Thud, RoadWarn, RoadHit, BagWhoosh }
+        Thud, RoadWarn, RoadHit, BagWhoosh, Thanks }
 
     /// <summary>Looping beds.</summary>
     public enum GameLoop { Engine, Ambience, Radio, Karaoke }
@@ -75,6 +75,8 @@ namespace TerribleTransit.Game
                     return Shot(0.45f, (t, p) => 0.7f * Sine(95f - 40f * p, t) * (float)Math.Exp(-8f * t) + 0.5f * Noise(rnd) * (float)Math.Exp(-22f * t) + 0.25f * Sine(310f, t) * Sine(37f, t) * (float)Math.Exp(-14f * t));
                 case GameSound.BagWhoosh:   // air: noise through a filter that opens and closes
                     { float low = 0f; return Shot(0.4f, (t, p) => { float s = (float)Math.Sin(Math.PI * p); low += (0.04f + 0.5f * s * s) * (Noise(rnd) - low); return 2f * low * s * s; }); }
+                case GameSound.Thanks:      // two quick warm notes going up: somebody got what they asked for
+                    return Shot(0.35f, (t, p) => { int n = t < 0.12f ? 0 : 1; float local = t - n * 0.12f, f = n == 0 ? 587.33f : 880f; return 0.45f * (Sine(f, t) + 0.2f * Sine(3f * f, t)) * (float)Math.Exp(-10f * local); });
             }
             return new float[Rate / 10];
         }

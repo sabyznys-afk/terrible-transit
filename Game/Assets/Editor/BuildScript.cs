@@ -25,6 +25,7 @@ namespace TerribleTransit.Build
             game.RouteChunks = Directory.GetFiles(RouteDir, "*.yaml").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<TextAsset>(p.Replace('\\', '/'))).ToArray();
             game.StringsEn = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UI/Localization/Tables/en.txt");
             game.StringsCs = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UI/Localization/Tables/cs.txt");
+            game.RuleCards = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Scripts/Passengers/Cards/archetypes.rulecards.txt") ?? throw new System.Exception("demo scene: missing rule cards");
             game.RoadMaterial = Mat("Road", new Color(0.16f, 0.16f, 0.18f));
             game.GroundMaterial = Mat("Ground", new Color(0.30f, 0.42f, 0.26f));
             game.BusPrefab = Prefab(ArtDir + "/Prefabs/TT_CityBus14.prefab");

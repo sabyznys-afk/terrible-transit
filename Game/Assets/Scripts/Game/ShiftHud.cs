@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TerribleTransit.Contracts;
+using TerribleTransit.Passengers;
 using TerribleTransit.Stations;
 using TerribleTransit.UI;
 using UnityEngine;
@@ -23,7 +24,14 @@ namespace TerribleTransit.Game
         ILocalization _loc;
         Text _route, _crowd, _hint, _plateNumber, _plateName, _status, _prompt, _alerts, _summary, _help;
         Image _plate, _ring, _ringBack;
-        GameObject _alertPanel, _summaryPanel, _helpPanel, _ringRoot;
+        GameObject _alertPanel, _summaryPanel, _helpPanel, _ringRoot, _needsPanel;
+        Text _needs;
+        /// <summary>The Needs Board: what riders are asking for and who can fix it.</summary>
+        public string NeedsText => _needsPanel.activeSelf ? _needs.text : "";
+        /// <summary>The need of the passenger this player stands beside, when away from a station.</summary>
+        public NeedKind Reachable;
+        static readonly NeedKind[] BoardKinds = { NeedKind.SmoothRide, NeedKind.Quiet, NeedKind.Music, NeedKind.Chat };
+        static readonly string[] BoardKeys = { "smooth", "quiet", "music", "chat" };
         readonly Text[] _crewState = new Text[8], _crewName = new Text[8]; readonly Image[] _crewMark = new Image[8];
         static Sprite _round, _donut;
 
@@ -61,6 +69,11 @@ namespace TerribleTransit.Game
             _crowd = Line(route, 14, -44, 352, 24, 17, UiTokens.TextMuted);
             _hint = Line(route, 14, -74, 352, 26, 18, UiTokens.Accent);
 
+            var needs = Box(root, "Needs", new Vector2(0, 1), new Vector2(mx, -my - 120), new Vector2(380, 40));
+            _needsPanel = needs.gameObject;
+            _needs = Line(needs, 14, -8, 352, 24, 17, UiTokens.Text);
+            _needsPanel.SetActive(false);
+
             var crew = Box(root, "Crew", new Vector2(1, 1), new Vector2(-mx, -my), new Vector2(264, 8 * 25 + 16));
             for (int i = 0; i < 8; i++)
             {
@@ -86,8 +99,8 @@ namespace TerribleTransit.Game
             _ringBack = Fill(rr, Donut(), new Color(1f, 1f, 1f, 0.15f));
             _ring = Fill(rr, Donut(), Tok(Good)); _ring.type = Image.Type.Filled; _ring.fillMethod = Image.FillMethod.Radial360; _ring.fillOrigin = (int)Image.Origin360.Top;
 
-            _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(380, 92)).gameObject;
-            _help = Line((RectTransform)_helpPanel.transform, 12, -8, 356, 78, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
+            _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(380, 116)).gameObject;
+            _help = Line((RectTransform)_helpPanel.transform, 12, -8, 356, 102, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
 
             _summaryPanel = Box(root, "Summary", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(620, 440)).gameObject;
             _summary = Line((RectTransform)_summaryPanel.transform, 20, -16, 580, 408, 23, UiTokens.Text); _summary.alignment = TextAnchor.MiddleCenter;
@@ -132,6 +145,7 @@ namespace TerribleTransit.Game
                 var r = _alerts.rectTransform; r.sizeDelta = new Vector2(396, 26 * alerts.Count);
             }
 
+            RenderNeeds(v);
             RenderStation(v, you, doorOpen);
             Set(_help, help);
             bool finished = v.Finished;
@@ -139,6 +153,23 @@ namespace TerribleTransit.Game
             if (finished)
                 Set(_summary, string.Join("\n", _loc.T(Networked ? "game.summary.title_net" : "game.summary.title"), F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
                     F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)));
+        }
+
+        void RenderNeeds(ShiftView v)
+        {
+            var lines = new List<string>();
+            for (int i = 0; i < BoardKinds.Length; i++)
+            {
+                int n = v.Asking(BoardKinds[i]);
+                if (n > 0) lines.Add(F("hud.needs." + BoardKeys[i], n));
+            }
+            bool show = lines.Count > 0 && !v.Finished;
+            _needsPanel.SetActive(show);
+            if (!show) return;
+            lines.Insert(0, _loc.T("hud.needs.title"));
+            Set(_needs, string.Join("\n", lines));
+            ((RectTransform)_needsPanel.transform).sizeDelta = new Vector2(380, 16 + 23 * lines.Count);
+            _needs.rectTransform.sizeDelta = new Vector2(352, 23 * lines.Count);
         }
 
         string Verdict(ShiftView v)
@@ -157,7 +188,7 @@ namespace TerribleTransit.Game
             if (!you.HasValue)
             {
                 _plate.color = Tok(UiTokens.TextMuted); Set(_plateNumber, "-"); Set(_plateName, _loc.T("game.station.none"));
-                Set(_status, v.Parked ? _loc.T("game.parked") : _loc.T("game.autopilot")); Set(_prompt, _loc.T("game.help.take")); _ringRoot.SetActive(false);
+                Set(_status, v.Parked ? _loc.T("game.parked") : _loc.T("game.autopilot")); Set(_prompt, _loc.T(Reachable != NeedKind.None ? "hud.need.help" : "game.help.take")); _ringRoot.SetActive(false);
                 return;
             }
             int i = System.Array.IndexOf(Order, you.Value);

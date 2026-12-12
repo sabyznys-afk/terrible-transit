@@ -3,6 +3,7 @@ using System.Linq;
 using TerribleTransit.Contracts;
 using TerribleTransit.Crew;
 using TerribleTransit.Localization;
+using TerribleTransit.Passengers;
 using TerribleTransit.Routes;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
@@ -21,6 +22,7 @@ namespace TerribleTransit.Game
         public Material RoadMaterial, GroundMaterial;
         public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules; public TextAsset StreetLayout;
         public TextAsset BusLayoutData;                 // the shared geometry of the bus (DR-0004)
+        public TextAsset RuleCards;                     // what each passenger type asks for (D06)
         public float SpeedLimitMps = 13.9f;   // 50 km/h, PROVISIONAL
 
         /// <summary>The player of an offline game, and the host of a network one.</summary>
@@ -78,6 +80,7 @@ namespace TerribleTransit.Game
         public ulong ShiftSeed => 1UL + (ulong)Company.Shifts * 7919UL + (ulong)Company.Stage * 104729UL;
         /// <summary>Road events can be switched off (tests that need a quiet road).</summary>
         public bool RoadEvents = true;
+        List<RuleCardData> _cards;
         /// <summary>A hard fall of a standing rider is real physics on the visible skeleton (needs the bus shell; tests may switch it off).</summary>
         public bool RagdollPassengers = true;
         Quaternion _tilt = Quaternion.identity; Vector3 _seenForward = Vector3.forward, _seenPos; float _seenYawRate, _seenVLat, _seenALat;
@@ -144,6 +147,11 @@ namespace TerribleTransit.Game
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
             _loc.Language = Settings.EffectiveLanguage;
 
+            if (RuleCards != null)
+            {
+                var cards = RuleCardParser.Parse(RuleCards.text);
+                if (cards.IsOk) _cards = cards.Value; else Debug.LogError("Rule cards failed to load: " + cards.Detail);
+            }
             CrewWorld = new CrewWorld(CrewLayoutJson.Parse(BusLayoutData.text));
             _own = new OwnWalk(CrewWorld);
             FindStops();
@@ -184,6 +192,7 @@ namespace TerribleTransit.Game
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
             Shift = new DemoShift(_stopDistances); Lurch = 0f; _speed = 0f; View = new ShiftView();
+            Shift.Needs.Load(_cards);
             Events = new ShiftEvents(ShiftSeed, _stopDistances); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, Me, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
@@ -553,10 +562,31 @@ namespace TerribleTransit.Game
             }
         }
 
-        /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
-        public void StationSecondAction() { if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me); }
+        /// <summary>The second button: the supervisor rejects a complaint with it; away from any station it helps the passenger beside you.</summary>
+        public void StationSecondAction()
+        {
+            if (Station == null && Reachable() < 0) { BagSay("hud.need.nobody"); return; }
+            if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me);
+        }
 
-        public void StationSecondActionFor(PlayerId player) { if (StationOf(player) == StationId.Supervisor) Shift.Rule(false); }
+        public void StationSecondActionFor(PlayerId player)
+        {
+            var station = StationOf(player);
+            if (station == StationId.Supervisor) Shift.Rule(false);
+            else if (station == null) HelpPassengerFor(player);
+        }
+
+        /// <summary>The passenger this screen's walking player could help, or -1.</summary>
+        int Reachable() => Station == null && View.TryCrew(Me.Value, out var c) && c.Level == CrewLevel.Cabin ? Crowd.NearestAsking(new Vector3(c.X, 0f, c.Z)) : -1;
+
+        /// <summary>Host: a crew member who is away from a station soothes the nearest passenger who is asking for something.</summary>
+        void HelpPassengerFor(PlayerId who)
+        {
+            if (Roster == null || !Roster.TryGet(who, out var me) || me.Level != CrewLevel.Cabin) return;
+            int id = Crowd.NearestAsking(new Vector3(me.X, 0f, me.Z));
+            bool helped = id >= 0 && Shift.Needs.Attend(Shift.Sim, id, out _);
+            if (who == Me) BagSay(helped ? "hud.need.helped" : "hud.need.nobody");
+        }
 
         /// <summary>What the manned station's button did, or null when the player has no button.</summary>
         public Result? StationActionFor(PlayerId player)
@@ -578,6 +608,7 @@ namespace TerribleTransit.Game
             lines.Add(_loc.T(Station.HasValue ? "game.help.leave" : "game.help.take"));
             lines.Add(_loc.T("game.help.stations"));
             lines.Add(_loc.T("game.help.walk"));
+            lines.Add(_loc.T("game.help.attend"));
             lines.Add(_loc.T("net.help"));
             lines.Add(_loc.T("game.help.restart"));
             return string.Join("\n", lines);
@@ -618,8 +649,17 @@ namespace TerribleTransit.Game
             _hudTimer = 0.1f;
             _names.Clear();
             if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) _names[p.Id.Value] = p.Name;
+            ShiftHud.Reachable = ReachableNeed();
             ShiftHud.Networked = Link != null; ShiftHud.Notice = Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
             ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
+        }
+
+        NeedKind ReachableNeed()
+        {
+            int id = Reachable();
+            if (id < 0) return NeedKind.None;
+            foreach (var p in View.Passengers) if (p.Id == id) return p.Need;
+            return NeedKind.None;
         }
 
         // The bus moves in FixedUpdate (or with network messages); the picture eases between poses so it stays smooth.
@@ -703,6 +743,7 @@ namespace TerribleTransit.Game
             if (cutaway != BusArt.Cutaway) BusArt.SetCutaway(cutaway);
             BusArt.SetLuggage(View.RoofItems, View.Unstrapped, CrewWorld.Layout.roofWork.z - 0.5f, CrewWorld.Layout.roofY, RoadMaterial);
             PlaceCamera(false);
+            Crowd.Focus = Reachable(); Crowd.FaceBubbles(Camera);
         }
 
         public void SetFirstPerson(bool on)

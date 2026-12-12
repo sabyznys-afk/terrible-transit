@@ -84,6 +84,16 @@ namespace TerribleTransit.Game
             _members[i].Goal = null; _members[i].Yaw = 0f;
         }
 
+        /// <summary>Put a player at a spot in the cabin at once. False when nobody can stand there.</summary>
+        public bool PlaceAt(PlayerId player, float x, float z)
+        {
+            Add(player);
+            int i = Index(player);
+            if (i < 0 || !World.Spawn(_state, Size, i, CrewLevel.Cabin, x, z)) return false;
+            _members[i].Goal = null;
+            return true;
+        }
+
         /// <summary>Set what the player's controls say. Moving by hand cancels a walk that was under way.</summary>
         public void Wish(PlayerId player, CrewInput input)
         {

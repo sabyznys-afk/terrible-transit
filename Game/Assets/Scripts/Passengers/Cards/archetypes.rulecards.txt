@@ -1,4 +1,5 @@
 # 16 archetype Rule Cards. PLACEHOLDER values: D04a-c own the real tuning. Keys are string-table keys (L01).
+# The need lines (D06) are what the game uses; their world keys are bus.noise, bus.lurch (m/s2), bus.karaoke and rider.boredom.
 
 card: carl
 archetype: carl
@@ -7,6 +8,7 @@ peeve_key: card.carl.peeve
 quirk_key: card.carl.quirk
 want: bus.speed_kph >= 10
 peeve: bus.lurch_g > 50
+need: quiet bus.noise > 50
 
 card: gertrude
 archetype: gertrude
@@ -15,6 +17,8 @@ peeve_key: card.gertrude.peeve
 quirk_key: card.gertrude.quirk
 want: bus.noise >= 11
 peeve: bus.cleanliness > 53
+need: smooth bus.lurch > 3
+need: chat rider.boredom >= 0.6
 
 card: zed
 archetype: zed
@@ -23,6 +27,7 @@ peeve_key: card.zed.peeve
 quirk_key: card.zed.quirk
 want: bus.temperature >= 12
 peeve: seat.taken_ratio > 56
+need: quiet bus.noise > 50
 
 card: brad
 archetype: brad
@@ -31,6 +36,7 @@ peeve_key: card.brad.peeve
 quirk_key: card.brad.quirk
 want: bus.lurch_g >= 13
 peeve: music.volume > 59
+need: music rider.boredom >= 0.4
 
 card: stan
 archetype: stan
@@ -39,6 +45,7 @@ peeve_key: card.stan.peeve
 quirk_key: card.stan.quirk
 want: bus.cleanliness >= 14
 peeve: time.since_stop_s > 62
+need: chat rider.boredom >= 0.8
 
 card: sally
 archetype: sally
@@ -47,6 +54,8 @@ peeve_key: card.sally.peeve
 quirk_key: card.sally.quirk
 want: seat.taken_ratio >= 15
 peeve: bus.speed_kph > 65
+need: quiet bus.noise > 50
+need: smooth bus.lurch > 3
 
 card: chad
 archetype: chad
@@ -55,6 +64,7 @@ peeve_key: card.chad.peeve
 quirk_key: card.chad.quirk
 want: music.volume >= 16
 peeve: bus.noise > 68
+need: music rider.boredom >= 0.5
 
 card: karen
 archetype: karen
@@ -63,6 +73,8 @@ peeve_key: card.karen.peeve
 quirk_key: card.karen.quirk
 want: time.since_stop_s >= 17
 peeve: bus.temperature > 71
+need: smooth bus.lurch > 3
+need: chat rider.boredom >= 0.4
 
 card: ron_and_rhonda
 archetype: ron_and_rhonda
@@ -71,6 +83,7 @@ peeve_key: card.ron_and_rhonda.peeve
 quirk_key: card.ron_and_rhonda.quirk
 want: bus.speed_kph >= 18
 peeve: bus.lurch_g > 74
+need: smooth bus.lurch > 3
 
 card: tina
 archetype: tina
@@ -79,6 +92,7 @@ peeve_key: card.tina.peeve
 quirk_key: card.tina.quirk
 want: bus.noise >= 19
 peeve: bus.cleanliness > 77
+need: chat rider.boredom >= 0.6
 
 card: ian
 archetype: ian
@@ -87,6 +101,7 @@ peeve_key: card.ian.peeve
 quirk_key: card.ian.quirk
 want: bus.temperature >= 20
 peeve: seat.taken_ratio > 80
+need: quiet bus.noise > 50
 
 card: sid
 archetype: sid
@@ -95,6 +110,7 @@ peeve_key: card.sid.peeve
 quirk_key: card.sid.quirk
 want: bus.lurch_g >= 21
 peeve: music.volume > 83
+need: music rider.boredom >= 0.6
 
 card: rita
 archetype: rita
@@ -103,6 +119,7 @@ peeve_key: card.rita.peeve
 quirk_key: card.rita.quirk
 want: bus.cleanliness >= 22
 peeve: time.since_stop_s > 86
+need: smooth bus.lurch > 2.7
 
 card: pete
 archetype: pete
@@ -111,6 +128,7 @@ peeve_key: card.pete.peeve
 quirk_key: card.pete.quirk
 want: seat.taken_ratio >= 23
 peeve: bus.speed_kph > 89
+need: quiet bus.noise > 50
 
 card: frank
 archetype: frank
@@ -119,6 +137,7 @@ peeve_key: card.frank.peeve
 quirk_key: card.frank.quirk
 want: music.volume >= 24
 peeve: bus.noise > 92
+need: smooth bus.lurch > 2.7
 
 card: cathy
 archetype: cathy
@@ -127,3 +146,4 @@ peeve_key: card.cathy.peeve
 quirk_key: card.cathy.quirk
 want: time.since_stop_s >= 25
 peeve: bus.temperature > 95
+need: chat rider.boredom >= 0.3

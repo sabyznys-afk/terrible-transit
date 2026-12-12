@@ -38,6 +38,7 @@ namespace TerribleTransit.Passengers
         public string Want { get; set; } public string Peeve { get; set; } public string Quirk { get; set; }
         public List<Condition> WantAll = new List<Condition>();     // all must hold
         public List<Condition> PeeveAny = new List<Condition>();    // any one violates
+        public List<NeedRule> Needs = new List<NeedRule>();         // D06: what this passenger asks for, and when
 
         public bool IsSatisfied(IReadOnlyDictionary<string, float> worldState)
         {
@@ -79,6 +80,12 @@ namespace TerribleTransit.Passengers
                     case "want": case "peeve":
                         var cond = ParseCondition(val); if (!cond.IsOk) return Bad(n, cond.Detail);
                         (key == "want" ? cur.WantAll : cur.PeeveAny).Add(cond.Value); break;
+                    case "need":
+                        int sp = val.IndexOf(' '); string what = sp > 0 ? val.Substring(0, sp) : val;
+                        NeedKind kind = what == "music" ? NeedKind.Music : what == "quiet" ? NeedKind.Quiet : what == "smooth" ? NeedKind.SmoothRide : what == "chat" ? NeedKind.Chat : NeedKind.None;
+                        if (kind == NeedKind.None) return Bad(n, "unknown need " + what);
+                        var when = ParseCondition(sp > 0 ? val.Substring(sp + 1) : ""); if (!when.IsOk) return Bad(n, when.Detail);
+                        cur.Needs.Add(new NeedRule { Kind = kind, When = when.Value }); break;
                     default: return Bad(n, "unknown key " + key);
                 }
             }

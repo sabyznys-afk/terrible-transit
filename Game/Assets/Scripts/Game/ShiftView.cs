@@ -9,7 +9,7 @@ namespace TerribleTransit.Game
     /// <summary>One passenger as a screen needs to know them. Stop is -1 when aboard.</summary>
     public struct PassengerSight
     {
-        public int Id, Stop; public byte Archetype; public PassengerState State; public bool HoldsSeat; public float Mood;
+        public int Id, Stop; public byte Archetype; public PassengerState State; public bool HoldsSeat; public float Mood; public NeedKind Need;
     }
 
     /// <summary>
@@ -42,6 +42,8 @@ namespace TerribleTransit.Game
 
         public int Aboard { get { int n = 0; foreach (var p in Passengers) if (p.Stop < 0 && p.State != PassengerState.Alighted) n++; return n; } }
         public int Angry { get { int n = 0; foreach (var p in Passengers) if (p.Stop < 0 && p.State == PassengerState.Agitated) n++; return n; } }
+        /// <summary>The Needs Board: how many riders are asking for this.</summary>
+        public int Asking(NeedKind kind) { int n = 0; foreach (var p in Passengers) if (p.Stop < 0 && p.Need == kind && p.State != PassengerState.Alighted) n++; return n; }
 
         static readonly string[] Archetypes = Sorted();
         static string[] Sorted() { var l = new List<string>(PassengerBehaviours.ArchetypeIds); l.Sort(System.StringComparer.Ordinal); return l.ToArray(); }
@@ -63,7 +65,7 @@ namespace TerribleTransit.Game
             NextStopWaiting = NextStop >= 0 ? shift.Waiting(NextStop).Count : 0;
             NextStopDistance = NextStop >= 0 ? shift.StopDistance(NextStop) - busDistance : 0f;
             Passengers.Clear();
-            foreach (var a in shift.Sim.Agents) if (a.State != PassengerState.Alighted) Passengers.Add(Sight(a, -1));
+            foreach (var a in shift.Sim.Agents) if (a.State != PassengerState.Alighted) { var sight = Sight(a, -1); sight.Need = shift.Needs.Of(a.Id); Passengers.Add(sight); }
             for (int s = 0; s < shift.StopCount; s++)
                 foreach (var a in shift.Waiting(s)) Passengers.Add(Sight(a, s));
         }
@@ -165,7 +167,7 @@ namespace TerribleTransit.Game
             {
                 var p = Passengers[i];
                 w.U8((byte)p.Id); w.U8((byte)(p.Id >> 8)); w.U8((byte)(p.Id >> 16)); w.U8((byte)(p.Id >> 24));
-                w.U8(p.Archetype); w.U8((byte)((int)p.State | (p.HoldsSeat ? 128 : 0))); w.U8((byte)(p.Stop + 1)); w.U8((byte)Mathf.RoundToInt(Mathf.Clamp01(p.Mood) * 255f));
+                w.U8(p.Archetype); w.U8((byte)((int)p.State | ((int)p.Need << 3) | (p.HoldsSeat ? 128 : 0))); w.U8((byte)(p.Stop + 1)); w.U8((byte)Mathf.RoundToInt(Mathf.Clamp01(p.Mood) * 255f));
             }
             return w.ToArray();
         }
@@ -179,8 +181,9 @@ namespace TerribleTransit.Game
             {
                 int id = r.U8() | (r.U8() << 8) | (r.U8() << 16) | (r.U8() << 24);
                 byte archetype = r.U8(); int state = r.U8(); int stop = r.U8() - 1; float mood = r.U8() / 255f;
-                if ((state & 127) > (int)PassengerState.Alighted) return false;
-                list.Add(new PassengerSight { Id = id, Archetype = archetype, State = (PassengerState)(state & 127), HoldsSeat = (state & 128) != 0, Stop = stop, Mood = mood });
+                int need = (state >> 3) & 15;
+                if ((state & 7) > (int)PassengerState.Alighted || need > (int)NeedKind.Thanks) return false;
+                list.Add(new PassengerSight { Id = id, Archetype = archetype, State = (PassengerState)(state & 7), Need = (NeedKind)need, HoldsSeat = (state & 128) != 0, Stop = stop, Mood = mood });
             }
             if (!r.Ok || !r.AtEnd) return false;
             Passengers.Clear(); Passengers.AddRange(list);

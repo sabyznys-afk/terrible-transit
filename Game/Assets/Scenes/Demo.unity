@@ -163,6 +163,7 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 3d0b5cbb5962d954e9fa454a6dfd0aa0, type: 3}
   StringsEn: {fileID: 4900000, guid: bb536a5a914df3d4c9558c9a925cf8b0, type: 3}
   StringsCs: {fileID: 4900000, guid: 0aefec039c6a01e47899536beca746bc, type: 3}
+  RuleCards: {fileID: 4900000, guid: 76f12ed0736c1f24aaad2bd10c211989, type: 3}
   RoadMaterial: {fileID: 2100000, guid: b96ce024d8e0e8f4ca1927558332847e, type: 2}
   GroundMaterial: {fileID: 2100000, guid: e9c1162bd006bb64c9ef9d6a4d513083, type: 2}
   BusPrefab: {fileID: 9060334334170619614, guid: 9ba26f78ce70de64b82811a6838463d0, type: 3}

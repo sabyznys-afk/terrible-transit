@@ -45,6 +45,8 @@ namespace TerribleTransit.Game
         public float Throttle01;
 
         public PassengerSimulation Sim { get; }
+        /// <summary>What riders are asking for (D06). Silent until rule cards with need lines are loaded.</summary>
+        public NeedSystem Needs { get; } = new NeedSystem();
         public DoorLogic Door { get; } = new DoorLogic();
         public ConductorLogic Conductor { get; } = new ConductorLogic();
         public int StopCount => _stops.Length;
@@ -165,6 +167,7 @@ namespace TerribleTransit.Game
             if (!EntertainerManned && Entertainer.Mode != EntertainerMode.Radio) Entertainer.SetMode(EntertainerMode.Radio);
             Entertainer.Update(dt);
             _world["bus.noise"] = Entertainer.NoiseLevel;
+            _world[NeedSystem.Karaoke] = Entertainer.Mode == EntertainerMode.Karaoke ? 1f : 0f;
             float efficiency = EntertainerManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
             var agents = Sim.Agents;
             for (int i = 0; i < agents.Count; i++)
@@ -280,6 +283,7 @@ namespace TerribleTransit.Game
             var acc = bus != null ? bus.LocalAcceleration : default;
             _world["bus.lurch"] = (float)Math.Sqrt(acc.X * acc.X + acc.Z * acc.Z);
             Sim.Step(dt, _world, bus);
+            Needs.Step(dt, Sim, _world);
             TickRoofAndSupervisor(dt, _world["bus.lurch"]);
         }
 

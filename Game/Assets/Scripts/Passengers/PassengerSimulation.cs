@@ -19,6 +19,8 @@ namespace TerribleTransit.Passengers
         public SimTier Tier { get; internal set; } = SimTier.Kinematic;
         public bool IsActive => Tier == SimTier.Active;
         internal float StateTime;
+        /// <summary>D06: mood lost per second while a need is open (set by NeedSystem); it also stops the usual recovery.</summary>
+        public float Unmet { get; internal set; }
         // D04 behavioural state. Behaviour defaults to the registry entry for ArchetypeId (neutral for unknown ids, i.e. the pre-D04 passenger).
         public IPassengerBehaviour Behaviour { get; }
         public SpotChoice Spot { get; internal set; }
@@ -95,7 +97,9 @@ namespace TerribleTransit.Passengers
                 var b = a.Behaviour;
                 a.StateTime += dt;
                 bool happy = a.Card.IsSatisfied(world);
-                float mood = happy ? a.Mood + MoodRisePerSec * dt : a.Mood - MoodFallPerSec * dt;
+                float mood = !happy ? a.Mood - MoodFallPerSec * dt
+                    : a.Unmet > 0f ? Math.Max(Math.Min(a.Mood, NeedSystem.MoodFloor), a.Mood - a.Unmet * dt)
+                    : a.Mood + MoodRisePerSec * dt;
                 mood += (b.DisruptionMoodRate(env) + b.CrowdMoodRate(env)) * dt;
                 a.Mood = float.IsNaN(mood) ? a.Mood : Math.Max(0f, Math.Min(1f, mood));
                 a.Boredom = Math.Min(1f, a.Boredom + BoredomPerSec * dt);

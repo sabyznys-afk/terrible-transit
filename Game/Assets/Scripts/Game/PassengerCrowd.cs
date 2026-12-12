@@ -1,7 +1,3 @@
-// PROPOSED REPLACEMENT for Game/Assets/Scripts/Game/PassengerCrowd.cs (whole file, so it is coherent; unchanged methods are copied verbatim).
-// Not compiled: written against the sources as read, verified by reasoning only. Presentation only: no networking, no ShiftView/wire change.
-// Changed/new: Rider (extra fields), ctor, Tick, Board, Decide/TrySeat/Reconcile (replace Claim + MoveToSeat), Spot, Walk (speed arg), Leave,
-//              new CrowdPlaces class, BusSeats (Doors list + Pockets()).
 using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Passengers;
@@ -30,6 +26,9 @@ namespace TerribleTransit.Game
             public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
             public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
+            /// <summary>What this rider is asking for, as the view says.</summary>
+            public NeedKind Need { get; internal set; }
+            public NeedBubble Bubble { get; internal set; }
             // new
             internal bool Deciding, LastAngry, LeaveQueued; internal float Unseen, LeaveDelay;
             public bool Walking => Path.Count > 0;
@@ -43,6 +42,46 @@ namespace TerribleTransit.Game
         public Rider Of(int id) => _riders.TryGetValue(id, out var r) ? r : null;
         /// <summary>The reservations (seats and standing places by passenger id).</summary>
         public CrowdPlaces Places => _places;
+        /// <summary>How close (m, across the floor) a crew member must stand to help a rider.</summary>
+        public const float Reach = 1.3f;
+        /// <summary>The rider with an open need closest to this bus-local point, or -1.</summary>
+        public int NearestAsking(Vector3 at, float reach = Reach)
+        {
+            int best = -1; float bestSq = reach * reach;
+            foreach (var pair in _riders)
+            {
+                var r = pair.Value;
+                if (!r.Aboard || r.Leaving || r.Root == null || r.Need == NeedKind.None || r.Need == NeedKind.Thanks) continue;
+                var p = r.Root.localPosition; float dx = p.x - at.x, dz = p.z - at.z, sq = dx * dx + dz * dz;
+                if (sq < bestSq || sq == bestSq && pair.Key < best) { bestSq = sq; best = pair.Key; }
+            }
+            return best;
+        }
+        /// <summary>Whom the player of this screen could help right now (their bubble grows), or -1.</summary>
+        public int Focus = -1;
+
+        /// <summary>Puts the bubbles above the riders and turns them to the camera. Call after the camera has moved.</summary>
+        public void FaceBubbles(Camera camera)
+        {
+            foreach (var pair in _riders)
+            {
+                var r = pair.Value;
+                if (r.Bubble == null || r.Root == null) continue;
+                r.Bubble.Place(r.Root, r.Seat >= 0 && r.SatDown && !r.Walking, camera, pair.Key == Focus);
+            }
+        }
+
+        void ShowNeed(Rider r, in PassengerSight a)
+        {
+            var was = r.Need; r.Need = a.Need;
+            if (a.Need == NeedKind.None) { if (r.Bubble != null) r.Bubble.Show(NeedKind.None); return; }
+            if (r.Bubble == null) r.Bubble = NeedBubble.Create(r.Root);
+            r.Bubble.Show(a.Need);
+            // a standing rider who has just been helped cheers; a seated one only shows the heart (the cheer clip stands up)
+            if (a.Need == NeedKind.Thanks && was != NeedKind.Thanks && r.Seat < 0 && !r.Walking && !r.Figure.Busy) { r.Figure.Play(PassengerPose.react_cheer, 1.2f); r.Gesture = 2f; Cheers++; }
+        }
+        public int Cheers { get; private set; }
+
         /// <summary>Where this rider is meant to be (bus-local); the entry point when they have no place.</summary>
         public Vector3 PlaceOf(Rider r) => Spot(r);
 
@@ -88,6 +127,7 @@ namespace TerribleTransit.Game
                 var r = Get(a, a.Stop < 0 ? bus : world); seen.Add(a.Id); r.Unseen = 0f;
                 if (a.Stop >= 0)
                 {
+                    ShowNeed(r, a);
                     queue.TryGetValue(a.Stop, out int place); queue[a.Stop] = place + 1;
                     var p = waitingSpot(a.Stop, place);
                     r.Root.SetPositionAndRotation(p.position, p.rotation); r.Figure.Tick(dt); r.Figure.Set(PassengerPose.idle);
@@ -97,6 +137,7 @@ namespace TerribleTransit.Game
                     continue;
                 }
                 if (!r.Aboard) Board(r, a, bus);
+                ShowNeed(r, a);
                 Ride(r, a, dt, Mathf.Abs(Lateral) > Mathf.Abs(view.Lurch) ? Lateral : view.Lurch, view.Music);
             }
             _gone.Clear();
@@ -110,6 +151,7 @@ namespace TerribleTransit.Game
                     r.Unseen += dt;
                     if (r.Unseen < PendingGrace) { r.Figure.Tick(dt); continue; }
                 }
+                if (r.Bubble != null) { r.Bubble.Show(NeedKind.None); r.Need = NeedKind.None; }     // on the way out: nothing more to ask
                 if (r.Root != null && TickTumble(r)) continue;
                 if (r.Root != null && r.Aboard)
                 {
