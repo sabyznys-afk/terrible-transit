@@ -198,7 +198,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
-            Bags = new LooseBags(CrewWorld); if (!Replica) SpawnBags(); _landings = 0; _bagSeen = false;
+            Bags = new LooseBags(CrewWorld); if (!Replica) SpawnBags(); _landings = 0; _bagSeen = false; _asked = -1;
             ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1; _seenWarn = _seenHit = _seenAvoid = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
@@ -528,6 +528,21 @@ namespace TerribleTransit.Game
 
         void BagSay(string key) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
 
+        int _asked = -1; float _askedFor;
+        const float HelpAnswerSeconds = 3f;
+
+        /// <summary>A client is not told the result of a help request: it watches that rider in the host's list and says so.</summary>
+        void SayHelpResultFromView()
+        {
+            if (_asked < 0) return;
+            var need = NeedKind.None;
+            foreach (var p in View.Passengers) if (p.Id == _asked) { need = p.Need; break; }
+            if (need == NeedKind.Thanks) BagSay("hud.need.helped");
+            else if (need == NeedKind.None) BagSay("hud.need.nobody");          // it lapsed before the request arrived
+            else if ((_askedFor -= Time.deltaTime) > 0f) return;                 // still asking: give the host time
+            _asked = -1;
+        }
+
         /// <summary>Host: somebody (the host's own player or a client's intent) presses G.</summary>
         public void GrabOrDropBagFor(PlayerId who)
         {
@@ -569,7 +584,7 @@ namespace TerribleTransit.Game
             {
                 int id = Reachable();
                 if (id < 0) BagSay("hud.need.nobody");
-                else if (Replica) Link.SendHelp(id);
+                else if (Replica) { Link.SendHelp(id); _asked = id; _askedFor = HelpAnswerSeconds; }
                 else HelpPassengerFor(Me, id);
                 return;
             }
@@ -736,7 +751,7 @@ namespace TerribleTransit.Game
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
-            if (Replica) SayBagChangesFromView();
+            if (Replica) { SayBagChangesFromView(); SayHelpResultFromView(); }
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
             Crowd.Lateral = LateralAccel; Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             View.Tumbles = Crowd.Tumbles;

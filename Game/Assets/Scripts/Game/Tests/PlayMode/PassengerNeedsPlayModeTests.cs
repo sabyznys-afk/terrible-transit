@@ -113,6 +113,8 @@ namespace TerribleTransit.Game.PlayModeTests
             StringAssert.Contains(game.Text("hud.needs.title"), game.ShiftHud.NeedsText);
             Picture(game, "needs_board");
 
+            game.HelpPassengerFor(game.Me, rider.Id);
+            Assert.AreEqual(NeedKind.Chat, game.Shift.Needs.Of(rider.Id), "not from a station");
             game.TakeStation(null);                                       // out of the driver's seat
             yield return null;
             var at = rider.Root.localPosition;
@@ -161,9 +163,13 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(901, rider.Id);
             Assert.IsTrue(host.Roster.PlaceAt(client.Me, 0f, rider.Root.localPosition.z));
             yield return Until(() => client.Crowd.Focus == 901, () => "the client stands beside them");
+            // Screens seat riders themselves, so make them disagree: on the host that body is now far from the rider.
+            float z = rider.Root.localPosition.z;
+            Assert.IsTrue(host.Roster.PlaceAt(client.Me, 0f, z > 0f ? z - 3f : z + 3f), "somewhere out of reach");
             client.StationSecondAction();
             yield return Until(() => host.Shift.Needs.Of(901) == NeedKind.Thanks, () => "the host lets the client help");
             yield return Until(() => client.Crowd.Of(901).Need == NeedKind.Thanks, () => "and the client sees the heart");
+            yield return Until(() => client.Notice == client.Text("hud.need.helped"), () => "and is told so: " + client.Notice);
         }
 
         [Test] public void A_Thankful_Rider_Chimes_Once_And_Again_Only_For_A_New_Thanks()

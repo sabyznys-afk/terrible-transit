@@ -17,8 +17,8 @@ namespace TerribleTransit.Passengers
     /// Music - karaoke is on; Quiet - the card's condition stops holding; SmoothRide - it has not held for CalmSec;
     /// Chat - only a crew member can. A crew member can also soothe any open need (Attend).
     /// An open need drains mood (never below MoodFloor on its own) and lapses after GiveUpSec. Ignored to the end it leaves
-    /// even a happy rider agitated for a few seconds; a rider who was already grumpy stays agitated long enough that the kinds
-    /// who complain or walk out may do so. That consequence is intended and untuned. Deterministic; no allocation after a rider was first seen.
+    /// even a happy rider agitated for several seconds, long enough for the quicker kinds to complain, call the supervisor or
+    /// block the door; a grumpy rider also reaches the slower ones, walking out included. Intended and untuned. Deterministic; no allocation after a rider was first seen.
     /// </summary>
     public sealed class NeedSystem
     {
