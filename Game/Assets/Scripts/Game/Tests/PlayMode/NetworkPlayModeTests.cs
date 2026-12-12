@@ -101,7 +101,9 @@ namespace TerribleTransit.Game.PlayModeTests
             Vector2 Own() { Assert.IsTrue(client.View.TryCrew(client.Me.Value, out var c)); return new Vector2(c.X, c.Z); }
             var stood = Own();
             client.WalkControls = () => new TerribleTransit.Crew.CrewInput { MoveZ = -1f };
-            yield return new WaitForSeconds(0.15f);
+            // "at once" = before a round trip (2 x 150 ms): polled per frame up to 0.25 s, so a slow frame under load cannot fail it
+            float stepEnd = Time.realtimeSinceStartup + 0.25f;
+            while (Vector2.Distance(Own(), stood) <= 0.08f && Time.realtimeSinceStartup < stepEnd) yield return null;
             Assert.Greater(Vector2.Distance(Own(), stood), 0.08f, "your own step shows at once, not a round trip later");
             yield return Until(() => !host.StationOf(client.Me).HasValue, "the client walks away from the doors");
             client.WalkControls = () => default;
@@ -187,6 +189,45 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.GreaterOrEqual(host.View.RoadHits + host.View.RoadAvoids, 1);
             yield return Until(() => client.View.RoadHits == host.View.RoadHits && client.View.RoadAvoids == host.View.RoadAvoids, "then of what came of it");
             Assert.AreEqual(host.View.LastHitKind, client.View.LastHitKind);
+        }
+
+        [UnityTest] public IEnumerator A_Client_Picks_Up_And_Throws_A_Suitcase_Through_The_Host()
+        {
+            _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("NetTestBags", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+            for (int i = 0; i < 2; i++)
+            {
+#if UNITY_EDITOR
+                yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+                yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            }
+            yield return null; yield return null;
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1];
+            const int port = 47815;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna")); Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
+            Assert.IsTrue(client.Net.Session.SetReady(true).IsOk);
+            yield return Until(() => host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client is ready");
+            Assert.IsTrue(host.Net.StartShift());
+            yield return Until(() => client.Link != null && host.Link != null && client.Link.StatesReceived > 3 && client.View.TryCrew(client.Me.Value, out _) && host.Roster.Has(client.Me), "the client is aboard");
+            Assert.IsFalse(client.Station.HasValue, "walking, not at a station");
+            yield return Until(() => client.Link.BagStatesReceived > 2, "the bag list reaches the client");
+            Assert.AreEqual(host.Bags.All.Count, client.Bags.All.Count, "the client sees the host's bags");
+
+            Assert.IsTrue(host.Roster.TryGet(client.Me, out var at)); host.Bags.Clear(); var bag = host.Bags.Spawn(at.X, at.Z);
+            yield return Until(() => client.Bags.All.Count == 1, "the new bag shows on the client");
+            client.GrabOrDropBag();
+            yield return Until(() => host.Bags.Carrying(client.Me.Value) != null, "the host lets the client pick it up");
+            yield return Until(() => client.Bags.Carrying(client.Me.Value) != null, "and the client sees it in its hands");
+            Assert.AreEqual(host.Bags.All[0].Id, client.Bags.All[0].Id);
+            yield return Until(() => client.Notice.Length > 0, "and says so");
+            client.ThrowBag();
+            yield return Until(() => host.Bags.Carrying(client.Me.Value) == null && (bag.Airborne || bag.Y < LooseBags.CarryHeight - 0.05f || bag.VX != 0f || bag.VZ != 0f), "the host throws it");
+            yield return Until(() => client.Bags.Carrying(client.Me.Value) == null, "the client's hands are empty again");
+            Assert.AreEqual(1, host.View.BagThrows);
         }
 
         [UnityTearDown] public IEnumerator TearDown()

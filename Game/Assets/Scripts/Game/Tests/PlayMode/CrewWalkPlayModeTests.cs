@@ -90,6 +90,19 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNull(bags.Carrying(me), "the carrier is gone"); Assert.AreEqual(LooseBags.RestHeight, bag.Y, 1e-4f, "the case lies on the floor, it does not hang in the air");
         }
 
+        [Test] public void The_Bag_List_Survives_The_Wire_And_A_Damaged_Message_Changes_Nothing()
+        {
+            var world = new CrewWorld(CrewLayoutJson.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Layout/city_bus_layout.json"))));
+            var host = new LooseBags(world); var a = host.Spawn(0.1f, 0.5f); var b = host.Spawn(-0.1f, -2f); b.Carrier = 7; b.Y = LooseBags.CarryHeight; a.Airborne = true; a.Y = 0.6f;
+            var bytes = host.Encode(); Assert.Less(bytes.Length, 1000);
+            var client = new LooseBags(world); client.Spawn(3f, 3f);                            // a stale local bag with another id is replaced
+            Assert.IsTrue(client.Decode(bytes)); Assert.AreEqual(2, client.All.Count);
+            Assert.AreEqual(0.5f, client.All[0].Z, 1e-5f); Assert.IsTrue(client.All[0].Airborne); Assert.AreEqual(7UL, client.Carrying(7)?.Carrier);
+            var first = client.All[0]; Assert.IsTrue(client.Decode(bytes)); Assert.AreSame(first, client.All[0], "the same objects are kept by id");
+            Assert.IsFalse(client.Decode(System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Take(bytes, bytes.Length - 1)))); Assert.IsFalse(client.Decode(new byte[] { 200 })); Assert.AreEqual(2, client.All.Count);
+            var nan = (byte[])bytes.Clone(); nan[1 + 4 + 3] = 0x7F; nan[1 + 4 + 2] = 0xC0; nan[1 + 4 + 1] = 0; nan[1 + 4] = 0; Assert.IsFalse(client.Decode(nan), "NaN position");
+        }
+
         [Test] public void A_Lying_Case_Slides_Under_Hard_Braking_But_Not_Under_Gentle_Driving()
         {
             var world = new CrewWorld(CrewLayoutJson.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Layout/city_bus_layout.json"))));

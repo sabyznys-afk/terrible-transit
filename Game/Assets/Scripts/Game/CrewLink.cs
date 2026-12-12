@@ -48,6 +48,8 @@ namespace TerribleTransit.Game
             {
                 _subscriptions.Add(session.Subscribe(NetMessageKind.StationOperate, OnCommand));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.PlayerInput, OnInput));
+                _subscriptions.Add(session.Subscribe(NetMessageKind.GrabIntent, OnGrab));
+                _subscriptions.Add(session.Subscribe(NetMessageKind.ThrowIntent, OnThrow));
                 session.PlayerLeft += OnPlayerLeft;
             }
             else
@@ -55,6 +57,7 @@ namespace TerribleTransit.Game
                 _subscriptions.Add(session.Subscribe(NetMessageKind.BusState, OnState));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.PassengerState, OnPassengers));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.ObjectState, OnCrew));
+                _subscriptions.Add(session.Subscribe(NetMessageKind.BagState, OnBags));
             }
             game.Attach(this, session.LocalPlayer);
         }
@@ -70,6 +73,31 @@ namespace TerribleTransit.Game
         /// <summary>Client: ask the host for something.</summary>
         public void Send(CrewCommand command, StationId station = StationId.Driver) =>
             _session.Send(PlayerId.None, NetMessageKind.StationOperate, NetChannel.ReliableOrdered, new[] { (byte)command, (byte)station });
+
+        /// <summary>Client: G (pick up / put down) or T (throw). The host decides; the result comes back in the bag list.</summary>
+        public void SendBag(bool throwIt) =>
+            _session.Send(PlayerId.None, throwIt ? NetMessageKind.ThrowIntent : NetMessageKind.GrabIntent, NetChannel.ReliableOrdered, new byte[] { 1 });
+
+        public int BagIntentsAccepted { get; private set; }
+        public int BagStatesReceived { get; private set; }
+
+        void OnGrab(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            if (payload.Count != 1 || !_game.Roster.Has(from)) return;
+            _game.GrabOrDropBagFor(from); BagIntentsAccepted++;
+        }
+
+        void OnThrow(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            if (payload.Count != 1 || !_game.Roster.Has(from)) return;
+            _game.ThrowBagFor(from); BagIntentsAccepted++;
+        }
+
+        void OnBags(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
+            if (_game.Bags.Decode(bytes)) BagStatesReceived++;
+        }
 
         void OnCommand(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
         {
@@ -181,6 +209,7 @@ namespace TerribleTransit.Game
                     _stateTimer = 0f;
                     _session.Send(PlayerId.None, NetMessageKind.BusState, NetChannel.UnreliableSequenced, _game.View.EncodeScalars());
                     _session.Send(PlayerId.None, NetMessageKind.ObjectState, NetChannel.Unreliable, CrewMessage());
+                    _session.Send(PlayerId.None, NetMessageKind.BagState, NetChannel.Unreliable, _game.Bags.Encode());
                 }
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
                 return;

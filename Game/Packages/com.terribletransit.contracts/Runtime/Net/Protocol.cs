@@ -8,7 +8,7 @@ namespace TerribleTransit.Contracts
         Hello = 1, HelloAck = 2, Reject = 3, Ready = 4, StartShift = 5, EndShift = 6, Kick = 7, RejoinRequest = 8, RejoinAck = 9,
         SnapshotChunk = 10, SnapshotRequest = 11, Heartbeat = 12, ChannelAck = 13, HostMirrorCheckpoint = 14,
         PlayerInput = 32, PlayerState = 33, BusState = 34, ObjectState = 35, PassengerState = 36, GrabIntent = 37, ThrowIntent = 38,
-        StationOperate = 39, Ping = 40, Reward = 41, EventStarted = 42, EventEnded = 43, VoteKick = 44, Chat = 45,
+        StationOperate = 39, Ping = 40, Reward = 41, EventStarted = 42, EventEnded = 43, VoteKick = 44, Chat = 45, BagState = 46,
         DesyncHash = 96, DiagnosticsDump = 97
     }
 
@@ -59,6 +59,7 @@ namespace TerribleTransit.Contracts
                 case NetMessageKind.HostMirrorCheckpoint: return MaxChunkPayload;
                 case NetMessageKind.PassengerState: return 1000;
                 case NetMessageKind.ObjectState: return 1000;
+                case NetMessageKind.BagState: return 1000;
                 case NetMessageKind.DiagnosticsDump: return 1000;
                 case NetMessageKind.Chat: return 200;
                 default: return DefaultMaxPayload;

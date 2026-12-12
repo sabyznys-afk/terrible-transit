@@ -7,8 +7,9 @@ namespace TerribleTransit.Game
     /// Suitcases lying in the aisle that a walking crew member can pick up, carry, put down and throw. They obey the bus: braking
     /// slides them forward, a corner pushes them sideways, and walls stop them. Pure logic over <see cref="CrewWorld"/> (no engine
     /// objects), so the same rules run on a host and in tests.
-    /// MULTIPLAYER (not done): this is host state. A client would send grab/drop/throw as commands and be shown the bag list in the
-    /// shift view; today it works for a solo player and for the host only.
+    /// MULTIPLAYER: the host owns the bags. A client sends GrabIntent / ThrowIntent (CrewLink) and is sent the whole list twenty times a
+    /// second (BagState, <see cref="Encode"/> / <see cref="Decode"/>); it never steps them itself, so a bag shows up to a tenth of a
+    /// second late on a client.
     /// </summary>
     public sealed class LooseBags
     {
@@ -41,6 +42,40 @@ namespace TerribleTransit.Game
         }
 
         public void Clear() { _bags.Clear(); }
+
+        public const int MaxReplicated = 32;
+
+        /// <summary>The whole list for a client: count, then per bag id, x, y, z, carrier, airborne.</summary>
+        public byte[] Encode()
+        {
+            var w = new TerribleTransit.Net.ByteWriter();
+            int n = System.Math.Min(_bags.Count, MaxReplicated); w.U8((byte)n);
+            for (int i = 0; i < n; i++) { var b = _bags[i]; w.I32(b.Id); w.F32(b.X); w.F32(b.Y); w.F32(b.Z); w.U64(b.Carrier); w.U8((byte)(b.Airborne ? 1 : 0)); }
+            return w.ToArray();
+        }
+
+        /// <summary>Client: replace the list with the host's. False (nothing changes) for a damaged message. Bags keep their objects by id.</summary>
+        public bool Decode(byte[] data)
+        {
+            var r = new TerribleTransit.Net.ByteReader(data);
+            int n = r.U8(); if (n > MaxReplicated) return false;
+            var got = new Bag[n]; var flags = new bool[n];
+            for (int i = 0; i < n; i++)
+            {
+                var b = new Bag { Id = r.I32(), X = r.F32(), Y = r.F32(), Z = r.F32(), Carrier = r.U64() }; flags[i] = r.U8() != 0;
+                if (float.IsNaN(b.X + b.Y + b.Z) || float.IsInfinity(b.X + b.Y + b.Z)) return false;
+                got[i] = b;
+            }
+            if (!r.Ok || !r.AtEnd) return false;
+            for (int i = 0; i < n; i++)
+            {
+                Bag mine = null; foreach (var b in _bags) if (b.Id == got[i].Id) { mine = b; break; }
+                if (mine == null) { mine = new Bag { Id = got[i].Id }; _bags.Add(mine); }
+                mine.X = got[i].X; mine.Y = got[i].Y; mine.Z = got[i].Z; mine.Carrier = got[i].Carrier; mine.Airborne = flags[i]; mine.VX = mine.VZ = mine.VY = 0f;
+            }
+            _bags.RemoveAll(b => { foreach (var g in got) if (g.Id == b.Id) return false; return true; });
+            return true;
+        }
         public Bag Carrying(ulong player) { foreach (var b in _bags) if (b.Carrier == player) return b; return null; }
 
         /// <summary>Pick up the nearest bag within reach. False when the hands are full or nothing is near.</summary>

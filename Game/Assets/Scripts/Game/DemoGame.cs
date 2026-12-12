@@ -189,7 +189,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
-            Bags = new LooseBags(CrewWorld); SpawnBags(); _landings = 0;
+            Bags = new LooseBags(CrewWorld); if (!Replica) SpawnBags(); _landings = 0; _bagSeen = false;
             ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1; _seenWarn = _seenHit = _seenAvoid = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
@@ -315,7 +315,7 @@ namespace TerribleTransit.Game
 
             if (Roster.Has(Me)) Roster.Wish(Me, LocalWalk());
             _arrived.Clear();
-            Bags.Step(dt, speed * _yawRate, Lurch, Doors, id => Roster.TryGet(new PlayerId(id), out var c) ? (true, c.X, c.Z) : (false, 0f, 0f));
+            if (!Replica) Bags.Step(dt, speed * _yawRate, Lurch, Doors, id => Roster.TryGet(new PlayerId(id), out var c) ? (true, c.X, c.Z) : (false, 0f, 0f));
             Roster.Step(dt, speed * _yawRate, Lurch, Doors, StationOf, _arrived);
             foreach (var (player, station) in _arrived) Claim(player, station);
             // whoever has walked out of reach of their station has left it
@@ -499,32 +499,49 @@ namespace TerribleTransit.Game
                     if (CrewWorld.IsWalkable(CrewLevel.Cabin, x, z, CrewDoors.Moving)) { Bags.Spawn(x, z); placed++; z -= 1.5f; break; }
         }
 
-        bool BagHands(out CrewState me, out float yaw)
+        bool BagHands(PlayerId who, out CrewState me, out float yaw)
         {
             yaw = 0f; me = default;
-            if (Replica) { Notice = _loc.T("hud.bag_net"); _noticeFor = NoticeSeconds; return false; }
-            if (Station.HasValue || !Roster.TryGet(Me, out me)) { Notice = _loc.T("hud.bag_station"); _noticeFor = NoticeSeconds; return false; }
-            if (View.TryCrew(Me.Value, out var sight)) yaw = sight.Yaw;
+            if (StationOf(who).HasValue || !Roster.TryGet(who, out me)) return false;
+            if (View.TryCrew(who.Value, out var sight)) yaw = sight.Yaw;
             return true;
         }
 
-        /// <summary>G: pick up the nearest case, or put the one in your hands down.</summary>
-        public void GrabOrDropBag()
+        bool _hadBag; bool _bagSeen;
+
+        /// <summary>A client has no say in the result of G / T: it sees its own hands fill or empty in the host's list and says so.</summary>
+        void SayBagChangesFromView()
         {
-            if (!BagHands(out var me, out float yaw)) return;
-            string say;
-            if (Bags.Carrying(Me.Value) != null) { Bags.Drop(Me.Value, me, yaw, Doors); say = "hud.bag_dropped"; }
-            else say = Bags.Grab(Me.Value, me) ? "hud.bag_grabbed" : "hud.bag_none";
-            Notice = _loc.T(say); _noticeFor = NoticeSeconds;
+            var mine = Bags.Carrying(Me.Value); bool has = mine != null;
+            if (_bagSeen && has != _hadBag) BagSay(has ? "hud.bag_grabbed" : Bags.All.Any(b => b.Airborne) ? "hud.bag_thrown" : "hud.bag_dropped");
+            _hadBag = has; _bagSeen = true;
         }
 
-        /// <summary>T: throw the case you carry the way you face.</summary>
-        public void ThrowBag()
+        void BagSay(string key) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
+
+        /// <summary>Host: somebody (the host's own player or a client's intent) presses G.</summary>
+        public void GrabOrDropBagFor(PlayerId who)
         {
-            if (!BagHands(out var me, out float yaw)) return;
-            bool thrown = Bags.Throw(Me.Value, me, yaw); if (thrown) View.BagThrows++;
-            Notice = _loc.T(thrown ? "hud.bag_thrown" : "hud.bag_empty"); _noticeFor = NoticeSeconds;
+            if (!BagHands(who, out var me, out float yaw)) { if (who == Me) BagSay("hud.bag_station"); return; }
+            string say;
+            if (Bags.Carrying(who.Value) != null) { Bags.Drop(who.Value, me, yaw, Doors); say = "hud.bag_dropped"; }
+            else say = Bags.Grab(who.Value, me) ? "hud.bag_grabbed" : "hud.bag_none";
+            if (who == Me) BagSay(say);
         }
+
+        /// <summary>Host: somebody presses T.</summary>
+        public void ThrowBagFor(PlayerId who)
+        {
+            if (!BagHands(who, out var me, out float yaw)) { if (who == Me) BagSay("hud.bag_station"); return; }
+            bool thrown = Bags.Throw(who.Value, me, yaw); if (thrown) View.BagThrows++;
+            if (who == Me) BagSay(thrown ? "hud.bag_thrown" : "hud.bag_empty");
+        }
+
+        /// <summary>G: pick up the nearest case, or put the one in your hands down. A client asks the host.</summary>
+        public void GrabOrDropBag() { if (Replica) { if (Station.HasValue) BagSay("hud.bag_station"); else Link?.SendBag(false); } else GrabOrDropBagFor(Me); }
+
+        /// <summary>T: throw the case you carry the way you face.</summary>
+        public void ThrowBag() { if (Replica) { if (Station.HasValue) BagSay("hud.bag_station"); else Link?.SendBag(true); } else ThrowBagFor(Me); }
 
         public void StationAction()
         {
@@ -670,7 +687,8 @@ namespace TerribleTransit.Game
             RideOnSprings();
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
-            BusArt.SetFloorBags(Replica ? System.Array.Empty<LooseBags.Bag>() : Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);     // a client has no bags yet (not replicated): none is drawn
+            BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
+            if (Replica) SayBagChangesFromView();
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
             Crowd.Lateral = LateralAccel; Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             View.Tumbles = Crowd.Tumbles;
