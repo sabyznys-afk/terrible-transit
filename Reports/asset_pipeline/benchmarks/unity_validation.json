@@ -1,0 +1,337 @@
+{
+  "unity": "6000.4.0f1",
+  "renderPipeline": "UniversalRenderPipelineAsset",
+  "colorSpace": "Gamma",
+  "consoleErrorsDuringImport": [],
+  "failedChecks": 0,
+  "assets": [
+    {
+      "asset": "CityBus14",
+      "prefab": "Assets/Art/WN/Prefabs/TT_CityBus14.prefab",
+      "sourceSha256": "5b93de71790522f07b657293f7005cec5dc0a1c60c872deb00a3b8157461cf5a",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/TT_CityBus14.prefab"
+        },
+        {
+          "check": "LOD0 objects found",
+          "ok": true,
+          "detail": "111 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "all transforms"
+        },
+        {
+          "check": "size in metres",
+          "ok": true,
+          "detail": "measured (3.050, 3.955, 14.861) expected (3.050, 3.955, 14.861) +-0.01"
+        },
+        {
+          "check": "stands on its pivot",
+          "ok": true,
+          "detail": "lowest point 0.000, expected 0.000"
+        },
+        {
+          "check": "pivot inside footprint",
+          "ok": true,
+          "detail": "x -1.53..1.53, z -7.34..7.52"
+        },
+        {
+          "check": "faces +Z, doors on +X",
+          "ok": true,
+          "detail": "driver z 5.91, door x 1.18"
+        },
+        {
+          "check": "materials are URP Lit",
+          "ok": true,
+          "detail": "134 slots, 0 missing or wrong"
+        },
+        {
+          "check": "material budget",
+          "ok": true,
+          "detail": "3 of 12"
+        },
+        {
+          "check": "LOD0 triangle budget",
+          "ok": true,
+          "detail": "56633 of 60000"
+        },
+        {
+          "check": "LOD1 triangle budget",
+          "ok": true,
+          "detail": "25177 of 30000"
+        },
+        {
+          "check": "LOD2 triangle budget",
+          "ok": true,
+          "detail": "8747 of 12000"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "0.35 (111) > 0.12 (111) > 0.01 (53)"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "70, at least 70"
+        },
+        {
+          "check": "colliders can be hit",
+          "ok": true,
+          "detail": "70 of 70 by a ray from above"
+        }
+      ]
+    },
+    {
+      "asset": "gertrude",
+      "prefab": "Assets/Art/WN/Prefabs/Passengers/gertrude.prefab",
+      "sourceSha256": "64d47d6d1ad1d14208c2fbef8edc0ba38ab3aa1d4eb3a771296fb5f84b9510eb",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Passengers/gertrude.prefab"
+        },
+        {
+          "check": "LOD0 objects found",
+          "ok": true,
+          "detail": "5 renderers for body,glasses,prop,hair_a,face_calm"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "all transforms"
+        },
+        {
+          "check": "size in metres",
+          "ok": true,
+          "detail": "measured (2.056, 1.626, 0.564) expected (2.056, 1.626, 0.564) +-0.01"
+        },
+        {
+          "check": "stands on its pivot",
+          "ok": true,
+          "detail": "lowest point 0.000, expected 0.000"
+        },
+        {
+          "check": "pivot inside footprint",
+          "ok": true,
+          "detail": "x -1.32..0.74, z -0.27..0.29"
+        },
+        {
+          "check": "faces +Z",
+          "ok": true,
+          "detail": "face centre z 0.231"
+        },
+        {
+          "check": "materials are URP Lit",
+          "ok": true,
+          "detail": "5 slots, 0 missing or wrong"
+        },
+        {
+          "check": "material budget",
+          "ok": true,
+          "detail": "1 of 2"
+        },
+        {
+          "check": "LOD0 triangle budget",
+          "ok": true,
+          "detail": "3852 of 4000"
+        },
+        {
+          "check": "LOD1 triangle budget",
+          "ok": true,
+          "detail": "1871 of 2000"
+        },
+        {
+          "check": "LOD2 triangle budget",
+          "ok": true,
+          "detail": "646 of 700"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "0.18 (10) > 0.05 (10) > 0.01 (4)"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "0, at least 0"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "gertrudeAvatar"
+        }
+      ]
+    },
+    {
+      "asset": "BM_ShopHouse",
+      "prefab": "Assets/Art/WN/Prefabs/Benchmarks/BM_ShopHouse.prefab",
+      "sourceSha256": "cd22f6124e74850fe42065a35e1d615a99c0c5fad6ccbabb34d37a94e00dddd9",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Benchmarks/BM_ShopHouse.prefab"
+        },
+        {
+          "check": "LOD0 objects found",
+          "ok": true,
+          "detail": "1 renderers for BM_ShopHouse"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "all transforms"
+        },
+        {
+          "check": "size in metres",
+          "ok": true,
+          "detail": "measured (9.000, 12.260, 7.495) expected (9.000, 12.260, 7.495) +-0.01"
+        },
+        {
+          "check": "stands on its pivot",
+          "ok": true,
+          "detail": "lowest point 0.000, expected 0.000"
+        },
+        {
+          "check": "pivot inside footprint",
+          "ok": true,
+          "detail": "x -4.50..4.50, z -3.60..3.90"
+        },
+        {
+          "check": "front details on +Z",
+          "ok": true,
+          "detail": "z -3.60..3.90"
+        },
+        {
+          "check": "materials are URP Lit",
+          "ok": true,
+          "detail": "3 slots, 0 missing or wrong"
+        },
+        {
+          "check": "material budget",
+          "ok": true,
+          "detail": "3 of 4"
+        },
+        {
+          "check": "LOD0 triangle budget",
+          "ok": true,
+          "detail": "2970 of 3000"
+        },
+        {
+          "check": "LOD1 triangle budget",
+          "ok": true,
+          "detail": "717 of 800"
+        },
+        {
+          "check": "LOD2 triangle budget",
+          "ok": true,
+          "detail": "40 of 40"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "0.40 (1) > 0.12 (1) > 0.02 (1)"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1, at least 1"
+        },
+        {
+          "check": "colliders can be hit",
+          "ok": true,
+          "detail": "1 of 1 by a ray from above"
+        }
+      ]
+    },
+    {
+      "asset": "BM_BusStop",
+      "prefab": "Assets/Art/WN/Prefabs/Benchmarks/BM_BusStop.prefab",
+      "sourceSha256": "31f46bf30339eb61980ac4e4ee8e7976193cbdfb8a2cb5ae51e08b452617b87e",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Benchmarks/BM_BusStop.prefab"
+        },
+        {
+          "check": "LOD0 objects found",
+          "ok": true,
+          "detail": "6 renderers for BM_BusStop_Shelter,BM_BusStop_Sign,BM_BusStop_Bench,BM_BusStop_Bin,BM_BusStop_Board,BM_BusStop_Paving"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "all transforms"
+        },
+        {
+          "check": "size in metres",
+          "ok": true,
+          "detail": "measured (6.740, 5.242, 2.320) expected (6.740, 5.242, 2.320) +-0.01"
+        },
+        {
+          "check": "stands on its pivot",
+          "ok": true,
+          "detail": "lowest point 0.000, expected 0.000"
+        },
+        {
+          "check": "pivot inside footprint",
+          "ok": true,
+          "detail": "x -3.38..3.36, z -1.20..1.12"
+        },
+        {
+          "check": "open side faces +Z",
+          "ok": true,
+          "detail": "back wall z -1.00"
+        },
+        {
+          "check": "materials are URP Lit",
+          "ok": true,
+          "detail": "8 slots, 0 missing or wrong"
+        },
+        {
+          "check": "material budget",
+          "ok": true,
+          "detail": "3 of 3"
+        },
+        {
+          "check": "LOD0 triangle budget",
+          "ok": true,
+          "detail": "2970 of 4000"
+        },
+        {
+          "check": "LOD1 triangle budget",
+          "ok": true,
+          "detail": "1090 of 1500"
+        },
+        {
+          "check": "LOD2 triangle budget",
+          "ok": true,
+          "detail": "526 of 700"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "0.25 (6) > 0.09 (6) > 0.01 (6)"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "9, at least 9"
+        },
+        {
+          "check": "colliders can be hit",
+          "ok": true,
+          "detail": "9 of 9 by a ray from above"
+        }
+      ]
+    }
+  ]
+}

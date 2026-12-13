@@ -125,7 +125,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Shot(cam, "bus14_exterior");
             cam.fieldOfView = 75f; cam.transform.position = new Vector3(0.05f, 2.3f, 5.1f); cam.transform.LookAt(new Vector3(0f, 1.0f, -2f));
             Shot(cam, "bus14_interior");
-            var hidden = _bus.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("body_upper") || r.name.StartsWith("body_window_band") || r.name.StartsWith("interior_lining") || r.name.StartsWith("roof_") || r.name.StartsWith("ceiling_") || r.name.StartsWith("glass_")).ToArray();
+            var hidden = _bus.GetComponentsInChildren<Renderer>(true).Where(r => !r.name.StartsWith("roof_access_ladder") && (r.name.StartsWith("body_upper") || r.name.StartsWith("body_window_band") || r.name.StartsWith("interior_lining") || r.name.StartsWith("roof_") || r.name.StartsWith("ceiling_") || r.name.StartsWith("glass_") || r.name.StartsWith("destination_sign_front") || r.name.StartsWith("route_number_rear") || r.name.StartsWith("mirror_"))).ToArray();
             foreach (var r in hidden) r.enabled = false;
             cam.fieldOfView = 50f; cam.transform.position = new Vector3(9f, 10f, 6f); cam.transform.LookAt(new Vector3(0f, 0.6f, -0.5f));
             Shot(cam, "bus14_cutaway");

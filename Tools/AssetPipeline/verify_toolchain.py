@@ -69,7 +69,7 @@ def verify_engines():
 def verify_assets():
     """Every sha256 listed in a Unity-side manifest must match the committed file."""
     root = wn_env.REPO / "Game" / "Assets" / "Art" / "WN"
-    manifests = sorted(root.glob("*/manifest.json"))
+    manifests = sorted(root.rglob("manifest.json"))
     check("assets:manifests", manifests, f"{len(manifests)} found")
     for manifest in manifests:
         data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -96,7 +96,7 @@ def verify_assets():
                 path = wn_env.REPO / name
             if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                 bad.append(name)
-        check(f"assets:{manifest.parent.name}", pairs and not bad,
+        check(f"assets:{manifest.parent.relative_to(root).as_posix()}", pairs and not bad,
               f"{len(pairs)} checksums" + (f"; mismatched {bad[:5]}" if bad else ""))
 
 

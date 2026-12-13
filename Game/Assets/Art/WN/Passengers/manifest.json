@@ -4,63 +4,63 @@
  "files": [
   {
    "file": "brad.fbx",
-   "bytes": 496556,
-   "sha256": "9a5e4302b7b68a350f5f10452ad76915d5a8e2854f04bcea5836fc0b8820b1c2"
+   "bytes": 496572,
+   "sha256": "3a8f376a6d53a926ff40f59760f392e2058e53778516f1f2a2aa0c3d1eff6dc9"
   },
   {
    "file": "carl.fbx",
-   "bytes": 498028,
-   "sha256": "59642b81fb44bb62071eccb14cc765b6d1807531661501ca332dfa5a9a775dc2"
+   "bytes": 498060,
+   "sha256": "b2b5ec63955a8a4e5c175d5b889146fa186e4759a0cd41cb6381804e7175da11"
   },
   {
    "file": "chad.fbx",
-   "bytes": 503980,
-   "sha256": "47a38006e4294d7bb6d969e440faa935c7d493fa5016106f8b0e245a2039a900"
+   "bytes": 503852,
+   "sha256": "5ec4fda2818fec74c8e867eee9947e0264ca7a572d413c42eeb40d9a9a8ae4bd"
   },
   {
    "file": "gertrude.fbx",
-   "bytes": 510684,
-   "sha256": "29a083fc6ca3dee5364ed835b28c20992239fa3bfbae9c0ea70b0049a0e3afcd"
+   "bytes": 783388,
+   "sha256": "64d47d6d1ad1d14208c2fbef8edc0ba38ab3aa1d4eb3a771296fb5f84b9510eb"
   },
   {
    "file": "karen.fbx",
-   "bytes": 510268,
-   "sha256": "be6104a6c28c7bcfd03d3d406f50b532189290285c36c10319de4bd55838d2cd"
+   "bytes": 510284,
+   "sha256": "b644e9bb330e0ec4ed9ca815a04b1f4d1bb9a381e6bf4e94be5b20d3dd815510"
   },
   {
    "file": "passenger_anims.fbx",
-   "bytes": 2729420,
-   "sha256": "2c89046b7a709f2b01b5bf40de99aa1a9fd625fcf77b8692d8e603e3e1dddaa6"
+   "bytes": 2729436,
+   "sha256": "1d5fb1a410c57a9684e68af9bf246216c7553ba6df061a3c4b7939d634da0e7c"
   },
   {
    "file": "passenger_palette_a.png",
-   "bytes": 2450,
-   "sha256": "515b4838dfb6065a30705d6c0d96210806a86422d6c0d98691b968bba3253018"
+   "bytes": 2706,
+   "sha256": "9256fcbd665e64be1f282510395f5b65a48661684802560205b1f454f80418af"
   },
   {
    "file": "passenger_palette_b.png",
-   "bytes": 2453,
-   "sha256": "310f1166a7f812108c52e4da5d6c9fa049af29a99d3e7d8a5ab598bd504b9ecf"
+   "bytes": 2705,
+   "sha256": "c264b5a56c0c222c35806323af96eb7e6785ea535fbd1d0fc27c9a3d1c2c8f40"
   },
   {
    "file": "passenger_palette_upset.png",
-   "bytes": 2446,
-   "sha256": "ac39e87ffc29b8e106970b42ce46d06300ec91e3cdd901a6af1a06598eedddf8"
+   "bytes": 2700,
+   "sha256": "8d86a58fbadb129bc523ad3f0a7b0a6b0c425a38274ac5dd22e1b8c4ad4078d3"
   },
   {
    "file": "sally.fbx",
-   "bytes": 515132,
-   "sha256": "a9d0d33699de6732cf50f6c28a741b095e31cc3874f9d8b0cb1c5b67547ed8c4"
+   "bytes": 515100,
+   "sha256": "770f4f85e5fa20cee2b0d06cca58dfea5fb97d251519569699c8fa612514ec7f"
   },
   {
    "file": "stan.fbx",
-   "bytes": 501820,
-   "sha256": "8093c0745f515a74ee2c909aa040b98b24b8318d6dfd04e18ba99ceb863b206a"
+   "bytes": 501804,
+   "sha256": "08564ec32a26a04a00cedd98da003984bbd9161cbb0f7eff338cd46adb0c6ba4"
   },
   {
    "file": "zed.fbx",
-   "bytes": 516300,
-   "sha256": "fb26a0801c693bf1121c993b0be30fe7e22bb3aa2335d365d118e7b547d59e03"
+   "bytes": 516236,
+   "sha256": "48390156d7ef6ab74b8476d5e2d768cacb8b76c861ec0399dea8ea6a71192a79"
   }
  ],
  "units": "metres",
@@ -98,27 +98,31 @@
    "body_top_m": 1.55,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2620,
-    "face_calm": 292,
-    "face_angry": 348,
-    "face_asleep": 256,
-    "hair_a": 420,
-    "hair_b": 420,
-    "prop": 176,
-    "body_LOD1": 1124,
-    "hair_a_LOD1": 156,
-    "hair_b_LOD1": 156,
-    "prop_LOD1": 84,
-    "body_LOD2": 444,
-    "hair_a_LOD2": 84,
-    "hair_b_LOD2": 84,
-    "prop_LOD2": 40
+    "body": 2540,
+    "glasses": 248,
+    "face_calm": 178,
+    "face_angry": 160,
+    "face_asleep": 160,
+    "face_delighted": 178,
+    "face_scared": 206,
+    "hair_a": 554,
+    "hair_b": 580,
+    "prop": 332,
+    "body_LOD1": 1119,
+    "glasses_LOD1": 150,
+    "hair_a_LOD1": 272,
+    "hair_b_LOD1": 266,
+    "prop_LOD1": 152,
+    "body_LOD2": 492,
+    "hair_a_LOD2": 64,
+    "hair_b_LOD2": 108,
+    "prop_LOD2": 90
    },
-   "triangles_shown": 3564,
+   "triangles_shown": 3906,
    "triangles_lod": [
-    3564,
-    1712,
-    568
+    3906,
+    1899,
+    690
    ]
   },
   "zed": {

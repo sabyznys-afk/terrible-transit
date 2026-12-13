@@ -1,0 +1,509 @@
+{
+ "input": "gertrude.fbx",
+ "blender": "5.3.0",
+ "objects": [
+  {
+   "name": "face_asleep",
+   "triangles": 160,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1182,
+    -0.2572,
+    1.2813
+   ],
+   "max": [
+    0.1182,
+    -0.2044,
+    1.4713
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "glasses",
+   "triangles": 248,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1714,
+    -0.2904,
+    1.3515
+   ],
+   "max": [
+    0.1717,
+    -0.0718,
+    1.4567
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "hair_a_LOD2",
+   "triangles": 64,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1773,
+    -0.2021,
+    1.2876
+   ],
+   "max": [
+    0.1719,
+    0.0997,
+    1.6029
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "prop",
+   "triangles": 332,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.3873,
+    -0.269,
+    0.456
+   ],
+   "max": [
+    1.3167,
+    0.1609,
+    1.2038
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "body",
+   "triangles": 2540,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.739,
+    -0.2814,
+    -0.0
+   ],
+   "max": [
+    0.739,
+    0.2734,
+    1.55
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "face_calm",
+   "triangles": 178,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1182,
+    -0.2636,
+    1.3062
+   ],
+   "max": [
+    0.1182,
+    -0.198,
+    1.4849
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "glasses_LOD1",
+   "triangles": 150,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.173,
+    -0.292,
+    1.3509
+   ],
+   "max": [
+    0.1717,
+    -0.0718,
+    1.4573
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "hair_b",
+   "triangles": 580,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.211,
+    -0.293,
+    1.2795
+   ],
+   "max": [
+    0.211,
+    0.1118,
+    1.6018
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "prop_LOD1",
+   "triangles": 152,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.385,
+    -0.2623,
+    0.456
+   ],
+   "max": [
+    1.3171,
+    0.1583,
+    1.2048
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "body_LOD2",
+   "triangles": 492,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.7204,
+    -0.279,
+    -0.0
+   ],
+   "max": [
+    0.7307,
+    0.256,
+    1.55
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "face_delighted",
+   "triangles": 178,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1244,
+    -0.2597,
+    1.2732
+   ],
+   "max": [
+    0.1244,
+    -0.1879,
+    1.4994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "hair_a",
+   "triangles": 554,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1764,
+    -0.2214,
+    1.2899
+   ],
+   "max": [
+    0.1789,
+    0.1061,
+    1.6263
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "hair_b_LOD1",
+   "triangles": 266,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.211,
+    -0.2862,
+    1.2795
+   ],
+   "max": [
+    0.211,
+    0.1153,
+    1.5998
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "prop_LOD2",
+   "triangles": 90,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.3862,
+    -0.2506,
+    0.456
+   ],
+   "max": [
+    1.2762,
+    0.1536,
+    1.2048
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "body_LOD1",
+   "triangles": 1119,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.739,
+    -0.279,
+    -0.0
+   ],
+   "max": [
+    0.739,
+    0.2734,
+    1.55
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "face_angry",
+   "triangles": 160,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.104,
+    -0.2672,
+    1.2964
+   ],
+   "max": [
+    0.104,
+    -0.1778,
+    1.4961
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "face_scared",
+   "triangles": 206,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1039,
+    -0.2569,
+    1.2573
+   ],
+   "max": [
+    0.2365,
+    -0.1444,
+    1.4995
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "hair_a_LOD1",
+   "triangles": 272,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1742,
+    -0.2222,
+    1.2911
+   ],
+   "max": [
+    0.1771,
+    0.1092,
+    1.6263
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "hair_b_LOD2",
+   "triangles": 108,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.21,
+    -0.2961,
+    1.2795
+   ],
+   "max": [
+    0.21,
+    0.1115,
+    1.5849
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  }
+ ],
+ "lod0_objects": [
+  "glasses",
+  "prop",
+  "body",
+  "face_calm",
+  "hair_a"
+ ],
+ "lod0_missing": [],
+ "lod0_triangles": 3852,
+ "lod0_materials": [
+  "tt_passenger"
+ ],
+ "lod0_min": [
+  -0.739,
+  -0.2904,
+  -0.0
+ ],
+ "lod0_max": [
+  1.3167,
+  0.2734,
+  1.6263
+ ],
+ "armatures": [
+  {
+   "name": "Armature",
+   "bones": 19
+  }
+ ]
+}

@@ -1,0 +1,842 @@
+{
+ "toolkit": "D:\\AIDevToolkit",
+ "assets": [
+  {
+   "asset": "CityBus14",
+   "triangles": {
+    "LOD0": 56665,
+    "LOD1": 25177,
+    "LOD2": 8747
+   },
+   "materials": [
+    "tt_glass",
+    "tt_palette",
+    "tt_palette_glow"
+   ],
+   "size_zup_m": [
+    3.05,
+    14.861,
+    3.955
+   ],
+   "colliders": 70,
+   "checks": [
+    {
+     "check": "LOD0 objects present",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "LOD1 present and smaller",
+     "ok": true,
+     "detail": "25177 triangles"
+    },
+    {
+     "check": "LOD1 within budget",
+     "ok": true,
+     "detail": "25177 of 30000"
+    },
+    {
+     "check": "LOD2 present and smaller",
+     "ok": true,
+     "detail": "8747 triangles"
+    },
+    {
+     "check": "LOD2 within budget",
+     "ok": true,
+     "detail": "8747 of 12000"
+    },
+    {
+     "check": "collision hulls",
+     "ok": true,
+     "detail": "70 (need 70)"
+    },
+    {
+     "check": "UVs on every visible object",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no unapplied scale",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no unapplied modifiers",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "pivot on the ground",
+     "ok": true,
+     "detail": "lowest point 0.0 m"
+    },
+    {
+     "check": "size x",
+     "ok": true,
+     "detail": "3.05 m, spec 3.05 m"
+    },
+    {
+     "check": "size y",
+     "ok": true,
+     "detail": "14.861 m, spec 14.861 m"
+    },
+    {
+     "check": "size z",
+     "ok": true,
+     "detail": "3.955 m, spec 3.955 m"
+    },
+    {
+     "check": "toolkit asset gate (triangles, materials, UVs, images)",
+     "ok": true,
+     "detail": "56665 of 60000 triangles, 3 materials"
+    },
+    {
+     "check": "glTF validator",
+     "ok": true,
+     "detail": "GLTF errors=0 warnings=0 triangles=50639"
+    },
+    {
+     "check": "manifest checksums",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "recipe script in the repository",
+     "ok": true,
+     "detail": "ASSET_PIPELINE_RECIPES/city_bus_14m5/build.py"
+    },
+    {
+     "check": "no local folder paths in the shipped files",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "convex decomposition tool",
+     "ok": true,
+     "detail": "HULLS 991 from 134 meshes"
+    },
+    {
+     "check": "gltfpack half-size copy",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity checked this exact file",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity import without console errors",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity: prefab imported",
+     "ok": true,
+     "detail": "Assets/Art/WN/Prefabs/TT_CityBus14.prefab"
+    },
+    {
+     "check": "Unity: LOD0 objects found",
+     "ok": true,
+     "detail": "111 renderers"
+    },
+    {
+     "check": "Unity: transform scale 1",
+     "ok": true,
+     "detail": "all transforms"
+    },
+    {
+     "check": "Unity: size in metres",
+     "ok": true,
+     "detail": "measured (3.050, 3.955, 14.861) expected (3.050, 3.955, 14.861) +-0.01"
+    },
+    {
+     "check": "Unity: stands on its pivot",
+     "ok": true,
+     "detail": "lowest point 0.000, expected 0.000"
+    },
+    {
+     "check": "Unity: pivot inside footprint",
+     "ok": true,
+     "detail": "x -1.53..1.53, z -7.34..7.52"
+    },
+    {
+     "check": "Unity: faces +Z, doors on +X",
+     "ok": true,
+     "detail": "driver z 5.91, door x 1.18"
+    },
+    {
+     "check": "Unity: materials are URP Lit",
+     "ok": true,
+     "detail": "134 slots, 0 missing or wrong"
+    },
+    {
+     "check": "Unity: material budget",
+     "ok": true,
+     "detail": "3 of 12"
+    },
+    {
+     "check": "Unity: LOD0 triangle budget",
+     "ok": true,
+     "detail": "56633 of 60000"
+    },
+    {
+     "check": "Unity: LOD1 triangle budget",
+     "ok": true,
+     "detail": "25177 of 30000"
+    },
+    {
+     "check": "Unity: LOD2 triangle budget",
+     "ok": true,
+     "detail": "8747 of 12000"
+    },
+    {
+     "check": "Unity: LOD transitions",
+     "ok": true,
+     "detail": "0.35 (111) > 0.12 (111) > 0.01 (53)"
+    },
+    {
+     "check": "Unity: colliders present",
+     "ok": true,
+     "detail": "70, at least 70"
+    },
+    {
+     "check": "Unity: colliders can be hit",
+     "ok": true,
+     "detail": "70 of 70 by a ray from above"
+    }
+   ],
+   "passed": true,
+   "unity_checked": true
+  },
+  {
+   "asset": "gertrude",
+   "triangles": {
+    "LOD0": 3852,
+    "LOD1": 1871,
+    "LOD2": 646
+   },
+   "materials": [
+    "tt_passenger"
+   ],
+   "size_zup_m": [
+    2.0557,
+    0.5638,
+    1.6263
+   ],
+   "colliders": 0,
+   "checks": [
+    {
+     "check": "LOD0 objects present",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "LOD1 present and smaller",
+     "ok": true,
+     "detail": "1871 triangles"
+    },
+    {
+     "check": "LOD1 within budget",
+     "ok": true,
+     "detail": "1871 of 2000"
+    },
+    {
+     "check": "LOD2 present and smaller",
+     "ok": true,
+     "detail": "646 triangles"
+    },
+    {
+     "check": "LOD2 within budget",
+     "ok": true,
+     "detail": "646 of 700"
+    },
+    {
+     "check": "collision hulls",
+     "ok": true,
+     "detail": "0 (need 0)"
+    },
+    {
+     "check": "UVs on every visible object",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no unapplied scale",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no unapplied modifiers",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "pivot on the ground",
+     "ok": true,
+     "detail": "lowest point -0.0 m"
+    },
+    {
+     "check": "size x",
+     "ok": true,
+     "detail": "2.0557 m, spec 2.0557 m"
+    },
+    {
+     "check": "size y",
+     "ok": true,
+     "detail": "0.5638 m, spec 0.5638 m"
+    },
+    {
+     "check": "size z",
+     "ok": true,
+     "detail": "1.6263 m, spec 1.6263 m"
+    },
+    {
+     "check": "toolkit asset gate (triangles, materials, UVs, images)",
+     "ok": true,
+     "detail": "3852 of 4000 triangles, 1 materials"
+    },
+    {
+     "check": "glTF validator",
+     "ok": true,
+     "detail": "GLTF errors=0 warnings=5 triangles=3852"
+    },
+    {
+     "check": "manifest checksums",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "recipe script in the repository",
+     "ok": true,
+     "detail": "ASSET_PIPELINE_RECIPES/passengers_g01/make.py"
+    },
+    {
+     "check": "no local folder paths in the shipped files",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "convex decomposition tool",
+     "ok": true,
+     "detail": "HULLS 104 from 5 meshes"
+    },
+    {
+     "check": "gltfpack half-size copy",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity checked this exact file",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity import without console errors",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity: prefab imported",
+     "ok": true,
+     "detail": "Assets/Art/WN/Prefabs/Passengers/gertrude.prefab"
+    },
+    {
+     "check": "Unity: LOD0 objects found",
+     "ok": true,
+     "detail": "5 renderers for body,glasses,prop,hair_a,face_calm"
+    },
+    {
+     "check": "Unity: transform scale 1",
+     "ok": true,
+     "detail": "all transforms"
+    },
+    {
+     "check": "Unity: size in metres",
+     "ok": true,
+     "detail": "measured (2.056, 1.626, 0.564) expected (2.056, 1.626, 0.564) +-0.01"
+    },
+    {
+     "check": "Unity: stands on its pivot",
+     "ok": true,
+     "detail": "lowest point 0.000, expected 0.000"
+    },
+    {
+     "check": "Unity: pivot inside footprint",
+     "ok": true,
+     "detail": "x -1.32..0.74, z -0.27..0.29"
+    },
+    {
+     "check": "Unity: faces +Z",
+     "ok": true,
+     "detail": "face centre z 0.231"
+    },
+    {
+     "check": "Unity: materials are URP Lit",
+     "ok": true,
+     "detail": "5 slots, 0 missing or wrong"
+    },
+    {
+     "check": "Unity: material budget",
+     "ok": true,
+     "detail": "1 of 2"
+    },
+    {
+     "check": "Unity: LOD0 triangle budget",
+     "ok": true,
+     "detail": "3852 of 4000"
+    },
+    {
+     "check": "Unity: LOD1 triangle budget",
+     "ok": true,
+     "detail": "1871 of 2000"
+    },
+    {
+     "check": "Unity: LOD2 triangle budget",
+     "ok": true,
+     "detail": "646 of 700"
+    },
+    {
+     "check": "Unity: LOD transitions",
+     "ok": true,
+     "detail": "0.18 (10) > 0.05 (10) > 0.01 (4)"
+    },
+    {
+     "check": "Unity: colliders present",
+     "ok": true,
+     "detail": "0, at least 0"
+    },
+    {
+     "check": "Unity: humanoid rig",
+     "ok": true,
+     "detail": "gertrudeAvatar"
+    }
+   ],
+   "passed": true,
+   "unity_checked": true
+  },
+  {
+   "asset": "BM_ShopHouse",
+   "triangles": {
+    "LOD0": 2978,
+    "LOD1": 717,
+    "LOD2": 40
+   },
+   "materials": [
+    "tt_glass",
+    "tt_glow",
+    "tt_toy"
+   ],
+   "size_zup_m": [
+    9.0,
+    7.495,
+    12.26
+   ],
+   "colliders": 1,
+   "checks": [
+    {
+     "check": "LOD0 objects present",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "LOD1 present and smaller",
+     "ok": true,
+     "detail": "717 triangles"
+    },
+    {
+     "check": "LOD1 within budget",
+     "ok": true,
+     "detail": "717 of 800"
+    },
+    {
+     "check": "LOD2 present and smaller",
+     "ok": true,
+     "detail": "40 triangles"
+    },
+    {
+     "check": "LOD2 within budget",
+     "ok": true,
+     "detail": "40 of 40"
+    },
+    {
+     "check": "collision hulls",
+     "ok": true,
+     "detail": "1 (need 1)"
+    },
+    {
+     "check": "UVs on every visible object",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no unapplied scale",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no unapplied modifiers",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "pivot on the ground",
+     "ok": true,
+     "detail": "lowest point -0.0 m"
+    },
+    {
+     "check": "size x",
+     "ok": true,
+     "detail": "9.0 m, spec 9 m"
+    },
+    {
+     "check": "size y",
+     "ok": true,
+     "detail": "7.495 m, spec 7.495 m"
+    },
+    {
+     "check": "size z",
+     "ok": true,
+     "detail": "12.26 m, spec 12.26 m"
+    },
+    {
+     "check": "toolkit asset gate (triangles, materials, UVs, images)",
+     "ok": true,
+     "detail": "2978 of 3000 triangles, 3 materials"
+    },
+    {
+     "check": "glTF validator",
+     "ok": true,
+     "detail": "GLTF errors=0 warnings=0 triangles=2978"
+    },
+    {
+     "check": "manifest checksums",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "recipe script in the repository",
+     "ok": true,
+     "detail": "ASSET_PIPELINE_RECIPES/benchmarks/building/make.py"
+    },
+    {
+     "check": "no local folder paths in the shipped files",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "convex decomposition tool",
+     "ok": true,
+     "detail": "HULLS 38 from 3 meshes"
+    },
+    {
+     "check": "gltfpack half-size copy",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity checked this exact file",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity import without console errors",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity: prefab imported",
+     "ok": true,
+     "detail": "Assets/Art/WN/Prefabs/Benchmarks/BM_ShopHouse.prefab"
+    },
+    {
+     "check": "Unity: LOD0 objects found",
+     "ok": true,
+     "detail": "1 renderers for BM_ShopHouse"
+    },
+    {
+     "check": "Unity: transform scale 1",
+     "ok": true,
+     "detail": "all transforms"
+    },
+    {
+     "check": "Unity: size in metres",
+     "ok": true,
+     "detail": "measured (9.000, 12.260, 7.495) expected (9.000, 12.260, 7.495) +-0.01"
+    },
+    {
+     "check": "Unity: stands on its pivot",
+     "ok": true,
+     "detail": "lowest point 0.000, expected 0.000"
+    },
+    {
+     "check": "Unity: pivot inside footprint",
+     "ok": true,
+     "detail": "x -4.50..4.50, z -3.60..3.90"
+    },
+    {
+     "check": "Unity: front details on +Z",
+     "ok": true,
+     "detail": "z -3.60..3.90"
+    },
+    {
+     "check": "Unity: materials are URP Lit",
+     "ok": true,
+     "detail": "3 slots, 0 missing or wrong"
+    },
+    {
+     "check": "Unity: material budget",
+     "ok": true,
+     "detail": "3 of 4"
+    },
+    {
+     "check": "Unity: LOD0 triangle budget",
+     "ok": true,
+     "detail": "2970 of 3000"
+    },
+    {
+     "check": "Unity: LOD1 triangle budget",
+     "ok": true,
+     "detail": "717 of 800"
+    },
+    {
+     "check": "Unity: LOD2 triangle budget",
+     "ok": true,
+     "detail": "40 of 40"
+    },
+    {
+     "check": "Unity: LOD transitions",
+     "ok": true,
+     "detail": "0.40 (1) > 0.12 (1) > 0.02 (1)"
+    },
+    {
+     "check": "Unity: colliders present",
+     "ok": true,
+     "detail": "1, at least 1"
+    },
+    {
+     "check": "Unity: colliders can be hit",
+     "ok": true,
+     "detail": "1 of 1 by a ray from above"
+    }
+   ],
+   "passed": true,
+   "unity_checked": true
+  },
+  {
+   "asset": "BM_BusStop",
+   "triangles": {
+    "LOD0": 2970,
+    "LOD1": 1090,
+    "LOD2": 526
+   },
+   "materials": [
+    "tt_glass",
+    "tt_glow",
+    "tt_toy"
+   ],
+   "size_zup_m": [
+    6.74,
+    2.32,
+    5.242
+   ],
+   "colliders": 9,
+   "checks": [
+    {
+     "check": "LOD0 objects present",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "LOD1 present and smaller",
+     "ok": true,
+     "detail": "1090 triangles"
+    },
+    {
+     "check": "LOD1 within budget",
+     "ok": true,
+     "detail": "1090 of 1500"
+    },
+    {
+     "check": "LOD2 present and smaller",
+     "ok": true,
+     "detail": "526 triangles"
+    },
+    {
+     "check": "LOD2 within budget",
+     "ok": true,
+     "detail": "526 of 700"
+    },
+    {
+     "check": "each LOD0 object within 800 triangles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "collision hulls",
+     "ok": true,
+     "detail": "9 (need 9)"
+    },
+    {
+     "check": "UVs on every visible object",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no unapplied scale",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no unapplied modifiers",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "pivot on the ground",
+     "ok": true,
+     "detail": "lowest point -0.0 m"
+    },
+    {
+     "check": "size x",
+     "ok": true,
+     "detail": "6.74 m, spec 6.74 m"
+    },
+    {
+     "check": "size y",
+     "ok": true,
+     "detail": "2.32 m, spec 2.32 m"
+    },
+    {
+     "check": "size z",
+     "ok": true,
+     "detail": "5.242 m, spec 5.242 m"
+    },
+    {
+     "check": "toolkit asset gate (triangles, materials, UVs, images)",
+     "ok": true,
+     "detail": "2970 of 4000 triangles, 3 materials"
+    },
+    {
+     "check": "glTF validator",
+     "ok": true,
+     "detail": "GLTF errors=0 warnings=0 triangles=2970"
+    },
+    {
+     "check": "manifest checksums",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "recipe script in the repository",
+     "ok": true,
+     "detail": "ASSET_PIPELINE_RECIPES/benchmarks/bus_stop/make.py"
+    },
+    {
+     "check": "no local folder paths in the shipped files",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "convex decomposition tool",
+     "ok": true,
+     "detail": "HULLS 58 from 8 meshes"
+    },
+    {
+     "check": "gltfpack half-size copy",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity checked this exact file",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity import without console errors",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "Unity: prefab imported",
+     "ok": true,
+     "detail": "Assets/Art/WN/Prefabs/Benchmarks/BM_BusStop.prefab"
+    },
+    {
+     "check": "Unity: LOD0 objects found",
+     "ok": true,
+     "detail": "6 renderers for BM_BusStop_Shelter,BM_BusStop_Sign,BM_BusStop_Bench,BM_BusStop_Bin,BM_BusStop_Board,BM_BusStop_Paving"
+    },
+    {
+     "check": "Unity: transform scale 1",
+     "ok": true,
+     "detail": "all transforms"
+    },
+    {
+     "check": "Unity: size in metres",
+     "ok": true,
+     "detail": "measured (6.740, 5.242, 2.320) expected (6.740, 5.242, 2.320) +-0.01"
+    },
+    {
+     "check": "Unity: stands on its pivot",
+     "ok": true,
+     "detail": "lowest point 0.000, expected 0.000"
+    },
+    {
+     "check": "Unity: pivot inside footprint",
+     "ok": true,
+     "detail": "x -3.38..3.36, z -1.20..1.12"
+    },
+    {
+     "check": "Unity: open side faces +Z",
+     "ok": true,
+     "detail": "back wall z -1.00"
+    },
+    {
+     "check": "Unity: materials are URP Lit",
+     "ok": true,
+     "detail": "8 slots, 0 missing or wrong"
+    },
+    {
+     "check": "Unity: material budget",
+     "ok": true,
+     "detail": "3 of 3"
+    },
+    {
+     "check": "Unity: LOD0 triangle budget",
+     "ok": true,
+     "detail": "2970 of 4000"
+    },
+    {
+     "check": "Unity: LOD1 triangle budget",
+     "ok": true,
+     "detail": "1090 of 1500"
+    },
+    {
+     "check": "Unity: LOD2 triangle budget",
+     "ok": true,
+     "detail": "526 of 700"
+    },
+    {
+     "check": "Unity: LOD transitions",
+     "ok": true,
+     "detail": "0.25 (6) > 0.09 (6) > 0.01 (6)"
+    },
+    {
+     "check": "Unity: colliders present",
+     "ok": true,
+     "detail": "9, at least 9"
+    },
+    {
+     "check": "Unity: colliders can be hit",
+     "ok": true,
+     "detail": "9 of 9 by a ray from above"
+    }
+   ],
+   "passed": true,
+   "unity_checked": true
+  }
+ ],
+ "passed": true,
+ "note": "A pass means tested by these automated checks. It is not visual review, performance in a player build, or owner approval."
+}

@@ -51,17 +51,22 @@ namespace TerribleTransit.WN.Editor
                 var parts = g.GetComponentsInChildren<Renderer>(true).ToDictionary(r => r.name, r => r.gameObject);
                 GameObject Child(string n) => parts.TryGetValue(n, out var c) ? c : throw new InvalidOperationException(name + " misses " + n);
                 figure.FaceCalm = Child("face_calm"); figure.FaceAngry = Child("face_angry"); figure.FaceAsleep = Child("face_asleep");
+                figure.FaceDelighted = parts.TryGetValue("face_delighted", out var delighted) ? delighted : null;
+                figure.FaceScared = parts.TryGetValue("face_scared", out var scared) ? scared : null;
                 figure.HairA = new[] { Child("hair_a"), Child("hair_a_LOD1"), Child("hair_a_LOD2") };
                 figure.HairB = new[] { Child("hair_b"), Child("hair_b_LOD1"), Child("hair_b_LOD2") };
                 var renderers = g.GetComponentsInChildren<Renderer>(true);
                 foreach (var r in renderers) r.sharedMaterial = palettes[0];
                 figure.Body = renderers;
+                // shadows of glasses and face shapes read as scratches on the cheeks
+                foreach (var r in renderers)
+                    if (r.name.StartsWith("face_") || r.name.StartsWith("glasses")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 var lod = g.AddComponent<LODGroup>();
                 int Level(Renderer r) => r.name.EndsWith("_LOD1") ? 1 : r.name.EndsWith("_LOD2") ? 2 : 0;
                 var faces = renderers.Where(r => r.name.StartsWith("face_")).ToArray();
                 lod.SetLODs(new[] {
                     new LOD(0.18f, renderers.Where(r => Level(r) == 0).ToArray()),
-                    new LOD(0.06f, renderers.Where(r => Level(r) == 1).Concat(faces).ToArray()),
+                    new LOD(name == "gertrude" ? 0.045f : 0.06f, renderers.Where(r => Level(r) == 1).Concat(faces).ToArray()),
                     new LOD(0.008f, renderers.Where(r => Level(r) == 2).ToArray()) });
                 lod.RecalculateBounds();
                 figure.Dress(0);
@@ -95,6 +100,7 @@ namespace TerribleTransit.WN.Editor
                 if (animations) i.sourceAvatar = AssetDatabase.LoadAllAssetsAtPath($"{Folder}/{Names[0]}.fbx").OfType<Avatar>().First();
                 i.optimizeGameObjects = false;
                 i.importAnimation = animations;
+                i.importBlendShapes = true;
             });
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             if (!animations) DescribeSkeleton(path, importer); else SetUpClips(importer);

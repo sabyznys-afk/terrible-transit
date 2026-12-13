@@ -56,7 +56,8 @@ namespace TerribleTransit.Game.PlayModeTests
                 for (int level = 0; level < 3; level++)
                 {
                     long Tris(Renderer r) => ((SkinnedMeshRenderer)r).sharedMesh.GetIndexCount(0) / 3;
-                    var shown = lods[level].renderers.Where(r => !r.name.StartsWith("face_angry") && !r.name.StartsWith("face_asleep") && !r.name.StartsWith("hair_b"));
+                    // one face and one hairstyle are shown at a time
+                    var shown = lods[level].renderers.Where(r => (!r.name.StartsWith("face_") || r.name.StartsWith("face_calm")) && !r.name.StartsWith("hair_b"));
                     Assert.LessOrEqual(shown.Sum(Tris), budget[level], model.name + " LOD" + level);
                 }
             }

@@ -1,0 +1,26 @@
+{
+  "meshes": 111,
+  "triangles": 56665,
+  "vertices": 111978,
+  "materials": [
+    "tt_glass",
+    "tt_palette",
+    "tt_palette_glow"
+  ],
+  "non_manifold_edges": 0,
+  "loose_vertices": 0,
+  "objects_without_uvs": [],
+  "objects_with_unapplied_scale": [],
+  "missing_images": [],
+  "size_xyz": [
+    3.05,
+    14.861,
+    3.955
+  ],
+  "armatures": 0,
+  "actions": [],
+  "input": "CityBus14_checked.glb",
+  "blender": "5.3.0",
+  "failures": [],
+  "passed": true
+}

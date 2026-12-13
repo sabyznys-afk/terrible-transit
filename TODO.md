@@ -1,6 +1,6 @@
 # To-do list
 
-Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8 done, 28 in progress, out of 133 planned).
+Updated 2026-12-13. Source of truth for task status: `AI/Registry/state.json` (8 done, 28 in progress, out of 133 planned).
 
 ## Next, in order
 
@@ -14,6 +14,9 @@ Updated 2026-12-11. Source of truth for task status: `AI/Registry/state.json` (8
 - [x] **All eight stations are playable in the demo** (first rough version).
 - [x] **Decided (2026-12-10): 14.5 m city bus** with eight crew stations ([DR-0004](Documentation/Decisions/DR-0004-city-bus-14m5-eight-station-layout.md)) and the **Toybox Transit** style ([DR-0005](Documentation/Decisions/DR-0005-g01-toybox-transit-art-direction.md)).
 - [ ] **G01 production art:** bus, passengers, city revision, HUD ([tracker](Documentation/ART_PRODUCTION_TRACKER.md)). Nothing is production until it passes all seven gates and you approve it.
+- [ ] **Your call:** approve or reject the four art benchmarks (bus, passenger, building bay, bus stop); open defects are listed in the tracker. No further assets are made before that.
+- [ ] **Your call:** prop budget, 3,000 triangles (toolkit profile) or 800 (acceptance criteria).
+- [ ] Look into the crew walk door test that timed out once (6 mm short) and passed on rerun.
 - [x] **Playing together over a local network:** host and up to seven clients, new HUD in the G01 style, English and Czech ([net check](Tools/Validation/net_smoke.py), [performance](Reports/perf_demo.md)). Tested as eight programs on one PC only.
 - [x] **Delay and jitter simulation; a lost-state bug it found is fixed.**
 - [x] **A joined player's own walking answers at once** (prediction, tested with a 0.3 s round trip; not felt by a person yet).

@@ -21,6 +21,13 @@ namespace TerribleTransit.WN.Editor
         static readonly string[] Interior = { "seat_", "grab_", "control_", "station_plate_", "interior_lining", "dashboard", "driver_", "steering_column",
             "navigator_desk", "fare_box", "entertainer_", "door_pedestal", "door_sill_marks", "roof_access_ladder", "supervisor_desk", "mechanic_panel", "ceiling_lights", "floor", "wheel_housings" };
 
+        // what goes away when a view hides the roof: everything that sits on or hangs from the upper body
+        static readonly string[] OnTheRoof = { "body_upper", "body_window_band", "interior_lining", "roof_", "ceiling_", "glass_",
+            "destination_sign_front", "route_number_rear", "mirror_" };
+
+        /// <summary>True for parts hidden in roof-off views.  The ladder is inside the cabin and stays, despite its "roof_" prefix.</summary>
+        public static bool HiddenWithRoof(string name) => !name.StartsWith("roof_access_ladder") && OnTheRoof.Any(name.StartsWith);
+
         [MenuItem("Terrible Transit/Build the 14.5 m city bus prefab")]
         public static void Build()
         {
@@ -39,7 +46,15 @@ namespace TerribleTransit.WN.Editor
                 return new WNProofBuilder.MatSpec { Srgb = Color.white, Smoothness = 0.25f, BaseMap = map, Emission = glow ? Color.white * 0.6f : Color.black };
             });
             var glowing = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Materials/tt_palette_glow.mat");
-            if (glowing != null) { glowing.SetTexture("_EmissionMap", map); EditorUtility.SetDirty(glowing); }
+            if (glowing != null)
+            {
+                // without the keyword the emission colour and map are ignored: lamps, signs and screens stay unlit
+                glowing.EnableKeyword("_EMISSION");
+                glowing.SetColor("_EmissionColor", new Color(0.6f, 0.6f, 0.6f));
+                glowing.SetTexture("_EmissionMap", map);
+                glowing.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                EditorUtility.SetDirty(glowing);
+            }
 
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Fbx));
             int colliders = WNProofBuilder.AddUcxColliders(instance);

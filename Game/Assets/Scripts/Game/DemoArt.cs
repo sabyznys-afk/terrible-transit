@@ -97,7 +97,8 @@ namespace TerribleTransit.Game
         {
             Root = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, parent).transform; Root.name = "BusVisual";
             foreach (var r in Root.GetComponentsInChildren<Renderer>(true))
-                if ((r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder")) || r.name.StartsWith("body_upper") || r.name.StartsWith("interior_lining") || r.name.StartsWith("ceiling_"))
+                if ((r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder")) || r.name.StartsWith("body_upper") || r.name.StartsWith("interior_lining") || r.name.StartsWith("ceiling_")
+                    || r.name.StartsWith("destination_sign_front") || r.name.StartsWith("route_number_rear"))      // signs would float
                     { _lid.Add(r); r.enabled = false; }
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("wheel_") && (t.name.EndsWith("_tyre") || t.name.EndsWith("_rim")))

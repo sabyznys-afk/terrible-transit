@@ -1,18 +1,18 @@
 {
  "asset": "TT_CityBus14",
- "stage": "candidate, not production: owner approval of the asset is pending",
+ "stage": "benchmark candidate, not production: owner approval of the asset is pending",
  "file": "TT_CityBus14.fbx",
- "sha256": "57a482356b83bd657de6d993eaee1ecb5043815b7cd8b4443d4d1caa47e2b0b2",
+ "sha256": "5b93de71790522f07b657293f7005cec5dc0a1c60c872deb00a3b8157461cf5a",
  "files": [
   {
    "file": "TT_CityBus14.fbx",
-   "bytes": 2150188,
-   "sha256": "57a482356b83bd657de6d993eaee1ecb5043815b7cd8b4443d4d1caa47e2b0b2"
+   "bytes": 3017068,
+   "sha256": "5b93de71790522f07b657293f7005cec5dc0a1c60c872deb00a3b8157461cf5a"
   },
   {
    "file": "TT_CityBus14_textures/TT_CityBus14_tt_palette.png",
-   "bytes": 5703,
-   "sha256": "51dcf6280195100a3a793aa468b18c40409857331e1ec36535ffefefde432c68"
+   "bytes": 10303,
+   "sha256": "799fa0e4a85705f5ee62de33b00bf019059f00bae9bf5333f6444c9308e1ba4f"
   }
  ],
  "units": "metres",
@@ -25,11 +25,11 @@
   ]
  },
  "triangles": {
-  "LOD0": 38460,
-  "LOD1": 25076,
-  "LOD2": 21404
+  "LOD0": 56665,
+  "LOD1": 25177,
+  "LOD2": 15482
  },
- "parts": 110,
+ "parts": 111,
  "colliders": 70,
  "materials": [
   "tt_palette",
@@ -37,5 +37,5 @@
   "tt_glass"
  ],
  "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
- "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (with the seat prototypes and sign lettering of ../bus). No external models, textures or engine fonts."
+ "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (Blender; colliders by Sculta and Hullyeah). Own stroke lettering. No external models, textures, engine fonts or AI generation."
 }

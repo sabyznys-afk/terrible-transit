@@ -1,0 +1,26 @@
+{
+  "meshes": 6,
+  "triangles": 2970,
+  "vertices": 6363,
+  "materials": [
+    "tt_glass",
+    "tt_glow",
+    "tt_toy"
+  ],
+  "non_manifold_edges": 0,
+  "loose_vertices": 0,
+  "objects_without_uvs": [],
+  "objects_with_unapplied_scale": [],
+  "missing_images": [],
+  "size_xyz": [
+    6.74,
+    2.32,
+    5.242
+  ],
+  "armatures": 0,
+  "actions": [],
+  "input": "BM_BusStop_checked.glb",
+  "blender": "5.3.0",
+  "failures": [],
+  "passed": true
+}

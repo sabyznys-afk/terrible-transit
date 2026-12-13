@@ -1,6 +1,6 @@
 # Art production tracker
 
-Date: 2026-12-11. Licence readings are an engineering audit, **not legal advice**: [THIRD_PARTY_SOFTWARE_AND_MODEL_LICENSES.md](../THIRD_PARTY_SOFTWARE_AND_MODEL_LICENSES.md). Style rules: [ART_STYLE_BIBLE.md](ART_STYLE_BIBLE.md).
+Date: 2026-12-13. Licence readings are an engineering audit, **not legal advice**: [THIRD_PARTY_SOFTWARE_AND_MODEL_LICENSES.md](../THIRD_PARTY_SOFTWARE_AND_MODEL_LICENSES.md). Style rules: [ART_STYLE_BIBLE.md](ART_STYLE_BIBLE.md).
 
 Stages: **proof** (generated, files checked), **in demo** (seen in a gameplay scene), **production** (meets the style bible and budgets, owner accepted). Nothing is at production yet.
 
@@ -17,8 +17,37 @@ All sources are scripts in this repository. No external models, textures, motion
 | Passenger | `ASSET_PIPELINE_RECIPES/passenger` | Sculta, BoneDry (MIT), Blender | BoneDry's procedural idle and walk clips | likely ours; not legally reviewed | superseded by `Passengers` |
 | Rocks, 4 | `ASSET_PIPELINE_RECIPES/rocks` | Loverocks (MIT), Chromium | samples Loverocks erosion maps baked with LibreTerrain (MIT and Apache-2.0): **keep their notices in the game credits if rocks ship** | usable with notices; not legally reviewed | proof; off style, not used |
 | Potemkin street corner | `ASSET_PIPELINE_RECIPES/potemkin` | Sculta, Potemkin3D (Apache-2.0), local procedural painter | texture from Potemkin's procedural code | unclear enough to hold back | proof; off style, not used |
+| City bus 14.5 m, benchmark (`CityBus14`) | `ASSET_PIPELINE_RECIPES/city_bus_14m5` | Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL) | none; own stroke lettering | likely ours; not legally reviewed | candidate, in demo |
+| Passenger "gertrude", benchmark (`Passengers`) | `ASSET_PIPELINE_RECIPES/passengers_g01` | Blender (GPL), own script | none | likely ours; not legally reviewed | candidate, in demo |
+| Building bay and two shop variants (`Benchmarks/BM_ShopHouse`) | `ASSET_PIPELINE_RECIPES/benchmarks/building` | Blender (GPL), own script | none; own lettering | likely ours; not legally reviewed | candidate, showcase only |
+| Bus stop (`Benchmarks/BM_BusStop`) | `ASSET_PIPELINE_RECIPES/benchmarks/bus_stop` | Blender (GPL), own script | none; own lettering | likely ours; not legally reviewed | candidate, showcase only |
 
 Blocked for production: Sillage (noncommercial), all AI image and 3D models listed in section 5 of the licence audit, Potemkin sample media.
+
+## Benchmark acceptance records (2026-12-13)
+
+Gates as in [ASSET_ACCEPTANCE_CRITERIA.md](ASSET_ACCEPTANCE_CRITERIA.md). **None is approved.** Details and numbers:
+[ASSET_PIPELINE_VALIDATION.md](ASSET_PIPELINE_VALIDATION.md). Pictures: [docs/img/benchmarks](../docs/img/benchmarks/).
+
+| Gate | City bus | Passenger | Building bay | Bus stop |
+|---|---|---|---|---|
+| 1 Provenance | pass (rebuilt from the repository) | pass | pass | pass |
+| 2 Licence record | row above | row above | row above | row above |
+| 3 Manifest | pass | pass | pass | pass |
+| 4 Unity import | pass | pass | pass | pass |
+| 5 Performance | pass on this PC | pass on this PC | pass on this PC | pass on this PC |
+| 6 Visual review | agent review; defects below | agent review; defects below | agent review; defects below | agent review; defects below |
+| 7 Owner approval | **pending** | **pending** | **pending** | **pending** |
+
+Known defects and decisions for the owner:
+
+| Asset | Open |
+|---|---|
+| All | shadow edges are saw-toothed with the project's shadow settings (not changed); finish differs: building and stop are flatter, with sharper edges, than bus and passenger; budgets for a prop differ between the toolkit profile (3,000 triangles, 2 materials) and the acceptance criteria (800, 3) |
+| City bus | 56,633 triangles in Unity against an art target of 40,000 (hard limit 60,000); off-white is `#E0E0D8`, the style bible says `#EDEDE5`; white areas clip in sunlight; small controls are hard to read from the chase camera |
+| Passenger | only this one of the eight has the new faces and pose shapes; seated pose is blocky; hair can read as a headscarf; the shared walk lifts the feet up to 5.9 cm and the fall clips pass through the floor; seating with the new shapes has not been watched in the running game |
+| Building bay | the awning reaches 0.9 m beyond the collider |
+| Bus stop | the sign (5.24 m) is hard to read at 80 m |
 
 ## Status (2026-12-11)
 

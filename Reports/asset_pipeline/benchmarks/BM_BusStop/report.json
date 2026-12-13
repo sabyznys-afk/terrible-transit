@@ -1,0 +1,131 @@
+{
+ "asset": "BM_BusStop",
+ "blender": "5.3.0",
+ "route": "11",
+ "triangles": {
+  "LOD0": 2970,
+  "LOD1": 1090,
+  "LOD2": 526
+ },
+ "components_triangles": {
+  "LOD0": {
+   "Shelter": 780,
+   "Sign": 540,
+   "Bench": 532,
+   "Bin": 404,
+   "Board": 482,
+   "Paving": 232
+  },
+  "LOD1": {
+   "Shelter": 258,
+   "Sign": 164,
+   "Bench": 188,
+   "Bin": 198,
+   "Board": 178,
+   "Paving": 104
+  },
+  "LOD2": {
+   "Shelter": 206,
+   "Sign": 140,
+   "Bench": 48,
+   "Bin": 12,
+   "Board": 88,
+   "Paving": 32
+  }
+ },
+ "component_budgets": {
+  "LOD0": 800,
+  "LOD1": 300
+ },
+ "asset_budgets": {
+  "LOD0": 4000,
+  "LOD1": 1500,
+  "LOD2": 700
+ },
+ "materials": [
+  "tt_glass",
+  "tt_glow",
+  "tt_toy"
+ ],
+ "glass_alpha": 0.15,
+ "bounds_zup_m": {
+  "min": [
+   -3.36,
+   -1.12,
+   0.0
+  ],
+  "max": [
+   3.38,
+   1.2,
+   5.242
+  ]
+ },
+ "size_zup_m": [
+  6.74,
+  2.32,
+  5.242
+ ],
+ "colliders": 9,
+ "thinnest_part_m": 0.03,
+ "lod0_objects": [
+  "BM_BusStop_Shelter",
+  "BM_BusStop_Sign",
+  "BM_BusStop_Bench",
+  "BM_BusStop_Bin",
+  "BM_BusStop_Board",
+  "BM_BusStop_Paving"
+ ],
+ "lower_levels": [
+  [
+   "BM_BusStop_Shelter_LOD1",
+   "BM_BusStop_Sign_LOD1",
+   "BM_BusStop_Bench_LOD1",
+   "BM_BusStop_Bin_LOD1",
+   "BM_BusStop_Board_LOD1",
+   "BM_BusStop_Paving_LOD1"
+  ],
+  [
+   "BM_BusStop_Shelter_LOD2",
+   "BM_BusStop_Sign_LOD2",
+   "BM_BusStop_Bench_LOD2",
+   "BM_BusStop_Bin_LOD2",
+   "BM_BusStop_Board_LOD2",
+   "BM_BusStop_Paving_LOD2"
+  ]
+ ],
+ "pivots_zup_m": {
+  "Shelter": [
+   1.2,
+   0.475,
+   0.0
+  ],
+  "Sign": [
+   -3.02,
+   -0.45,
+   0.0
+  ],
+  "Bench": [
+   1.72,
+   0.74,
+   0.0
+  ],
+  "Bin": [
+   -1.36,
+   0.22,
+   0.0
+  ],
+  "Board": [
+   -2.18,
+   0.45,
+   0.0
+  ],
+  "Paving": [
+   0.0,
+   -0.75,
+   0.0
+  ]
+ },
+ "geometry_sha256": "d2e0632e92e3c21529fd16a75492ddf70e06c5a06628f83af40e6849feb05117",
+ "painted_graphics_note": "pictograms, digits, shine stripes and timetable lines are flat paint, not parts",
+ "review_note": "renders add a street, BM_ShopHouse, G01 gertrude and the 14.5 m bus; none of them is exported"
+}

@@ -12,8 +12,11 @@ import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-OUT = Path(sys.argv[sys.argv.index("--") + 1])
-REPORT = Path(sys.argv[sys.argv.index("--") + 2])
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gertrude  # noqa: E402
+
+FINISHED = {"gertrude": gertrude}     # builders for archetypes that carry finished=True
 FPS, GRID, CELL = 30, 8, 32
 SKIN = [(0.96, 0.76, 0.62), (0.80, 0.58, 0.42), (0.55, 0.37, 0.26)]
 EYE, MOUTH, SHOE = (0.07, 0.06, 0.07), (0.45, 0.16, 0.16), (0.16, 0.13, 0.12)
@@ -21,7 +24,7 @@ EYE, MOUTH, SHOE = (0.07, 0.06, 0.07), (0.45, 0.16, 0.16), (0.16, 0.13, 0.12)
 # height, shoulder width, belly, hip width, forward stoop; colours: top, top (variant b), legs, hair, accent
 ARCHETYPES = {
     "carl":     dict(h=1.76, w=1.00, belly=1.00, hips=1.00, stoop=0.00, skin=0, top=(0.13, 0.22, 0.45), alt=(0.30, 0.30, 0.34), legs=(0.70, 0.55, 0.36), hair=(0.22, 0.13, 0.08), accent=(0.55, 0.34, 0.18), style="short", prop="satchel"),
-    "gertrude": dict(h=1.55, w=0.95, belly=1.45, hips=1.20, stoop=0.09, skin=0, top=(0.47, 0.22, 0.44), alt=(0.23, 0.40, 0.45), legs=(0.88, 0.82, 0.68), hair=(0.80, 0.80, 0.83), accent=(0.35, 0.18, 0.12), style="bun", prop="stick"),
+    "gertrude": dict(h=1.55, w=0.95, belly=1.45, hips=1.20, stoop=0.09, skin=0, top=(0.47, 0.22, 0.44), alt=(0.80, 0.55, 0.09), legs=(0.88, 0.82, 0.68), hair=(0.80, 0.80, 0.83), accent=(0.35, 0.18, 0.12), style="bun", prop="stick", finished=True),
     "zed":      dict(h=1.93, w=0.86, belly=0.80, hips=0.82, stoop=0.04, skin=1, top=(0.22, 0.23, 0.26), alt=(0.16, 0.30, 0.24), legs=(0.14, 0.14, 0.17), hair=(0.62, 0.90, 0.16), accent=(0.62, 0.90, 0.16), style="hood", prop="headphones"),
     "brad":     dict(h=1.83, w=1.42, belly=0.92, hips=0.92, stoop=0.00, skin=2, top=(0.96, 0.50, 0.10), alt=(0.12, 0.55, 0.60), legs=(0.20, 0.22, 0.28), hair=(0.10, 0.08, 0.07), accent=(0.94, 0.94, 0.92), style="cap", prop="sportsbag"),
     "stan":     dict(h=1.68, w=0.84, belly=1.20, hips=1.42, stoop=0.02, skin=0, top=(0.42, 0.47, 0.20), alt=(0.55, 0.30, 0.20), legs=(0.36, 0.24, 0.16), hair=(0.40, 0.38, 0.36), accent=(0.20, 0.16, 0.14), style="flatcap", prop="umbrella"),
@@ -51,8 +54,11 @@ def palettes():
         pixels = [0.5, 0.5, 0.5, 1.0] * (GRID * CELL) ** 2
         for index, (key, colour) in enumerate(CELLS):
             if key.startswith("top:"):
-                who = ARCHETYPES[key.split(":")[1]]
+                _, owner, *shade = key.split(":")
+                who = ARCHETYPES[owner]
                 colour = who["top"] if name == "a" else who["alt"] if name == "b" else UPSET
+                if shade:                                   # a darker trim of the same top
+                    colour = tuple(c * FINISHED[owner].SHADE[shade[0]] for c in colour)
             for y in range((index // GRID) * CELL, (index // GRID + 1) * CELL):
                 start = (y * GRID * CELL + (index % GRID) * CELL) * 4
                 pixels[start:start + CELL * 4] = [*colour, 1.0] * CELL
@@ -156,12 +162,29 @@ for _s in "LR":
               (f"Foot{_s}", f"LowerLeg{_s}", f"Toe{_s}")]
 
 
+def shared_cells(name, a):
+    top, legs, hair = cell(f"top:{name}", a["top"]), cell(f"legs:{name}", a["legs"]), cell(f"hair:{name}", a["hair"])
+    accent, skin = cell(f"accent:{name}", a["accent"]), cell(f"skin{a['skin']}", SKIN[a["skin"]])
+    return top, legs, hair, accent, skin, cell("shoe", SHOE), cell("eye", EYE), cell("mouth", MOUTH)
+
+
+def register_cells():
+    """Every archetype's cells in the original order first, then the extra cells of finished ones, so nobody's UVs move."""
+    for name, a in ARCHETYPES.items():
+        shared_cells(name, a)
+    for name, a in ARCHETYPES.items():
+        if a.get("finished"):
+            FINISHED[name].cells(cell, name, a)
+
+
 def figure(name, a, detail=1.0):
     j, h = joints(a), a["h"]
     b = Body(detail)
-    top, legs, hair = cell(f"top:{name}", a["top"]), cell(f"legs:{name}", a["legs"]), cell(f"hair:{name}", a["hair"])
-    accent, skin = cell(f"accent:{name}", a["accent"]), cell(f"skin{a['skin']}", SKIN[a["skin"]])
-    shoe, eye, mouth = cell("shoe", SHOE), cell("eye", EYE), cell("mouth", MOUTH)
+    top, legs, hair, accent, skin, shoe, eye, mouth = shared_cells(name, a)
+    if a.get("finished"):
+        level = 0 if detail == 1.0 else 1 if detail > 0.5 else 2
+        FINISHED[name].build(b, j, FINISHED[name].cells(cell, name, a), level, BONES, pose, clips(h))
+        return j, b
     u = h / 1.75
     # torso and legs
     b.limb("body", "Hips", legs, j["Hips"] + Vector((0, 0, -0.02)), j["Spine"], 0.105 * u * a["hips"], 0.11 * u * a["belly"], 14)
@@ -282,10 +305,11 @@ def armature(name, j):
 
 def meshes(body, arm, material, suffix=""):
     made = []
+    shapes = getattr(body, "shapes", {})          # corrective shapes of finished characters
     for group, (verts, faces) in body.parts.items():
         if suffix and group.startswith("face_") and suffix != "":
             continue                      # LOD1 keeps the full faces, LOD2 has none
-        group = group + suffix
+        keys, group = shapes.get(group, {}), group + suffix
         mesh = bpy.data.meshes.new(group)
         mesh.from_pydata([v for v, _ in verts], [], [f for f, _ in faces])
         mesh.update()
@@ -300,11 +324,25 @@ def meshes(body, arm, material, suffix=""):
         mesh.set_sharp_from_angle(angle=math.radians(50))
         obj = bpy.data.objects.new(group, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        by_bone = {}
+        by_bone, blended = {}, []
         for i, (_, bone) in enumerate(verts):
-            by_bone.setdefault(bone, []).append(i)
+            if isinstance(bone, dict):
+                blended.append((i, bone))
+            else:
+                by_bone.setdefault(bone, []).append(i)
         for bone, indices in by_bone.items():
             obj.vertex_groups.new(name=bone).add(indices, 1.0, "REPLACE")
+        for i, weights in blended:
+            for bone, w in weights.items():
+                (obj.vertex_groups.get(bone) or obj.vertex_groups.new(name=bone)).add([i], w, "REPLACE")
+        if any(keys.values()):
+            obj.shape_key_add(name="Basis", from_mix=False)
+            for key_name, moved in keys.items():
+                if moved:
+                    key = obj.shape_key_add(name=key_name, from_mix=False)
+                    key.value = 0.0          # Blender 5 adds keys at 1.0, and FBX stores that as the weight Unity imports
+                    for i, co in moved.items():
+                        key.data[i].co = co
         obj.modifiers.new("arm", "ARMATURE").object = arm
         obj.parent = arm
         made.append(obj)
@@ -423,8 +461,47 @@ def fresh():
     return bpy.data.materials.new("tt_passenger")
 
 
+def gate_files(folder):
+    """One GLB per level of detail of each finished character, textured with palette A, for the asset gate."""
+    for name, a in ARCHETYPES.items():
+        if not a.get("finished"):
+            continue
+        for level, detail in enumerate((1.0, 0.65, 0.35)):
+            for variant in ("a", "b"):
+                material = fresh()
+                material.use_nodes = True
+                nodes = material.node_tree.nodes
+                bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+                tex = nodes.new("ShaderNodeTexImage")
+                tex.image, tex.interpolation = bpy.data.images.load(str((OUT / "passenger_palette_a.png").resolve())), "Closest"
+                material.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+                bsdf.inputs["Roughness"].default_value = 0.8
+                material.use_backface_culling = True
+                suffix = f"_LOD{level}" if level else ""
+                j, body = figure(name, a, detail)
+                if level < 2:           # faces are shared with level 0; take the heaviest one
+                    full = figure(name, a)[1].parts
+                    face = max((k for k in full if k.startswith("face_")), key=lambda k: sum(len(f) - 2 for f, _ in full[k][1]))
+                body.parts = {k: v for k, v in body.parts.items() if k in ("body", "glasses", "prop", "hair_" + variant)}
+                arm = armature("Armature", j)
+                made = meshes(body, arm, material, suffix)
+                if level < 2:
+                    only = Body()
+                    only.parts = {face: full[face]}
+                    made += meshes(only, arm, material)
+                bpy.ops.object.select_all(action="DESELECT")
+                for o in [arm] + made:
+                    o.select_set(True)
+                bpy.ops.export_scene.gltf(filepath=str((folder / f"{name}_LOD{level}_{variant}.glb").resolve()), export_format="GLB",
+                                          use_selection=True, export_animations=False)
+
+
 def main():
+    global OUT, REPORT
+    OUT = Path(sys.argv[sys.argv.index("--") + 1])
+    REPORT = Path(sys.argv[sys.argv.index("--") + 2])
     OUT.mkdir(parents=True, exist_ok=True)
+    register_cells()
     report = {"characters": {}}
     for name, a in ARCHETYPES.items():
         material = fresh()
@@ -438,8 +515,8 @@ def main():
         for o in made:
             o.data.calc_loop_triangles()
             tris[o.name] = len(o.data.loop_triangles)
-        shown = lambda s: tris["body" + s] + max(tris.get("hair_a" + s, 0), tris.get("hair_b" + s, 0)) + tris.get("prop" + s, 0)
-        face = max(tris["face_calm"], tris["face_angry"], tris["face_asleep"])
+        shown = lambda s: tris["body" + s] + max(tris.get("hair_a" + s, 0), tris.get("hair_b" + s, 0)) + tris.get("prop" + s, 0) + tris.get("glasses" + s, 0)
+        face = max(v for k, v in tris.items() if k.startswith("face_"))
         worst = shown("") + face
         levels = [worst, shown("_LOD1") + face, shown("_LOD2")]
         top = max((o.matrix_world @ v.co).z for o in made if o.name == "body" for v in o.data.vertices)
@@ -465,6 +542,8 @@ def main():
     report["palettes"] = palettes()
     report["palette_cells"] = len(CELLS)
     REPORT.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    gate_files(REPORT.parent)
 
 
-main()
+if __name__ == "__main__":
+    main()

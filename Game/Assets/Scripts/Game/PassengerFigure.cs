@@ -1,17 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TerribleTransit.Game
 {
     /// <summary>What a passenger is visibly doing. Names match the animator states.</summary>
     public enum PassengerPose { idle, idle_hold_rail, walk, board_step, sit_down, sit_idle, stand_up, sleep, angry_idle, react_lurch, react_complain, react_cheer, fall, get_up, exit_step }
-    public enum PassengerFace { Calm, Angry, Asleep }
+    public enum PassengerFace { Calm, Angry, Asleep, Delighted, Scared }
 
     /// <summary>The look and pose of one passenger model: which clothes, which face, which animation.</summary>
     public sealed class PassengerFigure : MonoBehaviour
     {
         public string Archetype;
         public Animator Animator;
-        public GameObject FaceCalm, FaceAngry, FaceAsleep;
+        public GameObject FaceCalm, FaceAngry, FaceAsleep, FaceDelighted, FaceScared;   // the last two are null on unfinished figures
         public GameObject[] HairA, HairB;          // one per level of detail
         public Renderer[] Body;
         public Material PaletteA, PaletteB, PaletteUpset;
@@ -36,9 +37,11 @@ namespace TerribleTransit.Game
         public void SetFace(PassengerFace face)
         {
             Face = face;
-            if (FaceCalm != null) FaceCalm.SetActive(face == PassengerFace.Calm);
-            if (FaceAngry != null) FaceAngry.SetActive(face == PassengerFace.Angry);
-            if (FaceAsleep != null) FaceAsleep.SetActive(face == PassengerFace.Asleep);
+            var shown = face == PassengerFace.Angry ? FaceAngry : face == PassengerFace.Asleep ? FaceAsleep
+                : face == PassengerFace.Delighted ? FaceDelighted : face == PassengerFace.Scared ? FaceScared : FaceCalm;
+            if (shown == null) shown = FaceCalm;
+            foreach (var g in new[] { FaceCalm, FaceAngry, FaceAsleep, FaceDelighted, FaceScared })
+                if (g != null) g.SetActive(g == shown);
             var palette = face == PassengerFace.Angry ? PaletteUpset : (Variant & 2) == 0 ? PaletteA : PaletteB;
             if (Body != null) foreach (var r in Body) if (r != null) r.sharedMaterial = palette;
         }
@@ -59,6 +62,62 @@ namespace TerribleTransit.Game
         }
 
         public void Tick(float dt) { if (_hold > 0f) _hold -= dt; }
+
+        // ---- corrective shapes: figures whose meshes carry blend shapes named "pose_*" (so far only gertrude)
+        /// <summary>Height of the Hips bone above the figure's root on a seat, the height the seated shapes are made for.</summary>
+        const float SeatedHipHeight = 0.575f;
+
+        struct Shape { public SkinnedMeshRenderer Renderer; public int Index; public string Name; }
+        Shape[] _shapes = new Shape[0];
+        Transform _hips;
+        float _seated;
+
+        void Awake()
+        {
+            var found = new List<Shape>();
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                for (int i = 0; i < r.sharedMesh.blendShapeCount; i++)
+                {
+                    var name = r.sharedMesh.GetBlendShapeName(i);
+                    var at = name.IndexOf("pose_", System.StringComparison.Ordinal);
+                    if (at >= 0) found.Add(new Shape { Renderer = r, Index = i, Name = name.Substring(at) });
+                }
+            _shapes = found.ToArray();
+            if (_shapes.Length > 0 && Animator != null && Animator.isHuman) _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
+        }
+
+        static string ShapeFor(PassengerPose pose)
+        {
+            switch (pose)
+            {
+                case PassengerPose.sit_idle: return "pose_sit";
+                case PassengerPose.sleep: return "pose_sleep";
+                case PassengerPose.angry_idle: return "pose_angry";
+                case PassengerPose.react_complain: return "pose_complain";
+                case PassengerPose.react_cheer: return "pose_cheer";
+                default: return null;
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (_shapes.Length == 0) return;
+            bool animated = Animator != null && Animator.isActiveAndEnabled;        // off while the ragdoll has the body
+            var wanted = animated ? ShapeFor(Pose) : null;
+            foreach (var s in _shapes)
+            {
+                var now = s.Renderer.GetBlendShapeWeight(s.Index);
+                var next = Mathf.MoveTowards(now, s.Name == wanted ? 100f : 0f, 400f * Time.deltaTime);
+                if (next != now) s.Renderer.SetBlendShapeWeight(s.Index, next);
+            }
+            bool sitting = animated && (Pose == PassengerPose.sit_idle || Pose == PassengerPose.sleep);
+            _seated = Mathf.MoveTowards(_seated, sitting ? 1f : 0f, 4f * Time.deltaTime);
+            if (!animated || _seated <= 0f || _hips == null) return;
+            // Humanoid retargeting scales the clip's hip height by body size; the seat does not, so the hips are put where the shapes expect them.
+            // An absolute target, so it cannot drift when the animator skips a frame.
+            var height = transform.InverseTransformPoint(_hips.position).y;
+            _hips.position += transform.TransformVector(new Vector3(0f, (SeatedHipHeight - height) * _seated, 0f));
+        }
 
         void OnEnable() { if (Animator != null) Animator.Play(Pose.ToString(), 0); }
     }

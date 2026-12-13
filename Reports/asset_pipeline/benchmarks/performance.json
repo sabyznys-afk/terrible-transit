@@ -1,0 +1,5 @@
+{"gpu":"NVIDIA GeForce RTX 4060","cpu":"12th Gen Intel(R) Core(TM) i5-12400F","width":1920,"height":1080,"developmentBuild":true,"crowd":40,"views":[
+ {"view":"gameplay_chase","frames":300,"medianMs":3.24,"p95Ms":3.97,"worstMs":4.69,"batches":0,"setPass":13,"triangles":441939,"memoryMB":681},
+ {"view":"cabin_first_person","frames":300,"medianMs":3.42,"p95Ms":4.15,"worstMs":4.71,"batches":0,"setPass":14,"triangles":395339,"memoryMB":692},
+ {"view":"stop_with_crowd","frames":300,"medianMs":3.39,"p95Ms":4.02,"worstMs":4.61,"batches":0,"setPass":11,"triangles":402541,"memoryMB":704}
+]}

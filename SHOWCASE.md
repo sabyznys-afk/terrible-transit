@@ -56,7 +56,11 @@ Implemented and checked by automated tests only; nobody has played or listened t
 
 ## About the art
 
-The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit (windows added to the end walls; backs are blank). Nothing is accepted as production art and performance has not been measured. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md).
+The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit (windows added to the end walls; backs are blank). Nothing is accepted as production art: four benchmark assets wait for the owner's approval. Frame time was measured on one fast PC only. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md), [pipeline validation](Documentation/ASSET_PIPELINE_VALIDATION.md).
+
+### Art benchmarks (awaiting approval)
+
+A 14.5 m bus, one passenger, one building bay and one bus stop, photographed in their own test scene (`Game/Assets/Art/WN/Scenes/TT_Benchmarks.unity`). The building and the stop are not in the demo yet. All pictures: [docs/img/benchmarks](docs/img/benchmarks/).
 
 ![Forty passengers in the bus with the roof removed](docs/img/bus14/bus14_forty_passengers.png)
 

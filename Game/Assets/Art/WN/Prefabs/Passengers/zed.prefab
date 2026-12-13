@@ -57,6 +57,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8145913547441050570, guid: fcd0504d13464ba46b411de15235b2bd, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8145913547441050570, guid: fcd0504d13464ba46b411de15235b2bd, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: b0054e4c34bb37d46ba6d929cb7a9b1f, type: 2}
@@ -72,6 +76,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: b0054e4c34bb37d46ba6d929cb7a9b1f, type: 2}
+    - target: {fileID: -3400323111756388672, guid: fcd0504d13464ba46b411de15235b2bd, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -3400323111756388672, guid: fcd0504d13464ba46b411de15235b2bd, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -116,6 +124,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: b0054e4c34bb37d46ba6d929cb7a9b1f, type: 2}
+    - target: {fileID: 5681837077450984342, guid: fcd0504d13464ba46b411de15235b2bd, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5681837077450984342, guid: fcd0504d13464ba46b411de15235b2bd, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -203,6 +215,8 @@ MonoBehaviour:
   FaceCalm: {fileID: 8856107520310989227}
   FaceAngry: {fileID: 8377063631532377157}
   FaceAsleep: {fileID: 4103555771034510278}
+  FaceDelighted: {fileID: 0}
+  FaceScared: {fileID: 0}
   HairA:
   - {fileID: 5691337744517385853}
   - {fileID: 6246553514014246520}

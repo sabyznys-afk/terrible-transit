@@ -1655,6 +1655,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -712934158316300169, guid: ff57cf42e287e1943a21dc6c19b701c6, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -547754645376117431, guid: ff57cf42e287e1943a21dc6c19b701c6, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -2982,6 +2986,11 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 3845581768924898148, guid: ff57cf42e287e1943a21dc6c19b701c6, type: 3}
+--- !u!23 &2823924688832813474 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6218687450174929453, guid: ff57cf42e287e1943a21dc6c19b701c6, type: 3}
+  m_PrefabInstance: {fileID: 8177885751947486095}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &2835366305002217794 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -3016125997867466035, guid: ff57cf42e287e1943a21dc6c19b701c6, type: 3}
@@ -3067,6 +3076,11 @@ MeshRenderer:
 --- !u!23 &3097095545746295110 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6595161280844786377, guid: ff57cf42e287e1943a21dc6c19b701c6, type: 3}
+  m_PrefabInstance: {fileID: 8177885751947486095}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3149599737799947520 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6541495524518024847, guid: ff57cf42e287e1943a21dc6c19b701c6, type: 3}
   m_PrefabInstance: {fileID: 8177885751947486095}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &3163625128942903586 stripped
@@ -5273,8 +5287,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9060334334170619614}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 1.9774268, z: 0.095816135}
-  m_Size: 14.87363
+  m_LocalReferencePoint: {x: 0, y: 1.9774997, z: 0.08949995}
+  m_Size: 14.860997
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -5306,6 +5320,7 @@ LODGroup:
     - renderer: {fileID: 6326680329760938293}
     - renderer: {fileID: 8270226666072633251}
     - renderer: {fileID: 3842236338250439868}
+    - renderer: {fileID: 2823924688832813474}
     - renderer: {fileID: 2209027431463313904}
     - renderer: {fileID: 1475736310548910689}
     - renderer: {fileID: 5838539324106899918}
@@ -5419,6 +5434,7 @@ LODGroup:
     - renderer: {fileID: 6336293385469106822}
     - renderer: {fileID: 1721880314571532738}
     - renderer: {fileID: 6273957076841911882}
+    - renderer: {fileID: 3149599737799947520}
     - renderer: {fileID: 7351562468333779632}
     - renderer: {fileID: 7758757929998667847}
     - renderer: {fileID: 6581146862141730650}
