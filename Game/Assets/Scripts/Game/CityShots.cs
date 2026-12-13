@@ -54,7 +54,7 @@ namespace TerribleTransit.Game
             var camera = new GameObject("ShotCamera", typeof(Camera)).GetComponent<Camera>();
             camera.CopyFrom(Game.Camera); camera.enabled = true; camera.farClipPlane = 4000f; camera.depth = 10f;
             var canvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
-            foreach (var c in canvases) c.gameObject.SetActive(false);
+            _hidden = canvases;
             World.Target = camera;
             bool fog = RenderSettings.fog;
 
@@ -72,7 +72,8 @@ namespace TerribleTransit.Game
 
             Destroy(camera.gameObject);
             World.Target = Game.Camera; Game.Camera.enabled = true; RenderSettings.fog = fog;
-            foreach (var c in canvases) c.gameObject.SetActive(true);
+            _hidden = null;
+            foreach (var c in canvases) if (c != null) c.enabled = true;
             World.Refresh(Game.Camera.transform.position, int.MaxValue);
             for (int i = 0; i < 4; i++) yield return null;
             yield return Capture("game_chase_camera");
@@ -81,6 +82,15 @@ namespace TerribleTransit.Game
             yield return Capture("game_first_person");
             Debug.Log("ttCityShots done");
             Application.Quit();
+        }
+
+        /// <summary>Canvases kept off for the scenery views; the game's own HUD code switches them on again each frame.</summary>
+        Canvas[] _hidden;
+
+        void LateUpdate()
+        {
+            if (_hidden == null) return;
+            foreach (var c in _hidden) if (c != null) c.enabled = false;
         }
 
         IEnumerator Capture(string name)

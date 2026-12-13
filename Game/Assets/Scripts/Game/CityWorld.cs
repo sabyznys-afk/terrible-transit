@@ -18,7 +18,7 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class CityWorld : MonoBehaviour
     {
-        const float TileM = 128f, NearM = 170f, MidM = 360f, KeepM = 620f, HysteresisM = 30f, Every = 0.2f;
+        const float TileM = 128f, NearM = 120f, MidM = 360f, KeepM = 620f, HysteresisM = 30f, Every = 0.2f;
 
         public CityPlan Plan { get; private set; }
         public float GenerateMs { get; private set; }
@@ -36,12 +36,16 @@ namespace TerribleTransit.Game
             public GameObject Root, Near;
             public readonly List<BuildingSpec> Generated = new List<BuildingSpec>(), Stands = new List<BuildingSpec>();
             public readonly List<Prop> Trees = new List<Prop>();
-            public GameObject Gen0, Gen1, Stand0, Stand1;
+            public GameObject Gen0, Gen1, Stand0, Stand1, Woods;
+            public float Distance;
             public int Level = -1;
         }
 
         readonly Dictionary<(int, int), Tile> _tiles = new Dictionary<(int, int), Tile>();
+        readonly List<Tile> _order = new List<Tile>();
+        readonly HashSet<Mesh> _meshes = new HashSet<Mesh>();
         Material _material, _water;
+        Texture2D _palette;
         float _wait;
 
         // ------------------------------------------------------------ what the plan is built from
@@ -94,9 +98,12 @@ namespace TerribleTransit.Game
 
         void Assemble(IRouteSource route, IReadOnlyList<float> stops, GameObject[] prefabs, GameObject busStop)
         {
-            var palette = MegacityGeography.CreatePaletteTexture();
-            _material = MegacityGeography.CreateMegacityMaterial(palette);
+            _palette = MegacityGeography.CreatePaletteTexture();
+            _material = MegacityGeography.CreateMegacityMaterial(_palette);
             _water = MegacityGeography.CreateWaterMaterial();
+            // A glossy river mirrors the pale sky and reads as white from the bus.
+            _water.SetFloat("_Smoothness", 0f);
+            _water.SetFloat("_Rim", 0f);
 
             var byName = new Dictionary<string, GameObject>(StringComparer.Ordinal);
             foreach (var p in prefabs) if (p != null) byName[p.name] = p;
@@ -115,6 +122,7 @@ namespace TerribleTransit.Game
             var structures = new MeshData();
             CityGround.Bridges(structures, Plan);
             CityGround.Railway(structures, Plan);
+            CityGround.Quays(structures, Plan);
             Commit("Bridges and railway", structures, _material, transform, true);
 
             foreach (var building in Plan.Buildings)
@@ -149,6 +157,10 @@ namespace TerribleTransit.Game
                 }
             }
             Commit("Forest", forest, _material, transform, false);
+
+            // Trees stand at every distance: close by as the authored prefabs, farther out as these.
+            foreach (var tile in _tiles.Values)
+                if (tile.Trees.Count > 0) tile.Woods = Mesh(tile, "Trees far", new List<BuildingSpec>(), tile.Trees, 1);
 
             PlaceStops(route, stops, byName, busStop);
             Refresh(new Vector3(0f, 8f, -20f), int.MaxValue);
@@ -213,7 +225,7 @@ namespace TerribleTransit.Game
             return tile;
         }
 
-        static GameObject Commit(string name, MeshData data, Material material, Transform parent, bool shadows)
+        GameObject Commit(string name, MeshData data, Material material, Transform parent, bool shadows)
         {
             if (data.VertexCount == 0) return null;
             int n = data.VertexCount;
@@ -233,6 +245,7 @@ namespace TerribleTransit.Game
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            _meshes.Add(mesh);
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -254,10 +267,12 @@ namespace TerribleTransit.Game
 
         static void Show(GameObject go, bool on) { if (go != null && go.activeSelf != on) go.SetActive(on); }
 
-        static void Drop(ref GameObject go)
+        void Drop(ref GameObject go)
         {
             if (go == null) return;
-            Destroy(go.GetComponent<MeshFilter>().sharedMesh);
+            var mesh = go.GetComponent<MeshFilter>().sharedMesh;
+            _meshes.Remove(mesh);
+            Destroy(mesh);
             Destroy(go);
             go = null;
         }
@@ -269,22 +284,30 @@ namespace TerribleTransit.Game
         public void Refresh(Vector3 view, int budget)
         {
             int nearCount = 0, midCount = 0, farCount = 0;
+            // Nearest first, so the budget goes to what the camera sees best.
+            _order.Clear();
             foreach (var tile in _tiles.Values)
             {
                 float dx = Mathf.Max(0f, Mathf.Max(tile.Area.xMin - view.x, view.x - tile.Area.xMax));
                 float dz = Mathf.Max(0f, Mathf.Max(tile.Area.yMin - view.z, view.z - tile.Area.yMax));
-                float d = Mathf.Sqrt(dx * dx + dz * dz);
+                tile.Distance = Mathf.Sqrt(dx * dx + dz * dz);
+                _order.Add(tile);
+            }
+            _order.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+            foreach (var tile in _order)
+            {
+                float d = tile.Distance;
                 float near = tile.Level == 0 ? NearM + HysteresisM : NearM, mid = tile.Level >= 0 && tile.Level <= 1 ? MidM + HysteresisM : MidM;
                 int level = d <= near ? 0 : d <= mid ? 1 : 2;
 
                 if (level < 2)
                 {
-                    bool missing = (tile.Gen0 == null && tile.Generated.Count > 0) || (level == 1 && tile.Stand0 == null && (tile.Stands.Count > 0 || tile.Trees.Count > 0));
+                    bool missing = (tile.Gen0 == null && tile.Generated.Count > 0) || (level == 1 && tile.Stand0 == null && tile.Stands.Count > 0);
                     if (missing && budget > 0)
                     {
                         budget--;
                         if (tile.Gen0 == null) tile.Gen0 = Mesh(tile, "Buildings", tile.Generated, null, 0);
-                        if (level == 1 && tile.Stand0 == null) tile.Stand0 = Mesh(tile, "Stand-ins", tile.Stands, tile.Trees, 0);
+                        if (level == 1 && tile.Stand0 == null) tile.Stand0 = Mesh(tile, "Stand-ins", tile.Stands, null, 0);
                     }
                 }
                 else if (d > KeepM) { Drop(ref tile.Gen0); Drop(ref tile.Stand0); }
@@ -296,6 +319,7 @@ namespace TerribleTransit.Game
 
                 Show(tile.Gen0, !far); Show(tile.Gen1, far);
                 Show(tile.Near, level == 0);
+                Show(tile.Woods, level != 0);
                 Show(tile.Stand0, level == 1 && !standFar); Show(tile.Stand1, level != 0 && standFar);
                 tile.Level = level;
                 if (level == 0) nearCount++;
@@ -305,6 +329,13 @@ namespace TerribleTransit.Game
             ActiveNearTiles = nearCount;
             ActiveMidTiles = midCount;
             ActiveFarTiles = farCount;
+        }
+
+        void OnDestroy()
+        {
+            foreach (var mesh in _meshes) Destroy(mesh);
+            _meshes.Clear();
+            Destroy(_material); Destroy(_water); Destroy(_palette);
         }
 
         void Update()

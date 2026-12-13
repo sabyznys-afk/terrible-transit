@@ -133,7 +133,7 @@ namespace TerribleTransit.EditorTools
                 {
                     Run();
                     var other = _config.Clone(); other.Seed = _other;
-                    _compare = Generate(other); _otherMap = Map(_compare);
+                    _compare = Generate(other); DestroyImmediate(_otherMap); _otherMap = Map(_compare);
                 }
             }
             using (new EditorGUILayout.HorizontalScope())
@@ -143,6 +143,7 @@ namespace TerribleTransit.EditorTools
                 {
                     var path = EditorUtility.SaveFilePanel("City manifest", "", "city_" + _config.Seed, "json");
                     if (path.Length > 0) File.WriteAllText(path, _plan.Manifest.ToJson());
+                    GUIUtility.ExitGUI();   // the file dialog ends this layout pass
                 }
                 if (GUILayout.Button("Load manifest…"))
                 {
@@ -153,6 +154,7 @@ namespace TerribleTransit.EditorTools
                         _config = manifest.Config; Run();
                         if (manifest.PlanHash != _plan.Manifest.PlanHash) _report += $"\nDiffers from the file ({manifest.PlanHash}): another generator or asset version.";
                     }
+                    GUIUtility.ExitGUI();
                 }
             }
             EditorGUILayout.HelpBox(_report.Length > 0 ? _report : "Generate a city to see its plan.", MessageType.None);
@@ -165,8 +167,11 @@ namespace TerribleTransit.EditorTools
             }
         }
 
+        void OnDisable() { DestroyImmediate(_map); DestroyImmediate(_otherMap); }
+
         void Run()
         {
+            DestroyImmediate(_map); DestroyImmediate(_otherMap);
             _plan = Generate(_config.Clone()); _map = Map(_plan); _otherMap = null; _compare = null;
             _report = Describe(_plan);
         }
