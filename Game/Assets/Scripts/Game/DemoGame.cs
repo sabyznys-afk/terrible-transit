@@ -19,7 +19,8 @@ namespace TerribleTransit.Game
     {
         public TextAsset[] RouteChunks; public TextAsset StringsEn, StringsCs;
         public Material RoadMaterial, GroundMaterial;
-        public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules; public TextAsset StreetLayout;
+        public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules, TownPrefabs; public GameObject BusStopPrefab; public TextAsset StreetLayout;
+        public Material ToyboxSkyMaterial;
         public TextAsset BusLayoutData;                 // the shared geometry of the bus (DR-0004)
         public float SpeedLimitMps = 13.9f;   // 50 km/h, PROVISIONAL
 
@@ -147,10 +148,24 @@ namespace TerribleTransit.Game
             CrewWorld = new CrewWorld(CrewLayoutJson.Parse(BusLayoutData.text));
             _own = new OwnWalk(CrewWorld);
             FindStops();
-            RouteScenery.Build(_route, _stopDistances, StreetLayout.text, StreetModules, RoadMaterial, GroundMaterial);
+            if (TownPrefabs != null && TownPrefabs.Length > 0)
+                MegacityRouteWorld.Build(_route, _stopDistances, TownPrefabs, BusStopPrefab, RoadMaterial, GroundMaterial);
+            else
+                RouteScenery.Build(_route, _stopDistances, StreetLayout.text, StreetModules, RoadMaterial, GroundMaterial);
 
-            var cam = new GameObject("ChaseCamera", typeof(Camera), typeof(AudioListener)); Camera = cam.GetComponent<Camera>(); Camera.farClipPlane = 600f;
-            var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+            var cam = new GameObject("ChaseCamera", typeof(Camera), typeof(AudioListener)); Camera = cam.GetComponent<Camera>(); Camera.farClipPlane = 2200f;
+            cam.GetComponent<Camera>().allowMSAA = true;
+            cam.GetComponent<Camera>().useOcclusionCulling = true;
+            var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(44f, 40f, 0f);
+            sun.color = new Color(1f, 0.91f, 0.78f); sun.intensity = 1.25f; sun.shadows = LightShadows.Soft;
+            if (ToyboxSkyMaterial != null) RenderSettings.skybox = ToyboxSkyMaterial;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.86f);
+            RenderSettings.ambientEquatorColor = new Color(0.56f, 0.56f, 0.59f);
+            RenderSettings.ambientGroundColor = new Color(0.43f, 0.37f, 0.31f);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.77f, 0.85f, 0.93f);
+            RenderSettings.fogStartDistance = 240f; RenderSettings.fogEndDistance = 1650f;
 
             Hud = DriverHudView.Create(_loc);
             ShiftHud = ShiftHud.Create(_loc);

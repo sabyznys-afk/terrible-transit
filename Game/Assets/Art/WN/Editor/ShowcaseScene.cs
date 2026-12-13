@@ -25,9 +25,10 @@ namespace TerribleTransit.WN.Editor
         const string Dressing = TownBuilder.Town + "/dressing.json";
         static readonly string Docs = Path.GetFullPath(Path.Combine(Application.dataPath, "../../docs/img"));
 
-        const float RoadCentre = -1.5f, WestRoad = -56.5f, EastRoad = 53.5f;
+        const float RoadCentre = -1.5f, WestRoad = -56.5f, EastRoad = 53.5f, HillsideRoad = -98.5f;
         const float SouthBlvd = -45.5f, NorthBlvd = 45.5f, FarSouthRing = -100.5f, FarNorthRing = 100.5f;
         const float KerbTop = 0.20f, FrontEast = 10.2f, FrontWest = -12.2f;
+        const string MegacityAssets = WNProofBuilder.Root + "/Megacity";
         static readonly Vector3 Bus = new Vector3(1.55f, 0f, 0f);
         static readonly HashSet<string> Missing = new HashSet<string>();
 
@@ -62,12 +63,12 @@ namespace TerribleTransit.WN.Editor
         }
 
         /// <summary>Buildings side by side along a N-S street, fronts on one line, facing the road.</summary>
-        static void Row(IEnumerable<string> names, float frontX, float startZ, bool east, Transform parent, float gap = 0.04f)
+        static void Row(IEnumerable<string> names, float frontX, float startZ, bool east, Transform parent, float gap = 0.04f, float baseY = KerbTop)
         {
             var z = startZ;
             foreach (var name in names)
             {
-                var building = Place(name, new Vector3(0f, KerbTop, 0f), east ? -90f : 90f, parent);
+                var building = Place(name, new Vector3(0f, baseY, 0f), east ? -90f : 90f, parent);
                 if (building == null) continue;
                 var b = BoundsOf(building);
                 // the collider, not the awning or sign, marks the wall line
@@ -129,14 +130,93 @@ namespace TerribleTransit.WN.Editor
             slab.GetComponent<Renderer>().sharedMaterial = Flat(name, colour, family);
         }
 
+        static float ShowcaseClearance(float x, float z)
+        {
+            // Keep West terraces (>= 22 past x=-84) at full hillside relief (+4.5 m / +9.5 m)
+            if (x < -84f) return Mathf.Max(22f, -84f - x);
+            // Main flat city basin (-84..+146, -124..+124)
+            float dxCore = x < -84f ? -84f - x : (x > 146f ? x - 146f : 0f);
+            float dzCore = Mathf.Max(0f, Mathf.Abs(z) - 124f);
+            float coreDist = Mathf.Sqrt(dxCore * dxCore + dzCore * dzCore);
+            // Extended North & South Main Commercial arteries up to Z = -185..+205
+            float mainStem = Mathf.Max(Mathf.Abs(x - RoadCentre) - 14f, z > 205f ? z - 205f : (z < -185f ? -185f - z : 0f));
+            // East bridge approaches at Z = -45.5, +45.5, +100.5 leading to River bridges
+            float bDist = Mathf.Min(Mathf.Abs(z - SouthBlvd), Mathf.Min(Mathf.Abs(z - NorthBlvd), Mathf.Abs(z - FarNorthRing)));
+            float bridgeApp = (x >= 50f && x <= 235f) ? Mathf.Max(0f, bDist - 8f) : 999f;
+            return Mathf.Min(coreDist, Mathf.Min(mainStem, bridgeApp));
+        }
+
+        static bool ShowcaseExcludeSurrounding(float x, float z)
+        {
+            if (Mathf.Abs(x) < 148f && Mathf.Abs(z) < 126f) return true;
+            if (Mathf.Abs(x - RoadCentre) < 22f && z > -195f && z < 215f) return true;
+            if (Mathf.Abs(x - 122f) < 12f && Mathf.Abs(z) < 230f) return true;
+            float bDist = Mathf.Min(Mathf.Abs(z - SouthBlvd), Mathf.Min(Mathf.Abs(z - NorthBlvd), Mathf.Abs(z - FarNorthRing)));
+            if (x >= 50f && x <= 245f && bDist < 18f) return true;
+            return false;
+        }
+
+        static void PersistMegacityAssets(Transform root, Texture2D palette, Material toyMat, Material waterMat)
+        {
+            WNProofBuilder.EnsureFolder(MegacityAssets);
+            var texPath = MegacityAssets + "/Megacity_Palette.png";
+            File.WriteAllBytes(texPath, palette.EncodeToPNG());
+            AssetDatabase.ImportAsset(texPath);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(texPath);
+            imp.filterMode = FilterMode.Point;
+            imp.wrapMode = TextureWrapMode.Clamp;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            imp.sRGBTexture = true;
+            imp.SaveAndReimport();
+            var savedTex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+
+            var toyPath = MegacityAssets + "/Megacity_Toybox_Mat.mat";
+            AssetDatabase.DeleteAsset(toyPath);
+            toyMat.SetTexture("_BaseMap", savedTex);
+            AssetDatabase.CreateAsset(toyMat, toyPath);
+
+            var watPath = MegacityAssets + "/Megacity_Water_Mat.mat";
+            AssetDatabase.DeleteAsset(watPath);
+            AssetDatabase.CreateAsset(waterMat, watPath);
+
+            var libPath = MegacityAssets + "/Megacity_Meshes.asset";
+            AssetDatabase.DeleteAsset(libPath);
+            var holder = new Mesh { name = "Megacity_MeshLibrary" };
+            AssetDatabase.CreateAsset(holder, libPath);
+
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                AssetDatabase.AddObjectToAsset(mf.sharedMesh, libPath);
+                var mr = mf.GetComponent<MeshRenderer>();
+                if (mr != null && mr.sharedMaterial != null)
+                    mr.sharedMaterial = mr.sharedMaterial.name.Contains("Water") ? waterMat : toyMat;
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        static void BuildMegacityLayer(Transform parent)
+        {
+            var pal = MegacityGeography.CreatePaletteTexture();
+            var toyMat = MegacityGeography.CreateMegacityMaterial(pal);
+            var watMat = MegacityGeography.CreateWaterMaterial();
+            Vector3 origin = Vector3.zero;
+            float HeightAt(float x, float z) => MegacityGeography.EvaluateHeight(x, z, origin, ShowcaseClearance, true);
+
+            MegacityGeography.BuildTerrainAndRiver(parent, toyMat, watMat, origin, ShowcaseClearance, true, 2400f, 128);
+            MegacityGeography.BuildCivicInfrastructure(parent, toyMat, origin, true, new[] { SouthBlvd, NorthBlvd, FarNorthRing }, 122f, 440f);
+            MegacityGeography.BuildSurroundingMegacity(parent, toyMat, origin, HeightAt, ShowcaseExcludeSurrounding);
+
+            PersistMegacityAssets(parent, pal, toyMat, watMat);
+        }
+
         static void Ground(Transform parent)
         {
-            // under the kit pieces, so gaps never show the void; family numbers as in surfaces.py
-            Slab("bm_ground", new Vector3(0f, -0.32f, 0f), new Vector3(360f, 0.2f, 360f), new Color(0.40f, 0.52f, 0.31f), 12, parent);
-
+            // Core paved street & block pads; family numbers as in surfaces.py
             // Road under-slabs (N-S & E-W corridors)
             foreach (var rx in new[] { WestRoad, RoadCentre, EastRoad })
                 Slab($"bm_asphalt_ns_{rx:F0}", new Vector3(rx, -0.13f, 0f), new Vector3(8.4f, 0.2f, 270f), new Color(0.29f, 0.31f, 0.34f), 11, parent);
+            Slab("bm_asphalt_hillside", new Vector3(HillsideRoad, 4.37f, 0f), new Vector3(8.4f, 0.25f, 175f), new Color(0.29f, 0.31f, 0.34f), 11, parent);
             foreach (var rz in new[] { FarSouthRing, SouthBlvd, NorthBlvd, FarNorthRing })
                 Slab($"bm_asphalt_ew_{rz:F0}", new Vector3(0f, -0.13f, rz), new Vector3(240f, 0.2f, 8.4f), new Color(0.29f, 0.31f, 0.34f), 11, parent);
 
@@ -149,15 +229,18 @@ namespace TerribleTransit.WN.Editor
                 Slab($"bm_pave_west_lane_e_{bz:F0}", new Vector3(-49f, 0.07f, bz), new Vector3(8f, 0.25f, blen), new Color(0.66f, 0.64f, 0.60f), 10, parent);
                 Slab($"bm_park_west_{bz:F0}", new Vector3(-31.5f, 0.06f, bz), new Vector3(27f, 0.24f, blen), new Color(0.41f, 0.54f, 0.32f), 12, parent);
                 Slab($"bm_pave_east_block_{bz:F0}", new Vector3(26f, 0.07f, bz), new Vector3(48f, 0.25f, blen), new Color(0.66f, 0.64f, 0.60f), 10, parent);
-                Slab($"bm_pave_east_outer_{bz:F0}", new Vector3(69f, 0.07f, bz), new Vector3(24f, 0.25f, blen), new Color(0.66f, 0.64f, 0.60f), 10, parent);
+                Slab($"bm_pave_east_outer_{bz:F0}", new Vector3(78f, 0.07f, bz), new Vector3(42f, 0.25f, blen), new Color(0.66f, 0.64f, 0.60f), 10, parent);
             }
             // Central West Park footpaths + Central East green pocket park + Civic plaza stone
             Slab("bm_park_path_ew", new Vector3(-31.5f, 0.072f, 0f), new Vector3(27f, 0.25f, 3.6f), new Color(0.70f, 0.67f, 0.61f), 9, parent);
             Slab("bm_park_path_ns", new Vector3(-31.5f, 0.072f, 0f), new Vector3(3.6f, 0.25f, 82f), new Color(0.70f, 0.67f, 0.61f), 9, parent);
             Slab("bm_pocket_park_east", new Vector3(28.5f, 0.075f, -6f), new Vector3(16f, 0.24f, 52f), new Color(0.41f, 0.54f, 0.32f), 12, parent);
             Slab("bm_civic_plaza_stone", new Vector3(31.5f, 0.076f, 71f), new Vector3(28f, 0.25f, 44f), new Color(0.73f, 0.69f, 0.63f), 9, parent);
+            // West Hillside terraced street sidewalk slabs (Y=4.5 m and Y=9.5 m)
+            Slab("bm_pave_hillside_1", new Vector3(-106f, 4.55f, 0f), new Vector3(14f, 0.3f, 175f), new Color(0.66f, 0.64f, 0.60f), 10, parent);
+            Slab("bm_pave_hillside_2", new Vector3(-130f, 9.55f, 0f), new Vector3(18f, 0.3f, 175f), new Color(0.66f, 0.64f, 0.60f), 10, parent);
 
-            // Three N-S avenues stitched cleanly between intersections at +/-45.5 and +/-100.5
+            // Three N-S avenues stitched cleanly between intersections at +/-45.5 and +/-100.5, plus North/South artery stems
             void PlaceNS(float rx, float z)
             {
                 if (Mathf.Abs(rx - RoadCentre) < 0.1f && (Mathf.Abs(z + 18f) < 0.1f || Mathf.Abs(z - 30f) < 0.1f || Mathf.Abs(z - 67f) < 0.1f))
@@ -173,8 +256,13 @@ namespace TerribleTransit.WN.Editor
                 for (var z = 110f; z <= 128f; z += 6f) PlaceNS(rx, z);
                 for (var z = -128f; z <= -110f; z += 6f) PlaceNS(rx, z);
             }
+            for (var z = 134f; z <= 194f; z += 6f) Place("Street_Road", new Vector3(RoadCentre, 0f, z), 0f, parent);
+            for (var z = -176f; z <= -134f; z += 6f) Place("Street_Road", new Vector3(RoadCentre, 0f, z), 0f, parent);
 
-            // Four E-W boulevards stitched cleanly between intersections
+            // West Suburban Hillside Terrace Road (Y = +4.5 m)
+            for (var z = -84f; z <= 84f; z += 6f) Place("Street_Road", new Vector3(HillsideRoad, 4.5f, z), 0f, parent);
+
+            // Four E-W boulevards stitched cleanly between intersections + approaches to East River Bridges
             foreach (var rz in new[] { FarSouthRing, SouthBlvd, NorthBlvd, FarNorthRing })
             {
                 foreach (var rx in new[] { WestRoad, RoadCentre, EastRoad })
@@ -188,8 +276,12 @@ namespace TerribleTransit.WN.Editor
                     Place(Mathf.Abs(x + 29f) < 0.1f && Mathf.Abs(Mathf.Abs(rz) - 45.5f) < 0.1f ? "Street_Crossing" : "Street_Road", new Vector3(x, 0f, rz), 90f, parent);
                 for (var x = 8f; x <= 44f; x += 6f)
                     Place(Mathf.Abs(x - 26f) < 0.1f && Mathf.Abs(rz - NorthBlvd) < 0.1f ? "Street_Crossing" : "Street_Road", new Vector3(x, 0f, rz), 90f, parent);
-                for (var x = -90f; x <= -66f; x += 6f) Place("Street_Road", new Vector3(x, 0f, rz), 90f, parent);
-                for (var x = 63f; x <= 87f; x += 6f) Place("Street_Road", new Vector3(x, 0f, rz), 90f, parent);
+                for (var x = -84f; x <= -66f; x += 6f) Place("Street_Road", new Vector3(x, 0f, rz), 90f, parent);
+                float cxR = MegacityGeography.RiverCenterX(rz, Vector3.zero);
+                float maxEastApproach = rz == FarSouthRing ? 99f : cxR - 38f;
+                for (var x = 63f; x <= maxEastApproach; x += 6f) Place("Street_Road", new Vector3(x, 0f, rz), 90f, parent);
+                if (rz != FarSouthRing)
+                    for (var x = cxR + 46f; x <= cxR + 94f; x += 6f) Place("Street_Road", new Vector3(x, 0f, rz), 90f, parent);
             }
 
             // Kerbside parking bays along East Ave & North/South boulevards
@@ -235,15 +327,22 @@ namespace TerribleTransit.WN.Editor
             RowX(new[] { "Res_OldTimberHouse", "Res_SemiDetachedGable", "Res_AptSmallWalkup", "Res_CornerHeritage" }, -47f, 91.5f, false, parent, 1.6f);
             RowX(new[] { "Res_TerraceMid", "Res_TerraceNarrowA", "Res_TerraceNarrowB", "Res_TerraceModern", "Res_CornerModern" }, -47f, -53.5f, false, parent, 0.1f);
 
-            // 7. South-East Industrial & Bus Depot Quarter (all 7 Ind_* archetypes + backing depth)
+            // 7. South-East Industrial, Bus Depot & Logistics Riverfront Quarter (all 7 Ind_* + logistics depth)
             Row(new[] { "Ind_BusGarage", "Ind_DeliveryDepot", "Ind_UtilitySubstation", "Ind_Workshop" }, 60.5f, -92f, true, parent, 1.0f);
             Row(new[] { "Ind_BakeryFactory", "Ind_WarehouseBrick", "Ind_WarehouseModern" }, 46.5f, -91.5f, false, parent, 1.2f);
-            Row(new[] { "Ind_WarehouseBrick", "Ind_WarehouseModern", "Ind_Workshop" }, 76.5f, -92f, true, parent, 1.5f);
+            Row(new[] { "Ind_WarehouseBrick", "Ind_WarehouseModern", "Ind_DeliveryDepot", "Ind_Workshop", "Ind_BakeryFactory" }, 76.5f, -92f, true, parent, 1.5f);
+            Row(new[] { "Ind_WarehouseModern", "Ind_DeliveryDepot", "Ind_WarehouseBrick", "Ind_Workshop" }, 96.0f, -88f, false, parent, 1.6f);
 
-            // 8. Outer Perimeter Skyline & Park-facing Townhouses (blocks horizon voids from all cameras)
+            // 8. West Terraced Hillside Suburban Districts (Y = +4.5 m and Y = +9.5 m)
+            Row(new[] { "Res_CottageDetached", "Res_BungalowGarden", "Res_VillaDetached", "Res_OldTimberHouse", "Res_SemiDetachedPair", "Res_SemiDetachedGable", "Res_CottageDetached", "Res_VillaDetached" }, -104.5f, -72f, false, parent, 3.0f, 4.70f);
+            Row(new[] { "Res_VillaDetached", "Res_AptSmallCourtyard", "Res_SemiDetachedPair", "Res_AptBlockMid", "Res_CottageDetached", "Res_AptSmallWalkup", "Res_VillaDetached" }, -127.0f, -76f, false, parent, 3.2f, 9.70f);
+
+            // 9. Outer Perimeter Skyline & Park-facing Townhouses + North Commercial Transition Corridor
             Row(new[] { "Town_HouseTall", "Town_HouseWide", "Town_Commercial", "Town_HouseTall", "Town_HouseWide", "Town_HouseTall" }, -76.5f, -40f, false, parent, 0.6f);
             Row(new[] { "Town_HouseWide", "Town_Commercial", "Town_HouseTall", "Town_HouseWide", "Town_Commercial", "Town_HouseWide" }, 76.5f, -38f, true, parent, 0.6f);
             Row(new[] { "Res_AptBlockModern", "Town_HouseTall", "Res_AptBlockMid", "Town_Commercial" }, 76.5f, 54f, true, parent, 1.2f);
+            Row(new[] { "Shop_DepartmentSmall", "Res_AptBlockModern", "Shop_BookshopTall", "Land_GrandHotelCorner", "Shop_Electronics" }, FrontEast, 114f, true, parent, 1.2f);
+            Row(new[] { "Res_AptBlockMid", "Shop_MixedArcade", "Res_CornerModern", "Civic_Library", "Shop_BistroTerrace" }, FrontWest, 114f, false, parent, 1.2f);
             RowX(new[] { "Res_VillaDetached", "Res_CottageDetached", "Town_HouseWide", "Shop_BakeryCorner", "Town_HouseTall", "Civic_Library", "Res_AptBlockMid" }, -50f, 108.5f, true, parent, 2.5f);
             RowX(new[] { "Town_Commercial", "Res_TerraceMid", "Town_HouseWide", "Shop_Pizzeria", "Ind_WarehouseBrick", "Ind_Workshop" }, -48f, -108.5f, false, parent, 2.5f);
         }
@@ -318,19 +417,16 @@ namespace TerribleTransit.WN.Editor
             Place("Street_Fence", new Vector3(-9.5f, KerbTop, -30f), 90f, parent);
             Place("Street_Barrier", new Vector3(-5.4f, 0f, 27f), 75f, parent);
 
-            // Outer horizon tree windbreaks so street ends disappear into foliage
-            for (var x = -95f; x <= 95f; x += 12f)
+            // West Terraced Hillside street lamps & garden trees (Y = +4.5 m and +9.5 m)
+            for (var z = -76f; z <= 76f; z += 16f)
             {
-                Place("Veg_TreeTall", new Vector3(x, KerbTop, 126f), x * 9f, parent);
-                Place("Veg_TreeRound", new Vector3(x + 4f, KerbTop, -126f), x * 7f, parent);
+                Place("Street_Lamp", new Vector3(HillsideRoad - 4.0f, 4.70f, z), 90f, parent);
+                Place(Mathf.RoundToInt(z) % 2 == 0 ? "Veg_TreeSmall" : "Veg_TreeRound", new Vector3(-92f, 4.70f, z + 5f), z * 11f, parent);
+                Place("Veg_Bush", new Vector3(-121f, 9.70f, z - 4f), z * 7f, parent);
+                Place("Veg_TreeTall", new Vector3(-139f, 9.70f, z + 6f), z * 13f, parent);
             }
-            for (var z = -110f; z <= 110f; z += 14f)
-            {
-                Place("Veg_TreeTall", new Vector3(-92f, KerbTop, z), z * 11f, parent);
-                Place("Veg_TreeRound", new Vector3(92f, KerbTop, z + 5f), z * 13f, parent);
-            }
-            for (var z = -108f; z <= -60f; z += 10f)
-                Place(Mathf.RoundToInt(z) % 2 == 0 ? "Veg_TreeTall" : "Veg_TreeRound", new Vector3(89f, KerbTop, z), z * 17f, parent);
+            // Third bus stop outside Bus Depot & Industrial Quarter
+            Place("BM_BusStop", new Vector3(EastRoad + 5.0f, KerbTop, -56f), -90f, parent);
         }
 
         static void TrafficAndProps(Transform parent)
@@ -383,9 +479,11 @@ namespace TerribleTransit.WN.Editor
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             var camera = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
-            camera.tag = "MainCamera"; camera.farClipPlane = 600f; camera.nearClipPlane = 0.05f;
+            camera.tag = "MainCamera"; camera.farClipPlane = 1550f; camera.nearClipPlane = 0.05f;
             ToyboxSetup.Grade(camera);
 
+            var megacity = Group("MegacityGeography");
+            BuildMegacityLayer(megacity);
             var ground = Group("Ground");
             var town = Group("Town");
             var furniture = Group("Street furniture");
@@ -395,7 +493,16 @@ namespace TerribleTransit.WN.Editor
             Furniture(furniture);
             TrafficAndProps(traffic);
 
-            foreach (var root in new[] { ground, town, furniture })
+            // Disable shadow casting on far outer perimeter buildings & hills to save cascade tris
+            foreach (Transform child in town)
+            {
+                var p = child.position;
+                if (Mathf.Abs(p.x) > 82f || Mathf.Abs(p.z) > 105f)
+                    foreach (var r in child.GetComponentsInChildren<Renderer>(true))
+                        r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+
+            foreach (var root in new[] { megacity, ground, town, furniture })
                 foreach (var t in root.GetComponentsInChildren<Transform>(true))
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ContributeGI);
 
@@ -451,6 +558,8 @@ namespace TerribleTransit.WN.Editor
                 View("gameplay_chase_fog", chaseFrom, chaseTo, 60f, "fog"),
                 View("town_square", new Vector3(12f, 10f, 44f), new Vector3(32f, 3f, 70f), 58f, "sunny"),
                 View("residential_street", new Vector3(-56.5f, 5f, -42f), new Vector3(-62f, 2.5f, 10f), 60f, "sunny"),
+                View("megacity_aerial", new Vector3(-135f, 88f, -155f), new Vector3(45f, 8f, 65f), 55f, "sunny"),
+                View("skyline_vista", new Vector3(-118f, 16f, -42f), new Vector3(60f, 28f, 280f), 54f, "sunny"),
             };
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), Scene);
             try
@@ -505,6 +614,17 @@ namespace TerribleTransit.WN.Editor
                 Shot(weather, "showcase/industrial_depot", new Vector3(44f, 9f, -48f), new Vector3(60f, 2.5f, -76f), 55f);
                 Shot(weather, "showcase/commercial_highstreet", new Vector3(-4f, 6.5f, 44f), new Vector3(2f, 3f, 82f), 58f);
                 Shot(weather, "showcase/intersection_corner", new Vector3(12f, 8f, 32f), new Vector3(-1.5f, 1.5f, 45.5f), 55f);
+
+                // Megacity World Expansion lossless 1920x1080 showcase captures
+                Shot(weather, "megacity/01_aerial_full", new Vector3(-155f, 105f, -175f), new Vector3(40f, 10f, 75f), 56f);
+                Shot(weather, "megacity/02_skyline_distant", new Vector3(-124f, 20f, -55f), new Vector3(45f, 34f, 290f), 54f);
+                Shot(weather, "megacity/03_historic_centre", new Vector3(-3.6f, 2.4f, -30f), new Vector3(2f, 3.0f, 40f), 60f);
+                Shot(weather, "megacity/04_commercial_district", new Vector3(-1.5f, 11f, 30f), new Vector3(2f, 9f, 170f), 58f);
+                Shot(weather, "megacity/05_residential_hillside", new Vector3(-62f, 22f, -92f), new Vector3(-115f, 6f, 10f), 56f);
+                Shot(weather, "megacity/06_highrise_district", new Vector3(-28f, 38f, 68f), new Vector3(70f, 26f, 310f), 54f);
+                Shot(weather, "megacity/07_industrial_logistics", new Vector3(42f, 26f, -132f), new Vector3(115f, 5f, -15f), 54f);
+                Shot(weather, "megacity/08_river_outskirts", new Vector3(75f, 36f, -88f), new Vector3(195f, 8f, 75f), 56f);
+                Shot(weather, "megacity/09_street_level_vista", new Vector3(RoadCentre, 2.2f, -38f), new Vector3(0f, 12f, 220f), 60f);
 
                 foreach (var sky in new[] { "sunny", "overcast", "rain", "fog", "golden_hour" })
                 {

@@ -193,7 +193,7 @@ LODGroup:
   - screenRelativeHeight: 0.25
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 7029750772428473948}
+    - renderer: {fileID: 3103448219273590152}
   - screenRelativeHeight: 0.09
     fadeTransitionWidth: 0
     renderers:
@@ -204,7 +204,7 @@ LODGroup:
     - renderer: {fileID: 4913066218038102401}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
---- !u!1 &4816267551549717430
+--- !u!1 &5205830828075441187
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -212,9 +212,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 9138738776886806030}
-  - component: {fileID: 8052731835889372021}
-  - component: {fileID: 7029750772428473948}
+  - component: {fileID: 3154554152148618967}
   m_Layer: 0
   m_Name: Veg_TreeRound
   m_TagString: Untagged
@@ -222,13 +220,50 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &9138738776886806030
+--- !u!4 &3154554152148618967
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4816267551549717430}
+  m_GameObject: {fileID: 5205830828075441187}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4720676848071943044}
+  - {fileID: 7655715139441264081}
+  - {fileID: 2183697365133823549}
+  - {fileID: 6870899863115045527}
+  m_Father: {fileID: 3172897796611175064}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7813188701425411929
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7655715139441264081}
+  - component: {fileID: 1703911802509937411}
+  - component: {fileID: 3103448219273590152}
+  m_Layer: 0
+  m_Name: Veg_TreeRound
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7655715139441264081
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7813188701425411929}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -237,21 +272,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3154554152148618967}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &8052731835889372021
+--- !u!33 &1703911802509937411
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4816267551549717430}
+  m_GameObject: {fileID: 7813188701425411929}
   m_Mesh: {fileID: -1239030055464342760, guid: 68da69309fded2345a4d26529e6f534e, type: 3}
---- !u!23 &7029750772428473948
+--- !u!23 &3103448219273590152
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4816267551549717430}
+  m_GameObject: {fileID: 7813188701425411929}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -294,41 +329,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5205830828075441187
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3154554152148618967}
-  m_Layer: 0
-  m_Name: Veg_TreeRound
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3154554152148618967
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5205830828075441187}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4720676848071943044}
-  - {fileID: 9138738776886806030}
-  - {fileID: 2183697365133823549}
-  - {fileID: 6870899863115045527}
-  m_Father: {fileID: 3172897796611175064}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8870106342742612129
 GameObject:
   m_ObjectHideFlags: 0

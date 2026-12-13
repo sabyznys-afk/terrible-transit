@@ -90,7 +90,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &1234547536090782215
+--- !u!1 &1160941656168641205
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -98,9 +98,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5359205955905145289}
-  - component: {fileID: 3580054059282418274}
-  - component: {fileID: 5159464708445285611}
+  - component: {fileID: 3578651347882144309}
+  - component: {fileID: 5683892262091573654}
+  - component: {fileID: 2971238291896817459}
   m_Layer: 0
   m_Name: Shop_CornerMiniMart
   m_TagString: Untagged
@@ -108,13 +108,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5359205955905145289
+--- !u!4 &3578651347882144309
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1234547536090782215}
+  m_GameObject: {fileID: 1160941656168641205}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -123,21 +123,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7676108859514614235}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &3580054059282418274
+--- !u!33 &5683892262091573654
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1234547536090782215}
+  m_GameObject: {fileID: 1160941656168641205}
   m_Mesh: {fileID: 9172715703169602829, guid: 52b46e333f63bd44eabad3ee0154afc2, type: 3}
---- !u!23 &5159464708445285611
+--- !u!23 &2971238291896817459
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1234547536090782215}
+  m_GameObject: {fileID: 1160941656168641205}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -211,7 +211,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5359205955905145289}
+  - {fileID: 3578651347882144309}
   - {fileID: 5645602489987564169}
   - {fileID: 1864498829657682249}
   - {fileID: 5690266949672402283}
@@ -268,7 +268,7 @@ LODGroup:
   - screenRelativeHeight: 0.34
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 5159464708445285611}
+    - renderer: {fileID: 2971238291896817459}
   - screenRelativeHeight: 0.11
     fadeTransitionWidth: 0
     renderers:

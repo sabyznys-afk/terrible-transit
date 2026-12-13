@@ -53,7 +53,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.66, y: 0.34, z: 1.285}
   m_Center: {x: 0, y: 0, z: 0.6425}
---- !u!1 &3562260940966702116
+--- !u!1 &2404618644913553824
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -61,9 +61,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2568332162380605422}
-  - component: {fileID: 3981434722139152265}
-  - component: {fileID: 198761172469527770}
+  - component: {fileID: 6287620916686312918}
+  - component: {fileID: 4841630369459811180}
+  - component: {fileID: 472811973691174686}
   m_Layer: 0
   m_Name: Prop_ExtinguisherRack
   m_TagString: Untagged
@@ -71,13 +71,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2568332162380605422
+--- !u!4 &6287620916686312918
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3562260940966702116}
+  m_GameObject: {fileID: 2404618644913553824}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -86,21 +86,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7318149954304516031}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &3981434722139152265
+--- !u!33 &4841630369459811180
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3562260940966702116}
+  m_GameObject: {fileID: 2404618644913553824}
   m_Mesh: {fileID: 7414973210245937391, guid: a0c72dedd62e3314c9d3a6f3028d9f0d, type: 3}
---- !u!23 &198761172469527770
+--- !u!23 &472811973691174686
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3562260940966702116}
+  m_GameObject: {fileID: 2404618644913553824}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -193,7 +193,7 @@ LODGroup:
   - screenRelativeHeight: 0.06
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 198761172469527770}
+    - renderer: {fileID: 472811973691174686}
   - screenRelativeHeight: 0.018
     fadeTransitionWidth: 0
     renderers:
@@ -229,7 +229,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2568332162380605422}
+  - {fileID: 6287620916686312918}
   - {fileID: 40758482408966784}
   - {fileID: 5795117431272988997}
   m_Father: {fileID: 848633276280382427}

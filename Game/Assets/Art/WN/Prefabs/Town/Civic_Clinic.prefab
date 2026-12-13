@@ -50,7 +50,7 @@ LODGroup:
   - screenRelativeHeight: 0.34
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 4450147113708665517}
+    - renderer: {fileID: 3340280048639931830}
   - screenRelativeHeight: 0.11
     fadeTransitionWidth: 0
     renderers:
@@ -114,7 +114,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 9, y: 6.4, z: 7.9}
   m_Center: {x: 0, y: 0, z: 3.95}
---- !u!1 &5361867025321561797
+--- !u!1 &5681939351876256178
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -122,9 +122,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4133273415400022245}
-  - component: {fileID: 4034363051010921933}
-  - component: {fileID: 4450147113708665517}
+  - component: {fileID: 7008885211756211906}
+  - component: {fileID: 4223444156605075109}
+  - component: {fileID: 3340280048639931830}
   m_Layer: 0
   m_Name: Civic_Clinic
   m_TagString: Untagged
@@ -132,13 +132,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4133273415400022245
+--- !u!4 &7008885211756211906
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5361867025321561797}
+  m_GameObject: {fileID: 5681939351876256178}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -147,21 +147,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1260774578637730969}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &4034363051010921933
+--- !u!33 &4223444156605075109
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5361867025321561797}
+  m_GameObject: {fileID: 5681939351876256178}
   m_Mesh: {fileID: 8973492401198205065, guid: 4efff4a21ad461b4ca2f78379779cc83, type: 3}
---- !u!23 &4450147113708665517
+--- !u!23 &3340280048639931830
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5361867025321561797}
+  m_GameObject: {fileID: 5681939351876256178}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -234,7 +234,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4133273415400022245}
+  - {fileID: 7008885211756211906}
   - {fileID: 6737583831602150027}
   - {fileID: 4886653409489726518}
   - {fileID: 9177152406143058863}

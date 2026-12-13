@@ -29,7 +29,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 300485825965178274}
+  - {fileID: 4987798712749055754}
   - {fileID: 2539273022409469736}
   - {fileID: 6678460780086256976}
   - {fileID: 7079151327613071562}
@@ -125,7 +125,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2368283154046063310
+--- !u!1 &5702499221759287776
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -133,9 +133,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 300485825965178274}
-  - component: {fileID: 722198558594454319}
-  - component: {fileID: 7418421493318970074}
+  - component: {fileID: 4987798712749055754}
+  - component: {fileID: 7043300751414743297}
+  - component: {fileID: 7109382208667610275}
   m_Layer: 0
   m_Name: Civic_School
   m_TagString: Untagged
@@ -143,13 +143,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &300485825965178274
+--- !u!4 &4987798712749055754
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2368283154046063310}
+  m_GameObject: {fileID: 5702499221759287776}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -158,21 +158,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7203823690638597381}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &722198558594454319
+--- !u!33 &7043300751414743297
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2368283154046063310}
+  m_GameObject: {fileID: 5702499221759287776}
   m_Mesh: {fileID: 7875484317382608588, guid: 3b7e347cd355c7843b211d246b08c5e8, type: 3}
---- !u!23 &7418421493318970074
+--- !u!23 &7109382208667610275
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2368283154046063310}
+  m_GameObject: {fileID: 5702499221759287776}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -265,7 +265,7 @@ LODGroup:
   - screenRelativeHeight: 0.34
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 7418421493318970074}
+    - renderer: {fileID: 7109382208667610275}
   - screenRelativeHeight: 0.11
     fadeTransitionWidth: 0
     renderers:

@@ -29,7 +29,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8038285587948914922}
+  - {fileID: 6115837067613090082}
   - {fileID: 250061765413333810}
   - {fileID: 298472256869145497}
   - {fileID: 5456496273277487551}
@@ -175,7 +175,7 @@ LODGroup:
   - screenRelativeHeight: 0.34
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 4178944689531852480}
+    - renderer: {fileID: 629110641417128799}
   - screenRelativeHeight: 0.11
     fadeTransitionWidth: 0
     renderers:
@@ -239,7 +239,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 12, y: 7.2, z: 12}
   m_Center: {x: 0, y: 0, z: 6}
---- !u!1 &6686352245925078267
+--- !u!1 &6892262666822888250
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -247,9 +247,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8038285587948914922}
-  - component: {fileID: 6420512630009512412}
-  - component: {fileID: 4178944689531852480}
+  - component: {fileID: 6115837067613090082}
+  - component: {fileID: 114232221405404522}
+  - component: {fileID: 629110641417128799}
   m_Layer: 0
   m_Name: Civic_TownHall
   m_TagString: Untagged
@@ -257,13 +257,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8038285587948914922
+--- !u!4 &6115837067613090082
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6686352245925078267}
+  m_GameObject: {fileID: 6892262666822888250}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -272,21 +272,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4186915868693910493}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &6420512630009512412
+--- !u!33 &114232221405404522
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6686352245925078267}
+  m_GameObject: {fileID: 6892262666822888250}
   m_Mesh: {fileID: -5014530159436566867, guid: b498cd44c5a72384381873b435aa85b7, type: 3}
---- !u!23 &4178944689531852480
+--- !u!23 &629110641417128799
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6686352245925078267}
+  m_GameObject: {fileID: 6892262666822888250}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1

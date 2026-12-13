@@ -32,6 +32,11 @@ namespace TerribleTransit.Build
             game.StreetModules = Directory.GetFiles(ArtDir + "/Prefabs/Street", "*.prefab").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => Prefab(p.Replace('\\', '/'))).ToArray();
             game.BusLayoutData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Layout/city_bus_layout.json") ?? throw new System.Exception("demo scene: missing bus layout data");
             game.StreetLayout = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtDir + "/Street/layout.json");
+            game.TownPrefabs = Directory.GetFiles(ArtDir + "/Prefabs/Town", "*.prefab")
+                .Concat(new[] { ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse.prefab", ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse_Books.prefab", ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse_Flowers.prefab" })
+                .OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<GameObject>(p.Replace('\\', '/'))).Where(p => p != null).ToArray();
+            game.BusStopPrefab = Prefab(ArtDir + "/Prefabs/Benchmarks/BM_BusStop.prefab");
+            game.ToyboxSkyMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/Weather/TT_Sky.mat");
             if (game.StreetLayout == null || game.StreetModules.Length == 0) throw new System.Exception("demo scene: missing street art");
             if (game.RouteChunks.Length == 0 || game.RouteChunks.Any(c => c == null) || game.StringsEn == null || game.StringsCs == null) throw new System.Exception("demo scene: missing route or string assets");
             EditorSceneManager.SaveScene(scene, ScenePath);
