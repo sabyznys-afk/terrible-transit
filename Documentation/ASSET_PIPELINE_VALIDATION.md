@@ -16,7 +16,10 @@ Run them in that order. Budgets and expected sizes are in `Tools/AssetPipeline/a
 
 ## 2. Results for the four benchmarks
 
-Latest verified run (2026-12-13 on `agent/G/G01-visual-renaissance`): `BenchmarkBuilder.RunAll` exited `0` (`failedChecks: 0`, `consoleErrorsDuringImport: []`) and `validate_assets.py --lod-copies` exited `0` (`4/4` pass, `unity=yes`).
+Latest verified run (2026-12-13 on `agent/G/G01-visual-renaissance`, City Expansion & Clarity Sprint):
+- `BenchmarkBuilder.RunAll`: exited `0` (`unity_validation.json`: `failedChecks: 0`, `consoleErrorsDuringImport: []`).
+- `BenchmarkValidation.ValidateTownAndCrew()`: exited `0` (`town_crew_validation.json`: `townCount: 111`, `crewCount: 8`, `failedChecks: 0` — covers every Residential, Commercial, Civic, Industrial, Landmark, Road Connector, Vehicle, Prop, Tree, and Crew prefab individually).
+- `validate_assets.py --lod-copies`: `4/4` pass (`unity=yes`); `verify_toolchain.py --assets-only`: `122/122` checks across `121` manifests pass.
 
 | Asset | LOD0 / 1 / 2 triangles (Unity & Blender) | Materials | Colliders | Unity checks |
 |---|---|---|---|---|
@@ -50,19 +53,21 @@ A generated or imported file was not enough in any of these cases.
 
 ## 4. Performance and regression tests
 
-Development player build (`TTBenchmarks.exe`), muted, fullscreen `3440x1440` (native display), RTX 4060 and i5-12400F, 40 passengers + 8 crew + 55-module town showcase (`performance.json`, 2026-12-13). Nothing was measured on a weaker PC, and a 1080p baseline has not been re-run yet after the Town showcase expansion.
+Development player build (`TTBenchmarks.exe`), muted, RTX 4060 + i5-12400F, **expanded multi-block town** (111 Town modules + 52 new buildings, pooled GPU-instanced materials, LOD2 shadow culling, 2048px 3-cascade shadows, static occlusion culling, full-res SSAO, SMAA High), 40 passengers + 8 crew (`performance_1080p.json` and `performance.json`, 2026-12-13). Nothing was measured on a weaker PC yet.
 
-| View (Weather) | Median | 95th percentile | Worst | SetPass | Triangles | Memory |
-|---|---|---|---|---|---|---|
-| `gameplay_chase` (sunny) | 19.12 ms | 20.52 ms | 105.01 ms | 36 | 1,459,074 | 1,130 MB |
-| `cabin_first_person` (sunny) | 15.85 ms | 17.76 ms | 26.25 ms | 37 | 969,550 | 1,232 MB |
-| `stop_with_crowd` (sunny) | 19.35 ms | 21.39 ms | 31.72 ms | 37 | 1,258,085 | 1,253 MB |
-| `street_long` (sunny) | 14.48 ms | 32.04 ms | 61.53 ms | 39 | 1,128,774 | 1,266 MB |
-| `gameplay_chase_rain` (rain) | 16.40 ms | 20.51 ms | 25.07 ms | 37 | 1,384,633 | 1,271 MB |
-| `street_long_rain` (rain) | 13.42 ms | 16.54 ms | 37.73 ms | 40 | 1,050,458 | 1,285 MB |
-| `gameplay_chase_fog` (fog) | 26.78 ms | 28.47 ms | 64.43 ms | 36 | 2,015,682 | 1,348 MB |
+| View (Weather) | 1920x1080 Median (p95) | 1920x1080 Tris | 3440x1440 Median (p95 / Worst) | 3440x1440 SetPass / Tris | 3440x1440 Mem |
+|---|---|---|---|---|---|
+| `gameplay_chase` (sunny) | **8.48 ms** (10.06 ms) | 1,414,521 | **10.03 ms** (11.49 / 11.85 ms) | 40 / 1,437,891 | 921 MB |
+| `cabin_first_person` (sunny) | **7.24 ms** (8.80 ms) | 1,028,932 | **9.24 ms** (10.81 / 12.12 ms) | 41 / 1,029,158 | 1,032 MB |
+| `stop_with_crowd` (sunny) | **9.00 ms** (10.48 ms) | 1,328,772 | **10.64 ms** (12.11 / 12.60 ms) | 41 / 1,322,847 | 1,039 MB |
+| `street_long` (sunny) | **6.22 ms** (8.31 ms) | 1,029,517 | **7.16 ms** (8.93 / 9.50 ms) | 43 / 1,065,614 | 1,095 MB |
+| `gameplay_chase_rain` (rain) | **8.29 ms** (9.88 ms) | 1,353,645 | **10.01 ms** (11.34 / 11.79 ms) | 41 / 1,355,855 | 1,115 MB |
+| `street_long_rain` (rain) | **5.84 ms** (8.10 ms) | 1,032,238 | **7.25 ms** (8.96 / 9.47 ms) | 44 / 1,070,520 | 1,127 MB |
+| `gameplay_chase_fog` (fog) | **10.48 ms** (11.89 ms) | 1,691,405 | **12.45 ms** (13.70 / 14.57 ms) | 40 / 1,760,908 | 1,122 MB |
+| `town_square` (sunny, new) | **1.82 ms** (2.65 ms) | 163,897 | **3.04 ms** (4.15 / 4.64 ms) | 32 / 186,599 | 1,123 MB |
+| `residential_street` (sunny, new) | **1.93 ms** (2.92 ms) | 193,822 | **3.04 ms** (4.27 / 4.99 ms) | 36 / 269,602 | 1,129 MB |
 
-`batches` and `drawCalls` reported `null` (`ProfilerRecorder` returned 0 in the standalone player, so batches/drawCalls were not measured). `gameplay_chase` and `gameplay_chase_fog` exceed the 16.6 ms / 1.5M triangle targets at `3440x1440`.
+All 9 views meet the **16.6 ms (60 FPS)** target at both `1920x1080` and `3440x1440` (compared against the prior `3440x1440` baseline of 19.12 ms chase / 26.78 ms fog). `batches` and `drawCalls` continue to report `null` (`ProfilerRecorder` returns 0 in the standalone development player, so batch counts remain unverified by counter and rely on observed `SetPass` = 32–44).
 
 Previous regression checks on `agent/G/G01-benchmarks` (`2c1bbea3`):
 

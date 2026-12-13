@@ -1,0 +1,32 @@
+{
+ "asset": "Ind_BusGarage",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 1027,
+  "LOD1": 234,
+  "LOD2": 20
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -6.03,
+   -4.37,
+   0.0
+  ],
+  "max": [
+   6.03,
+   4.36,
+   8.34
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "industrial",
+ "footprint_m": [
+  12.0,
+  6.0
+ ],
+ "tiles_on": "12 m in X, 3 m grid"
+}

@@ -86,19 +86,22 @@ Shader "TerribleTransit/ToyboxGlass"
                 float3 n = normalize(i.normalWS) * (front ? 1.0 : -1.0);
                 half4 tint = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
                 float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                float dist = length(_WorldSpaceCameraPos - i.positionWS);
                 float smooth = _Smoothness;
                 float alpha = tint.a;
-                float fresnel = pow(1.0 - saturate(abs(dot(n, view))), 4.0);
-                alpha = saturate(alpha + fresnel * 0.55);
+                float fresnel = pow(1.0 - saturate(abs(dot(n, view))), 3.6);
+                alpha = saturate(alpha + fresnel * 0.60);
+                tint.rgb = lerp(tint.rgb, half3(0.84, 0.91, 0.97), fresnel * 0.35);
 
                 // drops sit in the pane's own coordinates so they travel with a moving bus
-                if (_TT_Rain > 0.01 && abs(n.y) < 0.8 && !TT_Sheltered(i.positionWS + normalize(i.normalWS) * 0.08))
+                float dropKeep = saturate(1.0 - dist / 35.0);
+                if (_TT_Rain > 0.01 && abs(n.y) < 0.8 && dropKeep > 0.01 && !TT_Sheltered(i.positionWS + normalize(i.normalWS) * 0.08))
                 {
                     float3 w = Water(TT_Planar(i.positionOS, n));
-                    float amount = w.x * _TT_Rain;
-                    alpha = saturate(alpha + amount * 0.35);
-                    tint.rgb = lerp(tint.rgb, half3(0.82, 0.88, 0.92), amount * 0.7);
-                    n = normalize(n + float3(w.y, w.z, w.y) * _TT_Rain * 0.5);
+                    float amount = w.x * _TT_Rain * dropKeep;
+                    alpha = saturate(alpha + amount * 0.38);
+                    tint.rgb = lerp(tint.rgb, half3(0.86, 0.91, 0.95), amount * 0.72);
+                    n = normalize(n + float3(w.y, w.z, w.y) * _TT_Rain * dropKeep * 0.45);
                 }
 
                 InputData input = (InputData)0;

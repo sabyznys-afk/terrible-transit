@@ -1,0 +1,28 @@
+{
+ "asset": "Street_Intersection",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 540,
+  "LOD1": 156,
+  "LOD2": 60
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -6.5,
+   -6.5,
+   0.0
+  ],
+  "max": [
+   6.5,
+   6.5,
+   0.2
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.2,
+ "top_edge_m": 0.05,
+ "size_m": 13.0
+}

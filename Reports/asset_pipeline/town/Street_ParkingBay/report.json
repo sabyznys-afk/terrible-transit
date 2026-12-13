@@ -1,0 +1,31 @@
+{
+ "asset": "Street_ParkingBay",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 68,
+  "LOD1": 20,
+  "LOD2": 20
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -1.5,
+   -3.0,
+   0.0
+  ],
+  "max": [
+   1.5,
+   3.0,
+   0.2
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.2,
+ "top_edge_m": 0.05,
+ "footprint_m": [
+  3.0,
+  6.0
+ ]
+}

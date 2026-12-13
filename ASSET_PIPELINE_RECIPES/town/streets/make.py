@@ -440,6 +440,105 @@ def barrier(m):
     lathe(m, (0.82, 0, 0), [(0.085, 1.11), (0.09, 1.16), (0.065, 1.22), (0.0, 1.245)], 10, "amber", kind="glow")
 
 
+def _junction_pad(m, arm_px=True, arm_nx=True, arm_py=True, arm_ny=True):
+    """Shared 13x13 m junction builder: 7 m wide road arms meeting at a crowned pad, with kerbside corner sidewalks."""
+    # Core 7x7 m road intersection square + subtle crown
+    h, r = 6.5, ROAD_HALF
+    z_mid = ROAD_EDGE + CROWN * 0.65
+    pts = [(-r, -r), (r, -r), (r, r), (-r, r)]
+    for i in range(4):
+        a, b = pts[i], pts[(i + 1) % 4]
+        part(m, [(a[0], a[1], ROAD_EDGE), (b[0], b[1], ROAD_EDGE), (0, 0, z_mid)], [(0, 1, 2)], "asphalt", surface="asphalt")
+    # Road arms (3 m long each from +-3.5 to +-6.5)
+    arms = []
+    if arm_ny:
+        arms.append(((-r, -h), (r, -h), (r, -r), (-r, -r), "y", -1))
+    if arm_py:
+        arms.append(((-r, r), (r, r), (r, h), (-r, h), "y", 1))
+    if arm_px:
+        arms.append(((r, -r), (h, -r), (h, r), (r, r), "x", 1))
+    if arm_nx:
+        arms.append(((-h, -r), (-r, -r), (-r, r), (-h, r), "x", -1))
+    for p0, p1, p2, p3, axis, sgn in arms:
+        part(m, [(p0[0], p0[1], ROAD_EDGE), (p1[0], p1[1], ROAD_EDGE), (p2[0], p2[1], ROAD_EDGE), (p3[0], p3[1], ROAD_EDGE)],
+             [(0, 1, 2, 3)], "asphalt", surface="asphalt")
+        # Stop line & short crosswalk dash hint on each entry
+        if axis == "y":
+            y_bar = sgn * (r + 1.1)
+            part(m, [(0.15 * -sgn if sgn < 0 else -3.0, y_bar - 0.16, ROAD_EDGE + 0.006),
+                     (3.0 if sgn < 0 else -0.15, y_bar - 0.16, ROAD_EDGE + 0.006),
+                     (3.0 if sgn < 0 else -0.15, y_bar + 0.16, ROAD_EDGE + 0.006),
+                     (0.15 * -sgn if sgn < 0 else -3.0, y_bar + 0.16, ROAD_EDGE + 0.006)], [(0, 1, 2, 3)], "off_white", surface="asphalt")
+        else:
+            x_bar = sgn * (r + 1.1)
+            y0, y1 = (-3.0, -0.15) if sgn < 0 else (0.15, 3.0)
+            part(m, [(x_bar - 0.16, y0, ROAD_EDGE + 0.006), (x_bar + 0.16, y0, ROAD_EDGE + 0.006),
+                     (x_bar + 0.16, y1, ROAD_EDGE + 0.006), (x_bar - 0.16, y1, ROAD_EDGE + 0.006)], [(0, 1, 2, 3)], "off_white", surface="asphalt")
+
+    # Helper for a 3x3 m kerb corner or straight edge sidewalk slab
+    def walk_block(x0, x1, y0, y1):
+        body = WALK_TOP - 0.004
+        part(m, [(x0, y0, body), (x1, y0, body), (x1, y1, body), (x0, y1, body)], [(0, 1, 2, 3)], "paving")
+        for p, q in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+            part(m, [(p[0], p[1], 0), (q[0], q[1], 0), (q[0], q[1], body), (p[0], p[1], body)], [(0, 1, 2, 3)],
+                 "stone_dark", surface="concrete")
+
+    # 4 corner blocks at |x| in [3.5, 6.5], |y| in [3.5, 6.5]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x0, x1 = sorted((sx * r, sx * h))
+            y0, y1 = sorted((sy * r, sy * h))
+            walk_block(x0, x1, y0, y1)
+            # Kerb edging towards road sides
+            if m.lod < 2:
+                kx0, kx1 = sorted((sx * r, sx * (r + 0.28)))
+                ky0, ky1 = sorted((sy * r, sy * (r + 0.28)))
+                rbox(m, (kx1 - kx0, y1 - y0, WALK_TOP), ((kx0 + kx1) / 2, (y0 + y1) / 2, WALK_TOP / 2), "kerb", c=0.012)
+                rbox(m, (x1 - x0, ky1 - ky0, WALK_TOP), ((x0 + x1) / 2, (ky0 + ky1) / 2, WALK_TOP / 2), "kerb", c=0.012)
+
+    # Closed sidewalk strip for any blocked arm
+    if not arm_nx:
+        walk_block(-h, -r, -r, r)
+        if m.lod < 2:
+            rbox(m, (0.28, r * 2, WALK_TOP), (-r - 0.14, 0, WALK_TOP / 2), "kerb", c=0.012)
+    if not arm_px:
+        walk_block(r, h, -r, r)
+        if m.lod < 2:
+            rbox(m, (0.28, r * 2, WALK_TOP), (r + 0.14, 0, WALK_TOP / 2), "kerb", c=0.012)
+
+
+def intersection(m):
+    """13x13 m four-way intersection (7 m roads + 3 m corner sidewalks)."""
+    _junction_pad(m, arm_px=True, arm_nx=True, arm_py=True, arm_ny=True)
+
+
+def t_junction(m):
+    """13x13 m three-way T-junction (road arms on -Y, +Y, +X; continuous sidewalk on -X)."""
+    _junction_pad(m, arm_px=True, arm_nx=False, arm_py=True, arm_ny=True)
+
+
+def sidewalk_corner(m):
+    """3x3 m rounded-kerb corner sidewalk piece."""
+    body = WALK_TOP - 0.004
+    part(m, [(-1.5, -1.5, body), (1.5, -1.5, body), (1.5, 1.5, body), (-1.5, 1.5, body)], [(0, 1, 2, 3)], "paving")
+    for p, q in (((-1.5, -1.5), (1.5, -1.5)), ((1.5, -1.5), (1.5, 1.5)), ((1.5, 1.5), (-1.5, 1.5)), ((-1.5, 1.5), (-1.5, -1.5))):
+        part(m, [(p[0], p[1], 0), (q[0], q[1], 0), (q[0], q[1], body), (p[0], p[1], body)], [(0, 1, 2, 3)],
+             "stone_dark", surface="concrete")
+    rbox(m, (0.28, 3.0, WALK_TOP), (1.36, 0, WALK_TOP / 2), "kerb", c=0.012)
+    rbox(m, (3.0, 0.28, WALK_TOP), (0, -1.36, WALK_TOP / 2), "kerb", c=0.012)
+
+
+def parking_bay(m):
+    """3x6 m kerbside parking bay with painted stall lines."""
+    part(m, [(-1.5, -3.0, ROAD_EDGE), (1.5, -3.0, ROAD_EDGE), (1.5, 3.0, ROAD_EDGE), (-1.5, 3.0, ROAD_EDGE)],
+         [(0, 1, 2, 3)], "asphalt", surface="asphalt")
+    rbox(m, (0.28, 6.0, WALK_TOP), (-1.36, 0, WALK_TOP / 2), "kerb", c=0.012)
+    for y in (-2.9, 0.0, 2.9):
+        part(m, [(-1.15, y - 0.06, ROAD_EDGE + 0.006), (1.4, y - 0.06, ROAD_EDGE + 0.006),
+                 (1.4, y + 0.06, ROAD_EDGE + 0.006), (-1.15, y + 0.06, ROAD_EDGE + 0.006)],
+             [(0, 1, 2, 3)], "off_white", surface="asphalt")
+
+
 # ------------------------------------------------------------------ views and export
 def around(width, height, distance=None):
     """Two review views: three-quarter close up and from 15 m behind and 7 m up (the game's chase distance)."""
@@ -487,12 +586,26 @@ ASSETS = [
      (0.1, 0.04, 0.01), None),
     ("Street_Barrier", barrier, "prop", [((1.9, 0.55, 1.0), (0, 0, 0.5))], around(1.9, 1.25, 3.8),
      (0.15, 0.05, 0.01), None),
+    ("Street_Intersection", intersection, "road", [((13.0, 13.0, 0.07), (0, 0, 0.035))], ROAD_VIEWS, ROAD_LODS,
+     {"top_edge_m": ROAD_EDGE, "size_m": 13.0}),
+    ("Street_TJunction", t_junction, "road", [((13.0, 13.0, 0.07), (0, 0, 0.035))], ROAD_VIEWS, ROAD_LODS,
+     {"top_edge_m": ROAD_EDGE, "size_m": 13.0}),
+    ("Street_SidewalkCorner", sidewalk_corner, "road", [((3.0, 3.0, WALK_TOP), (0, 0, WALK_TOP / 2))], ROAD_VIEWS, ROAD_LODS,
+     {"top_m": WALK_TOP, "size_m": 3.0}),
+    ("Street_ParkingBay", parking_bay, "road", [((3.0, 6.0, 0.07), (0, 0, 0.035))], ROAD_VIEWS, ROAD_LODS,
+     {"top_edge_m": ROAD_EDGE, "footprint_m": [3.0, 6.0]}),
 ]
 
 
 def main():
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    only = set()
+    if "--only" in args:
+        only = {s.strip() for s in args[args.index("--only") + 1].split(",") if s.strip()}
     totals = {}
     for name, build, category, colliders, views, heights, extra in ASSETS:
+        if only and name not in only:
+            continue
         report = produce(name, build, category, views, colliders, heights, extra)
         if report:
             totals[name] = report["triangles"]

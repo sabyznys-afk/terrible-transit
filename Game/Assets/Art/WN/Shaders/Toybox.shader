@@ -33,7 +33,7 @@ Shader "TerribleTransit/Toybox"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
-            #pragma target 3.5
+            #pragma target 5.0
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -101,14 +101,21 @@ Shader "TerribleTransit/Toybox"
             {
                 Surf s;
                 s.albedo = colour; s.smoothness = 0.22; s.metallic = 0; s.porosity = 0.35; s.wrap = 0; s.normal = n;
-                float grain = TT_Noise3(positionOS * 23.0);
-                if (family == 1) { s.smoothness = 0.68; s.porosity = 0.08; s.albedo *= 1.0 + 0.025 * (TT_Noise3(positionOS * 1.3) - 0.5); }
+                float grain = TT_FilteredNoise3(positionOS * 23.0);
+                if (family == 1)
+                {
+                    float coat = TT_FilteredNoise3(positionOS * 1.4);
+                    s.smoothness = 0.66 + 0.06 * (coat - 0.5);
+                    s.porosity = 0.08;
+                    s.albedo *= 0.985 + 0.03 * coat;
+                }
                 else if (family == 2)
                 {
-                    s.smoothness = 0.14; s.porosity = 0.7;
-                    float mottle = TT_Noise3(positionWS * 2.2);
+                    s.smoothness = 0.14 + 0.04 * (TT_FilteredNoise3(positionWS * 3.1) - 0.5);
+                    s.porosity = 0.7;
+                    float mottle = TT_FilteredNoise3(positionWS * 2.2);
                     s.albedo *= 0.95 + 0.1 * mottle;
-                    s.normal = TT_Bump(positionWS, n, TT_Noise3(positionWS * 14.0), 0.004);
+                    s.normal = TT_Bump(positionWS, n, TT_FilteredNoise3(positionWS * 14.0), 0.0035);
                 }
                 else if (family == 3) { s.smoothness = 0.44; s.porosity = 0.1; }
                 else if (family == 4) { s.smoothness = 0.12; s.porosity = 0.15; s.albedo *= 0.96 + 0.08 * grain; }
@@ -116,11 +123,11 @@ Shader "TerribleTransit/Toybox"
                 else if (family == 6)
                 {
                     s.smoothness = 0.05; s.porosity = 0.9; s.wrap = 0.12;
-                    s.albedo *= 0.93 + 0.14 * TT_Noise3(positionOS * 90.0);
+                    s.albedo *= 0.93 + 0.14 * TT_FilteredNoise3(positionOS * 70.0);
                 }
                 else if (family == 7)
                 {
-                    float rings = TT_Noise(float2((positionOS.x + positionOS.z) * 38.0, positionOS.y * 3.0));
+                    float rings = TT_FilteredNoise(float2((positionOS.x + positionOS.z) * 34.0, positionOS.y * 3.0));
                     s.albedo *= 0.84 + 0.3 * rings; s.smoothness = 0.3; s.porosity = 0.6;
                 }
                 else if (family == 8 || family == 9)
@@ -129,34 +136,35 @@ Shader "TerribleTransit/Toybox"
                     float2 c = TT_Courses(TT_Planar(positionWS, n), brick ? float2(0.34, 0.125) : float2(0.72, 0.36), brick ? 0.008 : 0.01);
                     half3 mortar = colour * 0.55 + half3(0.28, 0.26, 0.23);
                     s.albedo = lerp(mortar, colour * (0.86 + 0.28 * c.y), c.x);
-                    s.smoothness = brick ? 0.1 : 0.16; s.porosity = 0.8;
-                    s.normal = TT_Bump(positionWS, n, c.x, brick ? 0.008 : 0.006);
+                    s.smoothness = brick ? 0.1 : 0.16;
+                    s.porosity = lerp(0.95, 0.72, c.x);
+                    s.normal = TT_Bump(positionWS, n, c.x, brick ? 0.007 : 0.005);
                 }
                 else if (family == 10)
                 {
-                    s.smoothness = 0.12; s.porosity = 0.75;
-                    s.albedo *= 0.92 + 0.1 * TT_Noise(positionWS.xz * 24.0) + 0.06 * TT_Noise(positionWS.xz * 1.1);
+                    s.smoothness = 0.12; s.porosity = 0.8;
+                    s.albedo *= 0.92 + 0.1 * TT_FilteredNoise(positionWS.xz * 22.0) + 0.06 * TT_FilteredNoise(positionWS.xz * 1.1);
                     if (n.y > 0.9)
                     {
                         float2 slab = TT_Courses(positionWS.xz, float2(0.9, 0.6), 0.006);
                         s.albedo *= lerp(0.72, 0.94 + 0.12 * slab.y, slab.x);
-                        s.normal = TT_Bump(positionWS, n, slab.x, 0.006);
+                        s.normal = TT_Bump(positionWS, n, slab.x, 0.005);
                     }
                 }
                 else if (family == 11)
                 {
-                    s.smoothness = 0.14; s.porosity = 0.85;
-                    float speck = TT_Noise(positionWS.xz * 40.0);
-                    s.albedo *= 0.88 + 0.18 * speck + 0.1 * TT_Noise(positionWS.xz * 0.7);
-                    if (n.y > 0.9) s.normal = TT_Bump(positionWS, n, speck, 0.003);
+                    s.smoothness = 0.14; s.porosity = 0.9;
+                    float speck = TT_FilteredNoise(positionWS.xz * 36.0);
+                    s.albedo *= 0.88 + 0.18 * speck + 0.1 * TT_FilteredNoise(positionWS.xz * 0.7);
+                    if (n.y > 0.9) s.normal = TT_Bump(positionWS, n, speck, 0.0025);
                 }
                 else if (family == 12)
                 {
                     s.smoothness = 0.18; s.porosity = 0.25; s.wrap = 0.35;
-                    s.albedo *= 0.82 + 0.36 * TT_Noise3(positionWS * 4.5);
+                    s.albedo *= 0.84 + 0.32 * TT_FilteredNoise3(positionWS * 3.8);
                 }
                 else if (family == 13) { s.smoothness = 0.28; s.porosity = 0.05; s.wrap = 0.22; }
-                else if (family == 14) { s.smoothness = 0.38; s.porosity = 0.2; s.albedo *= 0.9 + 0.2 * TT_Noise(float2((positionOS.x + positionOS.z) * 70.0, positionOS.y * 8.0)); }
+                else if (family == 14) { s.smoothness = 0.38; s.porosity = 0.2; s.albedo *= 0.9 + 0.2 * TT_FilteredNoise(float2((positionOS.x + positionOS.z) * 55.0, positionOS.y * 8.0)); }
                 else if (family == 15) { s.smoothness = 0.5; s.porosity = 0.0; }
                 return s;
             }
@@ -164,12 +172,12 @@ Shader "TerribleTransit/Toybox"
             // expanding rings where drops land
             float3 Ripples(float3 positionWS, float3 n)
             {
-                float2 grid = positionWS.xz * 3.0, cell = floor(grid), local = frac(grid) - 0.5;
+                float2 grid = positionWS.xz * 2.8, cell = floor(grid), local = frac(grid) - 0.5;
                 float phase = frac(_Time.y * 1.4 + TT_Hash(cell));
                 float2 centre = (float2(TT_Hash(cell + 3.1), TT_Hash(cell + 7.7)) - 0.5) * 0.4;
                 float2 d = local - centre;
                 float r = length(d), ring = sin(saturate(1.0 - abs(r - phase * 0.45) * 14.0) * 3.14159) * (1.0 - phase);
-                float2 slope = d / max(r, 1e-3) * ring * 0.55 * _TT_Rain;
+                float2 slope = d / max(r, 1e-3) * ring * 0.42 * _TT_Rain;
                 return normalize(n + float3(slope.x, 0, slope.y));
             }
 
@@ -181,22 +189,31 @@ Shader "TerribleTransit/Toybox"
                 half4 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
                 Surf s = Surface(family, base.rgb, i.positionWS, i.positionOS, n);
                 s.smoothness = saturate(s.smoothness + _Smoothness);
+                float3 viewDir = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                float dist = length(_WorldSpaceCameraPos - i.positionWS);
 
                 float wet = _TT_Wetness;
                 if (wet > 0.001 && !TT_Sheltered(i.positionWS))
                 {
                     float upward = saturate(n.y);
-                    float w = wet * lerp(0.65, 1.0, upward);
-                    s.albedo *= 1.0 - w * s.porosity * 0.45;
-                    s.smoothness = lerp(s.smoothness, 0.82, w * 0.85);
-                    if (n.y > 0.95 && (family == 9 || family == 10 || family == 11))
+                    float streak = TT_FilteredNoise(float2(i.positionWS.x + i.positionWS.z, i.positionWS.y * 0.4) * 1.5);
+                    float w = wet * lerp(0.58 + 0.16 * streak, 1.0, upward);
+                    s.albedo *= 1.0 - w * s.porosity * 0.50;
+                    s.albedo *= lerp(half3(1, 1, 1), half3(0.92, 0.96, 1.03), w * s.porosity * 0.55);
+                    s.smoothness = lerp(s.smoothness, lerp(0.72, 0.86, upward), w * 0.88);
+                    if (n.y > 0.94 && (family == 9 || family == 10 || family == 11))
                     {
-                        float pool = TT_Noise(i.positionWS.xz * 0.33) * 0.75 + TT_Noise(i.positionWS.xz * 1.3) * 0.25;
-                        float m = smoothstep(1.0 - _TT_Puddles * 0.62, 1.04 - _TT_Puddles * 0.62, pool) * wet;
-                        s.albedo *= 1.0 - 0.35 * m;
-                        s.smoothness = lerp(s.smoothness, 0.97, m);
+                        float pool = TT_Noise(i.positionWS.xz * 0.28) * 0.72 + TT_Noise(i.positionWS.xz * 1.05) * 0.28;
+                        float threshold = 1.0 - _TT_Puddles * 0.62;
+                        float dampRim = smoothstep(threshold - 0.08, threshold + 0.01, pool) * wet;
+                        float m = smoothstep(threshold, threshold + 0.045, pool) * wet;
+                        s.albedo *= 1.0 - 0.16 * dampRim - 0.24 * m;
+                        s.smoothness = lerp(s.smoothness, 0.90, dampRim * 0.5);
+                        s.smoothness = lerp(s.smoothness, 0.975, m);
                         s.normal = normalize(lerp(s.normal, n, m));
-                        if (m > 0.01 && _TT_Rain > 0.01) s.normal = normalize(lerp(s.normal, Ripples(i.positionWS, s.normal), m));
+                        float rippleKeep = saturate(1.0 - dist / 40.0);
+                        if (m > 0.01 && _TT_Rain > 0.01 && rippleKeep > 0.01)
+                            s.normal = normalize(lerp(s.normal, Ripples(i.positionWS, s.normal), m * rippleKeep));
                     }
                 }
 
@@ -204,7 +221,7 @@ Shader "TerribleTransit/Toybox"
                 input.positionWS = i.positionWS;
                 input.positionCS = i.positionCS;
                 input.normalWS = s.normal;
-                input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                input.viewDirectionWS = viewDir;
                 input.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 input.fogCoord = i.fog;
                 input.bakedGI = SampleSH(s.normal);

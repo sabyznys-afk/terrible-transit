@@ -1,0 +1,32 @@
+{
+ "asset": "Res_BungalowGarden",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 703,
+  "LOD1": 180,
+  "LOD2": 18
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.22,
+   -3.47,
+   0.0
+  ],
+  "max": [
+   3.22,
+   2.82,
+   6.27
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "residential",
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

@@ -26,10 +26,10 @@ namespace TerribleTransit.WN.Editor
             void Float(string name, float value) => (pipeline.FindProperty(name) ?? throw new InvalidOperationException("no URP setting " + name)).floatValue = value;
             Int("m_MSAA", 4);
             Int("m_SupportsHDR", 1);
-            Int("m_MainLightShadowmapResolution", 4096);
-            Float("m_ShadowDistance", 90f);
-            Int("m_ShadowCascadeCount", 4);
-            pipeline.FindProperty("m_Cascade4Split").vector3Value = new Vector3(0.08f, 0.22f, 0.48f);
+            Int("m_MainLightShadowmapResolution", 2048);
+            Float("m_ShadowDistance", 70f);
+            Int("m_ShadowCascadeCount", 3);
+            pipeline.FindProperty("m_Cascade3Split").vector2Value = new Vector2(0.12f, 0.38f);
             Float("m_ShadowDepthBias", 0.8f);
             Float("m_ShadowNormalBias", 0.7f);
             Int("m_SoftShadowsSupported", 1);
@@ -71,11 +71,12 @@ namespace TerribleTransit.WN.Editor
                 if (p == null) Debug.LogWarning("SSAO setting not found: " + name);
                 else apply(p);
             }
-            Set("Intensity", p => p.floatValue = 1.1f);
-            Set("Radius", p => p.floatValue = 0.28f);
-            Set("DirectLightingStrength", p => p.floatValue = 0.2f);
-            Set("Falloff", p => p.floatValue = 70f);
-            Set("Downsample", p => p.boolValue = true);
+            Set("Intensity", p => p.floatValue = 0.85f);
+            Set("Radius", p => p.floatValue = 0.24f);
+            Set("DirectLightingStrength", p => p.floatValue = 0.15f);
+            Set("Falloff", p => p.floatValue = 60f);
+            Set("Downsample", p => p.boolValue = false);
+            Set("BlurQuality", p => p.intValue = 1);
             settings.ApplyModifiedPropertiesWithoutUndo();
             if (data is UniversalRendererData universal && universal.postProcessData == null)        // without it no tone mapping or bloom runs
                 universal.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset")
@@ -158,12 +159,16 @@ namespace TerribleTransit.WN.Editor
             return weather;
         }
 
-        /// <summary>Turns post processing on for a camera.</summary>
+        /// <summary>Turns post processing, anti-aliasing and occlusion culling on for a camera.</summary>
         public static void Grade(Camera camera)
         {
+            camera.allowMSAA = true;
+            camera.useOcclusionCulling = true;
             var data = camera.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
             data.renderShadows = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.High;
         }
     }
 }

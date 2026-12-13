@@ -1,0 +1,82 @@
+[
+  {
+    "source": "docs/img/showcase/street_aerial.png",
+    "source_size": [
+      1600,
+      900
+    ],
+    "source_bytes": 1907799,
+    "crop_box": [
+      656,
+      216,
+      1136,
+      576
+    ],
+    "crop_file": "docs/img/clarity/before/street_aerial_crop.png",
+    "crop_bytes": 282285
+  },
+  {
+    "source": "docs/img/showcase/street_road_level.png",
+    "source_size": [
+      1600,
+      900
+    ],
+    "source_bytes": 1466552,
+    "crop_box": [
+      640,
+      288,
+      1120,
+      648
+    ],
+    "crop_file": "docs/img/clarity/before/street_road_level_crop.png",
+    "crop_bytes": 168273
+  },
+  {
+    "source": "docs/img/showcase/storefront_close.png",
+    "source_size": [
+      1600,
+      900
+    ],
+    "source_bytes": 1442674,
+    "crop_box": [
+      624,
+      315,
+      1104,
+      675
+    ],
+    "crop_file": "docs/img/clarity/before/storefront_close_crop.png",
+    "crop_bytes": 129837
+  },
+  {
+    "source": "docs/img/showcase/materials_close.png",
+    "source_size": [
+      1600,
+      900
+    ],
+    "source_bytes": 993840,
+    "crop_box": [
+      528,
+      324,
+      1008,
+      684
+    ],
+    "crop_file": "docs/img/clarity/before/materials_close_crop.png",
+    "crop_bytes": 79258
+  },
+  {
+    "source": "docs/img/weather/rain_street.png",
+    "source_size": [
+      1600,
+      900
+    ],
+    "source_bytes": 1339660,
+    "crop_box": [
+      528,
+      342,
+      1008,
+      702
+    ],
+    "crop_file": "docs/img/clarity/before/rain_street_crop.png",
+    "crop_bytes": 176315
+  }
+]

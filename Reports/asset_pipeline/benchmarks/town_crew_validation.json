@@ -1,0 +1,5404 @@
+{
+  "unity": "6000.4.0f1",
+  "townCount": 111,
+  "crewCount": 8,
+  "failedChecks": 0,
+  "town": [
+    {
+      "asset": "Car_Classic",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Car_Classic.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Car_Classic.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2848 vs manifest 2848"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Car_Hatch",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Car_Hatch.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Car_Hatch.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2788 vs manifest 2788"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Car_Saloon",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Car_Saloon.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Car_Saloon.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2836 vs manifest 2836"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_Clinic",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_Clinic.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_Clinic.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1657 vs manifest 1657"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_CommunityCentre",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_CommunityCentre.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_CommunityCentre.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1759 vs manifest 1759"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_FireStation",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_FireStation.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_FireStation.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1110 vs manifest 1110"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_Library",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_Library.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_Library.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1691 vs manifest 1691"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_PoliceStation",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_PoliceStation.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_PoliceStation.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1713 vs manifest 1713"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_PostOffice",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_PostOffice.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_PostOffice.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1255 vs manifest 1255"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_School",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_School.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_School.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2257 vs manifest 2257"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_SportsHall",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_SportsHall.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_SportsHall.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1565 vs manifest 1565"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Civic_TownHall",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Civic_TownHall.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Civic_TownHall.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2143 vs manifest 2143"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Ind_BakeryFactory",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Ind_BakeryFactory.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Ind_BakeryFactory.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1063 vs manifest 1063"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Ind_BusGarage",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Ind_BusGarage.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Ind_BusGarage.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1027 vs manifest 1027"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Ind_DeliveryDepot",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Ind_DeliveryDepot.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Ind_DeliveryDepot.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "961 vs manifest 961"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Ind_UtilitySubstation",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Ind_UtilitySubstation.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Ind_UtilitySubstation.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "722 vs manifest 722"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Ind_WarehouseBrick",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Ind_WarehouseBrick.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Ind_WarehouseBrick.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "987 vs manifest 987"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Ind_WarehouseModern",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Ind_WarehouseModern.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Ind_WarehouseModern.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "975 vs manifest 975"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Ind_Workshop",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Ind_Workshop.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Ind_Workshop.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "940 vs manifest 940"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Land_BandstandPavilion",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Land_BandstandPavilion.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Land_BandstandPavilion.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "270 vs manifest 270"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Land_ClockTower",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Land_ClockTower.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Land_ClockTower.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "376 vs manifest 376"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Land_FountainSquare",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Land_FountainSquare.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Land_FountainSquare.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "290 vs manifest 290"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Land_GrandHotelCorner",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Land_GrandHotelCorner.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Land_GrandHotelCorner.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2669 vs manifest 2669"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Land_MarketHall",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Land_MarketHall.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Land_MarketHall.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1475 vs manifest 1475"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_Backpack",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_Backpack.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_Backpack.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "768 vs manifest 768"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_Broom",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_Broom.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_Broom.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "416 vs manifest 416"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_CleaningCart",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_CleaningCart.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_CleaningCart.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "792 vs manifest 792"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_CrateOfApples",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_CrateOfApples.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_CrateOfApples.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "760 vs manifest 760"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_ExtinguisherRack",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_ExtinguisherRack.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_ExtinguisherRack.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "784 vs manifest 784"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_FoldingSeat",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_FoldingSeat.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_FoldingSeat.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "720 vs manifest 720"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_Mop",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_Mop.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_Mop.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "612 vs manifest 612"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_Radio",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_Radio.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_Radio.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "696 vs manifest 696"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_ShoppingBag",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_ShoppingBag.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_ShoppingBag.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "672 vs manifest 672"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_Suitcase",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_Suitcase.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_Suitcase.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "708 vs manifest 708"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_SuitcaseOld",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_SuitcaseOld.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_SuitcaseOld.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "712 vs manifest 712"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_Toolbox",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_Toolbox.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_Toolbox.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "548 vs manifest 548"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_Umbrella",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_Umbrella.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_Umbrella.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "496 vs manifest 496"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Prop_Wrench",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Prop_Wrench.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Prop_Wrench.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "456 vs manifest 456"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_AptBlockMid",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_AptBlockMid.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_AptBlockMid.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2879 vs manifest 2879"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_AptBlockModern",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_AptBlockModern.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_AptBlockModern.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2574 vs manifest 2574"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_AptSmallCourtyard",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_AptSmallCourtyard.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_AptSmallCourtyard.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1963 vs manifest 1963"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_AptSmallWalkup",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_AptSmallWalkup.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_AptSmallWalkup.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1755 vs manifest 1755"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_BungalowGarden",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_BungalowGarden.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_BungalowGarden.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "703 vs manifest 703"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_CornerHeritage",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_CornerHeritage.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_CornerHeritage.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1639 vs manifest 1639"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_CornerModern",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_CornerModern.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_CornerModern.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1509 vs manifest 1509"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_CottageDetached",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_CottageDetached.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_CottageDetached.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "908 vs manifest 908"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_OldTimberHouse",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_OldTimberHouse.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_OldTimberHouse.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1150 vs manifest 1150"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_SemiDetachedGable",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_SemiDetachedGable.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_SemiDetachedGable.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1410 vs manifest 1410"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_SemiDetachedPair",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_SemiDetachedPair.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_SemiDetachedPair.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1464 vs manifest 1464"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_TerraceMid",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_TerraceMid.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_TerraceMid.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1357 vs manifest 1357"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_TerraceModern",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_TerraceModern.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_TerraceModern.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1029 vs manifest 1029"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_TerraceNarrowA",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_TerraceNarrowA.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_TerraceNarrowA.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "712 vs manifest 712"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_TerraceNarrowB",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_TerraceNarrowB.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_TerraceNarrowB.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "852 vs manifest 852"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Res_VillaDetached",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Res_VillaDetached.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Res_VillaDetached.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1417 vs manifest 1417"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_BakeryCorner",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_BakeryCorner.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_BakeryCorner.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2676 vs manifest 2676"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_BarberShop",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_BarberShop.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_BarberShop.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1496 vs manifest 1496"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_BistroTerrace",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_BistroTerrace.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_BistroTerrace.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2111 vs manifest 2111"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_BookshopTall",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_BookshopTall.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_BookshopTall.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2276 vs manifest 2276"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_ClothingBoutique",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_ClothingBoutique.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_ClothingBoutique.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2131 vs manifest 2131"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_CornerMiniMart",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_CornerMiniMart.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_CornerMiniMart.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1974 vs manifest 1974"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_DepartmentSmall",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_DepartmentSmall.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_DepartmentSmall.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2990 vs manifest 2992"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_Electronics",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_Electronics.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_Electronics.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1452 vs manifest 1452"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_HardwareStore",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_HardwareStore.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_HardwareStore.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1477 vs manifest 1477"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_IceCreamParlour",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_IceCreamParlour.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_IceCreamParlour.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1493 vs manifest 1493"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_MixedArcade",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_MixedArcade.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_MixedArcade.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2433 vs manifest 2435"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_Pharmacy",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_Pharmacy.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_Pharmacy.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2040 vs manifest 2040"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_Pizzeria",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_Pizzeria.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_Pizzeria.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1410 vs manifest 1410"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_RecordMusicShop",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_RecordMusicShop.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_RecordMusicShop.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1926 vs manifest 1926"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Shop_ToyShop",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Shop_ToyShop.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Shop_ToyShop.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1802 vs manifest 1802"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Barrier",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Barrier.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Barrier.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "502 vs manifest 502"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Bench",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Bench.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Bench.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "628 vs manifest 628"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Bin",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Bin.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Bin.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "794 vs manifest 794"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Bollard",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Bollard.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Bollard.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "504 vs manifest 504"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Crossing",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Crossing.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Crossing.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "96 vs manifest 96"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Drain",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Drain.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Drain.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "602 vs manifest 602"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "0 >= 0"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Fence",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Fence.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Fence.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "794 vs manifest 794"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Intersection",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Intersection.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Intersection.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "540 vs manifest 540"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Lamp",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Lamp.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Lamp.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "680 vs manifest 680"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Mailbox",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Mailbox.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Mailbox.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "768 vs manifest 768"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Manhole",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Manhole.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Manhole.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "296 vs manifest 296"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "0 >= 0"
+        }
+      ]
+    },
+    {
+      "asset": "Street_ParkingBay",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_ParkingBay.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_ParkingBay.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "68 vs manifest 68"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Road",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Road.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Road.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "64 vs manifest 64"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Sidewalk",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Sidewalk.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Sidewalk.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "276 vs manifest 276"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_SidewalkCorner",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_SidewalkCorner.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_SidewalkCorner.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "130 vs manifest 130"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Sign_Direction",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Sign_Direction.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Sign_Direction.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "706 vs manifest 706"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_Sign_Stop",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_Sign_Stop.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_Sign_Stop.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "352 vs manifest 352"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Street_TJunction",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_TJunction.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_TJunction.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "606 vs manifest 606"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Street_TrafficLight",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_TrafficLight.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_TrafficLight.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "744 vs manifest 744"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Street_UtilityBox",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Street_UtilityBox.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Street_UtilityBox.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "522 vs manifest 522"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Town_BreadShelf",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_BreadShelf.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_BreadShelf.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "748 vs manifest 748"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Town_Cafe",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_Cafe.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_Cafe.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2632 vs manifest 2632"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Town_CafeSet",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_CafeSet.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_CafeSet.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y -0.002 vs -0.002"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "654 vs manifest 654"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Town_CakeDisplay",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_CakeDisplay.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_CakeDisplay.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "798 vs manifest 798"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Town_Commercial",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_Commercial.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_Commercial.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2903 vs manifest 2903"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Town_Corner",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_Corner.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_Corner.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2872 vs manifest 2872"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Town_FruitStand",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_FruitStand.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_FruitStand.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "781 vs manifest 781"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Town_Grocery",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_Grocery.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_Grocery.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2681 vs manifest 2681"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Town_HouseTall",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_HouseTall.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_HouseTall.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "1946 vs manifest 1946"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Town_HouseWide",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_HouseWide.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_HouseWide.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2539 vs manifest 2539"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Town_PastryStand",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_PastryStand.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_PastryStand.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.020 vs 0.020"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "738 vs manifest 738"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Town_ShopSign",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_ShopSign.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_ShopSign.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "580 vs manifest 580"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Town_WallLantern",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Town_WallLantern.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Town_WallLantern.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "2 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "233 vs manifest 233"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "2 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Truck_Service",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Truck_Service.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Truck_Service.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2988 vs manifest 2988"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Van_Delivery",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Van_Delivery.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Van_Delivery.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "3 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "2988 vs manifest 2988"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "2 >= 2"
+        }
+      ]
+    },
+    {
+      "asset": "Veg_Bush",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Veg_Bush.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Veg_Bush.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "677 vs manifest 677"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "0 >= 0"
+        }
+      ]
+    },
+    {
+      "asset": "Veg_FlowerBed",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Veg_FlowerBed.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Veg_FlowerBed.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "751 vs manifest 751"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Veg_Hedge",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Veg_Hedge.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Veg_Hedge.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "495 vs manifest 495"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Veg_Planter",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Veg_Planter.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Veg_Planter.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "654 vs manifest 654"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Veg_TreeRound",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Veg_TreeRound.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Veg_TreeRound.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y -0.033 vs -0.033"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "782 vs manifest 782"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Veg_TreeSmall",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Veg_TreeSmall.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Veg_TreeSmall.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "789 vs manifest 789"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    },
+    {
+      "asset": "Veg_TreeTall",
+      "prefab": "Assets/Art/WN/Prefabs/Town/Veg_TreeTall.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Town/Veg_TreeTall.prefab"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "1 renderers"
+        },
+        {
+          "check": "transform scale 1",
+          "ok": true,
+          "detail": "0 non-unit"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000 vs 0.000"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "1 slots, 0 invalid"
+        },
+        {
+          "check": "LOD0 triangles match",
+          "ok": true,
+          "detail": "792 vs manifest 792"
+        },
+        {
+          "check": "LOD transitions",
+          "ok": true,
+          "detail": "3 levels"
+        },
+        {
+          "check": "colliders present",
+          "ok": true,
+          "detail": "1 >= 1"
+        }
+      ]
+    }
+  ],
+  "crew": [
+    {
+      "asset": "crew_driver",
+      "prefab": "Assets/Art/WN/Prefabs/Crew/crew_driver.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Crew/crew_driver.prefab"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "crew_driverAvatar"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "9 renderers"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000"
+        },
+        {
+          "check": "height realistic",
+          "ok": true,
+          "detail": "height 1.80 m"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "9 slots, 0 invalid"
+        }
+      ]
+    },
+    {
+      "asset": "crew_navigator",
+      "prefab": "Assets/Art/WN/Prefabs/Crew/crew_navigator.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Crew/crew_navigator.prefab"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "crew_navigatorAvatar"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "10 renderers"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000"
+        },
+        {
+          "check": "height realistic",
+          "ok": true,
+          "detail": "height 1.93 m"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "10 slots, 0 invalid"
+        }
+      ]
+    },
+    {
+      "asset": "crew_conductor",
+      "prefab": "Assets/Art/WN/Prefabs/Crew/crew_conductor.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Crew/crew_conductor.prefab"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "crew_conductorAvatar"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "9 renderers"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000"
+        },
+        {
+          "check": "height realistic",
+          "ok": true,
+          "detail": "height 1.69 m"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "9 slots, 0 invalid"
+        }
+      ]
+    },
+    {
+      "asset": "crew_door",
+      "prefab": "Assets/Art/WN/Prefabs/Crew/crew_door.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Crew/crew_door.prefab"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "crew_doorAvatar"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "9 renderers"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000"
+        },
+        {
+          "check": "height realistic",
+          "ok": true,
+          "detail": "height 1.79 m"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "9 slots, 0 invalid"
+        }
+      ]
+    },
+    {
+      "asset": "crew_mechanic",
+      "prefab": "Assets/Art/WN/Prefabs/Crew/crew_mechanic.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Crew/crew_mechanic.prefab"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "crew_mechanicAvatar"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "9 renderers"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000"
+        },
+        {
+          "check": "height realistic",
+          "ok": true,
+          "detail": "height 1.79 m"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "9 slots, 0 invalid"
+        }
+      ]
+    },
+    {
+      "asset": "crew_roof",
+      "prefab": "Assets/Art/WN/Prefabs/Crew/crew_roof.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Crew/crew_roof.prefab"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "crew_roofAvatar"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "9 renderers"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000"
+        },
+        {
+          "check": "height realistic",
+          "ok": true,
+          "detail": "height 1.62 m"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "9 slots, 0 invalid"
+        }
+      ]
+    },
+    {
+      "asset": "crew_entertainer",
+      "prefab": "Assets/Art/WN/Prefabs/Crew/crew_entertainer.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Crew/crew_entertainer.prefab"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "crew_entertainerAvatar"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "9 renderers"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000"
+        },
+        {
+          "check": "height realistic",
+          "ok": true,
+          "detail": "height 2.05 m"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "9 slots, 0 invalid"
+        }
+      ]
+    },
+    {
+      "asset": "crew_supervisor",
+      "prefab": "Assets/Art/WN/Prefabs/Crew/crew_supervisor.prefab",
+      "checks": [
+        {
+          "check": "prefab imported",
+          "ok": true,
+          "detail": "Assets/Art/WN/Prefabs/Crew/crew_supervisor.prefab"
+        },
+        {
+          "check": "humanoid rig",
+          "ok": true,
+          "detail": "crew_supervisorAvatar"
+        },
+        {
+          "check": "LOD0 found",
+          "ok": true,
+          "detail": "10 renderers"
+        },
+        {
+          "check": "stands on pivot",
+          "ok": true,
+          "detail": "min.y 0.000"
+        },
+        {
+          "check": "height realistic",
+          "ok": true,
+          "detail": "height 1.83 m"
+        },
+        {
+          "check": "materials valid",
+          "ok": true,
+          "detail": "10 slots, 0 invalid"
+        }
+      ]
+    }
+  ]
+}

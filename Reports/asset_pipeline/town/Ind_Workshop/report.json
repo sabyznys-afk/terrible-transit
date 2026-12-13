@@ -1,0 +1,32 @@
+{
+ "asset": "Ind_Workshop",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 940,
+  "LOD1": 222,
+  "LOD2": 8
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.03,
+   -3.17,
+   0.0
+  ],
+  "max": [
+   3.03,
+   3.16,
+   7.1
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "industrial",
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

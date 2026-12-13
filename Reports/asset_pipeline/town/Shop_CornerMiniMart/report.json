@@ -1,0 +1,34 @@
+{
+ "asset": "Shop_CornerMiniMart",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 1974,
+  "LOD1": 432,
+  "LOD2": 24
+ },
+ "materials": [
+  "tt_toy",
+  "tt_glass",
+  "tt_glow"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.22,
+   -3.83,
+   0.0
+  ],
+  "max": [
+   3.81,
+   3.12,
+   9.17
+  ]
+ },
+ "colliders": 2,
+ "thinnest_part_m": 0.03,
+ "group": "commercial",
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

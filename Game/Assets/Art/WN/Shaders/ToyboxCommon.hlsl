@@ -38,6 +38,21 @@ float TT_Noise3(float3 p)
     return (TT_Noise(p.xy) + TT_Noise(p.yz + 17.1) + TT_Noise(p.zx + 41.7)) / 3.0;
 }
 
+// Frequency-filtered noise: smoothly fades toward 0.5 as the pixel footprint exceeds Nyquist, avoiding moire and shimmer.
+float TT_FilteredNoise(float2 p)
+{
+    float2 fw = fwidth(p);
+    float keep = saturate(1.0 - max(fw.x, fw.y) * 1.1);
+    return lerp(0.5, TT_Noise(p), keep);
+}
+
+float TT_FilteredNoise3(float3 p)
+{
+    float3 fw = fwidth(p);
+    float keep = saturate(1.0 - max(fw.x, max(fw.y, fw.z)) * 1.1);
+    return lerp(0.5, TT_Noise3(p), keep);
+}
+
 // planar coordinates of a wall or floor, chosen by its normal (metres)
 float2 TT_Planar(float3 p, float3 n)
 {
@@ -46,15 +61,21 @@ float2 TT_Planar(float3 p, float3 n)
     return a.x > a.z ? p.zy : p.xy;
 }
 
-// bends a normal by a height field using screen derivatives; strength is the height in metres
+// bends a normal by a height field using fine screen derivatives (no 2x2 quad blocks); strength is height in metres
 float3 TT_Bump(float3 positionWS, float3 n, float height, float strength)
 {
+#if SHADER_TARGET >= 50
+    float3 dpdx = ddx_fine(positionWS), dpdy = ddy_fine(positionWS);
+    float dhdx = ddx_fine(height) * strength, dhdy = ddy_fine(height) * strength;
+#else
     float3 dpdx = ddx(positionWS), dpdy = ddy(positionWS);
     float dhdx = ddx(height) * strength, dhdy = ddy(height) * strength;
+#endif
     float3 r1 = cross(dpdy, n), r2 = cross(n, dpdx);
     float det = dot(dpdx, r1);
+    if (abs(det) < 1e-10) return n;
     float3 gradient = sign(det) * (dhdx * r1 + dhdy * r2);
-    return normalize(abs(det) * n - gradient + n * 1e-9);
+    return normalize(abs(det) * n - gradient + n * 1e-8);
 }
 
 // running-bond courses: x = 1 on a block face, 0 in the joint; y = a random value per block

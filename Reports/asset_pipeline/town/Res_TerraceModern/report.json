@@ -1,0 +1,32 @@
+{
+ "asset": "Res_TerraceModern",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 1029,
+  "LOD1": 262,
+  "LOD2": 16
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.04,
+   -3.06,
+   0.0
+  ],
+  "max": [
+   3.04,
+   3.06,
+   12.77
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "residential",
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

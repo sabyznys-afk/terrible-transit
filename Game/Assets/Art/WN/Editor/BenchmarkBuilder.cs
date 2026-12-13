@@ -69,7 +69,7 @@ namespace TerribleTransit.WN.Editor
             var prefabs = new Dictionary<string, string> { { "CityBus14", BusPrefab }, { "gertrude", PassengerPrefab } };
             // the variants share the bay's recipe and budgets; the specs list the bay and the stop
             foreach (var module in Modules.Where(m => m.Dir.EndsWith("/" + m.Name))) prefabs.Add(module.Name, module.Prefab);
-            var failed = BenchmarkValidation.Validate(prefabs);
+            var failed = BenchmarkValidation.Validate(prefabs) + BenchmarkValidation.ValidateTownAndCrew();
             Debug.Log("benchmark validation: " + failed + " failed checks");
             return failed;
         }
@@ -121,19 +121,20 @@ namespace TerribleTransit.WN.Editor
         static void Shot(string name, Vector3 from, Vector3 to, float fov)
         {
             var camera = Camera.main;
+            ToyboxSetup.Grade(camera);
             camera.transform.position = from;
             camera.transform.LookAt(to);
             camera.fieldOfView = fov;
             VolumeManager.instance.Update(camera.transform, camera.cullingMask);
-            var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32);
+            var target = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
             target.Create();
             var request = new UniversalRenderPipeline.SingleCameraRequest { destination = target };
             RenderPipeline.SubmitRenderRequest(camera, request);      // the first request warms up shaders
             RenderPipeline.SubmitRenderRequest(camera, request);
             var previous = RenderTexture.active;
             RenderTexture.active = target;
-            var image = new Texture2D(1600, 900, TextureFormat.RGB24, false);
-            image.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+            var image = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
             image.Apply();
             RenderTexture.active = previous;
             Directory.CreateDirectory(Shots);

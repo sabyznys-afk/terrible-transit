@@ -8,12 +8,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: tt_glow
-    second: {fileID: 2100000, guid: f7815e8a1b8ea0242b91d7cb13ed4d5d, type: 2}
+    second: {fileID: 2100000, guid: edc845209cb263245bd4fda272e6ff5a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: tt_toy
-    second: {fileID: 2100000, guid: 4856bf3f561a3f34f808df44e053e992, type: 2}
+    second: {fileID: 2100000, guid: 997fcf84ace70c547be236e9bf87ecee, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

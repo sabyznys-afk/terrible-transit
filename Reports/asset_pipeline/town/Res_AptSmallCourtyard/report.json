@@ -1,0 +1,32 @@
+{
+ "asset": "Res_AptSmallCourtyard",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 1963,
+  "LOD1": 394,
+  "LOD2": 24
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.29,
+   -3.77,
+   0.0
+  ],
+  "max": [
+   3.29,
+   3.06,
+   13.07
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "residential",
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

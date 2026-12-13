@@ -1,0 +1,28 @@
+{
+ "asset": "Street_TJunction",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 606,
+  "LOD1": 174,
+  "LOD2": 66
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -6.5,
+   -6.5,
+   0.0
+  ],
+  "max": [
+   6.5,
+   6.5,
+   0.2
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.2,
+ "top_edge_m": 0.05,
+ "size_m": 13.0
+}

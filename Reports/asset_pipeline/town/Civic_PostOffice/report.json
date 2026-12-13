@@ -1,0 +1,32 @@
+{
+ "asset": "Civic_PostOffice",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 1255,
+  "LOD1": 298,
+  "LOD2": 20
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.22,
+   -3.97,
+   0.0
+  ],
+  "max": [
+   3.22,
+   3.12,
+   8.6
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "civic",
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

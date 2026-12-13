@@ -1,0 +1,32 @@
+{
+ "asset": "Res_CottageDetached",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 908,
+  "LOD1": 245,
+  "LOD2": 18
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.03,
+   -3.47,
+   0.0
+  ],
+  "max": [
+   3.03,
+   2.84,
+   6.77
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "residential",
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

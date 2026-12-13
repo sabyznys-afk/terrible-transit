@@ -50,14 +50,14 @@ LODGroup:
   - screenRelativeHeight: 0.12
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 1024635588141896762}
-  - screenRelativeHeight: 0.01
+    - renderer: {fileID: 3104603630246661088}
+  - screenRelativeHeight: 0.018
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 8006541601749862124}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
---- !u!1 &4366985636593955500
+--- !u!1 &4133156748404877654
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -65,9 +65,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7025035542852694789}
-  - component: {fileID: 5438969321769397529}
-  - component: {fileID: 1024635588141896762}
+  - component: {fileID: 2793271808321963091}
+  - component: {fileID: 7960186837868376961}
+  - component: {fileID: 3104603630246661088}
   m_Layer: 0
   m_Name: Town_PastryStand
   m_TagString: Untagged
@@ -75,13 +75,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7025035542852694789
+--- !u!4 &2793271808321963091
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4366985636593955500}
+  m_GameObject: {fileID: 4133156748404877654}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -90,21 +90,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5913829670835911885}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &5438969321769397529
+--- !u!33 &7960186837868376961
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4366985636593955500}
+  m_GameObject: {fileID: 4133156748404877654}
   m_Mesh: {fileID: 4217606050140070098, guid: 6264192c168169d4890d505236111b55, type: 3}
---- !u!23 &1024635588141896762
+--- !u!23 &3104603630246661088
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4366985636593955500}
+  m_GameObject: {fileID: 4133156748404877654}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -123,7 +123,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b7a6a54370ecf70488ca22cab36437e1, type: 2}
+  - {fileID: 2100000, guid: 997fcf84ace70c547be236e9bf87ecee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -213,7 +213,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b7a6a54370ecf70488ca22cab36437e1, type: 2}
+  - {fileID: 2100000, guid: 997fcf84ace70c547be236e9bf87ecee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -266,7 +266,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7025035542852694789}
+  - {fileID: 2793271808321963091}
   - {fileID: 5068305088449138717}
   - {fileID: 2558863800477818091}
   m_Father: {fileID: 2458359826854831178}

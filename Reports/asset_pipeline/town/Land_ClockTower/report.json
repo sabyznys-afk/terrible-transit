@@ -1,0 +1,32 @@
+{
+ "asset": "Land_ClockTower",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 376,
+  "LOD1": 94,
+  "LOD2": 18
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -2.03,
+   -2.16,
+   0.0
+  ],
+  "max": [
+   2.03,
+   2.03,
+   15.15
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.08,
+ "group": "landmarks",
+ "footprint_m": [
+  4.0,
+  6.0
+ ],
+ "tiles_on": "4 m in X, 3 m grid"
+}

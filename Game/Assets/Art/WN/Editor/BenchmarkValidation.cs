@@ -193,5 +193,138 @@ namespace TerribleTransit.WN.Editor
             var hit = colliders.Count(c => c.Raycast(new Ray(c.bounds.center + Vector3.up * 20f, Vector3.down), out _, 40f));
             check("colliders can be hit", hit == colliders.Length, $"{hit} of {colliders.Length} by a ray from above");
         }
+
+        /// <summary>Validates all discovered Town prefabs against their manifests and all 8 Crew prefabs.</summary>
+        public static int ValidateTownAndCrew()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var townArray = new JArray();
+            var crewArray = new JArray();
+            var failed = 0;
+
+            foreach (var m in TownBuilder.Discover())
+            {
+                var checks = new JArray();
+                void Check(string name, bool ok, string detail)
+                {
+                    checks.Add(new JObject { ["check"] = name, ["ok"] = ok, ["detail"] = detail });
+                    if (!ok) { failed++; Debug.LogWarning($"town check failed: {m.Name} {name} ({detail})"); }
+                }
+
+                try
+                {
+                    var asset = AssetDatabase.LoadAssetAtPath<GameObject>(m.Prefab);
+                    Check("prefab imported", asset != null, m.Prefab);
+                    if (asset != null)
+                    {
+                        var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+                        go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                        try
+                        {
+                            var manifest = JObject.Parse(File.ReadAllText($"{m.Dir}/manifest.json"));
+                            var all = go.GetComponentsInChildren<Renderer>(true);
+                            var lod0 = all.Where(r => { WNProofBuilder.LodBaseName(r.name, out var lvl); return lvl == 0 && !r.name.StartsWith("UCX_"); }).ToArray();
+                            Check("LOD0 found", lod0.Length > 0, $"{lod0.Length} renderers");
+                            if (lod0.Length > 0)
+                            {
+                                var scaled = go.GetComponentsInChildren<Transform>(true)
+                                    .Where(t => (t.localScale - Vector3.one).magnitude > 0.001f).ToArray();
+                                Check("transform scale 1", scaled.Length == 0, $"{scaled.Length} non-unit");
+
+                                var bounds = WNValidation.TightBounds(lod0);
+                                var expectedGround = (float?)manifest["bounds_zup_m"]?["min"]?[2] ?? 0f;
+                                Check("stands on pivot", Mathf.Abs(bounds.min.y - expectedGround) <= 0.05f, $"min.y {bounds.min.y:F3} vs {expectedGround:F3}");
+
+                                var mats = lod0.SelectMany(r => r.sharedMaterials).ToArray();
+                                var badMats = mats.Count(mat => mat == null || mat.shader == null || !mat.shader.isSupported ||
+                                    (mat.shader.name != "Universal Render Pipeline/Lit" && !mat.shader.name.StartsWith("TerribleTransit/Toybox")));
+                                Check("materials valid", badMats == 0, $"{mats.Length} slots, {badMats} invalid");
+
+                                var tris = lod0.Sum(Triangles);
+                                var maxTris = (long?)manifest["triangles"]?["LOD0"];
+                                if (maxTris.HasValue)
+                                    Check("LOD0 triangles match", tris > 0 && tris <= maxTris.Value + 4, $"{tris} vs manifest {maxTris.Value}");
+
+                                var lodGroup = go.GetComponentInChildren<LODGroup>(true);
+                                var levels = lodGroup == null ? new LOD[0] : lodGroup.GetLODs();
+                                var hasLod1 = manifest["triangles"]?["LOD1"] != null;
+                                if (hasLod1)
+                                {
+                                    var ordered = levels.Length > 1 && levels.All(l => l.renderers.Length > 0 && l.renderers.All(r => r != null)) &&
+                                                  Enumerable.Range(1, levels.Length - 1).All(i => levels[i].screenRelativeTransitionHeight < levels[i - 1].screenRelativeTransitionHeight);
+                                    Check("LOD transitions", ordered, levels.Length == 0 ? "no LODGroup" : $"{levels.Length} levels");
+                                }
+
+                                var minColliders = (int?)manifest["colliders"] ?? 0;
+                                var colliders = go.GetComponentsInChildren<Collider>(true);
+                                Check("colliders present", colliders.Length >= minColliders, $"{colliders.Length} >= {minColliders}");
+                            }
+                        }
+                        finally { Object.DestroyImmediate(go); }
+                    }
+                }
+                catch (Exception e) { Check("validation ran", false, e.GetType().Name + ": " + e.Message); }
+                townArray.Add(new JObject { ["asset"] = m.Name, ["prefab"] = m.Prefab, ["checks"] = checks });
+            }
+
+            foreach (var name in PassengerBuilder.CrewNames)
+            {
+                var prefab = $"{PassengerBuilder.CrewPrefabs}/{name}.prefab";
+                var checks = new JArray();
+                void Check(string cName, bool ok, string detail)
+                {
+                    checks.Add(new JObject { ["check"] = cName, ["ok"] = ok, ["detail"] = detail });
+                    if (!ok) { failed++; Debug.LogWarning($"crew check failed: {name} {cName} ({detail})"); }
+                }
+
+                try
+                {
+                    var asset = AssetDatabase.LoadAssetAtPath<GameObject>(prefab);
+                    Check("prefab imported", asset != null, prefab);
+                    if (asset != null)
+                    {
+                        var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+                        go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                        try
+                        {
+                            var anim = go.GetComponentInChildren<Animator>(true);
+                            Check("humanoid rig", anim != null && anim.avatar != null && anim.avatar.isValid && anim.avatar.isHuman,
+                                anim?.avatar != null ? anim.avatar.name : "no avatar");
+                            var all = go.GetComponentsInChildren<Renderer>(true);
+                            var lod0 = all.Where(r => { WNProofBuilder.LodBaseName(r.name, out var lvl); return lvl == 0; }).ToArray();
+                            Check("LOD0 found", lod0.Length > 0, $"{lod0.Length} renderers");
+                            if (lod0.Length > 0)
+                            {
+                                var bounds = WNValidation.TightBounds(lod0);
+                                Check("stands on pivot", Mathf.Abs(bounds.min.y) <= 0.04f, $"min.y {bounds.min.y:F3}");
+                                Check("height realistic", bounds.size.y >= 1.2f && bounds.size.y <= 2.2f, $"height {bounds.size.y:F2} m");
+                                var mats = lod0.SelectMany(r => r.sharedMaterials).ToArray();
+                                var badMats = mats.Count(mat => mat == null || mat.shader == null || !mat.shader.isSupported ||
+                                    (mat.shader.name != "Universal Render Pipeline/Lit" && !mat.shader.name.StartsWith("TerribleTransit/Toybox")));
+                                Check("materials valid", badMats == 0, $"{mats.Length} slots, {badMats} invalid");
+                            }
+                        }
+                        finally { Object.DestroyImmediate(go); }
+                    }
+                }
+                catch (Exception e) { Check("validation ran", false, e.GetType().Name + ": " + e.Message); }
+                crewArray.Add(new JObject { ["asset"] = name, ["prefab"] = prefab, ["checks"] = checks });
+            }
+
+            var report = new JObject
+            {
+                ["unity"] = Application.unityVersion,
+                ["townCount"] = townArray.Count,
+                ["crewCount"] = crewArray.Count,
+                ["failedChecks"] = failed,
+                ["town"] = townArray,
+                ["crew"] = crewArray
+            };
+            var dir = Path.Combine(Repo, "Reports/asset_pipeline/benchmarks");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "town_crew_validation.json"), report.ToString(Formatting.Indented) + "\n");
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            return failed;
+        }
     }
 }

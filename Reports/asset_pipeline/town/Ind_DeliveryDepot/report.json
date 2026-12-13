@@ -1,0 +1,32 @@
+{
+ "asset": "Ind_DeliveryDepot",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 961,
+  "LOD1": 248,
+  "LOD2": 8
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -4.54,
+   -4.85,
+   0.0
+  ],
+  "max": [
+   4.54,
+   3.66,
+   6.65
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "industrial",
+ "footprint_m": [
+  9.0,
+  6.0
+ ],
+ "tiles_on": "9 m in X, 3 m grid"
+}

@@ -1,0 +1,32 @@
+{
+ "asset": "Res_CornerHeritage",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 1639,
+  "LOD1": 318,
+  "LOD2": 20
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.22,
+   -3.47,
+   0.0
+  ],
+  "max": [
+   3.62,
+   3.12,
+   12.67
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "residential",
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

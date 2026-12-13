@@ -1,0 +1,32 @@
+{
+ "asset": "Res_AptBlockMid",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 2879,
+  "LOD1": 512,
+  "LOD2": 30
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -4.64,
+   -3.77,
+   0.0
+  ],
+  "max": [
+   4.64,
+   3.06,
+   16.27
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "group": "residential",
+ "footprint_m": [
+  9.0,
+  6.0
+ ],
+ "tiles_on": "9 m in X, 3 m grid"
+}

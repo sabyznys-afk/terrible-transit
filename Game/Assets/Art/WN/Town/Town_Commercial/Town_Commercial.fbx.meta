@@ -8,17 +8,17 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: tt_glass
-    second: {fileID: 2100000, guid: 536cb28efe9104945a71aa831f0b7191, type: 2}
+    second: {fileID: 2100000, guid: 7a0723d18e39d04428433c7e4cbbe91c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: tt_glow
-    second: {fileID: 2100000, guid: 15380a6f44cebcf4ebe6215dda9bb41e, type: 2}
+    second: {fileID: 2100000, guid: edc845209cb263245bd4fda272e6ff5a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: tt_toy
-    second: {fileID: 2100000, guid: aae4f9c2181287f44b2c16f111085572, type: 2}
+    second: {fileID: 2100000, guid: 997fcf84ace70c547be236e9bf87ecee, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

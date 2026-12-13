@@ -288,10 +288,12 @@ GLYPHS = {
     "A": ["00 04 16 36 44 40", "02 42"], "B": ["00 06 36 45 44 33 03", "33 42 41 30 00"],
     "C": ["45 36 16 05 01 10 30 41"], "D": ["00 06 26 44 42 20 00"], "E": ["46 06 00 40", "03 33"],
     "F": ["46 06 00", "03 33"], "G": ["45 36 16 05 01 10 30 41 43 23"], "H": ["00 06", "40 46", "03 43"],
-    "I": ["20 26"], "K": ["00 06", "46 02", "13 40"], "L": ["06 00 40"], "M": ["00 06 23 46 40"],
+    "I": ["20 26"], "J": ["02 01 10 30 41 46"], "K": ["00 06", "46 02", "13 40"], "L": ["06 00 40"], "M": ["00 06 23 46 40"],
     "N": ["00 06 40 46"], "O": ["10 30 41 45 36 16 05 01 10"], "P": ["00 06 36 45 44 33 03"],
-    "R": ["00 06 36 45 44 33 03", "23 40"], "S": ["45 36 16 05 04 13 33 42 41 30 10 01"], "T": ["06 46", "26 20"],
-    "U": ["06 01 10 30 41 46"], "V": ["06 20 46"], "W": ["06 10 23 30 46"], "Y": ["06 23 46", "23 20"],
+    "Q": ["10 30 41 45 36 16 05 01 10", "22 40"], "R": ["00 06 36 45 44 33 03", "23 40"],
+    "S": ["45 36 16 05 04 13 33 42 41 30 10 01"], "T": ["06 46", "26 20"],
+    "U": ["06 01 10 30 41 46"], "V": ["06 20 46"], "W": ["06 10 23 30 46"], "X": ["06 40", "46 00"],
+    "Y": ["06 23 46", "23 20"], "Z": ["06 46 00 40"],
     "0": ["10 30 41 45 36 16 05 01 10"], "1": ["15 26 20"], "2": ["05 16 36 45 44 00 40"],
     "3": ["05 16 36 45 44 33 13", "33 42 41 30 10 01"], "4": ["30 36 02 42"], "5": ["46 06 04 34 43 41 30 00"],
     "6": ["36 16 05 01 10 30 41 42 33 03"], "7": ["06 46 10"],
@@ -830,3 +832,271 @@ def dormer(m, x, y_front, y_back, z0, w, h, wall_colour, roof_colour, trim="crea
         eave, peak = (x + s * (w / 2 + 0.16), top - rise * 0.32), (x, top + rise)
         extrude_y(m, ccw([eave, peak, (peak[0], peak[1] + 0.1), (eave[0], eave[1] + 0.1)]), y_front - 0.16, y_back,
                   roof_colour)
+
+
+# ---------------------------------------------------------------- expansion architectural helpers
+def hipped_roof(m, x0, x1, y0, y1, eave_z, ridge_z, colour, ridge=None, over=0.22):
+    """Four-sided hipped roof over x0..x1, y0..y1."""
+    ex0, ex1, ey0, ey1 = x0 - over, x1 + over, y0 - over, y1 + over
+    w, d = ex1 - ex0, ey1 - ey0
+    cx, cy = (ex0 + ex1) / 2, (ey0 + ey1) / 2
+    if w >= d:
+        hr = max(0.05, (w - d) / 2)
+        rx0, rx1 = cx - hr, cx + hr
+        ry0, ry1 = cy, cy
+    else:
+        hr = max(0.05, (d - w) / 2)
+        rx0, rx1 = cx, cx
+        ry0, ry1 = cy - hr, cy + hr
+    v = [
+        (ex0, ey0, eave_z), (ex1, ey0, eave_z), (ex1, ey1, eave_z), (ex0, ey1, eave_z),
+        (rx0, ry0, ridge_z), (rx1, ry1, ridge_z),
+    ]
+    if w >= d:
+        faces = [(0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4), (3, 2, 1, 0)]
+    else:
+        faces = [(0, 1, 4), (1, 2, 5, 4), (2, 3, 5), (3, 0, 4, 5), (3, 2, 1, 0)]
+    add(m, v, faces, colour)
+    if ridge and m.lod < 2:
+        if w >= d:
+            box(m, rx0 - 0.05, rx1 + 0.05, cy - 0.1, cy + 0.1, ridge_z - 0.02, ridge_z + 0.1, ridge)
+        else:
+            box(m, cx - 0.1, cx + 0.1, ry0 - 0.05, ry1 + 0.05, ridge_z - 0.02, ridge_z + 0.1, ridge)
+
+
+def mansard_roof(m, x0, x1, y0, y1, eave_z, top_z, colour, cap_colour="slate_dark", inset=0.65, over=0.14):
+    """Steep French mansard slopes with a flat deck on top."""
+    ex0, ex1, ey0, ey1 = x0 - over, x1 + over, y0 - over, y1 + over
+    ix0, ix1, iy0, iy1 = x0 + inset, x1 - inset, y0 + inset, y1 - inset
+    v = [
+        (ex0, ey0, eave_z), (ex1, ey0, eave_z), (ex1, ey1, eave_z), (ex0, ey1, eave_z),
+        (ix0, iy0, top_z), (ix1, iy0, top_z), (ix1, iy1, top_z), (ix0, iy1, top_z),
+    ]
+    add(m, v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (3, 2, 1, 0)], colour)
+    add(m, v, [(4, 5, 6, 7)], cap_colour)
+
+
+def sawtooth_roof(m, x0, x1, y0, y1, eave_z, peak_z, bays, colour, glass="window"):
+    """Industrial north-light sawtooth bays running along X."""
+    step = (x1 - x0) / bays
+    if m.lod == 2:
+        box(m, x0, x1, y0, y1, eave_z, (eave_z + peak_z) / 2, colour)
+        return
+    for i in range(bays):
+        bx0, bx1 = x0 + i * step, x0 + (i + 1) * step
+        bxm = bx0 + step * 0.72
+        prof = ccw([(bx0, eave_z), (bx1, eave_z), (bxm, peak_z)])
+        extrude_y(m, prof, y0, y1, colour, front=True, back=True, skip=(0,))
+        if m.lod == 0:
+            # glazed vertical/steep clerestory strip
+            a_pt, b_pt = Vector((bxm, y0 + 0.1, peak_z - 0.12)), Vector((bx1, y0 + 0.1, eave_z + 0.08))
+            mid = (a_pt + b_pt) * 0.5
+            add(m, [(bxm + 0.04, y0 + 0.06, peak_z - 0.14), (bx1 - 0.04, y0 + 0.06, eave_z + 0.08),
+                    (bx1 - 0.04, y1 - 0.06, eave_z + 0.08), (bxm + 0.04, y1 - 0.06, peak_z - 0.14)],
+                [(0, 1, 2, 3)], glass)
+
+
+def barrel_roof(m, x0, x1, y0, y1, eave_z, rise, colour, trim="stone", segs=6):
+    """Curved vaulted roof spanning along X, running back from y0 to y1."""
+    if m.lod:
+        segs = 3
+    cx, half = (x0 + x1) / 2, (x1 - x0) / 2
+    prof = [(cx + half * math.cos(math.pi * (segs - i) / segs), eave_z + rise * math.sin(math.pi * (segs - i) / segs))
+            for i in range(segs + 1)]
+    extrude_y(m, ccw(prof), y0 - 0.12, y1 + 0.12, colour, front=True, back=True)
+    if m.lod == 0:
+        for i in range(len(prof) - 1):
+            p0, p1 = prof[i], prof[i + 1]
+            extrude_y(m, ccw([p0, p1, (p1[0], p1[1] + 0.09), (p0[0], p0[1] + 0.09)]), y0 - 0.15, y0 - 0.05, trim, front=True)
+
+
+def bay_window(m, f, cu, z0, w, h, colour, trim="cream", depth=0.45):
+    """Projecting 3D upper-floor bay window with angled side panes and hipped cap."""
+    if m.lod:
+        slab(m, f, cu - w / 2, cu + w / 2, z0, z0 + h, 0.0, depth * 0.7, colour, c=0)
+        quad(m, f, cu - w * 0.32, cu + w * 0.32, z0 + 0.2, z0 + h - 0.2, depth * 0.72, "window")
+        return
+    hw, bw = w / 2, w * 0.34
+    pts = [f.p(cu - hw, z0, 0), f.p(cu - bw, z0, depth), f.p(cu + bw, z0, depth), f.p(cu + hw, z0, 0),
+           f.p(cu - hw, z0 + h, 0), f.p(cu - bw, z0 + h, depth), f.p(cu + bw, z0 + h, depth), f.p(cu + hw, z0 + h, 0)]
+    add(m, pts, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 2, 1, 0), (4, 5, 6, 7)], colour, thick=depth)
+    # 3 glass panes (front + two splayed sides)
+    quad(m, f, cu - bw + 0.08, cu + bw - 0.08, z0 + 0.22, z0 + h - 0.18, depth + 0.012, "window")
+    for s in (-1, 1):
+        p0 = f.p(cu + s * bw, z0 + 0.22, depth)
+        p1 = f.p(cu + s * (hw - 0.06), z0 + 0.22, 0.06)
+        p2 = f.p(cu + s * (hw - 0.06), z0 + h - 0.18, 0.06)
+        p3 = f.p(cu + s * bw, z0 + h - 0.18, depth)
+        add(m, [p0, p1, p2, p3] if s > 0 else [p1, p0, p3, p2], [(0, 1, 2, 3)], "window")
+    # cornice cap
+    slab(m, f, cu - hw - 0.06, cu + hw + 0.06, z0 + h, z0 + h + 0.12, 0.0, depth + 0.08, trim, c=0.02)
+
+
+def balcony(m, f, cu, z0, w, depth=0.65, colour="stone", rail="slate_dark"):
+    """Projecting stone balcony slab with metal balustrade."""
+    slab(m, f, cu - w / 2, cu + w / 2, z0 - 0.14, z0, 0.0, depth, colour, c=0.02, hide="B")
+    if m.lod == 2:
+        return
+    if m.lod == 1:
+        slab(m, f, cu - w / 2, cu + w / 2, z0, z0 + 0.88, depth - 0.05, depth, rail, c=0)
+        return
+    # top rail + posts
+    slab(m, f, cu - w / 2, cu + w / 2, z0 + 0.84, z0 + 0.90, depth - 0.06, depth, rail, c=0, surface="metal")
+    for s in (-1, 1):
+        slab(m, f, cu + s * (w / 2 - 0.04) - 0.02, cu + s * (w / 2 - 0.04) + 0.02, z0 + 0.84, z0 + 0.90,
+             0.0, depth, rail, c=0, surface="metal")
+    bars = max(3, int(w / 0.35))
+    for i in range(bars + 1):
+        u = cu - w / 2 + 0.06 + (w - 0.12) * i / bars
+        slab(m, f, u - 0.02, u + 0.02, z0, z0 + 0.84, depth - 0.05, depth - 0.01, rail, c=0, surface="metal")
+
+
+def portico(m, f, cu, w, h, depth=1.05, colour="stone", door_colour="wood_dark", pediment=True):
+    """Civic or grand residential entrance porch with two columns and entablature."""
+    if m.lod:
+        slab(m, f, cu - w / 2, cu + w / 2, 0.0, 0.18, 0.0, depth, colour, c=0)
+        slab(m, f, cu - w / 2, cu + w / 2, h, h + 0.35, 0.0, depth, colour, c=0)
+        return
+    # Grounded step (z >= 0.0)
+    slab(m, f, cu - w / 2 - 0.12, cu + w / 2 + 0.12, 0.0, 0.18, 0.0, depth + 0.12, colour, c=0.02, hide="B")
+    for s in (-1, 1):
+        cx = cu + s * (w / 2 - 0.18)
+        pt = f.p(cx, 0.18, depth - 0.22)
+        lathe(m, pt, [(0.17, 0), (0.14, 0.15), (0.11, h - 0.38), (0.16, h - 0.18)], colour, segments=8)
+    slab(m, f, cu - w / 2 - 0.1, cu + w / 2 + 0.1, h, h + 0.26, 0.0, depth + 0.06, colour, c=0.025)
+    if pediment:
+        pts = [(cu - w / 2 - 0.14, h + 0.26), (cu + w / 2 + 0.14, h + 0.26), (cu, h + 0.85)]
+        extrude(m, f, pts, 0.0, depth + 0.08, colour, c=0)
+
+
+def roller_door(m, wall, cu, w, h, colour="slate", frame="slate_dark", z0=0.0):
+    """Wide garage/fire-station/depot shutter door with horizontal ribs."""
+    f, d = wall.f, wall.d
+    u0, u1, z1 = cu - w / 2, cu + w / 2, z0 + h
+    if m.lod:
+        quad(m, f, u0 - 0.1, u1 + 0.1, z0, z1 + 0.1, d + 0.02, frame)
+        quad(m, f, u0, u1, z0, z1, d + 0.03, colour)
+        return
+    wall.hole(u0, u1, z0, z1)
+    back = d - 0.18
+    n = 4
+    outline = rect_pts(u0, u1, z0, z1)
+    verts = [f.p(u, z, d) for u, z in outline] + [f.p(u, z, back) for u, z in outline]
+    add(m, verts, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(1, n)], frame)
+    outer = [(u, max(z0, z)) for u, z in offset(outline, -0.11)]
+    band(m, f, outer, outline, d + 0.05, d + 0.05, frame)
+    poly(m, f, outline, back, colour, surface="metal")
+    slats = max(3, int(h / 0.42))
+    for i in range(1, slats):
+        sz = z0 + h * i / slats
+        slab(m, f, u0 + 0.04, u1 - 0.04, sz - 0.025, sz + 0.025, back, back + 0.035, frame, c=0, surface="metal")
+
+
+def clock_face(m, f, cu, cz, radius=0.46, rim="navy", face="paper", hands="ink", d=0.04):
+    """Circular clock with raised rim and two hands."""
+    segs = 10 if m.lod == 0 else 6
+    ring = [(cu + radius * math.cos(math.tau * i / segs), cz + radius * math.sin(math.tau * i / segs)) for i in range(segs)]
+    if m.lod:
+        poly(m, f, ring, d + 0.02, rim)
+        poly(m, f, offset(ring, radius * 0.18), d + 0.03, face)
+        return
+    extrude(m, f, ring, d, d + 0.08, rim, c=0.02)
+    poly(m, f, offset(ring, radius * 0.16), d + 0.085, face)
+    paint(m, f, (cu, cz), (cu, cz + radius * 0.62), radius * 0.09, d + 0.095, hands)
+    paint(m, f, (cu, cz), (cu + radius * 0.45, cz - radius * 0.16), radius * 0.1, d + 0.098, hands)
+
+
+def spire_tower(m, cx, cy, half_w, z0, z_eave, z_tip, wall_colour, roof_colour, trim="stone", clock=True):
+    """Square civic tower/belfry with hipped spire and optional clock face."""
+    box(m, cx - half_w, cx + half_w, cy - half_w, cy + half_w, z0, z_eave, wall_colour, hide="b")
+    box(m, cx - half_w - 0.09, cx + half_w + 0.09, cy - half_w - 0.09, cy + half_w + 0.09,
+        z_eave - 0.16, z_eave + 0.06, trim)
+    hipped_roof(m, cx - half_w, cx + half_w, cy - half_w, cy + half_w, z_eave + 0.06, z_tip, roof_colour, over=0.14)
+    if m.lod == 0:
+        lathe(m, (cx, cy, z_tip - 0.04), [(0.08, 0), (0.12, 0.25), (0.02, 0.65)], "mustard", segments=6, surface="metal")
+    if clock and m.lod < 2:
+        cf = Face((cx, cy - half_w, 0), (1, 0, 0), (0, -1, 0))
+        clock_face(m, cf, 0.0, (z0 + z_eave) * 0.54, radius=min(0.48, half_w * 0.55), rim=roof_colour)
+
+
+def timber_framing(m, f, u0, u1, z0, z1, colour="wood_dark", d=0.04, bays=3):
+    """Exposed half-timbered beams across a wall band."""
+    if m.lod == 2:
+        return
+    slab(m, f, u0, u1, z0, z0 + 0.09, 0.0, d, colour, c=0)
+    slab(m, f, u0, u1, z1 - 0.09, z1, 0.0, d, colour, c=0)
+    for i in range(bays + 1):
+        u = u0 + (u1 - u0) * i / bays
+        slab(m, f, u - 0.045, u + 0.045, z0 + 0.09, z1 - 0.09, 0.0, d, colour, c=0)
+    if m.lod == 0:
+        for i in range(bays):
+            ua, ub = u0 + (u1 - u0) * i / bays, u0 + (u1 - u0) * (i + 1) / bays
+            paint(m, f, (ua + 0.04, z0 + 0.1), (ub - 0.04, z1 - 0.1), 0.07, d * 0.85, colour)
+
+
+def shop_goods_3d(m, f, preset, u0, u1, z0=0.72):
+    """Rich 3D storefront window props placed inside display(u0..u1, z0..)."""
+    if m.lod:
+        return
+    cu = (u0 + u1) / 2
+    w = u1 - u0
+    if preset == "pharmacy":
+        shelf(m, f, u0 + 0.1, u1 - 0.1, z0 + 0.65, -0.48, -0.14, "paper")
+        for i, col in enumerate(("mint", "flour", "dusty_blue", "leaf")):
+            u = u0 + 0.3 + (w - 0.6) * (i / 3)
+            lathe(m, f.p(u, z0, -0.28), [(0.08, 0), (0.08, 0.28), (0.04, 0.34)], col, segments=6)
+            lathe(m, f.p(u, z0 + 0.65, -0.28), [(0.07, 0), (0.07, 0.22), (0.035, 0.27)], col, segments=6)
+        # 3D green pharmacy cross in window
+        slab(m, f, cu - 0.06, cu + 0.06, z0 + 0.95, z0 + 1.35, -0.22, -0.15, "leaf", c=0, kind="glow")
+        slab(m, f, cu - 0.20, cu + 0.20, z0 + 1.09, z0 + 1.21, -0.22, -0.15, "leaf", c=0, kind="glow")
+    elif preset == "electronics":
+        shelf(m, f, u0 + 0.1, u1 - 0.1, z0 + 0.62, -0.48, -0.14, "slate_dark")
+        for dx, col in ((-w * 0.26, "mustard"), (w * 0.24, "petrol")):
+            slab(m, f, cu + dx - 0.24, cu + dx + 0.24, z0 + 0.02, z0 + 0.44, -0.42, -0.18, col, c=0.02)
+            quad(m, f, cu + dx - 0.18, cu + dx + 0.18, z0 + 0.08, z0 + 0.38, -0.175, "window_lit", kind="glow")
+        # Retro radio on upper shelf
+        slab(m, f, cu - 0.22, cu + 0.22, z0 + 0.62, z0 + 0.92, -0.36, -0.18, "brick", c=0.02)
+        quad(m, f, cu - 0.15, cu + 0.03, z0 + 0.68, z0 + 0.86, -0.175, "cream")
+    elif preset == "boutique":
+        for dx, dress in ((-w * 0.24, "berry"), (w * 0.24, "dusty_blue")):
+            at = f.p(cu + dx, z0, -0.28)
+            lathe(m, at, [(0.12, 0), (0.04, 0.06), (0.03, 0.55)], "wood_dark", segments=6)
+            lathe(m, at, [(0.19, 0.55), (0.12, 0.85), (0.16, 1.15), (0.06, 1.25)], dress, segments=7)
+    elif preset == "pizzeria":
+        # Pizza boxes & raised round pizza pie on peel
+        for i in range(3):
+            slab(m, f, cu - 0.38, cu + 0.04, z0 + i * 0.08, z0 + (i + 1) * 0.08, -0.42, -0.16, "paper", c=0)
+        lathe(m, f.p(cu + 0.34, z0, -0.28), [(0.24, 0), (0.26, 0.06)], "crust", segments=8)
+        lathe(m, f.p(cu + 0.34, z0 + 0.06, -0.28), [(0.21, 0), (0.21, 0.02)], "butter", segments=8)
+    elif preset == "toys":
+        shelf(m, f, u0 + 0.1, u1 - 0.1, z0 + 0.64, -0.48, -0.14, "wood")
+        for i, col in enumerate(("brick", "butter", "forest")):
+            u = cu + (i - 1) * 0.34
+            slab(m, f, u - 0.12, u + 0.12, z0, z0 + 0.24, -0.38, -0.18, col, c=0.015)
+        # Toy train engine on shelf
+        slab(m, f, cu - 0.32, cu + 0.24, z0 + 0.64, z0 + 0.92, -0.38, -0.18, "navy", c=0.015)
+        lathe(m, f.p(cu - 0.18, z0 + 0.92, -0.28), [(0.06, 0), (0.08, 0.16)], "brick", segments=6)
+    elif preset == "ice_cream":
+        for i, scoop in enumerate(("icing_pink", "mint", "butter")):
+            at = f.p(cu + (i - 1) * 0.34, z0 + 0.02, -0.28)
+            lathe(m, at, [(0.02, 0), (0.11, 0.36)], "bread", segments=7)
+            ico(m, f.p(cu + (i - 1) * 0.34, z0 + 0.44, -0.28), (0.12, 0.12, 0.11), scoop, sat=False)
+    elif preset == "hardware":
+        shelf(m, f, u0 + 0.1, u1 - 0.1, z0 + 0.66, -0.48, -0.14, "wood")
+        for i, col in enumerate(("mustard", "terracotta", "navy")):
+            lathe(m, f.p(cu + (i - 1) * 0.32, z0, -0.28), [(0.11, 0), (0.11, 0.26)], col, segments=7)
+        slab(m, f, cu - 0.35, cu + 0.35, z0 + 0.66, z0 + 0.94, -0.38, -0.2, "brick_dark", c=0.02)
+    elif preset == "records":
+        for i, col in enumerate(("plum", "mustard", "petrol", "brick")):
+            u = u0 + 0.26 + (w - 0.52) * (i / 3)
+            slab(m, f, u - 0.15, u + 0.15, z0 + 0.04, z0 + 0.46, -0.34, -0.26, col, c=0)
+            lathe(m, f.p(u, z0 + 0.72, -0.28), [(0.16, 0), (0.16, 0.03)], "charcoal", segments=8)
+    elif preset == "bistro":
+        lathe(m, f.p(cu, z0, -0.3), [(0.22, 0), (0.04, 0.05), (0.04, 0.44), (0.34, 0.48)], "wood_dark", segments=8)
+        for dx, col in ((-0.12, "leaf_dark"), (0.12, "brick")):
+            lathe(m, f.p(cu + dx, z0 + 0.48, -0.3), [(0.045, 0), (0.045, 0.18), (0.02, 0.26)], col, segments=6)
+    else:  # "grocery" / "books" / "clinic" fallback crates/shelves
+        shelf(m, f, u0 + 0.1, u1 - 0.1, z0 + 0.68, -0.48, -0.14, "wood")
+        for i, col in enumerate(("ochre", "sage", "terracotta")):
+            slab(m, f, u0 + 0.22 + i * 0.42, u0 + 0.54 + i * 0.42, z0, z0 + 0.32, -0.42, -0.18, col, c=0.015)
+
