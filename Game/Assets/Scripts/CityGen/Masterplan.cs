@@ -34,7 +34,7 @@ namespace TerribleTransit.CityGen
 
         public double MinX = -700, MaxX = 1000, MinZ = -350, MaxZ = 2100;
         /// <summary>The rail line runs east-west on an embankment; nothing is built inside this band.</summary>
-        public double RailZ = 147, RailHalfWidth = 17, RailDeckHeight = 9.5;
+        public double RailZ = 147, RailHalfWidth = 17, RailDeckHeight = 11.5;
         public double RiverHalfWidth = 26;
         /// <summary>No building stands closer than this to the river centreline (water, quay walk, embankment road).</summary>
         public double RiverClearance = 54;
@@ -94,10 +94,11 @@ namespace TerribleTransit.CityGen
             void A(string name, double width, params P2[] points) => m.Arterials.Add(new Arterial { Name = name, Width = width, Points = points });
             double n = m.MaxZ, s = m.MinZ, w = m.MinX, e = m.MaxX;
             A("West Ring", 12, new P2(-420, s), new P2(-420, n));
-            A("Old Town West", 10, new P2(-300, 164), new P2(-300, 612));
-            A("Old Town East", 10, new P2(380, 164), new P2(380, 612));
-            A("Sidings Road", 10, new P2(700, 164), new P2(700, 612));
-            A("Exchange Avenue", 12, new P2(190, 612), new P2(190, 1050));
+            // Old Town East carries on over the river; the others end on an embankment.
+            A("Old Town West", 10, new P2(-300, 164), new P2(-300, RiverZ(-300) - 44));
+            A("Old Town East", 10, new P2(380, 164), new P2(380, RiverZ(380) + 44));
+            A("Sidings Road", 10, new P2(700, 164), new P2(700, RiverZ(700) - 44));
+            A("Exchange Avenue", 12, new P2(190, RiverZ(190) + 44), new P2(190, 1050));
             A("East Ring", 12, new P2(720, s), new P2(720, 1050));
             A("Estate Road", 10, new P2(560, 1050), new P2(560, 1450));
             A("Depot Road", 10, new P2(200, s), new P2(200, 130));

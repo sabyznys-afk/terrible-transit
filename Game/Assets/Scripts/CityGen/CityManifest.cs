@@ -10,6 +10,8 @@ namespace TerribleTransit.CityGen
     public sealed class CityGenerationConfig
     {
         public int Seed = 10001;
+        /// <summary>When non-zero, varies building finishes/props/trees without altering roads, blocks, or footprints.</summary>
+        public int DetailSeed = 0;
         /// <summary>Share of hinterland parcels filled; below 1 leaves more gaps.</summary>
         public double Density = 1.0;
         /// <summary>Scales tower and slab heights; does not affect the old town.</summary>
@@ -41,7 +43,7 @@ namespace TerribleTransit.CityGen
             var b = new StringBuilder("{\n");
             void S(string k, string v) => b.Append("  \"").Append(k).Append("\": \"").Append(v).Append("\",\n");
             void N(string k, double v) => b.Append("  \"").Append(k).Append("\": ").Append(v.ToString("0.###", c)).Append(",\n");
-            N("seed", Config.Seed); S("generatorVersion", Generator); S("masterplanVersion", MasterplanVersion);
+            N("seed", Config.Seed); if (Config.DetailSeed != 0) N("detailSeed", Config.DetailSeed); S("generatorVersion", Generator); S("masterplanVersion", MasterplanVersion);
             S("assetCatalogHash", CatalogHash); S("planHash", PlanHash);
             N("density", Config.Density); N("heightScale", Config.HeightScale);
             N("maxStreetTrees", Config.MaxStreetTrees); N("maxParkedCars", Config.MaxParkedCars);
@@ -65,7 +67,7 @@ namespace TerribleTransit.CityGen
             {
                 Config = new CityGenerationConfig
                 {
-                    Seed = (int)N("seed", d.Seed), Density = N("density", d.Density), HeightScale = N("heightScale", d.HeightScale),
+                    Seed = (int)N("seed", d.Seed), DetailSeed = (int)N("detailSeed", d.DetailSeed), Density = N("density", d.Density), HeightScale = N("heightScale", d.HeightScale),
                     MaxStreetTrees = (int)N("maxStreetTrees", d.MaxStreetTrees), MaxParkedCars = (int)N("maxParkedCars", d.MaxParkedCars)
                 },
                 Generator = S("generatorVersion"), MasterplanVersion = S("masterplanVersion"),
@@ -101,6 +103,23 @@ namespace TerribleTransit.CityGen
         }
 
         public static AssetCatalog Empty => new AssetCatalog(new CatalogEntry[0]);
+
+        /// <summary>One prefab per line: name, width, depth, height, pivot x, pivot z. Lines that are not buildings are skipped.</summary>
+        public static AssetCatalog Parse(string text)
+        {
+            var c = CultureInfo.InvariantCulture;
+            var entries = new List<CatalogEntry>();
+            foreach (var line in text.Split('\n'))
+            {
+                var f = line.Trim().Split(' ');
+                if (f.Length < 6 || f[0].StartsWith("#")) continue;
+                var e = Describe(f[0], double.Parse(f[1], c), double.Parse(f[2], c), double.Parse(f[3], c));
+                if (e == null) continue;
+                e.PivotX = double.Parse(f[4], c); e.PivotZ = double.Parse(f[5], c);
+                entries.Add(e);
+            }
+            return new AssetCatalog(entries);
+        }
 
         public string Hash
         {

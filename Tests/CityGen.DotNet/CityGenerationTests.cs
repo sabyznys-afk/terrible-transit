@@ -71,4 +71,51 @@ public class CityGenerationTests
         var b = new CityRandom(5, CityStream.Road, 9);
         for (int i = 0; i < 10; i++) Assert.AreEqual(a.Next(), b.Next());
     }
+
+    [Test]
+    public void Detail_seed_varies_buildings_and_props_without_changing_roads_or_blocks()
+    {
+        CityFixture.Route(out var line, out var stops);
+        var baseline = CityGenerator.Generate(new CityGenerationConfig { Seed = 10001, DetailSeed = 0 }, line, stops);
+        var varied = CityGenerator.Generate(new CityGenerationConfig { Seed = 10001, DetailSeed = 77777 }, line, stops);
+
+        Assert.AreNotEqual(baseline.Manifest.PlanHash, varied.Manifest.PlanHash, "detail seed changes final city details");
+        Assert.AreEqual(baseline.Roads.Count, varied.Roads.Count, "road count fixed by masterplan seed");
+        for (int i = 0; i < baseline.Roads.Count; i++)
+        {
+            Assert.AreEqual(baseline.Roads[i].Points.Count, varied.Roads[i].Points.Count);
+            for (int k = 0; k < baseline.Roads[i].Points.Count; k++)
+                Assert.AreEqual((baseline.Roads[i].Points[k].X, baseline.Roads[i].Points[k].Z), (varied.Roads[i].Points[k].X, varied.Roads[i].Points[k].Z));
+        }
+        Assert.AreEqual(baseline.Blocks.Count, varied.Blocks.Count, "block count fixed by masterplan seed");
+        Assert.AreEqual(baseline.Buildings.Count, varied.Buildings.Count, "parcel count fixed by masterplan seed");
+        int changedDetails = 0;
+        for (int i = 0; i < baseline.Buildings.Count; i++)
+        {
+            var a = baseline.Buildings[i];
+            var b = varied.Buildings[i];
+            Assert.AreEqual(a.Footprint.Center.X, b.Footprint.Center.X, 1e-6);
+            Assert.AreEqual(a.Footprint.Center.Z, b.Footprint.Center.Z, 1e-6);
+            Assert.AreEqual(a.Footprint.Width, b.Footprint.Width, 1e-6);
+            Assert.AreEqual(a.Footprint.Depth, b.Footprint.Depth, 1e-6);
+            if (!a.Landmark && (a.Floors != b.Floors || a.Wall != b.Wall || a.RoofColor != b.RoofColor || a.Roof != b.Roof || a.Variant != b.Variant))
+                changedDetails++;
+        }
+        Assert.Greater(changedDetails, 500, "detail seed restyles generated buildings");
+    }
+
+    [Test]
+    public void Catalog_seed_10001_matches_committed_manifest_hash()
+    {
+        CityFixture.Route(out var line, out var stops);
+        var resDir = System.IO.Path.Combine(CityFixture.Root, "Game/Assets/Art/WN/City/Resources");
+        var catalog = AssetCatalog.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(resDir, "city_catalog.txt")));
+        var committed = CityManifest.FromJson(System.IO.File.ReadAllText(System.IO.Path.Combine(resDir, "city_manifest.json")));
+        var generated = CityGenerator.Generate(committed.Config, line, stops, catalog);
+        var report = CityValidator.Validate(generated);
+
+        Assert.AreEqual(committed.CatalogHash, generated.Manifest.CatalogHash);
+        Assert.AreEqual(committed.PlanHash, generated.Manifest.PlanHash);
+        Assert.IsEmpty(report.Issues, string.Join("; ", report.Issues));
+    }
 }

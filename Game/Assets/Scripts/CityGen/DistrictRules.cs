@@ -73,7 +73,7 @@ namespace TerribleTransit.CityGen
                 MinFloors = 4, MaxFloors = 7, FloorHeight = 3.4,
                 MinWidth = 11, MaxWidth = 22, MinDepth = 11, MaxDepth = 15, Setback = 1.8, MinGap = 0, MaxGap = 0.3,
                 ParkShare = 0.06,
-                Walls = new[] { Palette.Limestone, Palette.Cream, Palette.Peach, Palette.Butter, Palette.TowerStone, Palette.DustyBlue, Palette.BrickRed },
+                Walls = new[] { Palette.Limestone, Palette.Cream, Palette.Butter, Palette.TowerStone, Palette.Ashlar },
                 Roofs = CityRoofs, RoofTypes = new[] { RoofType.Mansard, RoofType.Flat, RoofType.Hip }
             },
             // Business
@@ -84,7 +84,7 @@ namespace TerribleTransit.CityGen
                 MinFloors = 6, MaxFloors = 11, FloorHeight = 3.5,
                 MinWidth = 16, MaxWidth = 30, MinDepth = 13, MaxDepth = 18, Setback = 3, MinGap = 1, MaxGap = 6,
                 ParkShare = 0.08,
-                Walls = new[] { Palette.TowerStone, Palette.TowerConcrete, Palette.Limestone, Palette.DustyBlue, Palette.GlassSky, Palette.GlassDeep },
+                Walls = new[] { Palette.TowerStone, Palette.Limestone, Palette.DustyBlue, Palette.GlassSky, Palette.GlassDeep, Palette.GlassDeep, Palette.BrickRed, Palette.BrickBrown },
                 Roofs = CityRoofs, RoofTypes = new[] { RoofType.Flat }
             },
             // Residential
@@ -95,9 +95,9 @@ namespace TerribleTransit.CityGen
                 MinFloors = 4, MaxFloors = 7, FloorHeight = 3.0,
                 MinWidth = 12, MaxWidth = 24, MinDepth = 10, MaxDepth = 13, Setback = 2.5, MinGap = 0, MaxGap = 1,
                 ParkShare = 0.1,
-                Walls = new[] { Palette.Cream, Palette.Peach, Palette.Sage, Palette.Butter, Palette.Limestone, Palette.BrickRed, Palette.DustyBlue },
-                Roofs = new[] { Palette.SlateRoof, Palette.ClayRoof, Palette.Charcoal },
-                RoofTypes = new[] { RoofType.Mansard, RoofType.Hip, RoofType.Flat }
+                Walls = new[] { Palette.BrickRed, Palette.Peach, Palette.Sage, Palette.Terracotta, Palette.Ochre, Palette.DustyBlue, Palette.Cream },
+                Roofs = new[] { Palette.ClayRoof, Palette.ClayRoof, Palette.SlateRoof, Palette.DarkTimber },
+                RoofTypes = new[] { RoofType.Mansard, RoofType.Hip, RoofType.Gable, RoofType.Hip }
             },
             // Suburban
             new DistrictRule
@@ -108,7 +108,7 @@ namespace TerribleTransit.CityGen
                 MinWidth = 8, MaxWidth = 13, MinDepth = 7.5, MaxDepth = 10, Setback = 5, MinGap = 3.5, MaxGap = 8,
                 ParkShare = 0.1,
                 Walls = new[] { Palette.Cream, Palette.Butter, Palette.Sage, Palette.Peach, Palette.DustyBlue, Palette.BrickRed, Palette.Limestone },
-                Roofs = OldRoofs, RoofTypes = new[] { RoofType.Gable, RoofType.Hip }
+                Roofs = new[] { Palette.ClayRoof, Palette.Terracotta, Palette.SlateRoof, Palette.DarkTimber, Palette.Charcoal, Palette.BrickBrown }, RoofTypes = new[] { RoofType.Gable, RoofType.Hip }
             },
             // Industrial
             new DistrictRule

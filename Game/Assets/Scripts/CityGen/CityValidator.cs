@@ -9,6 +9,8 @@ namespace TerribleTransit.CityGen
         public int OverlappingBuildings, BuildingsOnRoads, BuildingsInCorridor, BuildingsInRiverOrRail, WrongFamily, WrongHeight;
         public int RoadComponents;
         public double LookAlikeNeighbourShare;
+        public double FrontageShare, LongestFrontGap;
+        public int RoadsAlongRoute, RoadsIntoRiver;
         public readonly Dictionary<DistrictType, int> BuildingsByDistrict = new Dictionary<DistrictType, int>();
         public bool Ok => Issues.Count == 0;
     }
@@ -65,6 +67,12 @@ namespace TerribleTransit.CityGen
             if (r.WrongFamily > 0) r.Issues.Add($"{r.WrongFamily} buildings do not belong in their district");
             if (r.WrongHeight > 0) r.Issues.Add($"{r.WrongHeight} buildings break their district's height range");
 
+            Frontage(city, street, hash, r);
+            StreetLines(city, street, r);
+            if (r.FrontageShare < MinFrontageShare) r.Issues.Add($"only {r.FrontageShare:P0} of the street front is built");
+            if (r.RoadsAlongRoute > 0) r.Issues.Add($"{r.RoadsAlongRoute} streets run along the route");
+            if (r.RoadsIntoRiver > 0) r.Issues.Add($"{r.RoadsIntoRiver} streets end in the river");
+
             r.RoadComponents = Components(city.Roads);
             if (r.RoadComponents != 1) r.Issues.Add($"the road network has {r.RoadComponents} unconnected parts");
 
@@ -81,6 +89,51 @@ namespace TerribleTransit.CityGen
                 if (n < 20) r.Issues.Add($"the {t} district has only {n} buildings");
             }
             return r;
+        }
+
+        /// <summary>Below this share of built street front (stops, river and railway aside) the route drives through gaps.</summary>
+        public const double MinFrontageShare = 0.6;
+
+        static void Frontage(CityPlan city, Path2 street, SpatialHash built, ValidationReport r)
+        {
+            var plan = city.Masterplan;
+            int samples = 0, covered = 0;
+            foreach (int side in new[] { -1, 1 })
+            {
+                double gap = 0;
+                for (double s = 60; s < street.Length - 60; s += 2)
+                {
+                    var p = street.At(s, out var dir);
+                    if (Math.Abs(p.Z - Masterplan.RiverZ(p.X)) < 60 || Math.Abs(p.Z - plan.RailZ) < 24) { gap = 0; continue; }
+                    bool hit = false;
+                    foreach (var off in new[] { 10.0, 13.0, 16.0 })
+                        if (!hit && built.Overlaps(new OBB(p + dir.Right * (side * off), 0.6, 0.6, 0))) hit = true;
+                    samples++;
+                    if (hit) { covered++; gap = 0; }
+                    else { gap += 2; r.LongestFrontGap = Math.Max(r.LongestFrontGap, gap); }
+                }
+            }
+            r.FrontageShare = samples == 0 ? 1 : (double)covered / samples;
+        }
+
+        static void StreetLines(CityPlan city, Path2 street, ValidationReport r)
+        {
+            foreach (var road in city.Roads)
+            {
+                if (road.Class == RoadClass.Route) continue;
+                var path = new Path2(road.Points);
+                double along = 0;
+                for (double s = 0; s <= path.Length; s += 2)
+                {
+                    var p = path.At(s, out var dir);
+                    double d = street.Nearest(p, out _, out var sd, out _);
+                    if (d < city.Masterplan.CorridorHalfWidth - 4 && Math.Abs(P2.Dot(dir, sd)) > 0.85) along += 2;
+                }
+                if (along > 20) r.RoadsAlongRoute++;
+                foreach (var end in new[] { road.Points[0], road.Points[road.Points.Count - 1] })
+                    if (Math.Abs(end.X) < city.Masterplan.MaxX && Math.Abs(end.Z - Masterplan.RiverZ(end.X)) < city.Masterplan.RiverHalfWidth)
+                    { r.RoadsIntoRiver++; break; }
+            }
         }
 
         static int Components(List<Road> roads)

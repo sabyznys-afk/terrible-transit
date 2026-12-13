@@ -156,9 +156,9 @@ namespace TerribleTransit.CityGen
             for (int i = 0; i < sides; i++)
             {
                 int j = (i + 1) % sides;
-                if (topRadius > 0.001f) Quad(bottom[i], upper[i], upper[j], bottom[j], color, surface);
-                else Tri(bottom[i], new P3(cx, y0 + h, cz), bottom[j], color, surface);
-                if (cap && topRadius > 0.001f) Tri(centre, upper[j], upper[i], color, surface);
+                if (topRadius > 0.001f) Quad(bottom[i], bottom[j], upper[j], upper[i], color, surface);
+                else Tri(bottom[i], bottom[j], new P3(cx, y0 + h, cz), color, surface);
+                if (cap && topRadius > 0.001f) Tri(centre, upper[i], upper[j], color, surface);
             }
         }
 
