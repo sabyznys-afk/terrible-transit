@@ -123,7 +123,14 @@ Shader "TerribleTransit/ToyboxGlass"
                 data.alpha = alpha;
 
                 half4 colour = UniversalFragmentPBR(input, data);
-                colour.rgb = MixFog(colour.rgb, input.fogCoord);
+                // premultiplied: the haze is weighted by the pane's own opacity
+                if (_TT_AirNear.a <= 0.0) colour.rgb = MixFog(colour.rgb, input.fogCoord);
+                else if (unity_OrthoParams.w <= 0.5)
+                {
+                    float veil; float3 air;
+                    TT_Air(i.positionWS, veil, air);
+                    colour.rgb = lerp(colour.rgb, air * alpha, veil);
+                }
                 return half4(colour.rgb, alpha);
             }
             ENDHLSL

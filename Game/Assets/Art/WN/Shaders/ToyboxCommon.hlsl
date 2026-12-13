@@ -7,6 +7,15 @@ float _TT_Puddles;              // 0..1 how much of the flat ground holds water
 float _TT_Rain;                 // 0..1 rain falling now (ripples, drops on glass)
 float _TT_ShelterCount;
 float4x4 _TT_Shelter[8];        // world to unit box: inside stays dry (bus cabin, shop interior, under a canopy)
+float _TT_Night;                // 0..1: windows and street lamps light up
+
+// Air and sky, set with the weather. A density of zero means no weather controller: Unity's own fog is used.
+float4 _TT_AirNear;             // rgb: haze colour close by, a: density per metre
+float4 _TT_AirFar;              // rgb: colour of the far distance and the sky's horizon, a: most it may ever hide
+float4 _TT_AirParams;           // x: thinning with height (1/m), y: clear distance (m), z: glow toward the sun
+float4 _TT_SunDir;              // xyz: direction to the sun or moon
+float4 _TT_SunGlow;             // rgb: colour of that glow
+float4 _TT_SkyZenith;           // rgb: top of the sky, for reflections
 
 bool TT_Sheltered(float3 positionWS)
 {
@@ -51,6 +60,35 @@ float TT_FilteredNoise3(float3 p)
     float3 fw = fwidth(p);
     float keep = saturate(1.0 - max(fw.x, max(fw.y, fw.z)) * 1.1);
     return lerp(0.5, TT_Noise3(p), keep);
+}
+
+// light scattered toward the viewer when looking near the sun; the sky and the haze add the same amount
+float3 TT_SunScatter(float3 direction)
+{
+    float toward = saturate(dot(direction, _TT_SunDir.xyz));
+    float t2 = toward * toward, t4 = t2 * t2;
+    return _TT_SunGlow.rgb * (t4 * t4 * _TT_AirParams.z);
+}
+
+// How much of a surface the air hides (never all of it) and the colour it hides it with.
+void TT_Air(float3 positionWS, out float amount, out float3 air)
+{
+    float3 ray = positionWS - _WorldSpaceCameraPos;
+    float dist = length(ray);
+    float k = _TT_AirParams.x;
+    float thickness = 0.5 * (exp(-max(_WorldSpaceCameraPos.y, 0.0) * k) + exp(-max(positionWS.y, 0.0) * k));
+    amount = _TT_AirFar.a * (1.0 - exp(-_TT_AirNear.a * max(dist - _TT_AirParams.y, 0.0) * thickness));
+    air = lerp(_TT_AirNear.rgb, _TT_AirFar.rgb, saturate(dist / 2500.0)) + TT_SunScatter(ray / max(dist, 1e-3));
+}
+
+// Haze with a depth gradient; falls back to Unity's fog where no weather is set. Orthographic map views stay clear.
+half3 TT_ApplyAir(half3 colour, float3 positionWS, float fogCoord)
+{
+    if (_TT_AirNear.a <= 0.0) return MixFog(colour, fogCoord);
+    if (unity_OrthoParams.w > 0.5) return colour;
+    float amount; float3 air;
+    TT_Air(positionWS, amount, air);
+    return lerp(colour, air, amount);
 }
 
 // planar coordinates of a wall or floor, chosen by its normal (metres)

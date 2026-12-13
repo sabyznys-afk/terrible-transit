@@ -49,6 +49,7 @@ Shader "TerribleTransit/ToyboxRain"
                 float shape = _Ring > 0.5 ? saturate(1.0 - abs(r - 0.75) * 5.0) : saturate(1.0 - abs(p.x)) * saturate(1.0 - abs(p.y));
                 half4 c = i.colour;
                 c.a *= shape;
+                c.rgb *= 1.0 - 0.55 * _TT_Night;
                 c.rgb = MixFog(c.rgb, i.fog);
                 return c;
             }

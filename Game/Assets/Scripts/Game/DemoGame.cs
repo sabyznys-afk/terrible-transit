@@ -6,6 +6,7 @@ using TerribleTransit.Localization;
 using TerribleTransit.Routes;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
+using TerribleTransit.WN;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -18,10 +19,16 @@ namespace TerribleTransit.Game
     public sealed class DemoGame : MonoBehaviour
     {
         public IRouteSource Route => _route;
+        public IReadOnlyList<float> Stops => _stopDistances;
         public TextAsset[] RouteChunks; public TextAsset StringsEn, StringsCs;
         public Material RoadMaterial, GroundMaterial;
         public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules, TownPrefabs; public GameObject BusStopPrefab; public TextAsset StreetLayout;
         public Material ToyboxSkyMaterial;
+        public Material ToyboxRainMaterial, ToyboxSplashMaterial;
+        public ScriptableObject ToyboxGradeProfile;     // a VolumeProfile (this assembly does not reference the render pipeline)
+        /// <summary>Far enough for the outer mountain ring from either end of the city.</summary>
+        public const float FarPlaneM = 6500f;
+        public ToyboxWeather Weather { get; private set; }
         public TextAsset BusLayoutData;                 // the shared geometry of the bus (DR-0004)
         public float SpeedLimitMps = 13.9f;   // 50 km/h, PROVISIONAL
 
@@ -140,7 +147,7 @@ namespace TerribleTransit.Game
             _route = new RouteSource("downtown", baked.Value);
 
             Settings = GameSettings.Load();
-            KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt"));
+            KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt") && a != "-ttWeather");
             if (KeepProgress && Company.TryParse(PlayerPrefs.GetString(CompanyKey, ""), out var saved)) Company = saved;
             _loc = new LocalizationService("en");
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
@@ -154,19 +161,12 @@ namespace TerribleTransit.Game
             else
                 RouteScenery.Build(_route, _stopDistances, StreetLayout.text, StreetModules, RoadMaterial, GroundMaterial);
 
-            var cam = new GameObject("ChaseCamera", typeof(Camera), typeof(AudioListener)); Camera = cam.GetComponent<Camera>(); Camera.farClipPlane = 2200f;
+            var cam = new GameObject("ChaseCamera", typeof(Camera), typeof(AudioListener)); Camera = cam.GetComponent<Camera>(); Camera.farClipPlane = FarPlaneM;
             cam.GetComponent<Camera>().allowMSAA = true;
             cam.GetComponent<Camera>().useOcclusionCulling = true;
-            var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(44f, 40f, 0f);
-            sun.color = new Color(1f, 0.91f, 0.78f); sun.intensity = 1.25f; sun.shadows = LightShadows.Soft;
-            if (ToyboxSkyMaterial != null) RenderSettings.skybox = ToyboxSkyMaterial;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.86f);
-            RenderSettings.ambientEquatorColor = new Color(0.56f, 0.56f, 0.59f);
-            RenderSettings.ambientGroundColor = new Color(0.43f, 0.37f, 0.31f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.77f, 0.85f, 0.93f);
-            RenderSettings.fogStartDistance = 240f; RenderSettings.fogEndDistance = 1650f;
+            var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional;
+            // one weather system: light, sky, haze, rain, wetness and grading (-ttWeather NAME, F5-F10)
+            Weather = ToyboxWeather.CreateRuntime(transform, sun, Camera, ToyboxSkyMaterial, ToyboxRainMaterial, ToyboxSplashMaterial, ToyboxGradeProfile, ToyboxWeather.Requested());
 
             Hud = DriverHudView.Create(_loc);
             ShiftHud = ShiftHud.Create(_loc);
@@ -214,6 +214,10 @@ namespace TerribleTransit.Game
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
+            // the cabin stays dry in the rain: a unit box from just above the ground to under the roof
+            var dry = new GameObject("DryCabin").transform; dry.SetParent(BusVisual, false);
+            dry.localPosition = new Vector3(0f, 1.475f, 0f); dry.localScale = new Vector3(2.45f, 2.75f, CrewWorld.Layout.halfLength * 2f);
+            if (Weather != null) Weather.Shelters = new[] { dry };
             Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial);
             Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual));
             if (RagdollPassengers) { Crowd.Physics = new RagdollWorld(CrewWorld.Layout, _world.transform); Crowd.Physics.Snap(Bus.transform.position, Bus.transform.rotation); }
@@ -221,7 +225,7 @@ namespace TerribleTransit.Game
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
             FillView();
             PlaceCamera(true);
-            if (_city != null) { _city.Target = Camera; _city.Refresh(Camera.transform.position, int.MaxValue); }
+            if (_city != null) { _city.Target = Camera; _city.Refresh(Camera.transform.position, true); }
         }
 
         /// <summary>Start the route again with whatever input is in use.</summary>

@@ -52,6 +52,9 @@ Shader "TerribleTransit/Toybox"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
+            // pools of light under the street lamps, painted by CityWorld; rect = origin x, z and 1/size (0 = no map)
+            TEXTURE2D(_TT_LampMap); SAMPLER(sampler_TT_LampMap);
+            float4 _TT_LampRect;
 
             struct Attributes
             {
@@ -70,6 +73,8 @@ Shader "TerribleTransit/Toybox"
                 float3 positionOS : TEXCOORD3;
                 nointerpolation float family : TEXCOORD4;
                 float fog : TEXCOORD5;
+                // object position of the triangle's first vertex: the same for both halves of a window pane
+                nointerpolation float3 anchor : TEXCOORD6;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -84,7 +89,9 @@ Shader "TerribleTransit/Toybox"
                 o.positionOS = input.positionOS.xyz;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
-                o.family = input.surface.x > 0.5 ? round(input.surface.x) : _Family;
+                // a water material (16) is water whatever its mesh says
+                o.family = _Family > 15.5 ? _Family : (input.surface.x > 0.5 ? round(input.surface.x) : _Family);
+                o.anchor = input.positionOS.xyz;
                 o.fog = ComputeFogFactor(p.positionCS.z);
                 return o;
             }
@@ -114,12 +121,49 @@ Shader "TerribleTransit/Toybox"
                     s.smoothness = 0.14 + 0.04 * (TT_FilteredNoise3(positionWS * 3.1) - 0.5);
                     s.porosity = 0.7;
                     float mottle = TT_FilteredNoise3(positionWS * 2.2);
-                    s.albedo *= 0.95 + 0.1 * mottle;
+                    float blotch = TT_FilteredNoise3(positionWS * 0.23);
+                    s.albedo *= (0.95 + 0.1 * mottle) * (0.93 + 0.14 * blotch);
+                    // walls are a little grubby where the street splashes them
+                    float foot = saturate(1.0 - positionWS.y / 1.3) * (abs(n.y) < 0.5 ? 1.0 : 0.0);
+                    s.albedo *= 1.0 - foot * (0.1 + 0.08 * blotch);
                     s.normal = TT_Bump(positionWS, n, TT_FilteredNoise3(positionWS * 14.0), 0.0035);
                 }
-                else if (family == 3) { s.smoothness = 0.44; s.porosity = 0.1; }
+                else if (family == 3)
+                {
+                    s.smoothness = 0.44; s.porosity = 0.1;
+                    // the city builds its roofs from this family: slopes above the street get tiles, slate or patina
+                    if (n.y > 0.15 && n.y < 0.97 && positionWS.y > 2.5)
+                    {
+                        bool patina = colour.g > colour.r * 1.3;
+                        bool tile = colour.r > 0.4 && colour.r > colour.g * 1.3;
+                        bool slate = colour.r < 0.42 && colour.b > colour.r * 1.03 && !patina;
+                        if (tile || slate || patina)
+                        {
+                            float2 along = float2(-n.z, n.x) / max(length(n.xz), 1e-3);
+                            float2 uv = float2(dot(positionWS.xz, along), positionWS.y / max(length(n.xz), 0.25));
+                            float2 size = tile ? float2(0.30, 0.34) : slate ? float2(0.46, 0.30) : float2(0.62, 2.4);
+                            float2 course = TT_Courses(uv, size, patina ? 0.02 : 0.012);
+                            float weather = TT_FilteredNoise3(positionWS * 0.45);
+                            s.albedo = colour * (0.66 + 0.36 * course.x) * (0.86 + 0.28 * course.y) * (0.9 + 0.2 * weather);
+                            s.smoothness = tile ? 0.24 : slate ? 0.4 : 0.34;
+                            s.porosity = tile ? 0.6 : slate ? 0.35 : 0.15;
+                            if (patina) s.metallic = 0.12;
+                            s.normal = TT_Bump(positionWS, n, course.x, tile ? 0.014 : 0.007);
+                        }
+                    }
+                }
                 else if (family == 4) { s.smoothness = 0.12; s.porosity = 0.15; s.albedo *= 0.96 + 0.08 * grain; }
-                else if (family == 5) { s.smoothness = 0.78; s.metallic = 0.85; s.porosity = 0.0; }
+                else if (family == 5)
+                {
+                    s.smoothness = 0.78; s.metallic = 0.85; s.porosity = 0.0;
+                    if (colour.g > colour.r * 1.3)
+                    {
+                        // copper gone green: satin, streaked down the slope
+                        float streak = TT_FilteredNoise(float2((positionWS.x + positionWS.z) * 2.3, positionWS.y * 0.35));
+                        s.smoothness = 0.36; s.metallic = 0.15; s.porosity = 0.15;
+                        s.albedo *= 0.84 + 0.32 * streak;
+                    }
+                }
                 else if (family == 6)
                 {
                     s.smoothness = 0.05; s.porosity = 0.9; s.wrap = 0.12;
@@ -128,7 +172,18 @@ Shader "TerribleTransit/Toybox"
                 else if (family == 7)
                 {
                     float rings = TT_FilteredNoise(float2((positionOS.x + positionOS.z) * 34.0, positionOS.y * 3.0));
-                    s.albedo *= 0.84 + 0.3 * rings; s.smoothness = 0.3; s.porosity = 0.6;
+                    float plank = TT_FilteredNoise(float2((positionOS.x + positionOS.z) * 5.0, positionOS.y * 0.6));
+                    s.albedo *= (0.84 + 0.3 * rings) * (0.93 + 0.14 * plank); s.smoothness = 0.36; s.porosity = 0.5;
+                }
+                else if (family == 9 && n.y > 0.9 && positionWS.y < 0.3)
+                {
+                    // cobbles: the old town's squares and streets
+                    float2 stone = TT_Courses(positionWS.xz, float2(0.24, 0.19), 0.018);
+                    float blot = TT_FilteredNoise(positionWS.xz * 0.35);
+                    s.albedo = colour * lerp(0.66, 0.88 + 0.26 * stone.y, stone.x) * (0.92 + 0.16 * blot);
+                    s.smoothness = lerp(0.08, 0.3, stone.x);
+                    s.porosity = lerp(0.95, 0.6, stone.x);
+                    s.normal = TT_Bump(positionWS, n, stone.x, 0.012);
                 }
                 else if (family == 8 || family == 9)
                 {
@@ -136,6 +191,7 @@ Shader "TerribleTransit/Toybox"
                     float2 c = TT_Courses(TT_Planar(positionWS, n), brick ? float2(0.34, 0.125) : float2(0.72, 0.36), brick ? 0.008 : 0.01);
                     half3 mortar = colour * 0.55 + half3(0.28, 0.26, 0.23);
                     s.albedo = lerp(mortar, colour * (0.86 + 0.28 * c.y), c.x);
+                    s.albedo *= 0.92 + 0.16 * TT_FilteredNoise3(positionWS * 0.3);
                     s.smoothness = brick ? 0.1 : 0.16;
                     s.porosity = lerp(0.95, 0.72, c.x);
                     s.normal = TT_Bump(positionWS, n, c.x, brick ? 0.007 : 0.005);
@@ -155,18 +211,88 @@ Shader "TerribleTransit/Toybox"
                 {
                     s.smoothness = 0.14; s.porosity = 0.9;
                     float speck = TT_FilteredNoise(positionWS.xz * 36.0);
-                    s.albedo *= 0.88 + 0.18 * speck + 0.1 * TT_FilteredNoise(positionWS.xz * 0.7);
+                    float repair = TT_FilteredNoise(positionWS.xz * 0.13);
+                    s.albedo *= (0.88 + 0.18 * speck + 0.1 * TT_FilteredNoise(positionWS.xz * 0.7)) * (0.9 + 0.16 * repair);
+                    s.smoothness += 0.08 * (repair - 0.5);
                     if (n.y > 0.9) s.normal = TT_Bump(positionWS, n, speck, 0.0025);
                 }
                 else if (family == 12)
                 {
                     s.smoothness = 0.18; s.porosity = 0.25; s.wrap = 0.35;
                     s.albedo *= 0.84 + 0.32 * TT_FilteredNoise3(positionWS * 3.8);
+                    // broad patches carry across a meadow or a hillside; some run to straw
+                    float blot = TT_FilteredNoise(positionWS.xz * 0.055);
+                    float dry = TT_FilteredNoise(positionWS.xz * 0.019 + 31.7);
+                    s.albedo *= 0.86 + 0.28 * blot;
+                    s.albedo *= lerp(half3(1, 1, 1), half3(1.14, 1.03, 0.78), saturate(dry * 2.0 - 1.0));
                 }
                 else if (family == 13) { s.smoothness = 0.28; s.porosity = 0.05; s.wrap = 0.22; }
                 else if (family == 14) { s.smoothness = 0.38; s.porosity = 0.2; s.albedo *= 0.9 + 0.2 * TT_FilteredNoise(float2((positionOS.x + positionOS.z) * 55.0, positionOS.y * 8.0)); }
-                else if (family == 15) { s.smoothness = 0.5; s.porosity = 0.0; }
+                else if (family == 15)
+                {
+                    s.smoothness = 0.5; s.porosity = 0.0;
+                    // blue-grey panes are windows: darker and glossier than painted things
+                    if (colour.b > colour.r + 0.03) { s.smoothness = 0.82; s.albedo *= 0.74; }
+                }
                 return s;
+            }
+
+            // Glass picks up the sky; at night some windows are lit and the lamps burn.
+            half3 PaneLight(half3 colour, float3 anchor, float3 n, float3 viewDir)
+            {
+                bool lamp = colour.r > 0.8 && colour.b < colour.r * 0.76;
+                bool pane = colour.b > colour.r + 0.03;
+                float3 cell = floor(anchor / 1.5);
+                float h1 = TT_Hash(cell.xz + cell.y * 17.37), h2 = TT_Hash(cell.zy + cell.x * 7.91 + 3.3);
+                half3 glow = 0;
+                if (pane && _TT_AirNear.a > 0.0)
+                {
+                    float3 r = reflect(-viewDir, n);
+                    half3 sky = lerp(_TT_AirFar.rgb, _TT_SkyZenith.rgb, saturate(r.y * 1.8)) * (r.y < 0.0 ? 0.55 : 1.0);
+                    float fresnel = pow(1.0 - saturate(dot(n, viewDir)), 3.0);
+                    glow += sky * (0.1 + 0.55 * fresnel) * (0.7 + 0.6 * h2) * (1.0 - 0.75 * _TT_Night);
+                }
+                if (_TT_Night > 0.0)
+                {
+                    if (lamp) glow += colour * 2.4 * _TT_Night;
+                    else if (pane)
+                    {
+                        if (h1 > 0.62) glow += lerp(half3(1.0, 0.6, 0.26), half3(1.0, 0.9, 0.66), h2) * (0.65 + 0.8 * frac(h1 * 13.0)) * _TT_Night;
+                    }
+                    else if (colour.r > 0.6) glow += colour * 0.4 * _TT_Night;    // white strip lights; dark doors stay dark
+                }
+                return glow;
+            }
+
+            // slope of a moving noise field; flattens out before its waves get smaller than a pixel
+            float2 WaveSlope(float2 p)
+            {
+                float2 fw = fwidth(p);
+                float keep = saturate(1.0 - max(fw.x, fw.y) * 0.9);
+                float h = TT_Noise(p);
+                return float2(TT_Noise(p + float2(0.15, 0)) - h, TT_Noise(p + float2(0, 0.15)) - h) / 0.15 * keep;
+            }
+
+            // The river: its own deep colour, moving ripples, a restrained mirror of the sky and the sun's glitter.
+            half4 Water(Varyings i)
+            {
+                float2 p = i.positionWS.xz;
+                float t = _Time.y;
+                float2 slope = WaveSlope(p * 0.11 + float2(t * 0.09, t * 0.04)) * 0.05
+                             + WaveSlope(p * 0.47 + float2(-t * 0.21, t * 0.17)) * 0.07
+                             + WaveSlope(p * 1.6 + float2(t * 0.55, t * 0.38)) * 0.045;
+                slope *= 1.0 + _TT_Rain * 0.8;
+                float3 n = normalize(float3(-slope.x, 1.0, -slope.y));
+                float3 viewDir = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                float3 r = reflect(-viewDir, n);
+                r.y = abs(r.y);
+                half3 sky = _TT_AirNear.a > 0.0 ? lerp(_TT_AirFar.rgb, _TT_SkyZenith.rgb, saturate(r.y * 2.2)) : SampleSH(r);
+                float fresnel = 0.03 + 0.97 * pow(1.0 - saturate(dot(n, viewDir)), 5.0);
+                half3 body = _BaseColor.rgb * (SampleSH(float3(0, 1, 0)) + sun.color * (0.35 * sun.shadowAttenuation));
+                half3 colour = lerp(body, sky * 0.82, min(fresnel * 0.9, 0.55));
+                colour += sun.color * (pow(saturate(dot(r, sun.direction)), 220.0) * 0.9 * (1.0 - 0.7 * _TT_Night) * sun.shadowAttenuation);
+                return half4(TT_ApplyAir(colour, i.positionWS, i.fog), 1);
             }
 
             // expanding rings where drops land
@@ -177,7 +303,7 @@ Shader "TerribleTransit/Toybox"
                 float2 centre = (float2(TT_Hash(cell + 3.1), TT_Hash(cell + 7.7)) - 0.5) * 0.4;
                 float2 d = local - centre;
                 float r = length(d), ring = sin(saturate(1.0 - abs(r - phase * 0.45) * 14.0) * 3.14159) * (1.0 - phase);
-                float2 slope = d / max(r, 1e-3) * ring * 0.42 * _TT_Rain;
+                float2 slope = d / max(r, 1e-3) * ring * 0.16 * _TT_Rain;
                 return normalize(n + float3(slope.x, 0, slope.y));
             }
 
@@ -185,6 +311,7 @@ Shader "TerribleTransit/Toybox"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 int family = (int)round(i.family);
+                if (family == 16) return Water(i);
                 float3 n = normalize(i.normalWS);
                 half4 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
                 Surf s = Surface(family, base.rgb, i.positionWS, i.positionOS, n);
@@ -200,22 +327,32 @@ Shader "TerribleTransit/Toybox"
                     float w = wet * lerp(0.58 + 0.16 * streak, 1.0, upward);
                     s.albedo *= 1.0 - w * s.porosity * 0.50;
                     s.albedo *= lerp(half3(1, 1, 1), half3(0.92, 0.96, 1.03), w * s.porosity * 0.55);
-                    s.smoothness = lerp(s.smoothness, lerp(0.72, 0.86, upward), w * 0.88);
+                    // far ground and grass darken but do not turn into mirrors
+                    float gloss = family == 12 ? 0.3 : lerp(0.66, 0.6, upward);
+                    // a wet street is darker than a dry one; without this the grey sky in it reads as snow
+                    s.albedo *= 1.0 - 0.22 * w * upward;
+                    s.smoothness = lerp(s.smoothness, max(s.smoothness, gloss), w * 0.88 * saturate(1.6 - dist / 300.0));
                     if (n.y > 0.94 && (family == 9 || family == 10 || family == 11))
                     {
-                        float pool = TT_Noise(i.positionWS.xz * 0.28) * 0.72 + TT_Noise(i.positionWS.xz * 1.05) * 0.28;
+                        // filtered, and gone by 150 m: pixel-sized puddles mirroring a grey sky read as snow
+                        float pool = TT_FilteredNoise(i.positionWS.xz * 0.28) * 0.72 + TT_FilteredNoise(i.positionWS.xz * 1.05) * 0.28;
+                        float puddleKeep = saturate(1.6 - dist / 100.0);
                         float threshold = 1.0 - _TT_Puddles * 0.62;
-                        float dampRim = smoothstep(threshold - 0.08, threshold + 0.01, pool) * wet;
-                        float m = smoothstep(threshold, threshold + 0.045, pool) * wet;
+                        float dampRim = smoothstep(threshold - 0.08, threshold + 0.01, pool) * wet * puddleKeep;
+                        float m = smoothstep(threshold, threshold + 0.12, pool) * wet * puddleKeep;
                         s.albedo *= 1.0 - 0.16 * dampRim - 0.24 * m;
-                        s.smoothness = lerp(s.smoothness, 0.90, dampRim * 0.5);
-                        s.smoothness = lerp(s.smoothness, 0.975, m);
+                        s.smoothness = lerp(s.smoothness, 0.76, dampRim * 0.5);
+                        s.smoothness = lerp(s.smoothness, 0.8, m);
                         s.normal = normalize(lerp(s.normal, n, m));
                         float rippleKeep = saturate(1.0 - dist / 40.0);
                         if (m > 0.01 && _TT_Rain > 0.01 && rippleKeep > 0.01)
                             s.normal = normalize(lerp(s.normal, Ripples(i.positionWS, s.normal), m * rippleKeep));
                     }
                 }
+
+                // moonlight must not flare off flat roofs
+                s.smoothness = min(s.smoothness, lerp(1.0, family == 15 || wet > 0.5 ? 0.8 : 0.35, _TT_Night));
+                if (family == 12) s.albedo *= 1.0 - 0.3 * _TT_Night;    // lawns and hills stay behind the lit town
 
                 InputData input = (InputData)0;
                 input.positionWS = i.positionWS;
@@ -237,6 +374,13 @@ Shader "TerribleTransit/Toybox"
                 data.alpha = 1;
                 data.emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv).rgb * _EmissionColor.rgb;
 
+                if (family == 15) data.emission += PaneLight(base.rgb, i.anchor, n, viewDir);
+                if (_TT_Night > 0.0 && _TT_LampRect.z > 0.0)
+                {
+                    float pool = SAMPLE_TEXTURE2D(_TT_LampMap, sampler_TT_LampMap, (i.positionWS.xz - _TT_LampRect.xy) * _TT_LampRect.zw).r;
+                    data.emission += s.albedo * half3(1.0, 0.72, 0.38) * (pool * 1.4 * _TT_Night * saturate(1.0 - i.positionWS.y / 6.0));
+                }
+
                 // a soft sky-coloured edge light separates rounded shapes from what is behind them
                 float fresnel = pow(1.0 - saturate(dot(s.normal, input.viewDirectionWS)), 4.0);
                 data.emission += fresnel * _Rim * (0.25 + s.smoothness) * SampleSH(float3(0, 1, 0)) * s.albedo;
@@ -249,7 +393,7 @@ Shader "TerribleTransit/Toybox"
                 }
 
                 half4 colour = UniversalFragmentPBR(input, data);
-                colour.rgb = MixFog(colour.rgb, input.fogCoord);
+                colour.rgb = TT_ApplyAir(colour.rgb, i.positionWS, input.fogCoord);
                 return half4(colour.rgb, 1);
             }
             ENDHLSL

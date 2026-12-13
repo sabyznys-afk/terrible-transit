@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using TerribleTransit.CityGen;
 using TerribleTransit.Contracts;
 using TerribleTransit.WN;
@@ -13,14 +14,16 @@ namespace TerribleTransit.Game
     /// <summary>
     /// The generated city in the scene. The plan comes from <see cref="CityGenerator"/> with the seed of the committed
     /// manifest (Resources/city_manifest.json, or -citySeed N), so every load builds the same city. It is drawn in tiles:
-    /// authored prefabs close by, generated architecture with windows in the middle distance, plain masses beyond.
-    /// Scenery only: no colliders.
+    /// authored prefabs, full architecture, signs and street detail close by; lighter architecture with windows beyond.
+    /// Close-up meshes are built on a worker thread while playing. Scenery only: no colliders.
     /// </summary>
     public sealed class CityWorld : MonoBehaviour
     {
         const float TileM = 128f, NearM = 120f, MidM = 360f, KeepM = 620f, HysteresisM = 30f, Every = 0.2f;
 
         public CityPlan Plan { get; private set; }
+        public IReadOnlyList<SignSpec> Signs => _signs;
+        List<SignSpec> _signs = new List<SignSpec>();
         public float GenerateMs { get; private set; }
         public float BuildMs { get; private set; }
         public int TotalTiles => _tiles.Count;
@@ -36,7 +39,11 @@ namespace TerribleTransit.Game
             public GameObject Root, Near;
             public readonly List<BuildingSpec> Generated = new List<BuildingSpec>(), Stands = new List<BuildingSpec>();
             public readonly List<Prop> Trees = new List<Prop>();
-            public GameObject Gen0, Gen1, Stand0, Stand1, Woods;
+            public readonly List<SignSpec> Signs = new List<SignSpec>();
+            public readonly List<DetailSpec> Details = new List<DetailSpec>();
+            public (int, int) Key;
+            public bool NearBuilt, Sign1Built, Detail1Built, PaintBuilt;     // a mesh may come out empty, so null cannot mean "not built"
+            public GameObject Gen0, Gen1, Stand1, Woods, Sign0, Sign1, Detail0, Detail1, Paint;
             public float Distance;
             public int Level = -1;
         }
@@ -45,8 +52,13 @@ namespace TerribleTransit.Game
         readonly List<Tile> _order = new List<Tile>();
         readonly HashSet<Mesh> _meshes = new HashSet<Mesh>();
         Material _material, _water;
-        Texture2D _palette;
+        Texture2D _palette, _lampMap;
         float _wait;
+        Task<NearData> _pending;
+        Tile _pendingTile;
+
+        /// <summary>The close-up meshes of one tile, before they are uploaded.</summary>
+        sealed class NearData { public MeshData Buildings, Signs, Details; }
 
         // ------------------------------------------------------------ what the plan is built from
 
@@ -101,9 +113,6 @@ namespace TerribleTransit.Game
             _palette = MegacityGeography.CreatePaletteTexture();
             _material = MegacityGeography.CreateMegacityMaterial(_palette);
             _water = MegacityGeography.CreateWaterMaterial();
-            // A glossy river mirrors the pale sky and reads as white from the bus.
-            _water.SetFloat("_Smoothness", 0f);
-            _water.SetFloat("_Rim", 0f);
 
             var byName = new Dictionary<string, GameObject>(StringComparer.Ordinal);
             foreach (var p in prefabs) if (p != null) byName[p.name] = p;
@@ -112,6 +121,7 @@ namespace TerribleTransit.Game
 
             var ground = new MeshData(); var water = new MeshData();
             CityGround.Terrain(ground, water, Plan.Masterplan);
+            CityGround.Mountains(ground, water, Plan.Masterplan);
             Commit("Terrain", ground, _material, transform, false);
             Commit("River", water, _water, transform, false);
             var surface = new MeshData();
@@ -158,12 +168,37 @@ namespace TerribleTransit.Game
             }
             Commit("Forest", forest, _material, transform, false);
 
+            var sites = new List<StopSite>();
+            if (stops != null)
+                foreach (var s in stops)
+                {
+                    var at = RouteScenery.Point(route, s, 0f, 0f, out var facing);
+                    sites.Add(new StopSite(new P2(at.x, at.z), facing.eulerAngles.y));
+                }
+            var keep = new List<OBB>();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            _signs = Signage.Plan(Plan, sites);
+            long signsMs = clock.ElapsedMilliseconds;
+            // The authored stop (BM_BusStop) already has its flag and timetable.
+            _signs.RemoveAll(s => s.Kind == SignKind.StopFlag || s.Kind == SignKind.Timetable);
+            foreach (var sign in _signs)
+            {
+                TileAt(sign.At).Signs.Add(sign);
+                if (sign.Kind != SignKind.ShopFront) keep.Add(sign.Footprint);
+            }
+            foreach (var detail in StreetDetail.Plan(Plan, sites, keep)) TileAt(detail.At).Details.Add(detail);
+
             // Trees stand at every distance: close by as the authored prefabs, farther out as these.
             foreach (var tile in _tiles.Values)
                 if (tile.Trees.Count > 0) tile.Woods = Mesh(tile, "Trees far", new List<BuildingSpec>(), tile.Trees, 1);
 
+            long detailMs = clock.ElapsedMilliseconds - signsMs;
+
             PlaceStops(route, stops, byName, busStop);
-            Refresh(new Vector3(0f, 8f, -20f), int.MaxValue);
+            BuildLampMap(stops, route);
+            clock.Restart();
+            Refresh(new Vector3(0f, 8f, -20f), true);
+            Debug.Log($"city assembly: signs {signsMs} ms, street detail {detailMs} ms, first meshes {clock.ElapsedMilliseconds} ms");
         }
 
         static string PrefabFor(Prop prop)
@@ -193,8 +228,41 @@ namespace TerribleTransit.Game
                 var at = RouteScenery.Point(route, s, 5.4f, 0.15f, out var facing);
                 var turn = facing * Quaternion.Euler(0f, -90f, 0f);
                 RouteScenery.Spawn(busStop, at, turn, transform);
-                if (bench != null) RouteScenery.Spawn(bench, RouteScenery.Point(route, s - 4.2f, 6.2f, 0.15f, out _), turn, transform);
+                if (bench != null) RouteScenery.Spawn(bench, RouteScenery.Point(route, s - 6.5f, 6.2f, 0.15f, out _), turn, transform);
             }
+        }
+
+        /// <summary>
+        /// The pools of light under the street lamps, painted once into a small map of the city that the Toybox shader
+        /// reads at night: hundreds of lamps without a single extra light or draw call.
+        /// </summary>
+        void BuildLampMap(IReadOnlyList<float> stops, IRouteSource route)
+        {
+            const float Cell = 1.5f, Reach = 9f;
+            var plan = Plan.Masterplan;
+            float x0 = (float)plan.MinX - Reach, z0 = (float)plan.MinZ - Reach;
+            int w = Mathf.CeilToInt(((float)plan.MaxX + Reach - x0) / Cell), h = Mathf.CeilToInt(((float)plan.MaxZ + Reach - z0) / Cell);
+            var light = new byte[w * h];
+            void Pool(float x, float z)
+            {
+                int cx = (int)((x - x0) / Cell), cz = (int)((z - z0) / Cell), r = Mathf.CeilToInt(Reach / Cell);
+                for (int j = Math.Max(0, cz - r); j <= Math.Min(h - 1, cz + r); j++)
+                    for (int i = Math.Max(0, cx - r); i <= Math.Min(w - 1, cx + r); i++)
+                    {
+                        float dx = x0 + (i + 0.5f) * Cell - x, dz = z0 + (j + 0.5f) * Cell - z;
+                        float k = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dz * dz) / Reach);
+                        light[j * w + i] = (byte)Math.Max(light[j * w + i], (int)(255f * k * k));
+                    }
+            }
+            foreach (var prop in Plan.Props)
+                if (prop.Kind == PropKind.Lamp) Pool((float)prop.At.X, (float)prop.At.Z);
+            if (stops != null)
+                foreach (var s in stops) { var at = RouteScenery.Point(route, s, 5.4f, 0f, out _); Pool(at.x, at.z); }
+            _lampMap = new Texture2D(w, h, TextureFormat.R8, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            _lampMap.LoadRawTextureData(light);
+            _lampMap.Apply(false, true);
+            Shader.SetGlobalTexture("_TT_LampMap", _lampMap);
+            Shader.SetGlobalVector("_TT_LampRect", new Vector4(x0, z0, 1f / (w * Cell), 1f / (h * Cell)));
         }
 
         static void Tree(MeshData m, Prop p, float y)
@@ -216,7 +284,7 @@ namespace TerribleTransit.Game
         {
             var key = ((int)Math.Floor(p.X / TileM), (int)Math.Floor(p.Z / TileM));
             if (_tiles.TryGetValue(key, out var tile)) return tile;
-            tile = new Tile { Area = new Rect(key.Item1 * TileM, key.Item2 * TileM, TileM, TileM), Root = new GameObject($"Tile {key.Item1} {key.Item2}") };
+            tile = new Tile { Key = key, Area = new Rect(key.Item1 * TileM, key.Item2 * TileM, TileM, TileM), Root = new GameObject($"Tile {key.Item1} {key.Item2}") };
             tile.Root.transform.SetParent(transform, false);
             tile.Near = new GameObject("Near");
             tile.Near.transform.SetParent(tile.Root.transform, false);
@@ -254,15 +322,56 @@ namespace TerribleTransit.Game
 
         // ------------------------------------------------------------ level of detail
 
+        GameObject Upload(Tile tile, string name, MeshData data, bool shadows)
+        {
+            var go = Commit(name, data, _material, tile.Root.transform, shadows);
+            if (go != null) go.SetActive(false);
+            return go;
+        }
+
         GameObject Mesh(Tile tile, string name, List<BuildingSpec> buildings, List<Prop> trees, int lod)
         {
             if (buildings.Count == 0 && (trees == null || trees.Count == 0)) return null;
             var data = new MeshData();
             foreach (var b in buildings) Arch.Build(data, b, lod);
             if (trees != null) foreach (var t in trees) Tree(data, t, 0f);
-            var go = Commit(name, data, _material, tile.Root.transform, lod == 0);
-            if (go != null) go.SetActive(false);
-            return go;
+            return Upload(tile, name, data, false);
+        }
+
+        static MeshData SignData(List<SignSpec> signs, int lod)
+        {
+            var data = new MeshData();
+            foreach (var s in signs) Signage.Build(data, s, lod);
+            return data;
+        }
+
+        static MeshData DetailData(List<DetailSpec> details, int lod, bool flat)
+        {
+            var data = new MeshData();
+            foreach (var d in details) if (d.Flat == flat) StreetDetail.Build(data, d, lod);
+            return data;
+        }
+
+        /// <summary>Reads only what is fixed after assembly, so it may run off the main thread.</summary>
+        NearData BuildNear(Tile tile)
+        {
+            var around = new List<BuildingSpec>();
+            for (int i = -1; i <= 1; i++)
+                for (int j = -1; j <= 1; j++)
+                    if (_tiles.TryGetValue((tile.Key.Item1 + i, tile.Key.Item2 + j), out var t)) { around.AddRange(t.Generated); around.AddRange(t.Stands); }
+            var buildings = new MeshData();
+            foreach (var b in tile.Generated) Arch.Build(buildings, b, 0, Arch.PartyWallsOf(b, around));
+            return new NearData { Buildings = buildings, Signs = SignData(tile.Signs, 0), Details = DetailData(tile.Details, 0, false) };
+        }
+
+        static bool NeedsNear(Tile tile) => !tile.NearBuilt && (tile.Generated.Count > 0 || tile.Signs.Count > 0 || tile.Details.Count > 0);
+
+        void UploadNear(Tile tile, NearData data)
+        {
+            if (tile.Gen0 == null) tile.Gen0 = Upload(tile, "Buildings", data.Buildings, true);
+            if (tile.Sign0 == null) tile.Sign0 = Upload(tile, "Signs", data.Signs, true);
+            if (tile.Detail0 == null) tile.Detail0 = Upload(tile, "Street detail", data.Details, true);
+            tile.NearBuilt = true;
         }
 
         static void Show(GameObject go, bool on) { if (go != null && go.activeSelf != on) go.SetActive(on); }
@@ -280,9 +389,18 @@ namespace TerribleTransit.Game
         public int TileLevelAt(Vector3 worldPos) =>
             _tiles.TryGetValue(((int)Math.Floor(worldPos.x / TileM), (int)Math.Floor(worldPos.z / TileM)), out var t) ? t.Level : -1;
 
-        /// <summary>Sets every tile's detail for a viewpoint, building at most <paramref name="budget"/> detailed meshes.</summary>
-        public void Refresh(Vector3 view, int budget)
+        /// <summary>
+        /// Sets every tile's detail for a viewpoint. With <paramref name="wait"/> the close-up meshes are built before this
+        /// returns; otherwise at most one tile at a time is built on a worker thread and appears a moment later.
+        /// </summary>
+        public void Refresh(Vector3 view, bool wait)
         {
+            if (_pending != null && _pending.IsCompleted)
+            {
+                if (_pending.IsFaulted) { Debug.LogException(_pending.Exception); _pendingTile.NearBuilt = true; }     // do not retry for ever
+                else UploadNear(_pendingTile, _pending.Result);
+                _pending = null;
+            }
             int nearCount = 0, midCount = 0, farCount = 0;
             // Nearest first, so the budget goes to what the camera sees best.
             _order.Clear();
@@ -300,27 +418,29 @@ namespace TerribleTransit.Game
                 float near = tile.Level == 0 ? NearM + HysteresisM : NearM, mid = tile.Level >= 0 && tile.Level <= 1 ? MidM + HysteresisM : MidM;
                 int level = d <= near ? 0 : d <= mid ? 1 : 2;
 
-                if (level < 2)
+                if (level == 0 && NeedsNear(tile))
                 {
-                    bool missing = (tile.Gen0 == null && tile.Generated.Count > 0) || (level == 1 && tile.Stand0 == null && tile.Stands.Count > 0);
-                    if (missing && budget > 0)
-                    {
-                        budget--;
-                        if (tile.Gen0 == null) tile.Gen0 = Mesh(tile, "Buildings", tile.Generated, null, 0);
-                        if (level == 1 && tile.Stand0 == null) tile.Stand0 = Mesh(tile, "Stand-ins", tile.Stands, null, 0);
-                    }
+                    if (wait) UploadNear(tile, BuildNear(tile));
+                    else if (_pending == null) { _pendingTile = tile; var job = tile; _pending = Task.Run(() => BuildNear(job)); }
                 }
-                else if (d > KeepM) { Drop(ref tile.Gen0); Drop(ref tile.Stand0); }
+                if (d > KeepM) { Drop(ref tile.Gen0); Drop(ref tile.Sign0); Drop(ref tile.Detail0); tile.NearBuilt = false; }
 
-                bool far = level == 2 || (tile.Gen0 == null && tile.Generated.Count > 0);
-                if (far && tile.Gen1 == null) tile.Gen1 = Mesh(tile, "Buildings far", tile.Generated, null, 1);
-                bool standFar = level == 2 || (level == 1 && tile.Stand0 == null);
-                if (standFar && tile.Stand1 == null) tile.Stand1 = Mesh(tile, "Stand-ins far", tile.Stands, null, 1);
+                // Until the close-up meshes are ready the lighter ones stand in.
+                bool close = level == 0;
+                bool buildings = close && tile.Gen0 != null, signs = close && tile.Sign0 != null, details = close && tile.Detail0 != null;
+                if (!buildings && tile.Gen1 == null) tile.Gen1 = Mesh(tile, "Buildings far", tile.Generated, null, 1);
+                if (!close && tile.Stand1 == null) tile.Stand1 = Mesh(tile, "Stand-ins far", tile.Stands, null, 1);
+                if ((level == 1 || (close && !signs)) && !tile.Sign1Built) { tile.Sign1 = Upload(tile, "Signs far", SignData(tile.Signs, 1), false); tile.Sign1Built = true; }
+                if ((level == 1 || (close && !details)) && !tile.Detail1Built) { tile.Detail1 = Upload(tile, "Street detail far", DetailData(tile.Details, 1, false), false); tile.Detail1Built = true; }
+                if (level < 2 && !tile.PaintBuilt) { tile.Paint = Upload(tile, "Road paint", DetailData(tile.Details, 0, true), false); tile.PaintBuilt = true; }
 
-                Show(tile.Gen0, !far); Show(tile.Gen1, far);
-                Show(tile.Near, level == 0);
-                Show(tile.Woods, level != 0);
-                Show(tile.Stand0, level == 1 && !standFar); Show(tile.Stand1, level != 0 && standFar);
+                Show(tile.Gen0, buildings); Show(tile.Gen1, !buildings);
+                Show(tile.Sign0, signs); Show(tile.Sign1, level < 2 && !signs);
+                Show(tile.Detail0, details); Show(tile.Detail1, level < 2 && !details);
+                Show(tile.Paint, level < 2);
+                Show(tile.Near, close);
+                Show(tile.Woods, !close);
+                Show(tile.Stand1, !close);
                 tile.Level = level;
                 if (level == 0) nearCount++;
                 else if (level == 1) midCount++;
@@ -335,7 +455,8 @@ namespace TerribleTransit.Game
         {
             foreach (var mesh in _meshes) Destroy(mesh);
             _meshes.Clear();
-            Destroy(_material); Destroy(_water); Destroy(_palette);
+            Destroy(_material); Destroy(_water); Destroy(_palette); Destroy(_lampMap);
+            Shader.SetGlobalVector("_TT_LampRect", Vector4.zero);
         }
 
         void Update()
@@ -345,7 +466,7 @@ namespace TerribleTransit.Game
             _wait = Every;
             var camera = Target != null && Target.isActiveAndEnabled ? Target : Camera.main;
             if (camera == null && Camera.allCamerasCount > 0) camera = Camera.allCameras[0];
-            if (camera != null) Refresh(camera.transform.position, 1);
+            if (camera != null) Refresh(camera.transform.position, false);
         }
     }
 }

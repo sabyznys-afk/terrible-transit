@@ -191,10 +191,9 @@ namespace TerribleTransit.WN
         {
             var shader = Shader.Find("TerribleTransit/Toybox") ?? Shader.Find("Universal Render Pipeline/Lit");
             var m = new Material(shader) { name = "Megacity_Water_Mat", enableInstancing = true };
-            m.SetColor("_BaseColor", new Color(0.29f, 0.53f, 0.67f, 1f));
-            if (m.HasProperty("_Family")) m.SetFloat("_Family", 1f);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.28f);
-            if (m.HasProperty("_Rim")) m.SetFloat("_Rim", 0.1f);
+            // the deep body colour; the shader adds ripples and a restrained mirror of the sky (family 16)
+            m.SetColor("_BaseColor", new Color(0.075f, 0.235f, 0.31f, 1f));
+            if (m.HasProperty("_Family")) m.SetFloat("_Family", 16f);
             return m;
         }
 

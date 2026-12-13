@@ -68,7 +68,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(0, world.TileLevelAt(new Vector3(0f, 0f, 0f)), "route start tile is Near (level 0)");
 
             // Move viewpoint north to Z=1700 and step streaming: northern tiles become Near while route start turns Far.
-            world.Refresh(new Vector3(0f, 8f, 1700f), int.MaxValue);
+            world.Refresh(new Vector3(0f, 8f, 1700f), true);
             Assert.AreEqual(2, world.TileLevelAt(new Vector3(0f, 0f, 0f)), "route start deactivates to Far when camera is 1.7 km north");
             Assert.AreEqual(0, world.TileLevelAt(new Vector3(0f, 0f, 1700f)), "northern route end activates to Near");
 

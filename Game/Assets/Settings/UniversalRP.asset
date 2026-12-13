@@ -43,7 +43,7 @@ MonoBehaviour:
   m_ProbeVolumeSHBands: 1
   m_MainLightRenderingMode: 1
   m_MainLightShadowsSupported: 1
-  m_MainLightShadowmapResolution: 2048
+  m_MainLightShadowmapResolution: 4096
   m_AdditionalLightsRenderingMode: 1
   m_AdditionalLightsPerObjectLimit: 4
   m_AdditionalLightShadowsSupported: 0
@@ -54,13 +54,13 @@ MonoBehaviour:
   m_ReflectionProbeBlending: 1
   m_ReflectionProbeBoxProjection: 1
   m_ReflectionProbeAtlas: 1
-  m_ShadowDistance: 70
-  m_ShadowCascadeCount: 3
+  m_ShadowDistance: 150
+  m_ShadowCascadeCount: 4
   m_Cascade2Split: 0.25
   m_Cascade3Split: {x: 0.12, y: 0.38}
-  m_Cascade4Split: {x: 0.08, y: 0.22, z: 0.48}
-  m_CascadeBorder: 0.2
-  m_ShadowDepthBias: 0.8
+  m_Cascade4Split: {x: 0.07, y: 0.18, z: 0.42}
+  m_CascadeBorder: 0.15
+  m_ShadowDepthBias: 1
   m_ShadowNormalBias: 0.7
   m_AnyShadowsSupported: 1
   m_SoftShadowsSupported: 1

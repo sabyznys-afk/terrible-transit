@@ -14,9 +14,9 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
+  m_Fog: 1
   m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  m_FogMode: 3
+  m_FogMode: 1
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &1640123795
+--- !u!1 &706260025
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1640123797}
-  - component: {fileID: 1640123796}
+  - component: {fileID: 706260027}
+  - component: {fileID: 706260026}
   m_Layer: 0
   m_Name: DemoGame
   m_TagString: Untagged
@@ -136,13 +136,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1640123796
+--- !u!114 &706260026
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1640123795}
+  m_GameObject: {fileID: 706260025}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e46695a19b2f68d47ba7ca40a5092193, type: 3}
@@ -309,17 +309,20 @@ MonoBehaviour:
   BusStopPrefab: {fileID: 1342769161344406181, guid: 113abc74bb0be1644a4ad48174203ec1, type: 3}
   StreetLayout: {fileID: 4900000, guid: 56d301a7d1e6f6c46a469879897ba685, type: 3}
   ToyboxSkyMaterial: {fileID: 2100000, guid: 21874a06a9010044aa87784beff22039, type: 2}
+  ToyboxRainMaterial: {fileID: 2100000, guid: 000cc8c5a04ee1a4bb02dcb62cf9d557, type: 2}
+  ToyboxSplashMaterial: {fileID: 2100000, guid: a99f43a8d0b253148821341fe3329670, type: 2}
+  ToyboxGradeProfile: {fileID: 11400000, guid: 4ffb571594d82bb488d17649f1ce9c7e, type: 2}
   BusLayoutData: {fileID: 4900000, guid: 90e743f1bf8a7c54d8c35b1c1a06ab15, type: 3}
   SpeedLimitMps: 13.9
   RoadEvents: 1
   RagdollPassengers: 1
---- !u!4 &1640123797
+--- !u!4 &706260027
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1640123795}
+  m_GameObject: {fileID: 706260025}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -332,4 +335,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1640123797}
+  - {fileID: 706260027}

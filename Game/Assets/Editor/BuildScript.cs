@@ -37,6 +37,13 @@ namespace TerribleTransit.Build
                 .OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<GameObject>(p.Replace('\\', '/'))).Where(p => p != null).ToArray();
             game.BusStopPrefab = Prefab(ArtDir + "/Prefabs/Benchmarks/BM_BusStop.prefab");
             game.ToyboxSkyMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/Weather/TT_Sky.mat");
+            // referenced by the scene so a player build keeps the rain shader and the post-processing variants
+            game.ToyboxRainMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/Weather/TT_Rain.mat");
+            game.ToyboxSplashMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/Weather/TT_Splash.mat");
+            game.ToyboxGradeProfile = AssetDatabase.LoadAssetAtPath<ScriptableObject>(ArtDir + "/Weather/TT_Grade.asset");
+            if (game.ToyboxSkyMaterial == null || game.ToyboxRainMaterial == null || game.ToyboxSplashMaterial == null || game.ToyboxGradeProfile == null) throw new System.Exception("demo scene: missing weather assets");
+            // the scene itself has fog on, so the player keeps the linear fog variants
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
             if (game.StreetLayout == null || game.StreetModules.Length == 0) throw new System.Exception("demo scene: missing street art");
             if (game.RouteChunks.Length == 0 || game.RouteChunks.Any(c => c == null) || game.StringsEn == null || game.StringsCs == null) throw new System.Exception("demo scene: missing route or string assets");
             EditorSceneManager.SaveScene(scene, ScenePath);
