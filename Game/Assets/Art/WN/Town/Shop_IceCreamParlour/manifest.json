@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_IceCreamParlour.fbx",
-   "bytes": 76044,
-   "sha256": "e702bcfbf0f3c81a8c57dc0b292561fd803c9fa23bbb751d18b8a24825ce8145"
+   "bytes": 76316,
+   "sha256": "125a4f25174fe9aa09cbb1d4ac523c29b3c908d757cf69d59853a1b9bce87cc1"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,8 +16,8 @@
  ],
  "triangles": {
   "LOD0": 1493,
-  "LOD1": 320,
-  "LOD2": 40
+  "LOD1": 336,
+  "LOD2": 38
  },
  "materials": [
   "tt_toy",

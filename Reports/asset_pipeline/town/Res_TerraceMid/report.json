@@ -3,8 +3,8 @@
  "blender": "5.3.0",
  "triangles": {
   "LOD0": 1357,
-  "LOD1": 381,
-  "LOD2": 40
+  "LOD1": 397,
+  "LOD2": 38
  },
  "materials": [
   "tt_toy"

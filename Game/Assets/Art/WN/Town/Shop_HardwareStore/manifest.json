@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_HardwareStore.fbx",
-   "bytes": 74732,
-   "sha256": "b526f3e7091b5e6fe046a6a89143a93713945637039e5fc169cb72a07b4ba206"
+   "bytes": 75004,
+   "sha256": "f82be2707a44f93c8beeecd03e6ef67bcc8d1f578ec30a1dadad1cd2172544d0"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,8 +16,8 @@
  ],
  "triangles": {
   "LOD0": 1477,
-  "LOD1": 330,
-  "LOD2": 40
+  "LOD1": 346,
+  "LOD2": 38
  },
  "materials": [
   "tt_toy",

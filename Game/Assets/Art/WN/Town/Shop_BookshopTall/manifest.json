@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_BookshopTall.fbx",
-   "bytes": 90556,
-   "sha256": "6f209190f2e4e0c77b68ad2400fecf5edd18e3c1e8f39abc3465b4262c9b2aef"
+   "bytes": 90844,
+   "sha256": "2b7c289d5b36cac5435ec6031e107ae987ee30199d3bb7ee9e15030ad0b058d1"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,8 +16,8 @@
  ],
  "triangles": {
   "LOD0": 2276,
-  "LOD1": 412,
-  "LOD2": 40
+  "LOD1": 428,
+  "LOD2": 38
  },
  "materials": [
   "tt_toy",

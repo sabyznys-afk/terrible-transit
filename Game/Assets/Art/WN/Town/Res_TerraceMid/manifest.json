@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Res_TerraceMid.fbx",
-   "bytes": 62364,
-   "sha256": "46256771a92ac440eac0d0bc59246324c12820ff4a4e097b7975b7972af2a4da"
+   "bytes": 62716,
+   "sha256": "c923baf3ac1a154b88e2911e4e9c87b92da5517e1b4d10a12434a37c952c86a3"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,8 +16,8 @@
  ],
  "triangles": {
   "LOD0": 1357,
-  "LOD1": 381,
-  "LOD2": 40
+  "LOD1": 397,
+  "LOD2": 38
  },
  "materials": [
   "tt_toy"

@@ -2,9 +2,9 @@
  "asset": "Civic_School",
  "blender": "5.3.0",
  "triangles": {
-  "LOD0": 2257,
-  "LOD1": 440,
-  "LOD2": 38
+  "LOD0": 2259,
+  "LOD1": 442,
+  "LOD2": 36
  },
  "materials": [
   "tt_toy"

@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Res_CottageDetached.fbx",
-   "bytes": 53100,
-   "sha256": "b3bb29d3568243f0862b31b4938942fd173a548122066c400bc4eef2061c31dc"
+   "bytes": 53404,
+   "sha256": "aa2acda85fc48acb308110cd88937c274fd86040ccc6fb5b83675d71db0796ee"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 908,
-  "LOD1": 245,
+  "LOD1": 261,
   "LOD2": 18
  },
  "materials": [

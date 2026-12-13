@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Res_SemiDetachedGable.fbx",
-   "bytes": 62828,
-   "sha256": "0516a24e893a393e1dd858b1a61e55643d309d44a03740bc6b02acd301401928"
+   "bytes": 62876,
+   "sha256": "c01eb30ce09a659ea84516649b3782b5f179ab4ddefcfc4a359e90fc945781b8"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -17,7 +17,7 @@
  "triangles": {
   "LOD0": 1410,
   "LOD1": 294,
-  "LOD2": 36
+  "LOD2": 34
  },
  "materials": [
   "tt_toy"

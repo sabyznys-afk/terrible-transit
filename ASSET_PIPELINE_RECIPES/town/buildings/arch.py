@@ -818,7 +818,9 @@ def pitched_roof(m, t0, t1, half, eave_z, ridge_z, colour, axis="x", courses=4, 
     def build(prof):
         prof = ccw(prof)
         if axis == "x":
-            extrude_x(m, [(centre + s, z) for s, z in prof], t0, t1, colour)
+            # Far away the two slabs meet at the ridge: the faces between them are never seen.
+            hidden = [i for i in range(len(prof)) if m.lod == 2 and prof[i][0] == 0.0 and prof[(i + 1) % len(prof)][0] == 0.0]
+            extrude_x(m, [(centre + s, z) for s, z in prof], t0, t1, colour, skip=hidden)
         else:
             extrude_y(m, [(centre + s, z) for s, z in prof], t0, t1, colour, back=True)
 

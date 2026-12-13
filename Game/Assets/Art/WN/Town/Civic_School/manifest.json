@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Civic_School.fbx",
-   "bytes": 82972,
-   "sha256": "30dbe7029ecd5585c5adea633a2a48466fb1b9f7a5b4175552c32004e16a46dc"
+   "bytes": 83196,
+   "sha256": "dd5d3c957f32fba1dbb6f3296be134055487fe3620c8d46067d6b3209ad9ef1c"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -15,9 +15,9 @@
   }
  ],
  "triangles": {
-  "LOD0": 2257,
-  "LOD1": 440,
-  "LOD2": 38
+  "LOD0": 2259,
+  "LOD1": 442,
+  "LOD2": 36
  },
  "materials": [
   "tt_toy"
