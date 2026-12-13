@@ -17,6 +17,7 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class DemoGame : MonoBehaviour
     {
+        public IRouteSource Route => _route;
         public TextAsset[] RouteChunks; public TextAsset StringsEn, StringsCs;
         public Material RoadMaterial, GroundMaterial;
         public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules, TownPrefabs; public GameObject BusStopPrefab; public TextAsset StreetLayout;
@@ -122,7 +123,7 @@ namespace TerribleTransit.Game
             return null;
         }
 
-        RouteSource _route; LocalizationService _loc; DriverInputBehaviour _input; GameObject _world;
+        RouteSource _route; CityWorld _city; LocalizationService _loc; DriverInputBehaviour _input; GameObject _world;
         List<float> _stopDistances; float _speed;
         Vector3 _prevPos, _curPos; Quaternion _prevRot, _curRot;
         readonly Dictionary<ulong, string> _names = new Dictionary<ulong, string>();
@@ -149,7 +150,7 @@ namespace TerribleTransit.Game
             _own = new OwnWalk(CrewWorld);
             FindStops();
             if (TownPrefabs != null && TownPrefabs.Length > 0)
-                MegacityRouteWorld.Build(_route, _stopDistances, TownPrefabs, BusStopPrefab, RoadMaterial, GroundMaterial);
+                _city = CityWorld.Build(_route, _stopDistances, TownPrefabs, BusStopPrefab);
             else
                 RouteScenery.Build(_route, _stopDistances, StreetLayout.text, StreetModules, RoadMaterial, GroundMaterial);
 
@@ -173,6 +174,9 @@ namespace TerribleTransit.Game
             SpawnBus(input: PlayerControls());
             Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
             Menu = gameObject.AddComponent<MenuController>(); Menu.Init(this, _loc);
+            if (_city != null) _city.Target = Camera;
+            var shots = CityShots.RequestedFolder();
+            if (shots != null && _city != null) { var rig = gameObject.AddComponent<CityShots>(); rig.Game = this; rig.World = _city; rig.Folder = shots; }
             var report = PerfProbe.RequestedReport();
             if (report != null) { var probe = gameObject.AddComponent<PerfProbe>(); probe.Game = this; probe.ReportPath = report; }
         }
@@ -217,6 +221,7 @@ namespace TerribleTransit.Game
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
             FillView();
             PlaceCamera(true);
+            if (_city != null) { _city.Target = Camera; _city.Refresh(Camera.transform.position, int.MaxValue); }
         }
 
         /// <summary>Start the route again with whatever input is in use.</summary>

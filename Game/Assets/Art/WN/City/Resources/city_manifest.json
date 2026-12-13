@@ -1,0 +1,17 @@
+{
+  "seed": 10001,
+  "generatorVersion": "1.0.0",
+  "masterplanVersion": "A-1",
+  "assetCatalogHash": "e7e5351cc6880080",
+  "planHash": "40ad3e12c69f8395",
+  "density": 1,
+  "heightScale": 1,
+  "maxStreetTrees": 2600,
+  "maxParkedCars": 260,
+  "roads": 617,
+  "blocks": 627,
+  "buildings": 5684,
+  "prefabBuildings": 314,
+  "landmarks": 14,
+  "props": 4117
+}
