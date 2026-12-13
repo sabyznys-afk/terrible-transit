@@ -1,11 +1,13 @@
 {"gpu":"NVIDIA GeForce RTX 4060","cpu":"12th Gen Intel(R) Core(TM) i5-12400F","width":1920,"height":1080,"developmentBuild":true,"crowd":40,"crew":8,"views":[
- {"view":"gameplay_chase","frames":300,"medianMs":8.48,"p95Ms":10.06,"worstMs":10.58,"batches":null,"drawCalls":null,"setPass":40,"triangles":1414521,"memoryMB":923,"weather":"sunny"},
- {"view":"cabin_first_person","frames":300,"medianMs":7.24,"p95Ms":8.80,"worstMs":9.34,"batches":null,"drawCalls":null,"setPass":41,"triangles":1028932,"memoryMB":1033,"weather":"sunny"},
- {"view":"stop_with_crowd","frames":300,"medianMs":9.00,"p95Ms":10.48,"worstMs":11.00,"batches":null,"drawCalls":null,"setPass":41,"triangles":1328772,"memoryMB":1040,"weather":"sunny"},
- {"view":"street_long","frames":300,"medianMs":6.22,"p95Ms":8.31,"worstMs":9.56,"batches":null,"drawCalls":null,"setPass":43,"triangles":1029517,"memoryMB":1090,"weather":"sunny"},
- {"view":"gameplay_chase_rain","frames":300,"medianMs":8.29,"p95Ms":9.88,"worstMs":10.84,"batches":null,"drawCalls":null,"setPass":41,"triangles":1353645,"memoryMB":1098,"weather":"rain"},
- {"view":"street_long_rain","frames":300,"medianMs":5.84,"p95Ms":8.10,"worstMs":9.31,"batches":null,"drawCalls":null,"setPass":44,"triangles":1032238,"memoryMB":1124,"weather":"rain"},
- {"view":"gameplay_chase_fog","frames":300,"medianMs":10.48,"p95Ms":11.89,"worstMs":12.31,"batches":null,"drawCalls":null,"setPass":40,"triangles":1691405,"memoryMB":1124,"weather":"fog"},
- {"view":"town_square","frames":300,"medianMs":1.82,"p95Ms":2.65,"worstMs":3.43,"batches":null,"drawCalls":null,"setPass":32,"triangles":163897,"memoryMB":1098,"weather":"sunny"},
- {"view":"residential_street","frames":300,"medianMs":1.93,"p95Ms":2.92,"worstMs":4.02,"batches":null,"drawCalls":null,"setPass":33,"triangles":193822,"memoryMB":1097,"weather":"sunny"}
+ {"view":"gameplay_chase","frames":300,"medianMs":9.04,"p95Ms":9.94,"worstMs":10.60,"batches":null,"drawCalls":null,"setPass":40,"triangles":1608533,"memoryMB":911,"weather":"sunny"},
+ {"view":"cabin_first_person","frames":300,"medianMs":7.38,"p95Ms":8.30,"worstMs":9.51,"batches":null,"drawCalls":null,"setPass":41,"triangles":1209713,"memoryMB":1023,"weather":"sunny"},
+ {"view":"stop_with_crowd","frames":300,"medianMs":9.11,"p95Ms":9.69,"worstMs":10.42,"batches":null,"drawCalls":null,"setPass":41,"triangles":1509978,"memoryMB":1030,"weather":"sunny"},
+ {"view":"street_long","frames":300,"medianMs":6.10,"p95Ms":8.20,"worstMs":9.78,"batches":null,"drawCalls":null,"setPass":43,"triangles":1265625,"memoryMB":1061,"weather":"sunny"},
+ {"view":"gameplay_chase_rain","frames":300,"medianMs":8.66,"p95Ms":9.75,"worstMs":16.24,"batches":null,"drawCalls":null,"setPass":41,"triangles":1547604,"memoryMB":1063,"weather":"rain"},
+ {"view":"street_long_rain","frames":300,"medianMs":6.32,"p95Ms":8.65,"worstMs":11.47,"batches":null,"drawCalls":null,"setPass":44,"triangles":1268498,"memoryMB":1108,"weather":"rain"},
+ {"view":"gameplay_chase_fog","frames":300,"medianMs":11.15,"p95Ms":12.27,"worstMs":32.55,"batches":null,"drawCalls":null,"setPass":40,"triangles":1885534,"memoryMB":1110,"weather":"fog"},
+ {"view":"town_square","frames":300,"medianMs":2.06,"p95Ms":2.99,"worstMs":3.72,"batches":null,"drawCalls":null,"setPass":32,"triangles":343786,"memoryMB":1109,"weather":"sunny"},
+ {"view":"residential_street","frames":300,"medianMs":1.94,"p95Ms":2.66,"worstMs":3.26,"batches":null,"drawCalls":null,"setPass":36,"triangles":406565,"memoryMB":1104,"weather":"sunny"},
+ {"view":"megacity_aerial","frames":300,"medianMs":4.27,"p95Ms":5.21,"worstMs":11.82,"batches":null,"drawCalls":null,"setPass":40,"triangles":507410,"memoryMB":1103,"weather":"sunny"},
+ {"view":"skyline_vista","frames":300,"medianMs":2.23,"p95Ms":3.12,"worstMs":3.70,"batches":null,"drawCalls":null,"setPass":36,"triangles":441295,"memoryMB":1099,"weather":"sunny"}
 ]}

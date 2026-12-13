@@ -3,19 +3,19 @@
  "blender": "5.3.0",
  "objects": [
   {
-   "name": "body_LOD1",
-   "triangles": 1119,
+   "name": "body",
+   "triangles": 2424,
    "materials": [
     "tt_passenger"
    ],
    "uv": true,
    "min": [
-    -0.739,
-    -0.279,
+    -0.736,
+    -0.2814,
     -0.0
    ],
    "max": [
-    0.739,
+    0.736,
     0.2734,
     1.55
    ],
@@ -118,31 +118,6 @@
     1.3167,
     0.1609,
     1.2038
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "body",
-   "triangles": 2424,
-   "materials": [
-    "tt_passenger"
-   ],
-   "uv": true,
-   "min": [
-    -0.736,
-    -0.2814,
-    -0.0
-   ],
-   "max": [
-    0.736,
-    0.2734,
-    1.55
    ],
    "scale": [
     1.0,
@@ -378,6 +353,31 @@
    "collider": false
   },
   {
+   "name": "body_LOD1",
+   "triangles": 1119,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.739,
+    -0.279,
+    -0.0
+   ],
+   "max": [
+    0.739,
+    0.2734,
+    1.55
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
    "name": "face_angry",
    "triangles": 182,
    "materials": [
@@ -479,9 +479,9 @@
   }
  ],
  "lod0_objects": [
+  "body",
   "glasses",
   "prop",
-  "body",
   "face_calm",
   "hair_a"
  ],

@@ -79,6 +79,14 @@ Previous regression checks on `agent/G/G01-benchmarks` (`2c1bbea3`):
 | `net_smoke.py`, with and without 5 % loss | pass |
 | `Tools/Validation/run_all.py` | 7/7 pass on 2026-12-13 (incl. 52/52 `.NET` contract tests) |
 
+## 4b. Megacity World Expansion performance and regression (2026-12-13)
+
+Measured on `agent/G/G01-megacity-expansion` (`Documentation/MEGACITY_WORLD_ARCHITECTURE.md`), RTX 4060 + i5-12400F, Windows 11 Development builds (`40` passengers + `8` crew):
+- **`TTBenchmarks.exe` (`1920x1080`, `performance_1080p.json`):** `gameplay_chase` **9.04 ms** (`1,608,533` tris), `cabin_first_person` **7.38 ms**, `stop_with_crowd` **9.11 ms**, `street_long` **6.10 ms**, `gameplay_chase_rain` **8.66 ms**, `street_long_rain` **6.32 ms**, `gameplay_chase_fog` **11.15 ms** (`1,885,534` tris), `town_square` **2.06 ms**, `residential_street` **1.94 ms**, `megacity_aerial` **4.27 ms**, `skyline_vista` **2.23 ms** (`SetPass` `32–44`; `batches`/`drawCalls` `null`).
+- **`TTBenchmarks.exe` (`3440x1440`, `performance.json`):** `gameplay_chase` **10.49 ms** (`1,633,898` tris), `cabin_first_person` **9.39 ms**, `stop_with_crowd` **10.78 ms**, `street_long` **7.17 ms**, `gameplay_chase_rain` **10.32 ms**, `street_long_rain` **7.36 ms**, `gameplay_chase_fog` **12.76 ms** (`1,957,032` tris), `town_square` **3.32 ms**, `residential_street` **3.31 ms**, `megacity_aerial` **4.62 ms**, `skyline_vista` **5.47 ms**.
+- **`TerribleTransit.exe` (`Demo.unity`, `RouteA_DowntownLoop`, `30.00 s`, `352.94 m`):** `1920x1080` (`demo_megacity_perf_1080p.json`): **7.63 ms** median / `7.77 ms` mean (`p95 9.74 ms`, `setPass 132`, `2,886,522` tris); `3440x1440` (`demo_megacity_perf_3440.json`): **8.09 ms** median / `8.20 ms` mean (`p95 9.18 ms`, `setPass 123`, `2,954,982` tris).
+- **Regression runs:** `BenchmarkBuilder.RunAll` exited `0` (`unity_validation.json` & `town_crew_validation.json` `failedChecks: 0`); EditMode `598/599` (`0` failed, `1` skipped); PlayMode `155/156` (1 intermittent `CrewWalkPlayModeTests` 15 mm timeout, rerun `18/18` passed; `DemoScenePlayModeTests` `1/1` passed); `validate_assets.py --lod-copies` `4/4`; `verify_toolchain.py --assets-only` `122/122`; `run_all.py` `7/7`.
+
 The first PlayMode run had one failure:
 `CrewWalkPlayModeTests.Doors_Let_Crew_Out_Only_While_Open_And_A_Departing_Bus_Has_Them_Back_Inside` timed out 6 mm short of
 its limit. The rerun passed with the same code. The cause is not known; treat it as possibly unreliable.

@@ -10,6 +10,7 @@ All sources are scripts in this repository. No external models, textures, motion
 
 | Family (`Game/Assets/Art/WN/`) | Source | Tools that made it (licence) | Third-party content in the output | Commercial use (our reading) | Stage |
 |---|---|---|---|---|---|
+| Megacity 4-layer procedural urban/topography wrapper (`Megacity/`) | `Game/Assets/Art/WN/Runtime/MegacityGeography.cs` & `MegacityRouteWorld.cs` | Unity procedural mesh + `TerribleTransit/Toybox` palette | none; built from approved Toybox palette & 111 Town modules | ours | candidate, showcase + `Demo.unity` route (`MEGACITY_WORLD_ARCHITECTURE.md`) |
 | Bus (12 m, 33 seats) | `ASSET_PIPELINE_RECIPES/bus` | Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL) | none found | likely ours; not legally reviewed | superseded (DR-0004), not in the demo |
 | City bus 14.5 m (`CityBus14`) | `ASSET_PIPELINE_RECIPES/city_bus_14m5` | Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL) | none found | likely ours; not legally reviewed | in demo |
 | Passengers, 8 (`Passengers`) | `ASSET_PIPELINE_RECIPES/passengers_g01` | Blender (GPL), own script | none found | likely ours; not legally reviewed | in demo |
