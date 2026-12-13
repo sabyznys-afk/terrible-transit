@@ -242,7 +242,7 @@ def meshes(body, arm, material, suffix=""):
                 uv[loop].uv = (u + 0.2 / GRID * math.cos(angle), v + 0.2 / GRID * math.sin(angle))
         surfaces.set_family(mesh, [FAMILIES[index] for _, index in faces])
         mesh.shade_smooth()
-        mesh.set_sharp_from_angle(angle=math.radians(50))
+        mesh.set_sharp_from_angle(angle=math.radians(62))      # ring steps at shoulders and hips stay round
         obj = bpy.data.objects.new(group, mesh)
         bpy.context.scene.collection.objects.link(obj)
         by_bone, blended = {}, []
@@ -332,8 +332,8 @@ def clips(h):
                               (45, dict(arms_l=(-8, 32, 95), arms_r=(-8, 32, 95), spine=10, head=10, turn=14)), (60, dict(arms_l=(-8, 32, 95), arms_r=(-8, 32, 95), spine=8, head=10))]),
         "fall": (False, [(0, stand), (6, dict(tip=-20, arms_l=(40, 70, 30), arms_r=(40, 70, 30), legs_l=(20, 15), legs_r=(5, 10), hips=(0, 0.08, -0.08))),
                          (16, dict(tip=-80, head=8, arms_l=(70, 80, 40), arms_r=(70, 80, 40), legs_l=(60, 55), legs_r=(35, 40), hips=(0, 0.35, -(0.445 * h - 0.22)))),
-                         (24, dict(tip=-88, head=20, arms_l=(10, 70, 10), arms_r=(10, 70, 10), legs_l=(20, 20), legs_r=(5, 10), hips=(0, 0.42, -(0.445 * h - 0.14))))]),
-        "get_up": (False, [(0, dict(tip=-88, head=20, arms_l=(10, 70, 10), arms_r=(10, 70, 10), legs_l=(20, 20), legs_r=(5, 10), hips=(0, 0.42, -(0.445 * h - 0.14)))),
+                         (24, dict(tip=-86, head=36, spine=8, arms_l=(10, 70, 10), arms_r=(10, 70, 10), legs_l=(20, 20), legs_r=(5, 10), hips=(0, 0.42, -(0.445 * h - 0.14))))]),
+        "get_up": (False, [(0, dict(tip=-86, head=36, spine=8, arms_l=(10, 70, 10), arms_r=(10, 70, 10), legs_l=(20, 20), legs_r=(5, 10), hips=(0, 0.42, -(0.445 * h - 0.14)))),
                            (14, dict(tip=-25, spine=35, arms_l=(40, 20, 30), arms_r=(40, 20, 30), legs_l=(85, 110), legs_r=(70, 100), hips=(0, 0.2, -(0.445 * h - 0.30)))),
                            (28, dict(spine=30, legs_l=(65, 95), legs_r=(-10, 95), arms_l=(30, 10, 30), arms_r=(30, 10, 30), hips=(0, 0.05, -0.18))), (40, stand)]),
     }
@@ -377,18 +377,20 @@ class Sole:
         self.j, self.k = j, a["h"] / ARCHETYPES[REF]["h"]
         names = [b for b, _, _ in BONES]
         verts = [v for group, (vs, _) in body.parts.items() if group in ("body", "hair_a", "hair_b") for v in vs]
+        worn = len(verts)          # after these: the bags on the hips, which only matter when somebody lies on them
+        verts += [v for v in body.parts.get("prop", ([], []))[0] if v[1] == "Hips"]
         self.co = np.array([(*co, 1.0) for co, _ in verts])
         self.w = np.zeros((len(verts), len(names)))
         for i, (_, bone) in enumerate(verts):
             for b, w in (bone.items() if isinstance(bone, dict) else ((bone, 1.0),)):
                 self.w[i, names.index(b)] = w
-        self.names = names
+        self.names, self.worn = names, worn
 
-    def lowest(self, arguments):
+    def lowest(self, arguments, bags=False):
         hips = tuple(v * self.k for v in arguments["hips"])
         posed = gertrude.Pose(self.j, BONES, pose, dict(arguments, hips=hips))
         rows = np.array([list(posed.m[b][2]) for b in self.names])
-        return float((self.w * (self.co @ rows.T)).sum(axis=1).min())
+        return float((self.w * (self.co @ rows.T)).sum(axis=1)[:None if bags else self.worn].min())
 
 
 def everybody():
@@ -408,7 +410,7 @@ def grounded_clips():
         frames = every_frame(frames)
         grounded = []
         for frame, arguments in frames:
-            need = max(-s.lowest(arguments) / s.k for s in soles) + 0.002
+            need = max(-s.lowest(arguments, name in ("fall", "get_up")) / s.k for s in soles) + 0.002
             if name in HALF_SEATED:
                 need = max(0.0, need)
             x, y, z = arguments["hips"]

@@ -17,8 +17,8 @@ SEG = (dict(torso=16, arm=9, leg=9, hand=(8, 5), head=(18, 10), ear=(7, 4), disc
        dict(torso=10, arm=6, leg=5, hand=(6, 4), head=(11, 7), ear=(5, 3), disc=6, tube=4),
        dict(torso=8, arm=4, leg=4, hand=(5, 3), head=(8, 5), ear=(4, 3), disc=5, tube=3))
 # heights of the torso rings as fractions of the body height, and the rings each level keeps
-TORSO_Z = (0.398, 0.422, 0.465, 0.520, 0.588, 0.655, 0.712, 0.744, 0.766)
-TORSO_KEEP = (tuple(range(9)), (0, 2, 3, 5, 6, 8), (0, 2, 5, 8))
+TORSO_Z = (0.408, 0.430, 0.465, 0.520, 0.588, 0.655, 0.712, 0.744, 0.766)
+TORSO_KEEP = (tuple(range(9)), (0, 2, 3, 5, 6, 8), (0, 2, 6, 8))
 SEAT_FLOOR = 0.012          # the bus floor lies about 1 cm above a seat anchor
 ARM_FAT, LEG_FAT = 1.10, 1.14   # toy limbs: chunkier than the spec's base radii
 CUSHION = 0.452             # top of the seat cushion above the anchor: clothes are pressed flat onto it
@@ -45,9 +45,10 @@ class Torso:
         h, u = spec["h"], spec["h"] / 1.75
         hip, waist, chest, shoulder = (v * u for v in spec["torso"])
         fh, belly, cf, back = (v * u for v in spec["depth"])
-        rows = [(hip * 0.72, fh * 0.66, back * 0.72), (hip * 0.96, fh * 0.93, back * 0.96), (hip, fh, back), (waist, belly, back * 0.92),
+        leg = spec["leg"] * u * LEG_FAT
+        rows = [(hip * 0.66, min(fh * 0.60, leg * 0.70), min(back * 0.66, leg * 0.74)), (hip * 0.96, min(fh * 0.93, leg * 1.04), min(back * 0.96, leg * 1.06)), (hip, fh, back), (waist, belly, back * 0.92),
                 ((waist + chest) / 2 * 1.01, (belly + cf) / 2, back * 0.96), (chest, cf, back), (shoulder, cf * 0.84, back * 0.92),
-                (shoulder * 0.70, cf * 0.62, back * 0.70), (0.074 * u, 0.068 * u, 0.068 * u)]
+                (shoulder * 0.80, cf * 0.66, back * 0.74), (0.074 * u, 0.068 * u, 0.068 * u)]
         stoop = spec["stoop"]
         centre = [(0.45 * h, 0.0), (j["Chest"].z, -stoop * 0.4), (j["Neck"].z, -stoop)]
         self.keep = TORSO_KEEP[lod]
@@ -203,28 +204,29 @@ def arms_and_hands(kit, spec, c, j, lod):
         sx, ex, wx = (abs(j[f"{n}{s}"].x) for n in ("UpperArm", "LowerArm", "Hand"))
         sh, up, low, hand = f"Shoulder{s}", f"UpperArm{s}", f"LowerArm{s}", f"Hand{s}"
         rc = spec.get("cuff", 1.0)
-        path = [(sx - 0.070 * u, r0 * 0.62, {sh: 0.8, up: 0.2}), (sx - 0.012, r0 * 0.96, {sh: 0.5, up: 0.5}), (sx + 0.070 * u, r0 * 1.02, up),
-                (ex - 0.048 * u, r0 * 0.88, {up: 0.85, low: 0.15}), (ex, r0 * 0.86, {up: 0.5, low: 0.5}), (ex + 0.048 * u, r0 * 0.86, {up: 0.15, low: 0.85}),
-                (wx - 0.058 * u, r0 * 0.72, low), (wx - 0.055 * u, r0 * 0.94 * rc, low), (wx - 0.006, r0 * 0.90 * rc, {low: 0.6, hand: 0.4}),
-                (wx + 0.004, r0 * 0.50, {low: 0.5, hand: 0.5})]
-        colours = ["top", "top", "top", "top", "top", "top", "cuff", "cuff", "cuff"]
+        path = [(sx - 0.085 * u, r0 * 0.40, {sh: 0.9, up: 0.1}), (sx - 0.045 * u, r0 * 0.74, {sh: 0.7, up: 0.3}), (sx + 0.004, r0 * 0.94, {sh: 0.3, up: 0.7}),
+                (sx + 0.066 * u, r0 * 1.00, up), (ex - 0.048 * u, r0 * 0.88, {up: 0.85, low: 0.15}), (ex, r0 * 0.86, {up: 0.5, low: 0.5}),
+                (ex + 0.048 * u, r0 * 0.86, {up: 0.15, low: 0.85}), (wx - 0.058 * u, r0 * 0.72, low), (wx - 0.055 * u, r0 * 0.94 * rc, low),
+                (wx - 0.006, r0 * 0.90 * rc, {low: 0.6, hand: 0.4}), (wx + 0.004, r0 * 0.50, {low: 0.5, hand: 0.5})]
+        colours = ["top"] * 7 + ["cuff"] * 3
         if short == "short":
-            path[3] = (ex - 0.070 * u, r0 * 0.98, {up: 0.85, low: 0.15})
-            path[4] = (ex - 0.066 * u, r0 * 0.76, {up: 0.7, low: 0.3})
-            colours = ["top", "top", "top", "cuff", "skin", "skin", "skin", "skin", "skin"]
-            path[5:] = [(ex + 0.02 * u, r0 * 0.74, {up: 0.3, low: 0.7}), (wx - 0.10 * u, r0 * 0.68, low), (wx - 0.050 * u, r0 * 0.56, low),
+            path[4] = (ex - 0.070 * u, r0 * 0.98, {up: 0.85, low: 0.15})
+            path[5] = (ex - 0.066 * u, r0 * 0.76, {up: 0.7, low: 0.3})
+            colours = ["top"] * 4 + ["cuff"] + ["skin"] * 5
+            path[6:] = [(ex + 0.02 * u, r0 * 0.74, {up: 0.3, low: 0.7}), (wx - 0.10 * u, r0 * 0.68, low), (wx - 0.050 * u, r0 * 0.56, low),
                         (wx - 0.006, r0 * 0.54, {low: 0.6, hand: 0.4}), (wx + 0.004, r0 * 0.36, {low: 0.5, hand: 0.5})]
-        keep = (range(10), (0, 1, 3, 4, 5, 6, 7, 8, 9), (0, 1, 4, 8))[lod]
-        if lod == 1:
-            keep = (0, 1, 3, 5, 6, 7, 9)
+        keep = (tuple(range(11)), (0, 2, 4, 6, 7, 8, 10), (0, 2, 5, 9))[lod]
         path = [path[i] for i in keep]
-        cols = [colours[min(i, 8)] for i in list(keep)[:-1]]
+        cols = [colours[min(i, 9)] for i in keep[:-1]]
         n = L["arm"]
         outs = [0.0 if x < sx + 0.05 else out_by for x, _, _ in path]
-        rings = [[Vector((k * x, y + r * math.cos(TAU * i / n), z + o - (0.016 * u if x < sx + 0.02 else 0.0) + r * math.sin(TAU * i / n))) for i in range(n)]
-                 for (x, r, _), o in zip(path, outs)]
+        # "up" in the T-pose is "outwards" when the arm hangs: the first rings sit low, inside the shoulder
+        sunk = [r0 * (0.62 if x < sx - 0.06 * u else 0.52 if x < sx - 0.02 * u else 0.36 if x < sx + 0.02 else 0.14 if x < sx + 0.09 * u else 0.0)
+                for x, _, _ in path]
+        rings = [[Vector((k * x, y + r * math.cos(TAU * i / n), z + o - d + r * math.sin(TAU * i / n))) for i in range(n)]
+                 for (x, r, _), o, d in zip(path, outs, sunk)]
         kit.loft("body", rings, lambda b, cols=cols: c[cols[b]], [w for _, _, w in path],
-                 start=Vector((k * (sx - 0.075 * u), y, z)), end=Vector((k * (wx + 0.012), y, z + out_by)))
+                 start=Vector((k * (sx - 0.090 * u), y, z - r0 * 0.66)), end=Vector((k * (wx + 0.012), y, z + out_by)))
         # mitten hand with a thumb that points forward
         hs = spec.get("hand", 1.0) * u
         centre = Vector((k * (wx + 0.048 * u), y, z + out_by - 0.002))
@@ -238,7 +240,8 @@ def arms_and_hands(kit, spec, c, j, lod):
 
 
 # s along the leg (0 hip joint, 1 knee, 2 ankle), radius as a fraction of the thigh, weight key
-LEG = [(-0.20, 0.86, "h7"), (0.14, 1.02, "h2"), (0.55, 0.93, "u"), (0.84, 0.80, "u8"), (1.00, 0.80, "k"), (1.16, 0.77, "l8"),
+LEG_TUCK = {"h7": 1.15, "h2": 0.95, "u": 0.30}     # how much of the hip overhang each upper ring gives up
+LEG = [(-0.12, 0.74, "h7"), (0.14, 1.02, "h2"), (0.55, 0.93, "u"), (0.84, 0.80, "u8"), (1.00, 0.80, "k"), (1.16, 0.77, "l8"),
        (1.50, 0.74, "l"), (1.80, 0.66, "l"), (1.83, 0.74, "l"), (1.96, 0.72, "a")]
 
 
@@ -258,15 +261,17 @@ def legs(kit, spec, c, j, lod):
             return hip.lerp(knee, t) if t <= 1.0 else knee.lerp(ankle, t - 1.0)
 
         cuffs = spec.get("turnup", True)
-        rings = [[along(t) + Vector((k * r * f * math.cos(TAU * i / n) * k, r * f * math.sin(TAU * i / n), 0.0)) for i in range(n)]
-                 for t, f, _ in stations]
+        over = max(0.0, abs(hip.x) + r * 1.0 - spec["torso"][0] * u)
+        inward = [Vector((-k * over * LEG_TUCK.get(w, 0.0), 0.0, 0.0)) for _, _, w in stations]
+        rings = [[along(t) + move + Vector((r * f * math.cos(TAU * i / n), r * f * math.sin(TAU * i / n), 0.0)) for i in range(n)]
+                 for (t, f, _), move in zip(stations, inward)]
         hem_from = len(stations) - (3 if lod == 0 else 2)
         colour = (lambda b, h0=hem_from: c["legtrim"] if cuffs and b >= h0 + 1 else c["legs"]) if lod < 2 else (lambda b: c["legs"])
-        alt = {name: (seat,) + seated_leg(seat, j, s, spec, stations, r, n) for name, (seat, _) in kit.seats.items()}
-        kit.loft("body", rings, colour, [weights[w] for _, _, w in stations], start=along(-0.28), end=along(2.0), alt=alt)
+        alt = {name: (seat,) + seated_leg(seat, j, s, spec, stations, r, n, inward) for name, (seat, _) in kit.seats.items()}
+        kit.loft("body", rings, colour, [weights[w] for _, _, w in stations], start=along(-0.20) + inward[0], end=along(2.0), alt=alt)
 
 
-def seated_leg(seat, j, s, spec, stations, r, n):
+def seated_leg(seat, j, s, spec, stations, r, n, inward=None):
     """The same rings bent smoothly round the knee, the shin reaching down to the floor."""
     hip, knee = seat.m[f"UpperLeg{s}"] @ j[f"UpperLeg{s}"], seat.m[f"LowerLeg{s}"] @ j[f"LowerLeg{s}"]
     ankle = Vector((knee.x, knee.y - 0.035, SEAT_FLOOR + 0.055 * spec["h"]))
@@ -282,11 +287,12 @@ def seated_leg(seat, j, s, spec, stations, r, n):
         return p0.lerp(knee, a).lerp(knee.lerp(p2, a), a)
 
     rings = []
-    for t, f, _ in stations:
+    for index, (t, f, _) in enumerate(stations):
+        move = inward[index] if inward else Vector()
         tangent = (path(t + 0.02) - path(t - 0.02)).normalized()
         normal = X.cross(tangent).normalized()
-        rings.append([path(t) + (X * math.cos(TAU * i / n) + normal * math.sin(TAU * i / n)) * r * f for i in range(n)])
-    return rings, path(-0.28), path(2.0)
+        rings.append([path(t) + move + (X * math.cos(TAU * i / n) + normal * math.sin(TAU * i / n)) * r * f for i in range(n)])
+    return rings, path(-0.20) + (inward[0] if inward else Vector()), path(2.0)
 
 
 # y, half width, height (of a shoe on a 1.75 m body)
@@ -923,7 +929,7 @@ def number_badge(kit, T, c, role, z, radius, side, lod, x=0.0, lift=0.018):
 
     if lod < 2:
         plate(1.20, c["rim"], lift, 3 if lod == 0 else 2)
-    plate(1.0, c["plate"], lift + 0.012, 3 if lod == 0 else 2)
+    plate(1.0, c["plate"], lift + 0.006, 3 if lod == 0 else 2)
     digits = {1: ["0.55,3.1 1.2,4 1.2,0", "0.35,0 2,0"], 2: ["0,3 0.4,4 1.6,4 2,3 1.8,2.2 0,0 2,0"],
               3: ["0,4 1.6,4 2,3.1 1.4,2.1 2,1 1.6,0 0,0", "0.6,2.1 1.4,2.1"], 4: ["1.5,0 1.5,4 0,1.3 2,1.3"],
               5: ["2,4 0.1,4 0,2.3 1.5,2.4 2,1.3 1.6,0.1 0,0"], 6: ["1.7,4 0.6,3.2 0,1.6 0.2,0.2 1,0 1.8,0.3 2,1.3 1.5,2.1 0.1,1.8"],
@@ -940,7 +946,7 @@ def number_badge(kit, T, c, role, z, radius, side, lod, x=0.0, lift=0.018):
             tx, tz = (bx - ax) / length, (bz - az) / length
             nx, nz = -tz * width / 2, tx * width / 2
             ax2, az2, bx2, bz2 = ax - tx * width * 0.4, az - tz * width * 0.4, bx + tx * width * 0.4, bz + tz * width * 0.4
-            quad = [at(ax2 - nx, az2 - nz, lift + 0.020), at(bx2 - nx, bz2 - nz, lift + 0.020), at(bx2 + nx, bz2 + nz, lift + 0.020), at(ax2 + nx, az2 + nz, lift + 0.020)]
+            quad = [at(ax2 - nx, az2 - nz, lift + 0.011), at(bx2 - nx, bz2 - nz, lift + 0.011), at(bx2 + nx, bz2 + nz, lift + 0.011), at(ax2 + nx, az2 + nz, lift + 0.011)]
             kit.add("body", quad, [(0, 1, 2, 3)], c["digit"], T.weight(z), outward=T.outward)
 
 

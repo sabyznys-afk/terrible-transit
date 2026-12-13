@@ -2,8 +2,8 @@
  "asset": "BM_ShopHouse_Books",
  "blender": "5.3.0",
  "triangles": {
-  "LOD0": 2991,
-  "LOD1": 727,
+  "LOD0": 2973,
+  "LOD1": 725,
   "LOD2": 32
  },
  "materials": [

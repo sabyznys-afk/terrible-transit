@@ -2,8 +2,8 @@
  "asset": "BM_ShopHouse",
  "blender": "5.3.0",
  "triangles": {
-  "LOD0": 2999,
-  "LOD1": 650,
+  "LOD0": 2988,
+  "LOD1": 644,
   "LOD2": 34
  },
  "materials": [
@@ -24,7 +24,7 @@
   ]
  },
  "colliders": 2,
- "thinnest_part_m": 0.008,
+ "thinnest_part_m": 0.03,
  "footprint_m": [
   9.0,
   6.0
@@ -38,22 +38,22 @@
  },
  "lod0_triangles_by_section": {
   "shopfront": 186,
-  "display": 319,
+  "display": 344,
   "doors": 176,
   "fascia": 434,
   "awning": 206,
-  "signs": 200,
+  "signs": 184,
   "front_windows": 600,
   "trims": 144,
-  "sides_back": 313,
-  "roof_pipes": 325,
+  "sides_back": 301,
+  "roof_pipes": 317,
   "walls": 96
  },
  "variants": {
   "BM_ShopHouse_Flowers": {
    "triangles": {
-    "LOD0": 2953,
-    "LOD1": 679,
+    "LOD0": 2935,
+    "LOD1": 677,
     "LOD2": 34
    },
    "bounds_zup_m": {
@@ -80,18 +80,18 @@
     "doors": 176,
     "fascia": 402,
     "awning": 206,
-    "signs": 178,
+    "signs": 162,
     "front_windows": 600,
     "trims": 144,
-    "sides_back": 307,
+    "sides_back": 305,
     "roof_pipes": 394,
     "walls": 96
    }
   },
   "BM_ShopHouse_Books": {
    "triangles": {
-    "LOD0": 2991,
-    "LOD1": 727,
+    "LOD0": 2973,
+    "LOD1": 725,
     "LOD2": 32
    },
    "bounds_zup_m": {
@@ -118,10 +118,10 @@
     "doors": 176,
     "fascia": 454,
     "awning": 206,
-    "signs": 218,
+    "signs": 202,
     "front_windows": 600,
     "trims": 144,
-    "sides_back": 311,
+    "sides_back": 309,
     "roof_pipes": 386,
     "walls": 96
    }
@@ -141,7 +141,6 @@
   "flour",
   "forest",
   "glass",
-  "icing_pink",
   "ink",
   "lamp",
   "leaf",

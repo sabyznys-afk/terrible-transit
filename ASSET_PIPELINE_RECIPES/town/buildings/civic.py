@@ -64,6 +64,7 @@ def _civic_box(m, w, depth, eave, wall_c, roof_c, trim, door_c, title, cols, row
         a.box(m, -w / 2 - 0.06, w / 2 + 0.06, -depth - 0.06, depth + 0.06, eave + 0.7, eave + 0.84, trim, hide="")
     else:
         a.pitched_roof(m, -w / 2, w / 2, depth + 0.24, eave, eave + ridge_h, roof_c, axis="x", courses=3, ridge=trim)
+        a.gable_ends(m, w / 2, depth, eave, eave + ridge_h, wall_c)
 
     if tower:
         a.spire_tower(m, 0.0, 0.0, 1.35, eave, eave + 3.2, eave + 5.6, wall_c, roof_c, trim=trim, clock=True)
@@ -125,6 +126,7 @@ def civic_school(m):
     if m.lod == 2:
         k.shell_lod2(m, 6.0, 3.4, 7.6, "ochre", windows=[(-4.0, 4.2, 1.4), (0.0, 4.2, 1.4), (4.0, 4.2, 1.4)])
         a.pitched_roof(m, -6.0, 6.0, 3.6, 7.6, 9.8, "terracotta")
+        a.gable_ends(m, 6.0, 3.4, 7.6, 9.8, "ochre")
         return
     _civic_box(m, 12.0, 3.4, 7.6, "ochre", "terracotta", "cream", "forest", "SCHOOL",
                (-4.2, -2.1, 0.0, 2.1, 4.2), (1.0, 4.1), portico_w=2.8, roof_style="eaves", ridge_h=2.2,

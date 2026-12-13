@@ -21,12 +21,11 @@ from mathutils import Vector  # noqa: E402
 
 # building pivot -> (prop, x, y, z), Blender space.  Unity: position (-x, z, -y) in the building's frame, no rotation.
 PLACEMENTS = {
-    "BM_ShopHouse": [("Town_BreadShelf", -3.15, -3.36, 0.0), ("Town_PastryStand", 1.5, -3.55, 0.0)],
+    "BM_ShopHouse": [("Town_BreadShelf", -3.15, -3.36, 0.0), ("Town_PastryStand", 2.45, -3.55, 0.0)],
     "Town_Grocery": [("Town_FruitStand", -0.95, -3.42, 0.0)],          # (the hanging sign is a cup: the cafe only)
     "Town_Cafe": [("Town_CakeDisplay", -1.275, -2.57, 0.72), ("Town_CafeSet", -1.55, -5.05, 0.0),
                   ("Town_CafeSet", 1.6, -5.05, 0.0), ("Town_ShopSign", 2.55, -2.9, 3.62)],
-    "Town_HouseWide": [("Town_WallLantern", 0.95, -2.9, 2.25)],
-    "Town_HouseTall": [("Town_WallLantern", -1.24, -2.9, 2.0)],
+    "Town_HouseWide": [("Town_WallLantern", -3.9, -2.9, 1.75), ("Town_WallLantern", 3.9, -2.9, 1.75)],
 }
 
 
@@ -109,7 +108,7 @@ def bread_shelf(m):
     # a price card with a raised loaf
     a.slab(m, FRONT, -0.22, 0.22, 0.1, 0.27, 0.27, 0.3, "cream", c=0.012)
     a.extrude(m, FRONT, [(-0.14, 0.14), (0.14, 0.14), (0.12, 0.21), (0.05, 0.235), (-0.05, 0.235), (-0.12, 0.21)], 0.3,
-              0.325, "crust")
+              0.33, "crust")
 
 
 # ---------------------------------------------------------------- pastry stand
@@ -142,7 +141,7 @@ def plate(m, z, r, colour="paper"):
 
 def pastry_stand(m):
     # a small draped table
-    a.lathe(m, (0, 0, 0), [(0.43, 0.02), (0.36, 0.45), (0.4, 0.7), (0.4, 0.74)], "rose", segments=10, surface="fabric")
+    a.lathe(m, (0, 0, 0), [(0.43, 0.0), (0.36, 0.45), (0.4, 0.7), (0.4, 0.74)], "rose", segments=10, surface="fabric")
     if m.lod == 0:
         a.lathe(m, (0, 0, 0), [(0.43, 0.7), (0.43, 0.76)], "flour", segments=10, surface="fabric")
     a.tube(m, [(0, 0, 0.74), (0, 0, 1.52)], 0.025, "mustard", segments=5, surface="metal")
@@ -187,7 +186,7 @@ def cake_display(m):
     plank(m, -w + 0.04, w - 0.04, -0.21, 0.21, 0.07, 0.34, "cream", c=0)
     plank(m, -w, w, -0.25, 0.25, 0.34, 0.4, "wood")
     for x in (-0.66, 0.0, 0.66) if m.lod == 0 else ():
-        a.slab(m, FRONT, x - 0.25, x + 0.25, 0.11, 0.3, 0.21, 0.235, "petrol", c=0.012)
+        a.slab(m, FRONT, x - 0.25, x + 0.25, 0.11, 0.3, 0.21, 0.24, "petrol", c=0.012)
     top = 0.4
     # three-tier celebration cake
     a.lathe(m, (-0.52, 0, top), [(0.13, 0), (0.05, 0.08), (0.33, 0.1), (0.33, 0.12)], "silver", segments=10,
@@ -233,20 +232,21 @@ def fruit_stand(m):
         for x in (x0, x1 - 0.03) if m.lod == 0 else ():
             a.extrude_x(m, a.ccw([(-0.4, 0.55), (0.3, 0.83), (0.3, 0.98), (-0.4, 0.68)]), x, x + 0.03, "wood",
                         caps=True)
-        # fruit heaped in rows up the slope
+        # three staggered rows of whole fruit, standing clear of the crate floor so each reads as a ball
         cx = (x0 + x1) / 2
-        n = 0
-        for row, (y, count) in enumerate(((-0.27, 3), (-0.05, 3), (0.17, 3))):
-            for j in range(count):
-                x = cx + (j - (count - 1) / 2) * 0.185 + (0.03 if row == 1 else -0.015)
-                z = 0.6 + (y + 0.4) * 0.39 + (0.028 if row % 2 else 0.01)
-                n += 1
-                if m.lod and n % 3:
-                    continue
-                colour = fill[i][0] if (n % 5) else fill[i][1]
-                radius = 0.1 if m.lod == 0 else 0.135
-                round_item(m, (x, y, z), (radius, radius, radius * (1.25 if colour == "butter" else 1.0)), colour,
-                           surface="plastic")
+        spots = ((-0.205, -0.25), (0.0, -0.27), (0.205, -0.25), (-0.105, -0.03), (0.115, -0.04), (-0.11, 0.17),
+                 (0.11, 0.16))
+        for n, (dx, y) in enumerate(spots if m.lod == 0 else spots[::3]):
+            at = (cx + dx, y, 0.55 + (y + 0.4) * 0.39 + 0.1)
+            colour = fill[i][1] if n == (i + 1) % 5 else fill[i][0]
+            tall = 1.25 if fill[i][0] == "butter" else 1.0
+            if m.lod:
+                a.octa(m, at, (0.15, 0.15, 0.13), colour, surface="plastic")
+            else:
+                a.ico(m, at, (0.112, 0.112, 0.105 * tall), colour, surface="plastic", yaw=0.6 * n)
+                if i == 0:
+                    a.paint(m, a.Face((at[0], at[1], at[2] + 0.108), (1, 0, 0), (0, -1, 0)), (0.0, -0.01), (0.008, 0.012), 0.03,
+                            0.0, "leaf_dark")
         # price card
         a.slab(m, FRONT, cx - 0.12, cx + 0.12, 0.52, 0.66, 0.43, 0.46, "paper", c=0)
         if m.lod == 0 and i == 1:
@@ -254,8 +254,6 @@ def fruit_stand(m):
     # a sack of potatoes and a crate of cabbages underneath
     a.lathe(m, (-0.68, -0.02, 0.0), [(0.2, 0), (0.24, 0.2), (0.15, 0.36), (0.2, 0.42)], "dough", segments=8, top=False,
             surface="fabric")
-    for i, (x, y) in enumerate(((-0.74, -0.05), (-0.62, 0.03), (-0.66, -0.09)) if m.lod == 0 else ()):
-        round_item(m, (x, y, 0.36 + 0.03 * i), (0.09, 0.075, 0.065), "wood")
     plank(m, 0.34, 0.94, -0.26, 0.18, 0.0, 0.12, "wood_dark")
     for x in (0.64,):
         round_item(m, (x, -0.04, 0.24), (0.16, 0.16, 0.13), "leaf" if x < 0.6 else "leaf_light", surface="vegetation")
@@ -267,7 +265,7 @@ def chair(m, x, facing):
     bx = x - facing * 0.19
     a.lathe(m, (x, 0, 0), [(0.21, 0.43), (0.23, 0.47)], "petrol", segments=10, bottom=True, surface="metal")
     for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)) if m.lod == 0 else ((-1, -1), (1, 1)):
-        a.tube(m, [(x + dx * 0.19, dy * 0.17, 0.0), (x + dx * 0.13, dy * 0.12, 0.44)], 0.018, "slate_dark", segments=4)
+        a.tube(m, [(x + dx * 0.19, dy * 0.17, 0.004), (x + dx * 0.13, dy * 0.12, 0.44)], 0.018, "slate_dark", segments=4)
     hoop = [(bx, -0.17, 0.46), (bx - facing * 0.03, -0.19, 0.78), (bx - facing * 0.05, -0.1, 0.92),
             (bx - facing * 0.05, 0.1, 0.92), (bx - facing * 0.03, 0.19, 0.78), (bx, 0.17, 0.46)]
     a.tube(m, hoop, 0.022, "petrol", segments=5, surface="metal")
@@ -288,7 +286,7 @@ def cafe_set(m):
         a.lathe(m, (x, y, 0.762), [(0.035, 0), (0.055, 0.085)], c, segments=8, top=False)
         a.lathe(m, (x, y, 0.82), [(0.045, 0)], "chocolate", segments=8)
         if m.lod == 0:
-            a.tube(m, [(x + 0.05, y, 0.83), (x + 0.09, y, 0.81), (x + 0.045, y, 0.785)], 0.012, c, segments=4)
+            a.tube(m, [(x + 0.05, y, 0.83), (x + 0.09, y, 0.81), (x + 0.045, y, 0.785)], 0.015, c, segments=4)
     a.lathe(m, (0.02, -0.21, 0.75), [(0.09, 0), (0.1, 0.012)], "paper", segments=8)
     round_item(m, (0.02, -0.21, 0.8), (0.07, 0.06, 0.05), "bread")
     # parasol: striped panels, inside and out, with a scalloped edge
@@ -312,7 +310,7 @@ def cafe_set(m):
         a.add(m, [p0, drop, p1], [(0, 1, 2)], colour, surface="fabric")
         if m.lod == 0:
             a.add(m, [p0, drop, p1], [(2, 1, 0)], colour, surface="fabric")
-            a.tube(m, [apex + Vector((0, 0, -0.04)), q0 + Vector((0, 0, -0.04))], 0.012, "silver", segments=3)
+            a.tube(m, [apex + Vector((0, 0, -0.04)), q0 + Vector((0, 0, -0.04))], 0.015, "silver", segments=3)
     round_item(m, (0, 0, z_top + 0.05), (0.045, 0.045, 0.07), "petrol")
 
 
@@ -327,7 +325,7 @@ def shop_sign(m):
            surface="metal")
     if m.lod == 0:
         curl = [(0, -0.3 - 0.08 * math.cos(t), 0.87 + 0.08 * math.sin(t)) for t in (i * 0.8 for i in range(6))]
-        a.tube(m, curl, 0.012, "slate_dark", segments=4)
+        a.tube(m, curl, 0.015, "slate_dark", segments=4)
     for y in (-0.3, -0.74):                                              # hangers
         a.tube(m, [(0, y, 0.99), (0, y, 0.72 if y == -0.3 else 0.71)], 0.016, "slate_dark", segments=4)
     seg = 16 if m.lod == 0 else 8
@@ -360,7 +358,7 @@ def wall_lantern(m):
     a.tube(m, [(0, -0.02, 0.07), (0, -0.13, 0.04), (0, -0.25, 0.09), (0, y, z - 0.03)], 0.022, "slate_dark", segments=6)
     if m.lod == 0:
         curl = [(0, -0.115 - 0.05 * math.cos(t), 0.13 + 0.05 * math.sin(t)) for t in (i * 0.9 for i in range(6))]
-        a.tube(m, curl, 0.01, "slate_dark", segments=4)
+        a.tube(m, curl, 0.015, "slate_dark", segments=4)
     at = (0, y, z)
     a.lathe(m, at, [(0.02, -0.07), (0.085, -0.02), (0.085, 0.01)], "slate_dark", segments=6, bottom=True,
             surface="metal")
@@ -368,7 +366,7 @@ def wall_lantern(m):
     for i in range(6):
         ang = math.tau * i / 6
         c, s = math.cos(ang), math.sin(ang)
-        a.tube(m, [(0.08 * c, y + 0.08 * s, z + 0.01), (0.14 * c, y + 0.14 * s, z + 0.27)], 0.013, "slate_dark",
+        a.tube(m, [(0.08 * c, y + 0.08 * s, z + 0.01), (0.14 * c, y + 0.14 * s, z + 0.27)], 0.015, "slate_dark",
                segments=3)
     a.lathe(m, at, [(0.175, 0.27), (0.175, 0.3), (0.06, 0.4), (0.04, 0.42)], "slate_dark", segments=6, bottom=True,
             surface="metal")

@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Town_Corner.fbx",
-   "bytes": 118716,
-   "sha256": "6b282eb6201471eeb7d2f7ea4b7c794b0649a7db63fe971c773be7a90eab0b81"
+   "bytes": 120700,
+   "sha256": "04e16139eb88f35875e6365aa91d8e3a0d6fa1b921d8b4cb1d1385828dbd70a8"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -15,7 +15,7 @@
   }
  ],
  "triangles": {
-  "LOD0": 2872,
+  "LOD0": 2953,
   "LOD1": 585,
   "LOD2": 35
  },

@@ -2,25 +2,25 @@
  "asset": "Veg_Hedge",
  "blender": "5.3.0",
  "triangles": {
-  "LOD0": 495,
-  "LOD1": 86,
-  "LOD2": 18
+  "LOD0": 769,
+  "LOD1": 256,
+  "LOD2": 20
  },
  "materials": [
   "tt_toy"
  ],
  "bounds_zup_m": {
   "min": [
-   -1.0059,
-   -0.2962,
+   -1.0,
+   -0.308,
    0.0
   ],
   "max": [
    1.0,
-   0.2979,
-   1.0463
+   0.316,
+   1.0176
   ]
  },
  "colliders": 1,
- "thinnest_part_m": 0.2232
+ "thinnest_part_m": 0.45
 }

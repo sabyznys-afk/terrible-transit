@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Town_BreadShelf.fbx",
-   "bytes": 51100,
-   "sha256": "c2ed8910322fed455087619bd4fb15423761b3602e05ef349753200f93450e92"
+   "bytes": 51116,
+   "sha256": "63f54637b4d85006c6740f1866067cb19c67396fbec9104d7b5db92d0d5073cc"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -32,7 +32,7 @@
  "bounds_zup_m": {
   "min": [
    -0.635,
-   -0.325,
+   -0.33,
    0.0
   ],
   "max": [

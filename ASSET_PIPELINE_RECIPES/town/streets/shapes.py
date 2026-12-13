@@ -231,6 +231,9 @@ def produce(name, build, category, views, colliders=(), lod_heights=(0.25, 0.09,
     report = tb.produce(name, build, OUT / name, REPORT / name, colliders=colliders,
                         views=[(f"{name}_{stem}", p, t, lens) for stem, p, t, lens in views],
                         category=category, lod_heights=lod_heights, extra=extra)
+    if report["thinnest_part_m"] > 1e8:           # only raw polygons and turned shapes: nothing was measured
+        report["thinnest_part_m"] = None
+        (REPORT / name / "report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     path = OUT / name / "manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
     manifest["stage"] = "candidate: not production until the owner approves it"

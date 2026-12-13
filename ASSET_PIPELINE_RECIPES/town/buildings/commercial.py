@@ -93,7 +93,7 @@ def _shop_bay(m, w, floors, sign, wall_c, shop_c, shop_lt, board_c, ink_c, awnin
         a.box(m, -w / 2 - 0.05, w / 2 + 0.05, -YW - 0.05, YW + 0.05, eave + 0.72, eave + 0.86, trim, hide="")
     else:
         a.pitched_roof(m, -w / 2, w / 2, YW + 0.24, eave, eave + 1.85, roof_c, axis="x", courses=3, ridge=trim)
-        if m.lod == 0:
+        if m.lod < 2:
             for side in (-1, 1):
                 a.extrude_x(m, a.ccw([(-YW, eave), (YW, eave), (0, eave + 1.85)]), side * (w / 2 - 0.14), side * w / 2, wall_c)
     if corner and m.lod < 2:
@@ -124,6 +124,7 @@ def shop_pizzeria(m):
     if m.lod == 2:
         k.shell_lod2(m, 3.0, YW, 6.4, "cream", shop="terracotta", windows=[(-1.4, 4.0, 1.2), (1.4, 4.0, 1.2)])
         a.pitched_roof(m, -3.0, 3.0, YW + 0.24, 6.4, 8.2, "brick_dark")
+        a.gable_ends(m, 3.0, YW, 6.4, 8.2, "cream")
         return
     _shop_bay(m, 6.0, 2, "PIZZERIA", "cream", "terracotta", "salmon", "flour", "brick_dark", ("terracotta", "flour"),
               "brick_dark", preset="pizzeria", roof_style="eaves")
@@ -141,6 +142,7 @@ def shop_bookshop_tall(m):
     if m.lod == 2:
         k.shell_lod2(m, 3.0, YW, 12.4, "ochre", shop="brick_dark", windows=[(-1.4, 4.0, 1.2), (1.4, 7.0, 1.2)])
         a.pitched_roof(m, -3.0, 3.0, YW + 0.24, 12.4, 14.2, "slate_dark")
+        a.gable_ends(m, 3.0, YW, 12.4, 14.2, "ochre")
         return
     _shop_bay(m, 6.0, 4, "BOOKS", "ochre", "brick_dark", "brick", "cream", "wood_dark", ("brick_dark", "cream"),
               "slate_dark", preset="books", roof_style="eaves", bay_idx=1)
@@ -176,6 +178,7 @@ def shop_hardware_store(m):
     if m.lod == 2:
         k.shell_lod2(m, 3.0, YW, 6.4, "brick", shop="wood_dark", windows=[(-1.4, 4.0, 1.2), (1.4, 4.0, 1.2)])
         a.pitched_roof(m, -3.0, 3.0, YW + 0.24, 6.4, 8.2, "slate_dark")
+        a.gable_ends(m, 3.0, YW, 6.4, 8.2, "brick")
         return
     _shop_bay(m, 6.0, 2, "HARDWARE", "brick", "wood_dark", "ochre", "mustard", "ink", ("brick_dark", "mustard"),
               "slate_dark", preset="hardware", roof_style="eaves")
@@ -194,6 +197,7 @@ def shop_ice_cream_parlour(m):
     if m.lod == 2:
         k.shell_lod2(m, 3.0, YW, 6.4, "mint", shop="berry", windows=[(-1.4, 4.0, 1.2), (1.4, 4.0, 1.2)])
         a.pitched_roof(m, -3.0, 3.0, YW + 0.24, 6.4, 8.2, "terracotta")
+        a.gable_ends(m, 3.0, YW, 6.4, 8.2, "mint")
         return
     _shop_bay(m, 6.0, 2, "ICE CREAM", "mint", "berry", "icing_pink", "paper", "berry", ("icing_pink", "paper"),
               "terracotta", preset="ice_cream", roof_style="eaves")

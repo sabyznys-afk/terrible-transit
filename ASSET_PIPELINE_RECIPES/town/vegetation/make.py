@@ -23,13 +23,33 @@ RECIPE = "ASSET_PIPELINE_RECIPES/town/vegetation/make.py"
 GOLDEN = 2.399963229728653
 
 
-def icosphere(subdiv):
+def icosphere(freq):
+    """Geodesic sphere with each icosahedron face cut into freq x freq (20, 80, 180 triangles)."""
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
+    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
     bm.verts.index_update()
-    verts = [v.co.copy() for v in bm.verts]
-    faces = [[v.index for v in f.verts] for f in bm.faces]
+    base = [v.co.copy() for v in bm.verts]
+    triangles = [[v.index for v in f.verts] for f in bm.faces]
     bm.free()
+    verts, seen, faces = [], {}, []
+
+    def index(p):
+        p = p.normalized()
+        key = tuple(round(c, 5) for c in p)
+        if key not in seen:
+            seen[key] = len(verts)
+            verts.append(p)
+        return seen[key]
+
+    for a, b, c in triangles:
+        va, vb, vc = base[a], base[b], base[c]
+        rows = [[index(va + (vb - va) * ((i - j) / freq) + (vc - va) * (j / freq)) for j in range(i + 1)]
+                for i in range(freq + 1)]
+        for i in range(freq):
+            for j in range(i + 1):
+                faces.append([rows[i][j], rows[i + 1][j], rows[i + 1][j + 1]])
+                if j < i:
+                    faces.append([rows[i][j], rows[i + 1][j + 1], rows[i][j + 1]])
     return verts, faces
 
 
@@ -47,8 +67,7 @@ class Canopy:
     def emit(self, floor=-1e9):
         level = self.m.lod
         for index, (centre, radii, colour, subdiv, lump) in enumerate(self.clumps):
-            sub = max(1, subdiv - level)
-            verts, faces = icosphere(sub)
+            verts, faces = icosphere(max(1, subdiv - level))
             spin = Matrix.Rotation(index * GOLDEN + self.seed, 3, "Z") @ Matrix.Rotation(index * 1.3, 3, "X")
             out = []
             for v in verts:
@@ -95,38 +114,33 @@ def trunk(m, points, radii, segments=8, colour="wood_dark"):
 
 
 def tree_round(m):
-    trunk(m, [(0, 0, 0), (0.02, 0, 0.18), (0.10, 0.02, 0.8), (0.11, 0.0, 1.5), (0.0, -0.02, 2.2), (-0.06, 0, 2.9)],
-          [0.30, 0.20, 0.165, 0.14, 0.12, 0.09])
+    trunk(m, [(0, 0, 0), (0.02, 0, 0.20), (0.10, 0.02, 0.8), (0.11, 0.0, 1.5), (0.0, -0.02, 2.2), (-0.06, 0, 2.9)],
+          [0.36, 0.25, 0.21, 0.18, 0.15, 0.11])
     if m.lod < 2:
         trunk(m, [(0.09, 0.0, 1.55), (0.40, 0.05, 2.05), (0.80, 0.05, 2.65)], [0.085, 0.065, 0.045], 6)
         trunk(m, [(0.05, 0.0, 1.95), (-0.35, -0.1, 2.35), (-0.75, -0.2, 2.8)], [0.075, 0.055, 0.04], 6)
     c = Canopy(m, 3)
-    c.add((0.0, 0.05, 3.70), 1.28, "leaf", subdiv=3 if m.lod == 0 else 2, lump=0.07)
-    c.add((0.98, -0.18, 3.18), 0.80, "leaf_dark")
-    c.add((-1.02, -0.25, 3.32), 0.84, "leaf_dark")
-    c.add((0.10, 0.95, 3.30), 0.82, "leaf_dark")
+    c.add((0.0, 0.05, 3.72), 1.30, "leaf", subdiv=3, lump=0.06)
+    c.add((0.98, -0.18, 3.20), 0.84, "leaf_dark", subdiv=3 if m.lod == 0 else 2)
+    c.add((-1.02, -0.22, 3.36), 0.88, "leaf_dark")
+    c.add((0.10, 0.95, 3.34), 0.84, "leaf_dark")
     if m.lod < 2:
-        c.add((0.62, -0.62, 4.22), 0.74, "leaf_light")
-        c.add((-0.55, 0.20, 4.50), 0.78, "leaf_light")
-        c.add((-0.20, -0.95, 3.35), 0.66, "leaf")
-    if m.lod == 0:
-        scatter(c, (0.0, 0.0, 3.7), (1.55, 1.45, 1.25), 1, 0.30, "leaf_light", 5, z_from=0.1)
+        c.add((0.56, -0.58, 4.28), 0.82, "leaf_light", subdiv=3 if m.lod == 0 else 2)
+        c.add((-0.52, 0.20, 4.50), 0.80, "leaf_light")
     c.emit()
 
 
 def tree_tall(m):
     trunk(m, [(0, 0, 0), (0, 0, 0.16), (-0.07, 0, 0.9), (-0.02, 0.02, 1.7), (0.05, 0, 2.6), (0.02, 0, 3.6)],
-          [0.26, 0.17, 0.14, 0.12, 0.10, 0.07])
+          [0.32, 0.22, 0.18, 0.15, 0.12, 0.09])
     c = Canopy(m, 11)
-    c.add((0.05, 0.0, 2.85), 1.08, "forest", squash=1.05, subdiv=2 if m.lod else 3, lump=0.07)
-    c.add((-0.14, 0.10, 4.00), 1.02, "leaf_dark", squash=1.06)
-    c.add((0.14, -0.06, 5.05), 0.88, "leaf_dark", squash=1.08)
-    c.add((-0.02, 0.04, 5.95), 0.68, "leaf", squash=1.14)
-    c.add((0.05, -0.02, 6.60), 0.42, "leaf", squash=1.30)
+    c.add((0.05, 0.0, 2.90), 1.10, "forest", squash=1.06, subdiv=3, lump=0.06)
+    c.add((-0.14, 0.10, 4.12), 1.04, "leaf_dark", squash=1.08, subdiv=3 if m.lod == 0 else 2)
+    c.add((0.12, -0.06, 5.25), 0.90, "leaf_dark", squash=1.12, subdiv=3 if m.lod == 0 else 2)
+    c.add((-0.02, 0.02, 6.25), 0.64, "leaf", squash=1.40)
     if m.lod < 2:
-        c.add((0.62, -0.25, 3.35), 0.55, "leaf_dark")
-        c.add((-0.66, -0.20, 4.60), 0.48, "leaf")
-        c.add((0.55, 0.30, 4.35), 0.50, "forest")
+        c.add((0.60, -0.28, 3.55), 0.62, "leaf_dark")
+        c.add((-0.62, -0.22, 4.70), 0.55, "leaf")
     c.emit()
 
 
@@ -135,68 +149,77 @@ def tree_small(m):
     lathe(m, (0, 0, 0), [(0.56, 0.0), (0.54, 0.075), (0.47, 0.085), (0.45, 0.055)], 12, "stone", surface="concrete")
     lathe(m, (0, 0, 0), [(0.46, 0.05), (0.0, 0.085)], 12, "soil")
     trunk(m, [(0, 0, 0.04), (0.0, 0, 0.2), (-0.08, 0, 0.75), (-0.04, 0.0, 1.25), (0.06, 0, 1.75)],
-          [0.13, 0.085, 0.07, 0.06, 0.045], 7)
+          [0.17, 0.11, 0.09, 0.075, 0.055], 7)
     if m.lod < 2:
         trunk(m, [(-0.05, 0.0, 1.2), (-0.35, 0.02, 1.6), (-0.48, 0.02, 1.95)], [0.04, 0.03, 0.022], 5)
     c = Canopy(m, 7)
-    c.add((0.08, 0.0, 2.22), 0.66, "leaf_light", subdiv=2 if m.lod else 3, lump=0.07)
-    c.add((-0.52, -0.05, 2.02), 0.42, "leaf")
-    c.add((0.55, 0.12, 1.92), 0.40, "leaf")
+    c.add((0.06, 0.0, 2.25), 0.70, "leaf_light", subdiv=3, lump=0.06)
+    c.add((-0.50, -0.05, 2.04), 0.46, "leaf")
+    c.add((0.54, 0.12, 1.96), 0.44, "leaf")
     if m.lod < 2:
-        c.add((0.05, 0.10, 2.78), 0.40, "leaf_light")
+        c.add((0.05, 0.10, 2.80), 0.42, "leaf_light")
     if m.lod == 0:
-        scatter(c, (0.05, 0.0, 2.25), (0.75, 0.70, 0.66), 7, 0.115, "icing_pink", 9, z_from=-0.35)
+        scatter(c, (0.05, 0.0, 2.28), (0.78, 0.73, 0.70), 9, 0.10, "icing_pink", 9, z_from=-0.35)
     elif m.lod == 1:
-        scatter(c, (0.05, 0.0, 2.25), (0.75, 0.70, 0.66), 4, 0.13, "icing_pink", 9)
+        scatter(c, (0.05, 0.0, 2.28), (0.78, 0.73, 0.70), 3, 0.14, "icing_pink", 9)
     c.emit()
 
 
 def bush(m):
     c = Canopy(m, 5)
-    c.add((0.0, 0.02, 0.42), 0.50, "leaf", subdiv=3 if m.lod == 0 else 2, lump=0.07)
-    c.add((-0.50, -0.05, 0.27), 0.36, "leaf_dark")
-    c.add((0.48, 0.06, 0.30), 0.38, "leaf_dark")
-    c.add((0.14, -0.38, 0.24), 0.30, "leaf_light")
+    c.add((0.0, 0.02, 0.44), 0.52, "leaf", subdiv=3, lump=0.06)
+    c.add((-0.50, -0.05, 0.28), 0.38, "leaf_dark", subdiv=3 if m.lod == 0 else 2)
+    c.add((0.48, 0.06, 0.31), 0.40, "leaf_dark", subdiv=3 if m.lod == 0 else 2)
+    c.add((0.14, -0.38, 0.26), 0.32, "leaf_light")
     if m.lod < 2:
-        c.add((-0.18, 0.33, 0.33), 0.34, "leaf_dark")
-        c.add((-0.16, -0.10, 0.74), 0.28, "leaf_light")
-    if m.lod == 0:
-        scatter(c, (0.0, 0.0, 0.42), (0.62, 0.52, 0.46), 6, 0.13, "leaf_light", 4, z_from=0.0)
+        c.add((-0.18, 0.33, 0.34), 0.35, "leaf_dark")
+        c.add((-0.16, -0.10, 0.76), 0.30, "leaf_light")
     c.emit(floor=0.0)
 
 
 def hedge(m):
-    """2 m long and tiling along X: a softly rounded body covered in clipped clumps."""
-    half = [(0.24, 0.0), (0.27, 0.30), (0.27, 0.66), (0.20, 0.82), (0.08, 0.88)]
-    if m.lod:
-        half = [half[0], half[2], half[3]]
-    profile = half + [(-y, z) for y, z in reversed(half)]
-    n = len(profile)
-    ends = (-1.0, -0.975, 0.975, 1.0) if m.lod == 0 else (-1.0, 1.0)
-    verts = []
-    for x in ends:
-        k = 0.93 if m.lod == 0 and abs(x) == 1.0 else 1.0                  # a small chamfer where sections meet
-        verts += [(x, y * k, z * k if z > 0 else z) for y, z in profile]
-    faces = [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1)
-             for i in range(len(ends) - 1) for j in range(n - 1)]
-    faces.append(tuple(range(n)))
-    faces.append(tuple(reversed(range((len(ends) - 1) * n, len(ends) * n))))
-    part(m, verts, faces, "leaf_dark", surface="vegetation", thickness=0.48)
+    """2 m long and tiling along X: a clipped hedge of staggered leaf clumps around a dark core.
+
+    Clumps that reach past x = -1 or +1 are cut flat there, so neighbouring sections meet without a gap.
+    """
+    core = [(-0.17, 0.0), (0.17, 0.0), (0.17, 0.60), (0.09, 0.74), (-0.09, 0.74), (-0.17, 0.60)]
+    extrude(m, core, "X", -1.0, 1.0, "leaf_dark", c=0, surface="vegetation", caps=True)
     if m.lod == 2:
         return
-    c = Canopy(m, 13)
-    c.core = lambda p: abs(p.y) < 0.235 and p.z < 0.84
-    for k, x in enumerate((-0.76, -0.38, 0.0, 0.38, 0.76)):                # the crest
-        c.add((x, (0.02, -0.03)[k % 2], 0.80 + (0.03, -0.01, 0.05)[k % 3]), 0.245, ("leaf", "leaf_light")[k % 2],
-              squash=0.82, stretch=(1.0, 1.08), lump=0.05)
-    if m.lod == 0:
-        for k in range(8):                     # shallow leaf pads break up both long faces
-            x = -0.80 + 1.6 * (k + 0.5) / 8
-            for side in (-1, 1):
-                high = (k + (side > 0)) % 2
-                c.add((x * side, side * 0.19, 0.58 if high else 0.30), 0.18, "leaf" if high and k % 4 < 2
-                      else "leaf_dark", squash=1.05, stretch=(1.25, 0.62), subdiv=1, lump=0.04)
-    c.emit(floor=0.0)
+    lumps = []                                       # (centre, radii, colour)
+    for k in range(4):                               # lower row
+        lumps.append((Vector((-0.75 + 0.50 * k, (0.012, -0.012)[k % 2], 0.20)),
+                      Vector((0.33, 0.305, 0.27)), "leaf_dark"))
+    for k in range(5):                               # middle row, half a step over
+        lumps.append((Vector((-1.0 + 0.50 * k, (-0.012, 0.012)[k % 2], 0.46)),
+                      Vector((0.33, 0.29, 0.27)), ("leaf", "leaf_dark", "leaf", "leaf", "leaf")[k]))
+    for k in range(4):                               # crest
+        lumps.append((Vector((-0.75 + 0.50 * k, (0.02, -0.025)[k % 2], 0.73 + (0.02, -0.01, 0.05, 0.0)[k])),
+                      Vector((0.33, 0.265, 0.24)), ("leaf_light", "leaf", "leaf_light", "leaf")[k]))
+
+    verts0, faces0 = icosphere(2 if m.lod == 0 else 1)
+
+    def inside(p, skip):
+        if abs(p.y) < 0.165 and p.z < 0.60:
+            return True
+        return any(other != skip and sum(((p[a] - c[a]) / r[a]) ** 2 for a in range(3)) < 0.72
+                   for other, (c, r, _) in enumerate(lumps))
+
+    for index, (centre, radii, colour) in enumerate(lumps):
+        spin = Matrix.Rotation(index * GOLDEN, 3, "Z") @ Matrix.Rotation(index * 1.3, 3, "X")
+        out = []
+        for v in verts0:
+            d = spin @ v
+            # the end clumps of the upper row use one shape, so the two cut faces match where sections meet
+            k = 1.0 if abs(centre.x) >= 1.0 else 1.0 + 0.14 * noise.noise(d * 2.1 + Vector((index * 7.3, 0.4, 2.2)))
+            p = centre + Vector((d.x * radii.x * k, d.y * radii.y * k, d.z * radii.z * k))
+            out.append(Vector((max(-1.0, min(1.0, p.x)), p.y, max(0.0, p.z))))
+        hidden = [inside(p, index) for p in out]
+        keep = [f for f in faces0 if not all(hidden[i] for i in f) and not all(out[i].z <= 1e-6 for i in f)]
+        used = sorted({i for f in keep for i in f})
+        remap = {old: new for new, old in enumerate(used)}
+        part(m, [out[i] for i in used], [[remap[i] for i in f] for f in keep], colour, surface="vegetation",
+             thickness=0.45)
 
 
 def flower(m, x, y, z, colour, size=0.065, stem=True):

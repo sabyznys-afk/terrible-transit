@@ -1,0 +1,1954 @@
+{
+ "carl": {
+  "angry_idle": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.7158
+  },
+  "board_step": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6696
+  },
+  "exit_step": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6502
+  },
+  "fall": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.077,
+   "lowest_last_frame": 0.0368,
+   "body_min": 0.002,
+   "body_max": 0.1093,
+   "prop_min": 0.0368
+  },
+  "get_up": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0481,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.0689,
+   "prop_min": 0.0368
+  },
+  "idle": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.7158
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.7137
+  },
+  "react_cheer": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.7035
+  },
+  "react_complain": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.7158
+  },
+  "react_lurch": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6988
+  },
+  "sit_down": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0882,
+   "lowest_last_frame": 0.0882,
+   "body_min": 0.002,
+   "body_max": 0.0882,
+   "prop_min": 0.4706
+  },
+  "sit_idle": {
+   "lowest_min": -0.023,
+   "lowest_max": -0.023,
+   "lowest_last_frame": -0.023,
+   "body_min": -0.023,
+   "body_max": -0.023,
+   "prop_min": 0.6554
+  },
+  "sleep": {
+   "lowest_min": -0.023,
+   "lowest_max": -0.023,
+   "lowest_last_frame": -0.023,
+   "body_min": -0.023,
+   "body_max": -0.023,
+   "prop_min": 0.6554
+  },
+  "stand_up": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0882,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.0882,
+   "prop_min": 0.4706
+  },
+  "walk": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6262
+  }
+ },
+ "gertrude": {
+  "angry_idle": {
+   "lowest_min": -0.0118,
+   "lowest_max": 0.0011,
+   "lowest_last_frame": 0.0011,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": -0.0118
+  },
+  "board_step": {
+   "lowest_min": -0.0416,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": -0.0416
+  },
+  "exit_step": {
+   "lowest_min": -0.0533,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": -0.0533
+  },
+  "fall": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0468,
+   "prop_min": 0.0018
+  },
+  "get_up": {
+   "lowest_min": -0.089,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0081,
+   "prop_min": -0.089
+  },
+  "idle": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.0238
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.0026
+  },
+  "react_cheer": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.4469
+  },
+  "react_complain": {
+   "lowest_min": -0.0886,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": -0.0886
+  },
+  "react_lurch": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.0238
+  },
+  "sit_down": {
+   "lowest_min": -0.0019,
+   "lowest_max": 0.0777,
+   "lowest_last_frame": 0.0777,
+   "body_min": 0.0018,
+   "body_max": 0.0777,
+   "prop_min": -0.0019
+  },
+  "sit_idle": {
+   "lowest_min": -0.0959,
+   "lowest_max": -0.0874,
+   "lowest_last_frame": -0.0874,
+   "body_min": -0.0874,
+   "body_max": -0.0874,
+   "prop_min": -0.0959
+  },
+  "sleep": {
+   "lowest_min": -0.0972,
+   "lowest_max": -0.0874,
+   "lowest_last_frame": -0.0874,
+   "body_min": -0.0874,
+   "body_max": -0.0874,
+   "prop_min": -0.0972
+  },
+  "stand_up": {
+   "lowest_min": -0.0847,
+   "lowest_max": 0.0777,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0777,
+   "prop_min": -0.0847
+  },
+  "walk": {
+   "lowest_min": -0.0496,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": -0.0496
+  }
+ },
+ "zed": {
+  "angry_idle": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.6032
+  },
+  "board_step": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.5781
+  },
+  "exit_step": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.561
+  },
+  "fall": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.1374,
+   "lowest_last_frame": 0.067,
+   "body_min": 0.0022,
+   "body_max": 0.1374,
+   "prop_min": 0.3848
+  },
+  "get_up": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.067,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.067,
+   "prop_min": 0.4479
+  },
+  "idle": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.6359
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.6237
+  },
+  "react_cheer": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.6211
+  },
+  "react_complain": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.5999
+  },
+  "react_lurch": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.5701
+  },
+  "sit_down": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0967,
+   "lowest_last_frame": 0.0967,
+   "body_min": 0.0022,
+   "body_max": 0.0967,
+   "prop_min": 1.3695
+  },
+  "sit_idle": {
+   "lowest_min": 0.0292,
+   "lowest_max": 0.0292,
+   "lowest_last_frame": 0.0292,
+   "body_min": 0.0292,
+   "body_max": 0.0292,
+   "prop_min": 1.3679
+  },
+  "sleep": {
+   "lowest_min": 0.0292,
+   "lowest_max": 0.0292,
+   "lowest_last_frame": 0.0292,
+   "body_min": 0.0292,
+   "body_max": 0.0292,
+   "prop_min": 1.2801
+  },
+  "stand_up": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0967,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0967,
+   "prop_min": 1.3695
+  },
+  "walk": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.5371
+  }
+ },
+ "brad": {
+  "angry_idle": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6976
+  },
+  "board_step": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6496
+  },
+  "exit_step": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6294
+  },
+  "fall": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0655,
+   "lowest_last_frame": 0.0334,
+   "body_min": 0.0021,
+   "body_max": 0.1062,
+   "prop_min": 0.0334
+  },
+  "get_up": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0425,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0601,
+   "prop_min": 0.0334
+  },
+  "idle": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6976
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6954
+  },
+  "react_cheer": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6848
+  },
+  "react_complain": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6976
+  },
+  "react_lurch": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.68
+  },
+  "sit_down": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0917,
+   "lowest_last_frame": 0.0917,
+   "body_min": 0.0021,
+   "body_max": 0.0917,
+   "prop_min": 0.4427
+  },
+  "sit_idle": {
+   "lowest_min": -0.0015,
+   "lowest_max": -0.0015,
+   "lowest_last_frame": -0.0015,
+   "body_min": -0.0015,
+   "body_max": -0.0015,
+   "prop_min": 0.6753
+  },
+  "sleep": {
+   "lowest_min": -0.0015,
+   "lowest_max": -0.0015,
+   "lowest_last_frame": -0.0015,
+   "body_min": -0.0015,
+   "body_max": -0.0015,
+   "prop_min": 0.6753
+  },
+  "stand_up": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0917,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0917,
+   "prop_min": 0.4427
+  },
+  "walk": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6045
+  }
+ },
+ "stan": {
+  "angry_idle": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.8297
+  },
+  "board_step": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.0853
+  },
+  "exit_step": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.0678
+  },
+  "fall": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.1032,
+   "lowest_last_frame": 0.0619,
+   "body_min": 0.0019,
+   "body_max": 0.1032,
+   "prop_min": 0.1395
+  },
+  "get_up": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0619,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0619,
+   "prop_min": 0.0234
+  },
+  "idle": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.1395
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.1176
+  },
+  "react_cheer": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.1395
+  },
+  "react_complain": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.1395
+  },
+  "react_lurch": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.1395
+  },
+  "sit_down": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0842,
+   "lowest_last_frame": 0.0842,
+   "body_min": 0.0019,
+   "body_max": 0.0842,
+   "prop_min": 0.116
+  },
+  "sit_idle": {
+   "lowest_min": -0.0512,
+   "lowest_max": -0.0475,
+   "lowest_last_frame": -0.0475,
+   "body_min": -0.0475,
+   "body_max": -0.0475,
+   "prop_min": -0.0512
+  },
+  "sleep": {
+   "lowest_min": -0.0524,
+   "lowest_max": -0.0475,
+   "lowest_last_frame": -0.0475,
+   "body_min": -0.0475,
+   "body_max": -0.0475,
+   "prop_min": -0.0524
+  },
+  "stand_up": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0842,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0842,
+   "prop_min": 0.0374
+  },
+  "walk": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.0792
+  }
+ },
+ "sally": {
+  "angry_idle": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.8401
+  },
+  "board_step": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.4347
+  },
+  "exit_step": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.4135
+  },
+  "fall": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.1177,
+   "lowest_last_frame": 0.0658,
+   "body_min": 0.0019,
+   "body_max": 0.1177,
+   "prop_min": 0.1974
+  },
+  "get_up": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0658,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0658,
+   "prop_min": 0.1974
+  },
+  "idle": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.48
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 1.2176
+  },
+  "react_cheer": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.48
+  },
+  "react_complain": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.48
+  },
+  "react_lurch": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.48
+  },
+  "sit_down": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0842,
+   "lowest_last_frame": 0.0842,
+   "body_min": 0.0019,
+   "body_max": 0.0842,
+   "prop_min": 0.3605
+  },
+  "sit_idle": {
+   "lowest_min": -0.0475,
+   "lowest_max": -0.0475,
+   "lowest_last_frame": -0.0475,
+   "body_min": -0.0475,
+   "body_max": -0.0475,
+   "prop_min": 0.5751
+  },
+  "sleep": {
+   "lowest_min": -0.0475,
+   "lowest_max": -0.0475,
+   "lowest_last_frame": -0.0475,
+   "body_min": -0.0475,
+   "body_max": -0.0475,
+   "prop_min": 0.5557
+  },
+  "stand_up": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0842,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0842,
+   "prop_min": 0.3153
+  },
+  "walk": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.4161
+  }
+ },
+ "chad": {
+  "angry_idle": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.0948
+  },
+  "board_step": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6394
+  },
+  "exit_step": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6205
+  },
+  "fall": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.1119,
+   "lowest_last_frame": 0.0653,
+   "body_min": 0.0022,
+   "body_max": 0.1119,
+   "prop_min": 0.3188
+  },
+  "get_up": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0653,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0653,
+   "prop_min": 0.3188
+  },
+  "idle": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6989
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6742
+  },
+  "react_cheer": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6989
+  },
+  "react_complain": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6989
+  },
+  "react_lurch": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6989
+  },
+  "sit_down": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0952,
+   "lowest_last_frame": 0.0952,
+   "body_min": 0.0022,
+   "body_max": 0.0952,
+   "prop_min": 0.6125
+  },
+  "sit_idle": {
+   "lowest_min": 0.02,
+   "lowest_max": 0.02,
+   "lowest_last_frame": 0.02,
+   "body_min": 0.02,
+   "body_max": 0.02,
+   "prop_min": 0.7039
+  },
+  "sleep": {
+   "lowest_min": 0.02,
+   "lowest_max": 0.02,
+   "lowest_last_frame": 0.02,
+   "body_min": 0.02,
+   "body_max": 0.02,
+   "prop_min": 0.7067
+  },
+  "stand_up": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0952,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0952,
+   "prop_min": 0.5585
+  },
+  "walk": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6164
+  }
+ },
+ "karen": {
+  "angry_idle": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6918
+  },
+  "board_step": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6472
+  },
+  "exit_step": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6285
+  },
+  "fall": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0714,
+   "lowest_last_frame": 0.0299,
+   "body_min": 0.0019,
+   "body_max": 0.104,
+   "prop_min": 0.0299
+  },
+  "get_up": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0416,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.063,
+   "prop_min": 0.0299
+  },
+  "idle": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6918
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6898
+  },
+  "react_cheer": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6799
+  },
+  "react_complain": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6918
+  },
+  "react_lurch": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6754
+  },
+  "sit_down": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0852,
+   "lowest_last_frame": 0.0852,
+   "body_min": 0.0019,
+   "body_max": 0.0852,
+   "prop_min": 0.455
+  },
+  "sit_idle": {
+   "lowest_min": -0.0414,
+   "lowest_max": -0.0414,
+   "lowest_last_frame": -0.0414,
+   "body_min": -0.0414,
+   "body_max": -0.0414,
+   "prop_min": 0.6238
+  },
+  "sleep": {
+   "lowest_min": -0.0414,
+   "lowest_max": -0.0414,
+   "lowest_last_frame": -0.0414,
+   "body_min": -0.0414,
+   "body_max": -0.0414,
+   "prop_min": 0.6238
+  },
+  "stand_up": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0852,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0852,
+   "prop_min": 0.455
+  },
+  "walk": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6053
+  }
+ },
+ "crew_driver": {
+  "angry_idle": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.677
+  },
+  "board_step": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6313
+  },
+  "exit_step": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6121
+  },
+  "fall": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.1024,
+   "lowest_last_frame": 0.0635,
+   "body_min": 0.002,
+   "body_max": 0.1024,
+   "prop_min": 0.1275
+  },
+  "get_up": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0635,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.0635,
+   "prop_min": 0.1275
+  },
+  "idle": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.677
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6749
+  },
+  "react_cheer": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6648
+  },
+  "react_complain": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.677
+  },
+  "react_lurch": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.6602
+  },
+  "sit_down": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0872,
+   "lowest_last_frame": 0.0872,
+   "body_min": 0.002,
+   "body_max": 0.0872,
+   "prop_min": 0.4346
+  },
+  "sit_idle": {
+   "lowest_min": -0.0291,
+   "lowest_max": -0.0291,
+   "lowest_last_frame": -0.0291,
+   "body_min": -0.0291,
+   "body_max": -0.0291,
+   "prop_min": 0.4346
+  },
+  "sleep": {
+   "lowest_min": -0.0291,
+   "lowest_max": -0.0291,
+   "lowest_last_frame": -0.0291,
+   "body_min": -0.0291,
+   "body_max": -0.0291,
+   "prop_min": 0.4346
+  },
+  "stand_up": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0872,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.0872,
+   "prop_min": 0.4346
+  },
+  "walk": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5884
+  }
+ },
+ "crew_navigator": {
+  "angry_idle": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.7152
+  },
+  "board_step": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6666
+  },
+  "exit_step": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6462
+  },
+  "fall": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0615,
+   "lowest_last_frame": 0.0217,
+   "body_min": 0.0021,
+   "body_max": 0.1294,
+   "prop_min": 0.0217
+  },
+  "get_up": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0329,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0725,
+   "prop_min": 0.0217
+  },
+  "idle": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.7152
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.713
+  },
+  "react_cheer": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.7022
+  },
+  "react_complain": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.7152
+  },
+  "react_lurch": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.6973
+  },
+  "sit_down": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0927,
+   "lowest_last_frame": 0.0927,
+   "body_min": 0.0021,
+   "body_max": 0.0927,
+   "prop_min": 0.4574
+  },
+  "sit_idle": {
+   "lowest_min": 0.0046,
+   "lowest_max": 0.0046,
+   "lowest_last_frame": 0.0046,
+   "body_min": 0.0046,
+   "body_max": 0.0046,
+   "prop_min": 0.6346
+  },
+  "sleep": {
+   "lowest_min": 0.0046,
+   "lowest_max": 0.0046,
+   "lowest_last_frame": 0.0046,
+   "body_min": 0.0046,
+   "body_max": 0.0046,
+   "prop_min": 0.6346
+  },
+  "stand_up": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0927,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0927,
+   "prop_min": 0.4574
+  },
+  "walk": {
+   "lowest_min": 0.0021,
+   "lowest_max": 0.0021,
+   "lowest_last_frame": 0.0021,
+   "body_min": 0.0021,
+   "body_max": 0.0021,
+   "prop_min": 0.621
+  }
+ },
+ "crew_conductor": {
+  "angry_idle": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.6822
+  },
+  "board_step": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.6397
+  },
+  "exit_step": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.6218
+  },
+  "fall": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0995,
+   "lowest_last_frame": 0.0571,
+   "body_min": 0.0018,
+   "body_max": 0.0995,
+   "prop_min": 0.0823
+  },
+  "get_up": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0588,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0588,
+   "prop_min": 0.0823
+  },
+  "idle": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.6822
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.6803
+  },
+  "react_cheer": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.6709
+  },
+  "react_complain": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.6822
+  },
+  "react_lurch": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.6666
+  },
+  "sit_down": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0812,
+   "lowest_last_frame": 0.0812,
+   "body_min": 0.0018,
+   "body_max": 0.0812,
+   "prop_min": 0.4565
+  },
+  "sit_idle": {
+   "lowest_min": -0.066,
+   "lowest_max": -0.066,
+   "lowest_last_frame": -0.066,
+   "body_min": -0.066,
+   "body_max": -0.066,
+   "prop_min": 0.5989
+  },
+  "sleep": {
+   "lowest_min": -0.066,
+   "lowest_max": -0.066,
+   "lowest_last_frame": -0.066,
+   "body_min": -0.066,
+   "body_max": -0.066,
+   "prop_min": 0.5989
+  },
+  "stand_up": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0812,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0812,
+   "prop_min": 0.4565
+  },
+  "walk": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.5998
+  }
+ },
+ "crew_door": {
+  "angry_idle": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5951
+  },
+  "board_step": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5497
+  },
+  "exit_step": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5306
+  },
+  "fall": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.1073,
+   "lowest_last_frame": 0.0678,
+   "body_min": 0.002,
+   "body_max": 0.1073,
+   "prop_min": 0.1748
+  },
+  "get_up": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0678,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.0678,
+   "prop_min": 0.1748
+  },
+  "idle": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5951
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.593
+  },
+  "react_cheer": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.583
+  },
+  "react_complain": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5951
+  },
+  "react_lurch": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5784
+  },
+  "sit_down": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0867,
+   "lowest_last_frame": 0.0867,
+   "body_min": 0.002,
+   "body_max": 0.0867,
+   "prop_min": 0.3541
+  },
+  "sit_idle": {
+   "lowest_min": -0.0322,
+   "lowest_max": -0.0322,
+   "lowest_last_frame": -0.0322,
+   "body_min": -0.0322,
+   "body_max": -0.0322,
+   "prop_min": 0.4078
+  },
+  "sleep": {
+   "lowest_min": -0.0322,
+   "lowest_max": -0.0322,
+   "lowest_last_frame": -0.0322,
+   "body_min": -0.0322,
+   "body_max": -0.0322,
+   "prop_min": 0.4078
+  },
+  "stand_up": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0867,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.0867,
+   "prop_min": 0.3541
+  },
+  "walk": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.507
+  }
+ },
+ "crew_mechanic": {
+  "angry_idle": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6542
+  },
+  "board_step": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6096
+  },
+  "exit_step": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.5909
+  },
+  "fall": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0922,
+   "lowest_last_frame": 0.0409,
+   "body_min": 0.0019,
+   "body_max": 0.0943,
+   "prop_min": 0.0409
+  },
+  "get_up": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0448,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0558,
+   "prop_min": 0.0409
+  },
+  "idle": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6542
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6522
+  },
+  "react_cheer": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6423
+  },
+  "react_complain": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6542
+  },
+  "react_lurch": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.6378
+  },
+  "sit_down": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0852,
+   "lowest_last_frame": 0.0852,
+   "body_min": 0.0019,
+   "body_max": 0.0852,
+   "prop_min": 0.4174
+  },
+  "sit_idle": {
+   "lowest_min": -0.0414,
+   "lowest_max": -0.0414,
+   "lowest_last_frame": -0.0414,
+   "body_min": -0.0414,
+   "body_max": -0.0414,
+   "prop_min": 0.4174
+  },
+  "sleep": {
+   "lowest_min": -0.0414,
+   "lowest_max": -0.0414,
+   "lowest_last_frame": -0.0414,
+   "body_min": -0.0414,
+   "body_max": -0.0414,
+   "prop_min": 0.4174
+  },
+  "stand_up": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0852,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0852,
+   "prop_min": 0.4174
+  },
+  "walk": {
+   "lowest_min": 0.0019,
+   "lowest_max": 0.0019,
+   "lowest_last_frame": 0.0019,
+   "body_min": 0.0019,
+   "body_max": 0.0019,
+   "prop_min": 0.5677
+  }
+ },
+ "crew_roof": {
+  "angry_idle": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.5542
+  },
+  "board_step": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.5129
+  },
+  "exit_step": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.4956
+  },
+  "fall": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0905,
+   "lowest_last_frame": 0.0551,
+   "body_min": 0.0018,
+   "body_max": 0.1083,
+   "prop_min": 0.0551
+  },
+  "get_up": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0551,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0559,
+   "prop_min": 0.0551
+  },
+  "idle": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.5542
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.5523
+  },
+  "react_cheer": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.5432
+  },
+  "react_complain": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.5542
+  },
+  "react_lurch": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.539
+  },
+  "sit_down": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0787,
+   "lowest_last_frame": 0.0787,
+   "body_min": 0.0018,
+   "body_max": 0.0787,
+   "prop_min": 0.3354
+  },
+  "sit_idle": {
+   "lowest_min": -0.0813,
+   "lowest_max": -0.0813,
+   "lowest_last_frame": -0.0813,
+   "body_min": -0.0813,
+   "body_max": -0.0813,
+   "prop_min": 0.3587
+  },
+  "sleep": {
+   "lowest_min": -0.0813,
+   "lowest_max": -0.0813,
+   "lowest_last_frame": -0.0813,
+   "body_min": -0.0813,
+   "body_max": -0.0813,
+   "prop_min": 0.3587
+  },
+  "stand_up": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0787,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0787,
+   "prop_min": 0.3354
+  },
+  "walk": {
+   "lowest_min": 0.0018,
+   "lowest_max": 0.0018,
+   "lowest_last_frame": 0.0018,
+   "body_min": 0.0018,
+   "body_max": 0.0018,
+   "prop_min": 0.4742
+  }
+ },
+ "crew_entertainer": {
+  "angry_idle": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.1269
+  },
+  "board_step": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.685
+  },
+  "exit_step": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6424
+  },
+  "fall": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.1374,
+   "lowest_last_frame": 0.0649,
+   "body_min": 0.0022,
+   "body_max": 0.1374,
+   "prop_min": 0.3263
+  },
+  "get_up": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0649,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0649,
+   "prop_min": 0.3263
+  },
+  "idle": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.7224
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 1.769
+  },
+  "react_cheer": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.7224
+  },
+  "react_complain": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.7224
+  },
+  "react_lurch": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.7224
+  },
+  "sit_down": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0962,
+   "lowest_last_frame": 0.0962,
+   "body_min": 0.0022,
+   "body_max": 0.0962,
+   "prop_min": 0.6411
+  },
+  "sit_idle": {
+   "lowest_min": 0.0261,
+   "lowest_max": 0.0261,
+   "lowest_last_frame": 0.0261,
+   "body_min": 0.0261,
+   "body_max": 0.0261,
+   "prop_min": 0.7284
+  },
+  "sleep": {
+   "lowest_min": 0.0261,
+   "lowest_max": 0.0261,
+   "lowest_last_frame": 0.0261,
+   "body_min": 0.0261,
+   "body_max": 0.0261,
+   "prop_min": 0.7304
+  },
+  "stand_up": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0962,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0962,
+   "prop_min": 0.584
+  },
+  "walk": {
+   "lowest_min": 0.0022,
+   "lowest_max": 0.0022,
+   "lowest_last_frame": 0.0022,
+   "body_min": 0.0022,
+   "body_max": 0.0022,
+   "prop_min": 0.6405
+  }
+ },
+ "crew_supervisor": {
+  "angry_idle": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.9754
+  },
+  "board_step": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.4653
+  },
+  "exit_step": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.4468
+  },
+  "fall": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.1127,
+   "lowest_last_frame": 0.0685,
+   "body_min": 0.002,
+   "body_max": 0.1127,
+   "prop_min": 0.2765
+  },
+  "get_up": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0685,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.0685,
+   "prop_min": 0.2765
+  },
+  "idle": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5132
+  },
+  "idle_hold_rail": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.4909
+  },
+  "react_cheer": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5132
+  },
+  "react_complain": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5132
+  },
+  "react_lurch": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.5132
+  },
+  "sit_down": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0877,
+   "lowest_last_frame": 0.0877,
+   "body_min": 0.002,
+   "body_max": 0.0877,
+   "prop_min": 0.4428
+  },
+  "sit_idle": {
+   "lowest_min": -0.0261,
+   "lowest_max": -0.0261,
+   "lowest_last_frame": -0.0261,
+   "body_min": -0.0261,
+   "body_max": -0.0261,
+   "prop_min": 0.6564
+  },
+  "sleep": {
+   "lowest_min": -0.0261,
+   "lowest_max": -0.0261,
+   "lowest_last_frame": -0.0261,
+   "body_min": -0.0261,
+   "body_max": -0.0261,
+   "prop_min": 0.6723
+  },
+  "stand_up": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.0877,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.0877,
+   "prop_min": 0.3896
+  },
+  "walk": {
+   "lowest_min": 0.002,
+   "lowest_max": 0.002,
+   "lowest_last_frame": 0.002,
+   "body_min": 0.002,
+   "body_max": 0.002,
+   "prop_min": 0.4349
+  }
+ }
+}

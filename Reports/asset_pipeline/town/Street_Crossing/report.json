@@ -22,7 +22,7 @@
   ]
  },
  "colliders": 1,
- "thinnest_part_m": 1000000000.0,
+ "thinnest_part_m": null,
  "top_edge_m": 0.05,
  "top_crown_m": 0.09,
  "collider_top_m": 0.07

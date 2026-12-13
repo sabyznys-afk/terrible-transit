@@ -49,15 +49,15 @@ VARIANTS = [
     {"name": NAME, "key": "bakery", "sign": "BAKERY", "number": "12", "roofline": "eaves",
      "wall": "brick", "shop": "leaf_dark", "shop_light": "leaf", "awning": ("leaf", "flour"), "shutter": "leaf_dark",
      "door": "wood", "door_panel": "wood_dark", "board": "flour", "ink": "chocolate", "roof": "slate",
-     "roof_dark": "slate_dark", "back": "wood"},
+     "roof_dark": "slate_dark", "back": "chocolate"},
     {"name": NAME + "_Flowers", "key": "flowers", "sign": "FLOWERS", "number": "14", "roofline": "front_gable",
      "wall": "ochre", "shop": "dusty_blue", "shop_light": "window", "awning": ("window_dark", "paper"),
      "shutter": "window_dark", "door": "slate", "door_panel": "slate_dark", "board": "paper", "ink": "navy",
-     "roof": "brick_dark", "roof_dark": "wood_dark", "back": "butter"},
+     "roof": "brick_dark", "roof_dark": "wood_dark", "back": "wood_dark"},
     {"name": NAME + "_Books", "key": "books", "sign": "BOOKS", "number": "16", "roofline": "parapet",
      "wall": "sage", "shop": "brick_dark", "shop_light": "brick", "awning": ("brick_dark", "cream"),
      "shutter": "wood_dark", "door": "wood_dark", "door_panel": "wood", "board": "cream", "ink": "wood_dark",
-     "roof": "slate_dark", "roof_dark": "slate", "back": "terracotta"},
+     "roof": "slate_dark", "roof_dark": "slate", "back": "wood_dark"},
 ]
 V = dict(VARIANTS[0])
 
@@ -117,21 +117,23 @@ def bakery_goods(m):
         if z > 1:
             a.shelf(m, f, -3.95, -1.27, z, -0.52, -0.14)
         for i, u in enumerate((-3.45, -2.61, -1.77)):
-            if (i + (z > 1)) % 2:                                       # a long loaf, then a round one
-                a.ico(m, f.p(u, z + 0.11, -0.27), (0.31, 0.13, 0.12), "bread", sat=True, yaw=0.35)
-                a.paint(m, f, (u - 0.1, z + 0.19), (u + 0.05, z + 0.21), 0.04, -0.13, "dough")
-            else:
+            if i == (1 if z < 1 else 0):                                # a long loaf with a pointed end each side
+                p = [f.p(u - 0.34, z + 0.08, -0.34), f.p(u - 0.18, z + 0.12, -0.3), f.p(u + 0.18, z + 0.12, -0.24),
+                     f.p(u + 0.34, z + 0.08, -0.2)]
+                a.tube(m, p, 0.12, "bread", segments=5, caps=True, radii=[0.05, 0.12, 0.12, 0.05])
+                a.paint(m, f, (u - 0.07, z + 0.15), (u + 0.07, z + 0.22), 0.045, -0.13, "dough")
+            else:                                                       # a round one, scored across
                 a.ico(m, f.p(u, z + 0.11, -0.28), (0.23, 0.18, 0.15), "crust" if z < 1 else "bread", sat=True)
-                a.paint(m, f, (u - 0.08, z + 0.19), (u + 0.08, z + 0.19), 0.035, -0.105, "dough")
+                a.paint(m, f, (u - 0.08, z + 0.2), (u + 0.08, z + 0.2), 0.04, -0.105, "dough")
     # a tiered cake on a stand
     at = f.p(1.02, 0.72, -0.3)
     a.lathe(m, at, [(0.12, 0), (0.05, 0.12), (0.37, 0.15)], "silver", segments=6, surface="metal")
     for z0, h, r in ((0.15, 0.25, 0.31), (0.4, 0.21, 0.22), (0.61, 0.18, 0.13)):
-        a.lathe(m, at, [(r, z0), (r, z0 + h - 0.05)], "flour", segments=7, top=False)
-        a.lathe(m, at, [(r + 0.018, z0 + h - 0.05), (r, z0 + h)], "icing_pink", segments=7)
+        a.lathe(m, at, [(r, z0), (r, z0 + h - 0.05)], "flour", segments=6, top=False)
+        a.lathe(m, at, [(r + 0.018, z0 + h - 0.05), (r, z0 + h)], "icing_pink", segments=6)
     a.octa(m, f.p(1.02, 1.56, -0.3), (0.06, 0.06, 0.06), "berry")
     # baguettes standing in a basket
-    a.lathe(m, f.p(1.95, 0.72, -0.3), [(0.2, 0), (0.27, 0.36)], "mustard", segments=8, top=False, surface="wood")
+    a.lathe(m, f.p(1.95, 0.72, -0.3), [(0.2, 0), (0.27, 0.36)], "mustard", segments=7, top=False, surface="wood")
     for i, (du, lean) in enumerate(((-0.13, -0.14), (0.01, 0.02), (0.14, 0.18))):
         p0 = f.p(1.95 + du, 0.95, -0.3 + 0.05 * (i % 2))
         p1 = f.p(1.95 + du + lean, 1.75 + 0.08 * (i % 2), -0.3 + 0.05 * (i % 2))
@@ -195,7 +197,7 @@ def shopfront(m, wall):
     if m.lod == 0:
         start = len(m.parts)
         GOODS[V["key"]](m)
-        a.lit(m, start)
+        a.lit(m, start, dim=a.SPOTLIT)
     elif m.lod == 1:
         for u, z, w in ((-3.3, 0.72, 0.75), (-1.95, 0.72, 0.75), (-2.6, 1.45, 0.8), (1.02, 0.72, 0.6), (1.95, 0.72, 0.6)):
             a.poly(m, f, [(u - w / 2, z), (u + w / 2, z), (u, z + 0.55)], 0.04,
@@ -215,13 +217,13 @@ def shopfront(m, wall):
     mark(m, "fascia")
     a.awning(m, f, -4.1, 2.72, 2.78, 0.42, 0.95, V["awning"], n=7)
     mark(m, "awning")
-    # number plate by the flats' door (the lantern beside it is the Town_WallLantern prop)
+    # number plate above the flats' door
     a.slab(m, f, 3.18, 3.68, 2.86, 3.28, 0.1, 0.15, "cream", c=0)
     a.letters(m, f, V["number"], 0.25, 0.045, 3.43, 3.07, "ink", 0.15, 0.17)
     # the hanging sign
     a.tube(m, [(-4.3, -WALL_Y, 4.72), (-4.3, -3.85, 4.72)], 0.028, "slate_dark", segments=5, caps=True, surface="metal")
     a.tube(m, [(-4.3, -WALL_Y, 4.34), (-4.3, -3.18, 4.62), (-4.3, -3.34, 4.72)], 0.018, "slate_dark", segments=4)
-    seg = 10 if m.lod == 0 else 8
+    seg = 8
     for side in (-1, 1):
         face = a.Face((-4.3, -3.48, 0), (0, side, 0), (side, 0, 0))
         ring = [(0.36 * math.cos(math.tau * i / seg), 4.22 + 0.36 * math.sin(math.tau * i / seg)) for i in range(seg)]
@@ -252,9 +254,17 @@ def advert(m, f):
     a.quad(m, f, u0 + 0.12, u1 - 0.12, z0 + 0.12, z0 + 1.1, 0.018, V["shop"])      # a plain painted foot
     outer, inner = a.rect_pts(u0 - 0.06, u1 + 0.06, z0 - 0.06, z1 + 0.06), a.rect_pts(u0 + 0.1, u1 - 0.1, z0 + 0.1, z1 - 0.1)
     a.band(m, f, outer, inner, 0.035, 0.035, V["shop"])
-    ring = [(1.1 * math.cos(math.tau * i / 10), 6.9 + 1.25 * math.sin(math.tau * i / 10)) for i in range(10)]
-    a.poly(m, f, ring, 0.02, "butter")
-    emblem(m, f, 0.0, 6.9, 4.2, 0.02, 0.028)
+    if V["key"] == "bakery":                                                        # a tin loaf with a domed top
+        loaf = [(-1.5, 5.8), (1.5, 5.8), (1.62, 7.0), (1.3, 7.6), (0.6, 7.95), (-0.6, 7.95), (-1.3, 7.6), (-1.62, 7.0)]
+        a.poly(m, f, a.offset(loaf, -0.14), 0.02, "crust")
+        a.poly(m, f, loaf, 0.026, "bread")
+        if m.lod == 0:
+            for du in (-0.9, -0.15, 0.6):
+                a.paint(m, f, (du, 6.75), (du + 0.42, 7.55), 0.22, 0.031, "dough")
+    else:
+        ring = [(1.1 * math.cos(math.tau * i / 8), 6.9 + 1.25 * math.sin(math.tau * i / 8)) for i in range(8)]
+        a.poly(m, f, ring, 0.02, "butter")
+        emblem(m, f, 0.0, 6.9, 4.2, 0.02, 0.028)
 
 
 def sides_and_back(m, right, left, back):
@@ -320,7 +330,7 @@ def roof_eaves(m):
     for f, side in ((RIGHT, 1), (LEFT, -1)):
         a.poly(m, f, [(-WALL_Y, EAVE), (WALL_Y, EAVE), (WALL_Y, wall_z), (0, RIDGE_Z + 0.01), (-WALL_Y, wall_z)], 0.0,
                V["wall"])
-        ring = [(0.36 * math.cos(math.tau * i / 8), 10.05 + 0.36 * math.sin(math.tau * i / 8)) for i in range(8)]
+        ring = [(0.36 * math.cos(math.tau * i / 6), 10.05 + 0.36 * math.sin(math.tau * i / 6)) for i in range(6)]
         a.poly(m, f, ring, 0.03, "cream")
         a.poly(m, f, a.offset(ring, 0.11), 0.04, "window")
     a.dormer(m, -1.35, -2.45, -0.9, slope_z(-2.45) - 0.12, 1.3, 1.02, "cream", V["roof_dark"], trim=V["shop"], rise=0.38)

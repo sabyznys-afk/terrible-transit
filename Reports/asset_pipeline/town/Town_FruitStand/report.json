@@ -2,7 +2,7 @@
  "asset": "Town_FruitStand",
  "blender": "5.3.0",
  "triangles": {
-  "LOD0": 781,
+  "LOD0": 765,
   "LOD1": 260
  },
  "materials": [
@@ -17,7 +17,7 @@
   "max": [
    1.085,
    0.35,
-   1.0
+   1.0115
   ]
  },
  "colliders": 1,

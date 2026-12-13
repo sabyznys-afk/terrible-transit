@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Town_CafeSet.fbx",
-   "bytes": 54268,
-   "sha256": "f76cf86fb86314c4067cb4a78c6d55f8c04cf93ee926698acfd3047add73dfdd"
+   "bytes": 54236,
+   "sha256": "d7a8a4a4c27c2781395e1be9b224e11a0404d7d1d779d6bbe93cb95c4eae40e4"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -33,7 +33,7 @@
   "min": [
    -0.9996,
    -0.9996,
-   -0.0024
+   0.0
   ],
   "max": [
    0.9996,

@@ -125,7 +125,7 @@ def grocery(m):
         a.window(m, s.fw, u, 4.3, 1.12, 1.62, head="stone", shutters="forest")
         a.window_box(m, front, u, 4.19, 1.32, blooms=("paper", "rose"))
     # ground floor: a wide lit window and the door
-    a.display(m, s.fw, -2.45, 0.55, 0.72, 2.42, depth=0.5, back="wood", lining="wood", floor="wood",
+    a.display(m, s.fw, -2.45, 0.55, 0.72, 2.42, depth=0.5, back="wood_dark", lining="wood", floor="wood",
               bars=(-0.95,), transom=2.05)
     a.door(m, s.fw, 1.72, 1.1, 2.55, "forest", panel="leaf_dark", trim="cream", depth=0.26)
     if m.lod == 0:
@@ -137,7 +137,7 @@ def grocery(m):
             a.box(m, u - 0.23, u + 0.23, front.p(0, 0, -0.14).y, front.p(0, 0, -0.42).y, 0.72, 0.9, "wood", hide="bk")
             for du, dz in ((-0.11, 0.0), (0.11, 0.0), (0.0, 0.09)):
                 a.ico(m, front.p(u + du, 0.95 + dz, -0.27), (0.11, 0.11, 0.1), c)
-        a.lit(m, start)
+        a.lit(m, start, dim=a.SPOTLIT)
     a.stall_riser(m, front, -2.55, 0.65, 0.66, "forest", "leaf_dark")
     for u in (-2.74, 0.9, 2.56):
         a.pilaster(m, front, u, 2.72, "forest", "stone", w=0.24)
@@ -191,10 +191,10 @@ def cafe(m):
         a.window_box(m, front, u, 4.09, 1.4, blooms=("icing_pink", "paper"), box_colour="petrol")
     a.window(m, s.fw, 0.0, 4.55, 0.62, 1.1, arch=0.31, style="plain", sill="stone")
     # a deep window for the cake display, and a glazed double-height door
-    a.display(m, s.fw, -2.5, -0.05, 0.72, 2.45, depth=0.66, back="salmon", lining="wood", floor="cream",
+    a.display(m, s.fw, -2.5, -0.05, 0.72, 2.45, depth=0.66, back="chocolate", lining="wood", floor="cream",
               bars=(), transom=2.1, frame="cream")
     a.door(m, s.fw, 0.66, 1.06, 2.55, "petrol", panel="navy", trim="cream", depth=0.26)
-    a.display(m, s.fw, 1.5, 2.55, 0.72, 2.45, depth=0.4, back="salmon", transom=2.1, lamp=False)
+    a.display(m, s.fw, 1.5, 2.55, 0.72, 2.45, depth=0.4, back="chocolate", transom=2.1, lamp=False)
     if m.lod == 0:
         start = len(m.parts)
         a.shelf(m, front, 1.5, 2.55, 1.45, -0.38, -0.14)
@@ -204,7 +204,7 @@ def cafe(m):
         for u in (-1.85, -0.7):                                            # hanging lamps
             a.tube(m, [front.p(u, 2.45, -0.35), front.p(u, 2.22, -0.35)], 0.016, "ink", segments=4)
             a.lathe(m, front.p(u, 2.08, -0.35), [(0.15, 0), (0.04, 0.16)], "petrol", segments=8)
-        a.lit(m, start, keep=("wood", "ink", "petrol"))
+        a.lit(m, start, keep=("wood", "ink"), dim=a.SPOTLIT)
     a.stall_riser(m, front, -2.6, 0.04, 0.66, "petrol", "navy")
     a.stall_riser(m, front, 1.4, 2.65, 0.66, "petrol", "navy")
     for u in (-2.76, 2.76):
@@ -349,6 +349,29 @@ def house_wide(m):
 CUT = 1.3                                            # the corner is cut this far along each wall
 
 
+def toy_bus(m, f, u, z, colour):
+    """A wooden toy bus, side on: body, pale roof, a window strip and two wheels."""
+    a.slab(m, f, u - 0.34, u + 0.34, z + 0.08, z + 0.36, -0.4, -0.24, colour, c=0, hide="")
+    a.slab(m, f, u - 0.29, u + 0.29, z + 0.36, z + 0.42, -0.38, -0.26, "flour", c=0, hide="B")
+    a.quad(m, f, u - 0.27, u + 0.27, z + 0.22, z + 0.32, -0.236, "paper")
+    for du in (-0.2, 0.2):
+        a.octa(m, f.p(u + du, z + 0.09, -0.23), (0.09, 0.04, 0.09), "slate_dark")
+
+
+def toy_blocks(m, f, u, z):
+    """Three building blocks, the top one askew."""
+    for du, dz, colour in ((-0.14, 0.0, "terracotta"), (0.14, 0.0, "dusty_blue"), (0.02, 0.26, "butter")):
+        a.slab(m, f, u + du - 0.13, u + du + 0.13, z + dz, z + dz + 0.26, -0.42, -0.18, colour, c=0, hide="B")
+
+
+def teddy(m, f, u, z):
+    a.ico(m, f.p(u, z + 0.17, -0.31), (0.17, 0.14, 0.19), "crust", sat=True)
+    a.ico(m, f.p(u, z + 0.47, -0.3), (0.14, 0.12, 0.13), "crust")
+    for du in (-0.11, 0.11):
+        a.octa(m, f.p(u + du, z + 0.6, -0.3), (0.06, 0.04, 0.06), "crust")
+    a.octa(m, f.p(u, z + 0.44, -0.18), (0.065, 0.04, 0.05), "flour")
+
+
 def corner(m):
     half, eave = 3.0, 6.6
     x = y = 2.9
@@ -404,8 +427,8 @@ def corner(m):
         a.lathe(m, (turret.x, turret.y, 0), [(1.1, eave), (1.1, 8.0), (0.06, 10.5)], "petrol", segments=4, top=False)
         return
     # street faces: a shop window and two upper windows each
-    a.display(m, fw, -2.45, 1.05, 0.72, 2.45, depth=0.5, back="butter", bars=(-0.7,), transom=2.1)
-    a.display(m, ew, -1.15, 2.45, 0.72, 2.45, depth=0.5, back="butter", bars=(0.65,), transom=2.1)
+    a.display(m, fw, -2.45, 1.05, 0.72, 2.45, depth=0.5, back="wood_dark", bars=(-0.7,), transom=2.1)
+    a.display(m, ew, -1.15, 2.45, 0.72, 2.45, depth=0.5, back="wood_dark", bars=(0.65,), transom=2.1)
     a.door(m, cwall, 0.0, 1.1, 2.55, shop, panel="petrol", trim="cream", depth=0.24)
     for wl, us in ((fw, (-1.75, 0.35)), (ew, (-0.45, 1.75))):
         for u in us:
@@ -414,18 +437,19 @@ def corner(m):
     a.window(m, cwall, 0.0, 4.2, 0.82, 1.75, arch=0.41, style="cross", sill="stone")
     if m.lod == 0:
         start = len(m.parts)
-        for f, u0, u1 in ((front, -2.45, 1.05), (east, -1.15, 2.45)):       # toys on two shelves
+        for f, u0, u1, star in ((front, -2.45, 1.05, "bus"), (east, -1.15, 2.45, "bear")):     # the toy windows
             a.shelf(m, f, u0, u1, 1.45, -0.47, -0.2)
-            cols = ("berry", "butter", "forest", "rose", "dusty_blue", "mustard")
-            for i in range(3):
-                u = u0 + 0.5 + i * (u1 - u0 - 1.0) / 2
-                c = cols[i % 6]
-                if i % 2:
-                    a.ico(m, f.p(u, 1.63, -0.3), (0.18, 0.18, 0.18), c)
-                else:
-                    a.extrude(m, f, a.rect_pts(u - 0.16, u + 0.16, 1.45, 1.75), -0.42, -0.24, c, c=0.02)
-                    a.extrude(m, f, [(u - 0.2, 0.72), (u + 0.2, 0.72), (u, 1.16)], -0.4, -0.22, cols[(i + 3) % 6], c=0.02)
-        a.lit(m, start)
+            if star == "bus":
+                toy_bus(m, f, u0 + 0.85, 1.45, "leaf")
+                a.ico(m, f.p(u1 - 0.85, 1.65, -0.3), (0.2, 0.2, 0.2), "rose", sat=True)
+                toy_blocks(m, f, u1 - 0.95, 0.72)
+                toy_bus(m, f, u0 + 1.05, 0.72, "mustard")
+            else:
+                teddy(m, f, u0 + 0.85, 1.45)
+                toy_bus(m, f, u1 - 0.9, 1.45, "dusty_blue")
+                toy_blocks(m, f, u0 + 0.9, 0.72)
+                a.ico(m, f.p(u1 - 0.95, 0.94, -0.3), (0.22, 0.22, 0.22), "butter", sat=True)
+        a.lit(m, start, dim=a.SPOTLIT)
     # shopfront joinery
     for f, u0, u1, text in ((front, x0, x - CUT, "TOYS"), (east, -y + CUT, y, "TOYS")):
         lo, hi = (-2.55, 1.15) if f is front else (-1.25, 2.55)
@@ -489,8 +513,8 @@ def commercial(m):
                  head="cream" if abs(u) > 0.1 else None, trim="paper", fine=False)
         a.window(m, s.fw, u, 7.05, 0.92, 1.6, arch=0.3, style="tee", sill="stone", casing=False, trim="paper")
     # ground floor: two dining-room windows and the entrance
-    a.display(m, s.fw, -3.85, -1.25, 0.82, 2.65, depth=0.45, back="mustard", bars=(-2.55,), transom=2.2, lamp=False)
-    a.display(m, s.fw, 1.25, 3.85, 0.82, 2.65, depth=0.45, back="mustard", bars=(2.55,), transom=2.2, lamp=False)
+    a.display(m, s.fw, -3.85, -1.25, 0.82, 2.65, depth=0.45, back="wood", bars=(-2.55,), transom=2.2, lamp=False)
+    a.display(m, s.fw, 1.25, 3.85, 0.82, 2.65, depth=0.45, back="wood", bars=(2.55,), transom=2.2, lamp=False)
     a.door(m, s.fw, 0.0, 1.5, 2.7, "wood_dark", panel="wood", trim="cream", depth=0.3, step="stone_dark")
     if m.lod == 0:
         for u0, u1 in ((-3.85, -1.25), (1.25, 3.85)):                      # drawn curtains
@@ -604,4 +628,5 @@ def main():
     print("BUDGET ALL", failures or "all within budget")
 
 
-main()
+if __name__ == "__main__":
+    main()

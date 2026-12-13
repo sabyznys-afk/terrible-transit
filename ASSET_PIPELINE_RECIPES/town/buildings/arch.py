@@ -629,10 +629,26 @@ def display(m, wall, u0, u1, z0, z1, depth=0.55, back="salmon", lining="wood", f
         slab(m, f, u0 + 0.25, u1 - 0.25, z1 - 0.1, z1 - 0.04, far + 0.06, d - 0.12, "lamp", c=0, hide="T", kind="glow")
 
 
-def lit(m, start, keep=("wood",)):
-    """The goods added since part `start` are lit by the window's own lamps: they move to the glow material (half
-    strength in the game), so they do not sink into the shade of the recess."""
-    m.parts[start:] = [p if p[2] in keep else (p[0], p[1], p[2], "glow", p[4], p[5]) for p in m.parts[start:]]
+# The game adds colour x 1.25 (red; 1.1 green, 0.85 blue) on top of the normal lighting of a glow surface, so a glow part
+# painted in its true colour burns out to a flat pastel.  These are the palette colours to paint a lit part with so that it
+# comes out as the named colour.
+SPOTLIT = {
+    "bread": "crust", "crust": "wood_dark", "dough": "wood", "mustard": "wood", "butter": "bread", "flour": "stone_dark",
+    "paper": "stone_dark", "icing_pink": "rose", "rose": "brick", "berry": "chocolate", "leaf": "leaf_dark", "leaf_light": "leaf_dark",
+    "leaf_dark": "forest", "terracotta": "brick_dark", "dusty_blue": "petrol", "petrol": "slate_dark", "mint": "sage",
+}
+
+
+def lit(m, start, keep=("wood",), dim=None):
+    """The goods added since part `start` are lit by the window's own lamps: they move to the glow material, so they do
+    not sink into the shade of the recess.  dim = SPOTLIT: repaint them so they keep their colour and shape."""
+    out = []
+    for p in m.parts[start:]:
+        if p[2] in keep or (dim is not None and p[2] not in dim):
+            out.append(p)
+        else:
+            out.append((p[0], p[1], dim[p[2]] if dim else p[2], "glow", p[4], p[5]))
+    m.parts[start:] = out
 
 
 def shelf(m, f, u0, u1, z, d_back, d_front, colour="wood"):
@@ -785,6 +801,14 @@ def lantern(m, f, cu, z, d=0.0, colour="slate_dark"):
     lathe(m, c, [(0.035, -0.04), (0.075, 0.0)], colour, segments=6, top=False, bottom=True)
     lathe(m, c, [(0.075, 0.0), (0.115, 0.22)], "lamp", segments=6, top=False, kind="glow")
     lathe(m, c, [(0.15, 0.22), (0.05, 0.31), (0.03, 0.35)], colour, segments=6, bottom=True)
+
+
+def gable_ends(m, half_x, half_y, eave, ridge, colour):
+    """One triangle closing each end of a pitched roof: without it the far detail levels show sky through the gable."""
+    for s in (-1, 1):
+        x = s * (half_x - 0.02)
+        order = (0, 1, 2) if s > 0 else (2, 1, 0)
+        add(m, [(x, -half_y, eave), (x, half_y, eave), (x, 0.0, ridge)], [order], colour)
 
 
 def pitched_roof(m, t0, t1, half, eave_z, ridge_z, colour, axis="x", courses=4, thick=0.13, ridge=None, centre=0.0,

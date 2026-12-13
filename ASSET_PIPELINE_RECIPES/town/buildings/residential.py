@@ -13,7 +13,7 @@ from make import FL, INSET, YW, Shell, rear, side_windows  # noqa: E402
 
 def _eaves_gable(m, half, depth, eave, ridge, wall_c, roof_c, ridge_c="slate_dark", dormer_x=None):
     a.pitched_roof(m, -half, half, depth + 0.24, eave, ridge, roof_c, axis="x", courses=3, ridge=ridge_c)
-    if m.lod == 0:
+    if m.lod < 2:
         for s in (-1, 1):
             a.extrude_x(m, a.ccw([(-depth, eave), (depth, eave), (0, ridge)]), s * (half - 0.14), s * half, wall_c)
     if dormer_x is not None and m.lod < 2:
@@ -158,6 +158,7 @@ def res_semi_detached_gable(m):
     if m.lod == 2:
         k.shell_lod2(m, 4.5, YW, 6.4, "dusty_blue", windows=[(-2.8, 3.9, 1.2), (2.8, 3.9, 1.2)])
         a.pitched_roof(m, -4.5, 4.5, 3.1, 6.4, 8.5, "slate")
+        a.gable_ends(m, 4.5, YW, 6.4, 8.5, "dusty_blue")
         return
     _semi_detached(m, "dusty_blue", "slate", "paper", "navy", "brick", gable_twins=True)
 
@@ -214,6 +215,7 @@ def res_terrace_narrow_a(m):
     if m.lod == 2:
         k.shell_lod2(m, 1.5, YW, 6.8, "brick", windows=[(0.0, 3.8, 1.2)])
         a.pitched_roof(m, -1.5, 1.5, 3.1, 6.8, 8.7, "slate")
+        a.gable_ends(m, 1.5, YW, 6.8, 8.7, "brick")
         return
     _terrace(m, 3.0, 2, "brick", "slate", "cream", "navy", "forest", number="6")
 
@@ -230,6 +232,7 @@ def res_terrace_mid(m):
     if m.lod == 2:
         k.shell_lod2(m, 3.0, YW, 10.0, "butter", windows=[(-1.5, 3.8, 1.2), (1.5, 3.8, 1.2), (-1.5, 6.9, 1.2), (1.5, 6.9, 1.2)])
         a.pitched_roof(m, -3.0, 3.0, 3.1, 10.0, 11.9, "terracotta")
+        a.gable_ends(m, 3.0, YW, 10.0, 11.9, "butter")
         return
     _terrace(m, 6.0, 3, "butter", "terracotta", "cream", "brick_dark", "forest", bay=True, number="14")
 
@@ -361,6 +364,7 @@ def res_old_timber_house(m):
     if m.lod == 2:
         k.shell_lod2(m, 3.0, YW, 6.8, "flour", windows=[(-1.5, 3.8, 1.1), (1.5, 3.8, 1.1)])
         a.pitched_roof(m, -3.0, 3.0, 3.1, 6.8, 9.2, "brick_dark")
+        a.gable_ends(m, 3.0, YW, 6.8, 9.2, "flour")
         return
     s = Shell(6.0, 6.8, "flour")
     a.door(m, s.fw, -1.6, 1.0, 2.2, "wood_dark", trim="wood", glazed=False, depth=0.22)

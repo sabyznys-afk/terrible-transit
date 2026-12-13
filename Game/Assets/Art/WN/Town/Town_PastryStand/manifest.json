@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Town_PastryStand.fbx",
-   "bytes": 51228,
-   "sha256": "d0c55316ef990c62d051e8065cbaccd4b850b55e53878aafc2af8b3d2c6ed200"
+   "bytes": 51212,
+   "sha256": "f31efdda68c7dc87b8555be670e5b8863c26b644aa9794abf6e2a05460b5132c"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -33,7 +33,7 @@
   "min": [
    -0.43,
    -0.409,
-   0.02
+   0.0
   ],
   "max": [
    0.43,

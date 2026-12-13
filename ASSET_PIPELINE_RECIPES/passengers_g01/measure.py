@@ -5,6 +5,8 @@ blender --background --factory-startup --python-exit-code 1 --python measure.py 
 Every frame of every clip is put on every body: bone rotations as keyed, the hips offset scaled by height / REF_HEIGHT.
 That scaling is a MODEL of Unity's Humanoid retargeting (Unity is not run here).  "lowest" is the lowest vertex of the
 shown meshes (body, hair_a, prop, glasses) above the floor plane z = 0, in metres; negative is through the floor.
+A corrective shape is held at full weight through its whole clip (the game fades it in) and the game's seated hip height
+is not applied, so the seated clips and the first and last frames of the shaped clips are not floor measurements.
 """
 import json
 import sys
@@ -89,7 +91,7 @@ for folder, name, height in PEOPLE:
                 ev.to_mesh_clear()
             lows.append(low)
         everything = [min(v.values()) for v in lows]
-        entry = {"lowest_min": round(min(everything), 4), "lowest_max": round(max(everything), 4),
+        entry = {"lowest_min": round(min(everything), 4), "lowest_max": round(max(everything), 4), "lowest_last_frame": round(everything[-1], 4),
                  "body_min": round(min(v["body"] for v in lows), 4), "body_max": round(max(v["body"] for v in lows), 4)}
         if any("prop" in v for v in lows):
             entry["prop_min"] = round(min(v["prop"] for v in lows if "prop" in v), 4)

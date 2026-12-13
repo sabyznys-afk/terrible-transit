@@ -82,7 +82,7 @@ def carl_clothes(kit, T, spec, c, j, lod):
 
 def carl_prop(kit, T, spec, c, j, head, lod):
     kit.torso = True
-    p.hip_bag(kit, T, spec, c, lod, 1, (0.27, 0.105, 0.21), c["bag"], c["bagdark"], c["bagdark"], forward=-0.085, z=0.470)
+    p.hip_bag(kit, T, spec, c, lod, 1, (0.27, 0.105, 0.21), c["bag"], c["bagdark"], c["bagdark"], forward=-0.030, z=0.470)
     kit.torso = False
 
 
@@ -171,7 +171,7 @@ def brad_clothes(kit, T, spec, c, j, lod):
 
 def brad_prop(kit, T, spec, c, j, head, lod):
     kit.torso = True
-    p.hip_bag(kit, T, spec, c, lod, -1, (0.40, 0.185, 0.21), c["bag"], c["bagdark"], c["bagdark"], forward=-0.050, z=0.445, lap=(0.0, -0.235, 0.24))
+    p.hip_bag(kit, T, spec, c, lod, -1, (0.34, 0.190, 0.22), c["bag"], c["bagdark"], c["bagdark"], forward=-0.004, z=0.445, lap=(0.0, -0.235, 0.24))
     kit.torso = False
 
 
@@ -382,7 +382,7 @@ def karen_clothes(kit, T, spec, c, j, lod):
 
 def karen_prop(kit, T, spec, c, j, head, lod):
     kit.torso = True
-    p.hip_bag(kit, T, spec, c, lod, 1, (0.33, 0.135, 0.255), c["bag"], c["bagdark"], c["bagdark"], forward=-0.100, z=0.490, lap=(0.0, -0.22, 0.27))
+    p.hip_bag(kit, T, spec, c, lod, 1, (0.29, 0.135, 0.265), c["bag"], c["bagdark"], c["bagdark"], forward=-0.022, z=0.490, lap=(0.0, -0.22, 0.27))
     kit.torso = False
 
 

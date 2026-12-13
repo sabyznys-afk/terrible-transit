@@ -4,33 +4,33 @@
  "files": [
   {
    "file": "crew_conductor.fbx",
-   "bytes": 796076,
-   "sha256": "9d1ea347e49a4bf23d0708581b109af6e95182c11eb47e49d976bd9974dfcfcf"
+   "bytes": 791484,
+   "sha256": "42b71fd88e11f531972caa13cb1e0d1d030053ccbc4ae73aa51a6cc49966d9a4"
   },
   {
    "file": "crew_door.fbx",
-   "bytes": 791452,
-   "sha256": "38932321b70123cd6251adeb32725c37595f2eab90e510d615b2e5ac26b004d9"
+   "bytes": 788924,
+   "sha256": "b22cddf3c67450d0abea7f88821f455611859543eb7345c3765810cfdecd7752"
   },
   {
    "file": "crew_driver.fbx",
-   "bytes": 767916,
-   "sha256": "5afba29e4538a351837916862ef03209554ed8dc98184d74e0305466b3cdc7fa"
+   "bytes": 763212,
+   "sha256": "003698f22979a2a87e02defc2980eb117f53d4ca668a50877c55c6f793c04dce"
   },
   {
    "file": "crew_entertainer.fbx",
-   "bytes": 806828,
-   "sha256": "acc275409d64064f4f68bf40d96a09ed4e2ddca7567ad928ff6d1ce2d5b84382"
+   "bytes": 802300,
+   "sha256": "02862e44acadba2e04c48593f1a05aa3b728e6f80611ca908c0bbe41b015e51c"
   },
   {
    "file": "crew_mechanic.fbx",
-   "bytes": 809980,
-   "sha256": "4e01697b17c20906d7992b47287816d9b7bb852a69f028b8d767cb279fe2fd82"
+   "bytes": 806748,
+   "sha256": "7ba818a3f946008b8e67febf260eaac660588e82f3302a805a9d7976f8fb02e4"
   },
   {
    "file": "crew_navigator.fbx",
-   "bytes": 826956,
-   "sha256": "9831ee10bd9fc75a2a5c3d0011d885ba15308b42e39b04f00ab161a7f69f9f9c"
+   "bytes": 822044,
+   "sha256": "e4c11fb2ee71002c202b781ddcc5521367ff3c4356e5195a87964fc394c5c064"
   },
   {
    "file": "crew_palette_a.png",
@@ -49,13 +49,13 @@
   },
   {
    "file": "crew_roof.fbx",
-   "bytes": 847132,
-   "sha256": "09f145e2ea92dabf856781833e2644f5446f0ee3ebc0aad3a8446e533010102f"
+   "bytes": 842972,
+   "sha256": "8e0ef42d380e82fefd81437da01f4f998b3465a42e3337401e78871cb34fdad4"
   },
   {
    "file": "crew_supervisor.fbx",
-   "bytes": 852908,
-   "sha256": "3238d50bd42776e01bf66491a51873a5fdce42e96d2c974739d70be558393eac"
+   "bytes": 848284,
+   "sha256": "876a546a37d6e62397c06c273706ee01b703e41a14da3463724bf46afb70d1cc"
   }
  ],
  "units": "metres",
@@ -65,7 +65,7 @@
    "body_top_m": 1.74,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 3028,
+    "body": 3064,
     "face_calm": 178,
     "face_angry": 182,
     "face_asleep": 244,
@@ -83,9 +83,9 @@
     "hair_b_LOD2": 118,
     "prop_LOD2": 24
    },
-   "triangles_shown": 4038,
+   "triangles_shown": 4074,
    "triangles_lod": [
-    4038,
+    4074,
     1946,
     752
    ],
@@ -102,7 +102,7 @@
    "body_top_m": 1.85,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2888,
+    "body": 2924,
     "glasses": 232,
     "face_calm": 194,
     "face_angry": 182,
@@ -122,9 +122,9 @@
     "hair_b_LOD2": 110,
     "prop_LOD2": 48
    },
-   "triangles_shown": 4254,
+   "triangles_shown": 4290,
    "triangles_lod": [
-    4254,
+    4290,
     2190,
     752
    ],
@@ -141,7 +141,7 @@
    "body_top_m": 1.62,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2914,
+    "body": 2950,
     "face_calm": 178,
     "face_angry": 182,
     "face_asleep": 244,
@@ -159,9 +159,9 @@
     "hair_b_LOD2": 150,
     "prop_LOD2": 54
    },
-   "triangles_shown": 4372,
+   "triangles_shown": 4408,
    "triangles_lod": [
-    4372,
+    4408,
     2060,
     810
    ],
@@ -178,7 +178,7 @@
    "body_top_m": 1.73,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 3044,
+    "body": 3080,
     "face_calm": 194,
     "face_angry": 182,
     "face_asleep": 260,
@@ -196,9 +196,9 @@
     "hair_b_LOD2": 122,
     "prop_LOD2": 66
    },
-   "triangles_shown": 4470,
+   "triangles_shown": 4506,
    "triangles_lod": [
-    4470,
+    4506,
     2180,
     806
    ],
@@ -215,7 +215,7 @@
    "body_top_m": 1.7,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 3032,
+    "body": 3068,
     "face_calm": 178,
     "face_angry": 182,
     "face_asleep": 244,
@@ -233,9 +233,9 @@
     "hair_b_LOD2": 134,
     "prop_LOD2": 92
    },
-   "triangles_shown": 4530,
+   "triangles_shown": 4566,
    "triangles_lod": [
-    4530,
+    4566,
     2218,
     860
    ],
@@ -252,7 +252,7 @@
    "body_top_m": 1.57,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2994,
+    "body": 3030,
     "face_calm": 194,
     "face_angry": 182,
     "face_asleep": 260,
@@ -270,9 +270,9 @@
     "hair_b_LOD2": 166,
     "prop_LOD2": 36
    },
-   "triangles_shown": 5064,
+   "triangles_shown": 5100,
    "triangles_lod": [
-    5064,
+    5100,
     2454,
     874
    ],
@@ -289,7 +289,7 @@
    "body_top_m": 1.92,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 3028,
+    "body": 3064,
     "face_calm": 178,
     "face_angry": 182,
     "face_asleep": 244,
@@ -307,9 +307,9 @@
     "hair_b_LOD2": 110,
     "prop_LOD2": 32
    },
-   "triangles_shown": 4798,
+   "triangles_shown": 4834,
    "triangles_lod": [
-    4798,
+    4834,
     2258,
     976
    ],
@@ -326,7 +326,7 @@
    "body_top_m": 1.75,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 3108,
+    "body": 3144,
     "glasses": 136,
     "face_calm": 194,
     "face_angry": 182,
@@ -346,9 +346,9 @@
     "hair_b_LOD2": 122,
     "prop_LOD2": 48
    },
-   "triangles_shown": 4318,
+   "triangles_shown": 4354,
    "triangles_lod": [
-    4318,
+    4354,
     2294,
     944
    ],

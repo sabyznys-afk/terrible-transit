@@ -2,25 +2,25 @@
  "asset": "Veg_Bush",
  "blender": "5.3.0",
  "triangles": {
-  "LOD0": 677,
-  "LOD1": 113,
-  "LOD2": 77
+  "LOD0": 622,
+  "LOD1": 162,
+  "LOD2": 76
  },
  "materials": [
   "tt_toy"
  ],
  "bounds_zup_m": {
   "min": [
-   -0.8494,
-   -0.6588,
+   -0.8841,
+   -0.6774,
    0.0
   ],
   "max": [
-   0.8348,
-   0.6643,
-   0.9741
+   0.8559,
+   0.6742,
+   1.0108
   ]
  },
  "colliders": 0,
- "thinnest_part_m": 0.181
+ "thinnest_part_m": 0.516
 }

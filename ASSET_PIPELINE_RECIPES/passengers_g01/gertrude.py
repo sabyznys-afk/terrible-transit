@@ -301,6 +301,9 @@ TORSO = [(0.655, (0.240, 0.216, 0.204, 0.000)), (0.700, (0.240, 0.224, 0.202, 0.
          (1.110, (0.198, 0.150, 0.178, -0.068)), (1.172, (0.164, 0.120, 0.142, -0.081)), (1.222, (0.078, 0.072, 0.078, -0.094))]
 SKIRT = [(0.320, (0.292, 0.262, 0.256, 0.0)), (0.375, (0.284, 0.256, 0.248, 0.0)), (0.415, (0.278, 0.251, 0.243, 0.0)),
          (0.510, (0.262, 0.238, 0.228, 0.0)), (0.600, (0.242, 0.222, 0.208, 0.0)), (0.665, (0.218, 0.200, 0.186, 0.0))]
+# her back is kept shallow: lying down, a deep back would hold every body on the shared clips off the floor
+TORSO = [(z, (rx, front, min(back, 0.158), cy)) for z, (rx, front, back, cy) in TORSO]
+SKIRT = [(z, (rx, front, min(back, 0.165), cy)) for z, (rx, front, back, cy) in SKIRT]
 
 
 def torso_weight(z):

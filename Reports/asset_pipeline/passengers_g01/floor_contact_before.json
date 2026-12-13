@@ -1,0 +1,858 @@
+{
+ "carl": {
+  "angry_idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.6832
+  },
+  "board_step": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0854,
+   "body_min": 0.0,
+   "body_max": 0.0854,
+   "prop_min": 0.6832
+  },
+  "exit_step": {
+   "lowest_min": -0.0484,
+   "lowest_max": 0.0189,
+   "body_min": -0.0484,
+   "body_max": 0.0189,
+   "prop_min": 0.6232
+  },
+  "fall": {
+   "lowest_min": -0.0385,
+   "lowest_max": 0.1359,
+   "body_min": -0.0385,
+   "body_max": 0.1359,
+   "prop_min": -0.0022
+  },
+  "get_up": {
+   "lowest_min": -0.1401,
+   "lowest_max": 0.0618,
+   "body_min": -0.1401,
+   "body_max": 0.0618,
+   "prop_min": -0.0022
+  },
+  "idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.6832
+  },
+  "idle_hold_rail": {
+   "lowest_min": -0.0139,
+   "lowest_max": -0.011,
+   "body_min": -0.0139,
+   "body_max": -0.011,
+   "prop_min": 0.6672
+  },
+  "react_cheer": {
+   "lowest_min": -0.0277,
+   "lowest_max": 0.0,
+   "body_min": -0.0277,
+   "body_max": 0.0,
+   "prop_min": 0.6432
+  },
+  "react_complain": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.6832
+  },
+  "react_lurch": {
+   "lowest_min": -0.0247,
+   "lowest_max": 0.0,
+   "body_min": -0.0247,
+   "body_max": 0.0,
+   "prop_min": 0.6432
+  },
+  "sit_down": {
+   "lowest_min": -0.0234,
+   "lowest_max": 0.0882,
+   "body_min": -0.0234,
+   "body_max": 0.0882,
+   "prop_min": 0.44
+  },
+  "sit_idle": {
+   "lowest_min": 0.0882,
+   "lowest_max": 0.0882,
+   "body_min": 0.0882,
+   "body_max": 0.0882,
+   "prop_min": 0.44
+  },
+  "sleep": {
+   "lowest_min": 0.0882,
+   "lowest_max": 0.0882,
+   "body_min": 0.0882,
+   "body_max": 0.0882,
+   "prop_min": 0.44
+  },
+  "stand_up": {
+   "lowest_min": -0.0246,
+   "lowest_max": 0.0882,
+   "body_min": -0.0246,
+   "body_max": 0.0882,
+   "prop_min": 0.44
+  },
+  "walk": {
+   "lowest_min": 0.005,
+   "lowest_max": 0.0696,
+   "body_min": 0.005,
+   "body_max": 0.0696,
+   "prop_min": 0.6632
+  }
+ },
+ "gertrude": {
+  "angry_idle": {
+   "lowest_min": -0.0135,
+   "lowest_max": -0.0007,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": -0.0135
+  },
+  "board_step": {
+   "lowest_min": -0.0046,
+   "lowest_max": 0.0256,
+   "body_min": -0.0,
+   "body_max": 0.0743,
+   "prop_min": -0.0046
+  },
+  "exit_step": {
+   "lowest_min": -0.0575,
+   "lowest_max": -0.0,
+   "body_min": -0.0455,
+   "body_max": 0.014,
+   "prop_min": -0.0575
+  },
+  "fall": {
+   "lowest_min": -0.128,
+   "lowest_max": 0.0166,
+   "body_min": -0.128,
+   "body_max": 0.0166,
+   "prop_min": -0.0445
+  },
+  "get_up": {
+   "lowest_min": -0.149,
+   "lowest_max": -0.0,
+   "body_min": -0.149,
+   "body_max": 0.0544,
+   "prop_min": -0.0777
+  },
+  "idle": {
+   "lowest_min": -0.0,
+   "lowest_max": -0.0,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": 0.022
+  },
+  "idle_hold_rail": {
+   "lowest_min": -0.0122,
+   "lowest_max": -0.0097,
+   "body_min": -0.0122,
+   "body_max": -0.0097,
+   "prop_min": -0.0114
+  },
+  "react_cheer": {
+   "lowest_min": -0.0244,
+   "lowest_max": -0.0,
+   "body_min": -0.0244,
+   "body_max": -0.0,
+   "prop_min": 0.4208
+  },
+  "react_complain": {
+   "lowest_min": -0.0905,
+   "lowest_max": -0.0,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": -0.0905
+  },
+  "react_lurch": {
+   "lowest_min": -0.0217,
+   "lowest_max": -0.0,
+   "body_min": -0.0217,
+   "body_max": -0.0,
+   "prop_min": 0.022
+  },
+  "sit_down": {
+   "lowest_min": -0.0206,
+   "lowest_max": 0.0777,
+   "body_min": -0.0206,
+   "body_max": 0.0777,
+   "prop_min": -0.0099
+  },
+  "sit_idle": {
+   "lowest_min": -0.0959,
+   "lowest_max": -0.0717,
+   "body_min": 0.0777,
+   "body_max": 0.0777,
+   "prop_min": -0.0959
+  },
+  "sleep": {
+   "lowest_min": -0.0972,
+   "lowest_max": -0.0716,
+   "body_min": 0.0777,
+   "body_max": 0.0777,
+   "prop_min": -0.0972
+  },
+  "stand_up": {
+   "lowest_min": -0.0847,
+   "lowest_max": 0.0777,
+   "body_min": -0.025,
+   "body_max": 0.0777,
+   "prop_min": -0.0847
+  },
+  "walk": {
+   "lowest_min": 0.0043,
+   "lowest_max": 0.0613,
+   "body_min": 0.0043,
+   "body_max": 0.0613,
+   "prop_min": 0.01
+  }
+ },
+ "zed": {
+  "angry_idle": {
+   "lowest_min": -0.0,
+   "lowest_max": -0.0,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": 1.6128
+  },
+  "board_step": {
+   "lowest_min": -0.0,
+   "lowest_max": 0.0936,
+   "body_min": -0.0,
+   "body_max": 0.0936,
+   "prop_min": 1.6363
+  },
+  "exit_step": {
+   "lowest_min": -0.0531,
+   "lowest_max": 0.0207,
+   "body_min": -0.0531,
+   "body_max": 0.0207,
+   "prop_min": 1.5705
+  },
+  "fall": {
+   "lowest_min": -0.0423,
+   "lowest_max": 0.1493,
+   "body_min": -0.0423,
+   "body_max": 0.1493,
+   "prop_min": 0.135
+  },
+  "get_up": {
+   "lowest_min": -0.1536,
+   "lowest_max": 0.0677,
+   "body_min": -0.1536,
+   "body_max": 0.0677,
+   "prop_min": 0.135
+  },
+  "idle": {
+   "lowest_min": -0.0,
+   "lowest_max": -0.0,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": 1.6451
+  },
+  "idle_hold_rail": {
+   "lowest_min": -0.0152,
+   "lowest_max": -0.012,
+   "body_min": -0.0152,
+   "body_max": -0.012,
+   "prop_min": 1.6182
+  },
+  "react_cheer": {
+   "lowest_min": -0.0303,
+   "lowest_max": -0.0,
+   "body_min": -0.0303,
+   "body_max": -0.0,
+   "prop_min": 1.5996
+  },
+  "react_complain": {
+   "lowest_min": -0.0,
+   "lowest_max": -0.0,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": 1.6096
+  },
+  "react_lurch": {
+   "lowest_min": -0.027,
+   "lowest_max": -0.0,
+   "body_min": -0.027,
+   "body_max": -0.0,
+   "prop_min": 1.5493
+  },
+  "sit_down": {
+   "lowest_min": -0.0256,
+   "lowest_max": 0.0967,
+   "body_min": -0.0256,
+   "body_max": 0.0967,
+   "prop_min": 1.3805
+  },
+  "sit_idle": {
+   "lowest_min": 0.0967,
+   "lowest_max": 0.0967,
+   "body_min": 0.0967,
+   "body_max": 0.0967,
+   "prop_min": 1.3792
+  },
+  "sleep": {
+   "lowest_min": 0.0967,
+   "lowest_max": 0.0967,
+   "body_min": 0.0967,
+   "body_max": 0.0967,
+   "prop_min": 1.2869
+  },
+  "stand_up": {
+   "lowest_min": -0.027,
+   "lowest_max": 0.0967,
+   "body_min": -0.027,
+   "body_max": 0.0967,
+   "prop_min": 1.371
+  },
+  "walk": {
+   "lowest_min": 0.0055,
+   "lowest_max": 0.0763,
+   "body_min": 0.0055,
+   "body_max": 0.0763,
+   "prop_min": 1.6227
+  }
+ },
+ "brad": {
+  "angry_idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.9248
+  },
+  "board_step": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0888,
+   "body_min": 0.0,
+   "body_max": 0.0888,
+   "prop_min": 0.8777
+  },
+  "exit_step": {
+   "lowest_min": -0.0503,
+   "lowest_max": 0.0196,
+   "body_min": -0.0503,
+   "body_max": 0.0196,
+   "prop_min": 0.8598
+  },
+  "fall": {
+   "lowest_min": -0.2659,
+   "lowest_max": 0.0734,
+   "body_min": -0.1026,
+   "body_max": 0.1416,
+   "prop_min": -0.2659
+  },
+  "get_up": {
+   "lowest_min": -0.2659,
+   "lowest_max": 0.0642,
+   "body_min": -0.1457,
+   "body_max": 0.0642,
+   "prop_min": -0.2659
+  },
+  "idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.8777
+  },
+  "idle_hold_rail": {
+   "lowest_min": -0.0145,
+   "lowest_max": -0.0114,
+   "body_min": -0.0145,
+   "body_max": -0.0114,
+   "prop_min": 0.8652
+  },
+  "react_cheer": {
+   "lowest_min": -0.0288,
+   "lowest_max": 0.0,
+   "body_min": -0.0288,
+   "body_max": 0.0,
+   "prop_min": 0.8361
+  },
+  "react_complain": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.8777
+  },
+  "react_lurch": {
+   "lowest_min": -0.0256,
+   "lowest_max": 0.0,
+   "body_min": -0.0256,
+   "body_max": 0.0,
+   "prop_min": 0.7289
+  },
+  "sit_down": {
+   "lowest_min": -0.0243,
+   "lowest_max": 0.0917,
+   "body_min": -0.0243,
+   "body_max": 0.0917,
+   "prop_min": 0.6248
+  },
+  "sit_idle": {
+   "lowest_min": 0.0917,
+   "lowest_max": 0.0917,
+   "body_min": 0.0917,
+   "body_max": 0.0917,
+   "prop_min": 0.6248
+  },
+  "sleep": {
+   "lowest_min": 0.0917,
+   "lowest_max": 0.0917,
+   "body_min": 0.0917,
+   "body_max": 0.0917,
+   "prop_min": 0.6888
+  },
+  "stand_up": {
+   "lowest_min": -0.0256,
+   "lowest_max": 0.0917,
+   "body_min": -0.0256,
+   "body_max": 0.0917,
+   "prop_min": 0.6248
+  },
+  "walk": {
+   "lowest_min": 0.0052,
+   "lowest_max": 0.0724,
+   "body_min": 0.0052,
+   "body_max": 0.0724,
+   "prop_min": 0.88
+  }
+ },
+ "stan": {
+  "angry_idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.7808
+  },
+  "board_step": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0367,
+   "body_min": 0.0,
+   "body_max": 0.0815,
+   "prop_min": 0.0081
+  },
+  "exit_step": {
+   "lowest_min": -0.049,
+   "lowest_max": 0.0,
+   "body_min": -0.0462,
+   "body_max": 0.018,
+   "prop_min": -0.049
+  },
+  "fall": {
+   "lowest_min": -0.0751,
+   "lowest_max": 0.1011,
+   "body_min": -0.0751,
+   "body_max": 0.1011,
+   "prop_min": 0.0192
+  },
+  "get_up": {
+   "lowest_min": -0.1337,
+   "lowest_max": 0.0042,
+   "body_min": -0.1337,
+   "body_max": 0.059,
+   "prop_min": -0.0703
+  },
+  "idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.0192
+  },
+  "idle_hold_rail": {
+   "lowest_min": -0.0148,
+   "lowest_max": -0.0105,
+   "body_min": -0.0133,
+   "body_max": -0.0105,
+   "prop_min": -0.0148
+  },
+  "react_cheer": {
+   "lowest_min": -0.0264,
+   "lowest_max": 0.0,
+   "body_min": -0.0264,
+   "body_max": 0.0,
+   "prop_min": 0.0192
+  },
+  "react_complain": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.0192
+  },
+  "react_lurch": {
+   "lowest_min": -0.0235,
+   "lowest_max": 0.0,
+   "body_min": -0.0235,
+   "body_max": 0.0,
+   "prop_min": 0.0192
+  },
+  "sit_down": {
+   "lowest_min": -0.0223,
+   "lowest_max": 0.0842,
+   "body_min": -0.0223,
+   "body_max": 0.0842,
+   "prop_min": 0.0009
+  },
+  "sit_idle": {
+   "lowest_min": 0.0842,
+   "lowest_max": 0.0842,
+   "body_min": 0.0842,
+   "body_max": 0.0842,
+   "prop_min": 0.4501
+  },
+  "sleep": {
+   "lowest_min": 0.0842,
+   "lowest_max": 0.0842,
+   "body_min": 0.0842,
+   "body_max": 0.0842,
+   "prop_min": 0.2787
+  },
+  "stand_up": {
+   "lowest_min": -0.0738,
+   "lowest_max": 0.0842,
+   "body_min": -0.0235,
+   "body_max": 0.0842,
+   "prop_min": -0.0738
+  },
+  "walk": {
+   "lowest_min": 0.0048,
+   "lowest_max": 0.0664,
+   "body_min": 0.0048,
+   "body_max": 0.0664,
+   "prop_min": 0.0205
+  }
+ },
+ "sally": {
+  "angry_idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 1.1957
+  },
+  "board_step": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0815,
+   "body_min": 0.0,
+   "body_max": 0.0815,
+   "prop_min": 1.1957
+  },
+  "exit_step": {
+   "lowest_min": -0.0462,
+   "lowest_max": 0.018,
+   "body_min": -0.0462,
+   "body_max": 0.018,
+   "prop_min": 1.1385
+  },
+  "fall": {
+   "lowest_min": -0.0368,
+   "lowest_max": 0.122,
+   "body_min": -0.0368,
+   "body_max": 0.122,
+   "prop_min": 0.0669
+  },
+  "get_up": {
+   "lowest_min": -0.1337,
+   "lowest_max": 0.059,
+   "body_min": -0.1337,
+   "body_max": 0.059,
+   "prop_min": 0.0669
+  },
+  "idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 1.206
+  },
+  "idle_hold_rail": {
+   "lowest_min": -0.0133,
+   "lowest_max": -0.0105,
+   "body_min": -0.0133,
+   "body_max": -0.0105,
+   "prop_min": 1.1882
+  },
+  "react_cheer": {
+   "lowest_min": -0.0264,
+   "lowest_max": 0.0,
+   "body_min": -0.0264,
+   "body_max": 0.0,
+   "prop_min": 1.1702
+  },
+  "react_complain": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 1.1872
+  },
+  "react_lurch": {
+   "lowest_min": -0.0235,
+   "lowest_max": 0.0,
+   "body_min": -0.0235,
+   "body_max": 0.0,
+   "prop_min": 1.1365
+  },
+  "sit_down": {
+   "lowest_min": -0.0223,
+   "lowest_max": 0.0842,
+   "body_min": -0.0223,
+   "body_max": 0.0842,
+   "prop_min": 0.9763
+  },
+  "sit_idle": {
+   "lowest_min": 0.0842,
+   "lowest_max": 0.0842,
+   "body_min": 0.0842,
+   "body_max": 0.0842,
+   "prop_min": 0.9738
+  },
+  "sleep": {
+   "lowest_min": 0.0842,
+   "lowest_max": 0.0842,
+   "body_min": 0.0842,
+   "body_max": 0.0842,
+   "prop_min": 0.9509
+  },
+  "stand_up": {
+   "lowest_min": -0.0235,
+   "lowest_max": 0.0842,
+   "body_min": -0.0235,
+   "body_max": 0.0842,
+   "prop_min": 0.9712
+  },
+  "walk": {
+   "lowest_min": 0.0048,
+   "lowest_max": 0.0664,
+   "body_min": 0.0048,
+   "body_max": 0.0664,
+   "prop_min": 1.1859
+  }
+ },
+ "chad": {
+  "angry_idle": {
+   "lowest_min": -0.0,
+   "lowest_max": -0.0,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": 1.0758
+  },
+  "board_step": {
+   "lowest_min": -0.0,
+   "lowest_max": 0.0922,
+   "body_min": -0.0,
+   "body_max": 0.0922,
+   "prop_min": 0.742
+  },
+  "exit_step": {
+   "lowest_min": -0.0522,
+   "lowest_max": 0.0204,
+   "body_min": -0.0522,
+   "body_max": 0.0204,
+   "prop_min": 0.6665
+  },
+  "fall": {
+   "lowest_min": -0.0791,
+   "lowest_max": 0.147,
+   "body_min": -0.0791,
+   "body_max": 0.147,
+   "prop_min": 0.2256
+  },
+  "get_up": {
+   "lowest_min": -0.1513,
+   "lowest_max": 0.0667,
+   "body_min": -0.1513,
+   "body_max": 0.0667,
+   "prop_min": 0.2256
+  },
+  "idle": {
+   "lowest_min": -0.0,
+   "lowest_max": -0.0,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": 0.742
+  },
+  "idle_hold_rail": {
+   "lowest_min": -0.015,
+   "lowest_max": -0.0118,
+   "body_min": -0.015,
+   "body_max": -0.0118,
+   "prop_min": 1.8423
+  },
+  "react_cheer": {
+   "lowest_min": -0.0299,
+   "lowest_max": -0.0,
+   "body_min": -0.0299,
+   "body_max": -0.0,
+   "prop_min": 0.742
+  },
+  "react_complain": {
+   "lowest_min": -0.0,
+   "lowest_max": -0.0,
+   "body_min": -0.0,
+   "body_max": -0.0,
+   "prop_min": 0.742
+  },
+  "react_lurch": {
+   "lowest_min": -0.0266,
+   "lowest_max": -0.0,
+   "body_min": -0.0266,
+   "body_max": -0.0,
+   "prop_min": 0.742
+  },
+  "sit_down": {
+   "lowest_min": -0.0252,
+   "lowest_max": 0.0952,
+   "body_min": -0.0252,
+   "body_max": 0.0952,
+   "prop_min": 0.6523
+  },
+  "sit_idle": {
+   "lowest_min": 0.0952,
+   "lowest_max": 0.0952,
+   "body_min": 0.0952,
+   "body_max": 0.0952,
+   "prop_min": 0.7777
+  },
+  "sleep": {
+   "lowest_min": 0.0952,
+   "lowest_max": 0.0952,
+   "body_min": 0.0952,
+   "body_max": 0.0952,
+   "prop_min": 0.7496
+  },
+  "stand_up": {
+   "lowest_min": -0.0266,
+   "lowest_max": 0.0952,
+   "body_min": -0.0266,
+   "body_max": 0.0952,
+   "prop_min": 0.5971
+  },
+  "walk": {
+   "lowest_min": 0.0054,
+   "lowest_max": 0.0751,
+   "body_min": 0.0054,
+   "body_max": 0.0751,
+   "prop_min": 0.7345
+  }
+ },
+ "karen": {
+  "angry_idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.6465
+  },
+  "board_step": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0825,
+   "body_min": 0.0,
+   "body_max": 0.0825,
+   "prop_min": 0.6465
+  },
+  "exit_step": {
+   "lowest_min": -0.0467,
+   "lowest_max": 0.0182,
+   "body_min": -0.0467,
+   "body_max": 0.0182,
+   "prop_min": 0.5885
+  },
+  "fall": {
+   "lowest_min": -0.0665,
+   "lowest_max": 0.107,
+   "body_min": -0.0374,
+   "body_max": 0.107,
+   "prop_min": -0.0364
+  },
+  "get_up": {
+   "lowest_min": -0.1353,
+   "lowest_max": 0.0597,
+   "body_min": -0.1353,
+   "body_max": 0.0597,
+   "prop_min": -0.0364
+  },
+  "idle": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.6465
+  },
+  "idle_hold_rail": {
+   "lowest_min": -0.0134,
+   "lowest_max": -0.0106,
+   "body_min": -0.0134,
+   "body_max": -0.0106,
+   "prop_min": 0.631
+  },
+  "react_cheer": {
+   "lowest_min": -0.0267,
+   "lowest_max": 0.0,
+   "body_min": -0.0267,
+   "body_max": 0.0,
+   "prop_min": 0.6079
+  },
+  "react_complain": {
+   "lowest_min": 0.0,
+   "lowest_max": 0.0,
+   "body_min": 0.0,
+   "body_max": 0.0,
+   "prop_min": 0.6465
+  },
+  "react_lurch": {
+   "lowest_min": -0.0238,
+   "lowest_max": 0.0,
+   "body_min": -0.0238,
+   "body_max": 0.0,
+   "prop_min": 0.6079
+  },
+  "sit_down": {
+   "lowest_min": -0.0226,
+   "lowest_max": 0.0852,
+   "body_min": -0.0226,
+   "body_max": 0.0852,
+   "prop_min": 0.4116
+  },
+  "sit_idle": {
+   "lowest_min": 0.0852,
+   "lowest_max": 0.0852,
+   "body_min": 0.0852,
+   "body_max": 0.0852,
+   "prop_min": 0.4116
+  },
+  "sleep": {
+   "lowest_min": 0.0852,
+   "lowest_max": 0.0852,
+   "body_min": 0.0852,
+   "body_max": 0.0852,
+   "prop_min": 0.4116
+  },
+  "stand_up": {
+   "lowest_min": -0.0238,
+   "lowest_max": 0.0852,
+   "body_min": -0.0238,
+   "body_max": 0.0852,
+   "prop_min": 0.4116
+  },
+  "walk": {
+   "lowest_min": 0.0048,
+   "lowest_max": 0.0672,
+   "body_min": 0.0048,
+   "body_max": 0.0672,
+   "prop_min": 0.6272
+  }
+ }
+}

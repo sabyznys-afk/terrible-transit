@@ -51,9 +51,9 @@ def uniform(kit, T, spec, c, j, lod):
     role = spec["role"]
     sash(kit, T, spec, c, lod)
     chest = spec["torso"][2] * u
-    p.number_badge(kit, T, c, role, 0.648 * h, min(0.112 * u, chest * 0.66), 1, lod, lift=0.027)
+    p.number_badge(kit, T, c, role, 0.648 * h, min(0.112 * u, chest * 0.66), 1, lod, lift=0.019)
     front_radius = 0.060 * u
-    p.number_badge(kit, T, c, role, 0.656 * h, front_radius, -1, lod, x=min(0.100 * u, chest * 0.56) - (0.022 * u if role == 2 else 0.0), lift=0.025)
+    p.number_badge(kit, T, c, role, 0.656 * h, front_radius, -1, lod, x=min(0.100 * u, chest * 0.56) - (0.022 * u if role == 2 else 0.0), lift=0.019)
     p.band(kit, T, 0.458 * h, 0.480 * h, c["belt"], 0.010, (16, 10, 8)[lod])
     if lod < 2:
         p.collar(kit, T, spec, c, lod, c["shirt"], "points", gap=12, depth=0.040)
@@ -64,7 +64,7 @@ def uniform(kit, T, spec, c, j, lod):
     kit.arm = True
     for s, k in (("L", 1), ("R", -1)):
         joint = j[f"UpperArm{s}"]
-        p.rounded_box(kit, "body", (joint.x + k * 0.006, joint.y, joint.z + spec["arm"] * u * 0.98), (0.085 * u, 0.094 * u, 0.028 * u), c["role"],
+        p.rounded_box(kit, "body", (joint.x - k * 0.006, joint.y, joint.z + spec["arm"] * u * 0.64), (0.090 * u, 0.084 * u, 0.028 * u), c["role"],
                       {f"Shoulder{s}": 0.35, f"UpperArm{s}": 0.65}, lod=max(lod, 1), soft=0.6)
     kit.arm = False
 

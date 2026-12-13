@@ -14,7 +14,9 @@ ASSETS = ROOT / "Game/Assets/Art/WN/Town"
 REPORTS = ROOT / "Reports/asset_pipeline/town"
 RECIPE = "ASSET_PIPELINE_RECIPES/town/buildings"
 GLASS = 0.12                     # shop glass: clear enough to read the goods behind it
-GLOW_IN_REVIEW = 0.45            # the Unity builder gives glow materials about half strength; match it in review images
+# The Unity builder adds atlas colour x (1.25, 1.1, 0.85) to glow surfaces, in Gamma colour space.  The same values as
+# linear multipliers (x ** 2.2), so review images show the glow as bright as the game does.
+GLOW_IN_REVIEW = (1.63, 1.23, 0.70)
 RESERVED = {"teal", "amber", "red_trouble", "yellow_hold"}
 
 _materials = tb.materials
@@ -25,9 +27,6 @@ def _review_materials(atlas):
     for node in made["glass"].node_tree.nodes:
         if node.type == "BSDF_PRINCIPLED":
             node.inputs["Specular IOR Level"].default_value = 0.15
-    for node in made["glow"].node_tree.nodes:
-        if node.type == "BSDF_PRINCIPLED":
-            node.inputs["Emission Strength"].default_value = GLOW_IN_REVIEW
     return made
 
 
@@ -39,6 +38,21 @@ _studio = tb.studio
 def _quick_studio():
     _studio()
     bpy.context.scene.eevee.taa_render_samples = 16       # review images only; other work shares the machine
+    for mat in bpy.data.materials:                        # after the exports, so no exported file carries this
+        if mat.name.startswith("tt_glow"):
+            _unity_glow(mat)
+
+
+def _unity_glow(mat):
+    tree = mat.node_tree
+    bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = next(n for n in tree.nodes if n.type == "TEX_IMAGE")
+    tint = tree.nodes.new("ShaderNodeVectorMath")
+    tint.operation = "MULTIPLY"
+    tint.inputs[1].default_value = GLOW_IN_REVIEW
+    tree.links.new(tex.outputs["Color"], tint.inputs[0])
+    tree.links.new(tint.outputs["Vector"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 1.0
 
 
 tb.studio = _quick_studio
