@@ -208,6 +208,25 @@ namespace TerribleTransit.CityGen
             Quad(b2, c2, c, b, color, surface);         // right end
         }
 
+        /// <summary>A shallow ledge seen from the street: front, top and underside only (sills, gutters, string courses).</summary>
+        public void Sill(in Face f, float u0, float v0, float u1, float v1, float depth, int color, int surface)
+        {
+            P3 a = f.At(u0, v0, 0f), b = f.At(u1, v0, 0f), c = f.At(u1, v1, 0f), d = f.At(u0, v1, 0f);
+            P3 a2 = f.At(u0, v0, depth), b2 = f.At(u1, v0, depth), c2 = f.At(u1, v1, depth), d2 = f.At(u0, v1, depth);
+            Quad(a2, d2, c2, b2, color, surface);
+            Quad(d, c, c2, d2, color, surface);
+            Quad(a, a2, b2, b, color, surface);
+        }
+
+        /// <summary>An upright strip standing out from a wall: front and two sides (downpipes, ducts, fins).</summary>
+        public void Strip(in Face f, float u, float v0, float v1, float width, float depth, int color, int surface)
+        {
+            float u0 = u - width * 0.5f, u1 = u + width * 0.5f;
+            Quad(f.At(u0, v0, depth), f.At(u0, v1, depth), f.At(u1, v1, depth), f.At(u1, v0, depth), color, surface);
+            Quad(f.At(u0, v0, 0f), f.At(u0, v1, 0f), f.At(u0, v1, depth), f.At(u0, v0, depth), color, surface);
+            Quad(f.At(u1, v0, depth), f.At(u1, v1, depth), f.At(u1, v1, 0f), f.At(u1, v0, 0f), color, surface);
+        }
+
         /// <summary>
         /// A regular grid of windows across a wall between v0 and v0 + floors x floorHeight. Returns the number drawn.
         /// bayWidth sets the rhythm, fill the share of each bay the glass takes.

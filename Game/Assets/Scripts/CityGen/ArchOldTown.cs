@@ -197,12 +197,6 @@ namespace TerribleTransit.CityGen
             if (half) m.Panel(front, 0.02f, wallH - 0.2f, w - 0.02f, wallH - 0.02f, Palette.DarkTimber, Surface.Wood, 0.06f);
             else m.Ledge(front, 0f, gh, w, gh + 0.2f, 0.12f, s.Trim, Surface.Stone);
             OtBackWindows(m, back, fh, floors, 3.2f, 24);
-            if (d > 7f)
-                for (int side = 1; side <= 3; side += 2)
-                {
-                    var f = MeshData.Wall(side, 0f, 0f, w, d);
-                    for (int k = 1; k < Math.Min(floors, 4); k++) m.Panel(f, d * 0.55f, k * fh + 0.8f, d * 0.55f + 0.9f, k * fh + 0.8f + wh, OtGlass, Surface.Lamp);
-                }
         }
 
         // ================================================================ townhouse
@@ -347,6 +341,7 @@ namespace TerribleTransit.CityGen
 
         static void OtArtNouveau(MeshData m, BuildingSpec s, float w, float d, int lod, ref CityRandom random)
         {
+            int began = m.TriangleCount; // limits below are per building; a tile shares one mesh
             int layout = random.Int(0, 2); // 0 centre bow, 1 corner turret, 2 twin bays
             float corner = random.Chance(0.5) ? -1f : 1f;
             int crest = random.Int(0, 1);
@@ -499,7 +494,7 @@ namespace TerribleTransit.CityGen
                     for (int b = 0; b < bays; b++)
                     {
                         float u = from[p] + (b + 0.5f) * bay;
-                        if (m.TriangleCount > 560)
+                        if (m.TriangleCount - began > 560)
                         {
                             m.Panel(front, u - ww * 0.5f, y, u + ww * 0.5f, y + wh, OtGlass, Surface.Lamp);
                             continue;
@@ -507,7 +502,7 @@ namespace TerribleTransit.CityGen
                         OtArched(m, front, u, ww * 0.5f + 0.13f, y - 0.1f, y + wh * 0.72f, wh * 0.28f + 0.16f, 3, s.Trim, Surface.Stone, 0.05f);
                         OtArched(m, front, u, ww * 0.5f, y, y + wh * 0.72f, wh * 0.28f, 3, OtGlass, Surface.Lamp, 0.1f);
                     }
-                    if ((k - 1) % (balconyStep + 1) == 0 && m.TriangleCount < 640) OtBalcony(m, front, from[p], to[p], k * fh, 0.55f);
+                    if ((k - 1) % (balconyStep + 1) == 0 && m.TriangleCount - began < 640) OtBalcony(m, front, from[p], to[p], k * fh, 0.55f);
                 }
             }
 
@@ -525,7 +520,7 @@ namespace TerribleTransit.CityGen
                     OtArched(m, front, u, r + 0.2f, 0.5f, fh - 0.4f - r, r + 0.2f, 6, frieze, Surface.PaintArch, 0.05f);
                     OtArched(m, front, u, r, 0.5f, fh - 0.4f - r, r, 6, door ? Palette.DarkTimber : OtGlass, door ? Surface.Wood : Surface.Lamp, 0.1f);
                 }
-                OtBackWindows(m, MeshData.Wall(2, 0f, 0f, w, d), fh, floors, 3f, Math.Max(0, Math.Min(30, (880 - m.TriangleCount) / 2)));
+                OtBackWindows(m, MeshData.Wall(2, 0f, 0f, w, d), fh, floors, 3f, Math.Max(0, Math.Min(30, (880 - (m.TriangleCount - began)) / 2)));
             }
             else
             {
@@ -538,6 +533,7 @@ namespace TerribleTransit.CityGen
 
         static void OtPerimeterBlock(MeshData m, BuildingSpec s, float w, float d, int lod, ref CityRandom random)
         {
+            int began = m.TriangleCount; // limits below are per building; a tile shares one mesh
             int layout = random.Int(0, 2); // 0 corner pavilions, 1 centre pediment, 2 oriel columns
             int balconyMode = random.Int(0, 2);
             float bayWidth = (float)random.Range(2.4, 3.2);
@@ -677,7 +673,7 @@ namespace TerribleTransit.CityGen
                 m.Panel(front, w * 0.08f, 0.7f, w * 0.92f, fh * 0.7f, OtGlass, Surface.Lamp);
                 // Separate windows, as many as the skyline budget still allows: stripes read as an office block.
                 int cols = w > 14f ? 4 : 3, rows = Math.Min(3, floors - 1);
-                int room = (118 - m.TriangleCount) / 2;
+                int room = (118 - (m.TriangleCount - began)) / 2;
                 while (rows > 1 && rows * cols > room) rows--;
                 if (rows * cols > room) cols = Math.Max(0, room);
                 float z = layout == 0 && w >= 10f ? pw : w * 0.08f;
@@ -724,8 +720,8 @@ namespace TerribleTransit.CityGen
                         if (hidden) continue;
                     }
                     var f = new Face(new P3(-w * 0.5f, 0f, zOut - proud), front.Along, front.Out, w);
-                    OtWindow(m, f, u, y, ww, wh, s.Trim, m.TriangleCount < 640 ? 0 : 1);
-                    if (k == 2 && m.TriangleCount < 640) OtProfileFlat(m, f, u, y + wh + 0.1f, ww * 0.5f + 0.2f, 0.3f, s.Trim);
+                    OtWindow(m, f, u, y, ww, wh, s.Trim, m.TriangleCount - began < 640 ? 0 : 1);
+                    if (k == 2 && m.TriangleCount - began < 640) OtProfileFlat(m, f, u, y + wh + 0.1f, ww * 0.5f + 0.2f, 0.3f, s.Trim);
                 }
             }
             if (pilasters && layout != 2)
@@ -734,7 +730,7 @@ namespace TerribleTransit.CityGen
                     float u = Math.Max(0.3f, Math.Min(w - 0.3f, 0.3f + i * bay));
                     float x = u - w * 0.5f;
                     if (layout == 1 ? Math.Abs(x) < Math.Min(w * 0.36f, 8f) * 0.5f + 0.3f : Math.Abs(x) > w * 0.5f - pw - 0.3f) continue;
-                    if (m.TriangleCount < 700) m.Panel(front, u - 0.16f, fh + 0.2f, u + 0.16f, wallH - 0.3f, s.Trim, Surface.Stone, 0.05f);
+                    if (m.TriangleCount - began < 700) m.Panel(front, u - 0.16f, fh + 0.2f, u + 0.16f, wallH - 0.3f, s.Trim, Surface.Stone, 0.05f);
                 }
             // Continuous balcony on the noble floor, or scattered ones.
             float bu0 = layout == 0 && w >= 10f ? pw + 0.1f : 0.2f, bu1 = w - bu0;
@@ -755,9 +751,9 @@ namespace TerribleTransit.CityGen
                     {
                         float u = 0.3f + (b + 0.5f) * bay;
                         if (u - ww < bu0 || u + ww > bu1 || (layout == 1 && Math.Abs(u - w * 0.5f) < Math.Min(w * 0.36f, 8f) * 0.5f)) continue;
-                        if (m.TriangleCount < 760) OtBalcony(m, front, u - ww * 0.8f, u + ww * 0.8f, k * fh, 0.5f);
+                        if (m.TriangleCount - began < 760) OtBalcony(m, front, u - ww * 0.8f, u + ww * 0.8f, k * fh, 0.5f);
                     }
-            OtBackWindows(m, MeshData.Wall(2, 0f, 0f, w, d), fh, floors, 3f, (880 - m.TriangleCount) / 2);
+            OtBackWindows(m, MeshData.Wall(2, 0f, 0f, w, d), fh, floors, 3f, (880 - (m.TriangleCount - began)) / 2);
         }
 
         // ================================================================ parish church
