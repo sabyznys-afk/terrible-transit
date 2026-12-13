@@ -64,6 +64,12 @@ A 14.5 m bus, one passenger, one building bay and one bus stop, photographed in 
 
 ![Forty passengers in the bus with the roof removed](docs/img/bus14/bus14_forty_passengers.png)
 
+### City visual upgrade (awaiting approval)
+
+On the branch `agent/G/G01-visual-renaissance`, not on `main`: distance haze and mountains, six weather presets (F5 to F10, including night), signs, road markings, street furniture and finished building backs in the generated city. Judged from stills only; the city edge is still a straight rectangle from the air. [Before and after, measurements, limits](Documentation/MEGACITY_VISUAL_VALIDATION.md).
+
+![A generated-city street at night](docs/img/visual-renaissance/night_street_historic.jpg)
+
 ## What works in code today
 
 | Area | What exists | Not there yet |
