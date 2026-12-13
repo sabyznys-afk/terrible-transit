@@ -37,6 +37,7 @@ namespace TerribleTransit.WN
             var at = Array.IndexOf(args, "-ttPerf");
             if (at < 0 || at + 1 >= args.Length) { enabled = false; return; }
             _report = args[at + 1];
+            Application.runInBackground = true;
             AudioListener.volume = 0f;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
