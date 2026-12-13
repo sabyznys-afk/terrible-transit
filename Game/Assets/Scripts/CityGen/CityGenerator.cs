@@ -1,0 +1,643 @@
+using System;
+using System.Collections.Generic;
+
+namespace TerribleTransit.CityGen
+{
+    /// <summary>Uniform grid over building footprints, for overlap tests.</summary>
+    public sealed class SpatialHash
+    {
+        const double Cell = 32;
+        readonly Dictionary<long, List<OBB>> _cells = new Dictionary<long, List<OBB>>();
+
+        static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
+
+        void Range(in OBB b, out int x0, out int z0, out int x1, out int z1)
+        {
+            double r = b.Radius;
+            x0 = (int)Math.Floor((b.Center.X - r) / Cell); x1 = (int)Math.Floor((b.Center.X + r) / Cell);
+            z0 = (int)Math.Floor((b.Center.Z - r) / Cell); z1 = (int)Math.Floor((b.Center.Z + r) / Cell);
+        }
+
+        public bool Overlaps(in OBB box)
+        {
+            Range(box, out int x0, out int z0, out int x1, out int z1);
+            for (int x = x0; x <= x1; x++)
+                for (int z = z0; z <= z1; z++)
+                    if (_cells.TryGetValue(Key(x, z), out var list))
+                        foreach (var other in list) if (box.Overlaps(other)) return true;
+            return false;
+        }
+
+        public void Add(in OBB box)
+        {
+            Range(box, out int x0, out int z0, out int x1, out int z1);
+            for (int x = x0; x <= x1; x++)
+                for (int z = z0; z <= z1; z++)
+                {
+                    if (!_cells.TryGetValue(Key(x, z), out var list)) _cells[Key(x, z)] = list = new List<OBB>();
+                    list.Add(box);
+                }
+        }
+    }
+
+    /// <summary>
+    /// Builds a city from the masterplan, the route and a seed, in a fixed order: masterplan roads, district street
+    /// networks and blocks, cross streets to the route, landmarks, street front, block parcels, then props.
+    /// Pure data; no Unity types and no global random state.
+    /// </summary>
+    public sealed class CityGenerator
+    {
+        public const double StreetOffsetFromRoute = 1.75;   // the route is the right-hand lane
+        public const double FrontSetback = 8.9;             // street middle to the front wall: road half plus pavement
+        public const double StopClear = 12;
+
+        readonly CityGenerationConfig _config;
+        readonly AssetCatalog _catalog;
+        readonly Masterplan _plan;
+        CityPlan _city;
+        Path2 _street, _river;
+        SpatialHash _built;
+        readonly List<Road> _crossStreets = new List<Road>();
+
+        CityGenerator(CityGenerationConfig config, AssetCatalog catalog, Masterplan plan)
+        {
+            _config = config; _catalog = catalog; _plan = plan;
+        }
+
+        /// <param name="routeLine">The route's centreline (the bus lane) as sampled points, in driving order.</param>
+        /// <param name="stops">Distances along the route where the bus stops.</param>
+        public static CityPlan Generate(CityGenerationConfig config, IReadOnlyList<P2> routeLine, IReadOnlyList<float> stops,
+            AssetCatalog catalog = null, Masterplan masterplan = null)
+        {
+            var g = new CityGenerator(config.Clone(), catalog ?? AssetCatalog.Empty, masterplan ?? Masterplan.CreateDefault());
+            return g.Run(routeLine, stops ?? new float[0]);
+        }
+
+        CityPlan Run(IReadOnlyList<P2> routeLine, IReadOnlyList<float> stops)
+        {
+            var route = new Path2(routeLine);
+            var street = new List<P2>();
+            for (double s = -60; s <= route.Length + 60; s += 4)
+            {
+                var p = route.At(s, out var dir);
+                street.Add(p - dir.Right * StreetOffsetFromRoute);
+            }
+            _street = new Path2(street);
+            _river = _plan.River();
+            _built = new SpatialHash();
+            _city = new CityPlan { Masterplan = _plan, Route = route };
+
+            _city.Roads.Add(new Road { Class = RoadClass.Route, Name = "Downtown Line", Width = 7.6, Points = street });
+            foreach (var a in _plan.Arterials)
+                _city.Roads.Add(new Road { Class = a.Class, Name = a.Name, Width = a.Width, Points = new List<P2>(a.Points) });
+
+            foreach (var district in _plan.Districts) Subdivide(district);
+            _city.Roads.AddRange(_crossStreets);
+
+            PlaceLandmarks();
+            PlaceStreetFront(route, stops);
+            foreach (var block in _city.Blocks) FillBlock(block);
+            PlaceProps(route, stops);
+
+            _city.Manifest = new CityManifest
+            {
+                Config = _config, CatalogHash = _catalog.Hash, MasterplanVersion = Masterplan.Version,
+                Roads = _city.Roads.Count, Blocks = _city.Blocks.Count, Buildings = _city.Buildings.Count,
+                Props = _city.Props.Count, PlanHash = HashOf(_city)
+            };
+            foreach (var b in _city.Buildings) { if (b.Prefab != null) _city.Manifest.PrefabBuildings++; if (b.Landmark) _city.Manifest.Landmarks++; }
+            return _city;
+        }
+
+        // ------------------------------------------------------------ streets and blocks
+
+        void Subdivide(District district)
+        {
+            var region = Poly.Rect(district.X0, district.Z0, district.X1, district.Z1);
+            // Keep off the arterial that runs along an edge.
+            var centre = Poly.Centroid(region);
+            foreach (var a in _plan.Arterials)
+            {
+                if (a.Points.Length != 2) continue;
+                P2 p0 = a.Points[0], p1 = a.Points[1];
+                bool vertical = Math.Abs(p0.X - p1.X) < 0.1;
+                double at = vertical ? p0.X : p0.Z, lo = vertical ? district.X0 : district.Z0, hi = vertical ? district.X1 : district.Z1;
+                double along0 = vertical ? district.Z0 : district.X0, along1 = vertical ? district.Z1 : district.X1;
+                double from = vertical ? Math.Min(p0.Z, p1.Z) : Math.Min(p0.X, p1.X), to = vertical ? Math.Max(p0.Z, p1.Z) : Math.Max(p0.X, p1.X);
+                if (at < lo - 20 || at > hi + 20 || to <= along0 || from >= along1) continue;
+                double side = (vertical ? centre.X : centre.Z) > at ? 1 : -1;
+                var n = vertical ? new P2(side, 0) : new P2(0, side);
+                region = Poly.Clip(region, p0 + n * (a.Width * 0.5 + 0.2), n);
+            }
+            // The rail embankment and the river split a district into a south and a north part.
+            foreach (var part in SplitByBands(region))
+            {
+                var random = new CityRandom(_config.Seed, CityStream.Road, CityRandom.Id(Poly.Centroid(part), 11));
+                Split(part, district, random.Next(), 0);
+            }
+        }
+
+        IEnumerable<List<P2>> SplitByBands(List<P2> region)
+        {
+            if (region.Count < 3) yield break;
+            var railS = Poly.Clip(region, new P2(0, _plan.RailZ - _plan.RailHalfWidth - 9), new P2(0, -1));
+            var railN = Poly.Clip(region, new P2(0, _plan.RailZ + _plan.RailHalfWidth + 9), new P2(0, 1));
+            foreach (var piece in new[] { railS, railN })
+            {
+                if (piece.Count < 3 || Poly.Area(piece) < 400) continue;
+                double minX = double.MaxValue, maxX = double.MinValue, minZ = double.MaxValue, maxZ = double.MinValue;
+                foreach (var p in piece) { minX = Math.Min(minX, p.X); maxX = Math.Max(maxX, p.X); minZ = Math.Min(minZ, p.Z); maxZ = Math.Max(maxZ, p.Z); }
+                if (maxZ < 612 - 34 - _plan.RiverClearance || minZ > 612 + 34 + _plan.RiverClearance) { yield return piece; continue; }
+                // Cut into slices so each can follow the meander, with a street down to the embankment between them.
+                int slices = Math.Max(1, (int)Math.Ceiling((maxX - minX) / 78));
+                const double half = 4;
+                for (int i = 0; i < slices; i++)
+                {
+                    double x0 = minX + (maxX - minX) * i / slices, x1 = minX + (maxX - minX) * (i + 1) / slices;
+                    var slice = Poly.Clip(Poly.Clip(piece, new P2(x0 + (i == 0 ? 0 : half), 0), new P2(1, 0)), new P2(x1 - (i == slices - 1 ? 0 : half), 0), new P2(-1, 0));
+                    if (i > 0)
+                    {
+                        double river = Masterplan.RiverZ(x0);
+                        if (minZ < river - 50) SliceStreet(x0, minZ - 8, Math.Min(maxZ + 8, river - 42), half * 2);
+                        if (maxZ > river + 50) SliceStreet(x0, Math.Max(minZ - 8, river + 42), maxZ + 8, half * 2);
+                    }
+                    if (slice.Count < 3) continue;
+                    double low = double.MaxValue, high = double.MinValue;
+                    for (double x = x0; x <= x1; x += 5) { double z = Masterplan.RiverZ(x); low = Math.Min(low, z); high = Math.Max(high, z); }
+                    var south = Poly.Clip(slice, new P2(0, low - _plan.RiverClearance), new P2(0, -1));
+                    var north = Poly.Clip(slice, new P2(0, high + _plan.RiverClearance), new P2(0, 1));
+                    if (south.Count >= 3 && Poly.Area(south) > 500) yield return south;
+                    if (north.Count >= 3 && Poly.Area(north) > 500) yield return north;
+                }
+            }
+        }
+
+        void SliceStreet(double x, double z0, double z1, double width)
+        {
+            if (z1 - z0 < 6) return;
+            var line = new Path2(new[] { new P2(x, z0), new P2(x, z1) });
+            // Not alongside the route: the route is already the street there.
+            if (_street.Distance(line.At(line.Length * 0.5, out _)) < _plan.CorridorHalfWidth) return;
+            _crossStreets.Add(new Road { Class = RoadClass.Local, Width = width, Name = "Riverside street", Points = new List<P2> { new P2(x, z0), new P2(x, z1) } });
+        }
+
+        void Split(List<P2> poly, District district, ulong seed, int depth)
+        {
+            if (poly.Count < 3) return;
+            var random = new CityRandom(_config.Seed, CityStream.Road, seed);
+            var type = _plan.TypeAt(Poly.Centroid(poly));
+            var rule = DistrictRule.For(type);
+            double area = Poly.Area(poly);
+
+            double angle = random.Range(-rule.AngleJitter, rule.AngleJitter) * Math.PI / 180;
+            var u = new P2(Math.Cos(angle), Math.Sin(angle)); var v = new P2(-u.Z, u.X);
+            Extent(poly, u, out var u0, out var u1); Extent(poly, v, out var v0, out var v1);
+            bool alongU = u1 - u0 >= v1 - v0;
+            var axis = alongU ? u : v; double a0 = alongU ? u0 : v0, a1 = alongU ? u1 : v1;
+
+            bool tooLong = a1 - a0 > 2.4 * rule.MinBlockSide;
+            if (depth >= 14 || (area <= rule.MaxBlockArea && !tooLong) || a1 - a0 < 2 * rule.MinBlockSide + rule.StreetWidth)
+            {
+                Leaf(poly, district);
+                return;
+            }
+
+            double at = a0 + (a1 - a0) * random.Range(0.4, 0.6);
+            var point = axis * at;
+            double half = rule.StreetWidth * 0.5;
+            var low = Poly.Clip(poly, point - axis * half, axis * -1);
+            var high = Poly.Clip(poly, point + axis * half, axis);
+            AddStreet(poly, point, axis, rule.StreetWidth, type);
+            Split(low, district, random.Next(), depth + 1);
+            Split(high, district, random.Next(), depth + 1);
+        }
+
+        static void Extent(List<P2> poly, P2 axis, out double min, out double max)
+        {
+            min = double.MaxValue; max = double.MinValue;
+            foreach (var p in poly) { double d = P2.Dot(p, axis); min = Math.Min(min, d); max = Math.Max(max, d); }
+        }
+
+        // The street is the split line's chord through the parent, run out to meet what bounds it.
+        void AddStreet(List<P2> poly, P2 point, P2 normal, double width, DistrictType type)
+        {
+            var hits = new List<P2>();
+            for (int i = 0; i < poly.Count; i++)
+            {
+                P2 a = poly[i], b = poly[(i + 1) % poly.Count];
+                double da = P2.Dot(a - point, normal), db = P2.Dot(b - point, normal);
+                if ((da <= 0 && db > 0) || (da > 0 && db <= 0)) hits.Add(a + (b - a) * (da / (da - db)));
+            }
+            if (hits.Count < 2) return;
+            var dir = (hits[1] - hits[0]).Normalized;
+            P2 from = hits[0] - dir * 7, to = hits[1] + dir * 7;
+            // A street that stops at the street front carries on to the route: a real junction.
+            from = ReachRoute(from, dir * -1); to = ReachRoute(to, dir);
+            _crossStreets.Add(new Road
+            {
+                Class = width >= 11 ? RoadClass.Secondary : RoadClass.Local, Width = width,
+                Name = type + " street", Points = new List<P2> { from, to }
+            });
+        }
+
+        P2 ReachRoute(P2 end, P2 outward)
+        {
+            if (_street.Distance(end) > _plan.CorridorHalfWidth + 12) return end;
+            for (double t = 1; t <= 70; t += 1)
+            {
+                var p = end + outward * t;
+                if (_street.Distance(p) < 2) return p;
+            }
+            return end;
+        }
+
+        void Leaf(List<P2> poly, District district)
+        {
+            var clipped = _street.ClipAway(poly, _plan.CorridorHalfWidth);
+            if (clipped.Count < 3 || Poly.Area(clipped) < 260) return;
+            var centre = Poly.Centroid(clipped);
+            var type = _plan.TypeAt(centre);
+            var random = new CityRandom(_config.Seed, CityStream.District, CityRandom.Id(centre, 3));
+            var use = random.Chance(DistrictRule.For(type).ParkShare) ? BlockUse.Park : BlockUse.Buildings;
+            _city.Blocks.Add(new Block { District = type, Use = use, Outline = clipped });
+        }
+
+        // ------------------------------------------------------------ landmarks
+
+        void PlaceLandmarks()
+        {
+            foreach (var slot in _plan.Landmarks)
+            {
+                var random = new CityRandom(_config.Seed, CityStream.Landmark, CityRandom.Id(slot.Name));
+                var target = slot.Target + new P2(random.Range(-18, 18), random.Range(-18, 18));
+                // Nearest blocks first; the landmark takes the first one it fits, turned to the block's longest edge.
+                var order = new List<Block>(_city.Blocks);
+                order.Sort((a, b) => P2.Distance(Poly.Centroid(a.Outline), target).CompareTo(P2.Distance(Poly.Centroid(b.Outline), target)));
+                bool placed = false;
+                for (double scale = 1.0; scale >= 0.6 && !placed; scale -= 0.1)
+                    foreach (var block in order)
+                    {
+                        if (block.Use == BlockUse.Square) continue;
+                        var centre = Poly.Centroid(block.Outline);
+                        if (P2.Distance(centre, target) > 150) break;
+                        int longest = 0; double best = 0;
+                        for (int i = 0; i < block.Outline.Count; i++)
+                        {
+                            double len = P2.Distance(block.Outline[i], block.Outline[(i + 1) % block.Outline.Count]);
+                            if (len > best) { best = len; longest = i; }
+                        }
+                        var inward = Poly.InwardNormal(block.Outline, longest);
+                        double yaw = Yaw(inward);
+                        foreach (var turn in new[] { 0.0, 90.0 })
+                        {
+                            var box = new OBB(centre, slot.Width * scale, slot.Depth * scale, yaw + turn);
+                            if (!Poly.Contains(block.Outline, box) || _built.Overlaps(box) || Crossed(box)) continue;
+                            block.Use = BlockUse.Square;
+                            _built.Add(box);
+                            _city.Buildings.Add(new BuildingSpec
+                            {
+                                Id = CityRandom.Id(slot.Name), Family = slot.Family, District = block.District, Footprint = box,
+                                Floors = Math.Max(1, (int)(slot.Height / 4)), FloorHeight = 4, Roof = slot.Roof, Wall = slot.Wall,
+                                RoofColor = slot.RoofColor, Trim = Palette.Ashlar, Variant = random.Next(), Height = slot.Height, Landmark = true
+                            });
+                            placed = true;
+                            break;
+                        }
+                        if (placed) break;
+                    }
+            }
+        }
+
+        static double Yaw(P2 forward) => Math.Atan2(forward.X, forward.Z) * 180 / Math.PI;
+
+        /// <summary>Whether a street runs through the footprint.</summary>
+        bool Crossed(in OBB box)
+        {
+            foreach (var road in _city.Roads.Count > 0 ? (IEnumerable<Road>)_city.Roads : _crossStreets)
+            {
+                if (road.Class == RoadClass.Route) continue;
+                var grown = box.Grow(road.Width * 0.5 - 0.2);
+                for (int i = 0; i + 1 < road.Points.Count; i++)
+                    if (SegmentHits(road.Points[i], road.Points[i + 1], grown)) return true;
+            }
+            return false;
+        }
+
+        public static bool SegmentHits(P2 a, P2 b, in OBB box)
+        {
+            // Slab test in the box's own axes.
+            P2 ax = box.AxisX, az = box.AxisZ;
+            double x0 = P2.Dot(a - box.Center, ax), z0 = P2.Dot(a - box.Center, az);
+            double dx = P2.Dot(b - a, ax), dz = P2.Dot(b - a, az);
+            double t0 = 0, t1 = 1;
+            return Slab(x0, dx, box.Width * 0.5, ref t0, ref t1) && Slab(z0, dz, box.Depth * 0.5, ref t0, ref t1);
+        }
+
+        static bool Slab(double start, double delta, double half, ref double t0, ref double t1)
+        {
+            if (Math.Abs(delta) < 1e-9) return Math.Abs(start) <= half;
+            double a = (-half - start) / delta, b = (half - start) / delta;
+            if (a > b) { var t = a; a = b; b = t; }
+            if (a > t0) t0 = a;
+            if (b < t1) t1 = b;
+            return t0 <= t1;
+        }
+
+        // ------------------------------------------------------------ street front along the route
+
+        void PlaceStreetFront(Path2 route, IReadOnlyList<float> stops)
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                var random = new CityRandom(_config.Seed, CityStream.Parcel, CityRandom.Id(side < 0 ? "front-left" : "front-right"));
+                string last = null, before = null;
+                double s = -36;
+                while (s < route.Length + 36)
+                {
+                    var p = route.At(s, out var dir);
+                    var mid = p - dir.Right * StreetOffsetFromRoute;
+                    var probe = mid + dir.Right * (side * 16.0);
+                    var type = _plan.TypeAt(probe);
+                    var rule = DistrictRule.For(type);
+
+                    var choices = new List<CatalogEntry>();
+                    foreach (var e in _catalog.Entries)
+                        if (Array.IndexOf(e.Districts, type) >= 0 && e.Name != last && e.Name != before && e.Depth <= 17) choices.Add(e);
+                    CatalogEntry entry = choices.Count > 0 ? choices[random.Int(0, choices.Count - 1)] : null;
+                    double width = entry?.Width ?? random.Range(rule.MinWidth, Math.Min(rule.MaxWidth, 22));
+                    double depth = entry?.Depth ?? random.Range(rule.MinDepth, rule.MaxDepth);
+
+                    double centreAt = s + width * 0.5;
+                    var c = route.At(centreAt, out var cdir);
+                    var normal = cdir.Right * side;
+                    var centre = c - cdir.Right * StreetOffsetFromRoute + normal * (FrontSetback + depth * 0.5);
+                    // Front (local -z) faces the street, so local +z points away from it.
+                    var box = new OBB(centre, width, depth, Yaw(normal));
+
+                    bool atStop = false;
+                    if (side > 0) foreach (var stop in stops) if (centreAt > stop - StopClear - width * 0.5 && centreAt < stop + StopClear + width * 0.5) atStop = true;
+
+                    if (atStop || !Buildable(box) || _built.Overlaps(box) || _street.Distance(centre) < FrontSetback + depth * 0.5 - 0.8)
+                    {
+                        s += 3;
+                        continue;
+                    }
+
+                    _built.Add(box);
+                    var spec = entry != null
+                        ? new BuildingSpec
+                        {
+                            Family = entry.Stand, Prefab = entry.Name, Wall = entry.Wall, RoofColor = entry.RoofColor,
+                            Floors = Math.Max(1, (int)Math.Round((entry.Height - 2) / 3.2)), FloorHeight = 3.2, Roof = RoofType.Gable,
+                            Height = entry.Height, Variant = random.Next()
+                        }
+                        : Vary(box, type, rule.PickFamily(ref random));
+                    spec.Id = CityRandom.Id(centre, 1); spec.District = type; spec.Footprint = box; spec.Trim = Palette.Ashlar;
+                    _city.Buildings.Add(spec);
+                    before = last; last = entry?.Name;
+                    s += width + random.Range(rule.MinGap, Math.Min(rule.MaxGap, 3)) + 0.15;
+                }
+            }
+        }
+
+        bool Buildable(in OBB box)
+        {
+            if (Crossed(box)) return false;
+            foreach (var c in box.Corners())
+            {
+                if (Math.Abs(c.Z - Masterplan.RiverZ(c.X)) < _plan.RiverClearance) return false;
+                if (Math.Abs(c.Z - _plan.RailZ) < _plan.RailHalfWidth) return false;
+            }
+            return true;
+        }
+
+        // ------------------------------------------------------------ parcels
+
+        BuildingSpec Vary(in OBB box, DistrictType type, Family family)
+        {
+            var rule = DistrictRule.For(type);
+            ulong id = CityRandom.Id(box.Center, 1);
+            var random = new CityRandom(_config.Seed, CityStream.Variation, id);
+            rule.Floors(family, out int min, out int max);
+            int floors = random.Int(min, max);
+            if (family == Family.OfficeTower || family == Family.PostWarSlab)
+                floors = Math.Max(min, (int)Math.Round(floors * _config.HeightScale));
+            double fh = rule.FloorHeightOf(family);
+            var roof = random.Pick(rule.RoofTypes);
+            if (family == Family.OfficeTower || family == Family.OfficeBlock || family == Family.PostWarSlab) roof = RoofType.Flat;
+            if (family == Family.DetachedHouse || family == Family.SemiDetached) roof = random.Chance(0.6) ? RoofType.Gable : RoofType.Hip;
+            if (family == Family.Warehouse || family == Family.Factory || family == Family.FreightShed)
+                roof = random.Pick(new[] { RoofType.Sawtooth, RoofType.Shed, RoofType.Flat, RoofType.Vault });
+            double rise = roof == RoofType.Flat ? 1.6 : roof == RoofType.Mansard ? 3.4 : roof == RoofType.Sawtooth ? 2.6 : Math.Min(box.Depth, box.Width) * 0.28 + 1;
+            if (family == Family.OfficeTower) rise = 8;
+            return new BuildingSpec
+            {
+                Id = id, Family = family, District = type, Footprint = box, Floors = floors, FloorHeight = fh, Roof = roof,
+                Wall = random.Pick(rule.Walls), RoofColor = random.Pick(rule.Roofs), Trim = Palette.Ashlar,
+                Variant = random.Next(), Height = floors * fh + rise
+            };
+        }
+
+        void FillBlock(Block block)
+        {
+            if (block.Use != BlockUse.Buildings) return;
+            var centre = Poly.Centroid(block.Outline);
+            var random = new CityRandom(_config.Seed, CityStream.Parcel, CityRandom.Id(centre, 5));
+            var type = block.District;
+            var rule = DistrictRule.For(type);
+
+            if (type == DistrictType.Business && Poly.Area(block.Outline) > 2500 && random.Chance(0.42))
+            {
+                FillTowers(block, ref random);
+                return;
+            }
+            if (type == DistrictType.Industrial) { FillGrid(block, rule, ref random); return; }
+
+            var outline = block.Outline;
+            for (int i = 0; i < outline.Count; i++)
+            {
+                P2 a = outline[i], b = outline[(i + 1) % outline.Count];
+                double length = P2.Distance(a, b);
+                if (length < rule.MinWidth) continue;
+                var dir = (b - a).Normalized;
+                var inward = Poly.InwardNormal(outline, i);
+                double u = 0;
+                while (u < length - rule.MinWidth * 0.7)
+                {
+                    var family = rule.PickFamily(ref random);
+                    double width = random.Range(rule.MinWidth, rule.MaxWidth), depth = random.Range(rule.MinDepth, rule.MaxDepth);
+                    if (family == Family.PostWarSlab) { width = random.Range(26, 42); depth = random.Range(10, 13); }
+                    if (family == Family.DetachedHouse) { width = Math.Min(width, 11); }
+                    if (family == Family.SemiDetached) width = Math.Max(width, 11);
+                    bool placed = false;
+                    foreach (var scale in new[] { 1.0, 0.72 })
+                    {
+                        double w = Math.Max(rule.MinWidth * 0.75, width * scale);
+                        var at = a + dir * (u + w * 0.5) + inward * (rule.Setback + depth * 0.5);
+                        var box = new OBB(at, w, depth, Yaw(inward));
+                        if (!Poly.Contains(outline, box, 0.1) || _built.Overlaps(box.Grow(0.05)) || !Buildable(box)) continue;
+                        if (_config.Density < 1 && random.Value() > _config.Density) continue;
+                        _built.Add(box);
+                        _city.Buildings.Add(Vary(box, type, family));
+                        u += w + random.Range(rule.MinGap, rule.MaxGap) + 0.12;
+                        placed = true;
+                        break;
+                    }
+                    if (!placed) u += 4;
+                }
+            }
+        }
+
+        void FillTowers(Block block, ref CityRandom random)
+        {
+            var centre = Poly.Centroid(block.Outline);
+            var inward = Poly.InwardNormal(block.Outline, 0);
+            double yaw = Yaw(inward);
+            int count = random.Int(1, 2);
+            var along = inward.Right;
+            for (int i = 0; i < count; i++)
+            {
+                var at = centre + along * (count == 1 ? 0 : (i == 0 ? -20 : 20));
+                for (double size = random.Range(26, 34); size >= 18; size -= 4)
+                {
+                    var box = new OBB(at, size, size * random.Range(0.75, 1.0), yaw);
+                    if (!Poly.Contains(block.Outline, box, 0.1) || _built.Overlaps(box) || !Buildable(box)) continue;
+                    _built.Add(box);
+                    _city.Buildings.Add(Vary(box, block.District, Family.OfficeTower));
+                    break;
+                }
+            }
+        }
+
+        void FillGrid(Block block, DistrictRule rule, ref CityRandom random)
+        {
+            var inward = Poly.InwardNormal(block.Outline, 0);
+            var along = inward.Right;
+            var origin = block.Outline[0];
+            Extent(block.Outline, along, out var u0, out var u1); Extent(block.Outline, inward, out var v0, out var v1);
+            double baseU = P2.Dot(origin, along), baseV = P2.Dot(origin, inward);
+            double v = v0 + rule.Setback;
+            while (v < v1 - rule.MinDepth)
+            {
+                double depth = random.Range(rule.MinDepth, rule.MaxDepth);
+                double u = u0 + rule.Setback;
+                while (u < u1 - rule.MinWidth)
+                {
+                    double width = random.Range(rule.MinWidth, rule.MaxWidth);
+                    var at = origin + along * (u + width * 0.5 - baseU) + inward * (v + depth * 0.5 - baseV);
+                    var box = new OBB(at, width, depth, Yaw(inward));
+                    if (Poly.Contains(block.Outline, box, 0.1) && !_built.Overlaps(box) && Buildable(box))
+                    {
+                        _built.Add(box);
+                        _city.Buildings.Add(Vary(box, block.District, rule.PickFamily(ref random)));
+                        u += width + random.Range(rule.MinGap, rule.MaxGap);
+                    }
+                    else u += 6;
+                }
+                v += depth + random.Range(rule.MinGap, rule.MaxGap);
+            }
+        }
+
+        // ------------------------------------------------------------ vegetation, furniture, parked cars
+
+        bool Clear(P2 at, double radius)
+        {
+            var box = new OBB(at, radius * 2, radius * 2, 0);
+            return !_built.Overlaps(box) && !Crossed(box) && Math.Abs(at.Z - Masterplan.RiverZ(at.X)) > _plan.RiverHalfWidth + 3
+                   && Math.Abs(at.Z - _plan.RailZ) > _plan.RailHalfWidth - 2 && _street.Distance(at) > 5.2;
+        }
+
+        void PlaceProps(Path2 route, IReadOnlyList<float> stops)
+        {
+            // Lamps and trees along the route's pavements.
+            for (double s = -30; s < route.Length + 30; s += 9)
+            {
+                var p = route.At(s, out var dir);
+                var mid = p - dir.Right * StreetOffsetFromRoute;
+                int step = (int)Math.Round((s + 30) / 9);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    bool atStop = false;
+                    foreach (var stop in stops) if (side > 0 && Math.Abs(s - stop) < StopClear) atStop = true;
+                    if (atStop) continue;
+                    var at = mid + dir.Right * (side * 5.0);
+                    double yaw = Yaw(dir) + (side < 0 ? 90 : -90);
+                    var kind = step % 3 == 0 ? PropKind.Lamp : (step % 3 == 1 ? PropKind.TreeSmall : (step % 6 == 2 ? PropKind.Planter : PropKind.Bench));
+                    bool junction = false;
+                    foreach (var road in _crossStreets)
+                        if (new Path2(road.Points).Distance(at) < road.Width * 0.5 + 1) { junction = true; break; }
+                    if (!junction) _city.Props.Add(new Prop(kind, at, yaw, 1));
+                }
+            }
+
+            // Parks and squares.
+            foreach (var block in _city.Blocks)
+            {
+                var centre = Poly.Centroid(block.Outline);
+                var random = new CityRandom(_config.Seed, CityStream.Vegetation, CityRandom.Id(centre, 7));
+                double area = Poly.Area(block.Outline);
+                int want = block.Use == BlockUse.Park ? (int)(area / 130) : block.Use == BlockUse.Square ? (int)(area / 420)
+                    : block.District == DistrictType.Suburban ? (int)(area / 260) : block.District == DistrictType.Residential ? (int)(area / 420)
+                    : block.District == DistrictType.Outskirts ? (int)(area / 340) : (int)(area / 1400);
+                double minX = double.MaxValue, maxX = double.MinValue, minZ = double.MaxValue, maxZ = double.MinValue;
+                foreach (var p in block.Outline) { minX = Math.Min(minX, p.X); maxX = Math.Max(maxX, p.X); minZ = Math.Min(minZ, p.Z); maxZ = Math.Max(maxZ, p.Z); }
+                for (int i = 0; i < want * 2 && want > 0; i++)
+                {
+                    var at = new P2(random.Range(minX, maxX), random.Range(minZ, maxZ));
+                    if (!Poly.Contains(block.Outline, at, -2) || !Clear(at, 1.6)) continue;
+                    var kind = random.Chance(0.6) ? PropKind.TreeRound : random.Chance(0.5) ? PropKind.TreeTall : PropKind.Bush;
+                    _city.Props.Add(new Prop(kind, at, random.Range(0, 360), random.Range(0.8, 1.25)));
+                    want--;
+                    if (_city.Props.Count > _config.MaxStreetTrees) break;
+                }
+                if (_city.Props.Count > _config.MaxStreetTrees) break;
+            }
+
+            // Parked cars on the local streets.
+            int cars = 0;
+            foreach (var road in _crossStreets)
+            {
+                if (cars >= _config.MaxParkedCars) break;
+                var path = new Path2(road.Points);
+                var random = new CityRandom(_config.Seed, CityStream.Detail, CityRandom.Id(road.Points[0], 9));
+                for (double s = 12; s < path.Length - 12 && cars < _config.MaxParkedCars; s += random.Range(16, 60))
+                {
+                    var p = path.At(s, out var dir);
+                    var at = p + dir.Right * (road.Width * 0.5 - 1.2);
+                    if (_street.Distance(at) < 14 || _built.Overlaps(new OBB(at, 2, 4.4, Yaw(dir)))) continue;
+                    _city.Props.Add(new Prop(PropKind.Car, at, Yaw(dir), 1));
+                    cars++;
+                }
+            }
+
+            // Woods on the hills around the city.
+            var forest = new CityRandom(_config.Seed, CityStream.Vegetation, CityRandom.Id("forest"));
+            int trees = 0;
+            while (trees < 1400)
+            {
+                var at = new P2(forest.Range(_plan.MinX - 420, _plan.MaxX + 420), forest.Range(_plan.MinZ - 420, _plan.MaxZ + 420));
+                if (at.X > _plan.MinX - 12 && at.X < _plan.MaxX + 12 && at.Z > _plan.MinZ - 12 && at.Z < _plan.MaxZ + 12) continue;
+                if (Math.Abs(at.Z - Masterplan.RiverZ(at.X)) < 40) continue;
+                _city.Props.Add(new Prop(PropKind.ForestTree, at, forest.Range(0, 360), forest.Range(1.6, 2.8)));
+                trees++;
+            }
+        }
+
+        /// <summary>A fingerprint of everything placed, to a tenth of a metre.</summary>
+        public static string HashOf(CityPlan city)
+        {
+            ulong h = 14695981039346656037UL;
+            void Add(long v) { unchecked { h = (h ^ (ulong)v) * 1099511628211UL; } }
+            void Point(P2 p) { Add((long)Math.Round(p.X * 10)); Add((long)Math.Round(p.Z * 10)); }
+            foreach (var r in city.Roads) foreach (var p in r.Points) Point(p);
+            foreach (var b in city.Buildings)
+            {
+                Point(b.Footprint.Center); Add((long)Math.Round(b.Footprint.Width * 10)); Add((long)Math.Round(b.Footprint.Depth * 10));
+                Add((int)b.Family); Add(b.Floors); Add(b.Wall); Add(b.RoofColor); Add((int)b.Roof);
+                if (b.Prefab != null) Add(unchecked((long)CityRandom.Id(b.Prefab)));
+            }
+            foreach (var p in city.Props) { Point(p.At); Add((int)p.Kind); }
+            return h.ToString("x16");
+        }
+    }
+}

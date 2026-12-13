@@ -1,0 +1,7 @@
+{
+    "name": "TerribleTransit.CityGen",
+    "rootNamespace": "TerribleTransit.CityGen",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}
