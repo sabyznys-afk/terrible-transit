@@ -12,8 +12,10 @@ pivot, LODs and colliders:
     BM_BusStop.fbx              the assembled stop, one object per prop and level
     BM_BusStop_<Prop>.fbx       the same prop alone at its own origin, so it can be placed and culled by itself
 
-Everything is generated from code.  The shared kit (../common/toybox.py, not edited) gives palette, materials, box and
-export.  The route digits use the city bus's own stroke font (read from ../../city_bus_14m5/kit.py, not edited).  The
+The main sign is a 1.36 m disc with our own bus symbol, so that the stop reads from 80 m.
+
+Everything is generated from code.  The shared kit (../common/toybox.py and surfaces.py, not edited) gives palette,
+surface families, edge softening, materials, box and export.  The route digits use the city bus's own stroke font (read from ../../city_bus_14m5/kit.py, not edited).  The
 palette atlas has the kit's colours in the kit's cells, plus darker rows below each cell centre for baked occlusion;
 UVs at a cell centre, as the kit writes them, still give the flat colour.
 """
@@ -66,17 +68,25 @@ ROOF_EAVE, ROOF_RISE, ROOF_T = 2.34, 0.26, 0.08
 BEAM_Z, BEAM_H = 2.23, 0.08                       # the eaves beams; every outer post ends inside them
 SIGN = (-3.02, -0.45)                             # the head stays 35 cm back from the kerb line
 PLATE_Z0, PLATE_Z1 = 3.98, 4.34                   # route plate, wholly above the 3.96 m bus
-HEAD_Z0, HEAD_Z1 = 4.38, 5.08                     # lantern
-HEAD_HX, HEAD_HY = 0.16, 0.40                     # half depth (along the road) and half width (across it)
+HEAD_R, HEAD_Z = 0.68, 5.10                       # sign disc: radius and centre height; it faces along the road
+HEAD_HX = 0.11                                    # half depth of its rim
+HEAD_TOP = HEAD_Z + HEAD_R + 0.14                 # lamp on top
 BOARD = (-2.18, 0.45)
 BIN = (-1.36, 0.22)
 
 
+# Everything here that is stone-coloured, cream or ochre is painted tin, not masonry or plaster; teal and amber are
+# painted metal.  (The Toybox shader would otherwise draw ashlar joints on them.)
+PAINTED = {"stone": "matte", "cream": "matte", "ochre": "matte", "teal": "paint_vehicle", "amber": "paint_vehicle",
+           "slate_dark": "plastic", "slate": "plastic", "kerb": "concrete"}
+
+
 # ------------------------------------------------------------------ geometry helpers
-def put(m, verts, faces, colour, kind="toy", smooth=False):
+def put(m, verts, faces, colour, kind="toy", smooth=False, surface=None):
     assert colour in tb.PALETTE, colour
     if faces:
-        m.parts.append(([Vector(v) for v in verts], [list(f) for f in faces], colour, kind, smooth))
+        family = surface or PAINTED.get(colour) or ("lamp" if kind == "glow" else tb.FAMILY_OF.get(colour, "matte"))
+        m.parts.append(([Vector(v) for v in verts], [list(f) for f in faces], colour, kind, smooth, family))
 
 
 def solid(m, verts, faces, colour_of, kind="toy"):
@@ -307,39 +317,44 @@ def roof_z(y):
 
 
 def roof(m):
-    """Barrel-vault tin roof: slate skin, stone soffit and rim, one darker seam that is part of the skin itself."""
-    n = {0: 6, 1: 4, 2: 4}[m.lod]
+    """A thick barrel-vault tin roof with rolled front and back edges and a standing seam."""
+    n = {0: 7, 1: 4, 2: 3}[m.lod]
+    c = (ROOF_Y0 + ROOF_Y1) / 2
     ys = [ROOF_Y0 + (ROOF_Y1 - ROOF_Y0) * i / (n - 1) for i in range(n)]
-    c = 0.022 if m.lod == 0 else 0.0
-    sections = [(ROOF_X0, c), (ROOF_X0 + c, 0), (ROOF_X1 - c, 0), (ROOF_X1, c)] if c else [(ROOF_X0, 0), (ROOF_X1, 0)]
-    seam = -1
-    if m.lod < 2:                                                          # flush: no raised geometry at all
-        at = 2 if c else 1
-        sections[at:at] = [(XM - 0.05, 0), (XM + 0.05, 0)]
-        seam = at
-    verts = []
-    for x, shrink in sections:
-        verts += [(x, y, roof_z(y) - shrink) for y in ys]                  # outer
-        verts += [(x, y, roof_z(y) - ROOF_T + shrink) for y in ys]         # soffit
-    ring = 2 * n
+    mid = lambda y: roof_z(y) - ROOF_T / 2
+    top = [(y, roof_z(y)) for y in ys]
+    under = [(y, roof_z(y) - ROOF_T) for y in reversed(ys)]
+    nose = 0.06
+    back = [(ROOF_Y1 + nose * 0.8, mid(ROOF_Y1) + 0.03), (ROOF_Y1 + nose * 0.8, mid(ROOF_Y1) - 0.03)] if m.lod == 0 else []
+    front = [(ROOF_Y0 - nose * 0.8, mid(ROOF_Y0) - 0.03), (ROOF_Y0 - nose * 0.8, mid(ROOF_Y0) + 0.03)] if m.lod == 0 else []
+    profile = top + back + under + front
+    size = len(profile)
+    k = 0.028 if m.lod == 0 else 0.0
+    small = inset(profile, k) if k else profile
+    rings = [(small, ROOF_X0), (profile, ROOF_X0 + k), (profile, ROOF_X1 - k), (small, ROOF_X1)] if k else \
+        [(profile, ROOF_X0), (profile, ROOF_X1)]
+    verts = [(x, p[0], p[1]) for ring, x in rings for p in ring]
     faces, tags = [], []
-    for r in range(len(sections) - 1):
-        is_end = c and (r == 0 or r == len(sections) - 2)
-        a, b = r * ring, (r + 1) * ring
-        for i in range(n - 1):
-            faces.append((a + i, a + i + 1, b + i + 1, b + i))
-            tags.append(("stone", False) if is_end else ("slate_dark", True) if r == seam else ("slate", True))
-            faces.append((a + n + i, b + n + i, b + n + i + 1, a + n + i + 1))
-            tags.append(("stone", True))
-        for i in (0, n - 1):                                               # eave edges
-            faces.append((a + i, b + i, b + n + i, a + n + i))
-            tags.append(("stone", False))
-    for r in (0, len(sections) - 1):
-        a = r * ring
-        for i in range(n - 1):
-            faces.append((a + i, a + i + 1, a + n + i + 1, a + n + i))
+    for r in range(len(rings) - 1):
+        chamfer = k and r in (0, len(rings) - 2)
+        for i in range(size):
+            j = (i + 1) % size
+            faces.append((r * size + i, r * size + j, (r + 1) * size + j, (r + 1) * size + i))
+            tags.append(("slate", True) if i < n - 1 and not chamfer else ("stone", True))
+    for r in (0, len(rings) - 1):
+        flat = [Vector((p[0], p[1], 0)) for p in rings[r][0]]
+        for tri in tessellate_polygon([flat]):
+            faces.append(tuple(r * size + i for i in tri))
             tags.append(("stone", False))
     solid(m, verts, faces, lambda i: tags[i])
+    if m.lod == 0:                                        # one standing seam, on the same stations as the skin
+        rv = [(XM + dx, y, roof_z(y) + dz) for y in ys for dx, dz in ((-0.04, -0.004), (0.0, 0.03), (0.04, -0.004))]
+        rf = []
+        for i in range(len(ys) - 1):
+            a, b = 3 * i, 3 * i + 3
+            rf += [(a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1)]
+        rf += [(0, 2, 1), (len(rv) - 3, len(rv) - 2, len(rv) - 1)]
+        put(m, rv, rf, "slate_dark")
 
 
 FASCIA_Z0, FASCIA_Z1 = 2.232, 2.30
@@ -350,14 +365,14 @@ def valance(m):
     """A straight fascia along the whole front eave, scallops hanging from it in one plane, corners turned back."""
     width = (ROOF_X1 - ROOF_X0) / SCALLOPS
     colour = lambda k: "ochre" if k % 2 == 0 else "cream"
-    y_face, y0, y1 = ROOF_Y0 - 0.016, ROOF_Y0 - 0.004, ROOF_Y0 + 0.026
+    y_face, y0, y1 = ROOF_Y0 - 0.016, ROOF_Y0 - 0.014, ROOF_Y0 + 0.036
     if m.lod == 2:
         beam(m, (ROOF_X1 - ROOF_X0, 0.05, 0.17), ((ROOF_X0 + ROOF_X1) / 2, ROOF_Y0 + 0.01, 2.215), "ochre", axis="X")
         return
     beam(m, (ROOF_X1 - ROOF_X0, 0.06, FASCIA_Z1 - FASCIA_Z0),
          ((ROOF_X0 + ROOF_X1) / 2, y_face + 0.03, (FASCIA_Z0 + FASCIA_Z1) / 2), "slate_dark", axis="X", c=0.012)
     top, joint, drop = FASCIA_Z0 + 0.012, FASCIA_Z0 - 0.028, 0.105          # top is buried in the fascia
-    us = (0.0, 0.14, 0.5, 0.86, 1.0) if m.lod == 0 else (0.0, 0.16, 0.84, 1.0)
+    us = (0.0, 0.18, 0.82, 1.0) if m.lod == 0 else (0.0, 0.16, 0.84, 1.0)
     bow = lambda u: joint - drop * math.sqrt(max(0.0, 1 - (2 * u - 1) ** 2))
     m.smallest = min(m.smallest, y1 - y0)
     for k in range(SCALLOPS):
@@ -454,9 +469,14 @@ def shelter(m):
     # posts: the four corner posts stop inside the eaves beams; the middle back post runs up to the roof
     for x, y, height in ((XL, YF, BEAM_Z), (XR, YF, BEAM_Z), (XL, YB, BEAM_Z), (XR, YB, BEAM_Z),
                          (XM, YB, roof_z(YB) - ROOF_T + 0.012)):
-        tube(m, x, y, 0.10, height, "slate_dark")
-        if m.lod == 0:                                                 # pressed-tin foot
-            lathe(m, (x, y), [(0.12, 0.0), (0.07, 0.085)], 4, "slate_dark", smooth=False, turn=0.5)
+        if m.lod == 2:
+            tube(m, x, y, 0.11, height, "slate_dark")
+            continue
+        m.smallest = min(m.smallest, 0.12)
+        lathe(m, (x, y), [(0.062, 0.0), (0.062, height)], 8, "slate_dark", turn=0.5)         # round tin post
+        if m.lod == 0 and y == YF:                                                            # front posts only
+            lathe(m, (x, y), [(0.11, 0.0), (0.063, 0.13)], 8, "slate_dark", turn=0.5)        # foot
+            lathe(m, (x, y), [(0.06, BEAM_Z - 0.16), (0.092, BEAM_Z - 0.03)], 8, "stone", turn=0.5)
     # eaves beams, wider than the posts so that nothing pokes out of them; they never share a face
     for y in (YF, YB):
         beam(m, (XR - XL + 0.12, 0.116, BEAM_H), ((XL + XR) / 2, y, BEAM_Z), "slate_dark", axis="X")
@@ -468,13 +488,14 @@ def shelter(m):
     for x0, x1 in ((XL + 0.05, XM - 0.05), (XM + 0.05, XR - 0.05)):
         pane(m, "Y", YB, x0, x1)
     pane(m, "X", XR, YF + 0.035, YB - 0.035)
+    if m.lod == 0:                                                     # rounded sills over the kick panels
+        beam(m, (XR - XL - 0.06, 0.09, 0.05), ((XL + XR) / 2, YB, 0.47), "slate_dark", axis="X", c=0.016)
+        sleeve(m, (XR, (YF + YB) / 2, 0.47), 0.09, 0.05, YB - YF - 0.10, "slate_dark", c=0.016)
     for x0, x1 in ((XL + 0.05, XM - 0.05), (XM + 0.05, XR - 0.05)) if m.lod != 1 else ():
         for sign_, u in ((-1, 1), (1, -1)):
             paint(m, (((x0 + x1) / 2, YB + sign_ * 0.025, 0.29), (u, 0, 0), (0, 0, 1)),
                   rect(-(x1 - x0) / 2 + 0.04, -0.035, (x1 - x0) / 2 - 0.04, 0.035), "ochre", 0.004)
     if m.lod == 0:
-        for x, u in ((XL - 0.028, -1), (XR + 0.028, 1)):
-            emblem(m, ((x, (ROOF_Y0 + ROOF_Y1) / 2, 2.40), (0, u, 0), (0, 0, 1)), "slate_dark", "stone", "ochre")
         for x0 in (XL + 0.05, XM + 0.05):
             frame = ((x0, YB - 0.015, 0.0), (1, 0, 0), (0, 0, 1))
             glint(m, frame, 0.10, 1.76, 0.40, 0.07)
@@ -488,6 +509,7 @@ def shelter(m):
 
 
 def bench(m):
+    """Rounded timber slats on two curved cast-iron ends."""
     x0, x1 = 0.62, 2.82
     xc, length = (x0 + x1) / 2, x1 - x0
     if m.lod == 2:
@@ -496,76 +518,129 @@ def bench(m):
         for x in (x0 + 0.1, x1 - 0.1):
             m.box((0.08, 0.34, 0.43), (x, 0.72, 0.215), "slate_dark")
         return
-    for y in (0.555, 0.690, 0.825):
-        m.box((length, 0.115, 0.05), (xc, y, 0.475), "wood", bevel=0.016)
-    for z, y in ((0.715, 0.877), (0.885, 0.900)):
-        m.box((length, 0.045, 0.14), (xc, y, z), "wood", bevel=0.016)
-    side = [(0.53, 0.0), (0.63, 0.0), (0.66, 0.37), (0.80, 0.37), (0.85, 0.0), (0.95, 0.0),
-            (0.94, 0.45), (0.965, 0.96), (0.915, 0.965), (0.86, 0.45), (0.53, 0.45)]
+
+    def slat(y, z, depth, height):
+        a, b, k = depth / 2, height / 2, min(depth, height) * 0.36
+        m.smallest = min(m.smallest, depth, height)
+        profile = [(y - a + k, z - b), (y + a - k, z - b), (y + a, z - b + k), (y + a, z + b - k),
+                   (y + a - k, z + b), (y - a + k, z + b), (y - a, z + b - k), (y - a, z - b + k)]
+        if m.lod:
+            profile = [(y - a, z - b), (y + a, z - b), (y + a, z + b), (y - a, z + b)]
+        extrude(m, profile, "X", x0, x1, "wood", c=0.016)
+
+    for y in (0.548, 0.690, 0.832):
+        slat(y, 0.475, 0.122, 0.062)
+    for z, y in ((0.715, 0.880), (0.892, 0.905)):
+        slat(y, z, 0.058, 0.148)
+    side = [(0.52, 0.0), (0.64, 0.0), (0.66, 0.30), (0.72, 0.37), (0.80, 0.34), (0.85, 0.0), (0.97, 0.0),
+            (0.945, 0.45), (0.975, 0.95), (0.945, 0.985), (0.915, 0.96), (0.86, 0.45), (0.54, 0.45), (0.51, 0.41)]
     for x in (x0 + 0.10, x1 - 0.10):
-        extrude(m, side, "X", x - 0.035, x + 0.035, "slate_dark", c=0.012)
-        beam(m, (0.05, 0.05, 0.22), (x, 0.56, 0.555), "slate_dark")
-        m.box((0.09, 0.42, 0.05), (x, 0.70, 0.685), "wood_dark", bevel=0.016)
+        extrude(m, side, "X", x - 0.04, x + 0.04, "slate_dark", c=0.016)
+        # arm rest: one curled bar from the seat front to the back
+        path = [(x, 0.57, 0.46), (x, 0.515, 0.62), (x, 0.56, 0.695), (x, 0.74, 0.69), (x, 0.90, 0.70)]
+        sweep(m, path if m.lod == 0 else path[::2], 0.036, 6, "slate_dark")
+
+
+def sweep(m, points, radius, segments, colour):
+    """A capped round bar along a path in a Y-Z plane."""
+    m.smallest = min(m.smallest, 2 * radius)
+    n = segments if m.lod == 0 else 4
+    pts = [Vector(p) for p in points]
+    verts, faces = [], []
+    for i, p in enumerate(pts):
+        t = (pts[min(len(pts) - 1, i + 1)] - pts[max(0, i - 1)]).normalized()
+        u = Vector((1, 0, 0))
+        v = t.cross(u)
+        verts += [p + (u * math.cos(2 * math.pi * k / n) + v * math.sin(2 * math.pi * k / n)) * radius for k in range(n)]
+    for i in range(len(pts) - 1):
+        a, b = i * n, (i + 1) * n
+        faces += [(a + k, a + (k + 1) % n, b + (k + 1) % n, b + k) for k in range(n)]
+    faces.append(tuple(reversed(range(n))))
+    faces.append(tuple(range((len(pts) - 1) * n, len(pts) * n)))
+    solid(m, verts, faces, lambda i: (colour, True))
 
 
 def litter_bin(m):
+    """A bellied tin bin with raised staves and a domed lid."""
     c = BIN
-    n = 12
+    n = 14
     if m.lod == 2:
         lathe(m, c, [(0.24, 0.0), (0.27, 0.86)], n, "slate", smooth=False)
         lathe(m, c, [(0.29, 0.98), (0.0, 1.17)], n, "slate_dark", smooth=False)
         return
-    lathe(m, c, [(0.245, 0.0), (0.245, 0.055), (0.21, 0.075)], n, "slate_dark", smooth=False)
-    lathe(m, c, [(0.215, 0.07), (0.262, 0.80)], n, "slate")
-    lathe(m, c, [(0.245, 0.55), (0.265, 0.565), (0.273, 0.675), (0.255, 0.69)], n, "ochre")
-    lathe(m, c, [(0.262, 0.79), (0.29, 0.81), (0.29, 0.855), (0.265, 0.875)], n, "metal")
-    lathe(m, c, [(0.265, 0.875), (0.0, 0.875)], n, "ink", smooth=False)
-    for dx in (-0.21, 0.21):
-        beam(m, (0.05, 0.09, 0.17), (c[0] + dx, c[1], 0.945), "slate_dark")
-    lathe(m, c, [(0.0, 1.01), (0.285, 1.01), (0.30, 1.04), (0.285, 1.07)], n, "slate_dark", smooth=False)
-    lathe(m, c, [(0.285, 1.07), (0.22, 1.13), (0.11, 1.17), (0.0, 1.18)], n, "slate_dark")
+    lathe(m, c, [(0.245, 0.0), (0.252, 0.05), (0.205, 0.085)], n, "slate_dark")
+    lathe(m, c, [(0.208, 0.08), (0.258, 0.16), (0.272, 0.74), (0.255, 0.81)], n, "slate")
+    for z, r in ((0.20, 0.284), (0.72, 0.294)) if m.lod == 0 else ((0.62, 0.290),):
+        lathe(m, c, [(r - 0.03, z - 0.04), (r, z - 0.018), (r, z + 0.018), (r - 0.03, z + 0.04)], n, "ochre")
+    if m.lod == 0:
+        for k in range(8):                                             # staves
+            a = 2 * math.pi * (k + 0.5) / 8
+            dx, dy = math.cos(a), math.sin(a)
+            tx, ty = -dy * 0.035, dx * 0.035
+            verts = [(c[0] + dx * r + tx * s, c[1] + dy * r + ty * s, z)
+                     for r, z in ((0.258, 0.24), (0.268, 0.68)) for s in (-1, 1)]
+            verts += [(c[0] + dx * r, c[1] + dy * r, z) for r, z in ((0.292, 0.25), (0.302, 0.67))]
+            put(m, verts, [(0, 4, 5, 2), (4, 1, 3, 5), (0, 1, 4), (2, 5, 3)], "slate")
+    lathe(m, c, [(0.255, 0.81), (0.21, 0.82), (0.21, 0.875), (0.0, 0.875)], n, "ink", smooth=False)
+    for dx in (-0.235, 0.235):
+        beam(m, (0.055, 0.10, 0.22), (c[0] + dx, c[1], 0.93), "slate_dark")
+    lathe(m, c, [(0.22, 1.01), (0.30, 1.015), (0.31, 1.05), (0.27, 1.11), (0.15, 1.165), (0.0, 1.18)], n, "slate_dark")
+    lathe(m, c, [(0.0, 1.01), (0.22, 1.01)], n, "slate_dark", smooth=False)
+    if m.lod == 0:
+        lathe(m, c, [(0.035, 1.17), (0.06, 1.205), (0.045, 1.24), (0.0, 1.252)], 8, "ochre")
 
 
 def board(m):
+    """A framed timetable case under an arched hood, on two round legs."""
     x, y = BOARD
     for dx in (-0.30, 0.30):
-        beam(m, (0.07, 0.07, 0.86), (x + dx, y, 0.43), "slate_dark")
+        m.smallest = min(m.smallest, 0.08)
+        lathe(m, (x + dx, y), [(0.04, 0.0), (0.04, 0.84)], 8, "slate_dark")
         if m.lod == 0:
-            lathe(m, (x + dx, y), [(0.075, 0.0), (0.075, 0.035), (0.045, 0.07)], 8, "slate_dark", smooth=False)
-    m.box((0.88, 0.09, 1.08), (x, y, 1.35), "slate_dark", bevel=0.03, segments=2)
-    arc = {0: (0.38, 0.20, 0.0, -0.20, -0.38), 1: (0.28, 0.0, -0.28), 2: (0.0,)}[m.lod]
-    hood = [(x - 0.50, 1.875), (x + 0.50, 1.875), (x + 0.50, 1.945)]
-    hood += [(x + u, 1.945 + 0.105 * (1 - (u / 0.50) ** 2)) for u in arc] + [(x - 0.50, 1.945)]
-    extrude(m, hood, "Y", y - 0.070, y + 0.070, "slate", c=0.022)
-    back = ((x, y + 0.045, 1.35), (-1, 0, 0), (0, 0, 1))
+            lathe(m, (x + dx, y), [(0.085, 0.0), (0.08, 0.035), (0.042, 0.085)], 8, "slate_dark")
+    if m.lod == 0:
+        m.box((0.60, 0.04, 0.05), (x, y, 0.38), "slate_dark", bevel=0, surface="plastic")
+    m.box((0.82, 0.07, 1.00), (x, y, 1.35), "slate_dark", bevel=0.02, surface="plastic")      # case
+    if m.lod < 2:                                                                            # raised frame
+        for dx in (-0.425, 0.425):
+            beam(m, (0.085, 0.14, 1.04), (x + dx, y, 1.35), "slate_dark", axis="Z", c=0.028)
+        for z, h in ((0.845, 0.095), (1.845, 0.085)):
+            beam(m, (0.94, 0.135, h), (x, y, z), "slate_dark", axis="X", c=0.028)
+    arc = {0: (0.40, 0.22, 0.0, -0.22, -0.40), 1: (0.28, 0.0, -0.28), 2: (0.0,)}[m.lod]
+    hood = [(x - 0.54, 1.88), (x + 0.54, 1.88), (x + 0.54, 1.945)]
+    hood += [(x + u, 1.945 + 0.14 * (1 - (u / 0.54) ** 2)) for u in arc] + [(x - 0.54, 1.945)]
+    extrude(m, hood, "Y", y - 0.105, y + 0.105, "slate", c=0.03)
+    if m.lod == 0:
+        lathe(m, (x, y), [(0.035, 2.08), (0.06, 2.115), (0.0, 2.165)], 8, "ochre")
+    back = ((x, y + 0.035, 1.35), (-1, 0, 0), (0, 0, 1))
     if m.lod < 2:
-        paint(m, back, rect(-0.44, -0.40, 0.44, -0.30), "ochre", 0.004)
+        paint(m, back, rect(-0.38, -0.40, 0.38, -0.30), "ochre", 0.004)
     if m.lod == 0:
         paint(m, back, rounded(-0.23, -0.02, 0.23, 0.40, 0.08, steps=2), "stone", 0.004)
-        emblem(m, ((x, y + 0.045, 1.35 + 0.17), (-1, 0, 0), (0, 0, 1)), "slate_dark", "stone", "ochre", lift=0.008)
-    # front: signage, so the company header and the same amber route box as on the bus
-    frame = ((x, y - 0.045, 1.35), (1, 0, 0), (0, 0, 1))
-    paint(m, frame, rect(-0.38, -0.47, 0.38, 0.47), "paper", 0.004)
-    paint(m, frame, rect(-0.38, 0.27, 0.38, 0.47), "teal", 0.008)
-    bus_pictogram(m, ((x - 0.20, y - 0.045, 1.35 + 0.372), (1, 0, 0), (0, 0, 1)), 0.20, "off_white", "teal", "amber", 0.012)
-    paint(m, frame, rect(0.03, 0.29, 0.36, 0.45), "amber", 0.012)
-    lettering(m, ((x + 0.195, y - 0.045, 1.35 + 0.37), (1, 0, 0), (0, 0, 1)), ROUTE, 0.12, 0.022, "ink", 0.016, 0.28)
-    if m.lod == 2:
+        emblem(m, ((x, y + 0.035, 1.35 + 0.17), (-1, 0, 0), (0, 0, 1)), "slate_dark", "stone", "ochre", lift=0.008)
+    # front: signage, recessed inside the frame: the company header and the same amber route box as on the bus
+    frame = ((x, y - 0.035, 1.35), (1, 0, 0), (0, 0, 1))
+    paint(m, frame, rect(-0.38, -0.46, 0.38, 0.46), "paper", 0.004)
+    paint(m, frame, rect(-0.38, 0.26, 0.38, 0.46), "teal", 0.008)
+    bus_pictogram(m, ((x - 0.20, y - 0.035, 1.35 + 0.362), (1, 0, 0), (0, 0, 1)), 0.20, "off_white", "teal", "amber", 0.012)
+    paint(m, frame, rect(0.02, 0.28, 0.35, 0.44), "amber", 0.012)
+    lettering(m, ((x + 0.185, y - 0.035, 1.35 + 0.36), (1, 0, 0), (0, 0, 1)), ROUTE, 0.12, 0.022, "ink", 0.016, 0.28)
+    if m.lod:
         for k in range(3):
-            paint(m, frame, rect(-0.32, 0.14 - k * 0.17, 0.32, 0.20 - k * 0.17), "ink", 0.008)
+            paint(m, frame, rect(-0.32, 0.13 - k * 0.17, 0.32, 0.19 - k * 0.17), "ink", 0.008)
         return
     widths = [(0.12, 0.10, 0.13), (0.10, 0.13, 0.09), (0.13, 0.09, 0.12), (0.09, 0.12, 0.11), (0.12, 0.11, 0.08),
               (0.11, 0.08, 0.13)]
     for row, cols in enumerate(widths):
-        v = 0.19 - row * 0.08
+        v = 0.18 - row * 0.08
         paint(m, frame, rect(-0.33, v, -0.23, v + 0.04), "slate", 0.008)
         for k, w in enumerate(cols):
             u = -0.18 + k * 0.18
             paint(m, frame, rect(u, v + 0.008, u + w, v + 0.032), "ink", 0.008)
-    paint(m, frame, rect(-0.31, -0.395, 0.31, -0.365), "teal", 0.008)          # route diagram
+    paint(m, frame, rect(-0.31, -0.385, 0.31, -0.355), "teal", 0.008)          # route diagram
     for k in range(5):
         u = -0.30 + k * 0.15
-        paint(m, frame, disc(u, -0.38, 0.042 if k == 1 else 0.03, 8), "amber" if k == 1 else "teal", 0.012)
+        paint(m, frame, disc(u, -0.37, 0.042 if k == 1 else 0.03, 8), "amber" if k == 1 else "teal", 0.012)
 
 
 def side_frames(x, y, z, hx):
@@ -573,33 +648,52 @@ def side_frames(x, y, z, hx):
     return [((x + hx, y, z), (0, 1, 0), (0, 0, 1)), ((x - hx, y, z), (0, -1, 0), (0, 0, 1))]
 
 
+def sign_disc(m, x, y, z):
+    """The sign head: a thick teal ring around two recessed amber faces, turned about the road (X) axis."""
+    n = {0: 20, 1: 12, 2: 8}[m.lod]
+    face_r, face_x = HEAD_R - 0.11, 0.07
+    ring = [(face_r, -face_x), (face_r + 0.025, -HEAD_HX), (HEAD_R - 0.035, -HEAD_HX), (HEAD_R, -HEAD_HX + 0.04),
+            (HEAD_R, HEAD_HX - 0.04), (HEAD_R - 0.035, HEAD_HX), (face_r + 0.025, HEAD_HX), (face_r, face_x)]
+    if m.lod:
+        ring = [ring[0], (HEAD_R, -HEAD_HX), (HEAD_R, HEAD_HX), ring[-1]]
+    angle = [2 * math.pi * (i + 0.5) / n for i in range(n)]
+    verts = [(x + dx, y + r * math.cos(a), z + r * math.sin(a)) for r, dx in ring for a in angle]
+    faces = []
+    for k in range(len(ring) - 1):
+        a, b = k * n, (k + 1) * n
+        faces += [(a + i, b + i, b + (i + 1) % n, a + (i + 1) % n) for i in range(n)]
+    put(m, verts, faces, "teal", smooth=True)
+    for side in (-1, 1):
+        rim = [(x + side * face_x, y + face_r * math.cos(a), z + face_r * math.sin(a)) for a in angle]
+        fan = [(i, (i + 1) % n, n) if side > 0 else ((i + 1) % n, i, n) for i in range(n)]
+        put(m, rim + [(x + side * face_x, y, z)], fan, "amber")
+        m.flat.add(len(m.parts) - 1)                           # no occlusion: the face must stay bright at distance
+
+
 def sign(m):
-    """A tall post, a flat two-sided route plate and a slim lantern head, all facing along the road."""
+    """A tall post, a two-sided route plate and a big round bus-stop disc, both facing along the road."""
     x, y = SIGN
     c = (x, y)
-    lathe(m, c, [(0.20, 0.0), (0.20, 0.06), (0.16, 0.10), (0.085, 0.24)], 8, "slate_dark", smooth=False, turn=0.5)
-    lathe(m, c, [(0.075, 0.10), (0.075, PLATE_Z0 + 0.01)], 10, "teal")
+    lathe(m, c, [(0.22, 0.0), (0.22, 0.07), (0.17, 0.12), (0.095, 0.28)], 8, "slate_dark", smooth=False, turn=0.5)
+    lathe(m, c, [(0.085, 0.12), (0.085, PLATE_Z0 + 0.01)], 10, "teal")
     if m.lod == 0:
-        lathe(m, c, [(0.075, 0.94), (0.098, 0.96), (0.098, 1.04), (0.075, 1.06)], 10, "amber", smooth=False)
+        for z in (3.72,):
+            lathe(m, c, [(0.085, z - 0.07), (0.112, z - 0.045), (0.112, z + 0.045), (0.085, z + 0.07)], 10, "amber")
     # route plate: the same amber box and ink digits as the bus's own route number
     mid = (PLATE_Z0 + PLATE_Z1) / 2
-    m.box((0.14, 0.68, PLATE_Z1 - PLATE_Z0), (x, y, mid), "amber", bevel=0.03)
-    for frame in side_frames(x, y, mid, 0.07):
-        lettering(m, frame, ROUTE, 0.215, 0.046, "ink", 0.005, 0.56)
-    m.box((0.12, 0.14, HEAD_Z0 - PLATE_Z1 + 0.06), (x, y, (HEAD_Z0 + PLATE_Z1) / 2), "teal", bevel=0.02)   # neck
-    # lantern: the bus on the two road-direction faces; the narrow sides carry only a stripe
-    centre = (HEAD_Z0 + HEAD_Z1) / 2
-    m.box((2 * HEAD_HX, 2 * HEAD_HY, HEAD_Z1 - HEAD_Z0), (x, y, centre), "teal", bevel=0.07, segments=2)
-    for frame in side_frames(x, y, centre + 0.012, HEAD_HX):
-        bus_pictogram(m, frame, 0.86, "off_white", "teal", "amber")
-    if m.lod < 2:
-        for sign_, u in ((-1, 1), (1, -1)):
-            paint(m, ((x, y + sign_ * HEAD_HY, centre - 0.045), (u, 0, 0), (0, 0, 1)),
-                  rect(-(HEAD_HX - 0.07), -0.022, HEAD_HX - 0.07, 0.022), "amber", 0.004)
-    m.box((0.42, 2 * HEAD_HY + 0.10, 0.08), (x, y, HEAD_Z1 + 0.035), "amber", bevel=0.026)     # lid
-    z = HEAD_Z1 + 0.072
-    extrude(m, [(y - 0.36, z), (y + 0.36, z), (y + 0.16, z + 0.09), (y - 0.16, z + 0.09)], "X", x - 0.14, x + 0.14,
-            "amber", c=0.02)
+    m.box((0.16, 0.74, PLATE_Z1 - PLATE_Z0), (x, y, mid), "amber", bevel=0.045, surface="paint_vehicle")
+    for frame in side_frames(x, y, mid, 0.08):
+        lettering(m, frame, ROUTE, 0.23, 0.052, "ink", 0.005, 0.60)
+    neck = HEAD_Z - HEAD_R - PLATE_Z1 + 0.08
+    beam(m, (0.12, 0.16, neck), (x, y, PLATE_Z1 + neck / 2 - 0.02), "teal", c=0.03)
+    sign_disc(m, x, y, HEAD_Z)
+    for frame in side_frames(x, y, HEAD_Z + 0.02, 0.07):
+        bus_pictogram(m, frame, 1.20, "ink", "amber", "paper")
+    # a little lamp on top, so the stop can be found at night
+    top = HEAD_Z + HEAD_R
+    lathe(m, c, [(0.06, top - 0.02), (0.11, top + 0.02), (0.085, top + 0.04)], 8, "teal")
+    lathe(m, c, [(0.085, top + 0.035), (0.07, top + 0.10), (0.0, HEAD_TOP - HEAD_R - HEAD_Z + top)], 8, "lamp",
+          kind="glow")
 
 
 def paving(m):
@@ -623,11 +717,11 @@ PROPS = [
         ((0.10, 0.10, 2.27), (XL, YF, 1.135)),                             # front posts
         ((0.10, 0.10, 2.27), (XR, YF, 1.135))]),
     ("Sign", (SIGN[0], SIGN[1], 0.0), sign, [
-        ((0.20, 0.20, PLATE_Z0), (SIGN[0], SIGN[1], PLATE_Z0 / 2)),        # post
-        ((0.42, 2 * HEAD_HY + 0.10, 1.26), (SIGN[0], SIGN[1], PLATE_Z0 + 0.63))]),   # plate, lantern and lid
+        ((0.22, 0.22, PLATE_Z0), (SIGN[0], SIGN[1], PLATE_Z0 / 2)),        # post
+        ((2 * HEAD_HX, 2 * HEAD_R, HEAD_TOP - PLATE_Z0), (SIGN[0], SIGN[1], (HEAD_TOP + PLATE_Z0) / 2))]),   # head
     ("Bench", (1.72, 0.74, 0.0), bench, [((2.20, 0.45, 0.96), (1.72, 0.74, 0.48))]),
-    ("Bin", (BIN[0], BIN[1], 0.0), litter_bin, [((0.60, 0.60, 1.18), (BIN[0], BIN[1], 0.59))]),
-    ("Board", (BOARD[0], BOARD[1], 0.0), board, [((1.00, 0.14, 2.05), (BOARD[0], BOARD[1], 1.025))]),
+    ("Bin", (BIN[0], BIN[1], 0.0), litter_bin, [((0.62, 0.62, 1.25), (BIN[0], BIN[1], 0.625))]),
+    ("Board", (BOARD[0], BOARD[1], 0.0), board, [((1.08, 0.21, 2.16), (BOARD[0], BOARD[1], 1.08))]),
     ("Paving", (0.0, -0.75, 0.0), paving, []),
 ]
 PROP_BUDGETS = {"LOD0": 800, "LOD1": 300}                          # style bible: prop 800 / 300 / culled
@@ -674,7 +768,7 @@ def occlusion(model):
     """Per face corner light factor.  A prop is occluded by itself and by the ground, never by its neighbours."""
     verts, faces = [Vector(p) for p in ((-20, -20, -0.001), (20, -20, -0.001), (20, 20, -0.001), (-20, 20, -0.001))], []
     faces.append([0, 1, 2, 3])
-    for index, (pv, pf, _, kind, _) in enumerate(model.parts):
+    for index, (pv, pf, _, kind, _, _) in enumerate(model.parts):
         if kind == "glass" or index in model.painted:
             continue
         base = len(verts)
@@ -682,9 +776,9 @@ def occlusion(model):
         faces += [[base + i for i in f] for f in pf]
     tree = BVHTree.FromPolygons(verts, faces)
     result, cache = [], {}
-    for pv, pf, _, kind, _ in model.parts:
+    for index, (pv, pf, _, kind, _, _) in enumerate(model.parts):
         for f in pf:
-            if kind != "toy":
+            if kind != "toy" or index in model.flat:
                 result.append([1.0] * len(f))
                 continue
             pts = [pv[i] for i in f]
@@ -732,10 +826,10 @@ def uv_of(colour, ao, corner, corners):
 def mesh_object(name, model, mats, pivot):
     """As tb.mesh_object, but local to the prop's pivot and with occlusion written into the UVs."""
     ao = occlusion(model)
-    verts, faces, colours, face_mat, face_smooth = [], [], [], [], []
+    verts, faces, colours, face_mat, face_smooth, face_family = [], [], [], [], [], []
     used = [k for k in ("toy", "glass", "glow") if any(p[3] == k for p in model.parts)]
     offset = Vector(pivot)
-    for part_verts, part_faces, colour, kind, smooth in model.parts:
+    for part_verts, part_faces, colour, kind, smooth, family in model.parts:
         base = len(verts)
         verts += [v - offset for v in part_verts]
         for f in part_faces:
@@ -743,6 +837,7 @@ def mesh_object(name, model, mats, pivot):
             colours.append(colour)
             face_mat.append(used.index(kind))
             face_smooth.append(smooth)
+            face_family.append(family)
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], faces)
     for kind in used:
@@ -753,16 +848,20 @@ def mesh_object(name, model, mats, pivot):
         poly.use_smooth = face_smooth[poly.index]
         for k, loop in enumerate(poly.loop_indices):
             uv.data[loop].uv = uv_of(colours[poly.index], ao[poly.index][k], k, poly.loop_total)
+    tb.surfaces.set_family(mesh, face_family)
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     obj.location = offset
     bpy.context.scene.collection.objects.link(obj)
+    if model.lod < 2:
+        tb.surfaces.soften(obj)
     return obj
 
 
 def new_model(lod):
     model = tb.Model(lod)
     model.painted = set()
+    model.flat = set()
     return model
 
 
@@ -774,8 +873,8 @@ def geometry_hash(objects):
         h.update(o.name.encode())
         h.update(repr([tuple(round(c, 5) for c in v.co) for v in me.vertices]).encode())
         h.update(repr([(tuple(p.vertices), p.material_index) for p in me.polygons]).encode())
-        if me.uv_layers:
-            h.update(repr([tuple(round(c, 5) for c in d.uv) for d in me.uv_layers[0].data]).encode())
+        for layer in me.uv_layers:
+            h.update(repr([tuple(round(c, 5) for c in d.uv) for d in layer.data]).encode())
     return h.hexdigest()
 
 
@@ -868,7 +967,8 @@ def main():
     if not NO_RENDERS:
         import review
         wanted = argument("--shots", "")
-        review.renders(made, ROOT, REPORT, [prop for prop, *_ in PROPS], int(argument("--samples", "32")),
+        (REPORT / "work").mkdir(exist_ok=True)
+        review.renders(made, ROOT, REPORT / "work", [prop for prop, *_ in PROPS], int(argument("--samples", "32")),
                        tuple(wanted.split(",")) if wanted else ())
     assert not over, over
 

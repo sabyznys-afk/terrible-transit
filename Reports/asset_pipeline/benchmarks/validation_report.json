@@ -4,9 +4,9 @@
   {
    "asset": "CityBus14",
    "triangles": {
-    "LOD0": 56665,
-    "LOD1": 25177,
-    "LOD2": 8747
+    "LOD0": 48761,
+    "LOD1": 25761,
+    "LOD2": 7791
    },
    "materials": [
     "tt_glass",
@@ -15,7 +15,7 @@
    ],
    "size_zup_m": [
     3.05,
-    14.861,
+    14.867,
     3.955
    ],
    "colliders": 70,
@@ -28,22 +28,22 @@
     {
      "check": "LOD1 present and smaller",
      "ok": true,
-     "detail": "25177 triangles"
+     "detail": "25761 triangles"
     },
     {
      "check": "LOD1 within budget",
      "ok": true,
-     "detail": "25177 of 30000"
+     "detail": "25761 of 30000"
     },
     {
      "check": "LOD2 present and smaller",
      "ok": true,
-     "detail": "8747 triangles"
+     "detail": "7791 triangles"
     },
     {
      "check": "LOD2 within budget",
      "ok": true,
-     "detail": "8747 of 12000"
+     "detail": "7791 of 12000"
     },
     {
      "check": "collision hulls",
@@ -78,7 +78,7 @@
     {
      "check": "size y",
      "ok": true,
-     "detail": "14.861 m, spec 14.861 m"
+     "detail": "14.867 m, spec 14.861 m"
     },
     {
      "check": "size z",
@@ -88,12 +88,12 @@
     {
      "check": "toolkit asset gate (triangles, materials, UVs, images)",
      "ok": true,
-     "detail": "56665 of 60000 triangles, 3 materials"
+     "detail": "48761 of 60000 triangles, 3 materials"
     },
     {
      "check": "glTF validator",
      "ok": true,
-     "detail": "GLTF errors=0 warnings=0 triangles=50639"
+     "detail": "GLTF errors=0 warnings=0 triangles=41907"
     },
     {
      "check": "manifest checksums",
@@ -109,11 +109,6 @@
      "check": "no local folder paths in the shipped files",
      "ok": true,
      "detail": ""
-    },
-    {
-     "check": "convex decomposition tool",
-     "ok": true,
-     "detail": "HULLS 991 from 134 meshes"
     },
     {
      "check": "gltfpack half-size copy",
@@ -148,7 +143,7 @@
     {
      "check": "Unity: size in metres",
      "ok": true,
-     "detail": "measured (3.050, 3.955, 14.861) expected (3.050, 3.955, 14.861) +-0.01"
+     "detail": "measured (3.050, 3.955, 14.867) expected (3.050, 3.955, 14.861) +-0.01"
     },
     {
      "check": "Unity: stands on its pivot",
@@ -158,7 +153,7 @@
     {
      "check": "Unity: pivot inside footprint",
      "ok": true,
-     "detail": "x -1.53..1.53, z -7.34..7.52"
+     "detail": "x -1.53..1.53, z -7.34..7.53"
     },
     {
      "check": "Unity: faces +Z, doors on +X",
@@ -168,7 +163,7 @@
     {
      "check": "Unity: materials are URP Lit",
      "ok": true,
-     "detail": "134 slots, 0 missing or wrong"
+     "detail": "139 slots, 0 missing or wrong"
     },
     {
      "check": "Unity: material budget",
@@ -178,17 +173,17 @@
     {
      "check": "Unity: LOD0 triangle budget",
      "ok": true,
-     "detail": "56633 of 60000"
+     "detail": "48761 of 60000"
     },
     {
      "check": "Unity: LOD1 triangle budget",
      "ok": true,
-     "detail": "25177 of 30000"
+     "detail": "25761 of 30000"
     },
     {
      "check": "Unity: LOD2 triangle budget",
      "ok": true,
-     "detail": "8747 of 12000"
+     "detail": "7791 of 12000"
     },
     {
      "check": "Unity: LOD transitions",
@@ -212,7 +207,7 @@
   {
    "asset": "gertrude",
    "triangles": {
-    "LOD0": 3852,
+    "LOD0": 3848,
     "LOD1": 1871,
     "LOD2": 646
    },
@@ -220,7 +215,7 @@
     "tt_passenger"
    ],
    "size_zup_m": [
-    2.0557,
+    2.0527,
     0.5638,
     1.6263
    ],
@@ -279,7 +274,7 @@
     {
      "check": "size x",
      "ok": true,
-     "detail": "2.0557 m, spec 2.0557 m"
+     "detail": "2.0527 m, spec 2.0557 m"
     },
     {
      "check": "size y",
@@ -294,12 +289,12 @@
     {
      "check": "toolkit asset gate (triangles, materials, UVs, images)",
      "ok": true,
-     "detail": "3852 of 4000 triangles, 1 materials"
+     "detail": "3848 of 4000 triangles, 1 materials"
     },
     {
      "check": "glTF validator",
      "ok": true,
-     "detail": "GLTF errors=0 warnings=5 triangles=3852"
+     "detail": "GLTF errors=0 warnings=5 triangles=3848"
     },
     {
      "check": "manifest checksums",
@@ -315,11 +310,6 @@
      "check": "no local folder paths in the shipped files",
      "ok": true,
      "detail": ""
-    },
-    {
-     "check": "convex decomposition tool",
-     "ok": true,
-     "detail": "HULLS 104 from 5 meshes"
     },
     {
      "check": "gltfpack half-size copy",
@@ -354,7 +344,7 @@
     {
      "check": "Unity: size in metres",
      "ok": true,
-     "detail": "measured (2.056, 1.626, 0.564) expected (2.056, 1.626, 0.564) +-0.01"
+     "detail": "measured (2.053, 1.626, 0.564) expected (2.056, 1.626, 0.564) +-0.01"
     },
     {
      "check": "Unity: stands on its pivot",
@@ -369,7 +359,7 @@
     {
      "check": "Unity: faces +Z",
      "ok": true,
-     "detail": "face centre z 0.231"
+     "detail": "face centre z 0.229"
     },
     {
      "check": "Unity: materials are URP Lit",
@@ -384,7 +374,7 @@
     {
      "check": "Unity: LOD0 triangle budget",
      "ok": true,
-     "detail": "3852 of 4000"
+     "detail": "3848 of 4000"
     },
     {
      "check": "Unity: LOD1 triangle budget",
@@ -418,9 +408,9 @@
   {
    "asset": "BM_ShopHouse",
    "triangles": {
-    "LOD0": 2978,
-    "LOD1": 717,
-    "LOD2": 40
+    "LOD0": 2999,
+    "LOD1": 650,
+    "LOD2": 34
    },
    "materials": [
     "tt_glass",
@@ -428,11 +418,11 @@
     "tt_toy"
    ],
    "size_zup_m": [
-    9.0,
-    7.495,
-    12.26
+    9.04,
+    7.46,
+    12.22
    ],
-   "colliders": 1,
+   "colliders": 2,
    "checks": [
     {
      "check": "LOD0 objects present",
@@ -442,27 +432,27 @@
     {
      "check": "LOD1 present and smaller",
      "ok": true,
-     "detail": "717 triangles"
+     "detail": "650 triangles"
     },
     {
      "check": "LOD1 within budget",
      "ok": true,
-     "detail": "717 of 800"
+     "detail": "650 of 800"
     },
     {
      "check": "LOD2 present and smaller",
      "ok": true,
-     "detail": "40 triangles"
+     "detail": "34 triangles"
     },
     {
      "check": "LOD2 within budget",
      "ok": true,
-     "detail": "40 of 40"
+     "detail": "34 of 40"
     },
     {
      "check": "collision hulls",
      "ok": true,
-     "detail": "1 (need 1)"
+     "detail": "2 (need 1)"
     },
     {
      "check": "UVs on every visible object",
@@ -487,27 +477,27 @@
     {
      "check": "size x",
      "ok": true,
-     "detail": "9.0 m, spec 9 m"
+     "detail": "9.04 m, spec 9.04 m"
     },
     {
      "check": "size y",
      "ok": true,
-     "detail": "7.495 m, spec 7.495 m"
+     "detail": "7.46 m, spec 7.46 m"
     },
     {
      "check": "size z",
      "ok": true,
-     "detail": "12.26 m, spec 12.26 m"
+     "detail": "12.22 m, spec 12.22 m"
     },
     {
      "check": "toolkit asset gate (triangles, materials, UVs, images)",
      "ok": true,
-     "detail": "2978 of 3000 triangles, 3 materials"
+     "detail": "2999 of 3000 triangles, 3 materials"
     },
     {
      "check": "glTF validator",
      "ok": true,
-     "detail": "GLTF errors=0 warnings=0 triangles=2978"
+     "detail": "GLTF errors=0 warnings=0 triangles=2999"
     },
     {
      "check": "manifest checksums",
@@ -523,11 +513,6 @@
      "check": "no local folder paths in the shipped files",
      "ok": true,
      "detail": ""
-    },
-    {
-     "check": "convex decomposition tool",
-     "ok": true,
-     "detail": "HULLS 38 from 3 meshes"
     },
     {
      "check": "gltfpack half-size copy",
@@ -562,7 +547,7 @@
     {
      "check": "Unity: size in metres",
      "ok": true,
-     "detail": "measured (9.000, 12.260, 7.495) expected (9.000, 12.260, 7.495) +-0.01"
+     "detail": "measured (9.040, 12.220, 7.460) expected (9.040, 12.220, 7.460) +-0.01"
     },
     {
      "check": "Unity: stands on its pivot",
@@ -572,12 +557,12 @@
     {
      "check": "Unity: pivot inside footprint",
      "ok": true,
-     "detail": "x -4.50..4.50, z -3.60..3.90"
+     "detail": "x -4.52..4.52, z -3.60..3.86"
     },
     {
      "check": "Unity: front details on +Z",
      "ok": true,
-     "detail": "z -3.60..3.90"
+     "detail": "z -3.60..3.86"
     },
     {
      "check": "Unity: materials are URP Lit",
@@ -592,17 +577,17 @@
     {
      "check": "Unity: LOD0 triangle budget",
      "ok": true,
-     "detail": "2970 of 3000"
+     "detail": "2999 of 3000"
     },
     {
      "check": "Unity: LOD1 triangle budget",
      "ok": true,
-     "detail": "717 of 800"
+     "detail": "650 of 800"
     },
     {
      "check": "Unity: LOD2 triangle budget",
      "ok": true,
-     "detail": "40 of 40"
+     "detail": "34 of 40"
     },
     {
      "check": "Unity: LOD transitions",
@@ -612,12 +597,12 @@
     {
      "check": "Unity: colliders present",
      "ok": true,
-     "detail": "1, at least 1"
+     "detail": "2, at least 1"
     },
     {
      "check": "Unity: colliders can be hit",
      "ok": true,
-     "detail": "1 of 1 by a ray from above"
+     "detail": "2 of 2 by a ray from above"
     }
    ],
    "passed": true,
@@ -626,9 +611,9 @@
   {
    "asset": "BM_BusStop",
    "triangles": {
-    "LOD0": 2970,
-    "LOD1": 1090,
-    "LOD2": 526
+    "LOD0": 3576,
+    "LOD1": 1188,
+    "LOD2": 566
    },
    "materials": [
     "tt_glass",
@@ -637,8 +622,8 @@
    ],
    "size_zup_m": [
     6.74,
-    2.32,
-    5.242
+    2.3696,
+    5.92
    ],
    "colliders": 9,
    "checks": [
@@ -650,22 +635,22 @@
     {
      "check": "LOD1 present and smaller",
      "ok": true,
-     "detail": "1090 triangles"
+     "detail": "1188 triangles"
     },
     {
      "check": "LOD1 within budget",
      "ok": true,
-     "detail": "1090 of 1500"
+     "detail": "1188 of 1500"
     },
     {
      "check": "LOD2 present and smaller",
      "ok": true,
-     "detail": "526 triangles"
+     "detail": "566 triangles"
     },
     {
      "check": "LOD2 within budget",
      "ok": true,
-     "detail": "526 of 700"
+     "detail": "566 of 700"
     },
     {
      "check": "each LOD0 object within 800 triangles",
@@ -705,22 +690,22 @@
     {
      "check": "size y",
      "ok": true,
-     "detail": "2.32 m, spec 2.32 m"
+     "detail": "2.3696 m, spec 2.3696 m"
     },
     {
      "check": "size z",
      "ok": true,
-     "detail": "5.242 m, spec 5.242 m"
+     "detail": "5.92 m, spec 5.92 m"
     },
     {
      "check": "toolkit asset gate (triangles, materials, UVs, images)",
      "ok": true,
-     "detail": "2970 of 4000 triangles, 3 materials"
+     "detail": "3576 of 4000 triangles, 3 materials"
     },
     {
      "check": "glTF validator",
      "ok": true,
-     "detail": "GLTF errors=0 warnings=0 triangles=2970"
+     "detail": "GLTF errors=0 warnings=0 triangles=3576"
     },
     {
      "check": "manifest checksums",
@@ -736,11 +721,6 @@
      "check": "no local folder paths in the shipped files",
      "ok": true,
      "detail": ""
-    },
-    {
-     "check": "convex decomposition tool",
-     "ok": true,
-     "detail": "HULLS 58 from 8 meshes"
     },
     {
      "check": "gltfpack half-size copy",
@@ -775,7 +755,7 @@
     {
      "check": "Unity: size in metres",
      "ok": true,
-     "detail": "measured (6.740, 5.242, 2.320) expected (6.740, 5.242, 2.320) +-0.01"
+     "detail": "measured (6.740, 5.920, 2.370) expected (6.740, 5.920, 2.370) +-0.01"
     },
     {
      "check": "Unity: stands on its pivot",
@@ -785,7 +765,7 @@
     {
      "check": "Unity: pivot inside footprint",
      "ok": true,
-     "detail": "x -3.38..3.36, z -1.20..1.12"
+     "detail": "x -3.38..3.36, z -1.25..1.12"
     },
     {
      "check": "Unity: open side faces +Z",
@@ -795,7 +775,7 @@
     {
      "check": "Unity: materials are URP Lit",
      "ok": true,
-     "detail": "8 slots, 0 missing or wrong"
+     "detail": "9 slots, 0 missing or wrong"
     },
     {
      "check": "Unity: material budget",
@@ -805,17 +785,17 @@
     {
      "check": "Unity: LOD0 triangle budget",
      "ok": true,
-     "detail": "2970 of 4000"
+     "detail": "3576 of 4000"
     },
     {
      "check": "Unity: LOD1 triangle budget",
      "ok": true,
-     "detail": "1090 of 1500"
+     "detail": "1188 of 1500"
     },
     {
      "check": "Unity: LOD2 triangle budget",
      "ok": true,
-     "detail": "526 of 700"
+     "detail": "566 of 700"
     },
     {
      "check": "Unity: LOD transitions",

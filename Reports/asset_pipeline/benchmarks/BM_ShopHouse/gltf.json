@@ -1,24 +1,46 @@
 {
   "mimeType": "model/gltf-binary",
   "validatorVersion": "2.0.0-dev.3.10",
-  "validatedAt": "2026-12-13T02:59:44.305Z",
+  "validatedAt": "2026-12-13T13:33:55.591Z",
   "issues": {
     "numErrors": 0,
     "numWarnings": 0,
-    "numInfos": 0,
+    "numInfos": 3,
     "numHints": 0,
-    "messages": [],
+    "messages": [
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_1"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/0/primitives/1/attributes/TEXCOORD_1"
+      },
+      {
+        "code": "UNUSED_OBJECT",
+        "message": "This object may be unused.",
+        "severity": 2,
+        "pointer": "/meshes/0/primitives/2/attributes/TEXCOORD_1"
+      }
+    ],
     "truncated": false
   },
   "info": {
     "version": "2.0",
     "generator": "Khronos glTF Blender I/O v5.3.43",
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
     "resources": [
       {
         "pointer": "/buffers/0",
         "mimeType": "application/gltf-buffer",
         "storage": "glb",
-        "byteLength": 185556
+        "byteLength": 222452
       },
       {
         "pointer": "/images/0",
@@ -41,10 +63,10 @@
     "hasTextures": true,
     "hasDefaultScene": true,
     "drawCallCount": 3,
-    "totalVertexCount": 5057,
-    "totalTriangleCount": 2978,
-    "maxUVs": 1,
+    "totalVertexCount": 4953,
+    "totalTriangleCount": 2999,
+    "maxUVs": 2,
     "maxInfluences": 0,
-    "maxAttributes": 3
+    "maxAttributes": 4
   }
 }

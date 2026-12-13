@@ -1,0 +1,26 @@
+{
+ "asset": "Veg_Planter",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 654,
+  "LOD1": 272,
+  "LOD2": 152
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.66,
+   -0.265,
+   0.0
+  ],
+  "max": [
+   0.66,
+   0.3221,
+   0.8982
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03
+}

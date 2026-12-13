@@ -1,0 +1,33 @@
+{
+ "asset": "Town_Grocery",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 2681,
+  "LOD1": 503,
+  "LOD2": 22
+ },
+ "materials": [
+  "tt_toy",
+  "tt_glass",
+  "tt_glow"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.03,
+   -3.83,
+   0.0
+  ],
+  "max": [
+   3.03,
+   3.07,
+   9.98
+  ]
+ },
+ "colliders": 2,
+ "thinnest_part_m": 0.03,
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

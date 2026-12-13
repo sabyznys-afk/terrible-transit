@@ -1,0 +1,31 @@
+{
+ "asset": "Prop_ShoppingBag",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 672,
+  "LOD1": 268
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.235,
+   -0.1539,
+   0.0
+  ],
+  "max": [
+   0.235,
+   0.1539,
+   0.7351
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "thinnest_note": "least width of each modelled solid; glass panes excluded",
+ "size_zup_m": [
+  0.47,
+  0.308,
+  0.735
+ ]
+}

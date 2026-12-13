@@ -1,0 +1,32 @@
+{
+ "asset": "Town_HouseWide",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 2539,
+  "LOD1": 600,
+  "LOD2": 24
+ },
+ "materials": [
+  "tt_toy",
+  "tt_glow"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -4.53,
+   -3.38,
+   0.0
+  ],
+  "max": [
+   4.53,
+   3.18,
+   9.97
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "footprint_m": [
+  9.0,
+  6.0
+ ],
+ "tiles_on": "9 m in X, 3 m grid"
+}

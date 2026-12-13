@@ -1,0 +1,26 @@
+{
+ "asset": "Street_Bench",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 628,
+  "LOD1": 216,
+  "LOD2": 168
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.91,
+   -0.31,
+   0.0
+  ],
+  "max": [
+   0.91,
+   0.36,
+   0.95
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.07
+}

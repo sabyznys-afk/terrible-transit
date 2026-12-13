@@ -1,0 +1,33 @@
+{
+ "asset": "Town_Cafe",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 2632,
+  "LOD1": 480,
+  "LOD2": 32
+ },
+ "materials": [
+  "tt_toy",
+  "tt_glass",
+  "tt_glow"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.03,
+   -3.86,
+   0.0
+  ],
+  "max": [
+   3.03,
+   3.06,
+   10.17
+  ]
+ },
+ "colliders": 2,
+ "thinnest_part_m": 0.03,
+ "footprint_m": [
+  6.0,
+  6.0
+ ],
+ "tiles_on": "6 m in X, 3 m grid"
+}

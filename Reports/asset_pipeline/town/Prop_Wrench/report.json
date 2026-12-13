@@ -1,0 +1,31 @@
+{
+ "asset": "Prop_Wrench",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 456,
+  "LOD1": 132
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.397,
+   -0.1249,
+   0.0
+  ],
+  "max": [
+   0.397,
+   0.1249,
+   0.089
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "thinnest_note": "least width of each modelled solid; glass panes excluded",
+ "size_zup_m": [
+  0.794,
+  0.25,
+  0.089
+ ]
+}

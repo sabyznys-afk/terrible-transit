@@ -1,0 +1,25 @@
+{
+ "asset": "Town_BreadShelf",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 748,
+  "LOD1": 252
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.635,
+   -0.325,
+   0.0
+  ],
+  "max": [
+   0.635,
+   0.245,
+   1.5446
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.025
+}

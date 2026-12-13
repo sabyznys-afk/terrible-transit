@@ -25,7 +25,7 @@
  "bounds_new": [
   [
    -1.525,
-   -7.52,
+   -7.526,
    -0.0
   ],
   [
@@ -34,12 +34,13 @@
    3.955
   ]
  ],
- "bounds_delta_m": 0.0,
+ "bounds_delta_m": 0.006,
  "node_bounds_changed_over_2cm": {
   "station_plate_Driver": 1.425,
   "station_plate_Navigator": 1.185,
   "windscreen_wipers": 0.647,
   "station_plate_RoofOperator": 0.585,
+  "body_upper": 0.392,
   "ceiling_lights": 0.29,
   "station_plate_Mechanic": 0.29,
   "body_lower": 0.266,
@@ -48,38 +49,46 @@
   "station_plate_DoorOperator": 0.204,
   "station_plate_Entertainer": 0.204,
   "station_plate_Supervisor": 0.204,
+  "mirror_left": 0.195,
+  "mirror_right": 0.195,
+  "steering_column": 0.193,
   "driver_seat": 0.178,
   "body_window_band": 0.168,
   "control_RoofOperator": 0.168,
-  "steering_column": 0.147,
-  "control_Conductor": 0.117,
+  "control_Conductor": 0.162,
+  "roof_luggage_rack": 0.137,
+  "dashboard": 0.119,
+  "control_DoorOperator": 0.102,
   "navigator_desk": 0.1,
   "destination_sign_front": 0.09,
-  "control_Navigator": 0.061,
-  "control_DoorOperator": 0.056,
-  "dashboard": 0.053,
+  "control_Navigator": 0.086,
+  "control_Entertainer": 0.062,
+  "control_Supervisor": 0.053,
   "grab_rails": 0.045,
   "glass_windscreen": 0.043,
-  "control_Entertainer": 0.041,
   "roof_guard_rails": 0.04,
   "entertainer_console": 0.038,
-  "mirror_left": 0.038,
-  "mirror_right": 0.038,
+  "control_Mechanic": 0.037,
   "supervisor_desk": 0.037,
   "roof_access_ladder": 0.035,
   "route_number_rear": 0.035,
-  "control_Mechanic": 0.032,
-  "control_Supervisor": 0.032,
+  "control_Driver": 0.033,
   "bumper_front": 0.025,
   "bumper_rear": 0.025,
-  "body_upper": 0.024,
   "roof_bag_1": 0.024,
   "roof_bag_2": 0.024,
   "roof_bag_3": 0.024,
   "roof_bag_4": 0.024,
   "roof_bag_5": 0.024,
   "driver_partition": 0.023,
-  "wheel_arch_trims": 0.022
+  "headlight_left": 0.023,
+  "headlight_right": 0.023,
+  "roof_hvac_rear": 0.022,
+  "wheel_arch_trims": 0.022,
+  "door_front_leaf_a": 0.02,
+  "door_front_leaf_b": 0.02,
+  "door_middle_leaf_a": 0.02,
+  "door_middle_leaf_b": 0.02
  },
  "crew_capsule_intrusions": [],
  "geometry_at_station_eyes": [],
@@ -111,10 +120,10 @@
   "wheel_rr_tyre": 0.0
  },
  "triangles": {
-  "LOD0": 56665,
-  "LOD1": 25177,
-  "LOD2_all_nodes": 15482,
-  "LOD2_as_unity_shows_it": 8747
+  "LOD0": 48761,
+  "LOD1": 25761,
+  "LOD2_all_nodes": 7791,
+  "LOD2_as_unity_shows_it": 7791
  },
  "lod_names": {
   "LOD1": [

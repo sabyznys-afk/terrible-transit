@@ -3,21 +3,46 @@
  "blender": "5.3.0",
  "objects": [
   {
-   "name": "face_asleep",
-   "triangles": 160,
+   "name": "body",
+   "triangles": 2424,
    "materials": [
     "tt_passenger"
    ],
    "uv": true,
    "min": [
-    -0.1182,
-    -0.2572,
-    1.2813
+    -0.736,
+    -0.2814,
+    -0.0
    ],
    "max": [
-    0.1182,
-    -0.2044,
-    1.4713
+    0.736,
+    0.2734,
+    1.55
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": false
+  },
+  {
+   "name": "face_asleep",
+   "triangles": 244,
+   "materials": [
+    "tt_passenger"
+   ],
+   "uv": true,
+   "min": [
+    -0.1203,
+    -0.3167,
+    1.2735
+   ],
+   "max": [
+    0.1203,
+    -0.2025,
+    1.4736
    ],
    "scale": [
     1.0,
@@ -103,46 +128,21 @@
    "collider": false
   },
   {
-   "name": "body",
-   "triangles": 2540,
+   "name": "face_angry",
+   "triangles": 182,
    "materials": [
     "tt_passenger"
    ],
    "uv": true,
    "min": [
-    -0.739,
-    -0.2814,
-    -0.0
+    -0.1054,
+    -0.2678,
+    1.272
    ],
    "max": [
-    0.739,
-    0.2734,
-    1.55
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "face_calm",
-   "triangles": 178,
-   "materials": [
-    "tt_passenger"
-   ],
-   "uv": true,
-   "min": [
-    -0.1182,
-    -0.2636,
-    1.3062
-   ],
-   "max": [
-    0.1182,
-    -0.198,
-    1.4849
+    0.1054,
+    -0.1731,
+    1.5016
    ],
    "scale": [
     1.0,
@@ -179,7 +179,7 @@
   },
   {
    "name": "hair_b",
-   "triangles": 580,
+   "triangles": 744,
    "materials": [
     "tt_passenger"
    ],
@@ -260,14 +260,14 @@
    ],
    "uv": true,
    "min": [
-    -0.1244,
-    -0.2597,
-    1.2732
+    -0.1265,
+    -0.261,
+    1.2595
    ],
    "max": [
-    0.1244,
-    -0.1879,
-    1.4994
+    0.1265,
+    -0.1841,
+    1.5059
    ],
    "scale": [
     1.0,
@@ -279,19 +279,19 @@
   },
   {
    "name": "hair_a",
-   "triangles": 554,
+   "triangles": 666,
    "materials": [
     "tt_passenger"
    ],
    "uv": true,
    "min": [
-    -0.1764,
+    -0.1914,
     -0.2214,
     1.2899
    ],
    "max": [
-    0.1789,
-    0.1061,
+    0.1884,
+    0.1081,
     1.6263
    ],
    "scale": [
@@ -378,21 +378,21 @@
    "collider": false
   },
   {
-   "name": "face_angry",
-   "triangles": 160,
+   "name": "face_calm",
+   "triangles": 178,
    "materials": [
     "tt_passenger"
    ],
    "uv": true,
    "min": [
-    -0.104,
-    -0.2672,
-    1.2964
+    -0.1182,
+    -0.2621,
+    1.299
    ],
    "max": [
-    0.104,
-    -0.1778,
-    1.4961
+    0.1182,
+    -0.1949,
+    1.4924
    ],
    "scale": [
     1.0,
@@ -404,20 +404,20 @@
   },
   {
    "name": "face_scared",
-   "triangles": 206,
+   "triangles": 242,
    "materials": [
     "tt_passenger"
    ],
    "uv": true,
    "min": [
-    -0.1039,
+    -0.237,
     -0.2569,
-    1.2573
+    1.2456
    ],
    "max": [
-    0.2365,
-    -0.1444,
-    1.4995
+    0.2426,
+    -0.1501,
+    1.5209
    ],
    "scale": [
     1.0,
@@ -479,19 +479,19 @@
   }
  ],
  "lod0_objects": [
+  "body",
   "glasses",
   "prop",
-  "body",
-  "face_calm",
-  "hair_a"
+  "hair_a",
+  "face_calm"
  ],
  "lod0_missing": [],
- "lod0_triangles": 3852,
+ "lod0_triangles": 3848,
  "lod0_materials": [
   "tt_passenger"
  ],
  "lod0_min": [
-  -0.739,
+  -0.736,
   -0.2904,
   -0.0
  ],

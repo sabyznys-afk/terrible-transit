@@ -107,6 +107,8 @@ namespace TerribleTransit.WN.Editor
             public Color Emission;
             public bool Transparent;
             public Texture BaseMap, NormalMap;
+            /// <summary>Use the Toybox shaders (surface families, weather) instead of URP Lit.</summary>
+            public bool Toybox;
         }
 
         public static void ConfigureModel(string path, Action<ModelImporter> extra = null)
@@ -164,8 +166,9 @@ namespace TerribleTransit.WN.Editor
         public static Material GetOrCreateMaterial(string folder, string name, MatSpec s)
         {
             var path = $"{folder}/{name}.mat";
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) throw new InvalidOperationException("URP Lit shader not found");
+            var wanted = !s.Toybox ? "Universal Render Pipeline/Lit" : s.Transparent ? "TerribleTransit/ToyboxGlass" : "TerribleTransit/Toybox";
+            var shader = Shader.Find(wanted);
+            if (shader == null) throw new InvalidOperationException("shader not found: " + wanted);
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat == null)
             {
@@ -173,6 +176,22 @@ namespace TerribleTransit.WN.Editor
                 AssetDatabase.CreateAsset(mat, path);
             }
             mat.shader = shader;
+            if (s.Toybox)
+            {
+                // the Toybox shaders take their surface from the mesh, so only colour, map and emission are set
+                mat.shaderKeywords = new string[0];
+                mat.renderQueue = -1;
+                mat.SetColor("_BaseColor", s.Srgb);
+                if (s.BaseMap != null) mat.SetTexture("_BaseMap", s.BaseMap);
+                if (!s.Transparent)
+                {
+                    mat.SetColor("_EmissionColor", s.Emission.maxColorComponent > 0.001f ? s.Emission : Color.black);
+                    if (s.BaseMap != null) mat.SetTexture("_EmissionMap", s.BaseMap);
+                    mat.enableInstancing = true;
+                }
+                EditorUtility.SetDirty(mat);
+                return mat;
+            }
             mat.SetColor("_BaseColor", s.Srgb);
             mat.SetColor("_Color", s.Srgb);
             mat.SetFloat("_Metallic", s.Metallic);

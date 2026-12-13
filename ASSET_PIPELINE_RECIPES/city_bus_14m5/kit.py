@@ -14,7 +14,7 @@ ROLE_COLOURS = {"Driver": "#F5F1E6", "Navigator": "#F2872B", "Conductor": "#F5C5
                 "Mechanic": "#1FA7A0", "RoofOperator": "#4C7CF0", "Entertainer": "#A45BD6", "Supervisor": "#EC6FB0"}
 PALETTE = {
     # company (Documentation/ART_STYLE_BIBLE.md 4.1), shared with the other benchmarks
-    "teal": "#05757F", "amber": "#FAA614", "off_white": "#E0E0D8", "yellow": "#F5BD0D", "red": "#D91F14",
+    "teal": "#05757F", "amber": "#FAA614", "off_white": "#EDEDE5", "yellow": "#F5BD0D", "red": "#D91F14",
     "teal_dark": "#04555E", "teal_light": "#2C929A",
     # trim
     "cream": "#F3EBD6", "panel": "#9DB9BC", "panel_dark": "#6F9297", "slate": "#5C6675", "slate_dark": "#3E4654",
@@ -154,12 +154,12 @@ class Part:
         """Box of Unity size (width x, height y, length z) with chamfered (seg 1) or rounded (seg 2+) edges."""
         hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
         r = min(r, 0.45 * min(size))
-        if min(size) < 0.03:
+        if min(size) < 0.036 or max(size) < 0.085:
             r = 0.0                          # a chamfer under a centimetre is not seen and costs 32 triangles
         if seg > 1 and r < 0.055:
             seg = 1                          # soft normals already round a small chamfer
         matrix = placed(centre, rot)
-        if State.lod >= 1 or r < 0.006:
+        if State.lod == 2 or (State.lod == 1 and (max(size) < 0.6 or min(size) < 0.06)) or r < 0.006:
             v = [(x, y, z) for x in (-hx, hx) for y in (-hy, hy) for z in (-hz, hz)]
             f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
             return self.add(v, f, colour, kind, matrix, ao=ao)
@@ -333,8 +333,8 @@ class Part:
 
     def cyl(self, radius, length, centre, colour, axis="y", sides=10, bevel=0.006, kind=None, rot=None, ao=None):
         h = length / 2
-        sides = min(sides, 6 if radius < 0.025 else 8 if radius < 0.045 else sides)
-        b = 0.0 if State.lod >= 1 or radius < 0.036 else min(bevel, radius * 0.4, h * 0.6)
+        sides = min(sides, 5 if radius < 0.016 else 6 if radius < 0.045 else 8 if radius < 0.07 else 10 if radius < 0.1 else sides)
+        b = 0.0 if State.lod >= 1 or radius < 0.055 else min(bevel, radius * 0.4, h * 0.6)
         profile = [(0, -h), (radius - b, -h), (radius, -h + b), (radius, h - b), (radius - b, h), (0, h)] if b > 0.0015 else \
             [(0, -h), (radius, -h), (radius, h), (0, h)]
         self.lathe(profile, centre, colour, axis, sides, kind, rot, ao)
@@ -543,9 +543,10 @@ def lettering(part, text, height, stroke, place, depth, colour, kind="glow"):
         for i in range(n if closed else n - 1):
             j = (i + 1) % n
             faces.append((L1 + i, L1 + j, R1 + j, R1 + i))      # face
-            faces.append((L0 + i, L1 + i, L1 + j, L0 + j)[::-1])
-            faces.append((R0 + i, R1 + i, R1 + j, R0 + j))
-        if not closed:
+            if depth > 0.008:                                   # thinner side walls cannot be seen
+                faces.append((L0 + i, L1 + i, L1 + j, L0 + j)[::-1])
+                faces.append((R0 + i, R1 + i, R1 + j, R0 + j))
+        if not closed and depth > 0.008:
             faces.append((L0, L1, R1, R0))
             faces.append((L0 + n - 1, R0 + n - 1, R1 + n - 1, L1 + n - 1))
         front = [Vector(place(0, 0, depth)) - Vector(place(0, 0, 0))][0]

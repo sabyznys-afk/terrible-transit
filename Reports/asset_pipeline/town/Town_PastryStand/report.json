@@ -1,0 +1,25 @@
+{
+ "asset": "Town_PastryStand",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 738,
+  "LOD1": 296
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.43,
+   -0.409,
+   0.02
+  ],
+  "max": [
+   0.43,
+   0.409,
+   1.59
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.04
+}

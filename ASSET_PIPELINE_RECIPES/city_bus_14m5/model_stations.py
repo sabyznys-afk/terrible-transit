@@ -63,52 +63,67 @@ def driver(parts):
         dash.box((0.14, 0.54, 0.34), (x, FLOOR + 0.27, zb - 0.17), "slate_dark", r=0.04, seg=2)
     dash.box((x1 - x0 - 0.20, 0.50, 0.05), ((x0 + x1) / 2, FLOOR + 0.27, zb - 0.03), "rubber", r=0.012)
     dash.box((x1 - x0 - 0.04, 0.030, 0.018), ((x0 + x1) / 2, 0.955, zf + 0.012), "amber", r=0.006)
-    # instrument hood with three dials facing the driver
-    face = T(cx, y1 - 0.030, zf + 0.115) @ RX(-52)          # the panel's local +y points up toward the driver
-    dash.box((0.42, 0.014, 0.15), (0, 0, 0), "rubber", r=0.006, rot=face)
-    hood = [(-0.245, y1 - 0.01), (0.245, y1 - 0.01), (0.23, y1 + 0.038), (0.16, y1 + 0.060), (-0.16, y1 + 0.060), (-0.23, y1 + 0.038)]
-    dash.prism([(cx + px, py) for px, py in hood], zf + 0.215, zf + 0.275, "teal", plane="xy", chamfer=0.016)
-    for i, (dx, radius, needle) in enumerate(((0.0, 0.058, 50), (-0.135, 0.044, -40), (0.135, 0.044, 10))):
-        at = face @ T(dx, 0.008, 0)
-        dash.cyl(radius + 0.008, 0.012, (0, 0.002, 0), "metal", sides=12, bevel=0, rot=at)
-        dash.cyl(radius, 0.012, (0, 0.005, 0), "paper", sides=12, bevel=0, rot=at)
+    # the instrument binnacle: three big dials on a raised, sloped panel, under a shallow teal visor
+    face = T(cx, y1 + 0.052, zf + 0.165) @ RX(-60)          # the panel's local +y points up toward the driver
+    dash.box((0.54, 0.030, 0.215), (0, -0.012, 0), "rubber", r=0.012, rot=face)
+    hood = [(-0.29, y1 - 0.01), (0.29, y1 - 0.01), (0.288, y1 + 0.10), (0.21, y1 + 0.175), (-0.21, y1 + 0.175), (-0.288, y1 + 0.10)]
+    dash.prism([(cx + px, py) for px, py in hood], zf + 0.225, zf + 0.295, "teal", plane="xy", chamfer=0.026)
+    for dx, radius, needle, lift in ((0.0, 0.089, 50, 0.004), (-0.180, 0.066, -40, -0.016), (0.180, 0.066, 15, -0.016)):
+        at = face @ T(dx, 0.004, lift)
+        dash.cyl(radius + 0.011, 0.020, (0, 0.004, 0), "metal", sides=14, bevel=0, rot=at)
+        dash.cyl(radius, 0.006, (0, 0.015, 0), "paper", sides=14, bevel=0, rot=at)
         if State.lod == 0:
-            dash.box((0.010, 0.003, radius * 0.85), (0, 0, radius * 0.34), "ink", r=0, rot=at @ T(0, 0.0125, 0) @ RY(needle))
-            dash.cyl(0.012, 0.006, (0, 0.013, 0), "amber", sides=8, bevel=0.002, rot=at)
-    # switch banks on the flat top
+            for k in range(5):                                # scale marks, the last one amber
+                a = math.radians(210 - k * 60)
+                dash.box((0.012, 0.002, 0.020), (0, 0, 0), "amber" if k == 4 else "ink", r=0,
+                         rot=at @ T(radius * 0.76 * math.cos(a), 0.019, radius * 0.76 * math.sin(a)) @ RY(90 - math.degrees(a)))
+            dash.box((0.015, 0.005, radius * 0.86), (0, 0, radius * 0.34), "amber", r=0, rot=at @ T(0, 0.022, 0) @ RY(needle))
+            dash.cyl(0.018, 0.010, (0, 0.024, 0), "ink", sides=8, bevel=0, rot=at)
+    for dx, colour in ((-0.078, "screen"), (0.0, "lamp_amber"), (0.078, "screen")):     # tell-tales under the speedometer
+        dash.box((0.046, 0.012, 0.022), (dx, 0.008, -0.090), colour, r=0, rot=face, kind="glow")
+
+    # switch banks on the flat top: large caps, each its own colour
     ytop = y1
-    if State.lod == 0:
-        colours = (("lamp_amber", "screen", "paper"), ("role_DoorOperator", "paper", "lamp_amber"))
+    if State.lod < 2:
+        colours = (("lamp_amber", "screen"), ("paper", "role_DoorOperator"), ("screen", "lamp_amber"))
         for row, line in enumerate(colours):
             for i, colour in enumerate(line):
-                bx, bz = cx + 0.30 + i * 0.075, zf + 0.245 + row * 0.085
-                dash.box((0.056, 0.014, 0.060), (bx, ytop + 0.005, bz), "rubber", r=0.004)
-                dash.box((0.040, 0.020, 0.044), (bx, ytop + 0.017, bz), colour, r=0.007,
+                bx, bz = cx + 0.335 + i * 0.100, zf + 0.085 + row * 0.095
+                dash.box((0.086, 0.020, 0.082), (bx, ytop + 0.008, bz), "rubber", r=0)
+                dash.box((0.064, 0.034, 0.060), (bx, ytop + 0.030, bz), colour, r=0.012,
                          kind="glow" if colour in ("lamp_amber", "screen") else None)
-        for i in range(4):                                  # rocker switches on the window side
-            bx = x0 + 0.075 + i * 0.058
-            dash.box((0.044, 0.012, 0.078), (bx, ytop + 0.004, zf + 0.26), "metal_dark", r=0.004)
-            dash.box((0.030, 0.022, 0.050), (bx, ytop + 0.016, zf + 0.262), "paper" if i % 2 else "amber", r=0.006,
-                     rot=RX(14 if i % 3 else -14))
-        # hazard button, key, a round air vent
-        dash.cyl(0.046, 0.022, (x0 + 0.17, ytop + 0.010, zf + 0.37), "metal", sides=16)
-        dash.cyl(0.032, 0.030, (x0 + 0.17, ytop + 0.020, zf + 0.37), "lamp_amber", sides=16, bevel=0.01, kind="glow")
-        dash.cyl(0.055, 0.016, (x0 + 0.33, ytop + 0.006, zf + 0.38), "rubber", sides=14)
-        for k in (-1, 0, 1):
-            dash.box((0.085, 0.006, 0.012), (x0 + 0.33, ytop + 0.016, zf + 0.38 + k * 0.025), "metal_dark", r=0.002)
-    # route screen toward the middle of the bus
-    screen = T(x1 - 0.17, ytop + 0.028, zf + 0.38) @ RX(-20)
-    dash.box((0.27, 0.085, 0.030), (0, 0, 0), "rubber", r=0.010, rot=screen)
-    dash.box((0.23, 0.062, 0.006), (0, 0.001, -0.017), "screen_dark", r=0.002, rot=screen, kind="glow")
+        for i in range(3):                                  # rocker switches on the window side
+            bx = x0 + 0.075 + i * 0.070
+            dash.box((0.060, 0.016, 0.115), (bx, ytop + 0.006, zf + 0.23), "metal_dark", r=0)
+            dash.box((0.044, 0.038, 0.078), (bx, ytop + 0.026, zf + 0.232), "amber" if i != 1 else "paper", r=0.012,
+                     rot=RX(16 if i % 2 else -16))
+        # the big hazard button and a round air vent
+        dash.cyl(0.066, 0.026, (x0 + 0.13, ytop + 0.012, zf + 0.385), "metal", sides=14)
+        dash.lathe([(0, 0.0), (0.050, 0.0), (0.047, 0.026), (0.030, 0.040), (0, 0.044)], (x0 + 0.13, ytop + 0.022, zf + 0.385),
+                   "lamp_amber", sides=14, kind="glow")
     if State.lod == 0:
-        dash.box((0.17, 0.008, 0.003), (-0.015, 0.002, -0.021), "screen", r=0, rot=screen, kind="glow")
-        for k in (-0.085, -0.02, 0.075):
-            dash.box((0.016, 0.016, 0.004), (k, 0.002, -0.022), "sign", r=0, rot=screen, kind="glow")
-    # gear selector beside the driver
-    gx, gz = x1 - 0.20, zf - 0.015
-    dash.box((0.10, 0.09, 0.15), (gx, 0.93, zf + 0.04), "slate", r=0.018)
-    dash.tube([(gx, 0.97, zf + 0.03), (gx - 0.012, 1.11, gz)], 0.017, "metal", sides=8)
-    dash.ball(0.040, (gx - 0.012, 1.128, gz), "role_Driver", sides=10, rings=6)
+        dash.cyl(0.058, 0.016, (x1 - 0.085, ytop + 0.006, zf + 0.39), "rubber", sides=14)
+        for k in (-1, 0, 1):
+            dash.box((0.09, 0.008, 0.014), (x1 - 0.085, ytop + 0.017, zf + 0.39 + k * 0.026), "metal", r=0)
+    # route screen on a stalk over the kerb shelf, turned to the driver
+    screen = T(x1 + 0.17, ytop + 0.10, zf + 0.37) @ RY(-20) @ RX(-12)
+    dash.tube([(x1 + 0.17, ytop - 0.12, zf + 0.40), (x1 + 0.17, ytop + 0.04, zf + 0.39)], 0.022, "metal_dark", sides=6)
+    dash.box((0.36, 0.17, 0.045), (0, 0, 0), "rubber", r=0.018, rot=screen)
+    dash.box((0.31, 0.125, 0.006), (0, 0.002, -0.025), "screen_dark", r=0, rot=screen, kind="glow")
+    if State.lod == 0:
+        dash.box((0.24, 0.018, 0.003), (-0.015, -0.008, -0.029), "screen", r=0, rot=screen, kind="glow")
+        dash.box((0.018, 0.055, 0.003), (0.10, 0.018, -0.029), "screen", r=0, rot=screen, kind="glow")
+        for k in (-0.115, -0.02, 0.10):
+            dash.box((0.030, 0.030, 0.004), (k, -0.008, -0.031), "sign", r=0, rot=screen, kind="glow")
+    # gear selector beside the driver, in a slotted gate, and the parking brake behind it
+    gx, gz = x1 - 0.17, zf - 0.035
+    dash.box((0.14, 0.10, 0.16), (gx, 0.93, zf + 0.04), "slate", r=0.024)
+    dash.box((0.03, 0.012, 0.11), (gx, 0.985, zf + 0.02), "ink", r=0)
+    dash.tube([(gx, 0.97, zf + 0.03), (gx - 0.018, 1.165, gz)], 0.026, "metal", sides=8)
+    dash.ball(0.062, (gx - 0.018, 1.195, gz), "role_Driver", sides=10, rings=6)
+    dash.cyl(0.031, 0.020, (gx - 0.016, 1.135, gz + 0.01), "rubber", sides=8)
+    dash.tube([(gx + 0.105, 0.92, zf + 0.02), (gx + 0.125, 1.08, zf - 0.035)], 0.022, "metal_dark", sides=8)
+    dash.tube([(gx + 0.122, 1.055, zf - 0.027), (gx + 0.133, 1.14, zf - 0.056)], 0.036, "amber", sides=8)
     # the low shelf on the kerb side
     k0, k1 = dk["x"] - dk["w"] / 2, dk["x"] + dk["w"] / 2
     zk, zk1, yk = dk["z"] - dk["l"] / 2, dk["z"] + dk["l"] / 2, top("dashboard_kerb")
@@ -133,13 +148,13 @@ def driver(parts):
     pedals = parts.get("driver_pedals")
     if pedals is not None:
         zped = zf + 0.04
-        pedals.box((0.52, 0.02, 0.26), (cx + 0.02, FLOOR + 0.010, zped + 0.02), "metal_dark", r=0.006)
-        for dx, w, colour in ((-0.13, 0.11, "metal"), (0.15, 0.085, "metal")):
+        pedals.box((0.62, 0.02, 0.30), (cx + 0.02, FLOOR + 0.010, zped + 0.02), "metal_dark", r=0.006)
+        for dx, w, colour in ((-0.14, 0.17, "metal"), (0.16, 0.12, "metal")):
             rot = RX(-38)
-            pedals.box((w, 0.028, 0.17), (cx + dx, FLOOR + 0.085, zped), "rubber", r=0.010, rot=rot)
+            pedals.box((w, 0.040, 0.21), (cx + dx, FLOOR + 0.085, zped), "rubber", r=0.010, rot=rot)
             if State.lod == 0:
                 for k in (-1, 0, 1):
-                    pedals.box((w * 0.8, 0.008, 0.018), (0, 0.017, k * 0.045), colour, r=0.002, rot=T(cx + dx, FLOOR + 0.085, zped) @ rot)
+                    pedals.box((w * 0.8, 0.010, 0.026), (0, 0.024, k * 0.06), colour, r=0.002, rot=T(cx + dx, FLOOR + 0.085, zped) @ rot)
             pedals.tube([(cx + dx, FLOOR + 0.015, zped + 0.06), (cx + dx, FLOOR + 0.075, zped + 0.02)], 0.014, "metal_dark", sides=6)
 
     # column, boot and indicator stalks
@@ -149,25 +164,25 @@ def driver(parts):
     column.tube([base, hub], 0.045, "slate_dark", sides=10)
     column.tube([base.lerp(hub, 0.0), base.lerp(hub, 0.16)], 0.066, "rubber", sides=10)
     at = base.lerp(hub, 0.62)
-    column.tube([at, at + Vector((0.17, 0.03, -0.02))], 0.013, "rubber", sides=6)
-    column.tube([at, at + Vector((-0.17, 0.02, -0.02))], 0.013, "rubber", sides=6)
-    column.ball(0.022, at + Vector((0.17, 0.03, -0.02)), "amber", sides=8, rings=4)
-    column.ball(0.022, at + Vector((-0.17, 0.02, -0.02)), "metal", sides=8, rings=4)
+    column.tube([at, at + Vector((0.20, 0.035, -0.025))], 0.022, "rubber", sides=6)
+    column.tube([at, at + Vector((-0.20, 0.025, -0.025))], 0.022, "rubber", sides=6)
+    column.ball(0.038, at + Vector((0.20, 0.035, -0.025)), "amber", sides=8, rings=4)
+    column.ball(0.038, at + Vector((-0.20, 0.025, -0.025)), "metal", sides=8, rings=4)
 
     # the wheel, tilted toward the driver
     wheel = parts["control_Driver"]
     tilt = T(x, y, z) @ RX(-38)
-    wheel.torus(0.264, 0.025, (0, 0, 0), "rubber", sides=26, section=7, rot=tilt)
-    for start in (28, 112):                                  # two grip sleeves at ten and two
-        arc = [(0.264 * math.cos(math.radians(a)), 0.0, 0.264 * math.sin(math.radians(a))) for a in range(start, start + 41, 8)]
-        wheel.tube(arc, 0.033, "teal", sides=8, matrix=tilt)
-    for angle in (-6, 186):
+    wheel.torus(0.288, 0.033, (0, 0, 0), "rubber", sides=26, section=7, rot=tilt)
+    for start in (24, 110):                                  # two grip sleeves at ten and two
+        arc = [(0.288 * math.cos(math.radians(a)), 0.0, 0.288 * math.sin(math.radians(a))) for a in range(start, start + 47, 9)]
+        wheel.tube(arc, 0.044, "teal_light", sides=8, matrix=tilt)
+    for angle in (-8, 188):
         a = math.radians(angle)
-        wheel.tube([(0.06 * math.cos(a), -0.018, 0.06 * math.sin(a)), (0.15 * math.cos(a), -0.012, 0.15 * math.sin(a)),
-                    (0.258 * math.cos(a), 0, 0.258 * math.sin(a))], 0.021, "slate", sides=8, matrix=tilt)
-    wheel.tube([(0, -0.018, -0.06), (0, -0.012, -0.16), (0, 0, -0.258)], 0.021, "slate", sides=8, matrix=tilt)
-    wheel.lathe([(0, -0.045), (0.072, -0.045), (0.092, -0.01), (0.085, 0.012), (0.05, 0.026), (0, 0.030)], (0, 0, 0), "slate_dark", sides=18, rot=tilt)
-    wheel.lathe([(0, 0.020), (0.045, 0.022), (0.040, 0.040), (0, 0.046)], (0, 0, 0), "amber", sides=14, rot=tilt)
+        wheel.tube([(0.07 * math.cos(a), -0.020, 0.07 * math.sin(a)), (0.17 * math.cos(a), -0.014, 0.17 * math.sin(a)),
+                    (0.268 * math.cos(a), 0, 0.268 * math.sin(a))], 0.028, "metal", sides=8, matrix=tilt)
+    wheel.tube([(0, -0.020, -0.07), (0, -0.014, -0.18), (0, 0, -0.268)], 0.028, "metal", sides=8, matrix=tilt)
+    wheel.lathe([(0, -0.050), (0.085, -0.050), (0.112, -0.012), (0.104, 0.016), (0.062, 0.034), (0, 0.038)], (0, 0, 0), "slate_dark", sides=18, rot=tilt)
+    wheel.lathe([(0, 0.026), (0.062, 0.028), (0.054, 0.052), (0, 0.060)], (0, 0, 0), "amber", sides=14, rot=tilt)
 
     driver_seat(parts["driver_seat"])
 
@@ -203,7 +218,7 @@ def driver_seat(part):
     box((0.34, 0.04, 0.36), (0, 0.02, 0.0), "metal_dark", r=0.012)
     for i in range(4):                                       # suspension bellows
         part.lathe([(0, 0.0), (0.085, 0.0), (0.105, 0.030), (0.085, 0.062), (0, 0.062)], (st["x"], FLOOR + 0.05 + i * 0.066, st["z"] - 0.06),
-                   "rubber", sides=14)
+                   "rubber", sides=10)
     part.cyl(0.05, 0.14, (st["x"], FLOOR + 0.35, st["z"] - 0.06), "metal", sides=10)
     part.prism(rounded_rect(-0.25, 0.25, -0.22, 0.245, 0.10, n), 0.40, 0.49, "slate_dark", plane="xz", chamfer=0.028, matrix=base)
     part.prism(rounded_rect(-0.17, 0.17, -0.19, 0.235, 0.07, n), 0.48, 0.55, "seat_fabric", plane="xz", chamfer=0.024, matrix=base)
@@ -258,10 +273,10 @@ def navigator(parts):
     zc = z + 0.02
     mic.lathe([(0, 0.0), (0.052, 0.0), (0.048, 0.022), (0.022, 0.034), (0, 0.034)], (x, yt, zc), "slate_dark", sides=16)
     mic.cyl(0.015, 0.012, (x + 0.030, yt + 0.028, zc - 0.012), "lamp_amber", sides=8, bevel=0.003, kind="glow")
-    mic.tube([(x, yt + 0.02, zc), (x, yt + 0.10, zc + 0.012), (x, yt + 0.155, zc - 0.012), (x, yt + 0.165, zc - 0.04)], 0.014,
+    mic.tube([(x, yt + 0.02, zc), (x, yt + 0.10, zc + 0.012), (x, yt + 0.155, zc - 0.012), (x, yt + 0.165, zc - 0.04)], 0.019,
              "metal", sides=8, fillet=0.04)
-    mic.ball(0.052, (x, yt + 0.170, zc - 0.062), ROLE["Navigator"], sides=14, rings=8)
-    mic.torus(0.050, 0.008, (x, yt + 0.170, zc - 0.062), "metal", axis="z", sides=14, section=4)
+    mic.ball(0.066, (x, yt + 0.178, zc - 0.066), ROLE["Navigator"], sides=11, rings=6)
+    mic.torus(0.064, 0.011, (x, yt + 0.178, zc - 0.066), "metal", axis="z", sides=14, section=4)
 
 
 # ------------------------------------------------------------------ 3 conductor
@@ -277,17 +292,15 @@ def conductor(parts):
     box.box((0.010, 0.11, 0.19), (bx - 0.153, yt + 0.11, bz), "paper", r=0.004)
     if State.lod == 0:
         for k, (dz, h) in enumerate(((-0.06, 0.055), (0.0, 0.075), (0.06, 0.04))):
-            for i in range(int(h / 0.014)):
-                box.cyl(0.026, 0.011, (bx - 0.164, yt + 0.062 + i * 0.0135, bz + dz), "amber", axis="x", sides=8, bevel=0.002)
+            box.box((0.022, h, 0.046), (bx - 0.166, yt + 0.055 + h / 2, bz + dz), "amber", r=0)           # coin column
         box.cyl(0.024, 0.02, (bx - 0.16, yt + 0.045, bz + 0.115), "metal", axis="x", sides=8)
     # coin tray with stacks, and a ticket roll
     tx, tz = x + 0.10, z - 0.22
     box.box((0.28, 0.026, 0.24), (tx, yt + 0.013, tz), "slate_dark", r=0.009)
     box.box((0.24, 0.010, 0.20), (tx, yt + 0.028, tz), "metal", r=0.003)
     if State.lod == 0:
-        for i, (dx, dz, n, colour) in enumerate(((-0.075, -0.05, 4, "amber"), (-0.075, 0.04, 2, "metal_dark"), (-0.01, -0.05, 6, "amber"))):
-            for k in range(n):
-                box.cyl(0.028, 0.009, (tx + dx, yt + 0.038 + k * 0.0095, tz + dz), colour, sides=10, bevel=0.002)
+        for dx, dz, n, colour in ((-0.075, -0.05, 4, "amber"), (-0.075, 0.04, 2, "metal_dark"), (-0.01, -0.05, 6, "amber")):
+            box.cyl(0.030, n * 0.012, (tx + dx, yt + 0.033 + n * 0.006, tz + dz), colour, sides=10)      # one stack of coins
     box.cyl(0.045, 0.08, (tx + 0.07, yt + 0.072, tz + 0.02), "paper", axis="z", sides=14)
     for dz in (-0.048, 0.048):
         box.cyl(0.055, 0.008, (tx + 0.07, yt + 0.072, tz + 0.02 + dz), "amber", axis="z", sides=14, bevel=0.002)
@@ -296,9 +309,9 @@ def conductor(parts):
     lever = parts["control_Conductor"]
     px = x + 0.05
     lever.lathe([(0, 0.0), (0.062, 0.0), (0.058, 0.024), (0.030, 0.038), (0, 0.040)], (px, yt, z), "metal", sides=18)
-    lever.tube([(px, yt + 0.02, z), (px - 0.055, yt + 0.145, z)], 0.021, "metal_dark", sides=8)
+    lever.tube([(px, yt + 0.02, z), (px - 0.066, yt + 0.170, z)], 0.028, "metal_dark", sides=8)
     lever.cyl(0.030, 0.05, (px, yt + 0.045, z), "slate_dark", axis="z", sides=10)
-    lever.ball(0.062, (px - 0.062, yt + 0.165, z), ROLE["Conductor"], sides=14, rings=8)
+    lever.ball(0.078, (px - 0.076, yt + 0.194, z), ROLE["Conductor"], sides=11, rings=6)
     lever.torus(0.040, 0.011, (px + 0.0, yt + 0.045, z - 0.045), "amber", axis="z", sides=14, section=5)
 
 
@@ -354,7 +367,7 @@ def entertainer(parts):
     a, b = Vector((px + 0.004, yt + 0.075, z)), Vector((px + 0.055, yt + 0.165, z))
     mic.tube([a, b], 0.027, "ink", sides=10)
     mic.tube([a.lerp(b, 0.80), a.lerp(b, 1.02)], 0.035, "amber", sides=10)
-    mic.ball(0.056, b + (b - a).normalized() * 0.040, ROLE["Entertainer"], sides=14, rings=8)
+    mic.ball(0.068, b + (b - a).normalized() * 0.050, ROLE["Entertainer"], sides=11, rings=6)
 
 
 # ------------------------------------------------------------------ 5 door operator
@@ -374,7 +387,7 @@ def door_operator(parts):
     ped.cyl(0.040, 0.022, (face - 0.012, 1.12, z + 0.10), "lamp_amber", axis="x", sides=14, bevel=0.008, kind="glow")
     if State.lod == 0:
         for dz in (-0.10, 0.10):
-            ped.torus(0.048, 0.008, (face - 0.008, 1.12, z + dz), "metal", axis="x", sides=14, section=4)
+            ped.torus(0.048, 0.008, (face - 0.008, 1.12, z + dz), "metal", axis="x", sides=10, section=3)
         for dz in (-0.052, 0.052):                           # a picture of the two door leaves
             ped.box((0.006, 0.13, 0.085), (face - 0.008, 0.975, z + dz), "paper", r=0.002)
             ped.box((0.004, 0.070, 0.050), (face - 0.012, 0.995, z + dz), "teal_dark", r=0)
@@ -385,9 +398,9 @@ def door_operator(parts):
     px = x + 0.08
     for dz in (-0.11, 0.11):
         levers.lathe([(0, 0.0), (0.042, 0.0), (0.036, 0.020), (0.022, 0.046), (0, 0.046)], (px, yt, z + dz), "rubber", sides=14)
-        levers.tube([(px, yt + 0.02, z + dz), (px - 0.050, yt + 0.215, z + dz)], 0.020, "metal", sides=8)
-        levers.ball(0.058, (px - 0.058, yt + 0.245, z + dz), ROLE["DoorOperator"], sides=14, rings=8)
-        levers.cyl(0.026, 0.03, (px - 0.035, yt + 0.160, z + dz), "slate_dark", sides=10)
+        levers.tube([(px, yt + 0.02, z + dz), (px - 0.058, yt + 0.250, z + dz)], 0.026, "metal", sides=8)
+        levers.ball(0.072, (px - 0.069, yt + 0.290, z + dz), ROLE["DoorOperator"], sides=11, rings=6)
+        levers.cyl(0.036, 0.035, (px - 0.040, yt + 0.180, z + dz), "slate_dark", sides=10)
 
 
 # ------------------------------------------------------------------ 6 roof operator
@@ -469,7 +482,7 @@ def supervisor(parts):
     stamp.box((0.13, 0.042, 0.15), (px, yt + 0.033, z - 0.14 + 0.14), "rubber", r=0.012)
     stamp.box((0.11, 0.030, 0.13), (px, yt + 0.068, z), "metal", r=0.008)
     stamp.lathe([(0, 0.0), (0.040, 0.0), (0.022, 0.035), (0.020, 0.075), (0.030, 0.095), (0, 0.095)], (px, yt + 0.08, z), "wood", sides=14)
-    stamp.ball(0.058, (px, yt + 0.200, z), ROLE["Supervisor"], sides=14, rings=8, squash=0.9)
+    stamp.ball(0.070, (px, yt + 0.210, z), ROLE["Supervisor"], sides=11, rings=6, squash=0.9)
 
 
 # ------------------------------------------------------------------ 8 mechanic
@@ -526,11 +539,11 @@ def mechanic(parts):
 
     wheel = parts["control_Mechanic"]
     wz = face + 0.05
-    wheel.torus(0.15, 0.028, (x, y, wz), ROLE["Mechanic"], axis="z", sides=20, section=7)
+    wheel.torus(0.180, 0.035, (x, y, wz), ROLE["Mechanic"], axis="z", sides=18, section=6)
     for angle in (45, 135, 225, 315):
         a = math.radians(angle)
-        wheel.tube([(x, y, wz), (x + 0.14 * math.cos(a), y + 0.14 * math.sin(a), wz)], 0.015, "metal", sides=6)
-    wheel.cyl(0.045, 0.050, (x, y, wz + 0.002), "amber", axis="z", sides=14, bevel=0.012)
+        wheel.tube([(x, y, wz), (x + 0.17 * math.cos(a), y + 0.17 * math.sin(a), wz)], 0.022, "metal", sides=6)
+    wheel.cyl(0.060, 0.064, (x, y, wz + 0.006), "amber", axis="z", sides=14, bevel=0.012)
     wheel.cyl(0.022, 0.06, (x, y, face + 0.020), "metal_dark", axis="z", sides=8)
 
 

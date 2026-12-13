@@ -1,0 +1,26 @@
+{
+ "asset": "Street_UtilityBox",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 522,
+  "LOD1": 178,
+  "LOD2": 100
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.49,
+   -0.2455,
+   0.0
+  ],
+  "max": [
+   0.49,
+   0.245,
+   1.21
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03
+}

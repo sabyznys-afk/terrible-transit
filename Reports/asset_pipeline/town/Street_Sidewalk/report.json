@@ -1,0 +1,29 @@
+{
+ "asset": "Street_Sidewalk",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 276,
+  "LOD1": 130,
+  "LOD2": 30
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -1.5,
+   -3.0,
+   0.0
+  ],
+  "max": [
+   1.5,
+   3.0,
+   0.2
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.988,
+ "top_m": 0.2,
+ "kerb_side_blender": "+X",
+ "kerb_step_above_road_edge_m": 0.15000000000000002
+}

@@ -1,0 +1,26 @@
+{
+ "asset": "Veg_TreeTall",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 792,
+  "LOD1": 195,
+  "LOD2": 113
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -1.1283,
+   -1.0872,
+   0.0
+  ],
+  "max": [
+   1.1812,
+   1.1055,
+   7.1492
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.8256
+}

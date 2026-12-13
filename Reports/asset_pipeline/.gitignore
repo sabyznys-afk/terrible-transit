@@ -4,3 +4,7 @@ city_bus_14m5/*.glb
 passengers_g01/*.glb
 */work/
 benchmarks/validation_report_partial.json
+town/**/*.glb
+town/**/*.png
+crew/**/*.glb
+crew/**/*.png

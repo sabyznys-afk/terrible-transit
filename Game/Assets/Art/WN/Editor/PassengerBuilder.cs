@@ -14,7 +14,10 @@ namespace TerribleTransit.WN.Editor
     {
         public const string Folder = "Assets/Art/WN/Passengers";
         public const string Prefabs = "Assets/Art/WN/Prefabs/Passengers";
+        public const string CrewFolder = "Assets/Art/WN/Crew";
+        public const string CrewPrefabs = "Assets/Art/WN/Prefabs/Crew";
         public static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" };
+        public static readonly string[] CrewNames = { "crew_driver", "crew_navigator", "crew_conductor", "crew_door", "crew_mechanic", "crew_roof", "crew_entertainer", "crew_supervisor" };
         static readonly string[] Loops = { "idle", "idle_hold_rail", "walk", "sit_idle", "sleep", "angry_idle" };
 
         static readonly Dictionary<string, string> Human = Map();
@@ -28,16 +31,21 @@ namespace TerribleTransit.WN.Editor
         }
 
         [MenuItem("Terrible Transit/Build the passenger prefabs")]
-        public static void Build()
+        public static void Build() => BuildSet(Folder, Prefabs, Names, "passenger");
+
+        [MenuItem("Terrible Transit/Build the crew prefabs")]
+        public static void BuildCrew() => BuildSet(CrewFolder, CrewPrefabs, CrewNames, "crew");
+
+        static void BuildSet(string folder, string prefabs, string[] names, string prefix)
         {
-            var palettes = new[] { "a", "b", "upset" }.Select(Palette).ToArray();
-            foreach (var name in Names) Import($"{Folder}/{name}.fbx", false);
+            var palettes = new[] { "a", "b", "upset" }.Select(n => Palette(folder, prefix, n)).ToArray();
+            foreach (var name in names) Import($"{folder}/{name}.fbx", false);
             Import($"{Folder}/passenger_anims.fbx", true);
             var controller = Controller();
-            WNProofBuilder.EnsureFolder(Prefabs);
-            foreach (var name in Names)
+            WNProofBuilder.EnsureFolder(prefabs);
+            foreach (var name in names)
             {
-                var path = $"{Folder}/{name}.fbx";
+                var path = $"{folder}/{name}.fbx";
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 var g = (GameObject)PrefabUtility.InstantiatePrefab(model);
                 var animator = g.GetComponent<Animator>(); if (animator == null) animator = g.AddComponent<Animator>();
@@ -70,23 +78,23 @@ namespace TerribleTransit.WN.Editor
                     new LOD(0.008f, renderers.Where(r => Level(r) == 2).ToArray()) });
                 lod.RecalculateBounds();
                 figure.Dress(0);
-                PrefabUtility.SaveAsPrefabAsset(g, $"{Prefabs}/{name}.prefab");
+                PrefabUtility.SaveAsPrefabAsset(g, $"{prefabs}/{name}.prefab");
                 Object.DestroyImmediate(g);
             }
             AssetDatabase.SaveAssets();
-            Debug.Log("Passenger prefabs written: " + Names.Length);
+            Debug.Log($"{prefix} prefabs written: {names.Length}");
         }
 
-        static Material Palette(string name)
+        static Material Palette(string folder, string prefix, string name)
         {
-            var path = $"{Folder}/passenger_palette_{name}.png";
+            var path = $"{folder}/{prefix}_palette_{name}.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.mipmapEnabled = false; importer.filterMode = FilterMode.Point; importer.wrapMode = TextureWrapMode.Clamp;
             importer.textureCompression = TextureImporterCompression.Uncompressed; importer.maxTextureSize = 256;
             importer.SaveAndReimport();
-            WNProofBuilder.EnsureFolder(Folder + "/Materials");
-            return WNProofBuilder.GetOrCreateMaterial(Folder + "/Materials", "passenger_" + name,
-                new WNProofBuilder.MatSpec { Srgb = Color.white, Smoothness = 0.2f, BaseMap = AssetDatabase.LoadAssetAtPath<Texture2D>(path), Emission = Color.black });
+            WNProofBuilder.EnsureFolder(folder + "/Materials");
+            return WNProofBuilder.GetOrCreateMaterial(folder + "/Materials", $"{prefix}_{name}",
+                new WNProofBuilder.MatSpec { Toybox = true, Srgb = Color.white, BaseMap = AssetDatabase.LoadAssetAtPath<Texture2D>(path), Emission = Color.black });
         }
 
         static void Import(string path, bool animations)

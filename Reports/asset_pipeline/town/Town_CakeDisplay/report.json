@@ -1,0 +1,26 @@
+{
+ "asset": "Town_CakeDisplay",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 798,
+  "LOD1": 289
+ },
+ "materials": [
+  "tt_toy",
+  "tt_glass"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.98,
+   -0.3138,
+   0.0
+  ],
+  "max": [
+   0.98,
+   0.3138,
+   1.115
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.025
+}

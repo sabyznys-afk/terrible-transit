@@ -41,9 +41,9 @@ namespace TerribleTransit.WN.Editor
             WNProofBuilder.ConfigureModel(Fbx);
             WNProofBuilder.RemapMaterials(Fbx, Folder + "/Materials", m =>
             {
-                if (m.name.StartsWith("tt_glass")) return new WNProofBuilder.MatSpec { Srgb = new Color(0.55f, 0.72f, 0.80f, 0.22f), Smoothness = 0.85f, Transparent = true };
+                if (m.name.StartsWith("tt_glass")) return new WNProofBuilder.MatSpec { Toybox = true, Srgb = new Color(0.55f, 0.72f, 0.80f, 0.22f), Transparent = true };
                 bool glow = m.name.Contains("glow");
-                return new WNProofBuilder.MatSpec { Srgb = Color.white, Smoothness = 0.25f, BaseMap = map, Emission = glow ? Color.white * 0.6f : Color.black };
+                return new WNProofBuilder.MatSpec { Toybox = true, Srgb = Color.white, BaseMap = map, Emission = glow ? Color.white * 0.6f : Color.black };
             });
             var glowing = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Materials/tt_palette_glow.mat");
             if (glowing != null)

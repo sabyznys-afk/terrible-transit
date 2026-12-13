@@ -120,7 +120,7 @@ namespace TerribleTransit.WN.Editor
                 Facing(name, go, bounds, check);
 
                 var materials = lod0.SelectMany(r => r.sharedMaterials).ToArray();
-                var bad = materials.Count(m => m == null || m.shader == null || !m.shader.isSupported || m.shader.name != "Universal Render Pipeline/Lit");
+                var bad = materials.Count(m => m == null || m.shader == null || !m.shader.isSupported || (m.shader.name != "Universal Render Pipeline/Lit" && !m.shader.name.StartsWith("TerribleTransit/Toybox")));
                 var distinct = materials.Where(m => m != null).Distinct().Count();
                 check("materials are URP Lit", bad == 0, $"{materials.Length} slots, {bad} missing or wrong");
                 var maxMaterials = (int?)spec["max_materials"];

@@ -2,17 +2,17 @@
  "asset": "TT_CityBus14",
  "stage": "benchmark candidate, not production: owner approval of the asset is pending",
  "file": "TT_CityBus14.fbx",
- "sha256": "5b93de71790522f07b657293f7005cec5dc0a1c60c872deb00a3b8157461cf5a",
+ "sha256": "46c86bada9e450cdf52311f2575c2bc7ff044300b4f77343a24b4d25cec8d5da",
  "files": [
   {
    "file": "TT_CityBus14.fbx",
-   "bytes": 3017068,
-   "sha256": "5b93de71790522f07b657293f7005cec5dc0a1c60c872deb00a3b8157461cf5a"
+   "bytes": 2827548,
+   "sha256": "46c86bada9e450cdf52311f2575c2bc7ff044300b4f77343a24b4d25cec8d5da"
   },
   {
    "file": "TT_CityBus14_textures/TT_CityBus14_tt_palette.png",
-   "bytes": 10303,
-   "sha256": "799fa0e4a85705f5ee62de33b00bf019059f00bae9bf5333f6444c9308e1ba4f"
+   "bytes": 10306,
+   "sha256": "05d295493ca28a49273dfdc01bbee150853caf19657198c98814f345f5e5331c"
   }
  ],
  "units": "metres",
@@ -20,14 +20,14 @@
  "bounds_m_zup": {
   "size": [
    3.05,
-   14.861,
+   14.867,
    3.955
   ]
  },
  "triangles": {
-  "LOD0": 56665,
-  "LOD1": 25177,
-  "LOD2": 15482
+  "LOD0": 48761,
+  "LOD1": 25761,
+  "LOD2": 7791
  },
  "parts": 111,
  "colliders": 70,

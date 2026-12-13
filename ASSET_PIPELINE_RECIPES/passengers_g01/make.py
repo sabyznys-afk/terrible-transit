@@ -1,4 +1,4 @@
-"""Eight G01 passenger archetypes: mesh, humanoid skeleton, rigid toy-figure skinning, palettes and clips.
+"""Eight G01 passenger archetypes: mesh, humanoid skeleton, blended toy-figure skinning, palettes and clips.
 
 blender --background --factory-startup --python make.py -- OUT_DIR REPORT.json
 Z up, facing -Y, metres.  Everything is made here; no external models, textures or motion data.
@@ -8,62 +8,93 @@ import math
 import sys
 from pathlib import Path
 
-import bmesh
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+import numpy as np
+from mathutils import Quaternion, Vector
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.append(str(HERE.parent / "benchmarks" / "common"))
+sys.path.append(str(HERE.parent / "crew_g01"))
+import cast  # noqa: E402
+import crew_cast  # noqa: E402
 import gertrude  # noqa: E402
+import people  # noqa: E402
+import surfaces  # noqa: E402
 
-FINISHED = {"gertrude": gertrude}     # builders for archetypes that carry finished=True
-FPS, GRID, CELL = 30, 8, 32
-SKIN = [(0.96, 0.76, 0.62), (0.80, 0.58, 0.42), (0.55, 0.37, 0.26)]
-EYE, MOUTH, SHOE = (0.07, 0.06, 0.07), (0.45, 0.16, 0.16), (0.16, 0.13, 0.12)
+FINISHED = {"gertrude": gertrude}     # hand-modelled archetypes; all others come from people.py and cast.py
+FPS, GRID, CELL = 30, 16, 16          # a 256 px atlas: 16 x 16 cells
+SKIN = [(0.97, 0.78, 0.65), (0.84, 0.60, 0.43), (0.62, 0.42, 0.29), (0.45, 0.29, 0.21), (0.91, 0.69, 0.52)]
+SKIN[0] = (0.96, 0.76, 0.62)
+EYE, MOUTH, SHOE = (0.07, 0.06, 0.07), (0.36, 0.10, 0.11), (0.16, 0.13, 0.12)
+REF = "carl"                          # the skeleton the shared clips are keyed on
 
-# height, shoulder width, belly, hip width, forward stoop; colours: top, top (variant b), legs, hair, accent
+# height, shoulder factor, belly, hip factor, forward stoop; colours: top, top (variant b), legs, hair, accent
 ARCHETYPES = {
-    "carl":     dict(h=1.76, w=1.00, belly=1.00, hips=1.00, stoop=0.00, skin=0, top=(0.13, 0.22, 0.45), alt=(0.30, 0.30, 0.34), legs=(0.70, 0.55, 0.36), hair=(0.22, 0.13, 0.08), accent=(0.55, 0.34, 0.18), style="short", prop="satchel"),
-    "gertrude": dict(h=1.55, w=0.95, belly=1.45, hips=1.20, stoop=0.09, skin=0, top=(0.47, 0.22, 0.44), alt=(0.80, 0.55, 0.09), legs=(0.88, 0.82, 0.68), hair=(0.80, 0.80, 0.83), accent=(0.35, 0.18, 0.12), style="bun", prop="stick", finished=True),
-    "zed":      dict(h=1.93, w=0.86, belly=0.80, hips=0.82, stoop=0.04, skin=1, top=(0.22, 0.23, 0.26), alt=(0.16, 0.30, 0.24), legs=(0.14, 0.14, 0.17), hair=(0.62, 0.90, 0.16), accent=(0.62, 0.90, 0.16), style="hood", prop="headphones"),
-    "brad":     dict(h=1.83, w=1.42, belly=0.92, hips=0.92, stoop=0.00, skin=2, top=(0.96, 0.50, 0.10), alt=(0.12, 0.55, 0.60), legs=(0.20, 0.22, 0.28), hair=(0.10, 0.08, 0.07), accent=(0.94, 0.94, 0.92), style="cap", prop="sportsbag"),
-    "stan":     dict(h=1.68, w=0.84, belly=1.20, hips=1.42, stoop=0.02, skin=0, top=(0.42, 0.47, 0.20), alt=(0.55, 0.30, 0.20), legs=(0.36, 0.24, 0.16), hair=(0.40, 0.38, 0.36), accent=(0.20, 0.16, 0.14), style="flatcap", prop="umbrella"),
-    "sally":    dict(h=1.68, w=0.98, belly=1.00, hips=1.05, stoop=0.07, skin=1, top=(0.55, 0.85, 0.72), alt=(0.62, 0.66, 0.90), legs=(0.36, 0.42, 0.50), hair=(0.16, 0.10, 0.08), accent=(0.95, 0.80, 0.45), style="ponytail", prop="pillow"),
-    "chad":     dict(h=1.90, w=1.24, belly=0.90, hips=0.90, stoop=-0.03, skin=0, top=(0.45, 0.72, 0.95), alt=(0.92, 0.92, 0.90), legs=(0.82, 0.70, 0.50), hair=(0.92, 0.75, 0.35), accent=(0.35, 0.22, 0.12), style="quiff", prop="coffee"),
-    "karen":    dict(h=1.70, w=0.94, belly=0.95, hips=1.16, stoop=-0.02, skin=0, top=(0.86, 0.18, 0.55), alt=(0.30, 0.55, 0.30), legs=(0.93, 0.92, 0.90), hair=(0.85, 0.62, 0.30), accent=(0.45, 0.20, 0.40), style="bob", prop="handbag"),
+    "carl":     dict(h=1.76, w=1.00, belly=1.00, hips=1.00, stoop=0.00, skin=0, top=(0.13, 0.22, 0.45), alt=(0.30, 0.30, 0.34), legs=(0.70, 0.55, 0.36), hair=(0.26, 0.15, 0.09), accent=(0.55, 0.34, 0.18)),
+    "gertrude": dict(h=1.55, w=0.95, belly=1.45, hips=1.20, stoop=0.09, skin=0, top=(0.47, 0.22, 0.44), alt=(0.80, 0.55, 0.09), legs=(0.88, 0.82, 0.68), hair=(0.80, 0.80, 0.83), accent=(0.35, 0.18, 0.12), finished=True),
+    "zed":      dict(h=1.93, w=0.90, belly=0.80, hips=0.82, stoop=0.05, skin=4, top=(0.22, 0.23, 0.27), alt=(0.16, 0.30, 0.24), legs=(0.13, 0.14, 0.18), hair=(0.58, 0.86, 0.14), accent=(0.62, 0.90, 0.16)),
+    "brad":     dict(h=1.83, w=1.36, belly=0.92, hips=0.92, stoop=0.00, skin=2, top=(0.96, 0.50, 0.10), alt=(0.12, 0.55, 0.60), legs=(0.20, 0.22, 0.30), hair=(0.11, 0.09, 0.08), accent=(0.95, 0.95, 0.92)),
+    "stan":     dict(h=1.68, w=0.96, belly=1.20, hips=1.38, stoop=0.02, skin=0, top=(0.40, 0.46, 0.19), alt=(0.55, 0.30, 0.20), legs=(0.38, 0.25, 0.16), hair=(0.55, 0.52, 0.50), accent=(0.45, 0.22, 0.12)),
+    "sally":    dict(h=1.68, w=0.98, belly=1.00, hips=1.05, stoop=0.07, skin=1, top=(0.48, 0.84, 0.70), alt=(0.62, 0.66, 0.90), legs=(0.36, 0.43, 0.54), hair=(0.20, 0.11, 0.08), accent=(0.95, 0.80, 0.45)),
+    "chad":     dict(h=1.90, w=1.22, belly=0.90, hips=0.90, stoop=-0.03, skin=0, top=(0.45, 0.72, 0.95), alt=(0.95, 0.72, 0.68), legs=(0.84, 0.72, 0.50), hair=(0.95, 0.76, 0.30), accent=(0.35, 0.22, 0.12)),
+    "karen":    dict(h=1.70, w=0.95, belly=0.95, hips=1.16, stoop=-0.02, skin=0, top=(0.86, 0.16, 0.54), alt=(0.30, 0.55, 0.30), legs=(0.94, 0.93, 0.90), hair=(0.90, 0.66, 0.30), accent=(0.45, 0.20, 0.40)),
 }
 UPSET = (0.85, 0.10, 0.08)
+SHADE = {"trim": 0.70, "hat": 0.82}
 
 # ------------------------------------------------------------------ palette
 CELLS = []          # (key, colour)
+FAMILIES = []       # surface family of each cell (surfaces.py)
+GERTRUDE_FAMILY = {"g:white": "matte", "g:lid": "skin", "g:brow": "hair", "g:lip": "matte", "g:tongue": "matte", "g:cheek": "skin",
+                   "g:brass": "metal", "g:gem": "plastic", "g:leather": "plastic", "g:wood": "wood", "g:hairshade": "hair", "g:sweat": "plastic",
+                   "accent:gertrude": "plastic", "shoe": "rubber", "eye": "matte", "mouth": "matte"}
 
 
-def cell(key, colour):
+def family_of(key):
+    if key in GERTRUDE_FAMILY:
+        return GERTRUDE_FAMILY[key]
+    if key.startswith("skin"):
+        return "skin"
+    if key.startswith("hair"):
+        return "hair"
+    return "fabric"
+
+
+def cell(key, colour, family=None):
     for i, (k, _) in enumerate(CELLS):
         if k == key:
             return i
+    assert len(CELLS) < GRID * GRID, "the palette is full"
     CELLS.append((key, colour))
+    FAMILIES.append(family or family_of(key))
     return len(CELLS) - 1
 
 
-def palettes():
+def clear_cells():
+    CELLS.clear()
+    FAMILIES.clear()
+
+
+def palettes(out, prefix="passenger_palette_"):
     """Three textures with the same layout: A, B (other top colour) and upset (every top turns red)."""
     paths = []
     for name in ("a", "b", "upset"):
-        image = bpy.data.images.new("passenger_palette_" + name, GRID * CELL, GRID * CELL, alpha=False)
+        image = bpy.data.images.new(prefix + name, GRID * CELL, GRID * CELL, alpha=False)
         pixels = [0.5, 0.5, 0.5, 1.0] * (GRID * CELL) ** 2
         for index, (key, colour) in enumerate(CELLS):
-            if key.startswith("top:"):
+            if key.startswith("top:") and key.split(":")[1] in ARCHETYPES:
                 _, owner, *shade = key.split(":")
                 who = ARCHETYPES[owner]
                 colour = who["top"] if name == "a" else who["alt"] if name == "b" else UPSET
                 if shade:                                   # a darker trim of the same top
-                    colour = tuple(c * FINISHED[owner].SHADE[shade[0]] for c in colour)
+                    colour = tuple(c * SHADE[shade[0]] for c in colour)
             for y in range((index // GRID) * CELL, (index // GRID + 1) * CELL):
                 start = (y * GRID * CELL + (index % GRID) * CELL) * 4
                 pixels[start:start + CELL * 4] = [*colour, 1.0] * CELL
         image.pixels = pixels
-        path = OUT / f"passenger_palette_{name}.png"
+        path = out / f"{prefix}{name}.png"
         image.filepath_raw = str(path.resolve())
         image.file_format = "PNG"
         image.save()
@@ -73,67 +104,11 @@ def palettes():
 
 # ------------------------------------------------------------------ geometry
 class Body:
-    """Collects shapes; every shape is tied rigidly to one bone and one palette cell."""
+    """What a builder writes: per group, vertices with their bone weights and faces with their palette cells."""
 
-    def __init__(self, detail=1.0):
+    def __init__(self):
         self.parts = {}
-        self.detail = detail          # 1 = LOD0; lower levels use coarser spheres and plain boxes
-
-    def sphere(self, segs, rings):
-        d = self.detail
-        if d == 1.0:
-            return segs, rings
-        if d < 0.5:
-            return (8, 5) if segs >= 16 else (5, 3)
-        return max(6, round(segs * d)), max(4, round(rings * d))
-
-    def add(self, group, bm, bone, colour_cell):
-        verts, faces = self.parts.setdefault(group, ([], []))
-        base = len(verts)
-        bm.verts.ensure_lookup_table()
-        bm.verts.index_update()
-        for v in bm.verts:
-            verts.append((v.co.copy(), bone))
-        for f in bm.faces:
-            faces.append(([base + v.index for v in f.verts], colour_cell))
-        bm.free()
-
-    def limb(self, group, bone, colour, a, b, ra, rb, segs=9):
-        """A rounded tapered segment from a to b."""
-        a, b = Vector(a), Vector(b)
-        if group == "body":                      # G01: chunky trunk and limbs
-            fat = 1.48 if bone in ("Hips", "Spine", "Chest") else 1.25 if bone == "Neck" else 1.42
-            ra, rb = ra * fat, rb * fat
-        axis = b - a
-        bm = bmesh.new()
-        u, v = self.sphere(segs, 7)
-        bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=1.0)
-        rotation = Vector((0, 0, 1)).rotation_difference(axis.normalized()).to_matrix()
-        for v in bm.verts:
-            top = v.co.z > 0.0
-            r = rb if top else ra
-            local = Vector((v.co.x * r, v.co.y * r, v.co.z * r + (axis.length if top else 0.0)))
-            v.co = a + rotation @ local
-        self.add(group, bm, bone, colour)
-
-    def ball(self, group, bone, colour, centre, radii, segs=11, rings=7):
-        bm = bmesh.new()
-        u, w = self.sphere(segs, rings)
-        bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=w, radius=1.0)
-        for v in bm.verts:
-            v.co = Vector(centre) + Vector((v.co.x * radii[0], v.co.y * radii[1], v.co.z * radii[2]))
-        self.add(group, bm, bone, colour)
-
-    def box(self, group, bone, colour, centre, size, bevel=0.012, rotation=None):
-        bm = bmesh.new()
-        bmesh.ops.create_cube(bm, size=1.0)
-        for v in bm.verts:
-            v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
-        if bevel and self.detail == 1.0:
-            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=min(bevel, 0.4 * min(size)), segments=1, affect="EDGES", profile=0.5)
-        matrix = Matrix.Translation(Vector(centre)) @ (rotation.to_matrix().to_4x4() if rotation else Matrix())
-        bmesh.ops.transform(bm, matrix=matrix, verts=bm.verts)
-        self.add(group, bm, bone, colour)
+        self.shapes = {}          # group -> shape name -> {vertex index: bind-space position}
 
 
 def joints(a):
@@ -168,124 +143,69 @@ def shared_cells(name, a):
     return top, legs, hair, accent, skin, cell("shoe", SHOE), cell("eye", EYE), cell("mouth", MOUTH)
 
 
+def mix(a, b, t):
+    return tuple(min(1.0, x + (y - x) * t) for x, y in zip(a, b))
+
+
+def scale(a, k):
+    return tuple(min(1.0, x * k) for x in a)
+
+
+def plain(rgb, family):
+    """A cell shared by everybody who asks for this colour as this surface."""
+    return cell(f"{family}:{rgb[0]:.3f},{rgb[1]:.3f},{rgb[2]:.3f}", rgb, family)
+
+
+def colours(name, a, spec, shared_top=True):
+    """Palette cells of a parametric figure, by the names people.py and the casts ask for."""
+    skin, hair = SKIN[a["skin"]], a["hair"]
+    dark_hair = sum(hair) < 0.55
+    c = {
+        "skin": cell(f"skin{a['skin']}", skin), "nose": plain(mix(skin, (0.93, 0.42, 0.36), 0.16), "skin"),
+        "lid": plain(mix(scale(skin, 0.92), (0.80, 0.35, 0.35), 0.12), "skin"), "cheek": plain(mix(skin, (0.95, 0.40, 0.38), 0.32), "skin"),
+        "freckle": plain(scale(skin, 0.72), "skin"), "white": plain((0.97, 0.96, 0.92), "matte"), "pupil": cell("eye", EYE),
+        "mouth": cell("mouth", MOUTH), "lip": plain((0.74, 0.26, 0.28) if a["skin"] in (0, 1, 4) else (0.56, 0.20, 0.20), "matte"),
+        "tongue": plain((0.92, 0.45, 0.45), "matte"), "sweat": plain((0.55, 0.80, 0.98), "plastic"),
+        "hair": cell(f"hair:{name}", hair), "hairshade": plain(mix(hair, (1.0, 0.86, 0.68), 0.18) if dark_hair else scale(hair, 0.76), "hair"),
+        "brow": plain(scale(hair, 1.0 if dark_hair else 0.62), "hair"), "facehair": plain(hair, "hair"),
+        "hairtie": plain(a["accent"], "fabric"), "accent": plain(a["accent"], "fabric"),
+        "legs": plain(a["legs"], "fabric"), "legtrim": plain(scale(a["legs"], 0.76), "fabric"),
+        "shoe": plain(SHOE, "plastic"), "sole": plain((0.09, 0.08, 0.08), "rubber"), "brass": plain((0.96, 0.72, 0.22), "metal"),
+        "frame": plain((0.20, 0.13, 0.10), "plastic"), "lens": plain((0.30, 0.60, 0.75), "plastic"),
+    }
+    if shared_top:          # follows palette b and turns red when upset
+        c["top"] = cell(f"top:{name}", a["top"])
+        c["trim"] = cell(f"top:{name}:trim", scale(a["top"], SHADE["trim"]))
+    else:
+        c["top"] = plain(a["top"], "fabric")
+        c["trim"] = plain(scale(a["top"], 0.72), "fabric")
+    c["cuff"] = c["trim"]
+    for key, (rgb, family) in spec.get("colours", {}).items():
+        c[key] = plain(rgb, family)
+    return c
+
+
 def register_cells():
-    """Every archetype's cells in the original order first, then the extra cells of finished ones, so nobody's UVs move."""
+    """Every passenger's cells in a fixed order, so that UVs do not depend on who is built first."""
     for name, a in ARCHETYPES.items():
         shared_cells(name, a)
-    for name, a in ARCHETYPES.items():
         if a.get("finished"):
             FINISHED[name].cells(cell, name, a)
+        else:
+            colours(name, a, cast.CAST[name])
 
 
 def figure(name, a, detail=1.0):
-    j, h = joints(a), a["h"]
-    b = Body(detail)
-    top, legs, hair, accent, skin, shoe, eye, mouth = shared_cells(name, a)
+    j = joints(a)
+    level = 0 if detail == 1.0 else 1 if detail > 0.5 else 2
+    body = Body()
+    shared_cells(name, a)
     if a.get("finished"):
-        level = 0 if detail == 1.0 else 1 if detail > 0.5 else 2
-        FINISHED[name].build(b, j, FINISHED[name].cells(cell, name, a), level, BONES, pose, clips(h))
-        return j, b
-    u = h / 1.75
-    # torso and legs
-    b.limb("body", "Hips", legs, j["Hips"] + Vector((0, 0, -0.02)), j["Spine"], 0.105 * u * a["hips"], 0.11 * u * a["belly"], 14)
-    b.limb("body", "Spine", top, j["Spine"], j["Chest"], 0.115 * u * a["belly"], 0.115 * u * max(a["belly"], a["w"] * 0.95), 14)
-    b.limb("body", "Chest", top, j["Chest"], j["Neck"] + Vector((0, 0, -0.07 * u)), 0.12 * u * max(a["belly"] * 0.92, a["w"]), 0.10 * u * a["w"], 14)
-    b.limb("body", "Neck", skin, j["Neck"] + Vector((0, 0, -0.02)), j["Head"] + Vector((0, 0, 0.02)), 0.045 * u, 0.045 * u)
-    for s in "LR":
-        b.limb("body", f"Shoulder{s}", top, j[f"Shoulder{s}"], j[f"UpperArm{s}"], 0.062 * u, 0.060 * u * a["w"])
-        b.limb("body", f"UpperArm{s}", top, j[f"UpperArm{s}"], j[f"LowerArm{s}"], 0.058 * u * a["w"] ** 0.5, 0.047 * u)
-        b.limb("body", f"LowerArm{s}", top, j[f"LowerArm{s}"], j[f"Hand{s}"], 0.048 * u, 0.038 * u)
-        hand = j[f"Hand{s}"].lerp(j[f"HandEnd{s}"], 0.55)
-        b.ball("body", f"Hand{s}", skin, hand, (0.074 * u, 0.060 * u, 0.066 * u))
-        b.limb("body", f"UpperLeg{s}", legs, j[f"UpperLeg{s}"], j[f"LowerLeg{s}"], 0.085 * u * a["hips"] ** 0.5, 0.062 * u)
-        b.limb("body", f"LowerLeg{s}", legs, j[f"LowerLeg{s}"], j[f"Foot{s}"] + Vector((0, 0, 0.03)), 0.062 * u, 0.050 * u)
-        foot = j[f"Foot{s}"]
-        b.ball("body", f"Foot{s}", shoe, (foot.x, foot.y - 0.045 * u, 0.062 * u), (0.092 * u, 0.150 * u, 0.062 * u))
-    # head and the three faces
-    rz = 0.5 * (j["HeadTop"].z - j["Head"].z)
-    c = Vector((0, j["Head"].y, j["Head"].z + rz))
-    rx, ry = rz * 0.90, rz * 0.88
-    b.ball("body", "Head", skin, c, (rx, ry, rz), 16, 11)
-    b.ball("body", "Head", skin, c + Vector((0, -ry * 0.98, -rz * 0.08)), (0.030 * u, 0.034 * u, 0.030 * u), 8, 6)
-    front = c.y - ry * 0.93
-    for s, k in (("L", 1), ("R", -1)):
-        ex = k * rx * 0.38
-        b.ball("face_calm", "Head", eye, (ex, front, c.z + rz * 0.10), (0.024 * u, 0.012 * u, 0.034 * u), 8, 6)
-        b.box("face_calm", "Head", hair, (ex, front - 0.006, c.z + rz * 0.34), (0.075 * u, 0.018 * u, 0.018 * u), 0.006)
-        b.ball("face_angry", "Head", eye, (ex, front, c.z + rz * 0.06), (0.026 * u, 0.012 * u, 0.026 * u), 8, 6)
-        b.box("face_angry", "Head", hair, (ex, front - 0.008, c.z + rz * 0.27), (0.092 * u, 0.020 * u, 0.026 * u), 0.006, Quaternion((0, 1, 0), math.radians(k * 24)))
-        b.box("face_asleep", "Head", eye, (ex, front - 0.004, c.z + rz * 0.07), (0.058 * u, 0.012 * u, 0.012 * u), 0.004)
-        b.box("face_asleep", "Head", hair, (ex, front - 0.006, c.z + rz * 0.30), (0.072 * u, 0.016 * u, 0.016 * u), 0.005)
-    b.box("face_calm", "Head", mouth, (0, front + 0.006, c.z - rz * 0.40), (0.085 * u, 0.016 * u, 0.020 * u), 0.008)
-    b.ball("face_angry", "Head", mouth, (0, front + 0.012, c.z - rz * 0.43), (0.045 * u, 0.018 * u, 0.034 * u), 10, 6)
-    b.ball("face_asleep", "Head", mouth, (0, front + 0.012, c.z - rz * 0.42), (0.022 * u, 0.012 * u, 0.022 * u), 8, 6)
-
-    # hair or hat, in two variations
-    def cap_of_hair(group, lift=0.10, scale=1.06):
-        b.ball(group, "Head", hair, c + Vector((0, 0.03, rz * lift)), (rx * scale, ry * scale, rz * 0.96), 16, 10)
-
-    style = a["style"]
-    if style in ("short", "quiff"):
-        b.ball("hair_a", "Head", hair, c + Vector((0, 0.028, rz * 0.40)), (rx * 1.04, ry * 1.04, rz * 0.68), 16, 10)
-        if style == "quiff":
-            b.ball("hair_a", "Head", hair, c + Vector((0, -ry * 0.55, rz * 0.92)), (rx * 0.55, ry * 0.5, rz * 0.34))
-        b.ball("hair_b", "Head", hair, c + Vector((0, 0.034, rz * 0.44)), (rx * 1.08, ry * 1.06, rz * 0.66), 16, 10)
-        b.box("hair_b", "Head", accent, c + Vector((0, front - c.y - 0.012, rz * 0.12)), (rx * 1.5, 0.016, 0.050), 0.012)      # glasses
-    elif style == "bun":
-        cap_of_hair("hair_a", 0.30, 1.03)
-        b.ball("hair_a", "Head", hair, c + Vector((0, ry * 0.65, rz * 0.85)), (0.075, 0.075, 0.07))
-        cap_of_hair("hair_b", 0.30, 1.03)
-        b.ball("hair_b", "Head", accent, c + Vector((0, 0.02, rz * 0.78)), (rx * 1.15, ry * 1.15, rz * 0.32))                  # hat
-    elif style == "hood":
-        b.ball("hair_a", "Head", top, c + Vector((0, 0.07, 0.03)), (rx * 1.20, ry * 1.08, rz * 1.12), 14, 9)
-        b.ball("hair_a", "Head", hair, c + Vector((0, -ry * 0.55, rz * 0.74)), (rx * 0.6, ry * 0.35, rz * 0.22))
-        b.ball("hair_b", "Head", hair, c + Vector((0, 0.03, rz * 0.48)), (rx * 1.05, ry * 1.05, rz * 0.70), 16, 10)
-        b.ball("hair_b", "Chest", top, j["Neck"] + Vector((0, 0.11, -0.05)), (0.15, 0.08, 0.10))
-    elif style in ("cap", "flatcap"):
-        high = 0.62 if style == "cap" else 0.70
-        b.ball("hair_a", "Head", accent, c + Vector((0, 0.01, rz * high)), (rx * 1.06, ry * 1.06, rz * (0.55 if style == "cap" else 0.38)), 16, 8)
-        b.box("hair_a", "Head", accent, c + Vector((0, -ry * 1.12, rz * 0.62)), (rx * 1.1, ry * 0.55, 0.028), 0.012)
-        b.ball("hair_b", "Head", hair, c + Vector((0, 0.03, rz * 0.45)), (rx * 1.04, ry * 1.04, rz * 0.62), 16, 10)
-        b.box("hair_b", "Head", accent, c + Vector((0, front - c.y + 0.004, rz * 0.62)), (rx * 1.7, 0.03, 0.045), 0.012)        # headband
-    elif style == "ponytail":
-        cap_of_hair("hair_a", 0.28, 1.05)
-        b.limb("hair_a", "Head", hair, c + Vector((0, ry, rz * 0.45)), c + Vector((0, ry * 1.45, -rz * 0.55)), 0.075, 0.035)
-        cap_of_hair("hair_b", 0.28, 1.05)
-        b.ball("hair_b", "Head", hair, c + Vector((0, ry * 0.5, rz * 0.9)), (0.09, 0.09, 0.08))
-    elif style == "bob":
-        b.ball("hair_a", "Head", hair, c + Vector((0, 0.05, 0.02)), (rx * 1.22, ry * 1.02, rz * 1.04), 16, 10)
-        b.ball("hair_a", "Head", hair, c + Vector((0, -ry * 0.45, rz * 0.80)), (rx * 0.95, ry * 0.55, rz * 0.30))
-        cap_of_hair("hair_b", 0.30, 1.07)
-        b.ball("hair_b", "Head", accent, c + Vector((rx * 0.55, -ry * 0.3, rz * 0.85)), (0.06, 0.06, 0.04))
-    # the signature prop
-    prop = a["prop"]
-    hr, hl = j["HandR"].lerp(j["HandEndR"], 0.55), j["HandL"].lerp(j["HandEndL"], 0.55)
-    belt = 0.182 * u * max(a["belly"], a["hips"])
-    if prop == "satchel":
-        b.box("prop", "Hips", accent, j["Hips"] + Vector((belt + 0.07, 0, 0.02)), (0.11, 0.28, 0.24), 0.035)
-        b.limb("prop", "Chest", accent, j["Hips"] + Vector((belt + 0.04, -0.02, 0.12)), j["Neck"] + Vector((-0.07, -0.10, -0.06)), 0.022, 0.022, 8)
-    elif prop == "stick":
-        b.limb("prop", "HandR", accent, hr, hr + Vector((-(hr.z - 0.05), 0, 0)), 0.026, 0.022, 8)
-        b.ball("prop", "HandR", accent, hr, (0.05, 0.05, 0.05), 8, 6)
-    elif prop == "headphones":
-        for k in (1, -1):
-            b.ball("prop", "Head", accent, c + Vector((k * rx * 1.16, 0.02, 0)), (0.040, 0.075, 0.085), 10, 8)
-        b.limb("prop", "Head", eye, c + Vector((-rx * 1.1, 0.02, rz * 0.7)), c + Vector((rx * 1.1, 0.02, rz * 0.7)), 0.022, 0.022, 8)
-    elif prop == "sportsbag":
-        b.limb("prop", "Chest", accent, j["Chest"] + Vector((-0.17, 0.31, -0.14)), j["Chest"] + Vector((0.17, 0.31, 0.06)), 0.11, 0.11)
-    elif prop == "umbrella":
-        b.limb("prop", "HandL", accent, hl, hl + Vector((hl.z * 0.55, 0, 0)), 0.045, 0.018, 8)
-        b.ball("prop", "HandL", accent, hl + Vector((-0.04, 0, 0)), (0.035, 0.035, 0.035), 8, 6)
-    elif prop == "pillow":
-        for k in (1, -1):
-            b.ball("prop", "Chest", accent, j["Neck"] + Vector((k * 0.09, 0.015, -0.005)), (0.080, 0.095, 0.055), 10, 8)
-        b.ball("prop", "Chest", accent, j["Neck"] + Vector((0, 0.09, 0.0)), (0.11, 0.065, 0.06), 10, 8)
-    elif prop == "coffee":
-        b.limb("prop", "HandR", accent, hr + Vector((0, -0.07, -0.05)), hr + Vector((0, -0.07, 0.07)), 0.040, 0.050, 10)
-    elif prop == "handbag":
-        b.box("prop", "Hips", accent, j["Hips"] + Vector((-(belt + 0.09), 0, 0.03)), (0.16, 0.34, 0.28), 0.06)
-        b.limb("prop", "Chest", accent, j["Hips"] + Vector((-(belt + 0.07), 0, 0.17)), j["Neck"] + Vector((-0.12, 0, -0.07)), 0.022, 0.022, 8)
-    return j, b
+        FINISHED[name].build(body, j, FINISHED[name].cells(cell, name, a), level, BONES, pose, clips(a["h"]))
+    else:
+        spec = dict(a.get("spec") or cast.CAST[name], h=a["h"], stoop=a["stoop"])
+        people.build(body, j, spec, colours(name, a, spec, shared_top=not a.get("crew")), level, BONES, pose, clips(a["h"]))
+    return j, body
 
 
 def armature(name, j):
@@ -320,6 +240,7 @@ def meshes(body, arm, material, suffix=""):
             for k, loop in enumerate(polygon.loop_indices):
                 angle = 2 * math.pi * k / len(polygon.loop_indices)
                 uv[loop].uv = (u + 0.2 / GRID * math.cos(angle), v + 0.2 / GRID * math.sin(angle))
+        surfaces.set_family(mesh, [FAMILIES[index] for _, index in faces])
         mesh.shade_smooth()
         mesh.set_sharp_from_angle(angle=math.radians(50))
         obj = bpy.data.objects.new(group, mesh)
@@ -410,19 +331,97 @@ def clips(h):
         "angry_idle": (True, [(0, dict(arms_l=(-8, 32, 95), arms_r=(-8, 32, 95), spine=8, head=10)), (15, dict(arms_l=(-8, 32, 95), arms_r=(-8, 32, 95), spine=10, head=10, turn=-14)),
                               (45, dict(arms_l=(-8, 32, 95), arms_r=(-8, 32, 95), spine=10, head=10, turn=14)), (60, dict(arms_l=(-8, 32, 95), arms_r=(-8, 32, 95), spine=8, head=10))]),
         "fall": (False, [(0, stand), (6, dict(tip=-20, arms_l=(40, 70, 30), arms_r=(40, 70, 30), legs_l=(20, 15), legs_r=(5, 10), hips=(0, 0.08, -0.08))),
-                         (16, dict(tip=-80, arms_l=(70, 80, 40), arms_r=(70, 80, 40), legs_l=(60, 55), legs_r=(35, 40), hips=(0, 0.35, -(0.445 * h - 0.22)))),
-                         (24, dict(tip=-88, arms_l=(10, 70, 10), arms_r=(10, 70, 10), legs_l=(20, 20), legs_r=(5, 10), hips=(0, 0.42, -(0.445 * h - 0.14))))]),
-        "get_up": (False, [(0, dict(tip=-88, arms_l=(10, 70, 10), arms_r=(10, 70, 10), legs_l=(20, 20), legs_r=(5, 10), hips=(0, 0.42, -(0.445 * h - 0.14)))),
+                         (16, dict(tip=-80, head=8, arms_l=(70, 80, 40), arms_r=(70, 80, 40), legs_l=(60, 55), legs_r=(35, 40), hips=(0, 0.35, -(0.445 * h - 0.22)))),
+                         (24, dict(tip=-88, head=20, arms_l=(10, 70, 10), arms_r=(10, 70, 10), legs_l=(20, 20), legs_r=(5, 10), hips=(0, 0.42, -(0.445 * h - 0.14))))]),
+        "get_up": (False, [(0, dict(tip=-88, head=20, arms_l=(10, 70, 10), arms_r=(10, 70, 10), legs_l=(20, 20), legs_r=(5, 10), hips=(0, 0.42, -(0.445 * h - 0.14)))),
                            (14, dict(tip=-25, spine=35, arms_l=(40, 20, 30), arms_r=(40, 20, 30), legs_l=(85, 110), legs_r=(70, 100), hips=(0, 0.2, -(0.445 * h - 0.30)))),
                            (28, dict(spine=30, legs_l=(65, 95), legs_r=(-10, 95), arms_l=(30, 10, 30), arms_r=(30, 10, 30), hips=(0, 0.05, -0.18))), (40, stand)]),
     }
 
 
-def animate(arm, h):
+# ------------------------------------------------------------------ feet on the floor
+DEFAULTS = dict(arms_l=(0, 0, 8), arms_r=(0, 0, 8), legs_l=(0, 0), legs_r=(0, 0), spine=0, lean=0, head=0, turn=0, hips=(0, 0, 0), tip=0, side=0)
+SEATED = ("sit_idle", "sleep")                       # the seat decides the height, not the floor
+HALF_SEATED = ("sit_down", "stand_up")               # may be lifted off the floor, never pushed into it
+
+
+def walk_keys():
+    out = []
+    for frame in range(33):
+        t = frame / 32 * 2 * math.pi
+        swing = 30 * math.sin(t)
+        out.append((frame, dict(legs_l=(swing, max(0, 45 * math.cos(t))), legs_r=(-swing, max(0, -45 * math.cos(t))),
+                                arms_l=(-swing * 0.8, 0, 20), arms_r=(swing * 0.8, 0, 20), spine=4)))
+    return out
+
+
+def every_frame(keys):
+    """Keyframes to one set of arguments per frame, eased in and out between the keys."""
+    full = [(f, {**DEFAULTS, **a}) for f, a in keys]
+    out = []
+    for (f0, a), (f1, b) in zip(full, full[1:]):
+        for frame in range(f0, f1):
+            t = (frame - f0) / (f1 - f0)
+            t = t * t * (3 - 2 * t)
+            out.append((frame, {k: tuple(x + (y - x) * t for x, y in zip(a[k], b[k])) if isinstance(a[k], tuple) else a[k] + (b[k] - a[k]) * t for k in a}))
+    out.append(full[-1])
+    return out
+
+
+class Sole:
+    """The skinned vertices of one figure, to find its lowest point in any pose."""
+
+    def __init__(self, name, a):
+        clear_cells()          # colours do not matter here, and sixteen figures would not fit one atlas
+        j, body = figure(name, a)
+        self.j, self.k = j, a["h"] / ARCHETYPES[REF]["h"]
+        names = [b for b, _, _ in BONES]
+        verts = [v for group, (vs, _) in body.parts.items() if group in ("body", "hair_a", "hair_b") for v in vs]
+        self.co = np.array([(*co, 1.0) for co, _ in verts])
+        self.w = np.zeros((len(verts), len(names)))
+        for i, (_, bone) in enumerate(verts):
+            for b, w in (bone.items() if isinstance(bone, dict) else ((bone, 1.0),)):
+                self.w[i, names.index(b)] = w
+        self.names = names
+
+    def lowest(self, arguments):
+        hips = tuple(v * self.k for v in arguments["hips"])
+        posed = gertrude.Pose(self.j, BONES, pose, dict(arguments, hips=hips))
+        rows = np.array([list(posed.m[b][2]) for b in self.names])
+        return float((self.w * (self.co @ rows.T)).sum(axis=1).min())
+
+
+def everybody():
+    return {**ARCHETYPES, **crew_cast.CREW}
+
+
+def grounded_clips():
+    """The shared clips, keyed on every frame with the hips put where the lowest of the sixteen figures just touches the floor."""
+    soles = [Sole(name, a) for name, a in everybody().items()]
+    source = clips(ARCHETYPES[REF]["h"])
+    out = {}
+    for name, (loop, keys) in source.items():
+        if name in SEATED:
+            out[name] = (loop, keys)
+            continue
+        frames = walk_keys() if name == "walk" else keys
+        frames = every_frame(frames)
+        grounded = []
+        for frame, arguments in frames:
+            need = max(-s.lowest(arguments) / s.k for s in soles) + 0.002
+            if name in HALF_SEATED:
+                need = max(0.0, need)
+            x, y, z = arguments["hips"]
+            grounded.append((frame, dict(arguments, hips=(x, y, z + need))))
+        out[name] = (loop, grounded)
+    return out
+
+
+def animate(arm, keyed):
     rest = {b.name: b.matrix_local.to_quaternion() for b in arm.data.bones}
     arm.animation_data_create()
     lengths = {}
-    for name, (loop, keys) in clips(h).items():
+    for name, (loop, keys) in keyed.items():
         action = bpy.data.actions.new(name)
         action.use_fake_user = True
         arm.animation_data.action = action
@@ -496,38 +495,48 @@ def gate_files(folder):
                                           use_selection=True, export_animations=False)
 
 
+def character(name, a, out):
+    """Build one figure with its three levels, export its FBX and return its report entry."""
+    material = fresh()
+    j, body = figure(name, a)
+    arm = armature("Armature", j)
+    made = meshes(body, arm, material)
+    for level, detail in ((1, 0.65), (2, 0.35)):
+        made += meshes(figure(name, a, detail)[1], arm, material, f"_LOD{level}")
+    export(out / f"{name}.fbx", [arm] + made, False)
+    tris = {}
+    for o in made:
+        o.data.calc_loop_triangles()
+        tris[o.name] = len(o.data.loop_triangles)
+    shown = lambda s, h="a": tris["body" + s] + tris.get(f"hair_{h}{s}", 0) + tris.get("prop" + s, 0) + tris.get("glasses" + s, 0)
+    face = max([v for k, v in tris.items() if k.startswith("face_")])
+    levels = [max(shown("", h) for h in "ab") + face, max(shown("_LOD1", h) for h in "ab") + face, max(shown("_LOD2", h) for h in "ab")]
+    top = max((o.matrix_world @ v.co).z for o in made if o.name == "body" for v in o.data.vertices)
+    return {"height_m": a["h"], "body_top_m": round(top, 3), "head_fraction": round((j["HeadTop"].z - j["Head"].z) / a["h"], 3),
+            "triangles": tris, "triangles_shown": levels[0], "triangles_lod": levels,
+            "shapes": sorted({k for keys in body.shapes.values() for k in keys})}
+
+
 def main():
     global OUT, REPORT
     OUT = Path(sys.argv[sys.argv.index("--") + 1])
     REPORT = Path(sys.argv[sys.argv.index("--") + 2])
     OUT.mkdir(parents=True, exist_ok=True)
+    keyed = grounded_clips()           # builds every figure once; the palette is filled again below
+    clear_cells()
     register_cells()
     report = {"characters": {}}
     for name, a in ARCHETYPES.items():
-        material = fresh()
-        j, body = figure(name, a)
-        arm = armature("Armature", j)
-        made = meshes(body, arm, material)
-        for level, detail in ((1, 0.65), (2, 0.35)):
-            made += meshes(figure(name, a, detail)[1], arm, material, f"_LOD{level}")
-        export(OUT / f"{name}.fbx", [arm] + made, False)
-        tris = {}
-        for o in made:
-            o.data.calc_loop_triangles()
-            tris[o.name] = len(o.data.loop_triangles)
-        shown = lambda s: tris["body" + s] + max(tris.get("hair_a" + s, 0), tris.get("hair_b" + s, 0)) + tris.get("prop" + s, 0) + tris.get("glasses" + s, 0)
-        face = max(v for k, v in tris.items() if k.startswith("face_"))
-        worst = shown("") + face
-        levels = [worst, shown("_LOD1") + face, shown("_LOD2")]
-        top = max((o.matrix_world @ v.co).z for o in made if o.name == "body" for v in o.data.vertices)
-        report["characters"][name] = {"height_m": a["h"], "body_top_m": round(top, 3), "head_fraction": round((j["HeadTop"].z - j["Head"].z) / a["h"], 3),
-                                      "triangles": tris, "triangles_shown": worst, "triangles_lod": levels}
-    # one animation file on an average skeleton; Unity's Humanoid retargets it to the eight bodies
+        report["characters"][name] = character(name, a, OUT)
+    # one animation file on an average skeleton; Unity's Humanoid retargets it to the sixteen bodies
     material = fresh()
-    j, body = figure("carl", ARCHETYPES["carl"])
+    j, body = figure(REF, ARCHETYPES[REF])
     arm = armature("Armature", j)
     made = meshes(body, arm, material)
-    report["clips"] = animate(arm, ARCHETYPES["carl"]["h"])
+    for o in made:          # no blend shapes in the animation file: baked weight curves would fight PassengerFigure's
+        if o.data.shape_keys:
+            o.shape_key_clear()
+    report["clips"] = animate(arm, keyed)
     # the file's default pose must be the T-pose: Unity builds the humanoid avatar from it
     arm.animation_data.action = None
     for bone in arm.pose.bones:
@@ -537,9 +546,7 @@ def main():
     bpy.context.view_layer.update()
     export(OUT / "passenger_anims.fbx", [arm] + made, True)
     fresh()
-    for name, a in ARCHETYPES.items():
-        figure(name, a)          # fills the palette cells in a stable order
-    report["palettes"] = palettes()
+    report["palettes"] = palettes(OUT)
     report["palette_cells"] = len(CELLS)
     REPORT.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     gate_files(REPORT.parent)

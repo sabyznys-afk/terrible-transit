@@ -1,0 +1,26 @@
+{
+ "asset": "Street_Fence",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 794,
+  "LOD1": 216,
+  "LOD2": 184
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -1.535,
+   -0.085,
+   0.0
+  ],
+  "max": [
+   1.535,
+   0.085,
+   1.18
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.05
+}

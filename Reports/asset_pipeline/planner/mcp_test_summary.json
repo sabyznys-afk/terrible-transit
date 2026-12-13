@@ -7,15 +7,15 @@
   "bonedry": 1449,
   "jolteon": 2346
  },
- "execute_seconds": 3.616,
+ "execute_seconds": 0.315,
  "receipt_r1_chars": 1178,
  "output_bytes": {
   "shape.glb": 5460,
-  "conditioned.glb": 33532,
+  "conditioned.glb": 33528,
   "animated.glb": 14908,
   "preview.png": 90166
  },
- "leaf_revision_seconds": 0.322,
+ "leaf_revision_seconds": 0.25,
  "checks": {
   "initialize": true,
   "tools_list_is_achieve_only": true,

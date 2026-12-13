@@ -1,0 +1,31 @@
+{
+ "asset": "Prop_CrateOfApples",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 760,
+  "LOD1": 300
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.412,
+   -0.257,
+   0.0
+  ],
+  "max": [
+   0.412,
+   0.257,
+   0.4734
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.031,
+ "thinnest_note": "least width of each modelled solid; glass panes excluded",
+ "size_zup_m": [
+  0.824,
+  0.514,
+  0.473
+ ]
+}

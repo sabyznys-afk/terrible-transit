@@ -5,27 +5,35 @@
    "body_top_m": 1.76,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2620,
-    "face_calm": 292,
-    "face_angry": 348,
-    "face_asleep": 256,
-    "hair_a": 288,
-    "hair_b": 332,
-    "prop": 140,
-    "body_LOD1": 1124,
-    "hair_a_LOD1": 100,
-    "hair_b_LOD1": 112,
-    "prop_LOD1": 60,
-    "body_LOD2": 444,
-    "hair_a_LOD2": 64,
-    "hair_b_LOD2": 76,
-    "prop_LOD2": 32
+    "body": 2326,
+    "glasses": 136,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 498,
+    "hair_b": 426,
+    "prop": 240,
+    "body_LOD1": 1044,
+    "glasses_LOD1": 102,
+    "hair_a_LOD1": 166,
+    "hair_b_LOD1": 166,
+    "prop_LOD1": 66,
+    "body_LOD2": 458,
+    "hair_a_LOD2": 40,
+    "hair_b_LOD2": 40,
+    "prop_LOD2": 54
    },
-   "triangles_shown": 3440,
+   "triangles_shown": 3444,
    "triangles_lod": [
-    3440,
-    1644,
+    3444,
+    1622,
     552
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
    ]
   },
   "gertrude": {
@@ -33,15 +41,15 @@
    "body_top_m": 1.55,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2540,
+    "body": 2424,
     "glasses": 248,
     "face_calm": 178,
-    "face_angry": 160,
-    "face_asleep": 160,
+    "face_angry": 182,
+    "face_asleep": 244,
     "face_delighted": 178,
-    "face_scared": 206,
-    "hair_a": 554,
-    "hair_b": 580,
+    "face_scared": 242,
+    "hair_a": 666,
+    "hair_b": 744,
     "prop": 332,
     "body_LOD1": 1119,
     "glasses_LOD1": 150,
@@ -53,11 +61,18 @@
     "hair_b_LOD2": 108,
     "prop_LOD2": 90
    },
-   "triangles_shown": 3906,
+   "triangles_shown": 3992,
    "triangles_lod": [
-    3906,
-    1899,
+    3992,
+    1937,
     690
+   ],
+   "shapes": [
+    "pose_angry",
+    "pose_cheer",
+    "pose_complain",
+    "pose_sit",
+    "pose_sleep"
    ]
   },
   "zed": {
@@ -65,27 +80,33 @@
    "body_top_m": 1.93,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2620,
-    "face_calm": 292,
-    "face_angry": 348,
-    "face_asleep": 256,
-    "hair_a": 356,
-    "hair_b": 420,
-    "prop": 376,
-    "body_LOD1": 1124,
-    "hair_a_LOD1": 146,
-    "hair_b_LOD1": 156,
-    "prop_LOD1": 144,
-    "body_LOD2": 444,
+    "body": 2550,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 498,
+    "hair_b": 584,
+    "prop": 380,
+    "body_LOD1": 1132,
+    "hair_a_LOD1": 166,
+    "hair_b_LOD1": 200,
+    "prop_LOD1": 128,
+    "body_LOD2": 530,
     "hair_a_LOD2": 40,
-    "hair_b_LOD2": 84,
-    "prop_LOD2": 60
+    "hair_b_LOD2": 88,
+    "prop_LOD2": 64
    },
-   "triangles_shown": 3764,
+   "triangles_shown": 3758,
    "triangles_lod": [
-    3764,
-    1772,
-    588
+    3758,
+    1704,
+    682
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
    ]
   },
   "brad": {
@@ -93,27 +114,33 @@
    "body_top_m": 1.83,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2620,
-    "face_calm": 292,
-    "face_angry": 348,
-    "face_asleep": 256,
-    "hair_a": 268,
-    "hair_b": 332,
-    "prop": 108,
-    "body_LOD1": 1124,
-    "hair_a_LOD1": 92,
-    "hair_b_LOD1": 112,
-    "prop_LOD1": 48,
-    "body_LOD2": 444,
-    "hair_a_LOD2": 76,
-    "hair_b_LOD2": 76,
-    "prop_LOD2": 20
+    "body": 2454,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 434,
+    "hair_b": 610,
+    "prop": 240,
+    "body_LOD1": 1084,
+    "hair_a_LOD1": 224,
+    "hair_b_LOD1": 246,
+    "prop_LOD1": 66,
+    "body_LOD2": 522,
+    "hair_a_LOD2": 110,
+    "hair_b_LOD2": 88,
+    "prop_LOD2": 54
    },
-   "triangles_shown": 3408,
+   "triangles_shown": 3548,
    "triangles_lod": [
-    3408,
-    1632,
-    540
+    3548,
+    1640,
+    686
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
    ]
   },
   "stan": {
@@ -121,27 +148,33 @@
    "body_top_m": 1.68,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2620,
-    "face_calm": 292,
-    "face_angry": 348,
-    "face_asleep": 256,
-    "hair_a": 268,
-    "hair_b": 332,
-    "prop": 176,
-    "body_LOD1": 1124,
-    "hair_a_LOD1": 92,
-    "hair_b_LOD1": 112,
-    "prop_LOD1": 84,
-    "body_LOD2": 444,
-    "hair_a_LOD2": 76,
-    "hair_b_LOD2": 76,
-    "prop_LOD2": 40
+    "body": 2490,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 482,
+    "hair_b": 352,
+    "prop": 292,
+    "body_LOD1": 1148,
+    "hair_a_LOD1": 236,
+    "hair_b_LOD1": 132,
+    "prop_LOD1": 122,
+    "body_LOD2": 454,
+    "hair_a_LOD2": 118,
+    "hair_b_LOD2": 48,
+    "prop_LOD2": 62
    },
-   "triangles_shown": 3476,
+   "triangles_shown": 3508,
    "triangles_lod": [
-    3476,
-    1668,
-    560
+    3508,
+    1750,
+    634
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
    ]
   },
   "sally": {
@@ -149,27 +182,33 @@
    "body_top_m": 1.68,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2620,
-    "face_calm": 292,
-    "face_angry": 348,
-    "face_asleep": 256,
-    "hair_a": 396,
+    "body": 2246,
+    "face_calm": 194,
+    "face_angry": 182,
+    "face_asleep": 260,
+    "face_delighted": 194,
+    "face_scared": 258,
+    "hair_a": 574,
     "hair_b": 420,
-    "prop": 420,
-    "body_LOD1": 1124,
-    "hair_a_LOD1": 148,
-    "hair_b_LOD1": 156,
-    "prop_LOD1": 144,
-    "body_LOD2": 444,
-    "hair_a_LOD2": 84,
-    "hair_b_LOD2": 84,
-    "prop_LOD2": 60
+    "prop": 312,
+    "body_LOD1": 964,
+    "hair_a_LOD1": 244,
+    "hair_b_LOD1": 178,
+    "prop_LOD1": 146,
+    "body_LOD2": 458,
+    "hair_a_LOD2": 58,
+    "hair_b_LOD2": 60,
+    "prop_LOD2": 64
    },
-   "triangles_shown": 3808,
+   "triangles_shown": 3392,
    "triangles_lod": [
-    3808,
-    1772,
-    588
+    3392,
+    1614,
+    582
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
    ]
   },
   "chad": {
@@ -177,27 +216,33 @@
    "body_top_m": 1.9,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2620,
-    "face_calm": 292,
-    "face_angry": 348,
-    "face_asleep": 256,
-    "hair_a": 420,
-    "hair_b": 332,
-    "prop": 120,
-    "body_LOD1": 1124,
-    "hair_a_LOD1": 156,
-    "hair_b_LOD1": 112,
-    "prop_LOD1": 48,
-    "body_LOD2": 444,
-    "hair_a_LOD2": 84,
-    "hair_b_LOD2": 76,
-    "prop_LOD2": 20
+    "body": 2482,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 540,
+    "hair_b": 564,
+    "prop": 180,
+    "body_LOD1": 1120,
+    "hair_a_LOD1": 224,
+    "hair_b_LOD1": 224,
+    "prop_LOD1": 108,
+    "body_LOD2": 490,
+    "hair_a_LOD2": 40,
+    "hair_b_LOD2": 40,
+    "prop_LOD2": 78
    },
-   "triangles_shown": 3508,
+   "triangles_shown": 3470,
    "triangles_lod": [
-    3508,
-    1676,
-    548
+    3470,
+    1696,
+    608
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
    ]
   },
   "karen": {
@@ -205,27 +250,33 @@
    "body_top_m": 1.7,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2620,
-    "face_calm": 292,
-    "face_angry": 348,
-    "face_asleep": 256,
-    "hair_a": 420,
-    "hair_b": 420,
-    "prop": 140,
-    "body_LOD1": 1124,
-    "hair_a_LOD1": 156,
-    "hair_b_LOD1": 156,
-    "prop_LOD1": 60,
-    "body_LOD2": 444,
-    "hair_a_LOD2": 84,
-    "hair_b_LOD2": 84,
-    "prop_LOD2": 32
+    "body": 2740,
+    "face_calm": 194,
+    "face_angry": 182,
+    "face_asleep": 260,
+    "face_delighted": 194,
+    "face_scared": 258,
+    "hair_a": 426,
+    "hair_b": 450,
+    "prop": 240,
+    "body_LOD1": 1132,
+    "hair_a_LOD1": 142,
+    "hair_b_LOD1": 166,
+    "prop_LOD1": 66,
+    "body_LOD2": 486,
+    "hair_a_LOD2": 40,
+    "hair_b_LOD2": 40,
+    "prop_LOD2": 54
    },
-   "triangles_shown": 3528,
+   "triangles_shown": 3690,
    "triangles_lod": [
-    3528,
-    1688,
-    560
+    3690,
+    1624,
+    580
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
    ]
   }
  },
@@ -311,5 +362,5 @@
   "passenger_palette_b.png",
   "passenger_palette_upset.png"
  ],
- "palette_cells": 57
+ "palette_cells": 177
 }

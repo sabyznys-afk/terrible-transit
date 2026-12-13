@@ -1,0 +1,31 @@
+{
+ "asset": "Prop_ExtinguisherRack",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 784,
+  "LOD1": 286
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.33,
+   -0.17,
+   0.0
+  ],
+  "max": [
+   0.33,
+   0.17,
+   1.285
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.0311,
+ "thinnest_note": "least width of each modelled solid; glass panes excluded",
+ "size_zup_m": [
+  0.66,
+  0.34,
+  1.285
+ ]
+}

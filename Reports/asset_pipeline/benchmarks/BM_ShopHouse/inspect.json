@@ -4,7 +4,7 @@
  "objects": [
   {
    "name": "BM_ShopHouse",
-   "triangles": 2978,
+   "triangles": 2999,
    "materials": [
     "tt_glass",
     "tt_glow",
@@ -12,14 +12,14 @@
    ],
    "uv": true,
    "min": [
-    -4.5,
-    -3.895,
+    -4.52,
+    -3.86,
     -0.0
    ],
    "max": [
-    4.5,
+    4.52,
     3.6,
-    12.26
+    12.22
    ],
    "scale": [
     1.0,
@@ -31,20 +31,21 @@
   },
   {
    "name": "BM_ShopHouse_LOD1",
-   "triangles": 717,
+   "triangles": 650,
    "materials": [
+    "tt_glow",
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -4.5,
-    -3.895,
+    -4.52,
+    -3.85,
     -0.0
    ],
    "max": [
-    4.5,
-    3.58,
-    11.93
+    4.52,
+    3.55,
+    11.89
    ],
    "scale": [
     1.0,
@@ -56,20 +57,20 @@
   },
   {
    "name": "BM_ShopHouse_LOD2",
-   "triangles": 40,
+   "triangles": 34,
    "materials": [
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -4.5,
+    -4.52,
     -3.17,
     -0.0
    ],
    "max": [
     4.5,
     3.17,
-    11.25
+    11.23
    ],
    "scale": [
     1.0,
@@ -103,27 +104,52 @@
    ],
    "modifiers": [],
    "collider": true
+  },
+  {
+   "name": "UCX_BM_ShopHouse_01",
+   "triangles": 12,
+   "materials": [
+    "tt_toy"
+   ],
+   "uv": true,
+   "min": [
+    -4.14,
+    -3.89,
+    2.13
+   ],
+   "max": [
+    2.76,
+    -2.93,
+    2.79
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "modifiers": [],
+   "collider": true
   }
  ],
  "lod0_objects": [
   "BM_ShopHouse"
  ],
  "lod0_missing": [],
- "lod0_triangles": 2978,
+ "lod0_triangles": 2999,
  "lod0_materials": [
   "tt_glass",
   "tt_glow",
   "tt_toy"
  ],
  "lod0_min": [
-  -4.5,
-  -3.895,
+  -4.52,
+  -3.86,
   -0.0
  ],
  "lod0_max": [
-  4.5,
+  4.52,
   3.6,
-  12.26
+  12.22
  ],
  "armatures": []
 }

@@ -1,0 +1,26 @@
+{
+ "asset": "Street_Sign_Stop",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 352,
+  "LOD1": 202,
+  "LOD2": 116
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.43,
+   -0.1522,
+   0.0
+  ],
+  "max": [
+   0.43,
+   0.1522,
+   3.085
+  ]
+ },
+ "colliders": 2,
+ "thinnest_part_m": 0.07
+}

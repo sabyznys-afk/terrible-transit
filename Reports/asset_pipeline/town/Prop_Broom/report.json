@@ -1,0 +1,31 @@
+{
+ "asset": "Prop_Broom",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 416,
+  "LOD1": 136
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.3479,
+   -0.1677,
+   0.0
+  ],
+  "max": [
+   0.3479,
+   0.1677,
+   1.66
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.0517,
+ "thinnest_note": "least width of each modelled solid; glass panes excluded",
+ "size_zup_m": [
+  0.696,
+  0.335,
+  1.66
+ ]
+}

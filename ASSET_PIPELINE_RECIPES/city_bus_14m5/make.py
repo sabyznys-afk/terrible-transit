@@ -1,5 +1,8 @@
 """Blender step of the city bus: model three levels of detail, bake occlusion into the palette UVs, add the colliders, export.
 
+LOD0 and LOD1 pass through optimise.py (coplanar faces merged, buried faces removed); every mesh gets the "Surface" UV
+layer of surfaces.py. Interior parts have no LOD2 mesh, because CityBus14Builder never shows them there.
+
 blender --background --factory-startup --python-exit-code 1 --python make.py -- UCX.glb OUT_DIR REPORT_DIR
 (run by build.py, which first makes UCX.glb from collision.sculta with Sculta and Hullyeah)
 """
@@ -19,12 +22,15 @@ from mathutils.bvhtree import BVHTree
 
 import kit
 import layout
+import optimise
 import model_cabin
 import model_outside
 import model_shell
 import model_stations
 import verify
 from layout import AXLES, D, FLOOR, HALF_W, ROOF, WHEEL_R
+sys.path.append(str(Path(__file__).resolve().parents[1] / "benchmarks" / "common"))
+import surfaces  # noqa: E402
 
 # parts whose shading is painted by a function of position instead of ray casts (big flat grids)
 PAINTED = {"body_lower", "body_stripe", "body_upper", "body_window_band", "interior_lining", "floor", "glass_side_left",
@@ -234,6 +240,7 @@ def mesh_of(name, part, normals, shade, mats):
         for k, loop in enumerate(polygon.loop_indices):
             uv[loop].uv = kit.uv_of(part.colour[pi], ao[k], k, count)
             loop_normals.append(Vector(kit.to_blender(ns[k])))
+    surfaces.set_family(mesh, [optimise.family_of(name, part.colour[i], part.kind[i]) for i in range(len(faces))])
     mesh.normals_split_custom_set(loop_normals)
     mesh.update()
     return mesh
@@ -249,6 +256,15 @@ def link(name, mesh, location):
 def build_level(level, mats):
     """{part name: (mesh, location)} for one level of detail; seats share one mesh."""
     parts, seat = model(level)
+    if level < 2:
+        merged = sum(p.triangles() for p in parts.values())
+        for part in parts.values():
+            optimise.merge_flat(part)
+        merged -= sum(p.triangles() for p in parts.values())
+        culled = optimise.cull_hidden(parts)
+        optimise.merge_flat(seat)
+        optimise.cull_alone(seat)
+        print(f"TT_OPT LOD{level}: merged away {merged}, culled {culled}, seat {seat.triangles()}")
     seat_floor = [[(-1, 0, -1), (1, 0, -1), (1, 0, 1), (-1, 0, 1)]]
     seat_normals = soft_normals(seat)
     seat_shade = occlusion(seat, seat_normals, tree_of([seat], seat_floor))
@@ -332,6 +348,8 @@ def main(ucx_path, out_dir, report_dir):
         visible[0].append(objects[name])
     for level in (1, 2):
         for name in levels[0]:
+            if level == 2 and name.startswith(verify.INTERIOR):
+                continue
             mesh, location = levels[level].get(name, levels[level - 1].get(name, levels[0][name]))
             if name not in levels[level]:
                 levels[level][name] = (mesh, location)
@@ -348,7 +366,7 @@ def main(ucx_path, out_dir, report_dir):
                              apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", bake_space_transform=False,
                              add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE", path_mode="STRIP")
     for level in range(3):
-        select([o for o in visible[level] if level < 2 or not o.name.startswith(verify.INTERIOR)])
+        select(visible[level])
         bpy.ops.export_scene.gltf(filepath=str(report_dir / f"TT_CityBus14_LOD{level}.glb"), export_format="GLB", use_selection=True)
 
     per_part = {o.name: triangles(o.data) for o in visible[0]}

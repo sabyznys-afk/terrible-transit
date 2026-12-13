@@ -1,0 +1,25 @@
+{
+ "asset": "Town_CafeSet",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 654,
+  "LOD1": 263
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.9996,
+   -0.9996,
+   -0.0024
+  ],
+  "max": [
+   0.9996,
+   0.9996,
+   2.62
+  ]
+ },
+ "colliders": 2,
+ "thinnest_part_m": 0.024
+}

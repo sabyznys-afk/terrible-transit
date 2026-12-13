@@ -1,0 +1,26 @@
+{
+ "asset": "Veg_FlowerBed",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 751,
+  "LOD1": 283,
+  "LOD2": 243
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -1.0,
+   -0.425,
+   0.0
+  ],
+  "max": [
+   1.0,
+   0.425,
+   0.4216
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03
+}

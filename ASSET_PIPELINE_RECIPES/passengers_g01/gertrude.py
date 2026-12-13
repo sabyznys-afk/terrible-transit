@@ -165,6 +165,20 @@ class Kit:
         self.add(group, verts, faces, colour, weights)
 
 
+def lock(kit, group, head, points, width, thick, colour, sides=4):
+    """A tapered flat lock of hair along 3-D points: wide across the head, thin off it, ending in a tip."""
+    points = [Vector(p) for p in points]
+    taper = [0.55 + 0.45 * math.sin(math.pi * min(0.75, (i + 0.35) / len(points))) for i in range(len(points) - 1)]
+    rings = []
+    for i, p in enumerate(points[:-1]):
+        tangent = (points[i + 1] - points[max(i - 1, 0)]).normalized()
+        normal = p - head.c
+        normal = (normal - tangent * normal.dot(tangent)).normalized()
+        across = tangent.cross(normal).normalized()
+        rings.append([p + (across * math.cos(TAU * s / sides) * width + normal * math.sin(TAU * s / sides) * thick) * taper[i] for s in range(sides)])
+    kit.loft(group, rings, colour, "Head", start=points[0] + (points[0] - points[1]).normalized() * thick * 0.5, end=points[-1])
+
+
 def lerp_table(table, x):
     """Piecewise-linear lookup in [(x, value or tuple)], sorted by x."""
     if x <= table[0][0]:
@@ -274,7 +288,7 @@ def poses(j, bones, pose, clips):
 
 # ------------------------------------------------------------------ level-of-detail settings
 LOD = (
-    dict(torso=18, skirt=18, arm=10, leg=8, hand=(8, 6), head=(20, 11), shell=(20, 4)),
+    dict(torso=18, skirt=18, arm=10, leg=8, hand=(8, 5), head=(18, 11), shell=(18, 4)),
     dict(torso=12, skirt=10, arm=6, leg=5, hand=(6, 4), head=(12, 8), shell=(10, 3)),
     dict(torso=8, skirt=8, arm=4, leg=4, hand=(5, 3), head=(9, 6), shell=(8, 2)),
 )
@@ -433,7 +447,20 @@ def legs_and_shoes(kit, c, j, lod):
         path = [path[i] for i in ((0, 2, 3, 4, 5), (0, 2, 3, 5), (0, 2, 5))[lod]]
         n = L["leg"]
         rings = [[Vector((x + r * math.cos(TAU * i / n), r * math.sin(TAU * i / n), z)) for i in range(n)] for z, r, _ in path]
-        kit.loft("body", rings, c["stocking"], [w for _, _, w in path], start=Vector((x, 0, 0.58)), end=Vector((x, 0, 0.07)))
+        import people          # here, not at the top: people.py builds on this module
+        hip_z, knee_z, ankle_z = (j[f"{name}{s}"].z for name in ("UpperLeg", "LowerLeg", "Foot"))
+        stations = [((hip_z - z) / (hip_z - knee_z) if z >= knee_z else 1.0 + (knee_z - z) / (knee_z - ankle_z), r, None) for z, r, _ in path]
+        spec = {"h": ankle_z / 0.055}
+        alt = {name: (seat,) + people.seated_leg(seat, j, s, spec, stations, 1.0, n) for name, (seat, _) in kit.seats.items()}
+        kit.loft("body", rings, c["stocking"], [w for _, _, w in path], start=Vector((x, 0, 0.58)), end=Vector((x, 0, 0.07)), alt=alt)
+
+        def to_floor(verts):
+            out = {}
+            for name, (seat, _) in kit.seats.items():
+                knee = seat.m[f"LowerLeg{s}"] @ j[f"LowerLeg{s}"]
+                move = Vector((knee.x, knee.y - 0.035, people.SEAT_FLOOR + j[foot].z)) - seat.m[foot] @ j[foot]
+                out[name] = (seat, [seat.posed(Vector(v), foot) + move for v in verts])
+            return out
         # rounded shoe, flat sole on the floor
         half = [(0.0, 0.0), (0.78, 0.0), (1.0, 0.22), (0.92, 0.66), (0.56, 0.93), (0.0, 1.0)]
         if lod == 1:
@@ -448,9 +475,11 @@ def legs_and_shoes(kit, c, j, lod):
         faces = [[r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i] for r in range(len(rings) - 1) for i in range(n)]
         faces += [list(range(n))[::-1], [(len(rings) - 1) * n + i for i in range(n)]]
         colours = [c["sole"] if sum(verts[i].z for i in f) / len(f) < 0.016 else c["leather"] for f in faces]
-        kit.add("body", verts, faces, colours, foot)
+        kit.add("body", verts, faces, colours, foot, alt=to_floor(verts))
         if lod == 0:      # a buckle on the vamp
-            kit.ellipsoid("body", (x, -0.092, 0.093), (0.026, 0.020, 0.012), 6, 3, c["brass"], foot, rot=Quaternion(X, math.radians(14)))
+            a, b, cc = (Vector(q) for q in ((x - 0.026, -0.108, 0.094), (x + 0.026, -0.108, 0.094), (x + 0.026, -0.074, 0.104)))
+            buckle = [a, b, cc, Vector((x - 0.026, -0.074, 0.104))]
+            kit.add("body", buckle, [(0, 1, 2, 3)], c["brass"], foot, outward=lambda p: Z, alt=to_floor(buckle))
 
 
 # ------------------------------------------------------------------ clothing detail
@@ -771,60 +800,79 @@ def cheeks(kit, c, group, head, v, ru, rv):
         fan(kit, group, head, oval(k * 0.094, v, ru, rv, 10), c["cheek"], 0.0035, 0.0065)
 
 
-def faces(kit, c, head):
-    # calm: relaxed lids, soft arched brows, a small smile
+def faces(kit, c, head, lashes=False, brow=1.0, eye=1.0):
+    """The five expressions.  Made to read at bus distance: large eyes, heavy brows, big mouths."""
+    ru, rv = EYE_RU * 1.08 * eye, EYE_RV * 1.10 * eye
+    bw = 0.0215 * brow
+
+    def lash(group, k, v=0.0):
+        if lashes:
+            u = k * EYE_U
+            stroke(kit, group, head, [(u + k * ru * 0.80, EYE_V + rv * 0.50 + v), (u + k * (ru + 0.012), EYE_V + rv * 0.72 + v),
+                                      (u + k * (ru + 0.022), EYE_V + rv * 1.04 + v)], 0.009, c["pupil"], 0.016, 0.002)
+
+    # calm: relaxed lids, soft arched brows, an easy smile
     for k in (-1, 1):
-        open_eye(kit, c, "face_calm", head, k)
-        lid(kit, c, "face_calm", head, k, 0.52, 0.52)
-    brows(kit, c, "face_calm", head, 0.070, 0.082, 0.070)
-    stroke(kit, "face_calm", head, curve(-0.040, 0.040, lambda s: -0.076 + 0.014 * s * s, 8), 0.013, c["lip"], 0.005)
+        open_eye(kit, c, "face_calm", head, k, ru, rv, pupil=(0.020 * eye, 0.024 * eye))
+        lid(kit, c, "face_calm", head, k, 0.62, 0.62, ru, rv)
+        lash("face_calm", k)
+    brows(kit, c, "face_calm", head, 0.072, 0.087, 0.072, bw)
+    stroke(kit, "face_calm", head, curve(-0.047, 0.047, lambda s: -0.081 + 0.022 * s * s, 8), 0.016, c["lip"], 0.006)
     cheeks(kit, c, "face_calm", head, -0.042, 0.022, 0.015)
 
-    # angry: brows in a steep V, lids cutting down to the nose, a big grumbling frown
+    # angry: brows in a steep V, lids cutting down to the nose, bared teeth in a roaring frown
     for k in (-1, 1):
-        open_eye(kit, c, "face_angry", head, k, pupil=(0.014, 0.016), look=(-0.006, -0.008))
-        lid(kit, c, "face_angry", head, k, 0.02, 0.68)
-    brows(kit, c, "face_angry", head, 0.046, 0.072, 0.096, 0.023)
-    top = [(u, -0.066 - 0.022 * (u / 0.042) ** 2) for u in (-0.042, -0.028, -0.014, 0.0, 0.014, 0.028, 0.042)]
-    bottom = [(0.026, -0.092), (0.0, -0.085), (-0.026, -0.092)]
-    fan(kit, "face_angry", head, top + bottom, c["mouth"], 0.005, 0.007)
-    stroke(kit, "face_angry", head, top, 0.011, c["lip"], 0.007)
+        open_eye(kit, c, "face_angry", head, k, ru, rv, pupil=(0.015 * eye, 0.017 * eye), look=(-0.008, -0.010))
+        lid(kit, c, "face_angry", head, k, -0.05, 0.78, ru, rv)
+    brows(kit, c, "face_angry", head, 0.036, 0.070, 0.100, bw * 1.45)
+    top = [(u, -0.060 - 0.026 * (u / 0.058) ** 2) for u in (-0.058, -0.040, -0.020, 0.0, 0.020, 0.040, 0.058)]
+    bottom = [(0.044, -0.104), (0.0, -0.108), (-0.044, -0.104)]
+    fan(kit, "face_angry", head, top + bottom, c["mouth"], 0.005, 0.008)
+    fan(kit, "face_angry", head, [(-0.038, -0.071), (0.0, -0.064), (0.038, -0.071), (0.034, -0.078), (0.0, -0.075), (-0.034, -0.078)], c["white"], 0.010, 0.012)
+    stroke(kit, "face_angry", head, top + bottom + [top[0]], 0.010, c["lip"], 0.009, 0.003)
 
-    # asleep: closed lids with a downward curve, low brows, a round snoring mouth
+    # asleep: closed lids with a downward curve, low brows, a snoring mouth and a bubble
     for k in (-1, 1):
         u = k * EYE_U
-        stroke(kit, "face_asleep", head, curve(u - 0.032, u + 0.032, lambda s: EYE_V - 0.018 + 0.018 * s * s, 6), 0.012, c["pupil"], 0.006, 0.004)
-    brows(kit, c, "face_asleep", head, 0.062, 0.070, 0.058, 0.015)
-    fan(kit, "face_asleep", head, oval(0.006, -0.078, 0.018, 0.021, 12), c["mouth"], 0.005, 0.007)
-    stroke(kit, "face_asleep", head, oval(0.006, -0.078, 0.021, 0.024, 12) + [(0.027, -0.078)], 0.008, c["lip"], 0.006, 0.003)
-    cheeks(kit, c, "face_asleep", head, -0.042, 0.022, 0.015)
+        stroke(kit, "face_asleep", head, curve(u - ru * 1.05, u + ru * 1.05, lambda s: EYE_V - 0.022 + 0.022 * s * s, 6), 0.015, c["pupil"], 0.007, 0.004)
+        lash("face_asleep", k, -0.050)
+    brows(kit, c, "face_asleep", head, 0.060, 0.070, 0.056, bw * 0.9)
+    fan(kit, "face_asleep", head, oval(0.006, -0.080, 0.022, 0.026, 12), c["mouth"], 0.005, 0.007)
+    stroke(kit, "face_asleep", head, oval(0.006, -0.080, 0.025, 0.029, 12) + [(0.031, -0.080)], 0.009, c["lip"], 0.006, 0.003)
+    cheeks(kit, c, "face_asleep", head, -0.042, 0.024, 0.016)
+    bubble = head.on(0.040, -0.050, 0.050)
+    kit.ellipsoid("face_asleep", bubble, (0.034, 0.030, 0.034), 8, 5, c["sweat"], "Head")
+    kit.ellipsoid("face_asleep", bubble + Vector((-0.012, -0.029, 0.012)), (0.008, 0.004, 0.008), 5, 3, c["white"], "Head")
 
-    # delighted: happy arcs for eyes, high brows, a wide open grin with teeth, full rosy cheeks
+    # delighted: happy arcs for eyes, high brows, a huge grin with teeth and tongue
     for k in (-1, 1):
         u = k * EYE_U
-        stroke(kit, "face_delighted", head, curve(u - 0.032, u + 0.032, lambda s: EYE_V + 0.014 - 0.030 * s * s, 8), 0.015, c["pupil"], 0.007, 0.005)
-    brows(kit, c, "face_delighted", head, 0.078, 0.096, 0.082)
-    upper = curve(-0.052, 0.052, lambda s: -0.070 + 0.008 * s * s, 6)
-    lower = [(0.052 * math.cos(a), -0.062 - 0.046 * math.sin(a)) for a in [math.pi * i / 8 for i in range(1, 8)]]
-    fan(kit, "face_delighted", head, upper + lower, c["mouth"], 0.005, 0.007)
-    fan(kit, "face_delighted", head, curve(-0.042, 0.042, lambda s: -0.071 + 0.006 * s * s, 4) + [(0.030, -0.082), (0.0, -0.084), (-0.030, -0.082)], c["white"], 0.009, 0.010)
-    fan(kit, "face_delighted", head, oval(0.0, -0.098, 0.022, 0.009, 8), c["tongue"], 0.009, 0.010)
-    stroke(kit, "face_delighted", head, [upper[-1]] + lower + [upper[0]], 0.009, c["lip"], 0.008, 0.003)
-    cheeks(kit, c, "face_delighted", head, -0.036, 0.028, 0.020)
+        stroke(kit, "face_delighted", head, curve(u - ru * 1.05, u + ru * 1.05, lambda s: EYE_V + 0.020 - 0.040 * s * s, 8), 0.019, c["pupil"], 0.008, 0.005)
+        lash("face_delighted", k, -0.030)
+    brows(kit, c, "face_delighted", head, 0.080, 0.100, 0.084, bw)
+    upper = curve(-0.068, 0.068, lambda s: -0.066 + 0.012 * s * s, 6)
+    lower = [(0.068 * math.cos(a), -0.056 - 0.064 * math.sin(a)) for a in [math.pi * i / 8 for i in range(1, 8)]]
+    fan(kit, "face_delighted", head, upper + lower, c["mouth"], 0.005, 0.008)
+    fan(kit, "face_delighted", head, curve(-0.055, 0.055, lambda s: -0.068 + 0.009 * s * s, 4) + [(0.040, -0.083), (0.0, -0.086), (-0.040, -0.083)], c["white"], 0.010, 0.011)
+    fan(kit, "face_delighted", head, oval(0.0, -0.105, 0.028, 0.012, 8), c["tongue"], 0.010, 0.011)
+    stroke(kit, "face_delighted", head, [upper[-1]] + lower + [upper[0]], 0.011, c["lip"], 0.008, 0.003)
+    cheeks(kit, c, "face_delighted", head, -0.034, 0.030, 0.022)
 
-    # scared: huge eyes with pin pupils and no lids, brows up in the middle, a tall open mouth, a drop of sweat
+    # scared: huge eyes with pin pupils and no lids, brows up in the middle, a tall open mouth, drops of sweat
     for k in (-1, 1):
-        open_eye(kit, c, "face_scared", head, k, EYE_RU * 1.16, EYE_RV * 1.20, pupil=(0.0095, 0.0105), look=(-0.002, 0.0))
-    brows(kit, c, "face_scared", head, 0.100, 0.088, 0.070, 0.016)
-    fan(kit, "face_scared", head, oval(0.0, -0.086, 0.027, 0.036, 14), c["mouth"], 0.005, 0.008)
-    fan(kit, "face_scared", head, oval(0.0, -0.108, 0.016, 0.009, 8), c["tongue"], 0.009, 0.010)
-    stroke(kit, "face_scared", head, oval(0.0, -0.086, 0.030, 0.039, 14) + [(0.030, -0.086)], 0.009, c["lip"], 0.007, 0.003)
-    # a drop of sweat: a solid teardrop flying off the temple, clear of hair and glasses
-    centre = head.c + Vector((0.214, -0.060, 0.066))
-    tilt = Quaternion(Y, math.radians(28))
-    loops = [[centre + tilt @ Vector((r * math.cos(TAU * i / 6), r * math.sin(TAU * i / 6), z)) for i in range(6)]
-             for z, r in ((-0.022, 0.015), (-0.007, 0.022), (0.013, 0.012))]
-    kit.loft("face_scared", loops, c["sweat"], "Head", start=centre + tilt @ Vector((0, 0, -0.032)), end=centre + tilt @ Vector((0, 0, 0.048)))
+        open_eye(kit, c, "face_scared", head, k, ru * 1.18, rv * 1.24, pupil=(0.0095, 0.0105), look=(-0.002, 0.0))
+        lash("face_scared", k, 0.012)
+    brows(kit, c, "face_scared", head, 0.106, 0.092, 0.066, bw)
+    fan(kit, "face_scared", head, oval(0.0, -0.090, 0.034, 0.042, 14), c["mouth"], 0.005, 0.009)
+    fan(kit, "face_scared", head, oval(0.0, -0.116, 0.020, 0.011, 8), c["tongue"], 0.010, 0.011)
+    stroke(kit, "face_scared", head, oval(0.0, -0.090, 0.037, 0.045, 14) + [(0.037, -0.090)], 0.010, c["lip"], 0.008, 0.003)
+    # drops of sweat flying off the temples, clear of hair and glasses
+    for k, high, size in ((1, 0.55, 1.0), (-1, 0.30, 0.75)):
+        centre = head.c + Vector((k * head.rx * 1.42, -head.ry * 0.45, head.rz * high))
+        tilt = Quaternion(Y, math.radians(k * 28))
+        loops = [[centre + tilt @ Vector((r * math.cos(TAU * i / 6), r * math.sin(TAU * i / 6), z)) * size for i in range(6)]
+                 for z, r in ((-0.022, 0.015), (-0.007, 0.022), (0.013, 0.012))]
+        kit.loft("face_scared", loops, c["sweat"], "Head", start=centre + tilt @ Vector((0, 0, -0.032)) * size, end=centre + tilt @ Vector((0, 0, 0.048)) * size)
 
 
 # ------------------------------------------------------------------ the two dressing variants
@@ -867,7 +915,7 @@ def bun_hair(kit, c, head, lod):
     hair_shell(kit, c, group, head, lod)
     centre = head.c + Vector((0, head.ry * 0.86, head.rz * 0.82))
     tilt = Quaternion(X, math.radians(-50))
-    kit.ellipsoid(group, centre, (0.100, 0.096, 0.082), (11, 8, 6)[lod], (7, 5, 3)[lod], c["hair"], "Head", rot=tilt,
+    kit.ellipsoid(group, centre, (0.100, 0.096, 0.082), (10, 8, 6)[lod], (6, 5, 3)[lod], c["hair"], "Head", rot=tilt,
                   lumps=None if lod == 2 else lambda theta, phi: 1.0 + 0.055 * math.cos(3 * phi + 5 * theta) * math.sin(theta))
     if lod < 2:
         for k in (-1, 1):       # a swept lock on each side of the parting, rolling down to the ear
@@ -877,6 +925,14 @@ def bun_hair(kit, c, head, lod):
             if lod == 0:        # a darker strand along the lock: it reads as hair, not as a folded scarf
                 strand = [head.at(math.acos(h) - 0.09, math.radians(k * phi), 1.140 + r / 0.150) for phi, h, r in steps]
                 kit.tube(group, strand, [0.002, 0.0042, 0.0042, 0.002], 3, c["hairshade"], "Head")
+        if lod == 0:          # locks swept from the crown down to the nape, every other one a shade darker
+            for n, phi in enumerate((-152, -124, -100, 100, 124, 152, 180)):
+                sweep = [(30, phi * 1.04, 1.135), (62, phi, 1.165), (92, phi * 0.98, 1.150), (116 if abs(phi) > 110 else 100, phi * 0.93, 1.075)]
+                lock(kit, group, head, [head.at(math.radians(t), math.radians(p), k) for t, p, k in sweep], 0.024, 0.009,
+                     c["hairshade"] if n % 2 else c["hair"], 3)
+            for k in (-1, 1):  # a loose curl in front of each ear
+                curl = [(52, k * 62, 1.13), (76, k * 70, 1.17), (100, k * 66, 1.16), (112, k * 56, 1.12)]
+                lock(kit, group, head, [head.at(math.radians(t), math.radians(p), sc) for t, p, sc in curl], 0.015, 0.008, c["hair"], 3)
         parting = [head.at(math.acos(h), 0.0, scale) for h, scale in ((0.79, 1.115), (0.93, 1.125), (0.995, 1.125))]
         kit.tube(group, parting, [0.004, 0.0065, 0.004], 3, c["hairshade"], "Head")
         # a bow sunk into the top of the bun
@@ -899,6 +955,12 @@ HAT = [(0.136, 0.006), (0.210, -0.006), (0.211, 0.012), (0.156, 0.022), (0.150, 
 def hat_hair(kit, c, head, lod):
     group = "hair_b"
     hair_shell(kit, c, group, head, lod, top=math.radians(40), scale=1.095)
+    if lod == 0:          # curls under the brim
+        n = 0
+        for phi in (-160, -132, -106, -82, -62, 62, 82, 106, 132, 160):
+            curl = [(60, phi, 1.11), (84, phi + 6, 1.17), (104 if abs(phi) > 100 else 96, phi - 2, 1.15), (112 if abs(phi) > 100 else 98, phi - 10, 1.07)]
+            n += 1
+            lock(kit, group, head, [head.at(math.radians(t), math.radians(p), k) for t, p, k in curl], 0.020, 0.010, c["hairshade"] if n % 3 == 0 else c["hair"], 3)
     seat = head.c + Vector((0, 0.012, 0.094))
     tilt = Quaternion(X, math.radians(-8))
     segs = (18, 10, 8)[lod]

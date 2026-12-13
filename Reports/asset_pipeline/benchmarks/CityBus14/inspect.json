@@ -1384,7 +1384,7 @@
   },
   {
    "name": "body_lower",
-   "triangles": 1890,
+   "triangles": 1424,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -1410,7 +1410,7 @@
   },
   {
    "name": "body_lower_LOD1",
-   "triangles": 654,
+   "triangles": 488,
    "materials": [
     "tt_palette"
    ],
@@ -1435,18 +1435,18 @@
   },
   {
    "name": "body_lower_LOD2",
-   "triangles": 490,
+   "triangles": 488,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.275,
+    -1.285,
     -7.25,
     0.28
    ],
    "max": [
-    1.275,
+    1.285,
     7.25,
     1.246
    ],
@@ -1460,7 +1460,7 @@
   },
   {
    "name": "body_stripe",
-   "triangles": 272,
+   "triangles": 76,
    "materials": [
     "tt_palette"
    ],
@@ -1485,7 +1485,7 @@
   },
   {
    "name": "body_stripe_LOD1",
-   "triangles": 212,
+   "triangles": 64,
    "materials": [
     "tt_palette"
    ],
@@ -1510,7 +1510,7 @@
   },
   {
    "name": "body_stripe_LOD2",
-   "triangles": 180,
+   "triangles": 64,
    "materials": [
     "tt_palette"
    ],
@@ -1535,7 +1535,7 @@
   },
   {
    "name": "body_upper",
-   "triangles": 2223,
+   "triangles": 1307,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -1549,7 +1549,7 @@
    "max": [
     1.287,
     7.25,
-    2.947
+    3.322
    ],
    "scale": [
     1.0,
@@ -1561,7 +1561,7 @@
   },
   {
    "name": "body_upper_LOD1",
-   "triangles": 1413,
+   "triangles": 746,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -1575,7 +1575,7 @@
    "max": [
     1.287,
     7.25,
-    2.947
+    3.322
    ],
    "scale": [
     1.0,
@@ -1587,7 +1587,7 @@
   },
   {
    "name": "body_upper_LOD2",
-   "triangles": 845,
+   "triangles": 575,
    "materials": [
     "tt_palette"
    ],
@@ -1612,18 +1612,19 @@
   },
   {
    "name": "body_window_band",
-   "triangles": 2994,
+   "triangles": 2730,
    "materials": [
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.291,
-    -7.276,
+    -1.305,
+    -7.286,
     1.042
    ],
    "max": [
-    1.291,
+    1.305,
     7.268,
     2.73
    ],
@@ -1637,18 +1638,19 @@
   },
   {
    "name": "body_window_band_LOD1",
-   "triangles": 2414,
+   "triangles": 2299,
    "materials": [
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.291,
-    -7.276,
+    -1.305,
+    -7.286,
     1.042
    ],
    "max": [
-    1.291,
+    1.305,
     7.268,
     2.73
    ],
@@ -1662,18 +1664,18 @@
   },
   {
    "name": "body_window_band_LOD2",
-   "triangles": 2344,
+   "triangles": 1858,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.291,
-    -7.276,
+    -1.305,
+    -7.286,
     1.042
    ],
    "max": [
-    1.291,
+    1.305,
     7.268,
     2.73
    ],
@@ -1687,7 +1689,7 @@
   },
   {
    "name": "bumper_front",
-   "triangles": 340,
+   "triangles": 256,
    "materials": [
     "tt_palette"
    ],
@@ -1712,7 +1714,7 @@
   },
   {
    "name": "bumper_front_LOD1",
-   "triangles": 104,
+   "triangles": 92,
    "materials": [
     "tt_palette"
    ],
@@ -1737,7 +1739,7 @@
   },
   {
    "name": "bumper_front_LOD2",
-   "triangles": 104,
+   "triangles": 92,
    "materials": [
     "tt_palette"
    ],
@@ -1762,7 +1764,7 @@
   },
   {
    "name": "bumper_rear",
-   "triangles": 340,
+   "triangles": 256,
    "materials": [
     "tt_palette"
    ],
@@ -1787,7 +1789,7 @@
   },
   {
    "name": "bumper_rear_LOD1",
-   "triangles": 104,
+   "triangles": 92,
    "materials": [
     "tt_palette"
    ],
@@ -1812,7 +1814,7 @@
   },
   {
    "name": "bumper_rear_LOD2",
-   "triangles": 104,
+   "triangles": 92,
    "materials": [
     "tt_palette"
    ],
@@ -1837,7 +1839,7 @@
   },
   {
    "name": "ceiling_lights",
-   "triangles": 1008,
+   "triangles": 912,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -1888,47 +1890,21 @@
    "collider": false
   },
   {
-   "name": "ceiling_lights_LOD2",
-   "triangles": 360,
-   "materials": [
-    "tt_palette",
-    "tt_palette_glow"
-   ],
-   "uv": true,
-   "min": [
-    -0.87,
-    -6.055,
-    2.657
-   ],
-   "max": [
-    0.87,
-    6.455,
-    2.693
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "control_Conductor",
-   "triangles": 498,
+   "triangles": 394,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -0.912,
-    -4.0111,
+    -4.0272,
     1.1353
    ],
    "max": [
-    -0.726,
-    -3.8889,
-    1.367
+    -0.6992,
+    -3.8728,
+    1.412
    ],
    "scale": [
     1.0,
@@ -1940,45 +1916,20 @@
   },
   {
    "name": "control_Conductor_LOD1",
-   "triangles": 170,
+   "triangles": 146,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -0.912,
-    -4.0111,
+    -4.0142,
     1.134
    ],
    "max": [
-    -0.7321,
-    -3.8889,
-    1.367
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "control_Conductor_LOD2",
-   "triangles": 130,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -0.912,
-    -4.0037,
-    1.134
-   ],
-   "max": [
-    -0.7446,
-    -3.8955,
-    1.367
+    -0.7194,
+    -3.8858,
+    1.412
    ],
    "scale": [
     1.0,
@@ -1990,20 +1941,20 @@
   },
   {
    "name": "control_DoorOperator",
-   "triangles": 664,
+   "triangles": 452,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -0.962,
-    -0.4665,
+    -0.4813,
     1.38
    ],
    "max": [
-    -0.804,
-    -0.1335,
-    1.683
+    -0.7819,
+    -0.1187,
+    1.742
    ],
    "scale": [
     1.0,
@@ -2015,45 +1966,20 @@
   },
   {
    "name": "control_DoorOperator_LOD1",
-   "triangles": 216,
+   "triangles": 164,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -0.962,
-    -0.4665,
+    -0.4693,
     1.38
    ],
    "max": [
-    -0.8097,
-    -0.1335,
-    1.683
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "control_DoorOperator_LOD2",
-   "triangles": 148,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -0.962,
-    -0.4578,
-    1.38
-   ],
-   "max": [
-    -0.8214,
-    -0.1422,
-    1.683
+    -0.8006,
+    -0.1307,
+    1.742
    ],
    "scale": [
     1.0,
@@ -2065,20 +1991,20 @@
   },
   {
    "name": "control_Driver",
-   "triangles": 878,
+   "triangles": 838,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.391,
-    -6.6207,
-    1.0137
+    0.359,
+    -6.6473,
+    0.9911
    ],
    "max": [
-    0.969,
-    -6.1593,
-    1.3863
+    1.001,
+    -6.1327,
+    1.4089
    ],
    "scale": [
     1.0,
@@ -2096,39 +2022,14 @@
    ],
    "uv": true,
    "min": [
-    0.391,
-    -6.6161,
-    1.0232
+    0.359,
+    -6.6411,
+    1.0038
    ],
    "max": [
-    0.9606,
-    -6.1639,
-    1.3767
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "control_Driver_LOD2",
-   "triangles": 262,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.391,
-    -6.6177,
-    1.0221
-   ],
-   "max": [
-    0.969,
-    -6.1623,
-    1.3779
+    0.9917,
+    -6.1389,
+    1.4013
    ],
    "scale": [
     1.0,
@@ -2140,20 +2041,20 @@
   },
   {
    "name": "control_Entertainer",
-   "triangles": 388,
+   "triangles": 277,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.7493,
-    -2.86,
+    0.7323,
+    -2.8673,
     1.38
    ],
    "max": [
     0.94,
-    -2.74,
-    1.6358
+    -2.7327,
+    1.6565
    ],
    "scale": [
     1.0,
@@ -2165,45 +2066,20 @@
   },
   {
    "name": "control_Entertainer_LOD1",
-   "triangles": 130,
+   "triangles": 103,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.7493,
+    0.7415,
     -2.86,
     1.38
    ],
    "max": [
     0.94,
     -2.74,
-    1.6358
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "control_Entertainer_LOD2",
-   "triangles": 82,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.7568,
-    -2.8571,
-    1.38
-   ],
-   "max": [
-    0.9285,
-    -2.7429,
-    1.6358
+    1.6565
    ],
    "scale": [
     1.0,
@@ -2215,20 +2091,20 @@
   },
   {
    "name": "control_Mechanic",
-   "triangles": 488,
+   "triangles": 340,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -0.178,
-    6.7827,
-    1.222
+    -0.215,
+    6.772,
+    1.1883
    ],
    "max": [
-    0.178,
+    0.215,
     6.87,
-    1.578
+    1.6117
    ],
    "scale": [
     1.0,
@@ -2240,45 +2116,20 @@
   },
   {
    "name": "control_Mechanic_LOD1",
-   "triangles": 148,
+   "triangles": 119,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -0.178,
-    6.783,
-    1.2307
+    -0.215,
+    6.772,
+    1.1883
    ],
    "max": [
-    0.178,
+    0.202,
     6.87,
-    1.5693
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "control_Mechanic_LOD2",
-   "triangles": 128,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -0.178,
-    6.783,
-    1.222
-   ],
-   "max": [
-    0.178,
-    6.87,
-    1.578
+    1.6117
    ],
    "scale": [
     1.0,
@@ -2290,21 +2141,21 @@
   },
   {
    "name": "control_Navigator",
-   "triangles": 576,
+   "triangles": 480,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    0.492,
+    0.475,
     -5.322,
     1.28
    ],
    "max": [
-    0.608,
-    -5.1573,
-    1.5065
+    0.625,
+    -5.1387,
+    1.5311
    ],
    "scale": [
     1.0,
@@ -2316,47 +2167,21 @@
   },
   {
    "name": "control_Navigator_LOD1",
-   "triangles": 178,
+   "triangles": 154,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    0.492,
+    0.475,
     -5.322,
     1.28
    ],
    "max": [
-    0.608,
-    -5.1573,
-    1.508
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "control_Navigator_LOD2",
-   "triangles": 138,
-   "materials": [
-    "tt_palette",
-    "tt_palette_glow"
-   ],
-   "uv": true,
-   "min": [
-    0.492,
-    -5.3195,
-    1.28
-   ],
-   "max": [
-    0.608,
-    -5.1652,
-    1.508
+    0.625,
+    -5.1496,
+    1.533
    ],
    "scale": [
     1.0,
@@ -2368,7 +2193,7 @@
   },
   {
    "name": "control_RoofOperator",
-   "triangles": 688,
+   "triangles": 444,
    "materials": [
     "tt_palette"
    ],
@@ -2393,32 +2218,7 @@
   },
   {
    "name": "control_RoofOperator_LOD1",
-   "triangles": 192,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.1625,
-    0.4075,
-    1.197
-   ],
-   "max": [
-    -0.861,
-    0.9925,
-    1.51
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "control_RoofOperator_LOD2",
-   "triangles": 168,
+   "triangles": 165,
    "materials": [
     "tt_palette"
    ],
@@ -2443,20 +2243,20 @@
   },
   {
    "name": "control_Supervisor",
-   "triangles": 392,
+   "triangles": 232,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.815,
+    0.81,
     1.525,
     1.172
    ],
    "max": [
-    0.945,
+    0.9472,
     1.675,
-    1.4122
+    1.433
    ],
    "scale": [
     1.0,
@@ -2468,7 +2268,7 @@
   },
   {
    "name": "control_Supervisor_LOD1",
-   "triangles": 118,
+   "triangles": 89,
    "materials": [
     "tt_palette"
    ],
@@ -2481,32 +2281,7 @@
    "max": [
     0.945,
     1.675,
-    1.4122
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "control_Supervisor_LOD2",
-   "triangles": 80,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.815,
-    1.525,
-    1.172
-   ],
-   "max": [
-    0.945,
-    1.675,
-    1.4122
+    1.433
    ],
    "scale": [
     1.0,
@@ -2518,7 +2293,7 @@
   },
   {
    "name": "dashboard",
-   "triangles": 1788,
+   "triangles": 1858,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -2531,8 +2306,8 @@
    ],
    "max": [
     1.15,
-    -6.527,
-    1.2096
+    -6.486,
+    1.3241
    ],
    "scale": [
     1.0,
@@ -2544,7 +2319,7 @@
   },
   {
    "name": "dashboard_LOD1",
-   "triangles": 304,
+   "triangles": 684,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -2557,34 +2332,8 @@
    ],
    "max": [
     1.15,
-    -6.5321,
-    1.2131
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "dashboard_LOD2",
-   "triangles": 288,
-   "materials": [
-    "tt_palette",
-    "tt_palette_glow"
-   ],
-   "uv": true,
-   "min": [
-    -0.905,
-    -7.08,
-    0.38
-   ],
-   "max": [
-    1.15,
-    -6.5321,
-    1.2131
+    -6.4899,
+    1.3278
    ],
    "scale": [
     1.0,
@@ -2596,7 +2345,7 @@
   },
   {
    "name": "destination_sign_front",
-   "triangles": 418,
+   "triangles": 166,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -2622,7 +2371,7 @@
   },
   {
    "name": "destination_sign_front_LOD1",
-   "triangles": 386,
+   "triangles": 166,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -2648,7 +2397,7 @@
   },
   {
    "name": "destination_sign_front_LOD2",
-   "triangles": 386,
+   "triangles": 134,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -2697,19 +2446,20 @@
   },
   {
    "name": "door_front_leaf_a",
-   "triangles": 504,
+   "triangles": 476,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2575,
+    -1.278,
     -6.798,
     0.4
    ],
    "max": [
-    -1.158,
+    -1.154,
     -6.151,
     2.46
    ],
@@ -2723,19 +2473,20 @@
   },
   {
    "name": "door_front_leaf_a_LOD1",
-   "triangles": 252,
+   "triangles": 337,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2575,
+    -1.278,
     -6.798,
     0.4
    ],
    "max": [
-    -1.1622,
+    -1.1609,
     -6.151,
     2.46
    ],
@@ -2749,14 +2500,15 @@
   },
   {
    "name": "door_front_leaf_a_LOD2",
-   "triangles": 180,
+   "triangles": 212,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2574,
+    -1.278,
     -6.797,
     0.4
    ],
@@ -2798,19 +2550,20 @@
   },
   {
    "name": "door_front_leaf_b",
-   "triangles": 504,
+   "triangles": 476,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2575,
+    -1.278,
     -6.149,
     0.4
    ],
    "max": [
-    -1.158,
+    -1.154,
     -5.502,
     2.46
    ],
@@ -2824,19 +2577,20 @@
   },
   {
    "name": "door_front_leaf_b_LOD1",
-   "triangles": 252,
+   "triangles": 337,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2575,
+    -1.278,
     -6.149,
     0.4
    ],
    "max": [
-    -1.1622,
+    -1.1609,
     -5.502,
     2.46
    ],
@@ -2850,14 +2604,15 @@
   },
   {
    "name": "door_front_leaf_b_LOD2",
-   "triangles": 180,
+   "triangles": 212,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2574,
+    -1.278,
     -6.147,
     0.4
    ],
@@ -2899,19 +2654,20 @@
   },
   {
    "name": "door_middle_leaf_a",
-   "triangles": 504,
+   "triangles": 476,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2575,
+    -1.278,
     -1.948,
     0.4
    ],
    "max": [
-    -1.158,
+    -1.154,
     -1.301,
     2.46
    ],
@@ -2925,19 +2681,20 @@
   },
   {
    "name": "door_middle_leaf_a_LOD1",
-   "triangles": 252,
+   "triangles": 337,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2575,
+    -1.278,
     -1.948,
     0.4
    ],
    "max": [
-    -1.1622,
+    -1.1609,
     -1.301,
     2.46
    ],
@@ -2951,14 +2708,15 @@
   },
   {
    "name": "door_middle_leaf_a_LOD2",
-   "triangles": 180,
+   "triangles": 212,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2574,
+    -1.278,
     -1.947,
     0.4
    ],
@@ -3000,19 +2758,20 @@
   },
   {
    "name": "door_middle_leaf_b",
-   "triangles": 504,
+   "triangles": 476,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2575,
+    -1.278,
     -1.299,
     0.4
    ],
    "max": [
-    -1.158,
+    -1.154,
     -0.652,
     2.46
    ],
@@ -3026,19 +2785,20 @@
   },
   {
    "name": "door_middle_leaf_b_LOD1",
-   "triangles": 252,
+   "triangles": 337,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2575,
+    -1.278,
     -1.299,
     0.4
    ],
    "max": [
-    -1.1622,
+    -1.1609,
     -0.652,
     2.46
    ],
@@ -3052,14 +2812,15 @@
   },
   {
    "name": "door_middle_leaf_b_LOD2",
-   "triangles": 180,
+   "triangles": 212,
    "materials": [
     "tt_glass",
-    "tt_palette"
+    "tt_palette",
+    "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.2574,
+    -1.278,
     -1.297,
     0.4
    ],
@@ -3078,7 +2839,7 @@
   },
   {
    "name": "door_pedestal",
-   "triangles": 684,
+   "triangles": 496,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -3104,33 +2865,7 @@
   },
   {
    "name": "door_pedestal_LOD1",
-   "triangles": 128,
-   "materials": [
-    "tt_palette",
-    "tt_palette_glow"
-   ],
-   "uv": true,
-   "min": [
-    -1.18,
-    -0.6,
-    0.38
-   ],
-   "max": [
-    -0.807,
-    -0.1,
-    1.3845
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "door_pedestal_LOD2",
-   "triangles": 128,
+   "triangles": 221,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -3205,33 +2940,8 @@
    "collider": false
   },
   {
-   "name": "door_sill_marks_LOD2",
-   "triangles": 24,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.155,
-    -6.8,
-    0.378
-   ],
-   "max": [
-    -1.105,
-    -0.65,
-    0.386
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "driver_partition",
-   "triangles": 504,
+   "triangles": 416,
    "materials": [
     "tt_glass",
     "tt_palette"
@@ -3239,12 +2949,12 @@
    "uv": true,
    "min": [
     0.395,
-    -5.4128,
+    -5.415,
     0.38
    ],
    "max": [
     1.183,
-    -5.3272,
+    -5.325,
     2.16
    ],
    "scale": [
@@ -3282,47 +2992,21 @@
    "collider": false
   },
   {
-   "name": "driver_partition_LOD2",
-   "triangles": 280,
-   "materials": [
-    "tt_glass",
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.395,
-    -5.4128,
-    0.38
-   ],
-   "max": [
-    1.183,
-    -5.3272,
-    2.16
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "driver_pedals",
-   "triangles": 148,
+   "triangles": 210,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.4,
-    -6.77,
+    0.35,
+    -6.79,
     0.38
    ],
    "max": [
-    0.92,
-    -6.51,
-    0.5284
+    0.97,
+    -6.49,
+    0.5392
    ],
    "scale": [
     1.0,
@@ -3340,39 +3024,14 @@
    ],
    "uv": true,
    "min": [
-    0.4,
-    -6.77,
+    0.35,
+    -6.79,
     0.38
    ],
    "max": [
-    0.92,
-    -6.51,
-    0.5284
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "driver_pedals_LOD2",
-   "triangles": 60,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.4,
-    -6.77,
-    0.38
-   ],
-   "max": [
-    0.92,
-    -6.51,
-    0.5284
+    0.97,
+    -6.49,
+    0.5454
    ],
    "scale": [
     1.0,
@@ -3384,7 +3043,7 @@
   },
   {
    "name": "driver_seat",
-   "triangles": 1180,
+   "triangles": 1025,
    "materials": [
     "tt_palette"
    ],
@@ -3409,32 +3068,7 @@
   },
   {
    "name": "driver_seat_LOD1",
-   "triangles": 444,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.4108,
-    -6.095,
-    0.38
-   ],
-   "max": [
-    0.999,
-    -5.4472,
-    1.6435
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "driver_seat_LOD2",
-   "triangles": 396,
+   "triangles": 391,
    "materials": [
     "tt_palette"
    ],
@@ -3459,7 +3093,7 @@
   },
   {
    "name": "entertainer_console",
-   "triangles": 1580,
+   "triangles": 1438,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -3485,33 +3119,7 @@
   },
   {
    "name": "entertainer_console_LOD1",
-   "triangles": 504,
-   "materials": [
-    "tt_palette",
-    "tt_palette_glow"
-   ],
-   "uv": true,
-   "min": [
-    0.7824,
-    -3.4,
-    0.38
-   ],
-   "max": [
-    1.18,
-    -2.2,
-    1.41
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "entertainer_console_LOD2",
-   "triangles": 356,
+   "triangles": 616,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -3537,7 +3145,7 @@
   },
   {
    "name": "fare_box",
-   "triangles": 1120,
+   "triangles": 422,
    "materials": [
     "tt_palette"
    ],
@@ -3562,32 +3170,7 @@
   },
   {
    "name": "fare_box_LOD1",
-   "triangles": 168,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.115,
-    -4.305,
-    1.14
-   ],
-   "max": [
-    -0.76,
-    -3.61,
-    1.396
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "fare_box_LOD2",
-   "triangles": 144,
+   "triangles": 142,
    "materials": [
     "tt_palette"
    ],
@@ -3612,7 +3195,7 @@
   },
   {
    "name": "floor",
-   "triangles": 1090,
+   "triangles": 734,
    "materials": [
     "tt_palette"
    ],
@@ -3637,32 +3220,7 @@
   },
   {
    "name": "floor_LOD1",
-   "triangles": 474,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.26,
-    -7.11,
-    0.34
-   ],
-   "max": [
-    1.18,
-    7.11,
-    0.38
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "floor_LOD2",
-   "triangles": 30,
+   "triangles": 238,
    "materials": [
     "tt_palette"
    ],
@@ -3687,7 +3245,7 @@
   },
   {
    "name": "front_grille",
-   "triangles": 216,
+   "triangles": 96,
    "materials": [
     "tt_palette"
    ],
@@ -3712,7 +3270,7 @@
   },
   {
    "name": "front_grille_LOD1",
-   "triangles": 88,
+   "triangles": 80,
    "materials": [
     "tt_palette"
    ],
@@ -3987,7 +3545,7 @@
   },
   {
    "name": "glass_windscreen",
-   "triangles": 56,
+   "triangles": 20,
    "materials": [
     "tt_glass"
    ],
@@ -4012,7 +3570,7 @@
   },
   {
    "name": "glass_windscreen_LOD1",
-   "triangles": 24,
+   "triangles": 12,
    "materials": [
     "tt_glass"
    ],
@@ -4037,7 +3595,7 @@
   },
   {
    "name": "glass_windscreen_LOD2",
-   "triangles": 24,
+   "triangles": 12,
    "materials": [
     "tt_glass"
    ],
@@ -4062,7 +3620,7 @@
   },
   {
    "name": "grab_rails",
-   "triangles": 2192,
+   "triangles": 1882,
    "materials": [
     "tt_palette"
    ],
@@ -4087,7 +3645,7 @@
   },
   {
    "name": "grab_rails_LOD1",
-   "triangles": 1388,
+   "triangles": 1304,
    "materials": [
     "tt_palette"
    ],
@@ -4111,47 +3669,22 @@
    "collider": false
   },
   {
-   "name": "grab_rails_LOD2",
-   "triangles": 232,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.144,
-    -6.8728,
-    0.38
-   ],
-   "max": [
-    0.483,
-    6.123,
-    2.69
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "headlight_left",
-   "triangles": 366,
+   "triangles": 358,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    0.57,
+    0.548,
     -7.299,
-    0.73
+    0.707
    ],
    "max": [
-    0.99,
+    1.012,
     -7.225,
-    0.95
+    0.973
    ],
    "scale": [
     1.0,
@@ -4163,21 +3696,21 @@
   },
   {
    "name": "headlight_left_LOD1",
-   "triangles": 124,
+   "triangles": 190,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    0.57,
+    0.548,
     -7.299,
-    0.73
+    0.707
    ],
    "max": [
-    0.99,
+    1.012,
     -7.225,
-    0.95
+    0.973
    ],
    "scale": [
     1.0,
@@ -4215,21 +3748,21 @@
   },
   {
    "name": "headlight_right",
-   "triangles": 366,
+   "triangles": 358,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -0.99,
+    -1.012,
     -7.299,
-    0.73
+    0.707
    ],
    "max": [
-    -0.57,
+    -0.548,
     -7.225,
-    0.95
+    0.973
    ],
    "scale": [
     1.0,
@@ -4241,21 +3774,21 @@
   },
   {
    "name": "headlight_right_LOD1",
-   "triangles": 124,
+   "triangles": 190,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -0.99,
+    -1.012,
     -7.299,
-    0.73
+    0.707
    ],
    "max": [
-    -0.57,
+    -0.548,
     -7.225,
-    0.95
+    0.973
    ],
    "scale": [
     1.0,
@@ -4293,7 +3826,7 @@
   },
   {
    "name": "interior_lining",
-   "triangles": 2717,
+   "triangles": 1996,
    "materials": [
     "tt_palette"
    ],
@@ -4318,32 +3851,7 @@
   },
   {
    "name": "interior_lining_LOD1",
-   "triangles": 1577,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.18,
-    -7.11,
-    0.38
-   ],
-   "max": [
-    1.18,
-    7.11,
-    2.93
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "interior_lining_LOD2",
-   "triangles": 689,
+   "triangles": 1356,
    "materials": [
     "tt_palette"
    ],
@@ -4368,35 +3876,10 @@
   },
   {
    "name": "mechanic_panel",
-   "triangles": 1990,
+   "triangles": 1386,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
-   ],
-   "uv": true,
-   "min": [
-    -1.0,
-    6.7964,
-    0.38
-   ],
-   "max": [
-    1.0,
-    7.11,
-    1.905
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "mechanic_panel_LOD1",
-   "triangles": 604,
-   "materials": [
-    "tt_palette"
    ],
    "uv": true,
    "min": [
@@ -4418,8 +3901,8 @@
    "collider": false
   },
   {
-   "name": "mechanic_panel_LOD2",
-   "triangles": 476,
+   "name": "mechanic_panel_LOD1",
+   "triangles": 613,
    "materials": [
     "tt_palette"
    ],
@@ -4444,7 +3927,7 @@
   },
   {
    "name": "mirror_left",
-   "triangles": 556,
+   "triangles": 706,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -4452,12 +3935,12 @@
    "uv": true,
    "min": [
     1.1641,
-    -7.52,
-    1.87
+    -7.526,
+    1.675
    ],
    "max": [
     1.525,
-    -6.8977,
+    -6.895,
     2.675
    ],
    "scale": [
@@ -4470,7 +3953,7 @@
   },
   {
    "name": "mirror_left_LOD1",
-   "triangles": 112,
+   "triangles": 232,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -4478,8 +3961,8 @@
    "uv": true,
    "min": [
     1.1641,
-    -7.52,
-    1.87
+    -7.526,
+    1.6787
    ],
    "max": [
     1.525,
@@ -4504,7 +3987,7 @@
    "uv": true,
    "min": [
     1.1641,
-    -7.52,
+    -7.526,
     1.87
    ],
    "max": [
@@ -4522,7 +4005,7 @@
   },
   {
    "name": "mirror_right",
-   "triangles": 556,
+   "triangles": 706,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -4530,12 +4013,12 @@
    "uv": true,
    "min": [
     -1.525,
-    -7.52,
-    1.87
+    -7.526,
+    1.675
    ],
    "max": [
     -1.1641,
-    -6.8977,
+    -6.895,
     2.675
    ],
    "scale": [
@@ -4548,7 +4031,7 @@
   },
   {
    "name": "mirror_right_LOD1",
-   "triangles": 112,
+   "triangles": 232,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -4556,8 +4039,8 @@
    "uv": true,
    "min": [
     -1.525,
-    -7.52,
-    1.87
+    -7.526,
+    1.6787
    ],
    "max": [
     -1.1641,
@@ -4582,7 +4065,7 @@
    "uv": true,
    "min": [
     -1.525,
-    -7.52,
+    -7.526,
     1.87
    ],
    "max": [
@@ -4600,7 +4083,7 @@
   },
   {
    "name": "navigator_desk",
-   "triangles": 428,
+   "triangles": 364,
    "materials": [
     "tt_palette"
    ],
@@ -4613,7 +4096,7 @@
    "max": [
     1.18,
     -5.22,
-    1.306
+    1.3022
    ],
    "scale": [
     1.0,
@@ -4649,33 +4132,8 @@
    "collider": false
   },
   {
-   "name": "navigator_desk_LOD2",
-   "triangles": 124,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.44,
-    -5.35,
-    1.08
-   ],
-   "max": [
-    1.18,
-    -5.22,
-    1.3046
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "number_plate_front",
-   "triangles": 100,
+   "triangles": 32,
    "materials": [
     "tt_palette"
    ],
@@ -4750,7 +4208,7 @@
   },
   {
    "name": "number_plate_rear",
-   "triangles": 100,
+   "triangles": 32,
    "materials": [
     "tt_palette"
    ],
@@ -4825,7 +4283,7 @@
   },
   {
    "name": "ramp_middle",
-   "triangles": 176,
+   "triangles": 142,
    "materials": [
     "tt_palette"
    ],
@@ -4850,7 +4308,7 @@
   },
   {
    "name": "ramp_middle_LOD1",
-   "triangles": 24,
+   "triangles": 22,
    "materials": [
     "tt_palette"
    ],
@@ -4875,7 +4333,7 @@
   },
   {
    "name": "ramp_middle_LOD2",
-   "triangles": 24,
+   "triangles": 22,
    "materials": [
     "tt_palette"
    ],
@@ -4900,7 +4358,7 @@
   },
   {
    "name": "rear_engine_grille",
-   "triangles": 152,
+   "triangles": 136,
    "materials": [
     "tt_palette"
    ],
@@ -4975,19 +4433,19 @@
   },
   {
    "name": "roof_access_ladder",
-   "triangles": 576,
+   "triangles": 336,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.18,
-    0.4063,
+    0.404,
     0.38
    ],
    "max": [
     -1.074,
-    0.9937,
+    0.996,
     2.709
    ],
    "scale": [
@@ -5024,33 +4482,8 @@
    "collider": false
   },
   {
-   "name": "roof_access_ladder_LOD2",
-   "triangles": 208,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.18,
-    0.4063,
-    0.38
-   ],
-   "max": [
-    -1.0828,
-    0.9937,
-    2.704
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "roof_bag_1",
-   "triangles": 400,
+   "triangles": 208,
    "materials": [
     "tt_palette"
    ],
@@ -5125,7 +4558,7 @@
   },
   {
    "name": "roof_bag_2",
-   "triangles": 400,
+   "triangles": 208,
    "materials": [
     "tt_palette"
    ],
@@ -5200,7 +4633,7 @@
   },
   {
    "name": "roof_bag_3",
-   "triangles": 400,
+   "triangles": 208,
    "materials": [
     "tt_palette"
    ],
@@ -5225,7 +4658,7 @@
   },
   {
    "name": "roof_bag_3_LOD1",
-   "triangles": 12,
+   "triangles": 44,
    "materials": [
     "tt_palette"
    ],
@@ -5275,7 +4708,7 @@
   },
   {
    "name": "roof_bag_4",
-   "triangles": 400,
+   "triangles": 208,
    "materials": [
     "tt_palette"
    ],
@@ -5350,7 +4783,7 @@
   },
   {
    "name": "roof_bag_5",
-   "triangles": 400,
+   "triangles": 208,
    "materials": [
     "tt_palette"
    ],
@@ -5425,19 +4858,19 @@
   },
   {
    "name": "roof_guard_rails",
-   "triangles": 612,
+   "triangles": 452,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -0.935,
-    0.2882,
+    0.285,
     2.93
    ],
    "max": [
     0.435,
-    5.5333,
+    5.535,
     3.955
    ],
    "scale": [
@@ -5450,7 +4883,7 @@
   },
   {
    "name": "roof_guard_rails_LOD1",
-   "triangles": 204,
+   "triangles": 188,
    "materials": [
     "tt_palette"
    ],
@@ -5462,7 +4895,7 @@
    ],
    "max": [
     0.4226,
-    5.5078,
+    5.5082,
     3.955
    ],
    "scale": [
@@ -5475,7 +4908,7 @@
   },
   {
    "name": "roof_guard_rails_LOD2",
-   "triangles": 196,
+   "triangles": 188,
    "materials": [
     "tt_palette"
    ],
@@ -5500,7 +4933,7 @@
   },
   {
    "name": "roof_hatch_lid",
-   "triangles": 444,
+   "triangles": 412,
    "materials": [
     "tt_palette"
    ],
@@ -5650,7 +5083,7 @@
   },
   {
    "name": "roof_hvac_rear",
-   "triangles": 804,
+   "triangles": 620,
    "materials": [
     "tt_palette"
    ],
@@ -5663,7 +5096,7 @@
    "max": [
     0.957,
     6.95,
-    3.134
+    3.152
    ],
    "scale": [
     1.0,
@@ -5675,7 +5108,7 @@
   },
   {
    "name": "roof_hvac_rear_LOD1",
-   "triangles": 408,
+   "triangles": 378,
    "materials": [
     "tt_palette"
    ],
@@ -5688,7 +5121,7 @@
    "max": [
     0.957,
     6.95,
-    3.133
+    3.152
    ],
    "scale": [
     1.0,
@@ -5725,20 +5158,20 @@
   },
   {
    "name": "roof_luggage_rack",
-   "triangles": 692,
+   "triangles": 761,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.43,
-    2.0,
+    0.408,
+    1.978,
     2.94
    ],
    "max": [
-    1.12,
-    5.0,
-    3.0725
+    1.142,
+    5.022,
+    3.207
    ],
    "scale": [
     1.0,
@@ -5750,20 +5183,20 @@
   },
   {
    "name": "roof_luggage_rack_LOD1",
-   "triangles": 276,
+   "triangles": 418,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.43,
-    2.0,
+    0.4136,
+    1.9854,
     2.94
    ],
    "max": [
-    1.12,
-    5.0,
-    3.0725
+    1.1294,
+    5.0146,
+    3.207
    ],
    "scale": [
     1.0,
@@ -5775,20 +5208,20 @@
   },
   {
    "name": "roof_luggage_rack_LOD2",
-   "triangles": 276,
+   "triangles": 418,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.43,
-    2.0,
+    0.4136,
+    1.9854,
     2.94
    ],
    "max": [
-    1.12,
-    5.0,
-    3.0725
+    1.1294,
+    5.0146,
+    3.207
    ],
    "scale": [
     1.0,
@@ -5800,7 +5233,7 @@
   },
   {
    "name": "roof_pod_front",
-   "triangles": 224,
+   "triangles": 160,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -5877,7 +5310,7 @@
   },
   {
    "name": "roof_rack_rail",
-   "triangles": 360,
+   "triangles": 216,
    "materials": [
     "tt_palette"
    ],
@@ -5952,7 +5385,7 @@
   },
   {
    "name": "route_number_rear",
-   "triangles": 88,
+   "triangles": 64,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -5978,7 +5411,7 @@
   },
   {
    "name": "route_number_rear_LOD1",
-   "triangles": 56,
+   "triangles": 32,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -6004,7 +5437,7 @@
   },
   {
    "name": "route_number_rear_LOD2",
-   "triangles": 56,
+   "triangles": 32,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -6030,20 +5463,20 @@
   },
   {
    "name": "seat_p_0",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    -4.415,
+    -4.4202,
     0.38
    ],
    "max": [
     1.175,
     -3.9039,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6055,14 +5488,14 @@
   },
   {
    "name": "seat_p_0_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    -4.415,
+    -4.4202,
     0.38
    ],
    "max": [
@@ -6079,46 +5512,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_0_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.745,
-    -4.4,
-    0.38
-   ],
-   "max": [
-    1.165,
-    -3.9019,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_1",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    -3.865,
+    -3.8702,
     0.38
    ],
    "max": [
     1.175,
     -3.3539,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6130,20 +5538,20 @@
   },
   {
    "name": "seat_p_10",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    2.585,
+    2.5798,
     0.38
    ],
    "max": [
     0.74,
     3.0961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6155,45 +5563,20 @@
   },
   {
    "name": "seat_p_10_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    2.585,
+    2.5798,
     0.38
    ],
    "max": [
     0.74,
     3.0986,
     1.5047
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "seat_p_10_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.31,
-    2.6,
-    0.38
-   ],
-   "max": [
-    0.73,
-    3.0981,
-    1.4317
    ],
    "scale": [
     1.0,
@@ -6205,20 +5588,20 @@
   },
   {
    "name": "seat_p_11",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    2.585,
+    2.5798,
     0.38
    ],
    "max": [
     -0.735,
     3.0961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6230,14 +5613,14 @@
   },
   {
    "name": "seat_p_11_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    2.585,
+    2.5798,
     0.38
    ],
    "max": [
@@ -6254,46 +5637,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_11_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    2.6,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    3.0981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_12",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    3.335,
+    3.3298,
     0.38
    ],
    "max": [
     1.18,
     3.8461,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6305,45 +5663,20 @@
   },
   {
    "name": "seat_p_12_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    3.335,
+    3.3298,
     0.38
    ],
    "max": [
     1.18,
     3.8486,
     1.5047
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "seat_p_12_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.75,
-    3.35,
-    0.38
-   ],
-   "max": [
-    1.17,
-    3.8481,
-    1.4317
    ],
    "scale": [
     1.0,
@@ -6355,20 +5688,20 @@
   },
   {
    "name": "seat_p_13",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    3.335,
+    3.3298,
     0.38
    ],
    "max": [
     0.74,
     3.8461,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6380,45 +5713,20 @@
   },
   {
    "name": "seat_p_13_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    3.335,
+    3.3298,
     0.38
    ],
    "max": [
     0.74,
     3.8486,
     1.5047
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "seat_p_13_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.31,
-    3.35,
-    0.38
-   ],
-   "max": [
-    0.73,
-    3.8481,
-    1.4317
    ],
    "scale": [
     1.0,
@@ -6430,20 +5738,20 @@
   },
   {
    "name": "seat_p_14",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    3.335,
+    3.3298,
     0.38
    ],
    "max": [
     -0.735,
     3.8461,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6455,14 +5763,14 @@
   },
   {
    "name": "seat_p_14_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    3.335,
+    3.3298,
     0.38
    ],
    "max": [
@@ -6479,46 +5787,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_14_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    3.35,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    3.8481,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_15",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    4.085,
+    4.0798,
     0.38
    ],
    "max": [
     1.18,
     4.5961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6530,45 +5813,20 @@
   },
   {
    "name": "seat_p_15_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    4.085,
+    4.0798,
     0.38
    ],
    "max": [
     1.18,
     4.5986,
     1.5047
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "seat_p_15_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.75,
-    4.1,
-    0.38
-   ],
-   "max": [
-    1.17,
-    4.5981,
-    1.4317
    ],
    "scale": [
     1.0,
@@ -6580,20 +5838,20 @@
   },
   {
    "name": "seat_p_16",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    4.085,
+    4.0798,
     0.38
    ],
    "max": [
     0.74,
     4.5961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6605,45 +5863,20 @@
   },
   {
    "name": "seat_p_16_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    4.085,
+    4.0798,
     0.38
    ],
    "max": [
     0.74,
     4.5986,
     1.5047
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "seat_p_16_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.31,
-    4.1,
-    0.38
-   ],
-   "max": [
-    0.73,
-    4.5981,
-    1.4317
    ],
    "scale": [
     1.0,
@@ -6655,20 +5888,20 @@
   },
   {
    "name": "seat_p_17",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    4.085,
+    4.0798,
     0.38
    ],
    "max": [
     -0.735,
     4.5961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6680,14 +5913,14 @@
   },
   {
    "name": "seat_p_17_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    4.085,
+    4.0798,
     0.38
    ],
    "max": [
@@ -6704,46 +5937,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_17_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    4.1,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    4.5981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_18",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    4.835,
+    4.8298,
     0.38
    ],
    "max": [
     1.18,
     5.3461,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6755,14 +5963,14 @@
   },
   {
    "name": "seat_p_18_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    4.835,
+    4.8298,
     0.38
    ],
    "max": [
@@ -6779,46 +5987,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_18_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.75,
-    4.85,
-    0.38
-   ],
-   "max": [
-    1.17,
-    5.3481,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_19",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    4.835,
+    4.8298,
     0.38
    ],
    "max": [
     0.74,
     5.3461,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6830,14 +6013,14 @@
   },
   {
    "name": "seat_p_19_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    4.835,
+    4.8298,
     0.38
    ],
    "max": [
@@ -6854,40 +6037,15 @@
    "collider": false
   },
   {
-   "name": "seat_p_19_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.31,
-    4.85,
-    0.38
-   ],
-   "max": [
-    0.73,
-    5.3481,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_1_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    -3.865,
+    -3.8702,
     0.38
    ],
    "max": [
@@ -6904,46 +6062,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_1_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.745,
-    -3.85,
-    0.38
-   ],
-   "max": [
-    1.165,
-    -3.3519,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_2",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    -3.415,
+    -3.4202,
     0.38
    ],
    "max": [
     -0.735,
     -2.9039,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6955,20 +6088,20 @@
   },
   {
    "name": "seat_p_20",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    4.835,
+    4.8298,
     0.38
    ],
    "max": [
     -0.735,
     5.3461,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -6980,14 +6113,14 @@
   },
   {
    "name": "seat_p_20_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    4.835,
+    4.8298,
     0.38
    ],
    "max": [
@@ -7004,46 +6137,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_20_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    4.85,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    5.3481,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_21",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    5.585,
+    5.5798,
     0.38
    ],
    "max": [
     1.18,
     6.0961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7055,14 +6163,14 @@
   },
   {
    "name": "seat_p_21_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    5.585,
+    5.5798,
     0.38
    ],
    "max": [
@@ -7079,46 +6187,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_21_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.75,
-    5.6,
-    0.38
-   ],
-   "max": [
-    1.17,
-    6.0981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_22",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    5.585,
+    5.5798,
     0.38
    ],
    "max": [
     0.74,
     6.0961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7130,14 +6213,14 @@
   },
   {
    "name": "seat_p_22_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.3,
-    5.585,
+    5.5798,
     0.38
    ],
    "max": [
@@ -7154,46 +6237,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_22_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.31,
-    5.6,
-    0.38
-   ],
-   "max": [
-    0.73,
-    6.0981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_23",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    5.585,
+    5.5798,
     0.38
    ],
    "max": [
     -0.735,
     6.0961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7205,14 +6263,14 @@
   },
   {
    "name": "seat_p_23_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    5.585,
+    5.5798,
     0.38
    ],
    "max": [
@@ -7229,40 +6287,15 @@
    "collider": false
   },
   {
-   "name": "seat_p_23_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    5.6,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    6.0981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_2_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    -3.415,
+    -3.4202,
     0.38
    ],
    "max": [
@@ -7279,46 +6312,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_2_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    -3.4,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    -2.9019,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_3",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    -2.615,
+    -2.6202,
     0.38
    ],
    "max": [
     -0.735,
     -2.1039,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7330,14 +6338,14 @@
   },
   {
    "name": "seat_p_3_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    -2.615,
+    -2.6202,
     0.38
    ],
    "max": [
@@ -7354,46 +6362,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_3_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    -2.6,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    -2.1019,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_4",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    -2.065,
+    -2.0702,
     0.38
    ],
    "max": [
     1.175,
     -1.5539,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7405,14 +6388,14 @@
   },
   {
    "name": "seat_p_4_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    -2.065,
+    -2.0702,
     0.38
    ],
    "max": [
@@ -7429,46 +6412,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_4_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.745,
-    -2.05,
-    0.38
-   ],
-   "max": [
-    1.165,
-    -1.5519,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_5",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    -1.315,
+    -1.3202,
     0.38
    ],
    "max": [
     1.175,
     -0.8039,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7480,14 +6438,14 @@
   },
   {
    "name": "seat_p_5_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    -1.315,
+    -1.3202,
     0.38
    ],
    "max": [
@@ -7504,46 +6462,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_5_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.745,
-    -1.3,
-    0.38
-   ],
-   "max": [
-    1.165,
-    -0.8019,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_6",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    0.185,
+    0.1798,
     0.38
    ],
    "max": [
     1.175,
     0.6961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7555,14 +6488,14 @@
   },
   {
    "name": "seat_p_6_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.735,
-    0.185,
+    0.1798,
     0.38
    ],
    "max": [
@@ -7579,46 +6512,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_6_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.745,
-    0.2,
-    0.38
-   ],
-   "max": [
-    1.165,
-    0.6981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_7",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    1.285,
+    1.2798,
     0.38
    ],
    "max": [
     -0.735,
     1.7961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7630,14 +6538,14 @@
   },
   {
    "name": "seat_p_7_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    1.285,
+    1.2798,
     0.38
    ],
    "max": [
@@ -7654,46 +6562,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_7_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    1.3,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    1.7981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_8",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    1.985,
+    1.9798,
     0.38
    ],
    "max": [
     -0.735,
     2.4961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7705,14 +6588,14 @@
   },
   {
    "name": "seat_p_8_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.175,
-    1.985,
+    1.9798,
     0.38
    ],
    "max": [
@@ -7729,46 +6612,21 @@
    "collider": false
   },
   {
-   "name": "seat_p_8_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.165,
-    2.0,
-    0.38
-   ],
-   "max": [
-    -0.745,
-    2.4981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "seat_p_9",
-   "triangles": 262,
+   "triangles": 298,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    2.585,
+    2.5798,
     0.38
    ],
    "max": [
     1.18,
     3.0961,
-    1.5054
+    1.5047
    ],
    "scale": [
     1.0,
@@ -7780,14 +6638,14 @@
   },
   {
    "name": "seat_p_9_LOD1",
-   "triangles": 166,
+   "triangles": 218,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     0.74,
-    2.585,
+    2.5798,
     0.38
    ],
    "max": [
@@ -7804,33 +6662,8 @@
    "collider": false
   },
   {
-   "name": "seat_p_9_LOD2",
-   "triangles": 36,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.75,
-    2.6,
-    0.38
-   ],
-   "max": [
-    1.17,
-    3.0981,
-    1.4317
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "station_plate_Conductor",
-   "triangles": 218,
+   "triangles": 182,
    "materials": [
     "tt_palette"
    ],
@@ -7855,7 +6688,7 @@
   },
   {
    "name": "station_plate_Conductor_LOD1",
-   "triangles": 130,
+   "triangles": 94,
    "materials": [
     "tt_palette"
    ],
@@ -7879,33 +6712,8 @@
    "collider": false
   },
   {
-   "name": "station_plate_Conductor_LOD2",
-   "triangles": 56,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.16,
-    -4.145,
-    2.015
-   ],
-   "max": [
-    -1.14,
-    -3.755,
-    2.265
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "station_plate_DoorOperator",
-   "triangles": 168,
+   "triangles": 152,
    "materials": [
     "tt_palette"
    ],
@@ -7930,7 +6738,7 @@
   },
   {
    "name": "station_plate_DoorOperator_LOD1",
-   "triangles": 80,
+   "triangles": 64,
    "materials": [
     "tt_palette"
    ],
@@ -7954,33 +6762,8 @@
    "collider": false
   },
   {
-   "name": "station_plate_DoorOperator_LOD2",
-   "triangles": 56,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.16,
-    -0.495,
-    2.015
-   ],
-   "max": [
-    -1.14,
-    -0.105,
-    2.265
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "station_plate_Driver",
-   "triangles": 188,
+   "triangles": 176,
    "materials": [
     "tt_palette"
    ],
@@ -8005,32 +6788,7 @@
   },
   {
    "name": "station_plate_Driver_LOD1",
-   "triangles": 104,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.8962,
-    -6.7872,
-    2.015
-   ],
-   "max": [
-    1.1638,
-    -6.4928,
-    2.265
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "station_plate_Driver_LOD2",
-   "triangles": 56,
+   "triangles": 92,
    "materials": [
     "tt_palette"
    ],
@@ -8055,7 +6813,7 @@
   },
   {
    "name": "station_plate_Entertainer",
-   "triangles": 176,
+   "triangles": 164,
    "materials": [
     "tt_palette"
    ],
@@ -8080,7 +6838,7 @@
   },
   {
    "name": "station_plate_Entertainer_LOD1",
-   "triangles": 88,
+   "triangles": 76,
    "materials": [
     "tt_palette"
    ],
@@ -8104,33 +6862,8 @@
    "collider": false
   },
   {
-   "name": "station_plate_Entertainer_LOD2",
-   "triangles": 56,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    1.14,
-    -2.995,
-    2.015
-   ],
-   "max": [
-    1.16,
-    -2.605,
-    2.265
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "station_plate_Mechanic",
-   "triangles": 230,
+   "triangles": 198,
    "materials": [
     "tt_palette"
    ],
@@ -8155,7 +6888,7 @@
   },
   {
    "name": "station_plate_Mechanic_LOD1",
-   "triangles": 142,
+   "triangles": 110,
    "materials": [
     "tt_palette"
    ],
@@ -8179,33 +6912,8 @@
    "collider": false
   },
   {
-   "name": "station_plate_Mechanic_LOD2",
-   "triangles": 56,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -0.195,
-    7.06,
-    2.015
-   ],
-   "max": [
-    0.195,
-    7.08,
-    2.265
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "station_plate_Navigator",
-   "triangles": 162,
+   "triangles": 134,
    "materials": [
     "tt_palette"
    ],
@@ -8230,7 +6938,7 @@
   },
   {
    "name": "station_plate_Navigator_LOD1",
-   "triangles": 98,
+   "triangles": 70,
    "materials": [
     "tt_palette"
    ],
@@ -8254,33 +6962,8 @@
    "collider": false
   },
   {
-   "name": "station_plate_Navigator_LOD2",
-   "triangles": 56,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.755,
-    -5.344,
-    2.015
-   ],
-   "max": [
-    1.145,
-    -5.324,
-    2.265
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "station_plate_RoofOperator",
-   "triangles": 207,
+   "triangles": 167,
    "materials": [
     "tt_palette"
    ],
@@ -8305,7 +6988,7 @@
   },
   {
    "name": "station_plate_RoofOperator_LOD1",
-   "triangles": 119,
+   "triangles": 79,
    "materials": [
     "tt_palette"
    ],
@@ -8329,33 +7012,8 @@
    "collider": false
   },
   {
-   "name": "station_plate_RoofOperator_LOD2",
-   "triangles": 56,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.16,
-    1.005,
-    2.015
-   ],
-   "max": [
-    -1.14,
-    1.395,
-    2.265
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "station_plate_Supervisor",
-   "triangles": 246,
+   "triangles": 182,
    "materials": [
     "tt_palette"
    ],
@@ -8380,7 +7038,7 @@
   },
   {
    "name": "station_plate_Supervisor_LOD1",
-   "triangles": 158,
+   "triangles": 94,
    "materials": [
     "tt_palette"
    ],
@@ -8404,44 +7062,19 @@
    "collider": false
   },
   {
-   "name": "station_plate_Supervisor_LOD2",
-   "triangles": 56,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    1.14,
-    1.405,
-    2.015
-   ],
-   "max": [
-    1.16,
-    1.795,
-    2.265
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "steering_column",
-   "triangles": 208,
+   "triangles": 200,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.488,
+    0.442,
     -6.7391,
     0.8158
    ],
    "max": [
-    0.872,
+    0.918,
     -6.3686,
     1.2101
    ],
@@ -8455,18 +7088,18 @@
   },
   {
    "name": "steering_column_LOD1",
-   "triangles": 96,
+   "triangles": 92,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    0.4909,
+    0.4471,
     -6.7391,
     0.8243
    ],
    "max": [
-    0.8654,
+    0.9066,
     -6.3749,
     1.2101
    ],
@@ -8479,33 +7112,8 @@
    "collider": false
   },
   {
-   "name": "steering_column_LOD2",
-   "triangles": 88,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    0.4909,
-    -6.7391,
-    0.8158
-   ],
-   "max": [
-    0.8654,
-    -6.3686,
-    1.2101
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
    "name": "supervisor_desk",
-   "triangles": 898,
+   "triangles": 764,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -8531,33 +7139,7 @@
   },
   {
    "name": "supervisor_desk_LOD1",
-   "triangles": 266,
-   "materials": [
-    "tt_palette",
-    "tt_palette_glow"
-   ],
-   "uv": true,
-   "min": [
-    0.7732,
-    1.05,
-    0.38
-   ],
-   "max": [
-    1.182,
-    2.15,
-    1.45
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "supervisor_desk_LOD2",
-   "triangles": 236,
+   "triangles": 316,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
@@ -8583,21 +7165,21 @@
   },
   {
    "name": "tail_light_left",
-   "triangles": 176,
+   "triangles": 240,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    0.841,
+    0.826,
     7.225,
-    0.74
+    0.725
    ],
    "max": [
-    1.031,
-    7.296,
-    1.36
+    1.046,
+    7.3,
+    1.375
    ],
    "scale": [
     1.0,
@@ -8609,21 +7191,21 @@
   },
   {
    "name": "tail_light_left_LOD1",
-   "triangles": 48,
+   "triangles": 120,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    0.841,
+    0.826,
     7.225,
-    0.74
+    0.725
    ],
    "max": [
-    1.031,
+    1.046,
     7.296,
-    1.36
+    1.375
    ],
    "scale": [
     1.0,
@@ -8661,21 +7243,21 @@
   },
   {
    "name": "tail_light_right",
-   "triangles": 176,
+   "triangles": 240,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.031,
+    -1.046,
     7.225,
-    0.74
+    0.725
    ],
    "max": [
-    -0.841,
-    7.296,
-    1.36
+    -0.826,
+    7.3,
+    1.375
    ],
    "scale": [
     1.0,
@@ -8687,21 +7269,21 @@
   },
   {
    "name": "tail_light_right_LOD1",
-   "triangles": 48,
+   "triangles": 120,
    "materials": [
     "tt_palette",
     "tt_palette_glow"
    ],
    "uv": true,
    "min": [
-    -1.031,
+    -1.046,
     7.225,
-    0.74
+    0.725
    ],
    "max": [
-    -0.841,
+    -0.826,
     7.296,
-    1.36
+    1.375
    ],
    "scale": [
     1.0,
@@ -8739,20 +7321,20 @@
   },
   {
    "name": "wheel_arch_trims",
-   "triangles": 966,
+   "triangles": 876,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.283,
-    -4.9317,
+    -4.9304,
     0.218
    ],
    "max": [
     1.283,
-    5.7317,
-    0.932
+    5.7304,
+    0.9199
    ],
    "scale": [
     1.0,
@@ -8764,20 +7346,20 @@
   },
   {
    "name": "wheel_arch_trims_LOD1",
-   "triangles": 786,
+   "triangles": 696,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.283,
-    -4.9274,
+    -4.9215,
     0.218
    ],
    "max": [
     1.283,
-    5.7274,
-    0.932
+    5.7215,
+    0.9121
    ],
    "scale": [
     1.0,
@@ -8789,20 +7371,20 @@
   },
   {
    "name": "wheel_arch_trims_LOD2",
-   "triangles": 786,
+   "triangles": 696,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
     -1.283,
-    -4.9274,
+    -4.9215,
     0.218
    ],
    "max": [
     1.283,
-    5.7274,
-    0.932
+    5.7215,
+    0.9121
    ],
    "scale": [
     1.0,
@@ -8814,7 +7396,7 @@
   },
   {
    "name": "wheel_fl_rim",
-   "triangles": 396,
+   "triangles": 452,
    "materials": [
     "tt_palette"
    ],
@@ -8825,7 +7407,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     -4.1426,
     0.664
    ],
@@ -8839,7 +7421,7 @@
   },
   {
    "name": "wheel_fl_rim_LOD1",
-   "triangles": 116,
+   "triangles": 122,
    "materials": [
     "tt_palette"
    ],
@@ -8850,7 +7432,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     -4.136,
     0.664
    ],
@@ -8864,7 +7446,7 @@
   },
   {
    "name": "wheel_fl_rim_LOD2",
-   "triangles": 56,
+   "triangles": 66,
    "materials": [
     "tt_palette"
    ],
@@ -8875,7 +7457,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     -4.1489,
     0.6136
    ],
@@ -8987,13 +7569,13 @@
   },
   {
    "name": "wheel_fr_rim",
-   "triangles": 396,
+   "triangles": 452,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     -4.6574,
     0.136
    ],
@@ -9012,13 +7594,13 @@
   },
   {
    "name": "wheel_fr_rim_LOD1",
-   "triangles": 116,
+   "triangles": 122,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     -4.664,
     0.136
    ],
@@ -9037,13 +7619,13 @@
   },
   {
    "name": "wheel_fr_rim_LOD2",
-   "triangles": 56,
+   "triangles": 66,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     -4.6511,
     0.136
    ],
@@ -9160,7 +7742,7 @@
   },
   {
    "name": "wheel_housings",
-   "triangles": 1372,
+   "triangles": 1204,
    "materials": [
     "tt_palette"
    ],
@@ -9185,32 +7767,7 @@
   },
   {
    "name": "wheel_housings_LOD1",
-   "triangles": 168,
-   "materials": [
-    "tt_palette"
-   ],
-   "uv": true,
-   "min": [
-    -1.18,
-    -5.06,
-    0.36
-   ],
-   "max": [
-    1.18,
-    5.8,
-    1.14
-   ],
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "modifiers": [],
-   "collider": false
-  },
-  {
-   "name": "wheel_housings_LOD2",
-   "triangles": 168,
+   "triangles": 392,
    "materials": [
     "tt_palette"
    ],
@@ -9235,7 +7792,7 @@
   },
   {
    "name": "wheel_ml_rim",
-   "triangles": 396,
+   "triangles": 452,
    "materials": [
     "tt_palette"
    ],
@@ -9246,7 +7803,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     4.2074,
     0.664
    ],
@@ -9260,7 +7817,7 @@
   },
   {
    "name": "wheel_ml_rim_LOD1",
-   "triangles": 116,
+   "triangles": 122,
    "materials": [
     "tt_palette"
    ],
@@ -9271,7 +7828,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     4.214,
     0.664
    ],
@@ -9285,7 +7842,7 @@
   },
   {
    "name": "wheel_ml_rim_LOD2",
-   "triangles": 56,
+   "triangles": 66,
    "materials": [
     "tt_palette"
    ],
@@ -9296,7 +7853,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     4.2011,
     0.6136
    ],
@@ -9408,13 +7965,13 @@
   },
   {
    "name": "wheel_mr_rim",
-   "triangles": 396,
+   "triangles": 452,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     3.6926,
     0.136
    ],
@@ -9433,13 +7990,13 @@
   },
   {
    "name": "wheel_mr_rim_LOD1",
-   "triangles": 116,
+   "triangles": 122,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     3.686,
     0.136
    ],
@@ -9458,13 +8015,13 @@
   },
   {
    "name": "wheel_mr_rim_LOD2",
-   "triangles": 56,
+   "triangles": 66,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     3.6989,
     0.136
    ],
@@ -9581,7 +8138,7 @@
   },
   {
    "name": "wheel_rl_rim",
-   "triangles": 396,
+   "triangles": 452,
    "materials": [
     "tt_palette"
    ],
@@ -9592,7 +8149,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     5.4574,
     0.664
    ],
@@ -9606,7 +8163,7 @@
   },
   {
    "name": "wheel_rl_rim_LOD1",
-   "triangles": 116,
+   "triangles": 122,
    "materials": [
     "tt_palette"
    ],
@@ -9617,7 +8174,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     5.464,
     0.664
    ],
@@ -9631,7 +8188,7 @@
   },
   {
    "name": "wheel_rl_rim_LOD2",
-   "triangles": 56,
+   "triangles": 66,
    "materials": [
     "tt_palette"
    ],
@@ -9642,7 +8199,7 @@
     0.136
    ],
    "max": [
-    1.232,
+    1.246,
     5.4511,
     0.6136
    ],
@@ -9754,13 +8311,13 @@
   },
   {
    "name": "wheel_rr_rim",
-   "triangles": 396,
+   "triangles": 452,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     4.9426,
     0.136
    ],
@@ -9779,13 +8336,13 @@
   },
   {
    "name": "wheel_rr_rim_LOD1",
-   "triangles": 116,
+   "triangles": 122,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     4.936,
     0.136
    ],
@@ -9804,13 +8361,13 @@
   },
   {
    "name": "wheel_rr_rim_LOD2",
-   "triangles": 56,
+   "triangles": 66,
    "materials": [
     "tt_palette"
    ],
    "uv": true,
    "min": [
-    -1.232,
+    -1.246,
     4.9489,
     0.136
    ],
@@ -9927,7 +8484,7 @@
   },
   {
    "name": "windscreen_wipers",
-   "triangles": 160,
+   "triangles": 144,
    "materials": [
     "tt_palette"
    ],
@@ -9935,7 +8492,7 @@
    "min": [
     -0.77,
     -7.2973,
-    0.955
+    0.959
    ],
    "max": [
     0.79,
@@ -10115,7 +8672,7 @@
   "windscreen_wipers"
  ],
  "lod0_missing": [],
- "lod0_triangles": 56665,
+ "lod0_triangles": 48761,
  "lod0_materials": [
   "tt_glass",
   "tt_palette",
@@ -10123,7 +8680,7 @@
  ],
  "lod0_min": [
   -1.525,
-  -7.52,
+  -7.526,
   0.0
  ],
  "lod0_max": [

@@ -4,6 +4,10 @@ Runs inside headless Blender (imported by a make.py).  Metres, Z up, front faces
 Every colour is one cell of one palette atlas, so an asset has at most three materials: toy, glass, glow.
 No external models, textures or fonts.
 
+Surfaces: every colour has a default surface family (surfaces.py); pass surface="..." on a part to override it.
+Edges are softened with weighted normals.  Manifests carry category, glass opacity and LOD switch heights, which the
+Unity builder reads, so a new asset needs no C#.
+
 Use:
     import toybox as tb
 
@@ -28,6 +32,8 @@ from mathutils import Matrix, Vector
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "Tools" / "AssetPipeline"))
 from scrub_local_paths import scrub  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parent))
+import surfaces  # noqa: E402
 
 # sRGB hex.  Bus colours are reserved for the company (bus, stops, signs); red means trouble.
 PALETTE = {
@@ -43,6 +49,20 @@ PALETTE = {
     "leaf": "#6FA34A", "leaf_dark": "#4E8038", "leaf_light": "#8FBF5C",
     "window": "#8FB6CF", "window_dark": "#4F708A", "window_lit": "#F7DFA0", "paper": "#F7F4EC", "ink": "#22303A",
     "glass": "#BFE0EA", "lamp": "#FFE9B0",
+    # appended (never reorder: a colour's atlas cell is its position)
+    "bread": "#D9A05B", "crust": "#A9682F", "dough": "#F0D6A0", "chocolate": "#5C3A2A", "icing_pink": "#E8A7B4",
+    "berry": "#9E3D6B", "mint": "#A9D6C3", "terracotta": "#C8714F", "navy": "#34507A", "mustard": "#D9A92E",
+    "plum": "#7B5A86", "flour": "#F3E9D2", "rose": "#C97B7B", "forest": "#3F6B4A", "petrol": "#3C6E82",
+    "salmon": "#E2A07E", "butter": "#F4DE9A", "charcoal": "#33373F", "silver": "#C9D0D6",
+}
+# default surface family of a colour; anything not named here is painted toy ("matte")
+FAMILY_OF = {
+    "brick": "brick", "brick_dark": "brick", "stone": "stone", "stone_dark": "stone", "kerb": "concrete", "paving": "concrete",
+    "asphalt": "asphalt", "wood": "wood", "wood_dark": "wood", "rubber": "rubber", "metal": "metal", "silver": "metal",
+    "leaf": "vegetation", "leaf_dark": "vegetation", "leaf_light": "vegetation", "forest": "vegetation", "lamp": "lamp",
+    "window_lit": "lamp", "cream": "paint_arch", "ochre": "paint_arch", "sage": "paint_arch", "dusty_blue": "paint_arch",
+    "terracotta": "paint_arch", "salmon": "paint_arch", "butter": "paint_arch", "slate": "matte", "window": "plastic",
+    "window_dark": "plastic", "teal": "paint_vehicle", "off_white": "matte",
 }
 COLOURS = list(PALETTE)
 GRID, CELL = 8, 64                                # 8 x 8 cells of 64 px: a 512 px atlas
@@ -102,21 +122,23 @@ class Model:
 
     def __init__(self, lod):
         self.lod = lod
-        self.parts = []                          # (verts, faces, colour, kind, smooth)
+        self.parts = []                          # (verts, faces, colour, kind, smooth, family)
         self.smallest = 1e9                      # thinnest box or cylinder asked for, for the 3 cm rule
 
     def segments(self, full):
         return full if self.lod == 0 else max(5, full // 2) if self.lod == 1 else max(4, full // 3)
 
-    def add(self, bm, colour, kind="toy", smooth=False):
+    def add(self, bm, colour, kind="toy", smooth=False, surface=None):
         assert colour in PALETTE, "unknown palette colour " + colour
+        family = surface or ("lamp" if kind == "glow" else FAMILY_OF.get(colour, "matte"))
+        assert family in surfaces.FAMILY, "unknown surface family " + family
         bm.verts.index_update()
         verts = [v.co.copy() for v in bm.verts]
         faces = [[v.index for v in f.verts] for f in bm.faces]
-        self.parts.append((verts, faces, colour, kind, smooth))
+        self.parts.append((verts, faces, colour, kind, smooth, family))
         bm.free()
 
-    def box(self, size, centre, colour, bevel=0.02, kind="toy", yaw=0.0, pitch=0.0, roll=0.0, segments=1):
+    def box(self, size, centre, colour, bevel=0.02, kind="toy", yaw=0.0, pitch=0.0, roll=0.0, segments=1, surface=None):
         self.smallest = min(self.smallest, *size)
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
@@ -128,9 +150,10 @@ class Model:
         rot = (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "X")
                @ Matrix.Rotation(math.radians(roll), 4, "Y"))
         bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(centre)) @ rot, verts=bm.verts)
-        self.add(bm, colour, kind)
+        self.add(bm, colour, kind, surface=surface)
 
-    def cylinder(self, radius, length, centre, colour, axis="Z", segments=12, radius_top=None, bevel=0.012, kind="toy"):
+    def cylinder(self, radius, length, centre, colour, axis="Z", segments=12, radius_top=None, bevel=0.012, kind="toy",
+                 surface=None):
         self.smallest = min(self.smallest, radius * 2, length)
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=self.segments(segments), radius1=radius,
@@ -141,16 +164,16 @@ class Model:
         rot = Matrix.Rotation(math.radians(90), 4, "Y") if axis == "X" else \
             Matrix.Rotation(math.radians(90), 4, "X") if axis == "Y" else Matrix()
         bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(centre)) @ rot, verts=bm.verts)
-        self.add(bm, colour, kind, smooth=segments >= 10)
+        self.add(bm, colour, kind, smooth=segments >= 10, surface=surface)
 
-    def ball(self, radii, centre, colour, segments=12, rings=8, kind="toy"):
+    def ball(self, radii, centre, colour, segments=12, rings=8, kind="toy", surface=None):
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=self.segments(segments), v_segments=max(4, self.segments(rings)), radius=1.0)
         for v in bm.verts:
             v.co = Vector(centre) + Vector((v.co.x * radii[0], v.co.y * radii[1], v.co.z * radii[2]))
-        self.add(bm, colour, kind, smooth=True)
+        self.add(bm, colour, kind, smooth=True, surface=surface)
 
-    def prism(self, profile, depth, centre, colour, axis="Y", bevel=0.02, kind="toy"):
+    def prism(self, profile, depth, centre, colour, axis="Y", bevel=0.02, kind="toy", surface=None):
         """A 2-D (x, z) profile, counter-clockwise, extruded `depth` along Y (roofs, awnings, gables, wedges)."""
         bm = bmesh.new()
         front = [bm.verts.new((x, -depth / 2, z)) for x, z in profile]
@@ -165,7 +188,7 @@ class Model:
             bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=1, affect="EDGES", profile=0.5)
         rot = Matrix.Rotation(math.radians(90), 4, "Z") if axis == "X" else Matrix()
         bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(centre)) @ rot, verts=bm.verts)
-        self.add(bm, colour, kind)
+        self.add(bm, colour, kind, surface=surface)
 
     def stroke_text(self, text, height, origin, colour, stroke=0.035, depth=0.03):
         """Our own box-stroke capitals on the -Y face (the style bible forbids engine fonts in shipped art)."""
@@ -192,14 +215,14 @@ class Model:
         return x - origin[0]
 
     def triangles(self):
-        return sum(len(f) - 2 for _, faces, _, _, _ in self.parts for f in faces)
+        return sum(len(f) - 2 for part in self.parts for f in part[1])
 
 
 def mesh_object(name, model, mats):
-    verts, faces, face_uv, face_mat, face_smooth = [], [], [], [], []
+    verts, faces, face_uv, face_mat, face_smooth, face_family = [], [], [], [], [], []
     order = ["toy", "glass", "glow"]
     used = [k for k in order if any(p[3] == k for p in model.parts)]
-    for part_verts, part_faces, colour, kind, smooth in model.parts:
+    for part_verts, part_faces, colour, kind, smooth, family in model.parts:
         base = len(verts)
         verts += part_verts
         for f in part_faces:
@@ -207,6 +230,7 @@ def mesh_object(name, model, mats):
             face_uv.append(uv_of(colour))
             face_mat.append(used.index(kind))
             face_smooth.append(smooth)
+            face_family.append(family)
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], faces)
     for kind in used:
@@ -217,9 +241,12 @@ def mesh_object(name, model, mats):
         poly.use_smooth = face_smooth[poly.index]
         for loop in poly.loop_indices:
             uv.data[loop].uv = face_uv[poly.index]
+    surfaces.set_family(mesh, face_family)
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
+    if model.lod < 2:
+        surfaces.soften(obj)
     return obj
 
 
@@ -291,10 +318,13 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def produce(name, build, out_dir, report_dir, lods=(0, 1, 2), colliders=(), views=(), extra=None):
+def produce(name, build, out_dir, report_dir, lods=(0, 1, 2), colliders=(), views=(), extra=None,
+            category="prop", glass_alpha=GLASS_ALPHA, lod_heights=(0.25, 0.09, 0.01)):
     """Build every LOD, export FBX (with UCX_ boxes) and GLB, save the atlas, render review views, write report + manifest.
 
     colliders: [(size, centre)] boxes.  views: [(file_stem, camera_position, target, lens)].
+    category: building | prop | vegetation | vehicle | road | character (picks the triangle and material budget).
+    lod_heights: screen-height fractions below which LOD1, LOD2 and nothing are shown.
     """
     out_dir, report_dir = Path(out_dir), Path(report_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -336,6 +366,8 @@ def produce(name, build, out_dir, report_dir, lods=(0, 1, 2), colliders=(), view
     manifest = {"asset": name, "stage": "benchmark candidate: not production until the owner approves it", "units": "metres",
                 "files": [{"file": f.name, "bytes": f.stat().st_size, "sha256": sha256(f)} for f in files],
                 "triangles": levels, "materials": report["materials"],
+                "category": category, "glass_alpha": glass_alpha, "lod_screen_heights": list(lod_heights),
+                "colliders": len(hulls), "bounds_zup_m": report["bounds_zup_m"],
                 "provenance": "Generated by a script in ASSET_PIPELINE_RECIPES/benchmarks with Blender. "
                               "No external models, textures, fonts or AI generation."}
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")

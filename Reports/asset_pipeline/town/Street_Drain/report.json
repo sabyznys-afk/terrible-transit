@@ -1,0 +1,28 @@
+{
+ "asset": "Street_Drain",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 602,
+  "LOD1": 122,
+  "LOD2": 50
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.195,
+   -0.32,
+   0.0
+  ],
+  "max": [
+   0.195,
+   0.32,
+   0.032
+  ]
+ },
+ "colliders": 0,
+ "thinnest_part_m": 0.03,
+ "top_m": 0.032,
+ "placed_on": "road gutter, long side along the kerb"
+}

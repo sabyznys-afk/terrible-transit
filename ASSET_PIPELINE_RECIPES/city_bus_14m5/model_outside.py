@@ -78,12 +78,18 @@ def lamps(parts):
         head = parts[f"headlight_{side}"]
         outboard = 1 if x > 0 else -1
         head.box((0.42, 0.22, 0.05), (x, 0.84, F - 0.000), "off_white", r=0.02, seg=2)
-        head.torus(0.076, 0.013, (x - outboard * 0.065, 0.84, F + 0.026), "metal", axis="z", sides=18, section=6)
+        head.torus(0.076, 0.013, (x - outboard * 0.065, 0.84, F + 0.026), "metal", axis="z", sides=14, section=4)
         head.lathe([(0, 0.0), (0.066, 0.0), (0.066, 0.012), (0.045, 0.028), (0, 0.035)], (x - outboard * 0.065, 0.84, F + 0.014),
                    "lamp", axis="z", sides=16, kind="glow")
         head.box((0.085, 0.13, 0.026), (x + outboard * 0.115, 0.84, F + 0.028), "lamp_amber", r=0.012, kind="glow")
+        if State.lod < 2:
+            head.ring(rounded_rect(x - 0.232, x + 0.232, 0.707, 0.973, 0.085, 2), rounded_rect(x - 0.196, x + 0.196, 0.743, 0.937, 0.055, 2),
+                      F - 0.005, F + 0.037, "metal", chamfer=0.012)
         tail = parts[f"tail_light_{side}"]
         tx = x * 1.2
+        if State.lod < 2:
+            tail.ring(rounded_rect(tx - 0.11, tx + 0.11, 0.725, 1.375, 0.09, 2), rounded_rect(tx - 0.078, tx + 0.078, 0.757, 1.343, 0.06, 2),
+                      R + 0.005, R - 0.038, "metal", chamfer=0.012)
         tail.box((0.19, 0.62, 0.05), (tx, 1.05, R - 0.000), "off_white", r=0.022, seg=2)
         tail.box((0.12, 0.26, 0.036), (tx, 0.92, R - 0.028), "lamp_tail", r=0.016, kind="glow")
         tail.box((0.12, 0.13, 0.036), (tx, 1.15, R - 0.028), "lamp_amber", r=0.016, kind="glow")
@@ -122,7 +128,15 @@ def mirrors(parts):
         part.prism(outline, cz - 0.07, cz + 0.07, "teal", plane="xy", chamfer=0.035)
         part.prism(rounded_rect(cx - 0.072, cx + 0.072, cy - 0.205, cy + 0.205, 0.065, 4 if State.lod == 0 else 1),
                    cz - 0.078, cz - 0.066, "metal", plane="xy", chamfer=0.004)
-        part.box((0.13, 0.05, 0.016), (cx, cy - 0.18, cz + 0.062), "lamp_amber", r=0.0, kind="glow")
+        part.box((0.13, 0.05, 0.016), (cx, cy - 0.18, cz + 0.068), "lamp_amber", r=0.0, kind="glow")
+        if State.lod < 2:
+            part.ring(rounded_rect(cx - 0.084, cx + 0.084, cy - 0.218, cy + 0.218, 0.072, 1),
+                      rounded_rect(cx - 0.068, cx + 0.068, cy - 0.20, cy + 0.20, 0.06, 1),
+                      cz - 0.066, cz - 0.090, "rubber", chamfer=0.006)
+            part.box((0.022, 0.011, 0.02), (cx - s * 0.02, cy + 0.11, cz - 0.075), "paper", r=0)      # a glint
+            part.tube([(cx, cy - 0.24, cz), (cx, cy - 0.31, cz)], 0.018, "rubber", sides=6)
+            part.lathe([(0, -0.05), (0.064, -0.045), (0.075, 0.0), (0.062, 0.03), (0, 0.04)], (cx, cy - 0.37, cz), "teal", axis="z", sides=8)
+            part.lathe([(0, -0.072), (0.038, -0.064), (0.054, -0.048), (0, -0.046)], (cx, cy - 0.37, cz), "metal", axis="z", sides=8)
 
 
 def wipers(parts):
@@ -138,7 +152,7 @@ def wipers(parts):
 
 def arches(parts):
     trim = parts["wheel_arch_trims"]
-    n = 10 if State.lod == 0 else 8
+    n = 9 if State.lod == 0 else 7
     a0, a1 = math.radians(-20), math.radians(200)
     for z in AXLES.values():
         for sx in (-1, 1):
@@ -192,7 +206,7 @@ def body_details(parts):
             x = sx * (HALF_W + 0.001)
             n = 2
             lower.ring(rounded_rect(z0, z1, 0.60, 0.90, 0.05, n), rounded_rect(z0 + 0.016, z1 - 0.016, 0.616, 0.884, 0.035, n),
-                       0.0, 0.005, "teal_dark", chamfer=0.002, mapping=lambda p, d, x=x, s=sx: (x + s * d, p[1], p[0]))
+                       0.0, 0.005, "teal_dark", chamfer=0, mapping=lambda p, d, x=x, s=sx: (x + s * d, p[1], p[0]))
             lower.box((0.012, 0.03, 0.13), (x + sx * 0.004, 0.84, (z0 + z1) / 2), "metal", r=0.004)
         for sx in (-1, 1):
             for z in (-6.55, -3.0, -0.9, 3.0, 5.35):
@@ -205,6 +219,20 @@ def body_details(parts):
     for x in (-1.0, 1.0):
         for z0, z1 in ((-1.7, 2.8), (4.65, 6.75)):
             upper.box((0.07, 0.022, z1 - z0), (x, ROOF + 0.006, (z0 + z1) / 2), "off_white", r=0.009)
+    # marker lamps at the four corners of the roof edge, two roof vents and a radio aerial
+    for sx in (-1, 1):
+        for z, colour in ((HALF_L - 0.42, "lamp_amber"), (-HALF_L + 0.42, "lamp_tail")):
+            upper.box((0.075, 0.045, 0.17), (sx * (HALF_W - 0.075), ROOF - 0.022, z), "metal", r=0.016)
+            upper.box((0.055, 0.04, 0.12), (sx * (HALF_W - 0.060), ROOF + 0.002, z), colour, r=0.018, kind="glow")
+    for z in (1.55, 5.75):
+        upper.prism(rounded_rect(-0.42, 0.42, z - 0.30, z + 0.30, 0.12, 2), ROOF - 0.01, ROOF + 0.05, "off_white", plane="xz",
+                    chamfer=0.022, low_edge=False, caps=(False, True))
+        for k in range(3):
+            upper.box((0.52, 0.016, 0.05), (0, ROOF + 0.05, z - 0.13 + k * 0.13), "slate", r=0)
+    upper.cyl(0.07, 0.05, (-0.72, ROOF + 0.02, 6.35), "slate_dark", sides=10)
+    upper.tube([(-0.72, ROOF + 0.03, 6.35), (-0.72, ROOF + 0.36, 6.20)], 0.016, "rubber", sides=5)
+    upper.ball(0.032, (-0.72, ROOF + 0.36, 6.20), "amber", sides=8, rings=4)
+
     # door tracks and steps
     for door in D["doors"]:
         band.box((0.03, 0.065, door["width"] + 0.06), (HALF_W + 0.001, DOOR_TOP + 0.04, door["z"]), "metal_dark", r=0.01)
@@ -231,17 +259,24 @@ def wheels(parts):
                              solid=False, hint=lambda c, s=sx: (s, 0, 0))
             rim = parts[f"wheel_{axle}{side}_rim"]
             # profile measured outward from the axle centre plane
-            shape = [(0, -0.10), (0.255, -0.10), (0.262, 0.12), (0.264, 0.138), (0.236, 0.142), (0.218, 0.105), (0.17, 0.072),
-                     (0.11, 0.082), (0.092, 0.118), (0.075, 0.126), (0, 0.128)]
+            # the dish stays outside x = 1.09 + 0.09: the cabin's inner wall runs behind the wheel at x = 1.18
+            shape = [(0, -0.10), (0.255, -0.10), (0.262, 0.12), (0.264, 0.138), (0.236, 0.142), (0.218, 0.116), (0.17, 0.100),
+                     (0.11, 0.104), (0.092, 0.122), (0.075, 0.128), (0, 0.130)]
             if State.lod:
-                shape = [(0, -0.10), (0.255, -0.10), (0.264, 0.138), (0.22, 0.10), (0.08, 0.10), (0, 0.12)]
+                shape = [(0, -0.10), (0.255, -0.10), (0.264, 0.138), (0.22, 0.108), (0.08, 0.108), (0, 0.125)]
             rim.lathe([(r, sx * h) for r, h in shape], centre, "metal", axis="x", sides=hub)
-            rim.lathe([(r, sx * h) for r, h in [(0, 0.12), (0.062, 0.12), (0.055, 0.137), (0, 0.142)]], centre, "amber", axis="x", sides=12)
+            rim.lathe([(r, sx * h) for r, h in [(0, 0.12), (0.058, 0.12), (0.052, 0.142), (0.030, 0.153), (0, 0.156)]], centre,
+                      "amber", axis="x", sides=10)
             if State.lod == 0:
-                for i in range(5):
-                    a = math.pi * 2 * i / 5 + math.pi / 2
-                    rim.cyl(0.033, 0.012, (sx * (1.09 + 0.076), WHEEL_R + 0.180 * math.sin(a), z + 0.180 * math.cos(a)), "slate_dark",
-                            axis="x", sides=6, bevel=0)
+                for i in range(6):                              # hand holes, flat on the dish
+                    a = math.pi * i / 3 + math.pi / 2
+                    rim.add([(sx * (1.09 + 0.108 + max(0.0, rr - 0.17) * 0.35), WHEEL_R + rr * math.sin(a + da), z + rr * math.cos(a + da))
+                             for rr, da in ((0.140, 0.0), (0.160, -0.20), (0.196, -0.17), (0.210, 0.0), (0.196, 0.17), (0.160, 0.20))],
+                            [[0, 1, 2, 3, 4, 5]], "slate_dark", solid=False, hint=lambda c, s=sx: (s, 0, 0))
+                for i in range(8):                              # wheel nuts round the cap
+                    a = math.pi * i / 4
+                    rim.lathe([(0.020, 0.0), (0.013, sx * 0.024), (0, sx * 0.026)],
+                              (sx * (1.09 + 0.116), WHEEL_R + 0.090 * math.sin(a), z + 0.090 * math.cos(a)), "metal_dark", axis="x", sides=5)
 
 
 # ------------------------------------------------------------------ roof
@@ -253,7 +288,7 @@ def roof(parts):
     rr = 0.035
     top = ROOF + walk["rail"] + 0.025 - rr
     x0, x1, z0, z1 = walk["x0"] - 0.02, walk["x1"] + 0.02, walk["z0"], walk["z1"]
-    rails.tube([(x0, top, z1), (x0, top, z0), (x1, top, z0), (x1, top, z1)], rr, "yellow", sides=10, fillet=0.18, fillet_steps=4)
+    rails.tube([(x0, top, z1), (x0, top, z0), (x1, top, z0), (x1, top, z1)], rr, "yellow", sides=8, fillet=0.18, fillet_steps=3)
     for z in (z0 + 0.20, z1):
         for x in (x0, x1):
             rails.cyl(0.034, top - ROOF, (x, (ROOF + top) / 2, z), "yellow", sides=8, bevel=0)
@@ -292,6 +327,13 @@ def roof(parts):
     for dz in (-s["l"] / 2 + 0.02, s["l"] / 2 - 0.02):
         rack.box((s["w"], 0.035, 0.04), (s["x"], base + 0.125, s["z"] + dz), "slate_dark", r=0.012)
 
+    rack.box((s["w"] - 0.02, 0.17, 0.045), (s["x"], base + 0.12, s["z"] + s["l"] / 2 - 0.02), "wood", r=0.018)
+    rack.box((s["w"] - 0.02, 0.17, 0.045), (s["x"], base + 0.12, s["z"] - s["l"] / 2 + 0.02), "wood", r=0.018)
+    for dx in (-s["w"] / 2, s["w"] / 2):
+        for dz in (-s["l"] / 2 + 0.02, s["l"] / 2 - 0.02):
+            rack.cyl(0.034, 0.22, (s["x"] + dx, base + 0.12, s["z"] + dz), "slate_dark", sides=8)
+            rack.ball(0.042, (s["x"] + dx, base + 0.235, s["z"] + dz), "amber", sides=8, rings=4)
+
     # the rail luggage is strapped to: rack-coloured, so that only the guard rail reads as a railing; the grip where
     # the roof operator works is yellow (something you can hold)
     s = solids["rack_rail"]
@@ -313,10 +355,10 @@ def roof(parts):
         z = rack_s["z"] - rack_s["l"] / 2 + 0.34 + i * 0.58
         bag = parts[f"roof_bag_{i + 1}"]
         x = rack_s["x"]
-        bag.box((w, ht, l), (x, base + ht / 2, z), colour, r=0.07, seg=2)
+        bag.box((w, ht, l), (x, base + ht / 2, z), colour, r=0.07)
         if State.lod == 0:
             for dz in (-l * 0.26, l * 0.26):
-                bag.box((w + 0.012, ht + 0.012, 0.05), (x, base + ht / 2, z + dz), strap, r=0.022)
+                bag.box((w + 0.012, ht + 0.012, 0.05), (x, base + ht / 2, z + dz), strap, r=0)
                 bag.box((0.035, 0.04, 0.062), (x + w / 2 + 0.006, base + ht * 0.62, z + dz), "metal", r=0.008)
             bag.tube([(x - 0.08, base + ht - 0.005, z), (x - 0.07, base + ht + 0.035, z), (x + 0.07, base + ht + 0.035, z),
                       (x + 0.08, base + ht - 0.005, z)], 0.016, "rubber", sides=6, fillet=0.03)
@@ -330,11 +372,11 @@ def roof(parts):
     if State.lod < 2:
         for x in (-0.46, 0.46):
             unit.cyl(0.30, 0.008, (x, yb - 0.001, s["z"] - 0.08), "slate_dark", sides=16, bevel=0)
-            unit.torus(0.30, 0.012, (x, yb - 0.008, s["z"] - 0.08), "metal", sides=16, section=4)
+            unit.torus(0.30, 0.012, (x, yb + 0.004, s["z"] - 0.08), "metal", sides=12, section=3)
             for i in range(4):
                 a = math.pi * i / 4
-                unit.box((0.58, 0.006, 0.022), (x, yb - 0.003, s["z"] - 0.08), "metal", r=0.002, rot=RY(math.degrees(a)))
-            unit.cyl(0.07, 0.012, (x, yb - 0.006, s["z"] - 0.08), "amber", sides=12)
+                unit.box((0.58, 0.008, 0.045), (x, yb + 0.006, s["z"] - 0.08), "metal", r=0, rot=RY(math.degrees(a)))
+            unit.cyl(0.07, 0.024, (x, yb + 0.010, s["z"] - 0.08), "amber", sides=10)
         for sx in (-1, 1):
             for i in range(4):
                 unit.box((0.012, 0.026, 0.14), (sx * (s["w"] / 2 + 0.001), ROOF + 0.085, za + 0.22 + i * 0.22), "slate_dark", r=0.005)

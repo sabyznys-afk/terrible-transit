@@ -16,18 +16,21 @@ Run them in that order. Budgets and expected sizes are in `Tools/AssetPipeline/a
 
 ## 2. Results for the four benchmarks
 
-| Asset | LOD0 / 1 / 2 triangles (Blender) | Materials | Colliders | Unity checks |
+Latest verified run (2026-12-13 on `agent/G/G01-visual-renaissance`): `BenchmarkBuilder.RunAll` exited `0` (`failedChecks: 0`, `consoleErrorsDuringImport: []`) and `validate_assets.py --lod-copies` exited `0` (`4/4` pass, `unity=yes`).
+
+| Asset | LOD0 / 1 / 2 triangles (Unity & Blender) | Materials | Colliders | Unity checks |
 |---|---|---|---|---|
-| 14.5 m city bus | 56,665 / 25,177 / 8,747 | 3 | 70 | 15 of 15 |
-| Passenger "gertrude" | 3,852 / 1,871 / 646 (3,906 / 1,899 / 690 with the larger hair and face) | 1 | 0 (by design) | 15 of 15 |
-| Building bay (and two shop variants) | 2,978 / 717 / 40 | 3 | 1 | 15 of 15 |
-| Bus stop (six props) | 2,970 / 1,090 / 526, largest prop 780 | 3 | 9 | 15 of 15 |
+| 14.5 m city bus | 48,761 / 25,761 / 7,791 | 3 | 70 | 15 of 15 |
+| Passenger "gertrude" | 3,848 / 1,871 / 646 | 1 | 0 (by design) | 15 of 15 |
+| Building bay (and two shop variants) | 2,999 / 650 / 34 | 3 | 2 | 15 of 15 |
+| Bus stop (six props) | 3,576 / 1,188 / 566 | 3 | 9 | 15 of 15 |
 
 The Unity checks cover: prefab import, object presence, scale, size to 1 cm, pivot, facing, URP materials, material and
 triangle budgets per LOD, LOD switch order, colliders present and hit by a ray, humanoid rig. The variants share the
-bay's recipe; they are placed in the scene but not checked one by one.
+bay's recipe; they are placed in the scene (`TT_Benchmarks.unity` also includes the 8 Crew prefabs and 55 Town assets)
+but not checked one by one.
 
-The bus passes the hard limit (60,000) and misses the art target of 40,000.
+The bus passes the hard limit (60,000) and remains above the art target of 40,000.
 
 ## 3. Defects the pipeline caught
 
@@ -47,24 +50,29 @@ A generated or imported file was not enough in any of these cases.
 
 ## 4. Performance and regression tests
 
-Development player build, muted, 1920x1080, RTX 4060 and i5-12400F, 40 passengers in the scene
-(`performance.json`). Nothing was measured on a weaker PC.
+Development player build (`TTBenchmarks.exe`), muted, fullscreen `3440x1440` (native display), RTX 4060 and i5-12400F, 40 passengers + 8 crew + 55-module town showcase (`performance.json`, 2026-12-13). Nothing was measured on a weaker PC, and a 1080p baseline has not been re-run yet after the Town showcase expansion.
 
-| View | Median | 95th percentile | Worst |
-|---|---|---|---|
-| Chase camera | 3.24 ms | 3.97 ms | 4.69 ms |
-| Cabin | 3.42 ms | 4.15 ms | 4.71 ms |
-| Stop with the crowd | 3.39 ms | 4.02 ms | 4.61 ms |
+| View (Weather) | Median | 95th percentile | Worst | SetPass | Triangles | Memory |
+|---|---|---|---|---|---|---|
+| `gameplay_chase` (sunny) | 19.12 ms | 20.52 ms | 105.01 ms | 36 | 1,459,074 | 1,130 MB |
+| `cabin_first_person` (sunny) | 15.85 ms | 17.76 ms | 26.25 ms | 37 | 969,550 | 1,232 MB |
+| `stop_with_crowd` (sunny) | 19.35 ms | 21.39 ms | 31.72 ms | 37 | 1,258,085 | 1,253 MB |
+| `street_long` (sunny) | 14.48 ms | 32.04 ms | 61.53 ms | 39 | 1,128,774 | 1,266 MB |
+| `gameplay_chase_rain` (rain) | 16.40 ms | 20.51 ms | 25.07 ms | 37 | 1,384,633 | 1,271 MB |
+| `street_long_rain` (rain) | 13.42 ms | 16.54 ms | 37.73 ms | 40 | 1,050,458 | 1,285 MB |
+| `gameplay_chase_fog` (fog) | 26.78 ms | 28.47 ms | 64.43 ms | 36 | 2,015,682 | 1,348 MB |
 
-At most 441,939 triangles, 14 SetPass calls and 704 MB. The batch counter read 0, so batches were not measured.
+`batches` and `drawCalls` reported `null` (`ProfilerRecorder` returned 0 in the standalone player, so batches/drawCalls were not measured). `gameplay_chase` and `gameplay_chase_fog` exceed the 16.6 ms / 1.5M triangle targets at `3440x1440`.
+
+Previous regression checks on `agent/G/G01-benchmarks` (`2c1bbea3`):
 
 | Check | Result |
 |---|---|
 | EditMode tests | 598 passed, 0 failed, 1 skipped |
 | PlayMode tests | 156 of 156 on the second run |
-| Windows player build | exit 0 |
+| Windows player build | exit 0 (`TTBenchmarks.exe` rebuilt and run on 2026-12-13) |
 | `net_smoke.py`, with and without 5 % loss | pass |
-| `Tools/Validation/run_all.py` | all listed checks pass |
+| `Tools/Validation/run_all.py` | 7/7 pass on 2026-12-13 (incl. 52/52 `.NET` contract tests) |
 
 The first PlayMode run had one failure:
 `CrewWalkPlayModeTests.Doors_Let_Crew_Out_Only_While_Open_And_A_Departing_Bus_Has_Them_Back_Inside` timed out 6 mm short of

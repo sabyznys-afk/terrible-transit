@@ -7,75 +7,75 @@
  "files": [
   {
    "file": "BM_BusStop.fbx",
-   "bytes": 200684,
-   "sha256": "31f46bf30339eb61980ac4e4ee8e7976193cbdfb8a2cb5ae51e08b452617b87e"
+   "bytes": 268540,
+   "sha256": "3d0e33157dbc0b25d8a384c09bca40db0fde06d19e24cfa5f67e4bba577d8ba2"
   },
   {
    "file": "BM_BusStop_Shelter.fbx",
-   "bytes": 67228,
-   "sha256": "88a9845c5a49802f16f95c36054ed6d50cd9c5a59864143cbb05f1d2fee8b413"
+   "bytes": 78652,
+   "sha256": "464638b7c20b72e75ee454123f16ca559ed5cbdcd89700bbbb9496d9598c099b"
   },
   {
    "file": "BM_BusStop_Sign.fbx",
-   "bytes": 49740,
-   "sha256": "118b61c7974208aef3dfdd951142857df6b3808e64ad325fd3caa4f27bf4875e"
+   "bytes": 69980,
+   "sha256": "2097a2416c836ba541dd34ee838571cd5e9787a946b4e70ac69e16b830b6a480"
   },
   {
    "file": "BM_BusStop_Bench.fbx",
-   "bytes": 42956,
-   "sha256": "907b504e35cf924aa82fed6b3cf120640ba22b11436e7cd2e4538d8c9a2f8b94"
+   "bytes": 53884,
+   "sha256": "38f7f41f4c87f6a34aa5ad7fa045cf3da8c2034dfabfeff7e073b8105378f23f"
   },
   {
    "file": "BM_BusStop_Bin.fbx",
-   "bytes": 43516,
-   "sha256": "5d02617f217b23e5b69d102d6af326f8b1f6b73d0ea91f6d8970495fb4a72fbb"
+   "bytes": 58492,
+   "sha256": "ca21f1959e67ee3511c2f64555a771fd924a63767bc67886928454fb272d6a23"
   },
   {
    "file": "BM_BusStop_Board.fbx",
-   "bytes": 44044,
-   "sha256": "312d5a6ec47364d33d2eb354a2771fcbbe8d9fbb6d18689386db8910fe54d2b8"
+   "bytes": 53036,
+   "sha256": "616e1fa107fc1ffeba3141a9669c321d128a9693ffae95713e4dde7ac7eb3ab3"
   },
   {
    "file": "BM_BusStop_Paving.fbx",
-   "bytes": 31500,
-   "sha256": "ea84398e21de188260c07c15d761ccf5cb687f9999d68f8a80192bae2e877cd2"
+   "bytes": 35100,
+   "sha256": "150a69aa43657fffaacc44d1fdcba3ea96df713574713f3d51d1122e9a7c70f5"
   },
   {
    "file": "tt_toybox_palette.png",
-   "bytes": 7538,
-   "sha256": "d4e3a3a659fe4a5a3596e8505ae841074f522c468555a9f541b5779a15602dfb"
+   "bytes": 8691,
+   "sha256": "bf6e43b5d3fdc3a62603494f31c83d30424473d554ee128f7827e99d7dfa355c"
   }
  ],
  "triangles": {
-  "LOD0": 2970,
-  "LOD1": 1090,
-  "LOD2": 526
+  "LOD0": 3576,
+  "LOD1": 1188,
+  "LOD2": 566
  },
  "props": {
   "Shelter": {
-   "LOD0": 780,
-   "LOD1": 258,
-   "LOD2": 206
+   "LOD0": 796,
+   "LOD1": 236,
+   "LOD2": 198
   },
   "Sign": {
-   "LOD0": 540,
-   "LOD1": 164,
-   "LOD2": 140
+   "LOD0": 716,
+   "LOD1": 255,
+   "LOD2": 196
   },
   "Bench": {
-   "LOD0": 532,
-   "LOD1": 188,
+   "LOD0": 628,
+   "LOD1": 204,
    "LOD2": 48
   },
   "Bin": {
-   "LOD0": 404,
-   "LOD1": 198,
+   "LOD0": 662,
+   "LOD1": 241,
    "LOD2": 12
   },
   "Board": {
-   "LOD0": 482,
-   "LOD1": 178,
-   "LOD2": 88
+   "LOD0": 542,
+   "LOD1": 148,
+   "LOD2": 80
   },
   "Paving": {
    "LOD0": 232,

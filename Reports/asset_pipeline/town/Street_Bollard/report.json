@@ -1,0 +1,26 @@
+{
+ "asset": "Street_Bollard",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 504,
+  "LOD1": 196,
+  "LOD2": 104
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.15,
+   -0.1462,
+   0.0
+  ],
+  "max": [
+   0.15,
+   0.1462,
+   1.042
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 1000000000.0
+}

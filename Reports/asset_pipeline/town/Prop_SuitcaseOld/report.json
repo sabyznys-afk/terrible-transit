@@ -1,0 +1,31 @@
+{
+ "asset": "Prop_SuitcaseOld",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 712,
+  "LOD1": 244
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.428,
+   -0.1665,
+   0.0
+  ],
+  "max": [
+   0.428,
+   0.1665,
+   0.708
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "thinnest_note": "least width of each modelled solid; glass panes excluded",
+ "size_zup_m": [
+  0.856,
+  0.333,
+  0.708
+ ]
+}

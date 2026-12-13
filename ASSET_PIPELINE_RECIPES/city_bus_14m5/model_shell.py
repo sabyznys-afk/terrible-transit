@@ -205,12 +205,14 @@ def shell(parts):
     extra = [OUTER.s("front", c) for c in (-1.2, 1.2)] + [OUTER.s("rear", c) for c in (-1.02, 1.02)]
     for side in ("right", "left"):
         extra += [OUTER.s(side, c) for c in (-7.1, 6.4)]
+    s_values = breakpoints(OUTER, extra, corner)
+    arches = []
     for z in AXLES.values():
         n = 10 if State.lod == 0 else 6 if State.lod == 1 else 4
         for k in range(n + 1):
             c = z - ARCH_R * math.cos(math.pi * k / n)
-            extra += [OUTER.s("right", c), OUTER.s("left", c)]
-    s_values = breakpoints(OUTER, extra, corner)
+            arches += [OUTER.s("right", c), OUTER.s("left", c)]
+    skirt = breakpoints(OUTER, extra + arches, corner)
     y_values = [BELLY, FLOOR, 0.98, 1.10, 1.16, WINDOW_Y[0], 1.90, REAR_WINDOW[1], WINDOW_Y[1], 2.44, 2.45, DOOR_TOP, 2.52, ROOF - RIM]
     holes = [(lo, hi, y0, y1) for wall, c0, c1, y0, y1, _ in openings() for lo, hi in s_spans(OUTER, wall, c0, c1)]
 
@@ -237,7 +239,8 @@ def shell(parts):
             return stripe, "amber", None
         return upper, "off_white", None
 
-    wall_grid(OUTER, s_values, y_values, holes, paint, floor=arch_floor, splits=(0.98, 1.10, 1.16, 2.44, ROOF - RIM))
+    wall_grid(OUTER, skirt, [v for v in y_values if v <= 0.98], holes, paint, floor=arch_floor, splits=(0.98,))
+    wall_grid(OUTER, s_values, [v for v in y_values if v >= 0.98], holes, paint, splits=(0.98, 1.10, 1.16, 2.44, ROOF - RIM))
 
     # the wall seen from inside: hidden behind the lining, it closes the wall in the open-topped views
     sill = WINDOW_Y[0] - 0.004
@@ -447,15 +450,17 @@ def window_frames(parts):
     band, lining = parts["body_window_band"], parts["interior_lining"]
     for side in ("right", "left"):
         for z0, z1 in WINDOWS[side]:
-            surround(band, side, z0, z1, *WINDOW_Y, [(0.045, -0.004, "metal"), (0.038, 0.016, "metal"), (0.004, 0.016, "metal"),
-                                                     (0.002, 0.006, "rubber"), (0.002, -0.004, None)], 0.09,
+            surround(band, side, z0, z1, *WINDOW_Y, [(0.045, -0.004, "metal"), (0.036, 0.030, "metal"), (0.008, 0.030, "rubber"), (0.002, -0.004, None)], 0.09,
                      steps=2)        # at every level: a one-step corner would cut inside the square corner of the hole
-            if State.lod < 2:
+            if State.lod < 2:                  # the bar of the hopper window: depth on a long row of panes
+                sx = 1 if side == "right" else -1
+                band.box((0.034, 0.034, z1 - z0 - 0.01), (sx * (HALF_W - 0.026), 2.07, (z0 + z1) / 2), "metal", r=0)
+                band.box((0.022, 0.034, 0.16), (sx * (HALF_W - 0.008), 2.035, (z0 + z1) / 2), "rubber", r=0)
                 frame(lining, INNER, side, z0, z1, *WINDOW_Y, "slate", 0.014, 0.0, grow=0.035, shrink=0.032, radius=0.14, inward=True)
     half, y0, y1 = WINDSCREEN
     # corner radius 0.12: the rounded loop still covers the square corners of the hole (0.12 * sqrt 2 < 0.12 + 0.058)
-    surround(band, "front", -half, half, y0, y1, [(0.058, -0.006, "metal"), (0.052, 0.018, "metal"), (0.040, 0.026, "metal"),
-                                                  (0.014, 0.026, "rubber"), (-0.004, 0.022, "rubber"), (-0.012, 0.010, "rubber"),
+    surround(band, "front", -half, half, y0, y1, [(0.058, -0.006, "metal"), (0.052, 0.024, "metal"), (0.038, 0.036, "metal"),
+                                                  (0.014, 0.036, "rubber"), (-0.004, 0.028, "rubber"), (-0.012, 0.010, "rubber"),
                                                   (-0.012, -0.006, "rubber")], 0.12)
     half, y0, y1 = REAR_WINDOW
     surround(band, "rear", -half, half, y0, y1, [(0.048, -0.004, "metal"), (0.040, 0.018, "metal"), (0.006, 0.018, "metal"),
@@ -533,7 +538,7 @@ def doors(parts):
             zc = door["z"] + direction * half / 2
             z0, z1 = zc - (half - 0.006) / 2, zc + (half - 0.006) / 2
             y0, y1 = FLOOR + 0.02, top - 0.02
-            n = 3 if State.lod == 0 else 1
+            n = 2 if State.lod == 0 else 1
             outer = rounded_rect(z0, z1, y0, y1, 0.025, n)
             inner = rounded_rect(z0 + 0.075, z1 - 0.075, 1.17, y1 - 0.13, 0.11, n)
             # both faces of the leaf, each a chamfered ring open toward the other
@@ -546,7 +551,7 @@ def doors(parts):
             # rubber seals: around the window and down the meeting edge
             if State.lod < 2:
                 part.ring(rounded_rect(z0 + 0.055, z1 - 0.055, 1.15, y1 - 0.11, 0.12, n), inner, 0.012, 0.0205, "rubber",
-                          chamfer=0.004, mapping=lambda p, d: (x + d, p[1], p[0]))
+                          chamfer=0, mapping=lambda p, d: (x + d, p[1], p[0]))
                 meet = door["z"] + direction * 0.012
                 part.box((0.03, y1 - y0, 0.022), (x + 0.0075, (y0 + y1) / 2, meet), "rubber", r=0.008)
                 hinge = door["z"] + direction * (half - 0.012)
@@ -555,6 +560,26 @@ def doors(parts):
             part.cyl(0.022, 0.70, (x - 0.055, 1.30, hz), "yellow", sides=8, bevel=0.012)
             for y in (0.99, 1.61):
                 part.cyl(0.018, 0.045, (x - 0.036, y, hz), "metal", axis="x", sides=8)
+            # push button outside, and the pivot shoes the leaf turns on
+            bz = door["z"] + direction * 0.13
+            part.cyl(0.050, 0.018, (x + 0.024, 0.83, bz), "metal", axis="x", sides=10)
+            part.cyl(0.033, 0.026, (x + 0.030, 0.83, bz), "screen", axis="x", sides=10, kind="glow")
+            if State.lod < 2:
+                hinge = door["z"] + direction * (half - 0.05)
+                for y in (y0 + 0.09, y1 - 0.09):
+                    part.cyl(0.036, 0.07, (x - 0.045, y, hinge), "metal", sides=8)
+                    part.box((0.02, 0.045, 0.16), (x - 0.028, y, hinge - direction * 0.08), "metal_dark", r=0)
+    # the drive above each door: housing, air cylinder, link rods and a status lamp
+    band = parts["body_window_band"]
+    if State.lod < 2:
+        for door in D["doors"]:
+            z, w = door["z"], door["width"]
+            band.box((0.09, 0.11, w + 0.06), (IN_W - 0.047, DOOR_TOP + 0.085, z), "slate", r=0.028)
+            band.cyl(0.028, w * 0.55, (IN_W - 0.115, DOOR_TOP + 0.075, z - 0.08), "metal", axis="z", sides=8)
+            band.cyl(0.014, w * 0.30, (IN_W - 0.115, DOOR_TOP + 0.075, z + 0.33), "metal_dark", axis="z", sides=6)
+            band.cyl(0.026, 0.018, (IN_W - 0.098, DOOR_TOP + 0.11, z + 0.50), "lamp_amber", axis="x", sides=8, kind="glow")
+            for dz in (-w / 2 + 0.07, w / 2 - 0.07):
+                band.box((0.05, 0.08, 0.07), (IN_W - 0.11, DOOR_TOP + 0.04, z + dz), "metal_dark", r=0.014)
     mid = D["doors"][1]
     ramp = parts["ramp_middle"]
     ramp.box((0.44, 0.03, 1.10), (0.92, FLOOR - 0.02, mid["z"]), "slate", r=0.008)

@@ -116,10 +116,18 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3367134637504830853, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3662242123706337898, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: b0054e4c34bb37d46ba6d929cb7a9b1f, type: 2}
+    - target: {fileID: 3766115433244370038, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3861802985049856482, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -145,6 +153,22 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7913776974344899792, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b0054e4c34bb37d46ba6d929cb7a9b1f, type: 2}
+    - target: {fileID: 8119917062908316957, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8119917062908316957, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b0054e4c34bb37d46ba6d929cb7a9b1f, type: 2}
+    - target: {fileID: 8751271260662378305, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8751271260662378305, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: b0054e4c34bb37d46ba6d929cb7a9b1f, type: 2}
@@ -178,9 +202,19 @@ SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -6716684611345708690, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
   m_PrefabInstance: {fileID: 2826517696115447055}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &685595813701912714 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3367134637504830853, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+  m_PrefabInstance: {fileID: 2826517696115447055}
+  m_PrefabAsset: {fileID: 0}
 --- !u!137 &1346065586104405229 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 3861802985049856482, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+  m_PrefabInstance: {fileID: 2826517696115447055}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1403470337809887609 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3766115433244370038, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
   m_PrefabInstance: {fileID: 2826517696115447055}
   m_PrefabAsset: {fileID: 0}
 --- !u!137 &1579403444671487845 stripped
@@ -220,8 +254,8 @@ MonoBehaviour:
   FaceCalm: {fileID: 8234415298661656159}
   FaceAngry: {fileID: 8998470461228364721}
   FaceAsleep: {fileID: 3482252226746668082}
-  FaceDelighted: {fileID: 0}
-  FaceScared: {fileID: 0}
+  FaceDelighted: {fileID: 685595813701912714}
+  FaceScared: {fileID: 1403470337809887609}
   HairA:
   - {fileID: 5069366866463635849}
   - {fileID: 6778344717173256588}
@@ -237,6 +271,8 @@ MonoBehaviour:
   - {fileID: 3011263383957338425}
   - {fileID: 7629166392097185433}
   - {fileID: 8644218560146879439}
+  - {fileID: 6311358725174695954}
+  - {fileID: 6794537683072629326}
   - {fileID: 427916940841393249}
   - {fileID: 5398317202219686367}
   - {fileID: 9108203709416893346}
@@ -257,8 +293,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3168466023277668446}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 0.8976155, z: -0.08006665}
-  m_Size: 1.9573531
+  m_LocalReferencePoint: {x: 0, y: 0.8490578, z: 0.039377913}
+  m_Size: 2.0818388
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -270,6 +306,8 @@ LODGroup:
     - renderer: {fileID: 3011263383957338425}
     - renderer: {fileID: 7629166392097185433}
     - renderer: {fileID: 8644218560146879439}
+    - renderer: {fileID: 6311358725174695954}
+    - renderer: {fileID: 6794537683072629326}
     - renderer: {fileID: 427916940841393249}
     - renderer: {fileID: 1346065586104405229}
     - renderer: {fileID: 2370989156656403648}
@@ -283,6 +321,8 @@ LODGroup:
     - renderer: {fileID: 3011263383957338425}
     - renderer: {fileID: 7629166392097185433}
     - renderer: {fileID: 8644218560146879439}
+    - renderer: {fileID: 6311358725174695954}
+    - renderer: {fileID: 6794537683072629326}
   - screenRelativeHeight: 0.008
     fadeTransitionWidth: 0
     renderers:
@@ -337,6 +377,11 @@ SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -1506459957193233665, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
   m_PrefabInstance: {fileID: 2826517696115447055}
   m_PrefabAsset: {fileID: 0}
+--- !u!137 &6311358725174695954 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8119917062908316957, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+  m_PrefabInstance: {fileID: 2826517696115447055}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &6357466713427250476 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 9152313437603403811, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
@@ -345,6 +390,11 @@ GameObject:
 --- !u!1 &6778344717173256588 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8730309538207556739, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
+  m_PrefabInstance: {fileID: 2826517696115447055}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &6794537683072629326 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8751271260662378305, guid: 177d4664a23776a48a01899db0bd7955, type: 3}
   m_PrefabInstance: {fileID: 2826517696115447055}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &7289732347921762029 stripped

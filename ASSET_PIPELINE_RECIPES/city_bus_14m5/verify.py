@@ -46,7 +46,12 @@ def inside():
     visible = lambda nodes, level: [n for k, n in nodes.items() if not k.startswith("UCX_") and lod(k) == level]
     failures, out = [], {}
 
-    out["missing_nodes"] = sorted(set(old) - set(new))
+    # interior parts have no LOD2 node: CityBus14Builder never shows them at that distance
+    dropped = {n for n in old if n.endswith("_LOD2") and n.startswith(INTERIOR)}
+    out["missing_nodes"] = sorted(set(old) - set(new) - dropped)
+    stray = sorted(n for n in new if n.endswith("_LOD2") and n.startswith(INTERIOR))
+    if stray:
+        failures.append("interior LOD2 meshes exported: " + ", ".join(stray[:4]))
     out["added_nodes"] = sorted(n for n in set(new) - set(old) if lod(n) == 0)
     if out["missing_nodes"]:
         failures.append("nodes missing")

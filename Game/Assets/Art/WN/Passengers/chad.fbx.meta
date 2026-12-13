@@ -274,42 +274,42 @@ ModelImporter:
     - name: ShoulderL
       parentName: 
       position: {x: -0.057, y: 0.20933336, z: 0.0021379758}
-      rotation: {x: -0.4828268, y: 0.48282602, z: 0.51660347, w: 0.5166025}
-      scale: {x: 0.99999994, y: 1, z: 0.99999994}
+      rotation: {x: -0.48282647, y: 0.4828263, z: 0.5166031, w: 0.51660293}
+      scale: {x: 0.9999998, y: 0.9999998, z: 0.99999994}
     - name: UpperArmL
       parentName: 
-      position: {x: 8.381882e-10, y: 0.23043199, z: 8.940695e-10}
-      rotation: {x: 0, y: -0.000000018626451, z: -0, w: 1}
+      position: {x: 0.0000000017881341, y: 0.22579601, z: 8.940697e-10}
+      rotation: {x: -5.2939566e-23, y: -0.000000014901161, z: -3.5527137e-15, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: LowerArmL
       parentName: 
-      position: {x: -0, y: 0.285, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
+      position: {x: 0.0000000018626427, y: 0.28500006, z: 1.7881385e-10}
+      rotation: {x: -3.1554436e-30, y: -8.881784e-16, z: -3.5527137e-15, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: HandL
       parentName: 
-      position: {x: -0, y: 0.2565, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
+      position: {x: 0.0000000018626451, y: 0.25650007, z: 1.7881385e-10}
+      rotation: {x: 0, y: -2.646978e-23, z: -3.5527137e-15, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: ShoulderR
       parentName: 
       position: {x: 0.057, y: 0.20933336, z: 0.0021379758}
-      rotation: {x: -0.4828268, y: -0.48282602, z: -0.51660347, w: 0.5166025}
-      scale: {x: 0.99999994, y: 1, z: 0.99999994}
+      rotation: {x: -0.48282647, y: -0.4828263, z: -0.5166031, w: 0.51660293}
+      scale: {x: 0.9999998, y: 0.9999998, z: 0.99999994}
     - name: UpperArmR
       parentName: 
-      position: {x: -8.381882e-10, y: 0.23043199, z: 8.940695e-10}
-      rotation: {x: 0, y: 0.000000018626451, z: -0, w: 1}
+      position: {x: -0.0000000017881341, y: 0.22579601, z: 8.940697e-10}
+      rotation: {x: -5.2939566e-23, y: 0.000000014901161, z: 3.5527137e-15, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: LowerArmR
       parentName: 
-      position: {x: -0, y: 0.285, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
+      position: {x: -0.0000000018626427, y: 0.28500006, z: 1.7881385e-10}
+      rotation: {x: -3.1554436e-30, y: 8.881784e-16, z: 3.5527137e-15, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: HandR
       parentName: 
-      position: {x: -0, y: 0.2565, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
+      position: {x: -0.0000000018626451, y: 0.25650007, z: 1.7881385e-10}
+      rotation: {x: 0, y: 2.646978e-23, z: 3.5527137e-15, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: UpperLegL
       parentName: 
@@ -367,6 +367,16 @@ ModelImporter:
       rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
       scale: {x: 1, y: 1, z: 1}
     - name: face_calm
+      parentName: 
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: face_delighted
+      parentName: 
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: face_scared
       parentName: 
       position: {x: -0, y: 0, z: 0}
       rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}

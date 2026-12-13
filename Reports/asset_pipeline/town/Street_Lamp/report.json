@@ -1,0 +1,27 @@
+{
+ "asset": "Street_Lamp",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 680,
+  "LOD1": 234,
+  "LOD2": 164
+ },
+ "materials": [
+  "tt_toy",
+  "tt_glow"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.4176,
+   -0.37,
+   0.0
+  ],
+  "max": [
+   0.4176,
+   0.37,
+   4.815
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.16
+}

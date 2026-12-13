@@ -10,8 +10,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(REPO / "Tools" / "AssetPipeline"))
+sys.dont_write_bytecode = True
 import wn_env  # noqa: E402
+from scrub_local_paths import scrub  # noqa: E402
 
 OUT = REPO / "Game/Assets/Art/WN/Passengers"
 REPORT = REPO / "Reports/asset_pipeline/passengers_g01/report.json"
@@ -24,6 +27,8 @@ def main():
                           capture_output=True, text=True, errors="replace")
     if done.returncode:
         raise SystemExit(done.stdout[-3000:] + done.stderr[-3000:])
+    for fbx in OUT.glob("*.fbx"):          # the exporter writes absolute texture paths
+        fbx.write_bytes(scrub(fbx.read_bytes())[0])
     report = json.loads(REPORT.read_text(encoding="utf-8"))
     files = sorted(list(OUT.glob("*.fbx")) + list(OUT.glob("*.png")))
     manifest = {

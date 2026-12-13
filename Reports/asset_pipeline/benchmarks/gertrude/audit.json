@@ -1,7 +1,7 @@
 {
   "meshes": 6,
-  "triangles": 3852,
-  "vertices": 7731,
+  "triangles": 3848,
+  "vertices": 7776,
   "materials": [
     "tt_passenger"
   ],
@@ -11,7 +11,7 @@
   "objects_with_unapplied_scale": [],
   "missing_images": [],
   "size_xyz": [
-    2.0557,
+    2.0527,
     0.5638,
     1.6263
   ],

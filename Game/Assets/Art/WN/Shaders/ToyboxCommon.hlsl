@@ -1,0 +1,75 @@
+#ifndef TT_TOYBOX_COMMON_INCLUDED
+#define TT_TOYBOX_COMMON_INCLUDED
+
+// Weather globals, set by TerribleTransit.WN.ToyboxWeather. All zero means a dry, clear day.
+float _TT_Wetness;              // 0..1 how wet exposed surfaces are
+float _TT_Puddles;              // 0..1 how much of the flat ground holds water
+float _TT_Rain;                 // 0..1 rain falling now (ripples, drops on glass)
+float _TT_ShelterCount;
+float4x4 _TT_Shelter[8];        // world to unit box: inside stays dry (bus cabin, shop interior, under a canopy)
+
+bool TT_Sheltered(float3 positionWS)
+{
+    for (int i = 0; i < (int)_TT_ShelterCount; i++)
+    {
+        float3 p = mul(_TT_Shelter[i], float4(positionWS, 1.0)).xyz;
+        if (all(abs(p) <= 0.5)) return true;
+    }
+    return false;
+}
+
+float TT_Hash(float2 p)
+{
+    p = frac(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return frac(p.x * p.y);
+}
+
+float TT_Noise(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(TT_Hash(i), TT_Hash(i + float2(1, 0)), f.x),
+                lerp(TT_Hash(i + float2(0, 1)), TT_Hash(i + float2(1, 1)), f.x), f.y);
+}
+
+float TT_Noise3(float3 p)
+{
+    return (TT_Noise(p.xy) + TT_Noise(p.yz + 17.1) + TT_Noise(p.zx + 41.7)) / 3.0;
+}
+
+// planar coordinates of a wall or floor, chosen by its normal (metres)
+float2 TT_Planar(float3 p, float3 n)
+{
+    float3 a = abs(n);
+    if (a.y > a.x && a.y > a.z) return p.xz;
+    return a.x > a.z ? p.zy : p.xy;
+}
+
+// bends a normal by a height field using screen derivatives; strength is the height in metres
+float3 TT_Bump(float3 positionWS, float3 n, float height, float strength)
+{
+    float3 dpdx = ddx(positionWS), dpdy = ddy(positionWS);
+    float dhdx = ddx(height) * strength, dhdy = ddy(height) * strength;
+    float3 r1 = cross(dpdy, n), r2 = cross(n, dpdx);
+    float det = dot(dpdx, r1);
+    float3 gradient = sign(det) * (dhdx * r1 + dhdy * r2);
+    return normalize(abs(det) * n - gradient + n * 1e-9);
+}
+
+// running-bond courses: x = 1 on a block face, 0 in the joint; y = a random value per block
+float2 TT_Courses(float2 uv, float2 size, float joint)
+{
+    float row = floor(uv.y / size.y);
+    float x = uv.x / size.x + 0.5 * fmod(abs(row), 2.0);
+    float2 cell = float2(floor(x), row);
+    float2 local = float2(frac(x) * size.x, frac(uv.y / size.y) * size.y);
+    float2 edge = min(local, size - local);
+    float2 width = max(fwidth(uv), 1e-4);
+    float face = saturate((edge.x - joint) / width.x + 0.5) * saturate((edge.y - joint) / width.y + 0.5);
+    // far away the pattern fades to its average instead of shimmering
+    float fade = saturate(max(width.x, width.y) / (size.y * 0.5));
+    return float2(lerp(face, 0.85, fade), lerp(TT_Hash(cell), 0.5, fade));
+}
+
+#endif

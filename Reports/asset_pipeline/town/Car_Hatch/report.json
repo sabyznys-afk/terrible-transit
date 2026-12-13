@@ -1,0 +1,34 @@
+{
+ "asset": "Car_Hatch",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 2788,
+  "LOD1": 992,
+  "LOD2": 640
+ },
+ "materials": [
+  "tt_toy",
+  "tt_glass",
+  "tt_glow"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.995,
+   -1.875,
+   0.0
+  ],
+  "max": [
+   0.995,
+   1.875,
+   1.649
+  ]
+ },
+ "colliders": 2,
+ "thinnest_part_m": 0.0311,
+ "thinnest_note": "least width of each modelled solid; glass panes excluded",
+ "size_zup_m": [
+  1.99,
+  3.75,
+  1.649
+ ]
+}

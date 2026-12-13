@@ -1,0 +1,26 @@
+{
+ "asset": "Street_Bin",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 794,
+  "LOD1": 267,
+  "LOD2": 148
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.305,
+   -0.2974,
+   0.0
+  ],
+  "max": [
+   0.305,
+   0.2974,
+   1.19
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.05
+}

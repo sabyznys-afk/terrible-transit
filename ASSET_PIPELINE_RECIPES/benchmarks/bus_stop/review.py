@@ -29,7 +29,8 @@ def street(mats):
     model = tb.Model(0)
 
     def quad(points, colour):
-        model.parts.append(([Vector(p) for p in points], [[0, 1, 2, 3]], colour, "toy", False))
+        model.parts.append(([Vector(p) for p in points], [[0, 1, 2, 3]], colour, "toy", False,
+                            tb.FAMILY_OF.get(colour, "matte")))
 
     def slab(x0, x1, y0, y1, z, colour):
         quad([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], colour)

@@ -95,9 +95,9 @@
   "status": "in_progress"
  },
  "G01": {
-  "agent": "claude-code",
+  "agent": "gemini",
   "status": "in_progress",
-  "evidence": "Implemented and automated-tested (not manually played): passenger falls tuned, wheels turn, walk cycle follows movement, failed-action notices, brake hiss and warning placeholder sounds, carryable suitcases, boarding walks from the stop and leaving waits at a shut door (7a5c525, b854e80, bb19f5c, 442929b), seeded road events pothole/low bridge/rush hour/blown fuse/flat tyre (396fbab). Local: PlayMode 131/131, EditMode 598 with 1 skipped, Windows build ok, 8-process LAN net smoke PASS. CI validate (no Unity) green. Event values not tuned by play."
+  "evidence": "Takeover on agent/G/G01-visual-renaissance (from 2c1bbea3). Verified Toybox shaders/weather (sunny/overcast/rain/fog/golden_hour), 55 Town assets, 8 Crew prefabs (PassengerBuilder.BuildCrew), CityBus14 (48761/25761/7791), 8 Passengers, BM_ShopHouse (2999/650/34, fixed -0.11 door trim), BM_BusStop (3576/1188/566, 5.92m sign). Unity BenchmarkBuilder.RunAll: 0 failedChecks, 0 console errors. validate_assets.py --lod-copies: 4/4 PASS (unity=yes). verify_toolchain.py --assets-only: 66/66 PASS. run_all.py: 7/7 PASS (52/52 .NET contracts). TTBenchmarks.exe perf measured at 3440x1440 (RTX 4060): 13.42-26.78 ms median (batches/drawCalls null). Owner visual approval pending."
  },
  "G05": {
   "agent": "claude-code",

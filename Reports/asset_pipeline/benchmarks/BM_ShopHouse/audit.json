@@ -1,7 +1,7 @@
 {
   "meshes": 1,
-  "triangles": 2978,
-  "vertices": 5057,
+  "triangles": 2999,
+  "vertices": 4953,
   "materials": [
     "tt_glass",
     "tt_glow",
@@ -13,9 +13,9 @@
   "objects_with_unapplied_scale": [],
   "missing_images": [],
   "size_xyz": [
-    9.0,
-    7.495,
-    12.26
+    9.04,
+    7.46,
+    12.22
   ],
   "armatures": 0,
   "actions": [],

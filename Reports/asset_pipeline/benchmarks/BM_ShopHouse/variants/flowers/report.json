@@ -2,9 +2,9 @@
  "asset": "BM_ShopHouse_Flowers",
  "blender": "5.3.0",
  "triangles": {
-  "LOD0": 2941,
-  "LOD1": 756,
-  "LOD2": 40
+  "LOD0": 2953,
+  "LOD1": 679,
+  "LOD2": 34
  },
  "materials": [
   "tt_toy",
@@ -13,17 +13,17 @@
  ],
  "bounds_zup_m": {
   "min": [
-   -4.5,
-   -3.895,
+   -4.68,
+   -3.86,
    0.0
   ],
   "max": [
    4.5,
    3.6,
-   11.91
+   12.37
   ]
  },
- "colliders": 1,
+ "colliders": 2,
  "thinnest_part_m": 0.03,
  "footprint_m": [
   9.0,

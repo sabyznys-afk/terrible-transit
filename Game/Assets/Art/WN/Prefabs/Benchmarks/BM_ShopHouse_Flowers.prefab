@@ -67,6 +67,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 31bc3d087f81a0344945cc8cf044a092, type: 2}
+  - {fileID: 2100000, guid: 3e887725d67227f4db7fd8d0c5fca35f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -221,8 +222,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3843868370413271749}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 5.954999, z: 0.14749932}
-  m_Size: 11.909998
+  m_LocalReferencePoint: {x: 0.09000015, y: 6.1849985, z: 0.1299994}
+  m_Size: 12.369997
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -230,7 +231,7 @@ LODGroup:
   - screenRelativeHeight: 0.4
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 1517718089216742052}
+    - renderer: {fileID: 7404999735394936417}
   - screenRelativeHeight: 0.12
     fadeTransitionWidth: 0
     renderers:
@@ -241,7 +242,7 @@ LODGroup:
     - renderer: {fileID: 1115201379440179237}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
---- !u!1 &5859356315043614770
+--- !u!1 &6189007805297320006
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -249,23 +250,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8200818095270542242}
-  - component: {fileID: 5285881326880386134}
-  - component: {fileID: 1517718089216742052}
+  - component: {fileID: 4994344330243482832}
+  - component: {fileID: 4692854096237054557}
   m_Layer: 0
-  m_Name: BM_ShopHouse_Flowers
+  m_Name: UCX_BM_ShopHouse_Flowers_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8200818095270542242
+--- !u!4 &4994344330243482832
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5859356315043614770}
+  m_GameObject: {fileID: 6189007805297320006}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -274,21 +274,75 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1737418991851314656}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &5285881326880386134
+--- !u!65 &4692854096237054557
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6189007805297320006}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 6.8999996, y: 0.96000004, z: 0.65999985}
+  m_Center: {x: 0.68999994, y: -3.41, z: 2.46}
+--- !u!1 &7078427084867912458
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6850958401766333005}
+  - component: {fileID: 7654074019928777626}
+  - component: {fileID: 7404999735394936417}
+  m_Layer: 0
+  m_Name: BM_ShopHouse_Flowers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6850958401766333005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7078427084867912458}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1737418991851314656}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7654074019928777626
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5859356315043614770}
+  m_GameObject: {fileID: 7078427084867912458}
   m_Mesh: {fileID: -2991637899325415293, guid: 2dc4416df41051348bea7fc2e2df6c2a, type: 3}
---- !u!23 &1517718089216742052
+--- !u!23 &7404999735394936417
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5859356315043614770}
+  m_GameObject: {fileID: 7078427084867912458}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -307,9 +361,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: 3e887725d67227f4db7fd8d0c5fca35f, type: 2}
   - {fileID: 2100000, guid: 31bc3d087f81a0344945cc8cf044a092, type: 2}
   - {fileID: 2100000, guid: f46cb8aa7b4bef245a636763d7ad22f6, type: 2}
-  - {fileID: 2100000, guid: 3e887725d67227f4db7fd8d0c5fca35f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -415,9 +469,10 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8200818095270542242}
+  - {fileID: 6850958401766333005}
   - {fileID: 8839427661022810244}
   - {fileID: 6237462164042667570}
   - {fileID: 6556541788813611246}
+  - {fileID: 4994344330243482832}
   m_Father: {fileID: 7898427847005112201}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

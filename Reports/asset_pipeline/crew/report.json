@@ -1,0 +1,310 @@
+{
+ "characters": {
+  "crew_driver": {
+   "height_m": 1.74,
+   "body_top_m": 1.74,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 3028,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 642,
+    "hair_b": 530,
+    "prop": 124,
+    "body_LOD1": 1362,
+    "hair_a_LOD1": 288,
+    "hair_b_LOD1": 256,
+    "prop_LOD1": 52,
+    "body_LOD2": 610,
+    "hair_a_LOD2": 102,
+    "hair_b_LOD2": 118,
+    "prop_LOD2": 24
+   },
+   "triangles_shown": 4038,
+   "triangles_lod": [
+    4038,
+    1946,
+    752
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
+   ],
+   "role": 1,
+   "role_name": "Driver",
+   "role_colour": "#F5F1E6"
+  },
+  "crew_navigator": {
+   "height_m": 1.85,
+   "body_top_m": 1.85,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2888,
+    "glasses": 232,
+    "face_calm": 194,
+    "face_angry": 182,
+    "face_asleep": 260,
+    "face_delighted": 194,
+    "face_scared": 258,
+    "hair_a": 766,
+    "hair_b": 652,
+    "prop": 108,
+    "body_LOD1": 1350,
+    "glasses_LOD1": 150,
+    "hair_a_LOD1": 358,
+    "hair_b_LOD1": 278,
+    "prop_LOD1": 72,
+    "body_LOD2": 584,
+    "hair_a_LOD2": 120,
+    "hair_b_LOD2": 110,
+    "prop_LOD2": 48
+   },
+   "triangles_shown": 4254,
+   "triangles_lod": [
+    4254,
+    2190,
+    752
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
+   ],
+   "role": 2,
+   "role_name": "Navigator",
+   "role_colour": "#F2872B"
+  },
+  "crew_conductor": {
+   "height_m": 1.62,
+   "body_top_m": 1.62,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2914,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 1006,
+    "hair_b": 674,
+    "prop": 208,
+    "body_LOD1": 1338,
+    "hair_a_LOD1": 376,
+    "hair_b_LOD1": 296,
+    "prop_LOD1": 102,
+    "body_LOD2": 590,
+    "hair_a_LOD2": 166,
+    "hair_b_LOD2": 150,
+    "prop_LOD2": 54
+   },
+   "triangles_shown": 4372,
+   "triangles_lod": [
+    4372,
+    2060,
+    810
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
+   ],
+   "role": 3,
+   "role_name": "Conductor",
+   "role_colour": "#F5C518"
+  },
+  "crew_door": {
+   "height_m": 1.73,
+   "body_top_m": 1.73,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 3044,
+    "face_calm": 194,
+    "face_angry": 182,
+    "face_asleep": 260,
+    "face_delighted": 194,
+    "face_scared": 258,
+    "hair_a": 970,
+    "hair_b": 700,
+    "prop": 196,
+    "body_LOD1": 1422,
+    "hair_a_LOD1": 376,
+    "hair_b_LOD1": 298,
+    "prop_LOD1": 122,
+    "body_LOD2": 574,
+    "hair_a_LOD2": 166,
+    "hair_b_LOD2": 122,
+    "prop_LOD2": 66
+   },
+   "triangles_shown": 4470,
+   "triangles_lod": [
+    4470,
+    2180,
+    806
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
+   ],
+   "role": 4,
+   "role_name": "Door operator",
+   "role_colour": "#46B35A"
+  },
+  "crew_mechanic": {
+   "height_m": 1.7,
+   "body_top_m": 1.7,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 3032,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 610,
+    "hair_b": 862,
+    "prop": 392,
+    "body_LOD1": 1434,
+    "hair_a_LOD1": 256,
+    "hair_b_LOD1": 340,
+    "prop_LOD1": 200,
+    "body_LOD2": 634,
+    "hair_a_LOD2": 102,
+    "hair_b_LOD2": 134,
+    "prop_LOD2": 92
+   },
+   "triangles_shown": 4530,
+   "triangles_lod": [
+    4530,
+    2218,
+    860
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
+   ],
+   "role": 5,
+   "role_name": "Mechanic",
+   "role_colour": "#1FA7A0"
+  },
+  "crew_roof": {
+   "height_m": 1.57,
+   "body_top_m": 1.57,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 2994,
+    "face_calm": 194,
+    "face_angry": 182,
+    "face_asleep": 260,
+    "face_delighted": 194,
+    "face_scared": 258,
+    "hair_a": 1370,
+    "hair_b": 1320,
+    "prop": 440,
+    "body_LOD1": 1434,
+    "hair_a_LOD1": 672,
+    "hair_b_LOD1": 642,
+    "prop_LOD1": 88,
+    "body_LOD2": 672,
+    "hair_a_LOD2": 166,
+    "hair_b_LOD2": 166,
+    "prop_LOD2": 36
+   },
+   "triangles_shown": 5064,
+   "triangles_lod": [
+    5064,
+    2454,
+    874
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
+   ],
+   "role": 6,
+   "role_name": "Roof operator",
+   "role_colour": "#4C7CF0"
+  },
+  "crew_entertainer": {
+   "height_m": 1.92,
+   "body_top_m": 1.92,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 3028,
+    "face_calm": 178,
+    "face_angry": 182,
+    "face_asleep": 244,
+    "face_delighted": 178,
+    "face_scared": 242,
+    "hair_a": 1360,
+    "hair_b": 628,
+    "prop": 166,
+    "body_LOD1": 1442,
+    "hair_a_LOD1": 486,
+    "hair_b_LOD1": 278,
+    "prop_LOD1": 86,
+    "body_LOD2": 690,
+    "hair_a_LOD2": 254,
+    "hair_b_LOD2": 110,
+    "prop_LOD2": 32
+   },
+   "triangles_shown": 4798,
+   "triangles_lod": [
+    4798,
+    2258,
+    976
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
+   ],
+   "role": 7,
+   "role_name": "Entertainer",
+   "role_colour": "#A45BD6"
+  },
+  "crew_supervisor": {
+   "height_m": 1.75,
+   "body_top_m": 1.75,
+   "head_fraction": 0.205,
+   "triangles": {
+    "body": 3108,
+    "glasses": 136,
+    "face_calm": 194,
+    "face_angry": 182,
+    "face_asleep": 260,
+    "face_delighted": 194,
+    "face_scared": 258,
+    "hair_a": 652,
+    "hair_b": 700,
+    "prop": 114,
+    "body_LOD1": 1526,
+    "glasses_LOD1": 102,
+    "hair_a_LOD1": 278,
+    "hair_b_LOD1": 298,
+    "prop_LOD1": 108,
+    "body_LOD2": 774,
+    "hair_a_LOD2": 110,
+    "hair_b_LOD2": 122,
+    "prop_LOD2": 48
+   },
+   "triangles_shown": 4318,
+   "triangles_lod": [
+    4318,
+    2294,
+    944
+   ],
+   "shapes": [
+    "pose_sit",
+    "pose_sleep"
+   ],
+   "role": 8,
+   "role_name": "Supervisor",
+   "role_colour": "#EC6FB0"
+  }
+ },
+ "palettes": [
+  "crew_palette_a.png",
+  "crew_palette_b.png",
+  "crew_palette_upset.png"
+ ],
+ "palette_cells": 129
+}

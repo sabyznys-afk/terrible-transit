@@ -1,0 +1,31 @@
+{
+ "asset": "Prop_Toolbox",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 548,
+  "LOD1": 264
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.355,
+   -0.2034,
+   0.0
+  ],
+  "max": [
+   0.355,
+   0.2034,
+   0.5214
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03,
+ "thinnest_note": "least width of each modelled solid; glass panes excluded",
+ "size_zup_m": [
+  0.71,
+  0.407,
+  0.521
+ ]
+}

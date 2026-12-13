@@ -1,0 +1,25 @@
+{
+ "asset": "Town_ShopSign",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 580,
+  "LOD1": 218
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -0.108,
+   -1.0071,
+   0.0
+  ],
+  "max": [
+   0.108,
+   0.0,
+   1.1
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.024
+}

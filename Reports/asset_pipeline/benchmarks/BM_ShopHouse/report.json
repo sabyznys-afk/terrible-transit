@@ -2,9 +2,9 @@
  "asset": "BM_ShopHouse",
  "blender": "5.3.0",
  "triangles": {
-  "LOD0": 2978,
-  "LOD1": 717,
-  "LOD2": 40
+  "LOD0": 2999,
+  "LOD1": 650,
+  "LOD2": 34
  },
  "materials": [
   "tt_toy",
@@ -13,18 +13,18 @@
  ],
  "bounds_zup_m": {
   "min": [
-   -4.5,
-   -3.895,
+   -4.52,
+   -3.86,
    0.0
   ],
   "max": [
-   4.5,
+   4.52,
    3.6,
-   12.26
+   12.22
   ]
  },
- "colliders": 1,
- "thinnest_part_m": 0.03,
+ "colliders": 2,
+ "thinnest_part_m": 0.008,
  "footprint_m": [
   9.0,
   6.0
@@ -37,37 +37,35 @@
   "materials": 4
  },
  "lod0_triangles_by_section": {
-  "walls_trim": 144,
-  "shopfront": 200,
-  "display": 447,
-  "doors": 212,
-  "awning": 166,
-  "signs": 210,
-  "front_windows": 510,
-  "front_pipe": 32,
-  "sides": 382,
-  "back": 336,
-  "roof": 170,
-  "chimneys": 88,
-  "roof_clutter": 81
+  "shopfront": 186,
+  "display": 319,
+  "doors": 176,
+  "fascia": 434,
+  "awning": 206,
+  "signs": 200,
+  "front_windows": 600,
+  "trims": 144,
+  "sides_back": 313,
+  "roof_pipes": 325,
+  "walls": 96
  },
  "variants": {
   "BM_ShopHouse_Flowers": {
    "triangles": {
-    "LOD0": 2941,
-    "LOD1": 756,
-    "LOD2": 40
+    "LOD0": 2953,
+    "LOD1": 679,
+    "LOD2": 34
    },
    "bounds_zup_m": {
     "min": [
-     -4.5,
-     -3.895,
+     -4.68,
+     -3.86,
      0.0
     ],
     "max": [
      4.5,
      3.6,
-     11.91
+     12.37
     ]
    },
    "materials": [
@@ -77,36 +75,35 @@
    ],
    "thinnest_part_m": 0.03,
    "lod0_triangles_by_section": {
-    "walls_trim": 144,
-    "shopfront": 200,
-    "display": 395,
-    "doors": 206,
-    "awning": 166,
-    "signs": 268,
-    "front_windows": 510,
-    "front_pipe": 32,
-    "sides": 430,
-    "back": 336,
-    "roof": 166,
-    "chimneys": 88
+    "shopfront": 186,
+    "display": 264,
+    "doors": 176,
+    "fascia": 402,
+    "awning": 206,
+    "signs": 178,
+    "front_windows": 600,
+    "trims": 144,
+    "sides_back": 307,
+    "roof_pipes": 394,
+    "walls": 96
    }
   },
   "BM_ShopHouse_Books": {
    "triangles": {
-    "LOD0": 2976,
-    "LOD1": 744,
-    "LOD2": 38
+    "LOD0": 2991,
+    "LOD1": 727,
+    "LOD2": 32
    },
    "bounds_zup_m": {
     "min": [
      -4.5,
-     -3.895,
+     -3.86,
      0.0
     ],
     "max": [
      4.5,
      3.6,
-     11.33
+     11.37
     ]
    },
    "materials": [
@@ -114,45 +111,58 @@
     "tt_glass",
     "tt_glow"
    ],
-   "thinnest_part_m": 0.03,
+   "thinnest_part_m": 0.008,
    "lod0_triangles_by_section": {
-    "walls_trim": 144,
-    "shopfront": 200,
-    "display": 346,
-    "doors": 218,
-    "awning": 166,
-    "signs": 226,
-    "front_windows": 510,
-    "front_pipe": 32,
-    "sides": 426,
-    "back": 336,
-    "roof": 232,
-    "chimneys": 88,
-    "roof_clutter": 52
+    "shopfront": 186,
+    "display": 214,
+    "doors": 176,
+    "fascia": 454,
+    "awning": 206,
+    "signs": 218,
+    "front_windows": 600,
+    "trims": 144,
+    "sides_back": 311,
+    "roof_pipes": 386,
+    "walls": 96
    }
   }
  },
  "palette_colours_used": [
+  "berry",
+  "bread",
   "brick",
   "brick_dark",
+  "butter",
+  "chocolate",
   "cream",
+  "crust",
+  "dough",
   "dusty_blue",
+  "flour",
+  "forest",
   "glass",
+  "icing_pink",
   "ink",
   "lamp",
   "leaf",
   "leaf_dark",
   "metal",
+  "mustard",
+  "navy",
   "ochre",
   "paper",
+  "petrol",
+  "plum",
+  "rose",
   "sage",
+  "silver",
   "slate",
   "slate_dark",
   "stone",
   "stone_dark",
+  "terracotta",
   "window",
   "window_dark",
-  "window_lit",
   "wood",
   "wood_dark"
  ],

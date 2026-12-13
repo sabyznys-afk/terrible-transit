@@ -80,7 +80,7 @@ def housings(parts):
                 b = z0 + (k + 1) * (z1 - z0 - 0.07) / n
                 part.ring(rounded_rect(a, b, FLOOR + 0.12, top - 0.10, 0.05, 2),
                           rounded_rect(a + 0.018, b - 0.018, FLOOR + 0.138, top - 0.118, 0.035, 2), 0.0, 0.006, "panel_dark",
-                          chamfer=0.002, mapping=lambda p, d, f=face, s=aisle: (f + s * d, p[1], p[0]))
+                          chamfer=0, mapping=lambda p, d, f=face, s=aisle: (f + s * d, p[1], p[0]))
 
     for name, v in SOLIDS.items():
         if v["kind"] != "wheelbox":
@@ -116,15 +116,21 @@ def seat_prototype(part):
     part.prism(shell, -0.028, 0.028, "slate", plane="xy", chamfer=0.016, matrix=back)
     part.prism(rounded_rect(-0.17, 0.17, 0.09, 0.47, 0.07, 1), 0.022, 0.056, "seat_fabric", plane="xy", chamfer=0.016, matrix=back,
                caps=(False, True), low_edge=False)
-    head = rounded_rect(-0.16, 0.16, 0.49, 0.585, 0.045, 1)                  # lighter headrest patch
-    part.add([(x, y, 0.0295) for x, y in head], [list(range(len(head)))], "seat_fabric_light", matrix=back, solid=False,
-             hint=lambda c: (0, 0.16, 1))
+    part.lathe([(0, -0.175), (0.037, -0.16), (0.037, 0.16), (0, 0.175)], (0, 0.452, 0.185), "seat_fabric", axis="x", sides=5)
+    for sx in (-1, 1):                                                        # bolsters: a ridge, three faces to each end
+        ridge = [(sx * 0.215, 0.07, 0.028), (sx * 0.135, 0.07, 0.028), (sx * 0.185, 0.11, 0.078),
+                 (sx * 0.215, 0.48, 0.028), (sx * 0.135, 0.48, 0.028), (sx * 0.185, 0.44, 0.078)]
+        part.add(ridge, [(0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (2, 1, 4, 5), (0, 3, 4, 1)], "seat_fabric", matrix=back)
+    pad = [(-0.135, 0.52), (-0.11, 0.497), (0.11, 0.497), (0.135, 0.52), (0.135, 0.585), (0.11, 0.612), (-0.11, 0.612), (-0.135, 0.585)]
+    face = [(x * 0.80, 0.5545 + (y - 0.5545) * 0.66) for x, y in pad]        # a padded headrest: bevelled slopes and a face
+    part.add([(x, y, 0.028) for x, y in pad] + [(x, y, 0.064) for x, y in face],
+             [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)] + [tuple(range(8, 16))], "seat_fabric_light", matrix=back,
+             solid=False, hint=lambda c: (c.x * 0.2, 0.16, 1))
     strip = [(-0.16, 0.473), (0.16, 0.473), (0.16, 0.489), (-0.16, 0.489)]
     part.add([(x, y, 0.059) for x, y in strip], [[0, 1, 2, 3]], "amber", matrix=back, solid=False, hint=lambda c: (0, 0.16, 1))
     flat = rounded_rect(-0.165, 0.165, 0.11, 0.50, 0.07, 1)                  # teal panel seen from behind
     part.add([(x, y, -0.0295) for x, y in flat], [list(range(len(flat)))], "teal", matrix=back, solid=False, hint=lambda c: (0, 0, -1))
-    part.tube([(-0.15, 1.015, -0.262), (-0.11, 1.108, -0.278), (0.11, 1.108, -0.278), (0.15, 1.015, -0.262)], 0.018, "yellow",
-              sides=4, fillet=0.04, fillet_steps=1)
+    part.tube([(-0.15, 1.015, -0.262), (-0.11, 1.108, -0.278), (0.11, 1.108, -0.278), (0.15, 1.015, -0.262)], 0.018, "yellow", sides=4)
 
 
 def rails(parts):
@@ -158,9 +164,9 @@ def rails(parts):
             busy = any(abs(s["x"] - x) < 0.55 and abs(s["z"] - z) < 0.55 for s in D["stations"])
             busy = busy or any(abs(z - q) < 0.14 for q in (-3.3, -1.0, 1.9, 3.5))
             if not busy:
-                part.cyl(0.031, 0.05, (x, y, z), "rubber", axis="z", sides=8, bevel=0)
+                part.box((0.062, 0.062, 0.05), (x, y, z), "rubber", r=0)
                 part.box((0.012, 0.13, 0.032), (x, y - 0.085, z), "slate_dark", r=0)
-                part.torus(0.056, 0.0125, (x, y - 0.20, z), "yellow", axis="x", sides=10, section=3)
+                part.torus(0.056, 0.0135, (x, y - 0.20, z), "yellow", axis="x", sides=9, section=3)
             z += 1.15
 
 
@@ -177,7 +183,7 @@ def ceiling(parts):
             if sx > 0 and hz0 < z + length / 2 and z - length / 2 < hz1:
                 continue
             part.box((0.34, 0.026, length + 0.05), (x, CEIL - 0.010, z), "metal", r=0.012)
-            part.box((0.27, 0.022, length - 0.02), (x, CEIL - 0.022, z), "lamp", r=0.01, kind="glow")
+            part.box((0.27, 0.022, length - 0.02), (x, CEIL - 0.022, z), "lamp", r=0, kind="glow")
     if State.lod == 2:
         return
     # ribs across the ceiling between the lamps, and a middle duct with vents and speakers

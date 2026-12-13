@@ -6,13 +6,15 @@ Stages: **proof** (generated, files checked), **in demo** (seen in a gameplay sc
 
 ## Provenance and licence per asset family
 
-All sources are scripts in this repository. No external models, textures, motion capture or AI generation. No tool code ships. Per-file SHA-256 is in each family's `manifest.json`.
+All sources are scripts in this repository. No external models, textures, motion capture or AI generation. No tool code ships. Per-file SHA-256 is in each family's `manifest.json`. (`verify_toolchain.py --assets-only`: 66/66 manifests pass on 2026-12-13.)
 
 | Family (`Game/Assets/Art/WN/`) | Source | Tools that made it (licence) | Third-party content in the output | Commercial use (our reading) | Stage |
 |---|---|---|---|---|---|
 | Bus (12 m, 33 seats) | `ASSET_PIPELINE_RECIPES/bus` | Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL) | none found | likely ours; not legally reviewed | superseded (DR-0004), not in the demo |
 | City bus 14.5 m (`CityBus14`) | `ASSET_PIPELINE_RECIPES/city_bus_14m5` | Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL) | none found | likely ours; not legally reviewed | in demo |
 | Passengers, 8 (`Passengers`) | `ASSET_PIPELINE_RECIPES/passengers_g01` | Blender (GPL), own script | none found | likely ours; not legally reviewed | in demo |
+| Crew, 8 (`Crew`) | `ASSET_PIPELINE_RECIPES/crew_g01` | Blender (GPL), own script | none found | likely ours; not legally reviewed | candidate, showcase only |
+| Town kit, 55 modules (`Town`) | `ASSET_PIPELINE_RECIPES/town` | Blender (GPL), own script | none found; own lettering | likely ours; not legally reviewed | candidate, showcase only |
 | Street, 15 modules | `ASSET_PIPELINE_RECIPES/street` | Sculta, Hullyeah, Blender | none found; lettering is own box strokes | likely ours; not legally reviewed | in demo |
 | Passenger | `ASSET_PIPELINE_RECIPES/passenger` | Sculta, BoneDry (MIT), Blender | BoneDry's procedural idle and walk clips | likely ours; not legally reviewed | superseded by `Passengers` |
 | Rocks, 4 | `ASSET_PIPELINE_RECIPES/rocks` | Loverocks (MIT), Chromium | samples Loverocks erosion maps baked with LibreTerrain (MIT and Apache-2.0): **keep their notices in the game credits if rocks ship** | usable with notices; not legally reviewed | proof; off style, not used |
@@ -27,15 +29,15 @@ Blocked for production: Sillage (noncommercial), all AI image and 3D models list
 ## Benchmark acceptance records (2026-12-13)
 
 Gates as in [ASSET_ACCEPTANCE_CRITERIA.md](ASSET_ACCEPTANCE_CRITERIA.md). **None is approved.** Details and numbers:
-[ASSET_PIPELINE_VALIDATION.md](ASSET_PIPELINE_VALIDATION.md). Pictures: [docs/img/benchmarks](../docs/img/benchmarks/).
+[ASSET_PIPELINE_VALIDATION.md](ASSET_PIPELINE_VALIDATION.md). Pictures: [docs/img/benchmarks](../docs/img/benchmarks/), [docs/img/showcase](../docs/img/showcase/), [docs/img/weather](../docs/img/weather/).
 
 | Gate | City bus | Passenger | Building bay | Bus stop |
 |---|---|---|---|---|
 | 1 Provenance | pass (rebuilt from the repository) | pass | pass | pass |
 | 2 Licence record | row above | row above | row above | row above |
 | 3 Manifest | pass | pass | pass | pass |
-| 4 Unity import | pass | pass | pass | pass |
-| 5 Performance | pass on this PC | pass on this PC | pass on this PC | pass on this PC |
+| 4 Unity import | pass (15/15) | pass (15/15) | pass (15/15) | pass (15/15) |
+| 5 Performance | measured at 3440x1440 (exceeds 16.6 ms in chase/fog views) | measured at 3440x1440 | measured at 3440x1440 | measured at 3440x1440 |
 | 6 Visual review | agent review; defects below | agent review; defects below | agent review; defects below | agent review; defects below |
 | 7 Owner approval | **pending** | **pending** | **pending** | **pending** |
 
@@ -43,11 +45,11 @@ Known defects and decisions for the owner:
 
 | Asset | Open |
 |---|---|
-| All | shadow edges are saw-toothed with the project's shadow settings (not changed); finish differs: building and stop are flatter, with sharper edges, than bus and passenger; budgets for a prop differ between the toolkit profile (3,000 triangles, 2 materials) and the acceptance criteria (800, 3) |
-| City bus | 56,633 triangles in Unity against an art target of 40,000 (hard limit 60,000); off-white is `#E0E0D8`, the style bible says `#EDEDE5`; white areas clip in sunlight; small controls are hard to read from the chase camera |
-| Passenger | only this one of the eight has the new faces and pose shapes; seated pose is blocky; hair can read as a headscarf; the shared walk lifts the feet up to 5.9 cm and the fall clips pass through the floor; seating with the new shapes has not been watched in the running game |
-| Building bay | the awning reaches 0.9 m beyond the collider |
-| Bus stop | the sign (5.24 m) is hard to read at 80 m |
+| All | `3440x1440` showcase chase/fog frame times (19.12–26.78 ms) exceed 16.6 ms target and fog view hits 2.02M triangles; distant green ground plane edge visible past the street end; budgets for a prop differ between the toolkit profile (3,000 triangles, 2 materials) and the acceptance criteria (800, 3); `Gamma` vs `Linear` colour space still open |
+| City bus | 48,761 triangles in Unity against an art target of 40,000 (hard limit 60,000); off-white `#EDEDE5` and Neutral tonemapping applied |
+| Passenger | `stan.fbx` logs a 4.985 mm `UpperLegL/R` avatar mismatch and `_LOD1` naming warning during import; idle sample arms flare slightly and seated/walk clips have not been watched in live PlayMode |
+| Building bay | Door trim `-0.11 m` ground penetration fixed in `arch.py` and rebuilt (`z = 0.000`); `Town_*` and `Crew/*` prefabs are built in showcase but not yet individually covered by `BenchmarkValidation` specs |
+| Bus stop | Sign raised to 5.92 m; still partially occluded behind the bus from the dead-center 80 m lane camera (`07_stop_at_80m.png`) |
 
 ## Status (2026-12-11)
 

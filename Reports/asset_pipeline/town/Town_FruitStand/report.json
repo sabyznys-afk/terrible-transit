@@ -1,0 +1,25 @@
+{
+ "asset": "Town_FruitStand",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 781,
+  "LOD1": 260
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -1.085,
+   -0.464,
+   0.0
+  ],
+  "max": [
+   1.085,
+   0.35,
+   1.0
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.03
+}

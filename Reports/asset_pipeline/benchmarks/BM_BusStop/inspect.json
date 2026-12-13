@@ -4,20 +4,20 @@
  "objects": [
   {
    "name": "BM_BusStop_Bench",
-   "triangles": 532,
+   "triangles": 628,
    "materials": [
     "tt_toy"
    ],
    "uv": true,
    "min": [
     0.62,
-    0.49,
+    0.4839,
     -0.0
    ],
    "max": [
     2.82,
-    0.965,
-    0.965
+    0.975,
+    0.985
    ],
    "scale": [
     1.0,
@@ -29,20 +29,20 @@
   },
   {
    "name": "BM_BusStop_Bench_LOD1",
-   "triangles": 188,
+   "triangles": 204,
    "materials": [
     "tt_toy"
    ],
    "uv": true,
    "min": [
     0.62,
-    0.49,
+    0.487,
     -0.0
    ],
    "max": [
     2.82,
-    0.965,
-    0.965
+    0.975,
+    0.985
    ],
    "scale": [
     1.0,
@@ -79,20 +79,20 @@
   },
   {
    "name": "BM_BusStop_Bin",
-   "triangles": 404,
+   "triangles": 662,
    "materials": [
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -1.66,
-    -0.08,
+    -1.67,
+    -0.0822,
     -0.0
    ],
    "max": [
-    -1.06,
-    0.52,
-    1.18
+    -1.05,
+    0.5222,
+    1.252
    ],
    "scale": [
     1.0,
@@ -104,19 +104,19 @@
   },
   {
    "name": "BM_BusStop_Bin_LOD1",
-   "triangles": 198,
+   "triangles": 241,
    "materials": [
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -1.66,
-    -0.0398,
+    -1.6393,
+    -0.0822,
     -0.0
    ],
    "max": [
-    -1.06,
-    0.4798,
+    -1.05,
+    0.5222,
     1.18
    ],
    "scale": [
@@ -154,20 +154,20 @@
   },
   {
    "name": "BM_BusStop_Board",
-   "triangles": 482,
+   "triangles": 542,
    "materials": [
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -2.68,
-    0.375,
+    -2.72,
+    0.345,
     -0.0
    ],
    "max": [
-    -1.68,
-    0.525,
-    2.05
+    -1.64,
+    0.555,
+    2.165
    ],
    "scale": [
     1.0,
@@ -179,20 +179,20 @@
   },
   {
    "name": "BM_BusStop_Board_LOD1",
-   "triangles": 178,
+   "triangles": 148,
    "materials": [
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -2.68,
-    0.38,
+    -2.72,
+    0.345,
     -0.0
    ],
    "max": [
-    -1.68,
-    0.52,
-    2.05
+    -1.64,
+    0.555,
+    2.085
    ],
    "scale": [
     1.0,
@@ -204,20 +204,20 @@
   },
   {
    "name": "BM_BusStop_Board_LOD2",
-   "triangles": 88,
+   "triangles": 80,
    "materials": [
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -2.68,
-    0.38,
+    -2.72,
+    0.345,
     -0.0
    ],
    "max": [
-    -1.68,
-    0.52,
-    2.05
+    -1.64,
+    0.555,
+    2.085
    ],
    "scale": [
     1.0,
@@ -304,7 +304,7 @@
   },
   {
    "name": "BM_BusStop_Shelter",
-   "triangles": 780,
+   "triangles": 796,
    "materials": [
     "tt_glass",
     "tt_glow",
@@ -313,13 +313,13 @@
    "uv": true,
    "min": [
     -0.958,
-    -0.436,
+    -0.468,
     -0.0
    ],
    "max": [
     3.358,
-    1.2,
-    2.5896
+    1.248,
+    2.63
    ],
    "scale": [
     1.0,
@@ -331,7 +331,7 @@
   },
   {
    "name": "BM_BusStop_Shelter_LOD1",
-   "triangles": 258,
+   "triangles": 236,
    "materials": [
     "tt_glass",
     "tt_glow",
@@ -358,7 +358,7 @@
   },
   {
    "name": "BM_BusStop_Shelter_LOD2",
-   "triangles": 206,
+   "triangles": 198,
    "materials": [
     "tt_glass",
     "tt_glow",
@@ -373,7 +373,7 @@
    "max": [
     3.35,
     1.2,
-    2.5711
+    2.6
    ],
    "scale": [
     1.0,
@@ -385,20 +385,21 @@
   },
   {
    "name": "BM_BusStop_Sign",
-   "triangles": 540,
+   "triangles": 716,
    "materials": [
+    "tt_glow",
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -3.23,
-    -0.9,
+    -3.2233,
+    -1.1216,
     -0.0
    ],
    "max": [
-    -2.81,
-    0.0,
-    5.242
+    -2.8167,
+    0.2216,
+    5.92
    ],
    "scale": [
     1.0,
@@ -410,20 +411,21 @@
   },
   {
    "name": "BM_BusStop_Sign_LOD1",
-   "triangles": 164,
+   "triangles": 255,
    "materials": [
+    "tt_glow",
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -3.23,
-    -0.9,
+    -3.24,
+    -1.1068,
     -0.0
    ],
    "max": [
-    -2.81,
-    0.0,
-    5.242
+    -2.842,
+    0.2068,
+    5.92
    ],
    "scale": [
     1.0,
@@ -435,20 +437,21 @@
   },
   {
    "name": "BM_BusStop_Sign_LOD2",
-   "triangles": 140,
+   "triangles": 196,
    "materials": [
+    "tt_glow",
     "tt_toy"
    ],
    "uv": true,
    "min": [
-    -3.23,
-    -0.9,
+    -3.1756,
+    -1.0782,
     -0.0
    ],
    "max": [
-    -2.81,
-    0.0,
-    5.242
+    -2.8644,
+    0.1782,
+    5.92
    ],
    "scale": [
     1.0,
@@ -491,14 +494,14 @@
    ],
    "uv": true,
    "min": [
-    -1.66,
-    -0.08,
+    -1.67,
+    -0.09,
     -0.0
    ],
    "max": [
-    -1.06,
-    0.52,
-    1.18
+    -1.05,
+    0.53,
+    1.25
    ],
    "scale": [
     1.0,
@@ -516,14 +519,14 @@
    ],
    "uv": true,
    "min": [
-    -2.68,
-    0.38,
+    -2.72,
+    0.345,
     -0.0
    ],
    "max": [
-    -1.68,
-    0.52,
-    2.05
+    -1.64,
+    0.555,
+    2.16
    ],
    "scale": [
     1.0,
@@ -641,13 +644,13 @@
    ],
    "uv": true,
    "min": [
-    -3.12,
-    -0.55,
+    -3.13,
+    -0.56,
     -0.0
    ],
    "max": [
-    -2.92,
-    -0.35,
+    -2.91,
+    -0.34,
     3.98
    ],
    "scale": [
@@ -666,14 +669,14 @@
    ],
    "uv": true,
    "min": [
-    -3.23,
-    -0.9,
+    -3.13,
+    -1.13,
     3.98
    ],
    "max": [
-    -2.81,
-    0.0,
-    5.24
+    -2.91,
+    0.23,
+    5.92
    ],
    "scale": [
     1.0,
@@ -693,7 +696,7 @@
   "BM_BusStop_Sign"
  ],
  "lod0_missing": [],
- "lod0_triangles": 2970,
+ "lod0_triangles": 3576,
  "lod0_materials": [
   "tt_glass",
   "tt_glow",
@@ -701,13 +704,13 @@
  ],
  "lod0_min": [
   -3.36,
-  -1.12,
+  -1.1216,
   -0.0
  ],
  "lod0_max": [
   3.38,
-  1.2,
-  5.242
+  1.248,
+  5.92
  ],
  "armatures": []
 }

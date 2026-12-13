@@ -252,9 +252,9 @@
    "max_materials": 4,
    "min_colliders": 1,
    "size_m": {
-    "x": 9,
-    "y": 7.495,
-    "z": 12.26
+    "x": 9.04,
+    "y": 7.46,
+    "z": 12.22
    },
    "ground_z": 0
   },
@@ -297,8 +297,8 @@
    "min_colliders": 9,
    "size_m": {
     "x": 6.74,
-    "y": 2.32,
-    "z": 5.242
+    "y": 2.3696,
+    "z": 5.92
    },
    "ground_z": 0,
    "max_object_triangles": 800

@@ -4,7 +4,7 @@
  "products": {
   "shape": {
    "files": {
-    "file": "<session>\\work-d35dik3n\\products\\shape\\shape.glb"
+    "file": "<session>\\work-z7hrg28k\\products\\shape\\shape.glb"
    },
    "sha256": {
     "file": "ac945378864beffdb057fe93c8f43ea6ca61958b86c19e96bf92a787ef3e432c"
@@ -12,15 +12,15 @@
   },
   "conditioned": {
    "files": {
-    "file": "<session>\\work-d35dik3n\\products\\conditioned\\conditioned.glb"
+    "file": "<session>\\work-z7hrg28k\\products\\conditioned\\conditioned.glb"
    },
    "sha256": {
-    "file": "240e1eecf79ab20e6760b15acbcc53f29c7f942a6a9ff58313d51eeae9be61f6"
+    "file": "3443855348c7c278d0721a1edfeb08fde888400f233fb25395e0b0f8cc070875"
    }
   },
   "animated": {
    "files": {
-    "file": "<session>\\work-d35dik3n\\products\\animated\\animated.glb"
+    "file": "<session>\\work-z7hrg28k\\products\\animated\\animated.glb"
    },
    "sha256": {
     "file": "2910041188dfec6f54c814bcd3573d0892971b22ee053cbfeae229dae4ff9f59"
@@ -28,7 +28,7 @@
   },
   "preview": {
    "files": {
-    "file": "<session>\\work-wirct_go\\products\\preview\\preview.png"
+    "file": "<session>\\work-i3tshcy4\\products\\preview\\preview.png"
    },
    "sha256": {
     "file": "d99e3a71a29cfd621e5bcf5ec577b9c0e7bb3de89d50631d2c4d6175f359540c"

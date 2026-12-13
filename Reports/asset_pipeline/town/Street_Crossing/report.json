@@ -1,0 +1,29 @@
+{
+ "asset": "Street_Crossing",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 96,
+  "LOD1": 96,
+  "LOD2": 64
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -3.5,
+   -3.0,
+   0.0
+  ],
+  "max": [
+   3.5,
+   3.0,
+   0.095
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 1000000000.0,
+ "top_edge_m": 0.05,
+ "top_crown_m": 0.09,
+ "collider_top_m": 0.07
+}

@@ -1,0 +1,26 @@
+{
+ "asset": "Street_Sign_Direction",
+ "blender": "5.3.0",
+ "triangles": {
+  "LOD0": 706,
+  "LOD1": 166,
+  "LOD2": 104
+ },
+ "materials": [
+  "tt_toy"
+ ],
+ "bounds_zup_m": {
+  "min": [
+   -1.18,
+   -0.1617,
+   0.0
+  ],
+  "max": [
+   1.18,
+   0.1617,
+   3.165
+  ]
+ },
+ "colliders": 1,
+ "thinnest_part_m": 0.07
+}
