@@ -106,7 +106,7 @@ namespace TerribleTransit.Game
             views.Add(V("bus_station", 14f, 32f, 168f, -52f, 0f, 228f, 60f));
             views.Add(V("bus_depot", -10f, 58f, -130f, -105f, 0f, 20f, 60f));
             views.Add(V("forest_city", -430f, 150f, 1800f, 40f, 0f, 2010f, 60f));
-            views.Add(V("forest_city_ground", -60f, 9f, 1975f, 60f, 4f, 2030f, 65f));
+            views.Add(V("forest_city_ground", -60f, 2.6f, 1958f, 40f, 5f, 2010f, 68f));
             views.Add(V("green_belt", -430f, 90f, 1250f, -200f, 0f, 1410f, 60f));
             views.Add(V("aerial_far", -900f, 750f, -500f, 200f, 0f, 950f, 55f));
             views.Add(V("aerial_industry", -120f, 300f, -640f, 220f, 0f, -80f));

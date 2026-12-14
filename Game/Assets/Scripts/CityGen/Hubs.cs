@@ -29,6 +29,7 @@ namespace TerribleTransit.CityGen
             public LandUseZone Zone;
             public double X0, Z0, W, D;
             public CityRandom Shape, Finish;
+            public readonly List<OBB> Landmarks = new List<OBB>();
 
             public void Open(CityPlan city, LandUseZone zone)
             {
@@ -49,6 +50,7 @@ namespace TerribleTransit.CityGen
             {
                 var box = new OBB(At(u, v), w, d, yaw);
                 foreach (var c in box.Corners()) if (!Zone.Contains(c)) return false;
+                foreach (var mark in Landmarks) if (mark.Overlaps(box)) return false;
                 Items.Add(new SiteItem { Kind = kind, At = box.Center, Yaw = yaw, W = w, D = d, H = h, Color = color, Variant = Finish.Next() });
                 return true;
             }
@@ -75,6 +77,7 @@ namespace TerribleTransit.CityGen
         static Layout Lay(CityPlan city)
         {
             var site = new Layout();
+            foreach (var b in city.Buildings) if (b.Landmark) site.Landmarks.Add(b.Footprint.Grow(3));
             foreach (var zone in city.Zones)
             {
                 if (!zone.IsHub) continue;
@@ -103,8 +106,15 @@ namespace TerribleTransit.CityGen
             for (int i = 0; i < stores; i++)
                 s.Put(Store, 6 + pitch * (i + 0.5), s.D - 25, pitch - 4, s.Shape.Range(34, 40), s.Shape.Range(8, 11.5), s.Finish.Pick(StoreWalls));
             // Double rows of bays with a driving aisle between them.
+            int row = 0;
             for (double v = 30; v < s.D - 56; v += 16)
             {
+                if (row++ % 3 == 2)
+                {
+                    s.Pad(10, v - 0.5, s.W - 10, v + 5.9, 0.16f, Palette.Meadow, Surface.Vegetation);
+                    for (double u = 16; u < s.W - 14; u += 24) Line(s, u, v + 2.7, 6, 3, TreeSpecies.Birch, 7);
+                    continue;
+                }
                 for (double u = 14; u + 30 <= s.W - 8; u += 34)
                     foreach (var back in new[] { 0.0, 5.4 })
                     {
@@ -140,6 +150,12 @@ namespace TerribleTransit.CityGen
                     Clump(s, u + 46, v, 4.5, 4, TreeSpecies.Birch);
                 }
             }
+            for (double u = 6; u < s.W - 24; u += 30)
+            {
+                foreach (double v in new[] { mid - 17, mid + 17 }) Line(s, u, v, 8, 3, TreeSpecies.Oak, 8);
+                Line(s, u, 4, 7, 4, TreeSpecies.Spruce, 10);
+                Line(s, u, s.D - 4, 7, 4, TreeSpecies.Spruce, 10);
+            }
         }
 
         // ------------------------------------------------------------ public transport
@@ -167,7 +183,7 @@ namespace TerribleTransit.CityGen
         static void LayDepot(Layout s)
         {
             s.Floor(0.10f, Palette.TowerConcrete, Surface.Concrete);
-            s.Put(DepotShed, s.W * 0.5, s.D - 22, s.W - 14, 34, 7.5, Palette.BrickRed);
+            s.Put(DepotShed, s.W * 0.5, s.D - 19, s.W - 14, 30, 7.5, Palette.BrickRed);
             for (double v = 36; v + BusLength * 0.5 < s.D - 42; v += 18)
                 for (double u = 10; u < s.W - 24; u += BusPitch)
                 {
@@ -239,12 +255,24 @@ namespace TerribleTransit.CityGen
             s.Put(Stand, clearing.X - s.X0, clearing.Z - s.Z0 - radius * 0.55, 2.4, 2.8, 5.8, 0, s.Shape.Range(0, 360));
         }
 
-        static void Grove_(Layout s, List<P2> trunks, TreeSpecies species)
+        static void Grove_(Layout s, List<P2> trunks, TreeSpecies species, double height = 15)
         {
             var centre = new P2(0, 0);
             foreach (var p in trunks) centre = centre + p;
             centre = centre * (1.0 / trunks.Count);
-            s.Items.Add(new SiteItem { Kind = Grove, At = centre, W = GroveCell, D = GroveCell, H = 16, Color = (int)species, Variant = s.Finish.Next(), Points = trunks.ToArray() });
+            s.Items.Add(new SiteItem { Kind = Grove, At = centre, W = GroveCell, D = GroveCell, H = height, Color = (int)species, Variant = s.Finish.Next(), Points = trunks.ToArray() });
+        }
+
+        /// <summary>Trees of one kind in a straight line going east, for avenues and planted strips.</summary>
+        static void Line(Layout s, double u, double v, double pitch, int count, TreeSpecies species, double height)
+        {
+            var trunks = new List<P2>();
+            for (int i = 0; i < count; i++)
+            {
+                var p = s.At(u + i * pitch, v);
+                if (s.Zone.Contains(p, -1.5) && !s.Landmarks.Exists(m => m.Overlaps(new OBB(p, 2, 2, 0)))) trunks.Add(p);
+            }
+            if (trunks.Count > 0) Grove_(s, trunks, species, height);
         }
 
         /// <summary>A few trees of one kind around a spot, for planting between buildings.</summary>
@@ -256,7 +284,7 @@ namespace TerribleTransit.CityGen
                 var p = s.At(u + s.Shape.Range(-spread, spread), v + s.Shape.Range(-spread * 2, spread * 2));
                 if (s.Zone.Contains(p, -2)) trunks.Add(p);
             }
-            if (trunks.Count > 0) Grove_(s, trunks, species);
+            if (trunks.Count > 0) Grove_(s, trunks, species, 10);
         }
     }
 }

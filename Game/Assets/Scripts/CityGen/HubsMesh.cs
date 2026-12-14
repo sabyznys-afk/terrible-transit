@@ -41,7 +41,7 @@ namespace TerribleTransit.CityGen
                     if (lod == 2) break;
                     for (float x = -w * 0.5f + 1.35f; x < w * 0.5f; x += (float)CarPitch)
                     {
-                        if (!random.Chance(0.7)) continue;
+                        if (!random.Chance(0.55)) continue;
                         Car(m, x, 0f, random.Pick(CarPaint), lod);
                     }
                     break;
@@ -105,7 +105,7 @@ namespace TerribleTransit.CityGen
             for (int i = 0; i < item.Points.Length; i++)
             {
                 var species = random.Chance(0.85) ? lead : random.Chance(0.5) ? TreeSpecies.Birch : TreeSpecies.Bush;
-                float height = species == TreeSpecies.Bush ? (float)random.Range(1.2, 2.4) : (float)random.Range(8, 15);
+                float height = species == TreeSpecies.Bush ? (float)random.Range(1.2, 2.4) : (float)(item.H * random.Range(0.55, 1.0));
                 int tone = random.Int(0, 29);
                 float phase = (float)random.Value();
                 // Far off every second tree is enough to keep the canopy closed.

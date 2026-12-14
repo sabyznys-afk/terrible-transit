@@ -106,7 +106,7 @@
  "G06": {
   "agent": "claude-code",
   "status": "in_progress",
-  "evidence": "Megacity expansion 3.0 candidate, commit e335fb7 on agent/G/G01-visual-renaissance. .NET CityGen 162/162, Unity EditMode 598 passed 1 skipped, PlayMode 157/157. Not owner-approved, not merged; open defects in Documentation/MEGACITY_EXPANSION_VALIDATION.md."
+  "evidence": "Megacity expansion 3.0 candidate, commit e335fb7 on agent/G/G01-visual-renaissance. .NET CityGen 162/162, Unity EditMode 598 passed 1 skipped, PlayMode 157/157. Not owner-approved, not merged; open defects in Documentation/MEGACITY_EXPANSION_VALIDATION.md. 2026-12-15: retail, business, bus station, depot and woodland zones added on agent/G/G06-district-diversity (city tests, PlayMode 161/161, screenshots; scenery only, candidate art, not merged)."
  },
  "H01": {
   "agent": "claude-code",

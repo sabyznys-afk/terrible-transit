@@ -50,6 +50,9 @@ public class HubTests
                 Assert.Greater(city.Route.Distance(p), 5.0, $"kind {item.Kind} at {p} stands on the route");
             }
         }
+        foreach (var mark in city.Buildings.Where(b => b.Landmark))
+            foreach (var item in items.Where(i => i.Kind != Hubs.Grove))
+                Assert.IsFalse(Box(item).Overlaps(mark.Footprint), $"kind {item.Kind} stands in the {mark.Family}");
         // Vehicles, buildings and shelters never stand in each other.
         var solid = items.Where(i => i.Kind == Hubs.Store || i.Kind == Hubs.Office || i.Kind == Hubs.CarRow || i.Kind == Hubs.Bus
             || i.Kind == Hubs.Platform || i.Kind == Hubs.Terminal || i.Kind == Hubs.DepotShed || i.Kind == Hubs.FuelCanopy || i.Kind == Hubs.PylonSign).ToList();
