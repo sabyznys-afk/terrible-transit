@@ -135,8 +135,12 @@ namespace TerribleTransit.Game
         const float BoardWaitSeconds = 6f;
         readonly Dictionary<ulong, float> _boardWait = new Dictionary<ulong, float>();
 
+        // the station of somebody whose link was lost; they get it back on return if nobody took it meanwhile
+        readonly Dictionary<ulong, StationId> _keptStation = new Dictionary<ulong, StationId>();
+
         void OnPlayerLeft(PlayerId player, LeaveReason reason)
         {
+            if ((reason == LeaveReason.Timeout || reason == LeaveReason.TransportError) && _game.StationOf(player) is StationId held) _keptStation[player.Value] = held;
             _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
             _game.RemoveCrew(player);
             _drivers.Remove(player.Value); _walkAge.Remove(player.Value); _boardWait.Remove(player.Value);
@@ -188,7 +192,9 @@ namespace TerribleTransit.Game
                 {
                     if (!p.Connected || _game.Roster.Has(p.Id)) { _boardWait.Remove(p.Id.Value); continue; }
                     _boardWait.TryGetValue(p.Id.Value, out float waited); waited += dt; _boardWait[p.Id.Value] = waited;
-                    if (_game.Doors.BusStopped || waited > BoardWaitSeconds) _game.AddCrew(p.Id);
+                    if (!_game.Doors.BusStopped && waited <= BoardWaitSeconds) continue;
+                    _game.AddCrew(p.Id);
+                    if (_game.Roster.Has(p.Id) && _keptStation.TryGetValue(p.Id.Value, out var kept)) { _game.TakeStationFor(p.Id, kept); _keptStation.Remove(p.Id.Value); }
                 }
                 _silent.Clear();
                 foreach (var key in _walkAge.Keys) _silent.Add(key);

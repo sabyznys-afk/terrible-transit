@@ -162,6 +162,7 @@ net.hosting = Others join at {0}
 net.connecting = Connecting...
 net.refused = Could not join
 net.host_lost = The host is gone
+net.link_lost = The connection to the host was lost. Your seat is kept for 5 minutes.
 net.bad_address = That is not an IPv4 address
 menu.title.solo = Play alone
 menu.title.host = Host a game

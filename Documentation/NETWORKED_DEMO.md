@@ -18,7 +18,7 @@ One shift played by a host and up to seven clients on a local network, with the 
 | Added delay and jitter (60 ms + up to 40 ms each way, 5 % loss) | the shift works on loopback; a number-key walk starts on screen after a median of about 0.23 s; walking by hand is predicted (`NetworkPlayModeTests`, 0.3 s round trip) | `net_smoke.py --loss 0.05 --delay 60 --jitter 40` (MEASURED, one PC) |
 | Late join into a running shift; a dropped player comes back the same way | done | `SessionServiceTests`, `NetworkPlayModeTests` |
 | A 3 s outage with all packets lost keeps the connection and loses nothing reliable | done | `UdpTransportTests` |
-| Rejoin with the old identity (token) | **not working**: the host issues a token on a drop, but no message carries it to the client | `SessionServiceTests` use the host event only |
+| Rejoin with the old identity after a lost link | works in automated tests: every client gets a one-use secret when it joins; after a drop the menu offers Rejoin for 5 minutes and the player returns with the same id, name and (if still free) station. Not tried with a real cable pull or on two computers. The secret is unencrypted like all traffic, is kept in memory only (closing the game forgets it), and does not survive a host restart | `SessionServiceTests` (50 drop and rejoin cycles), `NetworkPlayModeTests` |
 | Host migration | **not implemented** | |
 
 ## How it works

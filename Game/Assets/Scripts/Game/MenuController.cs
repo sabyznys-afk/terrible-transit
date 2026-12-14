@@ -112,8 +112,17 @@ namespace TerribleTransit.Game
                 MenuFlow.A("scale", "menu.settings.text_size", () => Change(() => s.UiScale = (s.UiScale + 1) % GameSettings.UiScales.Length)),
                 MenuFlow.A("camera", "menu.settings.steady_camera", () => Change(() => s.SteadyCamera = !s.SteadyCamera)),
                 MenuFlow.Bk("back", "menu.common.back"));
-            Flow.Define(Screen.HostLost, MenuFlow.Bk("leave", "menu.hostlost.leave"));      // reconnecting is not built yet
+            ShapeHostLost();
             ShapeShift(false, false);
+        }
+
+        /// <summary>Rejoin is offered only when the link was lost, not when the host left.</summary>
+        void ShapeHostLost()
+        {
+            var items = new List<MenuFlow.Item>();
+            if (_game.Net.CanRejoin) items.Add(MenuFlow.A("rejoin", "menu.hostlost.rejoin", () => { if (_game.Net.Rejoin()) Bridge?.ExpectJoin(); _dirty = true; }));
+            items.Add(MenuFlow.Bk("leave", "menu.hostlost.leave"));
+            Flow.Define(Screen.HostLost, items.ToArray());
         }
 
         void ShapeShift(bool networked, bool host)
@@ -163,7 +172,9 @@ namespace TerribleTransit.Game
             bridge.Dispose();
             Paused = false; ShapeShift(false, false);
             var at = Flow.Current;
-            if (dropped && at != Screen.ConnectionError && at != Screen.HostLost) Flow.ShowFromSession(Screen.ConnectionError);
+            if (dropped) ShapeHostLost();
+            if (dropped && _game.Net.CanRejoin) Flow.ShowFromSession(Screen.HostLost);     // also after a rejoin attempt that failed
+            else if (dropped && at != Screen.ConnectionError && at != Screen.HostLost) Flow.ShowFromSession(Screen.ConnectionError);
             else if (!dropped && (at == Screen.Lobby || at == Screen.InShift)) Flow.ShowFromSession(_unattended ? Screen.InShift : Screen.Title);
             _dirty = true;
         }

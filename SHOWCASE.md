@@ -70,7 +70,7 @@ The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Tra
 | Passengers | 16 archetypes with different behaviour; 8 animated characters (walking, sitting, falling) | Characters for the other 8 archetypes |
 | Grab and throw | Real PhysX tests: continuous collision stopped 100 of 100 thrown crates at a thin wall | In-game hands and carrying |
 | Routes | Four routes built from chunks, with validated spawn tables | Visible streets |
-| Playing together | Host runs the shift; clients see the same bus, passengers and HUD and operate their stations; UDP on a local network; checked with eight programs on one PC, also with 10 % packet loss | A test between real computers, Steam, internet play, reconnect, host migration |
+| Playing together | Host runs the shift; clients see the same bus, passengers and HUD and operate their stations; UDP on a local network; checked with eight programs on one PC, also with 10 % packet loss | A test between real computers, Steam, internet play, host migration. A player whose link drops can press Rejoin within 5 minutes and keeps their identity and station (automated tests only) |
 | Music and menus | Adaptive music logic, menu flow, English and Czech strings | Recorded audio, AudioMixer asset, real screens |
 
 ## Tests

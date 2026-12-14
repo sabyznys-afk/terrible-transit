@@ -162,6 +162,7 @@ net.hosting = Ostatní se připojí na {0}
 net.connecting = Připojuji...
 net.refused = Nepodařilo se připojit
 net.host_lost = Hostitel se odpojil
+net.link_lost = Spojení s hostitelem se přerušilo. Tvé místo ti držíme 5 minut.
 net.bad_address = To není IPv4 adresa
 menu.title.solo = Hrát sám
 menu.title.host = Založit hru

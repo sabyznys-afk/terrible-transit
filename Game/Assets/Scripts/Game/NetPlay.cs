@@ -50,6 +50,12 @@ namespace TerribleTransit.Game
             catch (SocketException) { return IPAddress.Loopback; }
         }
 
+        // what is needed to come back after the link to the host was lost (memory only: closing the game forgets it)
+        (RejoinToken Token, string Address, int Port, string Name)? _back;
+        string _joinedAddress = ""; int _joinedPort; string _joinedName = "";
+        /// <summary>The last session ended because the link was lost and the host still keeps our seat (as far as we know).</summary>
+        public bool CanRejoin => _back.HasValue && Now() < _back.Value.Token.ExpiresUnixMs;
+
         public bool Host(IPAddress advertise, int port, string name = "Host")
         {
             Leave();
@@ -62,14 +68,26 @@ namespace TerribleTransit.Game
             return true;
         }
 
-        public bool Join(string address, int port, string name = "Player")
+        public bool Join(string address, int port, string name = "Player") => Connect(address, port, name, null);
+
+        /// <summary>Back into the session we lost, as the same player.</summary>
+        public bool Rejoin() => CanRejoin && Connect(_back.Value.Address, _back.Value.Port, _back.Value.Name, _back.Value.Token);
+
+        /// <summary>Only for automated checks: throw away this fraction of our outgoing packets from now on.</summary>
+        public void SimulateLink(float loss) { if (_transport != null) _transport.SimulatedLoss = loss; }
+
+        bool Connect(string address, int port, string name, RejoinToken? token)
         {
+            var back = _back;
             Leave();
+            _back = back;       // a failed attempt may be tried again
             if (!IPAddress.TryParse(address, out var ip) || ip.AddressFamily != AddressFamily.InterNetwork) { _message = Game.Text("net.bad_address"); return false; }
             _transport = new UdpTransport(0, IPAddress.IsLoopback(ip) ? IPAddress.Loopback : IPAddress.Any) { SimulatedLoss = Loss, SimulatedDelayMs = DelayMs, SimulatedJitterMs = JitterMs };
             Open(name);
-            var r = Session.Join(UdpTransport.Address(ip, port).ToString(CultureInfo.InvariantCulture));
-            if (!r.IsOk) { _message = r.Detail; Leave(); return false; }
+            _joinedAddress = address; _joinedPort = port; _joinedName = name;
+            var ticket = UdpTransport.Address(ip, port).ToString(CultureInfo.InvariantCulture);
+            var r = token is RejoinToken t ? Session.Rejoin(ticket, t) : Session.Join(ticket);
+            if (!r.IsOk) { _message = r.Detail; Leave(); _back = back; return false; }
             _message = Game.Text("net.connecting");
             return true;
         }
@@ -89,9 +107,14 @@ namespace TerribleTransit.Game
             session.StateChanged += (was, now) =>
             {
                 if (session != Session) return;
-                if (now == SessionState.Lobby && !session.IsHost) { _message = ""; if (_automated) session.SetReady(true); }
+                if (now == SessionState.Lobby && !session.IsHost) { _message = ""; _back = null; if (_automated) session.SetReady(true); }
                 if (now == SessionState.InShift) Begin();
-                if (now == SessionState.HostLost) { _message = Game.Text("net.host_lost"); _drop = true; }
+                if (now == SessionState.HostLost)
+                {
+                    bool link = session.LastLeaveReason == LeaveReason.Timeout || session.LastLeaveReason == LeaveReason.TransportError;
+                    if (link && session.MyRejoinToken is RejoinToken mine) _back = (mine, _joinedAddress, _joinedPort, _joinedName);
+                    _message = Game.Text(CanRejoin ? "net.link_lost" : "net.host_lost"); _drop = true;
+                }
                 if (now == SessionState.None && !session.IsHost) { _message = Game.Text("net.refused") + " (" + session.LastLeaveReason + ")"; _drop = true; }
             };
         }
@@ -114,7 +137,7 @@ namespace TerribleTransit.Game
             if (Session.IsHost) Game.AssignStations(Lobby.Picks);
         }
 
-        public void Leave() => Close(false);
+        public void Leave() { _back = null; Close(false); }
 
         void Close(bool dropped)
         {

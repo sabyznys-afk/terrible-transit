@@ -41,18 +41,20 @@ namespace TerribleTransit.Net
     /// Host-authoritative session layer over ITransportAdapter (A02): lobby create/join/leave, version handshake, ready, kick,
     /// shift start/end, rejoin tokens, host loss, envelope validation, 3-strike malformed disconnect, per-peer rate limit.
     /// Host-migration (Recovering) is NOT implemented: a lost host moves clients to HostLost and the caller leaves.
+    /// Rejoin (A07): every client is handed a secret with its HelloAck. If the link is lost the seat is kept for
+    /// RejoinToken.RejoinWindowSeconds and that secret, sent from the same or a brand new session, gives the same player id back.
+    /// The secret works once; a new one comes with every rejoin. It travels unencrypted, like the rest of this protocol.
     /// The caller pumps the transport (transport.Poll()) on the main thread.
     /// </summary>
     public sealed class SessionService : ISessionService
     {
         public const int MaxNameBytes = 12;
-        sealed class Member { public PlayerId Id; public string Name; public bool Host, Ready, Connected; public ulong Peer; }
+        sealed class Member { public PlayerId Id; public string Name; public bool Host, Ready, Connected; public ulong Peer; public string Secret; public long DroppedMs; }
         sealed class PeerRec { public PlayerId Player; public bool Handshaken; public TokenBucket Bucket; public readonly List<double> Strikes = new List<double>(); public string PendingName; }
 
         readonly ITransportAdapter _t; readonly Func<long> _nowMs; readonly string _localName; readonly RejoinTokenStore _tokens;
         readonly List<Member> _members = new List<Member>(); readonly Dictionary<ulong, PeerRec> _peers = new Dictionary<ulong, PeerRec>();
         readonly Dictionary<NetMessageKind, List<NetMessageHandler>> _handlers = new Dictionary<NetMessageKind, List<NetMessageHandler>>();
-        readonly Dictionary<string, RejoinToken> _rejoinByValue = new Dictionary<string, RejoinToken>();
         ushort _seq; uint _tick; ulong _nextPlayerId = 1; ulong _hostAddress; SessionState _preReconnect = SessionState.Lobby; string _pendingRejoin;
         bool _leaving; SessionOptions _opts; PlayerId _local; RejoinToken? _myToken; bool _hostLostRaised;
 
@@ -105,7 +107,7 @@ namespace TerribleTransit.Net
             if (string.IsNullOrEmpty(BuildId)) return Result.Fail(ErrorCode.InvalidArgument, "set BuildId first (Join(ticket, buildId))");
             if (!ulong.TryParse(ticket, out var host) || host == 0) return Result.Fail(ErrorCode.InvalidArgument, "ticket");
             var r = _t.Connect(host, TransportConfig.Default); if (!r.IsOk) return r;
-            _hostAddress = host; Role = SessionRole.Client; _pendingRejoin = rejoin; _hostLostRaised = false; return Result.Ok;       // state changes on HelloAck
+            _hostAddress = host; Role = SessionRole.Client; _pendingRejoin = rejoin; _myToken = null; _hostLostRaised = false; return Result.Ok;       // state changes on HelloAck
         }
 
         public Result TryRejoin(RejoinToken token)
@@ -113,6 +115,12 @@ namespace TerribleTransit.Net
             if (State != SessionState.None) return Result.Fail(ErrorCode.InvalidState, "already in a session"); if (string.IsNullOrEmpty(token.Value)) return Result.Fail(ErrorCode.InvalidArgument, "token");
             if (_hostAddress == 0) return Result.Fail(ErrorCode.NotFound, "no previous host");
             var r = JoinInternal(_hostAddress.ToString(), token.Value); if (!r.IsOk) return r; SetState(SessionState.Reconnecting); return Result.Ok;
+        }
+        /// <summary>Come back with a session that never saw the host (the old one is gone): the ticket says where, the token says who.</summary>
+        public Result Rejoin(string ticket, RejoinToken token)
+        {
+            if (string.IsNullOrEmpty(token.Value)) return Result.Fail(ErrorCode.InvalidArgument, "token");
+            return JoinInternal(ticket, token.Value);
         }
         public RejoinToken? MyRejoinToken => _myToken;
         public void SetBuildId(string id) { if (State == SessionState.None) BuildId = id; }
@@ -206,7 +214,12 @@ namespace TerribleTransit.Net
         void RemoveMember(Member m, LeaveReason why, bool keepSlotForRejoin)
         {
             bool eligible = keepSlotForRejoin && (why == LeaveReason.Timeout || why == LeaveReason.TransportError);
-            if (eligible) { m.Connected = false; m.Ready = false; var tok = _tokens.Issue(m.Id, _nowMs()); _rejoinByValue[tok.Value] = tok; RejoinTokenIssued?.Invoke(tok); SendTokenLater = tok; }
+            if (eligible)
+            {
+                m.Connected = false; m.Ready = false; m.DroppedMs = _nowMs();
+                var tok = new RejoinToken(m.Secret, m.DroppedMs, m.DroppedMs + RejoinToken.RejoinWindowSeconds * 1000L, m.Id);      // the window counts from the drop
+                RejoinTokenIssued?.Invoke(tok); SendTokenLater = tok;
+            }
             else _members.Remove(m);
             PlayerLeft?.Invoke(m.Id, why); PlayerCountChanged?.Invoke(PlayerCount);
         }
@@ -241,6 +254,7 @@ namespace TerribleTransit.Net
                     _pendingRejoin = null; Role = SessionRole.None; SetState(SessionState.Closed); SetState(SessionState.None); return; }
                 if (State == SessionState.Closed) return;
                 if (reason == DisconnectReason.Local) return;
+                if (_myToken is RejoinToken mine) _myToken = new RejoinToken(mine.Value, _nowMs(), _nowMs() + RejoinToken.RejoinWindowSeconds * 1000L, mine.Player);
                 LastLeaveReason = reason == DisconnectReason.Kicked ? LeaveReason.Kicked : reason == DisconnectReason.VersionMismatch ? LeaveReason.VersionMismatch : reason == DisconnectReason.Timeout ? LeaveReason.Timeout : LeaveReason.HostLost;
                 if (reason == DisconnectReason.Kicked || reason == DisconnectReason.VersionMismatch) { Role = SessionRole.None; SetState(SessionState.Closed); SetState(SessionState.None); _members.Clear(); return; }
                 if (!_hostLostRaised) { _hostLostRaised = true; SetState(SessionState.HostLost); HostLost?.Invoke(); }
@@ -277,9 +291,15 @@ namespace TerribleTransit.Net
                 }
                 else
                 {
-                    var red = _tokens.Redeem(x, _nowMs()); if (!red.IsOk) { Reject(peer, LeaveReason.Local); return; }
-                    var m = Find(red.Value); if (m == null || m.Connected) { Reject(peer, LeaveReason.Local); return; }
-                    m.Connected = true; m.Peer = peer; pr.Player = m.Id; pr.Handshaken = true; _rejoinByValue.Remove(x); AckJoin(peer, m); PlayerJoined?.Invoke(Info(m));
+                    var m = x.Length == 0 ? null : _members.Find(x2 => !x2.Host && string.Equals(x2.Secret, x, StringComparison.Ordinal));
+                    if (m == null || !m.Connected && _nowMs() - m.DroppedMs > RejoinToken.RejoinWindowSeconds * 1000L) { Reject(peer, LeaveReason.Timeout); return; }
+                    if (m.Connected)
+                    {
+                        // the player is back before the host noticed the old link die: drop that link first
+                        ulong old = m.Peer; RemoveMember(m, LeaveReason.TransportError, true); _peers.Remove(old); _t.Disconnect(old, DisconnectReason.Local);
+                    }
+                    m.Connected = true; m.Peer = peer; pr.Player = m.Id; pr.Handshaken = true; AckJoin(peer, m); PlayerJoined?.Invoke(Info(m));
+                    if (State == SessionState.InShift) SendRaw(peer, NetMessageKind.StartShift, NetChannel.ReliableOrdered, EncShift(LastShift));
                 }
                 Sync(); return;
             }
@@ -297,10 +317,9 @@ namespace TerribleTransit.Net
 
         void AckJoin(ulong peer, Member m)
         {
-            string token = null;
-            SendRaw(peer, NetMessageKind.HelloAck, NetChannel.ReliableOrdered, Enc(w => { w.U64(m.Id.Value); w.U8((byte)_opts.MaxPlayers); w.U8((byte)State); }));
+            m.Secret = _tokens.Issue(m.Id, _nowMs()).Value;      // the store only makes the value; who may use it and until when is decided here
+            SendRaw(peer, NetMessageKind.HelloAck, NetChannel.ReliableOrdered, Enc(w => { w.U64(m.Id.Value); w.U8((byte)_opts.MaxPlayers); w.U8((byte)State); w.Str(m.Secret, 40); }));
             SendRaw(peer, NetMessageKind.Ready, NetChannel.ReliableOrdered, EncRoster());
-            if (token != null) { }
         }
         void Reject(ulong peer, LeaveReason why) { SendRaw(peer, NetMessageKind.Reject, NetChannel.ReliableOrdered, new[] { (byte)why }); _t.Disconnect(peer, why == LeaveReason.VersionMismatch ? DisconnectReason.VersionMismatch : DisconnectReason.Kicked); _peers.Remove(peer); }
 
@@ -314,6 +333,8 @@ namespace TerribleTransit.Net
                 {
                     ulong id = r.U64(); int max = r.U8(); var st = (SessionState)r.U8(); if (!r.Ok || id == 0) { ProtocolViolation?.Invoke(ErrorCode.Malformed, "ack"); return; }
                     _local = new PlayerId(id); _opts.MaxPlayers = max; _pendingRejoin = null;
+                    string secret = r.AtEnd ? "" : r.Str();
+                    _myToken = r.Ok && secret.Length > 0 ? new RejoinToken(secret, _nowMs(), _nowMs() + RejoinToken.RejoinWindowSeconds * 1000L, _local) : (RejoinToken?)null;
                     if (State == SessionState.Reconnecting) { var target = st == SessionState.Loading || st == SessionState.InShift || st == SessionState.Results ? st : SessionState.Lobby; SetState(target); } else SetState(SessionState.Lobby);
                     return;
                 }
@@ -350,7 +371,7 @@ namespace TerribleTransit.Net
             foreach (var h in l.ToArray()) h(from, env, new ArraySegment<byte>(payload));
         }
 
-        /// <summary>Host: hands the token issued for a dropped player to the app (it would travel over Steam/out of band; here tests pass it directly).</summary>
+        /// <summary>Host: the token of the player who dropped last (the player already has it; this is for tests and diagnostics).</summary>
         public RejoinToken? LastIssuedToken => SendTokenLater;
     }
 }

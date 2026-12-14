@@ -230,6 +230,49 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(1, host.View.BagThrows);
         }
 
+        [UnityTest] public IEnumerator A_Client_Who_Loses_The_Link_Rejoins_As_The_Same_Player_At_The_Same_Station()
+        {
+            _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("NetTestRejoin", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+            for (int i = 0; i < 2; i++)
+            {
+#if UNITY_EDITOR
+                yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+                yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            }
+            yield return null; yield return null;
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1];
+            const int port = 47816;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna")); Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
+            Assert.IsTrue(client.Net.Session.SetReady(true).IsOk);
+            yield return Until(() => host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client is ready");
+            Assert.IsTrue(host.Net.StartShift());
+            yield return Until(() => client.Link != null && host.Link != null && client.Link.StatesReceived > 3 && client.View.TryCrew(client.Me.Value, out _) && host.Roster.Has(client.Me), "the client is aboard");
+            client.TakeStation(StationId.DoorOperator);
+            yield return Until(() => client.Station == StationId.DoorOperator, "client mans the doors");
+            var me = client.Me;
+            Assert.IsFalse(client.Net.CanRejoin, "nothing to come back to while connected");
+
+            client.Net.SimulateLink(1f);                               // the cable is out: ten seconds until the host gives up, ten more until the client does
+            yield return Until(() => host.Net.Session.PlayerCount == 1 && !host.Roster.Has(me), "the host drops the silent player", 20f);
+            Assert.IsFalse(host.StationOf(me).HasValue, "the station is free meanwhile");
+            yield return Until(() => client.Net.CanRejoin && client.Net.Session == null, "the client notices and keeps its ticket", 20f);
+
+            Assert.IsTrue(client.Net.Rejoin());
+            yield return Until(() => client.Link != null && client.Replica && client.Link.StatesReceived > 3, "back in the running shift");
+            Assert.AreEqual(me, client.Me, "the same player");
+            yield return Until(() => host.StationOf(me) == StationId.DoorOperator && client.Station == StationId.DoorOperator, "and back at the doors", 30f);
+            Assert.IsFalse(client.Net.CanRejoin);
+
+            host.Net.Leave();
+            yield return Until(() => client.Net.Session == null, "the host leaves");
+            Assert.IsFalse(client.Net.CanRejoin, "nothing to come back to when the host left on purpose");
+        }
+
         [UnityTearDown] public IEnumerator TearDown()
         {
             if (!_isolated.IsValid()) yield break;
