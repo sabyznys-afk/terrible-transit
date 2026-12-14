@@ -152,5 +152,10 @@
  "T003": {
   "agent": "claude-code",
   "status": "done"
+ },
+ "E02": {
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "Implemented + automated-tested (Tests/Economy.DotNet 6/6): three currencies, Chaos Bonus 35 percent cap with 100/50/25 (reading is provisional, DR-0007), pay-once reward ids, rolling stars, save round-trip. Not integrated into the game, not compiled in Unity, .meta files pending first Unity import."
  }
 }
