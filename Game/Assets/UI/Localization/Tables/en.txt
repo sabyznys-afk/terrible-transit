@@ -138,6 +138,7 @@ game.result.cash = Earned: {0}
 game.result.parts = Stops {0} %, passengers {1} %, care {2} % = quality {3} %
 game.result.stage = Stage {0}: shifts {1} of {2}, money {3} of {4}
 game.result.rule = Shifts with {0} stars or more: {1} (need {2} of the last {3})
+game.result.wallet = Company cash: {0}   Average stars: {1}
 game.result.promoted = The company moves up to stage {0}!
 game.result.last = Stage {0}, the last one: {1} shifts
 hud.next_stop = Next stop in {0} m · waiting {1}

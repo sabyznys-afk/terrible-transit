@@ -156,6 +156,6 @@
  "E02": {
   "agent": "claude-code",
   "status": "in_progress",
-  "evidence": "Implemented + automated-tested (Tests/Economy.DotNet 6/6): three currencies, Chaos Bonus 35 percent cap with 100/50/25 (reading is provisional, DR-0007), pay-once reward ids, rolling stars, save round-trip. Not integrated into the game, not compiled in Unity, .meta files pending first Unity import."
+  "evidence": "Implemented + automated-tested (Tests/Economy.DotNet 6/6): three currencies, Chaos Bonus 35 percent cap with 100/50/25 (reading is provisional, DR-0007), pay-once reward ids, rolling stars, save round-trip. Wired into the demo: shift Cash and Stars are booked, saved, replicated and shown on the results screen. Economy .NET 6/6, Unity EditMode 604 passed 1 skipped, PlayMode 156/156. Reputation, Chaos Stamps and Chaos Bonus are not awarded in game: no amounts are defined. Not merged, not played by hand."
  }
 }

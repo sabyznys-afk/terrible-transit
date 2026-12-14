@@ -6,6 +6,7 @@ using TerribleTransit.Localization;
 using TerribleTransit.Routes;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
+using TerribleTransit.Economy;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -97,6 +98,9 @@ namespace TerribleTransit.Game
         public const string CompanyKey = "tt.company";
         /// <summary>The company's progress (DR-0006). Booked by whoever runs the simulation: offline or the host.</summary>
         public Company Company { get; private set; } = new Company();
+        public const string EconomyKey = "tt.economy";
+        /// <summary>The shared wallet and the rolling Stars average (E02); the host's copy is the one that counts.</summary>
+        public CompanyEconomy Economy { get; private set; } = new CompanyEconomy();
         /// <summary>Whether progress is read from and written to this PC; automated runs leave it alone.</summary>
         public bool KeepProgress { get; set; }
         /// <summary>Stars and money of the finished shift; 0 stars while it runs.</summary>
@@ -140,6 +144,7 @@ namespace TerribleTransit.Game
             Settings = GameSettings.Load();
             KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt"));
             if (KeepProgress && Company.TryParse(PlayerPrefs.GetString(CompanyKey, ""), out var saved)) Company = saved;
+            if (KeepProgress && CompanyEconomy.TryParse(PlayerPrefs.GetString(EconomyKey, ""), out var wallet)) Economy = wallet;
             _loc = new LocalizationService("en");
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
             _loc.Language = Settings.EffectiveLanguage;
@@ -292,7 +297,12 @@ namespace TerribleTransit.Game
             ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats);
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = Company.Record(ShiftStars, ShiftCash);
+            // one id per booked shift: a replayed grant pays nothing
+            var shiftId = System.Guid.NewGuid().ToString("N");
+            Economy.Award("shift:" + shiftId, Currency.Cash, ShiftCash);
+            Economy.RecordStars(shiftId, ShiftStars);
             if (!KeepProgress) return;
+            PlayerPrefs.SetString(EconomyKey, Economy.Write());
             PlayerPrefs.SetString(CompanyKey, Company.Write()); PlayerPrefs.Save();
         }
 
@@ -381,6 +391,7 @@ namespace TerribleTransit.Game
             View.Stars = ShiftStars; View.CashEarned = ShiftCash; View.Promoted = _promoted;
             View.PartServed = _partServed; View.PartKept = _partKept; View.PartCare = _partCare; View.PartQuality = _partQuality;
             View.CompanyStage = Company.Stage; View.CompanyShifts = Company.Shifts; View.CompanyCash = Company.Cash; View.GoodShifts = Company.GoodShifts;
+            View.Wallet = (int)System.Math.Min(Economy.Get(Currency.Cash), 1000000000d); View.StarsTenths = Mathf.RoundToInt(Economy.StarsRolling * 10f);
         }
 
         Pose WaitingSpot(int stop, int place)

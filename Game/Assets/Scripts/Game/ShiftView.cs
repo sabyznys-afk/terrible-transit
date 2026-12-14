@@ -32,6 +32,8 @@ namespace TerribleTransit.Game
         public int RoadWarnings, RoadHits, RoadAvoids; public byte LastWarnKind, LastHitKind;
         /// <summary>Result of a finished shift and where the host's company stands; Stars is 0 while the shift runs.</summary>
         public int Stars, CashEarned, CompanyStage, CompanyShifts, CompanyCash, GoodShifts; public bool Promoted;
+        /// <summary>The company's shared Cash and its rolling Stars average in tenths (0 to 50).</summary>
+        public int Wallet, StarsTenths;
         /// <summary>Why the stars came out as they did: whole percent of stops served, passengers kept, care, and the total.</summary>
         public int PartServed, PartKept, PartCare, PartQuality;
         public int NextStop = -1, NextStopWaiting; public float NextStopDistance;
@@ -86,6 +88,7 @@ namespace TerribleTransit.Game
             w.U8((byte)Stars); w.U8((byte)CompanyStage); w.U8((byte)GoodShifts); w.U8((byte)(Promoted ? 1 : 0));
             w.U8((byte)PartServed); w.U8((byte)PartKept); w.U8((byte)PartCare); w.U8((byte)PartQuality);
             w.I32(CashEarned); w.I32(CompanyShifts); w.I32(CompanyCash);
+            w.I32(Wallet); w.U8((byte)StarsTenths);
             w.I32(RoadWarnings); w.I32(RoadHits); w.I32(RoadAvoids); w.U8(LastWarnKind); w.U8(LastHitKind);
             return w.ToArray();
         }
@@ -99,7 +102,8 @@ namespace TerribleTransit.Game
             var n = new int[15]; for (int i = 0; i < n.Length; i++) n[i] = r.I32();
             var g = new float[6]; for (int i = 0; i < g.Length; i++) g[i] = r.F32();
             var ops = new ulong[8]; for (int i = 0; i < ops.Length; i++) ops[i] = r.U64();
-            int stars = r.U8(), stage = r.U8(), good = r.U8(), promoted = r.U8(), pServed = r.U8(), pKept = r.U8(), pCare = r.U8(), pQuality = r.U8(), earned = r.I32(), shifts = r.I32(), cash = r.I32();
+            int stars = r.U8(), stage = r.U8(), good = r.U8(), promoted = r.U8(), pServed = r.U8(), pKept = r.U8(), pCare = r.U8(), pQuality = r.U8(), earned = r.I32(), shifts = r.I32(), cash = r.I32(), wallet = r.I32(), starsTenths = r.U8();
+            if (wallet < 0 || starsTenths > 50) return false;
             int roadWarn = r.I32(), roadHit = r.I32(), roadAvoid = r.I32(), warnKind = r.U8(), hitKind = r.U8();
             if (roadWarn < 0 || roadHit < 0 || roadAvoid < 0 || warnKind > (int)ShiftEventKind.FlatTyre || hitKind > (int)ShiftEventKind.FlatTyre) return false;
             if (stars > 5 || stage >= Progression.Stages.Length || good > Progression.Window || pServed > 100 || pKept > 100 || pCare > 100 || pQuality > 100) return false;
@@ -112,7 +116,7 @@ namespace TerribleTransit.Game
             Delivered = n[0]; Fares = n[1]; Missed = n[2]; LeftAngry = n[3]; DisputesLost = n[4]; FareQueue = n[5]; RoofItems = n[6]; Unstrapped = n[7]; RoofLost = n[8]; Complaints = n[9]; Stamps = n[10]; Upheld = n[11]; Overruled = n[12]; NextStop = n[13]; NextStopWaiting = n[14];
             Heat = g[0]; Fuel = g[1]; Tyres = g[2]; ComplaintKph = g[3]; ComplaintLurch = g[4]; NextStopDistance = g[5];
             System.Array.Copy(ops, Operators, 8);
-            Stars = stars; CompanyStage = stage; GoodShifts = good; Promoted = promoted != 0; PartServed = pServed; PartKept = pKept; PartCare = pCare; PartQuality = pQuality; CashEarned = earned; CompanyShifts = shifts; CompanyCash = cash;
+            Stars = stars; CompanyStage = stage; GoodShifts = good; Promoted = promoted != 0; PartServed = pServed; PartKept = pKept; PartCare = pCare; PartQuality = pQuality; CashEarned = earned; CompanyShifts = shifts; CompanyCash = cash; Wallet = wallet; StarsTenths = starsTenths;
             RoadWarnings = roadWarn; RoadHits = roadHit; RoadAvoids = roadAvoid; LastWarnKind = (byte)warnKind; LastHitKind = (byte)hitKind;
             return true;
         }
