@@ -28,7 +28,7 @@ namespace TerribleTransit.CityGen
     /// </summary>
     public sealed class CityManifest
     {
-        public const string GeneratorVersion = "1.0.0";
+        public const string GeneratorVersion = "2.0.0";
 
         public CityGenerationConfig Config = new CityGenerationConfig();
         public string Generator = GeneratorVersion;
@@ -36,6 +36,9 @@ namespace TerribleTransit.CityGen
         public string CatalogHash = "";
         public string PlanHash = "";
         public int Roads, Blocks, Buildings, PrefabBuildings, Landmarks, Props;
+        /// <summary>Written for readers of the file; a regeneration derives them again from the masterplan.</summary>
+        public readonly List<LandUseZone> Zones = new List<LandUseZone>();
+        public readonly List<LandmarkInfo> Monuments = new List<LandmarkInfo>();
 
         public string ToJson()
         {
@@ -49,8 +52,16 @@ namespace TerribleTransit.CityGen
             N("maxStreetTrees", Config.MaxStreetTrees); N("maxParkedCars", Config.MaxParkedCars);
             N("roads", Roads); N("blocks", Blocks); N("buildings", Buildings); N("prefabBuildings", PrefabBuildings);
             N("landmarks", Landmarks); N("props", Props);
-            b.Length -= 2;
-            return b.Append("\n}\n").ToString();
+            b.Append("  \"landUseZones\": [");
+            for (int i = 0; i < Zones.Count; i++)
+                b.Append(i == 0 ? "\n" : ",\n").Append("    { \"zone\": \"").Append(Zones[i].Name).Append("\", \"use\": \"").Append(Zones[i].Kind)
+                 .Append("\", \"squareMetres\": ").Append(Math.Round(Poly.Area(Zones[i].Outline)).ToString(c)).Append(" }");
+            b.Append("\n  ],\n  \"monuments\": [");
+            for (int i = 0; i < Monuments.Count; i++)
+                b.Append(i == 0 ? "\n" : ",\n").Append("    { \"landmark\": \"").Append(Monuments[i].Name).Append("\", \"family\": \"").Append(Monuments[i].Family)
+                 .Append("\", \"x\": ").Append(Math.Round(Monuments[i].At.X).ToString(c)).Append(", \"z\": ").Append(Math.Round(Monuments[i].At.Z).ToString(c))
+                 .Append(", \"major\": ").Append(Monuments[i].Major ? "true" : "false").Append(", \"busStop\": ").Append(Monuments[i].Stop.ToString(c)).Append(" }");
+            return b.Append("\n  ]\n}\n").ToString();
         }
 
         /// <summary>Reads the configuration back. Counts and hashes come back too, for comparison after regenerating.</summary>

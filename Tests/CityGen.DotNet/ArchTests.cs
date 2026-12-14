@@ -26,7 +26,8 @@ public class ArchTests
             int before = mesh.TriangleCount, first = mesh.VertexCount;
             Arch.Build(mesh, b, lod);
             int triangles = mesh.TriangleCount - before;
-            int budget = Large(b) ? (lod == 0 ? Arch.LandmarkBudget : Arch.LandmarkSkylineBudget) : (lod == 0 ? Arch.Budget : Arch.SkylineBudget);
+            int budget = Arch.IsMonument(b.Family) ? (lod == 0 ? Arch.MonumentBudget : Arch.MonumentSkylineBudget)
+                : Large(b) ? (lod == 0 ? Arch.LandmarkBudget : Arch.LandmarkSkylineBudget) : (lod == 0 ? Arch.Budget : Arch.SkylineBudget);
             Assert.LessOrEqual(triangles, budget, $"{b.Family} lod{lod}");
             Assert.Greater(triangles, 0, b.Family.ToString());
 
@@ -160,5 +161,106 @@ public class ArchTests
             float outward = mesh.Normals[n * 3] * (cx - axis) + mesh.Normals[n * 3 + 1] * (cy - 0.5f) + mesh.Normals[n * 3 + 2] * cz;
             Assert.Greater(outward, 0f, "triangle " + t);
         }
+    }
+
+    // Averages before the depth pass (seed 10001, ordinary buildings): lod0 932 triangles, lod1 113.
+    const double SkylineAverage = 124;
+
+    [TestCase(10001)]
+    [TestCase(57291)]
+    public void Ordinary_buildings_average_within_budget(int seed)
+    {
+        var ordinary = CityFixture.Generate(seed).Buildings.Where(b => !Large(b) && !Arch.IsMonument(b.Family)).ToList();
+        double near = 0, far = 0;
+        foreach (var b in ordinary)
+        {
+            var m = new MeshData(); Arch.Build(m, b, 0); near += m.TriangleCount;
+            var k = new MeshData(); Arch.Build(k, b, 1); far += k.TriangleCount;
+        }
+        Assert.LessOrEqual(near / ordinary.Count, Arch.AverageBudget, "lod0 average");
+        Assert.LessOrEqual(far / ordinary.Count, SkylineAverage, "lod1 average: the whole far city is drawn with it");
+    }
+
+    /// <summary>The glass has to read as set back: most front windows have something standing well proud beside them.</summary>
+    [TestCase(Family.HistoricHouse)]
+    [TestCase(Family.Townhouse)]
+    [TestCase(Family.ArtNouveau)]
+    [TestCase(Family.PerimeterBlock)]
+    [TestCase(Family.ModernResidential)]
+    [TestCase(Family.PostWarSlab)]
+    [TestCase(Family.Commercial)]
+    [TestCase(Family.OfficeBlock)]
+    [TestCase(Family.DetachedHouse)]
+    [TestCase(Family.Warehouse)]
+    public void Front_windows_sit_back_behind_their_surrounds(Family family)
+    {
+        var spec = Sample(family);
+        var m = new MeshData();
+        Arch.Build(m, spec, 0);
+        var glass = new System.Collections.Generic.List<(float x0, float x1, float y0, float y1, float z)>();
+        var solid = new System.Collections.Generic.List<(float x0, float x1, float y0, float y1, float z)>();
+        for (int t = 0; t < m.TriangleCount; t++)
+        {
+            int i = m.Triangles[t * 3], j = m.Triangles[t * 3 + 1], k = m.Triangles[t * 3 + 2];
+            if (m.Normals[i * 3 + 2] > -0.95f) continue;
+            float Min(int o) => Math.Min(m.Positions[i * 3 + o], Math.Min(m.Positions[j * 3 + o], m.Positions[k * 3 + o]));
+            float Max(int o) => Math.Max(m.Positions[i * 3 + o], Math.Max(m.Positions[j * 3 + o], m.Positions[k * 3 + o]));
+            var face = (Min(0), Max(0), Min(1), Max(1), Min(2));
+            if (m.Attributes[i * 2 + 1] != Surface.Lamp) solid.Add(face);
+            else if (face.Item2 - face.Item1 > 0.4f && face.Item4 - face.Item3 > 0.5f) glass.Add(face);
+        }
+        Assert.Greater(glass.Count, 0, family.ToString());
+        int framed = glass.Count(g => solid.Any(s => s.z <= g.z - 0.07f && s.x1 >= g.x0 - 0.3f && s.x0 <= g.x1 + 0.3f && s.y1 >= g.y0 - 0.2f && s.y0 <= g.y1 + 0.3f));
+        Assert.Greater(framed / (float)glass.Count, 0.5f, $"{family}: {framed} of {glass.Count}");
+    }
+
+    static void EveryFaceLeaves(MeshData m, int from, int to, P3 inside, string what)
+    {
+        for (int t = from; t < to; t++)
+        {
+            var c = new P3(0f, 0f, 0f);
+            for (int k = 0; k < 3; k++) { int i = m.Triangles[t * 3 + k]; c += new P3(m.Positions[i * 3], m.Positions[i * 3 + 1], m.Positions[i * 3 + 2]) * (1f / 3f); }
+            int n = m.Triangles[t * 3];
+            Assert.Greater(P3.Dot(new P3(m.Normals[n * 3], m.Normals[n * 3 + 1], m.Normals[n * 3 + 2]), c - inside), 0f, what + " triangle " + t);
+        }
+    }
+
+    [Test]
+    public void Relief_solids_face_outwards()
+    {
+        for (int side = 0; side < 4; side++)
+        {
+            var f = MeshData.Wall(side, 0f, 0f, 10f, 8f);
+            var m = new MeshData();
+            m.Frame(f, 2f, 1f, 4f, 3f, 0.2f, 0.2f, 0.15f, 0, 0);
+            Assert.AreEqual(18, m.TriangleCount);
+            EveryFaceLeaves(m, 0, 6, f.At(1.9f, 2.1f, 0.075f), "left jamb");
+            EveryFaceLeaves(m, 6, 12, f.At(4.1f, 2.1f, 0.075f), "right jamb");
+            EveryFaceLeaves(m, 12, 18, f.At(3f, 3.1f, 0.075f), "head");
+
+            var b = new MeshData();
+            b.Bracket(f, 3f, 3f, 0.4f, 0.3f, 0.1f, 0, 0);
+            EveryFaceLeaves(b, 0, b.TriangleCount, f.At(3f, 2.87f, 0.1f), "bracket");
+
+            var r = new MeshData();
+            r.ArchRing(f, 3f, 1f, 2f, 1f, 0.3f, 0.2f, 6, 0, 0);
+            var centre = f.At(3f, 2f, 0f);
+            for (int t = 0; t < r.TriangleCount; t++)
+            {
+                var c = new P3(0f, 0f, 0f);
+                for (int k = 0; k < 3; k++) { int i = r.Triangles[t * 3 + k]; c += new P3(r.Positions[i * 3], r.Positions[i * 3 + 1], r.Positions[i * 3 + 2]) * (1f / 3f); }
+                int v = r.Triangles[t * 3];
+                var n = new P3(r.Normals[v * 3], r.Normals[v * 3 + 1], r.Normals[v * 3 + 2]);
+                float facing = P3.Dot(n, f.Out);
+                if (facing > 0.9f) continue;
+                var radial = c - centre - f.Out * P3.Dot(c - centre, f.Out);
+                bool soffit = P3.Dot(radial, radial) < 1.15f * 1.15f;
+                Assert.That(P3.Dot(n, radial), soffit ? Is.LessThan(0f) : Is.GreaterThan(0f), "arch triangle " + t);
+                Assert.Greater(facing, -0.1f, "arch face turned into the wall");
+            }
+        }
+        var ridge = new MeshData();
+        ridge.Ridge(new P3(0f, 5f, 0f), new P3(4f, 5f, 0f), 0.2f, 0.1f, 0, 0);
+        EveryFaceLeaves(ridge, 0, ridge.TriangleCount, new P3(2f, 4.98f, 0f), "ridge");
     }
 }

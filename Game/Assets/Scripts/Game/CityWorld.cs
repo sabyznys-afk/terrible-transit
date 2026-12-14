@@ -38,6 +38,12 @@ namespace TerribleTransit.Game
             public Rect Area;
             public GameObject Root, Near;
             public readonly List<BuildingSpec> Generated = new List<BuildingSpec>(), Stands = new List<BuildingSpec>();
+            public readonly List<SiteItem> Parks = new List<SiteItem>(), Industry = new List<SiteItem>(), Woodland = new List<SiteItem>();
+            /// <summary>Parks, industry and forest of this tile, one mesh per level of detail.</summary>
+            public readonly GameObject[] Site = new GameObject[3];
+            public readonly bool[] SiteBuilt = new bool[3];
+            public WoodsBlock WoodsBlock;
+            public bool HasSites => Parks.Count > 0 || Industry.Count > 0 || Woodland.Count > 0;
             public readonly List<Prop> Trees = new List<Prop>();
             public readonly List<SignSpec> Signs = new List<SignSpec>();
             public readonly List<DetailSpec> Details = new List<DetailSpec>();
@@ -56,9 +62,12 @@ namespace TerribleTransit.Game
         float _wait;
         Task<NearData> _pending;
         Tile _pendingTile;
+        /// <summary>One mid or far mesh being built off the main thread, and what to do with it once it is.</summary>
+        Task<MeshData> _siteJob;
+        Action<MeshData> _siteDone;
 
         /// <summary>The close-up meshes of one tile, before they are uploaded.</summary>
-        sealed class NearData { public MeshData Buildings, Signs, Details; }
+        sealed class NearData { public MeshData Buildings, Signs, Details, Site; }
 
         // ------------------------------------------------------------ what the plan is built from
 
@@ -122,6 +131,9 @@ namespace TerribleTransit.Game
             var ground = new MeshData(); var water = new MeshData();
             CityGround.Terrain(ground, water, Plan.Masterplan);
             CityGround.Mountains(ground, water, Plan.Masterplan);
+            Parks.Ground(ground, water, Plan);
+            Industry.Ground(ground, Plan);
+            Arch.MonumentGround(ground, water, Plan);
             Commit("Terrain", ground, _material, transform, false);
             Commit("River", water, _water, transform, false);
             var surface = new MeshData();
@@ -133,6 +145,7 @@ namespace TerribleTransit.Game
             CityGround.Bridges(structures, Plan);
             CityGround.Railway(structures, Plan);
             CityGround.Quays(structures, Plan);
+            Arch.RiverBridge(structures, Plan);
             Commit("Bridges and railway", structures, _material, transform, true);
 
             foreach (var building in Plan.Buildings)
@@ -149,14 +162,12 @@ namespace TerribleTransit.Game
                 else tile.Generated.Add(building);
             }
 
-            var forest = new MeshData();
+            foreach (var item in Parks.Plan(Plan)) TileAt(item.At).Parks.Add(item);
+            foreach (var item in Industry.Plan(Plan)) TileAt(item.At).Industry.Add(item);
+            foreach (var item in Forest.Plan(Plan)) TileAt(item.At).Woodland.Add(item);
+
             foreach (var prop in Plan.Props)
             {
-                if (prop.Kind == PropKind.ForestTree)
-                {
-                    Tree(forest, prop, CityGround.Height(Plan.Masterplan, prop.At.X, prop.At.Z) - 0.3f);
-                    continue;
-                }
                 var tile = TileAt(prop.At);
                 if (prop.Kind == PropKind.TreeRound || prop.Kind == PropKind.TreeTall || prop.Kind == PropKind.TreeSmall) tile.Trees.Add(prop);
                 if (byName.TryGetValue(PrefabFor(prop), out var prefab))
@@ -166,7 +177,6 @@ namespace TerribleTransit.Game
                     spawned.transform.localScale *= (float)prop.Scale;
                 }
             }
-            Commit("Forest", forest, _material, transform, false);
 
             var sites = new List<StopSite>();
             if (stops != null)
@@ -195,6 +205,7 @@ namespace TerribleTransit.Game
             long detailMs = clock.ElapsedMilliseconds - signsMs;
 
             PlaceStops(route, stops, byName, busStop);
+            GroupWoods();
             BuildLampMap(stops, route);
             clock.Restart();
             Refresh(new Vector3(0f, 8f, -20f), true);
@@ -256,6 +267,17 @@ namespace TerribleTransit.Game
             }
             foreach (var prop in Plan.Props)
                 if (prop.Kind == PropKind.Lamp) Pool((float)prop.At.X, (float)prop.At.Z);
+            // Floodlights round the monuments, so they stand out at night.
+            foreach (var mark in Plan.Landmarks)
+                if (mark.Major)
+                    for (int i = 0; i < 12; i++)
+                    {
+                        float a = i * Mathf.PI / 6f;
+                        foreach (var reach in new[] { 14f, 26f }) Pool((float)mark.At.X + Mathf.Cos(a) * reach, (float)mark.At.Z + Mathf.Sin(a) * reach);
+                    }
+            foreach (var tile in _tiles.Values)
+                foreach (var item in tile.Parks)
+                    if (item.Kind == Parks.Lamp) Pool((float)item.At.X, (float)item.At.Z);
             if (stops != null)
                 foreach (var s in stops) { var at = RouteScenery.Point(route, s, 5.4f, 0f, out _); Pool(at.x, at.z); }
             _lampMap = new Texture2D(w, h, TextureFormat.R8, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -352,6 +374,96 @@ namespace TerribleTransit.Game
             return data;
         }
 
+        /// <summary>
+        /// Tiles that hold nothing but forest, four by four: while all of them are far away one mesh draws them, and a
+        /// block that has come closer goes back to a mesh for each tile.
+        /// </summary>
+        sealed class WoodsBlock
+        {
+            public readonly List<Tile> Tiles = new List<Tile>();
+            public GameObject Far;
+            public bool Built;
+        }
+
+        readonly Dictionary<(int, int), WoodsBlock> _woodBlocks = new Dictionary<(int, int), WoodsBlock>();
+
+        void GroupWoods()
+        {
+            foreach (var tile in _tiles.Values)
+            {
+                if (tile.Woodland.Count == 0 || tile.Parks.Count > 0 || tile.Industry.Count > 0 || tile.Generated.Count > 0 || tile.Stands.Count > 0) continue;
+                var key = ((int)Math.Floor(tile.Key.Item1 / 4.0), (int)Math.Floor(tile.Key.Item2 / 4.0));
+                if (!_woodBlocks.TryGetValue(key, out var block)) _woodBlocks.Add(key, block = new WoodsBlock());
+                block.Tiles.Add(tile);
+                tile.WoodsBlock = block;
+            }
+        }
+
+        /// <summary>Builds a mid or far mesh: at once while loading, otherwise one at a time on a worker thread.</summary>
+        void RequestSites(Tile tile, int lod, bool wait)
+        {
+            void Done(MeshData data)
+            {
+                if (tile.SiteBuilt[lod]) return;
+                tile.Site[lod] = Upload(tile, lod == 1 ? "Sites mid" : "Sites far", data, false);
+                tile.SiteBuilt[lod] = true;
+            }
+            if (wait) Done(SiteData(tile, lod));
+            else if (_siteJob == null) { _siteDone = Done; _siteJob = Task.Run(() => SiteData(tile, lod)); }
+        }
+
+        MeshData BlockData(WoodsBlock block)
+        {
+            var data = new MeshData();
+            foreach (var tile in block.Tiles)
+                foreach (var item in tile.Woodland) Forest.Build(data, item, 2, TerrainHeight);
+            return data;
+        }
+
+        void ShowWoods(WoodsBlock block, bool wait)
+        {
+            bool far = true;
+            foreach (var tile in block.Tiles) if (tile.Level != 2) far = false;
+            if (far && !block.Built)
+            {
+                void Done(MeshData data)
+                {
+                    if (block.Built) return;
+                    block.Far = Commit("Woods far", data, _material, transform, false);
+                    Show(block.Far, false);
+                    block.Built = true;
+                }
+                if (wait) Done(BlockData(block));
+                else if (_siteJob == null) { _siteDone = Done; _siteJob = Task.Run(() => BlockData(block)); }
+            }
+            Show(block.Far, far && block.Built);
+            if (far && block.Built)
+            {
+                foreach (var tile in block.Tiles) Show(tile.Site[2], false);
+                return;
+            }
+            // Partly near: the tiles still far off show their own far mesh.
+            foreach (var tile in block.Tiles)
+                if (tile.Level == 2)
+                {
+                    if (!tile.SiteBuilt[2]) RequestSites(tile, 2, wait);
+                    Show(tile.Site[2], true);
+                    Show(tile.Site[1], !tile.SiteBuilt[2]);      // the mid mesh stands in while the far one is built
+                }
+                else Show(tile.Site[2], false);
+        }
+
+        MeshData SiteData(Tile tile, int lod)
+        {
+            var data = new MeshData();
+            foreach (var item in tile.Parks) Parks.Build(data, item, lod);
+            foreach (var item in tile.Industry) Industry.Build(data, item, lod);
+            foreach (var item in tile.Woodland) Forest.Build(data, item, lod, TerrainHeight);
+            return data;
+        }
+
+        float TerrainHeight(double x, double z) => CityGround.Height(Plan.Masterplan, x, z);
+
         /// <summary>Reads only what is fixed after assembly, so it may run off the main thread.</summary>
         NearData BuildNear(Tile tile)
         {
@@ -361,16 +473,17 @@ namespace TerribleTransit.Game
                     if (_tiles.TryGetValue((tile.Key.Item1 + i, tile.Key.Item2 + j), out var t)) { around.AddRange(t.Generated); around.AddRange(t.Stands); }
             var buildings = new MeshData();
             foreach (var b in tile.Generated) Arch.Build(buildings, b, 0, Arch.PartyWallsOf(b, around));
-            return new NearData { Buildings = buildings, Signs = SignData(tile.Signs, 0), Details = DetailData(tile.Details, 0, false) };
+            return new NearData { Buildings = buildings, Signs = SignData(tile.Signs, 0), Details = DetailData(tile.Details, 0, false), Site = SiteData(tile, 0) };
         }
 
-        static bool NeedsNear(Tile tile) => !tile.NearBuilt && (tile.Generated.Count > 0 || tile.Signs.Count > 0 || tile.Details.Count > 0);
+        static bool NeedsNear(Tile tile) => !tile.NearBuilt && (tile.Generated.Count > 0 || tile.Signs.Count > 0 || tile.Details.Count > 0 || tile.HasSites);
 
         void UploadNear(Tile tile, NearData data)
         {
             if (tile.Gen0 == null) tile.Gen0 = Upload(tile, "Buildings", data.Buildings, true);
             if (tile.Sign0 == null) tile.Sign0 = Upload(tile, "Signs", data.Signs, true);
             if (tile.Detail0 == null) tile.Detail0 = Upload(tile, "Street detail", data.Details, true);
+            if (tile.Site[0] == null) tile.Site[0] = Upload(tile, "Sites", data.Site, true);
             tile.NearBuilt = true;
         }
 
@@ -401,6 +514,12 @@ namespace TerribleTransit.Game
                 else UploadNear(_pendingTile, _pending.Result);
                 _pending = null;
             }
+            if (_siteJob != null && _siteJob.IsCompleted)
+            {
+                if (_siteJob.IsFaulted) Debug.LogException(_siteJob.Exception);
+                _siteDone(_siteJob.IsFaulted ? new MeshData() : _siteJob.Result);
+                _siteJob = null; _siteDone = null;
+            }
             int nearCount = 0, midCount = 0, farCount = 0;
             // Nearest first, so the budget goes to what the camera sees best.
             _order.Clear();
@@ -423,7 +542,7 @@ namespace TerribleTransit.Game
                     if (wait) UploadNear(tile, BuildNear(tile));
                     else if (_pending == null) { _pendingTile = tile; var job = tile; _pending = Task.Run(() => BuildNear(job)); }
                 }
-                if (d > KeepM) { Drop(ref tile.Gen0); Drop(ref tile.Sign0); Drop(ref tile.Detail0); tile.NearBuilt = false; }
+                if (d > KeepM) { Drop(ref tile.Gen0); Drop(ref tile.Sign0); Drop(ref tile.Detail0); Drop(ref tile.Site[0]); tile.NearBuilt = false; }
 
                 // Until the close-up meshes are ready the lighter ones stand in.
                 bool close = level == 0;
@@ -434,6 +553,15 @@ namespace TerribleTransit.Game
                 if ((level == 1 || (close && !details)) && !tile.Detail1Built) { tile.Detail1 = Upload(tile, "Street detail far", DetailData(tile.Details, 1, false), false); tile.Detail1Built = true; }
                 if (level < 2 && !tile.PaintBuilt) { tile.Paint = Upload(tile, "Road paint", DetailData(tile.Details, 0, true), false); tile.PaintBuilt = true; }
 
+                bool sites = close && tile.Site[0] != null;
+                tile.Level = level;
+                int siteLod = level == 2 ? 2 : 1;
+                bool merged = tile.WoodsBlock != null && level == 2;      // drawn by its block, see ShowWoods
+                if (!sites && !merged && tile.HasSites && !tile.SiteBuilt[siteLod]) RequestSites(tile, siteLod, wait);
+                // Until the wanted level is there, the other light one stands in.
+                int shown = tile.SiteBuilt[siteLod] ? siteLod : 3 - siteLod;
+                Show(tile.Site[0], sites); Show(tile.Site[1], !sites && !merged && shown == 1);
+                if (tile.WoodsBlock == null) Show(tile.Site[2], !sites && shown == 2);      // a woods block shows its tiles itself
                 Show(tile.Gen0, buildings); Show(tile.Gen1, !buildings);
                 Show(tile.Sign0, signs); Show(tile.Sign1, level < 2 && !signs);
                 Show(tile.Detail0, details); Show(tile.Detail1, level < 2 && !details);
@@ -441,11 +569,11 @@ namespace TerribleTransit.Game
                 Show(tile.Near, close);
                 Show(tile.Woods, !close);
                 Show(tile.Stand1, !close);
-                tile.Level = level;
                 if (level == 0) nearCount++;
                 else if (level == 1) midCount++;
                 else farCount++;
             }
+            foreach (var block in _woodBlocks.Values) ShowWoods(block, wait);
             ActiveNearTiles = nearCount;
             ActiveMidTiles = midCount;
             ActiveFarTiles = farCount;

@@ -52,6 +52,10 @@ namespace TerribleTransit.CityGen
         public const double StopClear = 12;
         /// <summary>Junctions on one side of the route are at least this far apart; other streets stop behind the street front.</summary>
         public const double JunctionSpacing = 75;
+        /// <summary>A zone comes this close to the route's street and no closer.</summary>
+        public const double RouteClear = 10;
+        /// <summary>Width of the street around a zone.</summary>
+        const double RingWidth = 8;
 
         readonly CityGenerationConfig _config;
         int DetailSeed => _config.DetailSeed != 0 ? _config.DetailSeed : _config.Seed;
@@ -103,12 +107,20 @@ namespace TerribleTransit.CityGen
             foreach (var a in _plan.Arterials)
                 _city.Roads.Add(new Road { Class = a.Class, Name = a.Name, Width = a.Width, Points = new List<P2>(a.Points) });
 
+            foreach (var zone in _plan.Zones)
+            {
+                var outline = _street.ClipAway(new List<P2>(zone.Outline), RouteClear);
+                if (outline.Count >= 3) _city.Zones.Add(new LandUseZone { Name = zone.Name, Kind = zone.Kind, Outline = outline });
+            }
             foreach (var district in _plan.Districts) Subdivide(district);
+            foreach (var zone in _city.Zones) RingStreets(zone);
             _city.Roads.AddRange(_crossStreets);
 
             PlaceLandmarks();
             PlaceStreetFront(route, stops);
             foreach (var block in _city.Blocks) FillBlock(block);
+            NameStops(route, stops);
+            OpenSightlines(route, stops);
             PlaceProps(route, stops);
 
             _city.Manifest = new CityManifest
@@ -117,6 +129,8 @@ namespace TerribleTransit.CityGen
                 Roads = _city.Roads.Count, Blocks = _city.Blocks.Count, Buildings = _city.Buildings.Count,
                 Props = _city.Props.Count, PlanHash = HashOf(_city)
             };
+            _city.Manifest.Zones.AddRange(_city.Zones);
+            _city.Manifest.Monuments.AddRange(_city.Landmarks);
             foreach (var b in _city.Buildings) { if (b.Prefab != null) _city.Manifest.PrefabBuildings++; if (b.Landmark) _city.Manifest.Landmarks++; }
             return _city;
         }
@@ -154,6 +168,40 @@ namespace TerribleTransit.CityGen
                     var random = new CityRandom(_config.Seed, CityStream.Road, CityRandom.Id(Poly.Centroid(part), 11));
                     Split(part, district, random.Next(), 0);
                 }
+        }
+
+        /// <summary>A street along each side of a zone, where no arterial, river or railway already runs there.</summary>
+        void RingStreets(LandUseZone zone)
+        {
+            var outline = zone.Outline;
+            for (int i = 0; i < outline.Count; i++)
+            {
+                P2 a = outline[i], b = outline[(i + 1) % outline.Count];
+                if (P2.Distance(a, b) < 20) continue;
+                var outward = Poly.InwardNormal(outline, i) * -1;
+                var mid = (a + b) * 0.5 + outward * (RingWidth * 0.5);
+                if (_street.Distance(mid) < RouteClear + RingWidth) continue;
+                if (Math.Abs(mid.Z - Masterplan.RiverZ(mid.X)) < _plan.RiverClearance) continue;
+                if (Math.Abs(mid.Z - _plan.RailZ) < _plan.RailHalfWidth + 26) continue;
+                bool served = false;
+                foreach (var arterial in _plan.Arterials)
+                    if (new Path2(arterial.Points).Distance(mid) < arterial.Width * 0.5 + 10) served = true;
+                if (served) continue;
+                var dir = (b - a).Normalized;
+                var shift = outward * (RingWidth * 0.5);
+                P2 from = ReachRoute(a + shift - dir * 14, dir * -1), to = ReachRoute(b + shift + dir * 14, dir);
+                AddCrossStreet(from, to, RingWidth, RoadClass.Local, zone.Name + " street");
+            }
+        }
+
+        bool InZone(in OBB box, double slack)
+        {
+            foreach (var zone in _city.Zones)
+            {
+                if (zone.Contains(box.Center, slack)) return true;
+                foreach (var c in box.Corners()) if (zone.Contains(c, slack)) return true;
+            }
+            return false;
         }
 
         IEnumerable<List<P2>> SplitByBands(List<P2> region)
@@ -227,6 +275,11 @@ namespace TerribleTransit.CityGen
                     for (int k = i; k <= end; k++) keep[k] = true;
                 i = end;
             }
+
+            // Zones are not crossed: a street that meets one ends on the street around it.
+            for (int i = 0; i <= steps; i++)
+                foreach (var zone in _city.Zones)
+                    if (keep[i] && zone.Contains(from + dir * (length * i / steps), RingWidth * 0.5 - 0.5)) keep[i] = false;
 
             for (int i = 0; i <= steps; i++)
             {
@@ -327,6 +380,25 @@ namespace TerribleTransit.CityGen
         {
             var clipped = _street.ClipAway(poly, _plan.CorridorHalfWidth);
             if (clipped.Count < 3 || Poly.Area(clipped) < 260) return;
+            var free = new List<List<P2>> { clipped };
+            foreach (var zone in _city.Zones)
+            {
+                var next = new List<List<P2>>();
+                foreach (var piece in free) next.AddRange(Overlap(piece, zone.Outline, RingWidth) ? LandUseZone.Subtract(piece, zone.Outline, RingWidth) : new List<List<P2>> { piece });
+                free = next;
+            }
+            foreach (var piece in free) if (Poly.Area(piece) >= 260) AddBlock(piece);
+        }
+
+        static bool Overlap(List<P2> a, List<P2> b, double margin)
+        {
+            Extent(a, new P2(1, 0), out var ax0, out var ax1); Extent(a, new P2(0, 1), out var az0, out var az1);
+            Extent(b, new P2(1, 0), out var bx0, out var bx1); Extent(b, new P2(0, 1), out var bz0, out var bz1);
+            return ax0 < bx1 + margin && ax1 > bx0 - margin && az0 < bz1 + margin && az1 > bz0 - margin;
+        }
+
+        void AddBlock(List<P2> clipped)
+        {
             var centre = Poly.Centroid(clipped);
             var type = _plan.TypeAt(centre);
             var random = new CityRandom(_config.Seed, CityStream.District, CityRandom.Id(centre, 3));
@@ -341,6 +413,14 @@ namespace TerribleTransit.CityGen
             foreach (var slot in _plan.Landmarks)
             {
                 var random = new CityRandom(_config.Seed, CityStream.Landmark, CityRandom.Id(slot.Name));
+                if (_plan.ZoneAt(slot.Target) != null)
+                {
+                    var box = new OBB(slot.Target, slot.Width, slot.Depth, slot.Yaw);
+                    var type = _plan.TypeAt(slot.Target);
+                    _built.Add(box);
+                    Place(slot, box, type, random.Next());
+                    continue;
+                }
                 var target = slot.Target + new P2(random.Range(-18, 18), random.Range(-18, 18));
                 // Nearest blocks first; the landmark takes the first one it fits, turned to the block's longest edge.
                 var order = new List<Block>(_city.Blocks);
@@ -368,17 +448,68 @@ namespace TerribleTransit.CityGen
                             else block.Use = BlockUse.Buildings;
                             // Keep a yard around it free of the neighbours that fill the rest of the block.
                             _built.Add(HasSquare(slot.Family) ? box : box.Grow(5));
-                            _city.Buildings.Add(new BuildingSpec
-                            {
-                                Id = CityRandom.Id(slot.Name), Family = slot.Family, District = block.District, Footprint = box,
-                                Floors = Math.Max(1, (int)(slot.Height / 4)), FloorHeight = 4, Roof = slot.Roof, Wall = slot.Wall,
-                                RoofColor = slot.RoofColor, Trim = Palette.Ashlar, Variant = random.Next(), Height = slot.Height, Landmark = true
-                            });
+                            Place(slot, box, block.District, random.Next());
                             placed = true;
                             break;
                         }
                         if (placed) break;
                     }
+            }
+        }
+
+        void Place(LandmarkSlot slot, in OBB box, DistrictType district, ulong variant)
+        {
+            _city.Buildings.Add(new BuildingSpec
+            {
+                Id = CityRandom.Id(slot.Name), Family = slot.Family, District = district, Footprint = box,
+                Floors = Math.Max(1, (int)(slot.Height / 4)), FloorHeight = 4, Roof = slot.Roof, Wall = slot.Wall,
+                RoofColor = slot.RoofColor, Trim = Palette.Ashlar, Variant = variant, Height = slot.Height, Landmark = true
+            });
+            _city.Landmarks.Add(new LandmarkInfo { Name = slot.Name, StopName = slot.StopName, Family = slot.Family, At = box.Center, Major = slot.Major });
+        }
+
+        /// <summary>Gives each major landmark the nearest stop within reach, one monument to a stop.</summary>
+        void NameStops(Path2 route, IReadOnlyList<float> stops)
+        {
+            var pairs = new List<(double D, int Landmark, int Stop)>();
+            var ordered = new List<float>(stops); ordered.Sort();
+            for (int l = 0; l < _city.Landmarks.Count; l++)
+                for (int s = 0; s < ordered.Count; s++)
+                {
+                    double d = P2.Distance(route.At(ordered[s], out _), _city.Landmarks[l].At);
+                    if (_city.Landmarks[l].Major && d < StopReach) pairs.Add((d, l, s));
+                }
+            pairs.Sort((a, b) => a.D != b.D ? a.D.CompareTo(b.D) : a.Landmark != b.Landmark ? a.Landmark.CompareTo(b.Landmark) : a.Stop.CompareTo(b.Stop));
+            var taken = new HashSet<int>();
+            foreach (var p in pairs)
+                if (_city.Landmarks[p.Landmark].Stop < 0 && taken.Add(p.Stop)) _city.Landmarks[p.Landmark].Stop = p.Stop;
+        }
+
+        public const double StopReach = 340;
+
+        /// <summary>
+        /// Lets a monument be seen from the stop that carries its name: houses on the line between them go from the near
+        /// part, leaving a small forecourt, and farther off they are kept low.
+        /// </summary>
+        void OpenSightlines(Path2 route, IReadOnlyList<float> stops)
+        {
+            var ordered = new List<float>(stops); ordered.Sort();
+            foreach (var mark in _city.Landmarks)
+            {
+                if (mark.Stop < 0) continue;
+                var from = route.At(ordered[mark.Stop], out _);
+                double length = P2.Distance(from, mark.At), clear = Math.Min(55, length * 0.45);
+                for (int i = _city.Buildings.Count - 1; i >= 0; i--)
+                {
+                    var b = _city.Buildings[i];
+                    if (b.Landmark || !SegmentHits(from, mark.At, b.Footprint.Grow(5))) continue;
+                    if (P2.Distance(from, b.Footprint.Center) < clear || (b.Prefab != null && b.Height > 12)) { _city.Buildings.RemoveAt(i); continue; }
+                    if (b.Prefab != null) continue;
+                    DistrictRule.For(b.District).Floors(b.Family, out int min, out _);
+                    if (b.Floors <= min) continue;
+                    b.Height -= (b.Floors - min) * b.FloorHeight;
+                    b.Floors = min;
+                }
             }
         }
 
@@ -465,7 +596,7 @@ namespace TerribleTransit.CityGen
 
                         bool atStop = false;
                         if (side > 0) foreach (var stop in stops) if (centreAt > stop - StopClear - width * 0.5 && centreAt < stop + StopClear + width * 0.5) atStop = true;
-                        if (atStop || !Buildable(box) || _built.Overlaps(box) || _street.Distance(centre) < FrontSetback + depth * 0.5 - 0.8) continue;
+                        if (atStop || InZone(box, 1) || !Buildable(box) || _built.Overlaps(box) || _street.Distance(centre) < FrontSetback + depth * 0.5 - 0.8) continue;
 
                         _built.Add(box);
                         var spec = entry != null
@@ -726,19 +857,6 @@ namespace TerribleTransit.CityGen
                 }
             }
 
-            // Woods on the hills around the city.
-            var forest = new CityRandom(DetailSeed, CityStream.Vegetation, CityRandom.Id("forest"));
-            int trees = 0;
-            while (trees < 1400)
-            {
-                // Nearly half of them in a belt along the edge, so the city runs into woodland and not into bare grass.
-                double reach = trees < 650 ? 110 : 420;
-                var at = new P2(forest.Range(_plan.MinX - reach, _plan.MaxX + reach), forest.Range(_plan.MinZ - reach, _plan.MaxZ + reach));
-                if (at.X > _plan.MinX - 12 && at.X < _plan.MaxX + 12 && at.Z > _plan.MinZ - 12 && at.Z < _plan.MaxZ + 12) continue;
-                if (Math.Abs(at.Z - Masterplan.RiverZ(at.X)) < 40) continue;
-                _city.Props.Add(new Prop(PropKind.ForestTree, at, forest.Range(0, 360), forest.Range(1.6, 2.8)));
-                trees++;
-            }
         }
 
         static bool OnRoad(List<(Road Road, Path2 Path)> paths, P2 at, double margin, Road except)
@@ -755,6 +873,7 @@ namespace TerribleTransit.CityGen
             void Add(long v) { unchecked { h = (h ^ (ulong)v) * 1099511628211UL; } }
             void Point(P2 p) { Add((long)Math.Round(p.X * 10)); Add((long)Math.Round(p.Z * 10)); }
             foreach (var r in city.Roads) foreach (var p in r.Points) Point(p);
+            foreach (var zone in city.Zones) { Add((int)zone.Kind); foreach (var p in zone.Outline) Point(p); }
             foreach (var b in city.Buildings)
             {
                 Point(b.Footprint.Center); Add((long)Math.Round(b.Footprint.Width * 10)); Add((long)Math.Round(b.Footprint.Depth * 10));

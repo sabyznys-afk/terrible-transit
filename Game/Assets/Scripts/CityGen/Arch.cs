@@ -16,7 +16,8 @@ namespace TerribleTransit.CityGen
     /// (at most 0.9 m), and below <see cref="BuildingSpec.Height"/>.
     /// lod 0 is seen from the street (framed windows, doors, pipes, roof plant); lod 1 is the skyline (masses, roof
     /// shape and window rhythm). The family builders make the body and the street front; <c>Dresser</c> then finishes
-    /// flanks, rear and roof from the geometry they left.
+    /// flanks, rear and roof from the geometry they left, and gives the facades their depth at lod 0: surrounds that
+    /// set the glass back, door and shop portals, cornices, quoins and ribs.
     /// </summary>
     public static partial class Arch
     {
@@ -24,8 +25,12 @@ namespace TerribleTransit.CityGen
         /// <summary>Plinth under every building, so none shows a gap on uneven ground.</summary>
         public const float Plinth = 0.6f;
 
-        /// <summary>Triangle limits per building. Towers and landmarks are few, so they get more.</summary>
-        public const int Budget = 1600, SkylineBudget = 180, LandmarkBudget = 3000, LandmarkSkylineBudget = 500;
+        /// <summary>
+        /// Triangle limits per building. Towers and landmarks are few, so they get more. <see cref="Budget"/> is the
+        /// ceiling for an ordinary building seen from the street; the city's average must stay under
+        /// <see cref="AverageBudget"/>.
+        /// </summary>
+        public const int Budget = 2600, AverageBudget = 1600, SkylineBudget = 180, LandmarkBudget = 3000, LandmarkSkylineBudget = 500;
 
         /// <summary>Builds a building with every wall open: no neighbour is assumed to abut.</summary>
         public static void Build(MeshData mesh, BuildingSpec spec, int lod) => Build(mesh, spec, lod, default(PartyWalls));
@@ -40,9 +45,10 @@ namespace TerribleTransit.CityGen
             float w = (float)spec.Footprint.Width, d = (float)spec.Footprint.Depth;
             var random = new CityRandom(unchecked((int)spec.Variant), CityStream.Detail, spec.Id);
             int triangle = mesh.TriangleCount;
-            if (!(OldTown(mesh, spec, w, d, lod, ref random) || Modern(mesh, spec, w, d, lod, ref random) || Works(mesh, spec, w, d, lod, ref random)))
+            bool monument = Monuments(mesh, spec, w, d, lod, ref random);
+            if (!monument && !(OldTown(mesh, spec, w, d, lod, ref random) || Modern(mesh, spec, w, d, lod, ref random) || Works(mesh, spec, w, d, lod, ref random)))
                 Plain(mesh, spec, w, d);
-            new Dresser(mesh, spec, lod, triangle, party).Run();
+            if (!monument) new Dresser(mesh, spec, lod, triangle, party).Run();
             mesh.ResetFrame();
         }
 
@@ -95,7 +101,7 @@ namespace TerribleTransit.CityGen
             };
             var mesh = new MeshData();
             var random = new CityRandom(1, CityStream.Detail, 1);
-            return OldTown(mesh, spec, 20f, 14f, 1, ref random) || Modern(mesh, spec, 20f, 14f, 1, ref random) || Works(mesh, spec, 20f, 14f, 1, ref random);
+            return Monuments(mesh, spec, 20f, 14f, 1, ref random) || OldTown(mesh, spec, 20f, 14f, 1, ref random) || Modern(mesh, spec, 20f, 14f, 1, ref random) || Works(mesh, spec, 20f, 14f, 1, ref random);
         }
 
         /// <summary>
@@ -180,13 +186,26 @@ namespace TerribleTransit.CityGen
                 Scan();
                 FindWalls();
                 if (_lod > 0) { Skyline(); return; }
-                if (!_s.Landmark && _s.Family != Family.OfficeTower)
+                bool ordinary = !_s.Landmark && _s.Family != Family.OfficeTower;
+                if (ordinary)
                 {
                     Doors();
                     FillWalls();
+                    // the street front first: it is what the passengers see
+                    Portals();
+                    Shopfronts();
+                    Surrounds(Front, _cap - 500);
                     Fittings();
+                    Masonry();
                 }
-                if (_s.Roof == RoofType.Flat && !_s.Landmark && _s.Family != Family.OfficeTower) RoofPlant();
+                if (_s.Roof == RoofType.Flat && ordinary) RoofPlant();
+                if (ordinary)
+                {
+                    int target = _kind == Kind.House ? HouseSideTarget : SideTarget;
+                    Surrounds(Back, target);
+                    Surrounds(Right, target);
+                    Surrounds(Left, target);
+                }
                 Frames();
                 GlazingBars();
             }
@@ -226,9 +245,12 @@ namespace TerribleTransit.CityGen
                     {
                         bool endOn = rec.Facing == Right || rec.Facing == Left;
                         float au = endOn ? az : ax, bu = endOn ? bz : bx, eu = endOn ? ez : ex;
-                        float wide = endOn ? rec.Z1 - rec.Z0 : rec.X1 - rec.X0, area = wide * (rec.Y1 - rec.Y0);
+                        float lo = endOn ? rec.Z0 : rec.X0, hi = endOn ? rec.Z1 : rec.X1;
+                        float wide = hi - lo, area = wide * (rec.Y1 - rec.Y0);
                         float twice = Math.Abs((bu - au) * (ey - ay) - (eu - au) * (by - ay));
-                        rec.Rect = area > 0.01f && twice >= area * 0.98f;
+                        // half a rectangle has all three corners on it; a gable or a slice of an arched head has not
+                        bool Corner(float u, float y) => (u - lo < 0.01f || hi - u < 0.01f) && (y - rec.Y0 < 0.01f || rec.Y1 - y < 0.01f);
+                        rec.Rect = area > 0.01f && twice >= area * 0.98f && Corner(au, ay) && Corner(bu, by) && Corner(eu, ey);
                     }
                     _r.Add(rec);
                     for (int k = 0; k < 4; k++)
@@ -552,8 +574,8 @@ namespace TerribleTransit.CityGen
                         // the rear end of a flank is u1 on the right wall and u0 on the left
                         float u = wall.Side == Right || e == 1 ? wall.U1 - 0.22f : wall.U0 + 0.22f;
                         if (!Room(12) || !Free(wall.Side, wall.P, u - 0.14f, u + 0.14f, bottom, top, 0.015f, true)) continue;
-                        Strip(wall.Side, wall.P, u, bottom, top, 0.13f, 0.13f, color, Surface.Metal);
-                        Sill(wall.Side, wall.P, u - 0.17f, top - 0.28f, u + 0.17f, top, 0.2f, color, Surface.Metal);
+                        Strip(wall.Side, wall.P, u, bottom, top, 0.13f, 0.17f, color, Surface.Metal);
+                        Sill(wall.Side, wall.P, u - 0.17f, top - 0.28f, u + 0.17f, top, 0.26f, color, Surface.Metal);
                     }
                 }
             }
@@ -576,13 +598,15 @@ namespace TerribleTransit.CityGen
                 int floors = Math.Min(7, (int)((wall.V1 - 1.2f) / _fh));
                 if (floors < 1 || Covered(k) > 0f || !Free(k, p, u0, u1, 0.3f, floors * _fh + 1.1f, 0.2f)) return;
                 float below = Math.Max(wall.V0, 0.1f);
-                for (int i = 1; i <= floors && Room(24); i++)
+                float head = floors * _fh + 0.95f;
+                // two uprights from the ground to the top rail carry every landing
+                Rail(k, p, u0 + 0.02f, 0f, u0 + 0.12f, 0f, 0.78f, head);
+                Rail(k, p, u1 - 0.12f, 0f, u1 - 0.02f, 0f, 0.78f, head);
+                for (int i = 1; i <= floors && Room(30); i++)
                 {
                     float level = i * _fh;
                     Ledge(k, p, u0, level - 0.08f, u1, level, 0.8f, Palette.Steel, Surface.Metal);
                     Rail(k, p, u0, level + 0.95f, u1, level + 0.95f, 0.78f, 0.08f);
-                    Rail(k, p, u0 + 0.02f, level, u0 + 0.1f, level, 0.78f, 0.95f);
-                    Rail(k, p, u1 - 0.1f, level, u1 - 0.02f, level, 0.78f, 0.95f);
                     bool forward = (i & 1) == 0;
                     float a = forward ? u0 + 0.35f : u1 - 0.35f, b = forward ? u1 - 0.35f : u0 + 0.35f;
                     // the flight: a sloping stringer and its handrail
@@ -606,10 +630,17 @@ namespace TerribleTransit.CityGen
                     float centre = (w.U0 + w.U1) * 0.5f, half = Math.Min(1.05f, (w.U1 - w.U0) * 0.5f + 0.3f);
                     float a = centre - half, b = centre + half;
                     float wall = w.P - 0.04f;
-                    if (floor < _fh * 0.9f || floor < Covered(Back) + 0.2f || w.U1 - w.U0 > 2.4f || !Room(26)) continue;
+                    if (floor < _fh * 0.9f || floor < Covered(Back) + 0.2f || w.U1 - w.U0 > 2.4f || !Room(30)) continue;
                     if (!Free(Back, wall, a, b, floor - 0.15f, floor + 1.15f, 0.15f)) continue;
-                    if (w.V0 - floor > 0.2f) Panel(Back, wall, w.U0, floor + 0.08f, w.U1, w.V0, _glass, Surface.Lamp);
+                    // the door below the window is a solid leaf, so each storey reads as its own door
+                    if (w.V0 - floor > 0.2f) Panel(Back, wall, w.U0, floor + 0.08f, w.U1, w.V0, Palette.DarkTimber, Surface.Wood);
                     Ledge(Back, wall, a, floor - 0.12f, b, floor + 0.06f, 0.75f, _trim, Surface.Concrete);
+                    for (int end = 0; end < 2 && Room(4); end++)
+                    {
+                        float u = end == 0 ? a + 0.16f : b - 0.16f;
+                        if (Free(Back, wall, u - 0.06f, u + 0.06f, floor - 0.5f, floor - 0.14f))
+                            Bracket(Back, wall, u, floor - 0.12f, 0.36f, 0.55f, 0.1f, _trim, Surface.Concrete);
+                    }
                     Rail(Back, wall, a, floor + 0.98f, b, floor + 0.98f, 0.72f, 0.08f);
                     for (int i = 0; i < 3; i++)
                     {
@@ -734,6 +765,254 @@ namespace TerribleTransit.CityGen
                 return true;
             }
 
+            // ------------------------------------------------------------ depth
+
+            /// <summary>Past this many triangles the flanks and rear keep their plain sills and lintels.</summary>
+            const int SideTarget = 1500, HouseSideTarget = 700;
+
+            /// <summary>Whether a new piece may stand on this rectangle of the plane: nothing proud of it, no glass on it.</summary>
+            bool Open(int k, float p, float u0, float u1, float v0, float v1) =>
+                Free(k, p, u0, u1, v0, v1) && Free(k, p, u0, u1, v0, v1, -0.02f, true);
+
+            void Bracket(int k, float p, float u, float v, float drop, float depth, float thick, int color, int surface)
+            {
+                depth = Reach(k, p, depth);
+                if (depth < 0.02f) return;
+                var f = At(k, p);
+                _m.Bracket(f, u, v, drop, depth, thick, color, surface);
+                Scan();
+            }
+
+            /// <summary>
+            /// Jambs, head and sill round the windows of one side, standing far enough out that the glass reads as
+            /// set back in the wall. Lowest windows first, while the building is under <paramref name="limit"/>.
+            /// </summary>
+            void Surrounds(int side, int limit)
+            {
+                float jamb, head, depth;
+                bool raised = false;
+                switch (_kind)
+                {
+                    case Kind.Historic: jamb = 0.11f; head = 0.16f; depth = 0.12f; raised = true; break;
+                    case Kind.House: jamb = 0.09f; head = 0.12f; depth = 0.1f; break;
+                    case Kind.Flats: jamb = 0.07f; head = 0.09f; depth = 0.15f; break;
+                    case Kind.Commercial: jamb = 0.1f; head = 0.12f; depth = 0.13f; break;
+                    case Kind.Business: jamb = 0.07f; head = 0.08f; depth = 0.17f; break;
+                    default: jamb = 0.13f; head = 0.2f; depth = 0.11f; raised = true; break;
+                }
+                bool keystones = _kind == Kind.Historic && _s.Variant % 3 == 2;
+                foreach (var w in Windows(side))
+                {
+                    if (_m.TriangleCount - _first + 36 > limit) return;
+                    float wide = w.U1 - w.U0, tall = w.V1 - w.V0;
+                    if (wide < 0.6f || wide > 3.4f || tall < 0.55f || tall > 3.1f || w.V0 > _wallTop + 0.2f) continue;
+                    // the piece's back face sits just inside the wall, its front clear of the glass
+                    float q = w.P - 0.1f, out_ = depth + 0.1f, top = w.V1 + head;
+                    // only the lower floors get the heavier lintel
+                    bool lintel = raised && w.V0 < _fh * 2f && side == Front
+                        && Open(side, w.P, w.U0 - jamb - 0.05f, w.U1 + jamb + 0.05f, w.V1 + 0.005f, top + 0.02f);
+                    float up = lintel ? w.V1 : top;
+                    bool left = Open(side, w.P, w.U0 - jamb, w.U0, w.V0, up), right = Open(side, w.P, w.U1, w.U1 + jamb, w.V0, up);
+                    bool over = !lintel && Open(side, w.P, w.U0, w.U1, w.V1 + 0.005f, top);
+                    if (left) Strip(side, q, w.U0 - jamb * 0.5f, w.V0, up, jamb, out_, _trim, Surface.Stone);
+                    if (right) Strip(side, q, w.U1 + jamb * 0.5f, w.V0, up, jamb, out_, _trim, Surface.Stone);
+                    if (lintel) Ledge(side, q, w.U0 - jamb - 0.05f, w.V1, w.U1 + jamb + 0.05f, top, out_ + 0.05f, _trim, Surface.Stone);
+                    else if (over) Sill(side, q, w.U0, w.V1, w.U1, top, out_, _trim, Surface.Stone);
+                    if (w.V0 > 0.4f && Open(side, w.P, w.U0 - jamb, w.U1 + jamb, w.V0 - 0.12f, w.V0))
+                        Sill(side, q, w.U0 - jamb - 0.04f, w.V0 - 0.12f, w.U1 + jamb + 0.04f, w.V0, out_ + 0.07f, _trim, Surface.Stone);
+                    if (keystones && lintel && w.V0 > 2.5f && Room(6)
+                        && Free(side, w.P + depth + 0.05f, (w.U0 + w.U1) * 0.5f - 0.1f, (w.U0 + w.U1) * 0.5f + 0.1f, top - 0.2f, top + 0.08f))
+                        Strip(side, q, (w.U0 + w.U1) * 0.5f, w.V1 - 0.04f, top + 0.07f, 0.2f, out_ + 0.09f, _trim, Surface.Stone);
+                }
+            }
+
+            /// <summary>Upright rectangles of one material on the front, within a size range: doors and shop windows.</summary>
+            List<Slab> Openings(bool glass, float maxSill, float minTall, float maxTall, float minWide, float maxWide)
+            {
+                var list = new List<Slab>();
+                foreach (var r in _r)
+                {
+                    if (!r.Rect || r.Facing != Front) continue;
+                    if (glass ? r.Surf != Surface.Lamp : r.Surf != Surface.Wood && !(_kind == Kind.Works && r.Surf == Surface.Metal)) continue;
+                    View(r, Front, out float u0, out float u1, out float p);
+                    float tall = r.Y1 - r.Y0;
+                    if (p < _hd - 2.4f || r.Y0 > maxSill || tall < minTall || tall > maxTall || u1 - u0 < minWide || u1 - u0 > maxWide) continue;
+                    Keep(list, new Slab { Side = Front, P = p, U0 = u0, U1 = u1, V0 = r.Y0, V1 = r.Y1 });
+                }
+                list.Sort((a, b) => a.U0 != b.U0 ? a.U0.CompareTo(b.U0) : a.V0.CompareTo(b.V0));
+                return list;
+            }
+
+            /// <summary>Deep jambs and a canopy round the front doors, so the door sits in a recess.</summary>
+            void Portals()
+            {
+                bool works = _kind == Kind.Works;
+                var doors = Openings(false, 1.25f, 1.7f, works ? 4.6f : 3.6f, 0.75f, works ? 6f : 3.2f);
+                int color = works ? Palette.Steel : _trim;
+                int surface = works ? Surface.Metal : Surface.Stone;
+                const float jamb = 0.2f;
+                int made = 0;
+                foreach (var d in doors)
+                {
+                    if (made >= (works ? 5 : 3) || !Room(48)) break;
+                    float q = d.P - 0.1f, top = d.V1 + 0.17f;
+                    // nothing already on the door's own plane or proud of it, above the door
+                    bool head = Free(Front, d.P, d.U0 - jamb - 0.1f, d.U1 + jamb + 0.1f, d.V1 + 0.005f, d.V1 + 0.22f, -0.02f);
+                    float up = head ? top : d.V1;
+                    bool left = Open(Front, d.P, d.U0 - jamb, d.U0, Math.Max(d.V0, 0.52f), up);
+                    bool right = Open(Front, d.P, d.U1, d.U1 + jamb, Math.Max(d.V0, 0.52f), up);
+                    if (!left && !right && !head) continue;
+                    made++;
+                    if (left) Strip(Front, q, d.U0 - jamb * 0.5f, d.V0, up, jamb, 0.38f, color, surface);
+                    if (right) Strip(Front, q, d.U1 + jamb * 0.5f, d.V0, up, jamb, 0.38f, color, surface);
+                    if (!head) continue;
+                    Ledge(Front, q, d.U0 - jamb - 0.1f, d.V1 + 0.01f, d.U1 + jamb + 0.1f, top, works ? 0.5f : 0.62f, color, surface);
+                    if (works) continue;
+                    for (int end = 0; end < 2; end++)
+                    {
+                        float u = end == 0 ? d.U0 - jamb * 0.5f : d.U1 + jamb * 0.5f;
+                        if ((end == 0 ? left : right) && Room(4))
+                            Bracket(Front, q + 0.38f, u, d.V1 + 0.01f, 0.34f, 0.2f, 0.12f, color, surface);
+                    }
+                }
+            }
+
+            /// <summary>Piers between shop windows, a head over them and a stall riser under them.</summary>
+            void Shopfronts()
+            {
+                if (_kind == Kind.Works || _kind == Kind.House) return;
+                bool stone = _kind == Kind.Historic || _kind == Kind.Business;
+                int color = stone ? _trim : _s.Wall == Palette.Charcoal ? Palette.Limestone : Palette.Charcoal;
+                if (_s.Variant % 4 == 1) color = Palette.DarkTimber;
+                int made = 0;
+                foreach (var w in Openings(true, 1.6f, 1.3f, 4.2f, 1.6f, 14f))
+                {
+                    if (made >= 8 || !Room(30)) break;
+                    float q = w.P - 0.1f;
+                    // under an awning the piers stop short of its valance
+                    float top = w.V1 + 0.1f;
+                    if (!Free(Front, w.P, w.U0 - 0.2f, w.U1 + 0.2f, w.V1 - 0.3f, w.V1 + 0.1f)) top = w.V1 - 0.32f;
+                    float foot = Math.Min(w.V0, 0.52f);
+                    bool left = Open(Front, w.P, w.U0 - 0.2f, w.U0, 0.52f, top), right = Open(Front, w.P, w.U1, w.U1 + 0.2f, 0.52f, top);
+                    if (left) Strip(Front, q, w.U0 - 0.1f, foot, top, 0.2f, 0.36f, color, Surface.Stone);
+                    if (right) Strip(Front, q, w.U1 + 0.1f, foot, top, 0.2f, 0.36f, color, Surface.Stone);
+                    if (top > w.V1 && Open(Front, w.P, w.U0, w.U1, w.V1 + 0.005f, top))
+                        Sill(Front, q, w.U0, w.V1, w.U1, top, 0.36f, color, Surface.Stone);
+                    if (w.V0 > 0.6f && Open(Front, w.P, w.U0, w.U1, 0.52f, w.V0 - 0.005f))
+                        Sill(Front, q, w.U0, 0.5f, w.U1, w.V0, 0.2f, color, Surface.Stone);
+                    made++;
+                }
+            }
+
+            /// <summary>The trim of a masonry or industrial wall: cornice, quoins or pilasters, ribs.</summary>
+            void Masonry()
+            {
+                if (_kind == Kind.Works) { Ribs(); return; }
+                if (_kind == Kind.Business || _kind == Kind.Flats) return;
+                bool historic = _kind == Kind.Historic;
+                bool brackets = historic && (_s.Variant & 4) != 0;
+                foreach (var wall in _walls)
+                {
+                    int k = wall.Side; float p = wall.P;
+                    if (wall.V1 < _wallTop - 0.7f || wall.V1 < Covered(k) + 0.5f || !Room(12)) continue;
+                    float u0 = wall.U0, u1 = wall.U1, v = wall.V1 - 0.28f;
+                    if (!Open(k, p, u0, u1, v, v + 0.18f)) continue;
+                    if (k == Front)
+                    {
+                        Ledge(k, p, u0, v, u1, v + 0.18f, 0.24f, _trim, Surface.Stone);
+                        if (!brackets) continue;
+                        int n = Math.Min(10, (int)((u1 - u0) / 0.9f));
+                        for (int i = 0; i < n && Room(4); i++)
+                        {
+                            float u = u0 + (u1 - u0) * (i + 0.5f) / n;
+                            if (Free(k, p, u - 0.07f, u + 0.07f, v - 0.22f, v - 0.005f))
+                                Bracket(k, p, u, v, 0.2f, 0.18f, 0.12f, _trim, Surface.Stone);
+                        }
+                    }
+                    else Sill(k, p, u0, v, u1, v + 0.18f, 0.16f, _trim, Surface.Stone);
+                }
+                // a gutter along the front eaves of pitched houses
+                if (_kind == Kind.House && _s.Roof != RoofType.Flat)
+                    foreach (var wall in _walls)
+                        if (wall.Side == Front && Room(6) && Free(Front, wall.P, wall.U0, wall.U1, wall.V1 - 0.09f, wall.V1))
+                            Sill(Front, wall.P, wall.U0, wall.V1 - 0.09f, wall.U1, wall.V1, 0.17f, Palette.Charcoal, Surface.Metal);
+
+                int pick = (int)((_s.Variant >> 3) % 3);
+                if (pick == 0) Quoins();
+                else if (pick == 1) Pilasters();
+                // a string course over the ground floor where the builder left none
+                if (historic || _kind == Kind.House)
+                    foreach (var wall in _walls)
+                    {
+                        float v = _fh - 0.06f;
+                        if (wall.Side != Front || wall.V0 > v - 0.3f || wall.V1 < v + 0.5f || !Room(6)) continue;
+                        if (Open(Front, wall.P, wall.U0, wall.U1, v, v + 0.14f))
+                            Sill(Front, wall.P, wall.U0, v, wall.U1, v + 0.14f, 0.13f, _trim, Surface.Stone);
+                    }
+            }
+
+            /// <summary>Whether a front wall reaches the left (-1) or right corner of the building.</summary>
+            bool AtCorner(in Slab wall, int end) => wall.Side == Front && wall.P > _hd - 0.5f && (end < 0 ? wall.U0 < -_hw + 0.1f : wall.U1 > _hw - 0.1f);
+
+            /// <summary>Alternating long and short stones up the two street corners, showing on front and flank.</summary>
+            void Quoins()
+            {
+                for (int end = -1; end <= 1; end += 2)
+                    foreach (var wall in _walls)
+                    {
+                        if (!AtCorner(wall, end)) continue;
+                        float p = wall.P, corner = end < 0 ? wall.U0 : wall.U1;
+                        int i = 0;
+                        for (float v = Math.Max(wall.V0, 0.62f); v + 0.34f < wall.V1 - 0.32f && Room(10); v += 0.66f, i++)
+                        {
+                            float len = (i & 1) == 0 ? 0.52f : 0.32f, turn = 0.84f - len;
+                            float a = end < 0 ? corner : corner - len, b = a + len;
+                            if (!Open(Front, p, a, b, v, v + 0.34f)) continue;
+                            int side = end < 0 ? Left : Right;
+                            // u runs toward +z on the right and toward -z on the left
+                            float s0 = end < 0 ? p - turn : -p, s1 = s0 + turn;
+                            if (!Open(side, Math.Abs(corner), s0, s1, v, v + 0.34f)) continue;
+                            float x = corner + end * 0.06f - end * (len + 0.06f) * 0.5f;
+                            _m.Box(x, v, -p - 0.06f + (turn + 0.06f) * 0.5f, len + 0.06f, 0.34f, turn + 0.06f, _trim, Surface.Stone);
+                            Scan();
+                        }
+                    }
+            }
+
+            /// <summary>A flat pilaster with a cap at each street corner.</summary>
+            void Pilasters()
+            {
+                for (int end = -1; end <= 1; end += 2)
+                    foreach (var wall in _walls)
+                    {
+                        if (!AtCorner(wall, end) || !Room(16)) continue;
+                        float u = end < 0 ? wall.U0 + 0.22f : wall.U1 - 0.22f;
+                        float bottom = Math.Max(wall.V0, 0.52f), top = wall.V1 - 0.3f;
+                        if (top - bottom < 2f || !Open(Front, wall.P, u - 0.2f, u + 0.2f, bottom, top)) continue;
+                        Strip(Front, wall.P, u, bottom, top - 0.22f, 0.34f, 0.11f, _trim, Surface.Stone);
+                        Ledge(Front, wall.P, u - 0.22f, top - 0.22f, u + 0.22f, top, 0.18f, _trim, Surface.Stone);
+                    }
+            }
+
+            /// <summary>Upright ribs standing out from the walls of halls and sheds.</summary>
+            void Ribs()
+            {
+                int color = (_s.Variant & 2) != 0 ? Palette.Steel : _trim;
+                foreach (var wall in _walls)
+                {
+                    float bottom = Math.Max(Math.Max(wall.V0, 0.5f), Covered(wall.Side)), top = wall.V1 - 0.45f;
+                    if (top - bottom < 2.4f) continue;
+                    int columns = Math.Max(1, (int)((wall.U1 - wall.U0 - 0.4f) / 3.2f));
+                    float bay = (wall.U1 - wall.U0 - 0.4f) / columns;
+                    for (int i = 0; i <= columns && Room(6); i++)
+                    {
+                        float u = wall.U0 + 0.2f + i * bay;
+                        if (Open(wall.Side, wall.P, u - 0.11f, u + 0.11f, bottom, top))
+                            Strip(wall.Side, wall.P, u, bottom, top, 0.2f, 0.14f, color, color == Palette.Steel ? Surface.Metal : Surface.Stone);
+                    }
+                }
+            }
+
             // ------------------------------------------------------------ window surrounds
 
             /// <summary>A sill under and a lintel over every window that has neither.</summary>
@@ -744,9 +1023,13 @@ namespace TerribleTransit.CityGen
                     foreach (var w in Windows(side))
                     {
                         if (!Room(6)) return;
+                        // a wide window under a sunshade on offices and ribbon fronts
+                        if (_kind == Kind.Business && w.U1 - w.U0 > 3.4f && w.V1 - w.V0 > 0.8f && Room(6)
+                            && Open(side, w.P, w.U0, w.U1, w.V1 + 0.01f, w.V1 + 0.14f))
+                            Sill(side, w.P - 0.08f, w.U0, w.V1 + 0.01f, w.U1, w.V1 + 0.13f, 0.34f, Palette.Steel, Surface.Metal);
                         if (w.V0 > 0.4f && Free(side, w.P, w.U0, w.U1, w.V0 - 0.12f, w.V0) && Free(side, w.P, w.U0, w.U1, w.V0 - 0.12f, w.V0, -0.02f, true))
                             Sill(side, w.P - 0.1f, w.U0 - 0.08f, w.V0 - 0.11f, w.U1 + 0.08f, w.V0, 0.18f, _trim, Surface.Stone);
-                        if (lintels && w.U1 - w.U0 <= 2.8f && Room(2) && Free(side, w.P, w.U0, w.U1, w.V1 + 0.01f, w.V1 + 0.15f))
+                        if (lintels && w.U1 - w.U0 <= 2.8f && Room(2) && Open(side, w.P, w.U0 - 0.07f, w.U1 + 0.07f, w.V1 + 0.01f, w.V1 + 0.15f))
                             Panel(side, w.P, w.U0 - 0.07f, w.V1 + 0.02f, w.U1 + 0.07f, w.V1 + 0.15f, _trim, Surface.Stone, 0f);
                     }
             }

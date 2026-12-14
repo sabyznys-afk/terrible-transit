@@ -6,7 +6,7 @@ namespace TerribleTransit.CityGen
     public enum SignKind
     {
         SpeedLimit, PriorityRoad, Stop, GiveWay, NoEntry, OneWay, Parking, PedestrianCrossing, Direction, Warning,
-        Roadworks, StreetName, ShopFront, StopFlag, Timetable, RouteBoard, AdPanel,
+        Roadworks, StreetName, ShopFront, StopFlag, Timetable, RouteBoard, AdPanel, Wayfinder,
     }
 
     /// <summary>One catalogue row: what a kind of sign looks like and where it goes.</summary>
@@ -38,9 +38,27 @@ namespace TerribleTransit.CityGen
         /// <summary>Per kind: speed limit, warning pictogram, post flags, highlighted stop.</summary>
         public int Value;
         public int Background, Ink;
+        /// <summary>Shop fronts: who trades here, whether the board carries the icon, and what hangs about it.</summary>
+        public Business Business;
+        public bool Icon;
+        public List<ShopPart> Parts;
 
         /// <summary>Ground projection of everything the sign draws.</summary>
-        public OBB Footprint => new OBB(At, Width, Depth, Yaw);
+        public OBB Footprint
+        {
+            get
+            {
+                if (Parts == null) return new OBB(At, Width, Depth, Yaw);
+                float x0 = -Width * 0.5f, x1 = Width * 0.5f, z0 = -Depth * 0.5f, z1 = Depth * 0.5f;
+                foreach (var part in Parts)
+                {
+                    Signage.Extent(part, out float a, out float b, out float c, out float d);
+                    x0 = Math.Min(x0, a); x1 = Math.Max(x1, b); z0 = Math.Min(z0, c); z1 = Math.Max(z1, d);
+                }
+                var box = new OBB(At, 1, 1, Yaw);
+                return new OBB(At + box.AxisX * ((x0 + x1) * 0.5) + box.AxisZ * ((z0 + z1) * 0.5), x1 - x0, z1 - z0, Yaw);
+            }
+        }
         /// <summary>The direction the front of the sign looks.</summary>
         public P2 Facing => new OBB(At, 1, 1, Yaw).AxisZ * -1;
     }
@@ -69,16 +87,17 @@ namespace TerribleTransit.CityGen
             T(SignKind.OneWay, 0.6f, 0.6f, 2.1f, Palette.GlassDeep, Palette.Cream, Palette.Cream, 160, "entry of a one-way street", DistrictType.Historic, DistrictType.Commercial),
             T(SignKind.Parking, 0.6f, 0.6f, 2.1f, Palette.GlassDeep, Palette.Cream, Palette.Cream, 120, "beside some parked cars"),
             T(SignKind.PedestrianCrossing, 0.7f, 0.7f, 2.1f, Palette.GlassDeep, Palette.Charcoal, Palette.Cream, 160, "before junctions on main roads"),
-            T(SignKind.Direction, 2.0f, 0f, 2.6f, Palette.Cream, Palette.Charcoal, Palette.GlassDeep, 260, "before junctions of two main roads"),
+            T(SignKind.Direction, 1.7f, 0f, 2.6f, Palette.Cream, Palette.Charcoal, Palette.GlassDeep, 260, "before junctions of two main roads"),
             T(SignKind.Warning, 0.85f, 0.75f, 2.0f, Palette.Cream, Palette.Charcoal, Palette.BrickRed, 160, "parks, river bridges, rail underpass"),
             T(SignKind.Roadworks, 1.2f, 0.75f, 1.3f, Palette.Butter, Palette.Charcoal, Palette.BrickRed, 160, "a few side streets, barrier beside the carriageway"),
-            T(SignKind.StreetName, 0f, 0.3f, 2.5f, Palette.BrickRed, Palette.Cream, Palette.Cream, 90, "a corner of each junction, one blade per street"),
+            T(SignKind.StreetName, 0f, 0.34f, 2.5f, Palette.BrickRed, Palette.Cream, Palette.Cream, 90, "a corner of each junction, one blade per street"),
             T(SignKind.ShopFront, 0f, 0f, 0f, Palette.DarkTimber, Palette.Cream, Palette.Butter, 140, "flush on the front of generated buildings",
                 DistrictType.Historic, DistrictType.Commercial, DistrictType.Business, DistrictType.Waterfront, DistrictType.Residential, DistrictType.Industrial, DistrictType.Outskirts),
             T(SignKind.StopFlag, 0.9f, 0.8f, 2.3f, Palette.GlassDeep, Palette.Cream, Palette.Butter, 200, "kerb, 3.5 m past each stop point"),
             T(SignKind.Timetable, 0.62f, 0.85f, 1.05f, Palette.Cream, Palette.Charcoal, Palette.GlassDeep, 45, "on the stop post, facing the pavement"),
-            T(SignKind.RouteBoard, 1.5f, 1.25f, 0.85f, Palette.Cream, Palette.Charcoal, Palette.GlassDeep, 90, "kerb, 5.8 m past each stop point, stop name on the road side"),
+            T(SignKind.RouteBoard, 2.4f, 1.45f, 0.8f, Palette.Cream, Palette.Charcoal, Palette.GlassDeep, 90, "kerb, 5.8 m past each stop point, stop name on the road side"),
             T(SignKind.AdPanel, 1.2f, 1.75f, 0.45f, Palette.Cream, Palette.Charcoal, Palette.BrickRed, 120, "near stops and along the route's kerb"),
+            T(SignKind.Wayfinder, 0f, 0f, 2.25f, Palette.DarkTimber, Palette.Cream, Palette.HedgeGreen, 90, "the route's kerb every 130 m, to nearby landmarks and parks"),
         };
 
         public static IReadOnlyList<SignType> Catalogue => Types;

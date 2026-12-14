@@ -21,6 +21,8 @@ namespace TerribleTransit.CityGen
         // landmarks
         Cathedral, TownHall, ClockTower, RailwayStation, OperaHouse, DepartmentStore, ParishChurch,
         TowerNeedle, TowerCrown, TowerTwin, GrainSilo, PortCrane, ChimneyStack,
+        // monuments (ArchMonuments.cs)
+        MarketHall, Museum, Library, Stadium, University, Conservatory, WaterTower, Fountain, ExhibitionCentre,
     }
 
     public enum RoofType { Gable, Hip, Mansard, Flat, Sawtooth, Shed, Dome, Vault }
@@ -92,6 +94,9 @@ namespace TerribleTransit.CityGen
         public readonly List<Block> Blocks = new List<Block>();
         public readonly List<BuildingSpec> Buildings = new List<BuildingSpec>();
         public readonly List<Prop> Props = new List<Prop>();
+        /// <summary>The masterplan's zones, trimmed clear of the route.</summary>
+        public readonly List<LandUseZone> Zones = new List<LandUseZone>();
+        public readonly List<LandmarkInfo> Landmarks = new List<LandmarkInfo>();
     }
 
     /// <summary>

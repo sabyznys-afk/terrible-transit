@@ -21,52 +21,64 @@ namespace TerribleTransit.WN
         public Color FarHaze;
         /// <summary>Haze per metre (0: Unity's linear fog only), the most it may hide, how fast it thins with height, clear metres, glow toward the sun.</summary>
         public float AirDensity, AirMax, AirFalloff, AirStart, SunScatter;
+        /// <summary>Share of the haze a viewpoint some 300 m up loses, so the city still reads from above.</summary>
+        public float AirHighRelief;
         public float Night;
         public float Wetness, Puddles, Rain;
         public float Exposure, Saturation, Contrast, Temperature, Bloom;
+        /// <summary>Sun shafts: strength (0: off), how much the clouds cut them, how much far hazy buildings let through.</summary>
+        public float Shafts, ShaftClouds, ShaftHaze;
+        /// <summary>Visibility of the stars and of the Milky Way among them.</summary>
+        public float Stars, MilkyWay;
 
         static Color C(int hex) => new Color32((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex, 255);
 
         public static WeatherPreset[] Defaults() => new[]
         {
-            new WeatherPreset { Name = "sunny", SunAngle = new Vector2(44f, 40f), SunColour = C(0xFFE9C8), SunIntensity = 1.3f, ShadowStrength = 0.84f,
-                AmbientSky = C(0x9FB8DC), AmbientEquator = C(0x8A8C94), AmbientGround = C(0x6E5F50),
+            new WeatherPreset { Name = "sunny", SunAngle = new Vector2(39f, 38f), SunColour = C(0xFFE2B6), SunIntensity = 1.38f, ShadowStrength = 0.86f,
+                AmbientSky = C(0x93AFDA), AmbientEquator = C(0x818490), AmbientGround = C(0x6E5C4A),
                 Zenith = C(0x3F7FD6), Horizon = C(0xAFD2F2), CloudColour = C(0xFFF8EE), Clouds = 0.34f, SunDisc = 1f,
                 Fog = C(0xC6DCEC), FarHaze = C(0xB9D8F2), FogStart = 250f, FogEnd = 5500f,
                 AirDensity = 0.00028f, AirMax = 0.82f, AirFalloff = 0.0032f, AirStart = 150f, SunScatter = 0.22f,
-                Exposure = 0f, Saturation = 10f, Contrast = 10f, Temperature = 4f, Bloom = 0.35f },
+                Exposure = 0f, Saturation = 10f, Contrast = 10f, Temperature = 5f, Bloom = 0.3f,
+                Shafts = 0.32f, ShaftClouds = 1f },
             new WeatherPreset { Name = "overcast", SunAngle = new Vector2(58f, 25f), SunColour = C(0xDCE3EC), SunIntensity = 0.5f, ShadowStrength = 0.42f,
                 AmbientSky = C(0xC2CCD8), AmbientEquator = C(0xA0A5AB), AmbientGround = C(0x77726C),
                 Zenith = C(0x8496AC), Horizon = C(0xBAC5CF), CloudColour = C(0xD6DBE0), Clouds = 0.95f, SunDisc = 0f,
                 Fog = C(0xBCC5CE), FarHaze = C(0xB6C2CE), FogStart = 200f, FogEnd = 3600f,
                 AirDensity = 0.00045f, AirMax = 0.86f, AirFalloff = 0.003f, AirStart = 120f, SunScatter = 0f,
-                Exposure = 0f, Saturation = -2f, Contrast = 4f, Temperature = -8f, Bloom = 0.35f },
+                Exposure = 0f, Saturation = -2f, Contrast = 4f, Temperature = -8f, Bloom = 0.35f,
+                Shafts = 0.03f, ShaftClouds = 0.85f, ShaftHaze = 0.2f },
             new WeatherPreset { Name = "rain", SunAngle = new Vector2(50f, 30f), SunColour = C(0xBFD0E4), SunIntensity = 0.42f, ShadowStrength = 0.36f,
                 AmbientSky = C(0x99A8BC), AmbientEquator = C(0x858B94), AmbientGround = C(0x5A585A),
                 Zenith = C(0x55637A), Horizon = C(0x8E9AA8), CloudColour = C(0x8D97A4), Clouds = 1f, SunDisc = 0f,
                 Fog = C(0x8F9BA8), FarHaze = C(0x8E9AA8), FogStart = 80f, FogEnd = 3000f,
                 AirDensity = 0.0006f, AirMax = 0.75f, AirFalloff = 0.002f, AirStart = 120f, SunScatter = 0f,
                 Wetness = 1f, Puddles = 0.75f, Rain = 1f,
-                Exposure = 0.1f, Saturation = 2f, Contrast = 8f, Temperature = -10f, Bloom = 0.6f },
+                Exposure = 0.1f, Saturation = 2f, Contrast = 8f, Temperature = -10f, Bloom = 0.6f,
+                Shafts = 0.1f, ShaftClouds = 0.6f, ShaftHaze = 0.35f },
             new WeatherPreset { Name = "fog", SunAngle = new Vector2(30f, 35f), SunColour = C(0xF4EBDD), SunIntensity = 0.65f, ShadowStrength = 0.45f,
                 AmbientSky = C(0xBCC6D0), AmbientEquator = C(0xAAADB0), AmbientGround = C(0x7A736A),
                 Zenith = C(0xA9BACB), Horizon = C(0xCDD3D8), CloudColour = C(0xDADDE0), Clouds = 0.6f, SunDisc = 0.25f,
                 Fog = C(0xC9CFD4), FarHaze = C(0xC6CED6), FogStart = 15f, FogEnd = 420f, Wetness = 0.25f,
-                AirDensity = 0.0065f, AirMax = 0.95f, AirFalloff = 0.012f, AirStart = 12f, SunScatter = 0.18f,
-                Exposure = -0.05f, Saturation = -6f, Contrast = -2f, Temperature = 0f, Bloom = 0.45f },
-            new WeatherPreset { Name = "golden_hour", SunAngle = new Vector2(16f, 55f), SunColour = C(0xFFB36B), SunIntensity = 1.4f, ShadowStrength = 0.82f,
-                AmbientSky = C(0x8F93C0), AmbientEquator = C(0xA0806E), AmbientGround = C(0x5C4A45),
-                Zenith = C(0x4F62AC), Horizon = C(0xF2B48C), CloudColour = C(0xFFCFA8), Clouds = 0.42f, SunDisc = 1f,
+                AirDensity = 0.0065f, AirMax = 0.95f, AirFalloff = 0.012f, AirStart = 12f, SunScatter = 0.18f, AirHighRelief = 0.65f,
+                Exposure = -0.05f, Saturation = -6f, Contrast = -2f, Temperature = 0f, Bloom = 0.45f,
+                Shafts = 0.24f, ShaftClouds = 0.8f, ShaftHaze = 0.7f },
+            new WeatherPreset { Name = "golden_hour", SunAngle = new Vector2(14f, 132f), SunColour = C(0xFFAC60), SunIntensity = 1.55f, ShadowStrength = 0.8f,
+                AmbientSky = C(0x8C93C6), AmbientEquator = C(0x9E7F72), AmbientGround = C(0x5E4A44),
+                Zenith = C(0x4F62AC), Horizon = C(0xF2B48C), CloudColour = C(0xFCC39C), Clouds = 0.42f, SunDisc = 1f,
                 Fog = C(0xD9B09A), FarHaze = C(0xC9A6AC), FogStart = 200f, FogEnd = 4500f,
                 AirDensity = 0.00036f, AirMax = 0.84f, AirFalloff = 0.0032f, AirStart = 120f, SunScatter = 0.6f,
-                Exposure = 0.05f, Saturation = 12f, Contrast = 10f, Temperature = 14f, Bloom = 0.6f },
+                Exposure = 0.12f, Saturation = 12f, Contrast = 10f, Temperature = 12f, Bloom = 0.48f,
+                Shafts = 0.85f, ShaftClouds = 1f, ShaftHaze = 0.1f, Stars = 0.1f },
             // the sun is the moon here
-            new WeatherPreset { Name = "night", SunAngle = new Vector2(24f, 205f), SunColour = C(0xC3D4F5), SunIntensity = 0.3f, ShadowStrength = 0.6f,
+            new WeatherPreset { Name = "night", SunAngle = new Vector2(19f, 207f), SunColour = C(0xC3D4F5), SunIntensity = 0.3f, ShadowStrength = 0.6f,
                 AmbientSky = C(0x44557E), AmbientEquator = C(0x363D55), AmbientGround = C(0x22202A),
-                Zenith = C(0x070D24), Horizon = C(0x22315A), CloudColour = C(0x2B3554), Clouds = 0.28f, SunDisc = 0f,
+                Zenith = C(0x050A1F), Horizon = C(0x23335F), CloudColour = C(0x2B3554), Clouds = 0.3f, SunDisc = 0f,
                 Fog = C(0x1B2644), FarHaze = C(0x293A66), FogStart = 150f, FogEnd = 3500f,
                 AirDensity = 0.00045f, AirMax = 0.85f, AirFalloff = 0.003f, AirStart = 90f, SunScatter = 0.1f,
-                Night = 1f, Exposure = 0.3f, Saturation = 8f, Contrast = 8f, Temperature = -6f, Bloom = 0.9f },
+                Night = 1f, Exposure = 0.3f, Saturation = 8f, Contrast = 8f, Temperature = -6f, Bloom = 0.9f,
+                Stars = 1f, MilkyWay = 1f },
         };
     }
 
@@ -91,6 +103,8 @@ namespace TerribleTransit.WN
         public float SpraySpeed;
         /// <summary>The camera the rain falls around; Camera.main when unset.</summary>
         public Camera Target;
+        /// <summary>Screen-space sun shafts in game cameras; each preset sets how strong.</summary>
+        public bool SunShafts = true;
         /// <summary>The first of the preset keys, one key per preset.</summary>
         public const KeyCode FirstKey = KeyCode.F5;
 
@@ -98,6 +112,7 @@ namespace TerribleTransit.WN
         [SerializeField] ParticleSystem[] _spray = new ParticleSystem[0];
         readonly Matrix4x4[] _shelter = new Matrix4x4[8];
         readonly List<UnityEngine.Object> _owned = new List<UnityEngine.Object>();
+        ToyboxSunShafts _shafts;
 
         public string CurrentName => Presets[Current].Name;
 
@@ -130,6 +145,7 @@ namespace TerribleTransit.WN
             {
                 Sky.SetColor("_Zenith", p.Zenith); Sky.SetColor("_Horizon", p.Horizon); Sky.SetColor("_Ground", p.AirDensity > 0f ? p.FarHaze : p.Fog);
                 Sky.SetFloat("_Night", p.Night);
+                Sky.SetFloat("_Stars", p.Stars); Sky.SetFloat("_MilkyWay", p.MilkyWay);
                 Sky.SetColor("_CloudColour", p.CloudColour); Sky.SetFloat("_Clouds", p.Clouds);
                 Sky.SetColor("_SunColour", p.SunColour); Sky.SetFloat("_SunDisc", p.SunDisc); Sky.SetVector("_SunDirection", toSun);
                 RenderSettings.skybox = Sky;
@@ -153,7 +169,7 @@ namespace TerribleTransit.WN
             var toSun = Quaternion.Euler(p.SunAngle.x, p.SunAngle.y, 0f) * Vector3.back;
             Shader.SetGlobalVector("_TT_AirNear", Packed(p.Fog, p.AirDensity));
             Shader.SetGlobalVector("_TT_AirFar", Packed(p.FarHaze, p.AirMax));
-            Shader.SetGlobalVector("_TT_AirParams", new Vector4(p.AirFalloff, p.AirStart, p.SunScatter, 0f));
+            Shader.SetGlobalVector("_TT_AirParams", new Vector4(p.AirFalloff, p.AirStart, p.SunScatter, p.AirHighRelief));
             Shader.SetGlobalVector("_TT_SunDir", toSun);
             Shader.SetGlobalVector("_TT_SunGlow", Packed(p.SunColour, 0f));
             Shader.SetGlobalVector("_TT_SkyZenith", Packed(p.Zenith, 0f));
@@ -191,10 +207,31 @@ namespace TerribleTransit.WN
             if (rate <= 0f) system.Clear();
         }
 
-        void OnEnable() => Apply(Current);
+        void OnEnable()
+        {
+            Apply(Current);
+            RenderPipelineManager.beginCameraRendering += EnqueueShafts;
+        }
+
+        // Game cameras only (not the scene view, previews or reflection probes); nothing is enqueued when nothing would show.
+        void EnqueueShafts(ScriptableRenderContext context, Camera camera)
+        {
+            if (!SunShafts || camera.cameraType != CameraType.Game) return;
+            var p = Presets[Current];
+            if (p.Shafts <= 0f || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)) return;
+            var data = camera.GetUniversalAdditionalCameraData();
+            if (data.renderType != CameraRenderType.Base) return;
+            if (_shafts == null) _shafts = new ToyboxSunShafts();
+            var toSun = Quaternion.Euler(p.SunAngle.x, p.SunAngle.y, 0f) * Vector3.back;
+            if (_shafts.Prepare(camera, toSun, p.SunColour, p.Shafts, p.Clouds, p.ShaftClouds, p.ShaftHaze))
+                data.scriptableRenderer.EnqueuePass(_shafts);
+        }
 
         void OnDisable()
         {
+            RenderPipelineManager.beginCameraRendering -= EnqueueShafts;
+            _shafts?.Dispose();
+            _shafts = null;
             Shader.SetGlobalFloat("_TT_Wetness", 0f);
             Shader.SetGlobalFloat("_TT_Puddles", 0f);
             Shader.SetGlobalFloat("_TT_Rain", 0f);

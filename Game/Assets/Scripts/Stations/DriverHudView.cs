@@ -15,6 +15,21 @@ namespace TerribleTransit.Stations
 
         ILocalization _loc; readonly List<Element> _elements = new List<Element>();
         public Canvas Canvas { get; private set; }
+        /// <summary>
+        /// Set when another layer already shows the next stop: the handling profile and next-stop lines, which would lie
+        /// across its panels, stay hidden, and the rest gets a dark edge to read over pale paving.
+        /// </summary>
+        public bool Compact
+        {
+            get => _compact;
+            set
+            {
+                _compact = value;
+                foreach (var e in _elements)
+                    if (value && e.Text.GetComponent<Outline>() == null) e.Text.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.75f);
+            }
+        }
+        bool _compact;
         public IReadOnlyList<Element> Elements => _elements;
 
         static Color Tok(uint argb) => new Color32((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb, (byte)(argb >> 24));
@@ -58,6 +73,8 @@ namespace TerribleTransit.Stations
             _elements.Add(new Element { Text = t, Source = src });
         }
 
+        const int NextStopElement = 3;
+
         string Format(HudLine l)
         {
             if (l.IsEmpty) return "";
@@ -71,7 +88,9 @@ namespace TerribleTransit.Stations
         {
             foreach (var e in _elements)
             {
-                e.Current = e.Source(m); bool on = !e.Current.IsEmpty; e.Text.gameObject.SetActive(on);
+                e.Current = e.Source(m); bool on = !e.Current.IsEmpty;
+                if (_compact && (e.Current.Key == "hud.driver.profile" || e == _elements[NextStopElement])) on = false;
+                e.Text.gameObject.SetActive(on);
                 if (on) { var s = Format(e.Current); if (e.Text.text != s) e.Text.text = s; }
             }
         }

@@ -67,6 +67,11 @@ namespace TerribleTransit.CityGen
             if (r.WrongFamily > 0) r.Issues.Add($"{r.WrongFamily} buildings do not belong in their district");
             if (r.WrongHeight > 0) r.Issues.Add($"{r.WrongHeight} buildings break their district's height range");
 
+            foreach (var b in city.Buildings)
+                if (!b.Landmark)
+                    foreach (var zone in city.Zones)
+                        if (zone.Contains(b.Footprint.Center)) { r.Issues.Add("a building stands in " + zone.Name); break; }
+
             Frontage(city, street, hash, r);
             StreetLines(city, street, r);
             if (r.FrontageShare < MinFrontageShare) r.Issues.Add($"only {r.FrontageShare:P0} of the street front is built");
@@ -105,6 +110,9 @@ namespace TerribleTransit.CityGen
                 {
                     var p = street.At(s, out var dir);
                     if (Math.Abs(p.Z - Masterplan.RiverZ(p.X)) < 60 || Math.Abs(p.Z - plan.RailZ) < 24) { gap = 0; continue; }
+                    bool open = false;      // the route runs along a park or a square on purpose
+                    foreach (var zone in city.Zones) if (zone.Contains(p + dir.Right * (side * 14.0), 4)) open = true;
+                    if (open) { gap = 0; continue; }
                     bool hit = false;
                     foreach (var off in new[] { 10.0, 13.0, 16.0 })
                         if (!hit && built.Overlaps(new OBB(p + dir.Right * (side * off), 0.6, 0.6, 0))) hit = true;

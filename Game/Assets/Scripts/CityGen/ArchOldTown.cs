@@ -116,6 +116,7 @@ namespace TerribleTransit.CityGen
             {
                 m.Box(0f, eave - 0.25f, 0f, w + 0.3f, 0.25f, d + 0.3f, s.Trim, Surface.Stone);
                 m.Hip(0f, eave, 0f, w + 0.3f, d + 0.3f, ridge, s.RoofColor);
+                if (lod == 0) OtHipRidge(m, 0f, eave, 0f, w + 0.3f, d + 0.3f, ridge);
                 int n = Math.Min(dormers, Math.Max(1, (int)(w / 4f)));
                 for (int i = 0; i < n; i++)
                     OtDormer(m, (i - (n - 1) * 0.5f) * Math.Min(3f, w * 0.25f), -d * 0.5f + d * 0.16f, eave + ridge * 0.22f, 1.1f,
@@ -158,8 +159,8 @@ namespace TerribleTransit.CityGen
                 float u = (i + 0.5f) * bay;
                 if (i == doorAt)
                 {
-                    OtArched(m, low, u, 0.7f, 0.5f, gh * 0.62f, 0.55f, 4, s.Trim, Surface.Stone, 0.05f);
-                    OtArched(m, low, u, 0.52f, 0.5f, gh * 0.62f, 0.4f, 4, shutterColor, Surface.Wood, 0.1f);
+                    OtArched(m, low, u, 0.52f, 0.5f, gh * 0.62f, 0.4f, 4, shutterColor, Surface.Wood, 0.04f);
+                    m.Archway(low, u, 0.52f, 0.5f, gh * 0.62f, 0.4f, 0.18f, 0.24f, 4, s.Trim, Surface.Stone);
                 }
                 else OtWindow(m, low, u, 1.0f, Math.Min(1.8f, bay * 0.66f), Math.Max(0.6f, gh - 1.7f), s.Trim, 0);
             }
@@ -216,7 +217,7 @@ namespace TerribleTransit.CityGen
             }
             bool awning = random.Chance(0.45);
             int awningColor = random.Pick(new[] { Palette.BrickRed, Palette.HedgeGreen, Palette.DustyBlue, Palette.Butter });
-            int balconyFloor = random.Int(1, 3);
+            int balconyFloor = Math.Max(2, random.Int(1, 3));   // never right over the shop sign
             bool balconies = random.Chance(0.4);
             float chimneyAt = (float)random.Range(-0.1, 0.25);
 
@@ -243,6 +244,7 @@ namespace TerribleTransit.CityGen
                 {
                     m.Box(cx, eave - 0.3f, 0f, uw - 0.05f, 0.45f, d + 0.5f, s.Trim, Surface.Stone);
                     m.Hip(cx, eave + 0.15f, 0f, uw, d, Math.Max(0.8f, ridge - 0.15f), s.RoofColor);
+                    if (lod == 0) OtHipRidge(m, cx, eave + 0.15f, 0f, uw, d, Math.Max(0.8f, ridge - 0.15f));
                     OtDormer(m, cx, -d * 0.5f + d * 0.1f, eave + 0.3f, Math.Min(1.8f, uw * 0.35f), Math.Min(1.5f, ridge * 0.6f), d * 0.22f, wall[i], s.RoofColor, lod);
                 }
                 else
@@ -310,7 +312,7 @@ namespace TerribleTransit.CityGen
                 m.Panel(f, 0.45f, 0.75f, uw * 0.62f, gh - 0.75f, OtGlass, Surface.Lamp, 0.1f);
                 m.Panel(f, uw * 0.68f, 0.5f, uw - 0.45f, gh - 0.75f, Palette.DarkTimber, Surface.Wood, 0.1f);
                 if (awning && (i & 1) == 0) OtAwning(m, f, 0.3f, uw - 0.3f, gh - 0.55f, 0.8f, 0.45f, awningColor);
-                else m.Ledge(f, 0.1f, gh - 0.4f, uw - 0.1f, gh - 0.05f, 0.15f, awningColor, Surface.Wood);
+                else m.Ledge(f, 0.1f, gh - 0.4f, uw - 0.1f, gh, 0.15f, awningColor, Surface.Wood);
 
                 // Tall narrow windows with white surrounds and hood mouldings.
                 int bays = uw > 8.5f ? 4 : uw > 5.4f ? 3 : 2;
@@ -427,7 +429,9 @@ namespace TerribleTransit.CityGen
 
                 float uc = layout == 0 ? w * 0.5f : i == 0 ? fw * 0.5f + 0.6f : w - fw * 0.5f - 0.6f;
                 float bayTop = wallH + 0.25f;
-                var bf = OtBow(m, front, uc, fw, fw * 0.62f, bayDepth, bayBottom, bayTop, s.Wall, surf, s.Trim, lod == 0);
+                Face bf = default;
+                if (lod == 0) OtCurvedBow(m, front, uc, fw, bayDepth, bayBottom, bayTop, fh, floors, s.Wall, surf, s.Trim);
+                else bf = OtBow(m, front, uc, fw, fw * 0.62f, bayDepth, bayBottom, bayTop, s.Wall, surf, s.Trim, false);
                 // Sweeping gable above the bay, breaking through the eaves.
                 float cxg = uc - w * 0.5f, z0 = -d * 0.5f - 0.12f, z1 = -d * 0.5f + 0.5f;
                 float a2 = Math.Min(top - bayTop, rise + 0.3f);
@@ -448,19 +452,7 @@ namespace TerribleTransit.CityGen
                     OtFinial(m, cxg, bayTop + a2 - 0.15f, z0 + 0.3f, Math.Min(1.1f, top - bayTop - a2 + 0.15f), Palette.Bronze);
                 }
                 else OtDisc(m, gf, fw * 0.5f, bayTop + a2 * 0.4f, or, 4, OtGlass, Surface.Lamp, 0.05f);
-                if (lod == 0)
-                    for (int k = 1; k < floors; k++)
-                    {
-                        float y = k * fh + fh * 0.2f, wh = fh * 0.62f;
-                        if (k == floors - 1) OtArched(m, bf, bf.Length * 0.5f, bf.Length * 0.36f, y, y + wh * 0.6f, wh * 0.4f, 5, OtGlass, Surface.Lamp, 0.06f);
-                        else
-                        {
-                            m.Panel(bf, bf.Length * 0.08f, y - 0.1f, bf.Length * 0.92f, y + wh + 0.1f, s.Trim, Surface.Stone, 0.05f);
-                            m.Panel(bf, bf.Length * 0.14f, y, bf.Length * 0.47f, y + wh, OtGlass, Surface.Lamp, 0.1f);
-                            m.Panel(bf, bf.Length * 0.53f, y, bf.Length * 0.86f, y + wh, OtGlass, Surface.Lamp, 0.1f);
-                        }
-                    }
-                else if (wallH - fh > 2f) m.Panel(bf, bf.Length * 0.2f, fh + 0.8f, bf.Length * 0.8f, wallH - 0.7f, OtGlass, Surface.Lamp);
+                if (lod > 0) if (wallH - fh > 2f) m.Panel(bf, bf.Length * 0.2f, fh + 0.8f, bf.Length * 0.8f, wallH - 0.7f, OtGlass, Surface.Lamp);
             }
 
             OtChimney(m, -w * 0.5f + 0.7f, ry + h1 * 0.5f, d * 0.18f, Math.Min(top, ry + mh + 1.2f), lod);
@@ -494,22 +486,33 @@ namespace TerribleTransit.CityGen
                     for (int b = 0; b < bays; b++)
                     {
                         float u = from[p] + (b + 0.5f) * bay;
-                        if (m.TriangleCount - began > 560)
+                        if (m.TriangleCount - began > 1300)
                         {
                             m.Panel(front, u - ww * 0.5f, y, u + ww * 0.5f, y + wh, OtGlass, Surface.Lamp);
                             continue;
                         }
-                        OtArched(m, front, u, ww * 0.5f + 0.13f, y - 0.1f, y + wh * 0.72f, wh * 0.28f + 0.16f, 3, s.Trim, Surface.Stone, 0.05f);
-                        OtArched(m, front, u, ww * 0.5f, y, y + wh * 0.72f, wh * 0.28f, 3, OtGlass, Surface.Lamp, 0.1f);
+                        OtArched(m, front, u, ww * 0.5f, y, y + wh * 0.72f, wh * 0.28f, 3, OtGlass, Surface.Lamp, 0.04f);
+                        m.Archway(front, u, ww * 0.5f, y, y + wh * 0.72f, wh * 0.28f, 0.11f, 0.17f, 3, s.Trim, Surface.Stone);
+                        m.Sill(front, u - ww * 0.5f - 0.17f, y - 0.14f, u + ww * 0.5f + 0.17f, y, 0.22f, s.Trim, Surface.Stone);
+                        // a painted medallion on the pier between two windows
+                        if (b > 0 && bay - ww > 0.55f)
+                        {
+                            float r = Math.Min(0.24f, (bay - ww) * 0.5f - 0.14f);
+                            if (r > 0.1f)
+                            {
+                                OtDisc(m, front, u - bay * 0.5f, y + wh * 0.55f, r, 7, s.Trim, Surface.Stone, 0.07f);
+                                OtDisc(m, front, u - bay * 0.5f, y + wh * 0.55f, r * 0.55f, 5, frieze, Surface.PaintArch, 0.11f);
+                            }
+                        }
                     }
-                    if ((k - 1) % (balconyStep + 1) == 0 && m.TriangleCount - began < 640) OtBalcony(m, front, from[p], to[p], k * fh, 0.55f);
+                    if (k > 2 && (k - 3) % (balconyStep + 1) == 0 && m.TriangleCount - began < 1500) OtBalcony(m, front, from[p], to[p], k * fh, 0.55f);
                 }
             }
 
             // A painted frieze under the cornice, arched entrance and shop arches.
             if (lod == 0)
             {
-                m.Panel(front, 0.05f, wallH - 0.75f, w - 0.05f, wallH - 0.2f, frieze, Surface.PaintArch, 0.045f);
+                m.Panel(front, 0.05f, wallH - 0.75f, w - 0.05f, wallH - 0.2f, frieze, Surface.PaintArch, 0.075f);
                 m.Ledge(front, 0f, fh - 0.1f, w, fh + 0.18f, 0.18f, s.Trim, Surface.Stone);
                 int arches = Math.Max(1, Math.Min(6, (int)(w / 3f)));
                 float span = w / arches;
@@ -517,10 +520,10 @@ namespace TerribleTransit.CityGen
                 {
                     float u = (i + 0.5f) * span, r = Math.Min(1.3f, span * 0.4f);
                     bool door = i == arches / 2;
-                    OtArched(m, front, u, r + 0.2f, 0.5f, fh - 0.4f - r, r + 0.2f, 6, frieze, Surface.PaintArch, 0.05f);
-                    OtArched(m, front, u, r, 0.5f, fh - 0.4f - r, r, 6, door ? Palette.DarkTimber : OtGlass, door ? Surface.Wood : Surface.Lamp, 0.1f);
+                    OtArched(m, front, u, r, 0.5f, fh - 0.55f - r, r, 6, door ? Palette.DarkTimber : OtGlass, door ? Surface.Wood : Surface.Lamp, 0.05f);
+                    m.Archway(front, u, r, 0.5f, fh - 0.55f - r, r, 0.18f, 0.28f, 6, frieze, Surface.PaintArch);
                 }
-                OtBackWindows(m, MeshData.Wall(2, 0f, 0f, w, d), fh, floors, 3f, Math.Max(0, Math.Min(30, (880 - (m.TriangleCount - began)) / 2)));
+                OtBackWindows(m, MeshData.Wall(2, 0f, 0f, w, d), fh, floors, 3f, Math.Max(0, Math.Min(30, (1700 - (m.TriangleCount - began)) / 2)));
             }
             else
             {
@@ -535,6 +538,8 @@ namespace TerribleTransit.CityGen
         {
             int began = m.TriangleCount; // limits below are per building; a tile shares one mesh
             int layout = random.Int(0, 2); // 0 corner pavilions, 1 centre pediment, 2 oriel columns
+            // too narrow for two pavilions: oriels instead, and no balcony running through them
+            if (layout == 0 && w < 10f) layout = 2;
             int balconyMode = random.Int(0, 2);
             float bayWidth = (float)random.Range(2.4, 3.2);
             int baseColor = random.Pick(new[] { Palette.Limestone, Palette.Ashlar, Palette.DarkStone, Palette.Limestone });
@@ -573,7 +578,11 @@ namespace TerribleTransit.CityGen
             else if (roof == RoofType.Hip || roof == RoofType.Gable)
             {
                 mh = Math.Max(0.8f, rise - 0.8f);
-                if (roof == RoofType.Hip) m.Hip(0f, ry, 0f, w, d, mh, s.RoofColor);
+                if (roof == RoofType.Hip)
+                {
+                    m.Hip(0f, ry, 0f, w, d, mh, s.RoofColor);
+                    if (lod == 0) OtHipRidge(m, 0f, ry, 0f, w, d, mh);
+                }
                 else OtGableRoof(m, 0f, ry, 0f, w, d, mh, true, 0f, 0f, s.RoofColor, s.Wall, surf);
                 roofTop = ry + mh * 0.5f;
             }
@@ -696,7 +705,9 @@ namespace TerribleTransit.CityGen
             {
                 float u = (i + 0.5f) * sw, r = Math.Min(1.25f, sw * 0.4f);
                 bool door = i == shops / 2;
-                OtArched(m, front, u, r, 0.5f, fh * 0.6f, Math.Min(r * 0.55f, fh * 0.2f), 4, door ? Palette.DarkTimber : OtGlass, door ? Surface.Wood : Surface.Lamp, 0.05f);
+                float spring = fh * 0.6f - 0.14f, arch = Math.Min(r * 0.55f, fh * 0.2f);
+                OtArched(m, front, u, r, 0.5f, spring, arch, 4, door ? Palette.DarkTimber : OtGlass, door ? Surface.Wood : Surface.Lamp, 0.05f);
+                m.Archway(front, u, r, 0.5f, spring, arch, 0.14f, 0.3f, 4, s.Trim, Surface.Stone);
             }
 
             int bays = Math.Max(1, Math.Min(8, (int)((w - 0.6f) / bayWidth)));
@@ -720,8 +731,8 @@ namespace TerribleTransit.CityGen
                         if (hidden) continue;
                     }
                     var f = new Face(new P3(-w * 0.5f, 0f, zOut - proud), front.Along, front.Out, w);
-                    OtWindow(m, f, u, y, ww, wh, s.Trim, m.TriangleCount - began < 640 ? 0 : 1);
-                    if (k == 2 && m.TriangleCount - began < 640) OtProfileFlat(m, f, u, y + wh + 0.1f, ww * 0.5f + 0.2f, 0.3f, s.Trim);
+                    OtWindow(m, f, u, y, ww, wh, s.Trim, m.TriangleCount - began < 900 ? 0 : 1);
+                    if (k == 2 && m.TriangleCount - began < 900) OtProfileFlat(m, f, u, y + wh + 0.1f, ww * 0.5f + 0.2f, 0.3f, s.Trim);
                 }
             }
             if (pilasters && layout != 2)
@@ -1600,9 +1611,10 @@ namespace TerribleTransit.CityGen
         {
             if (u1 - u0 < 0.5f) return;
             m.Ledge(f, u0, v - 0.08f, u1, v + 0.12f, depth, Palette.Ashlar, Surface.Stone);
-            float a = depth - 0.07f, y0 = v + 0.45f, y1 = v + 0.95f;
-            m.Quad(f.At(u0, y0, a), f.At(u0, y1, a), f.At(u1, y1, a), f.At(u1, y0, a), Palette.Charcoal, Surface.Metal);
-            m.Quad(f.At(u1, y0, a), f.At(u1, y1, a), f.At(u0, y1, a), f.At(u0, y0, a), Palette.Charcoal, Surface.Metal);
+            int corbels = Math.Max(2, Math.Min(5, (int)((u1 - u0) / 1.8f) + 1));
+            for (int i = 0; i < corbels; i++)
+                m.Bracket(f, u0 + 0.14f + (u1 - u0 - 0.28f) * i / (corbels - 1), v - 0.08f, 0.34f, depth * 0.75f, 0.12f, Palette.Ashlar, Surface.Stone);
+            m.Railing(f, u0 + 0.03f, u1 - 0.03f, v + 0.12f, 0.85f, depth - 0.07f, 0.5f, Palette.Charcoal);
         }
 
         static void OtAwning(MeshData m, in Face f, float u0, float u1, float v, float depth, float drop, int color)
@@ -1624,9 +1636,52 @@ namespace TerribleTransit.CityGen
             // Corbel below and cap above.
             m.Quad(f.At(a, y0 - 0.5f), f.At(a, y0), f.At(b, y0, depth), f.At(b, y0 - 0.5f), trim, Surface.Stone);
             m.Quad(f.At(b, y0 - 0.5f), f.At(b, y0, depth), f.At(c, y0, depth), f.At(c, y0 - 0.5f), trim, Surface.Stone);
-            m.Quad(f.At(c, y0 - 0.5f), f.At(c, y0, depth), f.At(e, y0), f.At(e, y0 - 0.5f), trim, Surface.Stone);
+            m.Tri(f.At(c, y0 - 0.5f), f.At(c, y0, depth), f.At(e, y0), trim, Surface.Stone);
             m.Quad(f.At(a, y1), f.At(e, y1), f.At(c, y1, depth), f.At(b, y1, depth), trim, Surface.Stone);
             return new Face(f.At(b, 0f, depth), f.Along, f.Out, narrow);
+        }
+
+        /// <summary>
+        /// An oriel swelling out from the wall in a curve, with a window in each inner facet on every floor, moulded
+        /// courses between the floors, a corbelled foot and a flat lead top. Facets are uneven in number so that the
+        /// middle one faces the street squarely.
+        /// </summary>
+        static void OtCurvedBow(MeshData m, in Face f, float uc, float wide, float depth, float y0, float y1, float fh, int floors,
+                                int color, int surface, int trim)
+        {
+            const int facets = 5;
+            var u = new float[facets + 1]; var o = new float[facets + 1];
+            for (int i = 0; i <= facets; i++)
+            {
+                u[i] = uc - wide * 0.5f + wide * i / facets;
+                o[i] = i == 0 || i == facets ? 0f : depth * (float)Math.Pow(Math.Sin(Math.PI * i / facets), 0.6);
+            }
+            var hubTop = f.At(uc, y1);
+            for (int i = 0; i < facets; i++)
+            {
+                P3 a = f.At(u[i], y0, o[i]), b = f.At(u[i + 1], y0, o[i + 1]);
+                var up = new P3(0f, y1 - y0, 0f);
+                m.Quad(a, a + up, b + up, b, color, surface);
+                // at the far end the second half of the corbel would lie flat in the wall
+                if (i == facets - 1) m.Tri(f.At(u[i], y0 - 0.55f), a, b, trim, Surface.Stone);
+                else m.Quad(f.At(u[i], y0 - 0.55f), a, b, f.At(u[i + 1], y0 - 0.55f), trim, Surface.Stone);
+                m.Tri(hubTop, b + up, a + up, trim, Surface.Stone);
+                var along = (b - a).Normalized;
+                var face = new Face(f.At(u[i], 0f, o[i]), along, P3.Cross(new P3(0f, 1f, 0f), along).Normalized, (float)Math.Sqrt(P3.Dot(b - a, b - a)));
+                float len = face.Length;
+                m.Sill(face, 0f, y1 - 0.16f, len, y1 - 0.01f, 0.12f, trim, Surface.Stone);
+                if (len < 0.4f) continue;
+                for (int k = 1; k < floors; k++)
+                {
+                    float y = k * fh + fh * 0.2f, wh = fh * 0.6f;
+                    if (y + wh + 0.2f > y1 - 0.16f) wh = y1 - 0.36f - y;
+                    if (wh < 0.5f) continue;
+                    m.Panel(face, 0.08f, y, len - 0.08f, y + wh, OtGlass, Surface.Lamp, 0.03f);
+                    m.Sill(face, 0f, y - 0.14f, len, y, 0.13f, trim, Surface.Stone);
+                    m.Sill(face, 0f, y + wh, len, y + wh + 0.14f, 0.1f, trim, Surface.Stone);
+                    m.Strip(face, 0.04f, y, y + wh, 0.08f, 0.1f, trim, Surface.Stone);
+                }
+            }
         }
 
         /// <summary>
@@ -1705,6 +1760,7 @@ namespace TerribleTransit.CityGen
             }
             for (int end = frontGable ? -1 : 1; end <= 1; end += 2)
                 m.Tri(At(end * length, y, end * span), At(end * length, y, -end * span), At(end * length, y + rise, 0f), wall, wallSurface);
+            if (fascia) m.Ridge(At(-length - verge, y + rise, 0f), At(length + verge, y + rise, 0f), 0.16f, 0.09f, Palette.BrickBrown, Surface.Matte);
         }
 
         /// <summary>A lean-to roof rising in x from (xLow, yLow) to (xHigh, yHigh), with its end walls.</summary>
@@ -1738,6 +1794,15 @@ namespace TerribleTransit.CityGen
                 m.Tri(new P3(cx, y, z1), new P3(x, yy, z1), new P3(px, py, z1), wall, surface);
                 px = x; py = yy;
             }
+        }
+
+        /// <summary>Ridge tiles for the roof <see cref="MeshData.Hip"/> makes with the same arguments.</summary>
+        static void OtHipRidge(MeshData m, float cx, float y, float cz, float w, float d, float rise)
+        {
+            float half = Math.Max(0.2f, Math.Abs(w - d) * 0.5f);
+            P3 a = w >= d ? new P3(cx - half, y + rise, cz) : new P3(cx, y + rise, cz - half);
+            P3 b = w >= d ? new P3(cx + half, y + rise, cz) : new P3(cx, y + rise, cz + half);
+            m.Ridge(a, b, 0.16f, 0.09f, Palette.BrickBrown, Surface.Matte);
         }
 
         static void OtDormer(MeshData m, float cx, float zFront, float y, float w, float h, float depth, int wall, int roof, int lod)

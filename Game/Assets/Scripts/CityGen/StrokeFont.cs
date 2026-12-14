@@ -15,8 +15,8 @@ namespace TerribleTransit.CityGen
         public const float AscentOverCap = 1.36f, DescentOverCap = 0.15f;
 
         const float Unit = 1f / 7f;          // stroke width; glyphs are 7 units high
-        const float Gap = 1.1f;              // between letters, in units
-        const float SpaceUnits = 2.6f;
+        const float Gap = 1.5f;              // between letters, in units: wider than a stroke, so they stay apart far off
+        const float SpaceUnits = 2.9f;
 
         sealed class Glyph
         {
@@ -74,6 +74,69 @@ namespace TerribleTransit.CityGen
             float cap = Fit(text, capHeight, maxWidth);
             Draw(m, text, f, uc - Width(text, cap) * 0.5f, vMiddle - cap * 0.5f, cap, color, proud);
             return cap;
+        }
+
+        /// <summary>How a line of lettering is set; the zero value is the plain face.</summary>
+        public struct LetterStyle
+        {
+            /// <summary>Extra stroke width as a share of the normal one (0.5 bolder, -0.3 lighter).</summary>
+            public float Bold;
+            /// <summary>Lean to the right per metre of height.</summary>
+            public float Slant;
+            /// <summary>Extra space between letters, in stroke units.</summary>
+            public float Tracking;
+            /// <summary>Letters standing this far off the face, with their sides.</summary>
+            public float Depth;
+        }
+
+        /// <summary>Widest reach of a styled line, ink and lean included.</summary>
+        public static float Width(string text, float capHeight, in LetterStyle style)
+        {
+            if (string.IsNullOrEmpty(text)) return 0f;
+            float unit = capHeight * Unit;
+            return Width(text, capHeight) + (text.Length - 1) * style.Tracking * unit + style.Bold * unit
+                 + Math.Abs(style.Slant) * capHeight * AscentOverCap;
+        }
+
+        /// <summary>A styled line centred on (uc, vMiddle of the capitals), shrunk to fit maxWidth.</summary>
+        public static void DrawCentred(MeshData m, string text, in Face f, float uc, float vMiddle, float capHeight, float maxWidth,
+                                       int color, float proud, in LetterStyle style)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            float wide = Width(text, capHeight, style);
+            if (wide > maxWidth) { capHeight *= maxWidth / wide; wide = maxWidth; }
+            float s = capHeight * Unit, h = s * 0.5f * (1f + style.Bold), v = vMiddle - capHeight * 0.5f;
+            float x = uc - wide * 0.5f + style.Bold * s * 0.5f;
+            foreach (char c in text)
+            {
+                if (c == ' ') { x += (SpaceUnits + Gap + style.Tracking) * s; continue; }
+                var g = Of(c);
+                var k = g.Segments;
+                for (int i = 0; i < k.Length; i += 4)
+                {
+                    float y0 = (k[i + 1] + 0.5f) * s, y1 = (k[i + 3] + 0.5f) * s;
+                    float u0 = x + (k[i] + 0.5f) * s + y0 * style.Slant, u1 = x + (k[i + 2] + 0.5f) * s + y1 * style.Slant;
+                    if (style.Depth > 0f) Raised(m, f, u0, v + y0, u1, v + y1, h, color, proud, style.Depth);
+                    else Stroke(m, f, u0, v + y0, u1, v + y1, h, color, proud);
+                }
+                x += (g.Width + Gap + style.Tracking) * s;
+            }
+        }
+
+        /// <summary>A stroke with thickness: its front and the four sides down to the face.</summary>
+        static void Raised(MeshData m, in Face f, float u0, float v0, float u1, float v1, float halfWidth, int color, float from, float depth)
+        {
+            float du = u1 - u0, dv = v1 - v0, l = (float)Math.Sqrt(du * du + dv * dv);
+            float dx = l < 1e-5f ? 1f : du / l, dy = l < 1e-5f ? 0f : dv / l;
+            u0 -= dx * halfWidth; v0 -= dy * halfWidth; u1 += dx * halfWidth; v1 += dy * halfWidth;
+            float nu = -dy * halfWidth, nv = dx * halfWidth, to = from + depth;
+            // Corners clockwise as the viewer sees them.
+            float au = u0 - nu, av = v0 - nv, bu = u0 + nu, bv = v0 + nv, cu = u1 + nu, cv = v1 + nv, eu = u1 - nu, ev = v1 - nv;
+            m.Quad(f.At(au, av, to), f.At(bu, bv, to), f.At(cu, cv, to), f.At(eu, ev, to), color, Surface.Plastic);
+            m.Quad(f.At(au, av, from), f.At(bu, bv, from), f.At(bu, bv, to), f.At(au, av, to), color, Surface.Plastic);
+            m.Quad(f.At(bu, bv, from), f.At(cu, cv, from), f.At(cu, cv, to), f.At(bu, bv, to), color, Surface.Plastic);
+            m.Quad(f.At(cu, cv, from), f.At(eu, ev, from), f.At(eu, ev, to), f.At(cu, cv, to), color, Surface.Plastic);
+            m.Quad(f.At(eu, ev, from), f.At(au, av, from), f.At(au, av, to), f.At(eu, ev, to), color, Surface.Plastic);
         }
 
         /// <summary>A thick segment with square ends; a zero-length one is a square dot.</summary>

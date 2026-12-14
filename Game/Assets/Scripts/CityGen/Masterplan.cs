@@ -12,6 +12,10 @@ namespace TerribleTransit.CityGen
         public double Width, Depth, Height;
         public RoofType Roof;
         public int Wall, RoofColor;
+        /// <summary>Which way local +z (the back) points, for a landmark placed directly in a zone.</summary>
+        public double Yaw;
+        public bool Major;
+        public string StopName;
     }
 
     /// <summary>A fixed road of the masterplan. Districts are bounded by these.</summary>
@@ -30,7 +34,7 @@ namespace TerribleTransit.CityGen
     /// </summary>
     public sealed class Masterplan
     {
-        public const string Version = "A-1";
+        public const string Version = "A-2";
 
         public double MinX = -700, MaxX = 1000, MinZ = -350, MaxZ = 2100;
         /// <summary>The rail line runs east-west on an embankment; nothing is built inside this band.</summary>
@@ -44,6 +48,14 @@ namespace TerribleTransit.CityGen
         public readonly List<District> Districts = new List<District>();
         public readonly List<Arterial> Arterials = new List<Arterial>();
         public readonly List<LandmarkSlot> Landmarks = new List<LandmarkSlot>();
+        /// <summary>Parks, industrial complexes and landmark squares (MEGACITY_URBAN_DIVERSITY_MASTERPLAN.md).</summary>
+        public readonly List<LandUseZone> Zones = new List<LandUseZone>();
+
+        public LandUseZone ZoneAt(P2 p, double slack = 0)
+        {
+            foreach (var z in Zones) if (z.Contains(p, slack)) return z;
+            return null;
+        }
 
         /// <summary>River centreline: z at a given x.</summary>
         public static double RiverZ(double x) => 612 + 34 * Math.Sin((x - 76) * 0.0062);
@@ -130,6 +142,63 @@ namespace TerribleTransit.CityGen
             L("Harbour Silos", Family.GrainSilo, 470, -110, 34, 18, 34, RoofType.Flat, Palette.TowerStone, Palette.Charcoal);
             L("Goods Crane", Family.PortCrane, 640, 50, 22, 14, 36, RoofType.Flat, Palette.Bronze, Palette.Charcoal);
             L("Works Chimney", Family.ChimneyStack, -240, -110, 8, 8, 52, RoofType.Flat, Palette.BrickRed, Palette.DarkStone);
+
+            // ---------------------------------------------------- land use: parks, industry, monument squares
+            void Z(string name, ZoneKind kind, params P2[] outline) => m.Zones.Add(new LandUseZone { Name = name, Kind = kind, Outline = new List<P2>(outline) });
+            void R(string name, ZoneKind kind, double x0, double z0, double x1, double z1) => m.Zones.Add(new LandUseZone { Name = name, Kind = kind, Outline = Poly.Rect(x0, z0, x1, z1) });
+
+            R("Lipové sady", ZoneKind.CentralPark, 270, 1064, 552, 1438);
+            Z("Vrbové nábřeží", ZoneKind.RiversidePark, new P2(-412, 662), new P2(-150, 634), new P2(-150, 820), new P2(-412, 820));
+            Z("Vrbové louky", ZoneKind.RiversidePark, new P2(-692, 700), new P2(-430, 664), new P2(-430, 860), new P2(-692, 860));
+            R("Botanická zahrada", ZoneKind.BotanicalGarden, 70, 1466, 360, 1660);
+            R("Sportovní park", ZoneKind.SportsPark, 474, 1470, 836, 1790);
+            R("Solné sady", ZoneKind.NeighbourhoodPark, -408, 420, -312, 556);
+            R("Severní park", ZoneKind.NeighbourhoodPark, -390, 1140, -256, 1290);
+            R("Park Na Výsluní", ZoneKind.NeighbourhoodPark, 846, 1240, 984, 1400);
+
+            R("Hutní kombinát", ZoneKind.HeavyIndustry, -412, -342, -196, 112);
+            R("Dílny Západ", ZoneKind.Workshops, -178, -300, -32, 112);
+            R("Dílny Východ", ZoneKind.Workshops, 32, -342, 186, 112);
+            R("Logistický park", ZoneKind.Logistics, 214, -342, 512, 112);
+            R("Nákladové nádraží", ZoneKind.RailFreight, 530, -44, 708, 112);
+            R("Překladiště", ZoneKind.RailFreight, 732, -44, 992, 112);
+            R("Energetika", ZoneKind.Utility, 530, -342, 708, -62);
+            R("Teplárna", ZoneKind.Utility, 732, -342, 992, -62);
+
+            // The monuments: a square for each new one, and which of all landmarks are the major fifteen.
+            void Monument(string name, Family family, double x, double z, double width, double depth, double height, double yaw, int wall, int roofColor)
+            {
+                L(name, family, x, z, width, depth, height, RoofType.Flat, wall, roofColor);
+                m.Landmarks[m.Landmarks.Count - 1].Yaw = yaw;
+            }
+            void Square(string name, double x, double z, double width, double depth) => R(name, ZoneKind.LandmarkPlaza, x - width * 0.5, z - depth * 0.5, x + width * 0.5, z + depth * 0.5);
+
+            Monument("Old Market Hall", Family.MarketHall, 105, 430, 46, 30, 19, 90, Palette.BrickRed, Palette.CopperPatina);
+            Square("Tržní náměstí", 105, 430, 66, 54);
+            Monument("National Museum", Family.Museum, 178, 505, 52, 34, 28, 90, Palette.Limestone, Palette.CopperPatina);
+            Square("Muzejní náměstí", 178, 505, 72, 56);
+            Monument("City Library", Family.Library, 250, 830, 40, 30, 27, 90, Palette.Ashlar, Palette.SlateRoof);
+            Square("Knihovní náměstí", 250, 830, 64, 52);
+            Monument("Republic Fountain", Family.Fountain, 26, 725, 22, 22, 11, -90, Palette.Limestone, Palette.Bronze);
+            Square("Náměstí Republiky", 27, 725, 62, 60);
+            Monument("Charles University", Family.University, 175, 1300, 64, 44, 32, -90, Palette.Butter, Palette.ClayRoof);
+            Square("Univerzitní náměstí", 175, 1300, 94, 76);
+            Monument("Palm House", Family.Conservatory, 200, 1560, 56, 30, 22, -90, Palette.Cream, Palette.CopperPatina);
+            Monument("City Stadium", Family.Stadium, 655, 1625, 130, 104, 30, 90, Palette.TowerConcrete, Palette.Steel);
+            Monument("Exhibition Palace", Family.ExhibitionCentre, 860, 930, 90, 56, 26, 90, Palette.GlassSky, Palette.TowerStone);
+            Square("Výstaviště", 860, 930, 128, 92);
+            Monument("Old Water Tower", Family.WaterTower, -70, 60, 16, 16, 40, 0, Palette.BrickBrown, Palette.CopperPatina);
+
+            void Mark(string name, string stopName)
+            {
+                var slot = m.Landmarks.Find(l => l.Name == name);
+                slot.Major = true; slot.StopName = stopName;
+            }
+            Mark("St Vitus Cathedral", "Katedrála"); Mark("Central Station", "Hlavní nádraží"); Mark("Town Hall", "Radnice");
+            Mark("River Opera", "Opera"); Mark("Exchange Needle", "Vyhlídková věž"); Mark("Old Market Hall", "Tržnice");
+            Mark("National Museum", "Národní muzeum"); Mark("City Library", "Knihovna"); Mark("Republic Fountain", "Náměstí Republiky");
+            Mark("Charles University", "Univerzita"); Mark("Palm House", "Botanická zahrada"); Mark("City Stadium", "Stadion");
+            Mark("Exhibition Palace", "Výstaviště"); Mark("Old Water Tower", "Vodárenská věž");
             return m;
         }
     }

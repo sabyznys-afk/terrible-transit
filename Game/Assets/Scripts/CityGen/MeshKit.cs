@@ -227,6 +227,97 @@ namespace TerribleTransit.CityGen
             Quad(f.At(u1, v0, depth), f.At(u1, v1, depth), f.At(u1, v1, 0f), f.At(u1, v0, 0f), color, surface);
         }
 
+        // ------------------------------------------------------------ relief
+
+        /// <summary>
+        /// A surround standing out from the wall round three sides of an opening, so that what is inside sits back:
+        /// two jambs running up past the head, and the head between them. The opening is u0..u1 by v0..v1.
+        /// </summary>
+        public void Frame(in Face f, float u0, float v0, float u1, float v1, float jamb, float head, float depth, int color, int surface)
+        {
+            Strip(f, u0 - jamb * 0.5f, v0, v1 + head, jamb, depth, color, surface);
+            Strip(f, u1 + jamb * 0.5f, v0, v1 + head, jamb, depth, color, surface);
+            Sill(f, u0, v1, u1, v1 + head, depth, color, surface);
+        }
+
+        /// <summary>
+        /// A moulded arch standing out from the wall: the face of the ring, its soffit and its top. The inner curve has
+        /// radii half and rise and springs from height v at u = uc.
+        /// </summary>
+        public void ArchRing(in Face f, float uc, float half, float v, float rise, float width, float depth, int segments, int color, int surface)
+        {
+            float ou = half + width, ov = rise + width;
+            float c0 = -1f, s0 = 0f;
+            for (int i = 1; i <= segments; i++)
+            {
+                double a = Math.PI * (1.0 - (double)i / segments);
+                float c1 = (float)Math.Cos(a), s1 = i == segments ? 0f : (float)Math.Sin(a);
+                P3 in0 = f.At(uc + half * c0, v + rise * s0, depth), in1 = f.At(uc + half * c1, v + rise * s1, depth);
+                P3 out0 = f.At(uc + ou * c0, v + ov * s0, depth), out1 = f.At(uc + ou * c1, v + ov * s1, depth);
+                Quad(in0, out0, out1, in1, color, surface);
+                Quad(f.At(uc + half * c0, v + rise * s0), in0, in1, f.At(uc + half * c1, v + rise * s1), color, surface);
+                Quad(f.At(uc + ou * c0, v + ov * s0), f.At(uc + ou * c1, v + ov * s1), out1, out0, color, surface);
+                c0 = c1; s0 = s1;
+            }
+        }
+
+        /// <summary>A round-headed portal: jambs from v0 up to the springing and an <see cref="ArchRing"/> over them.</summary>
+        public void Archway(in Face f, float uc, float half, float v0, float spring, float rise, float width, float depth, int segments, int color, int surface)
+        {
+            Strip(f, uc - half - width * 0.5f, v0, spring, width, depth, color, surface);
+            Strip(f, uc + half + width * 0.5f, v0, spring, width, depth, color, surface);
+            ArchRing(f, uc, half, spring, rise, width, depth, segments, color, surface);
+        }
+
+        /// <summary>A triangular corbel under something projecting: flat top at v, running down the wall by drop.</summary>
+        public void Bracket(in Face f, float u, float v, float drop, float depth, float thick, int color, int surface)
+        {
+            float u0 = u - thick * 0.5f, u1 = u + thick * 0.5f;
+            Quad(f.At(u0, v - drop), f.At(u0, v, depth), f.At(u1, v, depth), f.At(u1, v - drop), color, surface);
+            Tri(f.At(u0, v - drop), f.At(u0, v), f.At(u0, v, depth), color, surface);
+            Tri(f.At(u1, v - drop), f.At(u1, v, depth), f.At(u1, v), color, surface);
+        }
+
+        /// <summary>An iron railing standing at distance out from the wall: handrail, posts and the two returns.</summary>
+        public void Railing(in Face f, float u0, float u1, float v, float height, float outAt, float spacing, int color)
+        {
+            float top = v + height;
+            DoubleSided(f.At(u0, top - 0.09f, outAt), f.At(u0, top, outAt), f.At(u1, top, outAt), f.At(u1, top - 0.09f, outAt), color, CityGen.Surface.Metal);
+            int posts = Math.Max(1, Math.Min(8, (int)Math.Round((u1 - u0) / spacing)));
+            for (int i = 0; i <= posts; i++)
+            {
+                float u = u0 + (u1 - u0 - 0.06f) * i / posts;
+                DoubleSided(f.At(u, v, outAt), f.At(u, top - 0.09f, outAt), f.At(u + 0.06f, top - 0.09f, outAt), f.At(u + 0.06f, v, outAt), color, CityGen.Surface.Metal);
+            }
+            for (int end = 0; end < 2; end++)
+            {
+                float u = end == 0 ? u0 : u1;
+                DoubleSided(f.At(u, top - 0.09f), f.At(u, top), f.At(u, top, outAt), f.At(u, top - 0.09f, outAt), color, CityGen.Surface.Metal);
+            }
+        }
+
+        /// <summary>A thin sheet seen from both sides.</summary>
+        public void DoubleSided(P3 a, P3 b, P3 c, P3 d, int color, int surface)
+        {
+            Quad(a, b, c, d, color, surface);
+            Quad(d, c, b, a, color, surface);
+        }
+
+        /// <summary>A little tent of tiles capping the level ridge from a to b.</summary>
+        public void Ridge(P3 a, P3 b, float half, float up, int color, int surface)
+        {
+            var along = (b - a).Normalized;
+            var side = new P3(along.Z, 0f, -along.X) * half;
+            var down = new P3(0f, -up * 0.6f, 0f);
+            var top = new P3(0f, up, 0f);
+            P3 al = a - side + down, ar = a + side + down, bl = b - side + down, br = b + side + down;
+            P3 at = a + top, bt = b + top;
+            Quad(ar, at, bt, br, color, surface);
+            Quad(bl, bt, at, al, color, surface);
+            Tri(al, at, ar, color, surface);
+            Tri(br, bt, bl, color, surface);
+        }
+
         /// <summary>
         /// A regular grid of windows across a wall between v0 and v0 + floors x floorHeight. Returns the number drawn.
         /// bayWidth sets the rhythm, fill the share of each bay the glass takes.

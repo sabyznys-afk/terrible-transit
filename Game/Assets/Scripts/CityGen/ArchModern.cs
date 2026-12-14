@@ -39,6 +39,7 @@ namespace TerribleTransit.CityGen
             float phase = (float)random.Value();
             int wall = s.Wall, surface = MdSurface(wall), glass = MdGlassFor(wall);
             if (accent == wall) accent = Palette.BrickRed;
+            int began = m.TriangleCount; // the ribs and fins are dropped on the very largest slabs
             int stairColor = stairsDark ? Palette.DarkStone : (wall == Palette.Cream ? Palette.Limestone : Palette.Cream);
 
             float H = (float)s.Height, top = Math.Max(5f, H - 1.6f);
@@ -109,6 +110,9 @@ namespace TerribleTransit.CityGen
                             m.Ledge(f, 0.25f, y - 0.12f, sw - 0.25f, y + 0.95f, 0.65f, style == 0 || k % 2 == 0 ? accent : Palette.Cream, Surface.PaintArch);
                         }
                         MdRibbons(m, f, fh, upper, fh, 0.4f, 0.48f, glass, 0.5f, MdClamp((int)(sw / 9f), 1, 3), 0.6f);
+                        int ribs = MdClamp((int)(sw / 6f), 1, 7);
+                        for (int i = 0; i <= ribs && m.TriangleCount - began < 1900; i++)
+                            m.Strip(f, 0.3f + (sw - 0.6f) * i / ribs, fh, segTop - 0.05f, 0.18f, 0.72f, Palette.Limestone, Surface.Stone);
                         MdGrid(m, b, fh, upper, fh, 3.0f, 0.55f, 0.5f, glass, 60 / segments, 0.7f);
                         break;
                     case 1:   // loggia stacks: full-height coloured bays with balconies
@@ -124,6 +128,12 @@ namespace TerribleTransit.CityGen
                                 m.Panel(f, u - half * 0.7f, k * fh + 0.9f, u + half * 0.7f, k * fh + fh * 0.82f, glass, Surface.Lamp, 0.08f);
                                 if (cols * upper <= 24 || ((c + k) & 1) == 0) m.Ledge(f, u - half, k * fh - 0.1f, u + half, k * fh + 0.95f, 0.7f, Palette.Cream, Surface.PaintArch);
                             }
+                        }
+                        for (int c = 0; c < cols; c++)
+                        {
+                            float u = (c + 0.5f) * pitch, half = Math.Min(1.6f, pitch * 0.3f);
+                            for (int side = -1; side <= 1 && m.TriangleCount - began < 1900; side += 2)
+                                m.Strip(f, u + side * half, fh, segTop - 0.3f, 0.16f, 0.76f, Palette.Cream, Surface.PaintArch);
                         }
                         for (int c = 0; c <= cols; c++)
                         {
@@ -233,7 +243,8 @@ namespace TerribleTransit.CityGen
                 else m.Panel(wf, 0.5f, fh * 0.35f, wing - 0.5f, low * fh - fh * 0.3f, MdGlassFor(accent), Surface.Lamp, 0.08f);
             }
 
-            m.Box(mainCx, 0f, cz, mainW, top, bd, wall, surface);
+            // under a pitched roof the eaves slab hides the top of the body
+            m.Box(mainCx, 0f, cz, mainW, top, bd, wall, surface, !pitched);
             var f = MeshData.Wall(0, mainCx, cz, mainW, bd);
 
             // cornice and roof
@@ -255,7 +266,15 @@ namespace TerribleTransit.CityGen
                     }
                 }
                 else if (s.Roof == RoofType.Hip) m.Hip(mainCx, top, cz, rw, rd, roofRise, roof);
-                else m.Gable(mainCx, top, cz, rw, rd, roofRise, rw >= rd * 0.8f, roof, wall, surface);
+                else
+                {
+                    bool across = rw >= rd * 0.8f;
+                    m.Gable(mainCx, top, cz, rw, rd, roofRise, across, roof, wall, surface);
+                    if (lod == 0)
+                        m.Ridge(across ? new P3(mainCx - rw * 0.5f, top + roofRise, cz) : new P3(mainCx, top + roofRise, cz - rd * 0.5f),
+                                across ? new P3(mainCx + rw * 0.5f, top + roofRise, cz) : new P3(mainCx, top + roofRise, cz + rd * 0.5f),
+                                0.16f, 0.09f, Palette.Charcoal, Surface.Metal);
+                }
                 for (int i = 0; i < chimneys; i++)
                 {
                     float x = mainCx + mainW * ((i + 0.5f) / chimneys - 0.5f) * 0.8f + (phase - 0.5f);
@@ -354,13 +373,21 @@ namespace TerribleTransit.CityGen
                     {
                         float a = 0.2f + c * bay, z = a + bay, y = k * fh;
                         if (z > u0 && a < u1) continue;
-                        bool balcony = k > 0 && ((c + k) & 1) == 0 && balconies < 24;
+                        bool balcony = k > 1 && ((c + k) & 1) == 0 && balconies < 24;   // none right over a shop sign
                         if (lod == 0)
                             m.Panel(f, a + bay * 0.2f, y + (balcony ? 0.1f : fh * 0.3f), z - bay * 0.2f, y + fh * 0.8f, glass, Surface.Lamp, 0.07f);
                         if (balcony)
                         {
                             balconies++;
                             if (lod == 0) m.Ledge(f, a + 0.15f, y - 0.1f, z - 0.15f, y + 0.95f, 0.85f, frame, Surface.PaintArch);
+                            // some stacks are closed in by cheek walls and a lid, so the balcony reads as a loggia
+                            if (lod == 0 && ((s.Variant >> 11) & 1) == 0)
+                            {
+                                float lid = y + fh * 0.93f;
+                                m.Strip(f, a + 0.21f, y + 0.95f, lid, 0.12f, 0.82f, frame, Surface.PaintArch);
+                                m.Strip(f, z - 0.21f, y + 0.95f, lid, 0.12f, 0.82f, frame, Surface.PaintArch);
+                                m.Ledge(f, a + 0.15f, lid, z - 0.15f, y + fh - 0.12f, 0.85f, frame, Surface.PaintArch);
+                            }
                             else if (balconies <= 4) m.Panel(f, a + 0.15f, y, z - 0.15f, y + 1f, frame, Surface.PaintArch, 0.3f);
                         }
                     }
@@ -483,11 +510,15 @@ namespace TerribleTransit.CityGen
                     if (style == 2 || style == 3)
                     {
                         // string courses and a balcony on the piano nobile
-                        m.Ledge(f, 0f, top - ufh - 0.1f, bw, top - ufh + 0.12f, 0.3f, frame, Surface.Stone);
-                        m.Ledge(f, bw * 0.2f, shop + 0.02f, bw * 0.8f, shop + 0.22f, 0.85f, frame, Surface.Stone);
-                        m.Ledge(f, bw * 0.2f, shop + 0.95f, bw * 0.8f, shop + 1.08f, 0.85f, Palette.Charcoal, Surface.Metal);
-                        for (int i = 0; i <= 5; i++)
-                            m.Panel(f, bw * (0.2f + 0.12f * i) - 0.05f, shop + 0.22f, bw * (0.2f + 0.12f * i) + 0.05f, shop + 0.95f, Palette.Charcoal, Surface.Metal, 0.85f);
+                        m.Ledge(f, 0f, top - ufh - 0.1f, bw, top - ufh + 0.12f, 0.34f, frame, Surface.Stone);
+                        // one storey up, so nothing hangs over the shop fascia
+                        if (upper > 1)
+                        {
+                            float deck = shop + ufh;
+                            m.Ledge(f, bw * 0.2f, deck + 0.02f, bw * 0.8f, deck + 0.22f, 0.85f, frame, Surface.Stone);
+                            m.Railing(f, bw * 0.2f, bw * 0.8f, deck + 0.22f, 0.86f, 0.8f, 1.2f, Palette.Charcoal);
+                            for (int b = 0; b < 3; b++) m.Bracket(f, bw * (0.25f + 0.25f * b), deck + 0.02f, 0.3f, 0.6f, 0.14f, frame, Surface.Stone);
+                        }
                     }
                     MdGrid(m, back, shop, upper, ufh, 3.4f, 0.45f, 0.55f, glass, 40, 0.6f);
                     for (int side = 1; side <= 3; side += 2)
@@ -613,7 +644,7 @@ namespace TerribleTransit.CityGen
                         for (int i = 0; i <= bays; i++)
                         {
                             float u = MdClamp(i * bay - 0.4f, 0f, f.Length - 0.8f);
-                            m.Ledge(f, u, 0f, u + 0.8f, body - 0.45f, 0.3f, wall, surface);
+                            m.Ledge(f, u, 0.3f, u + 0.8f, body - 0.45f, 0.3f, wall, surface);
                         }
                         m.Panel(f, 0.8f, 0.4f, f.Length - 0.8f, fh * 0.8f, glass, Surface.Lamp, 0.06f);
                         var attic = MeshData.Wall(side, 0f, 0f, bw - 2.4f, bd - 2.4f);
@@ -740,7 +771,8 @@ namespace TerribleTransit.CityGen
                     }
                     else MdRingPanels(m, ring, fh + 0.8f, top - 0.6f, 0.3f, glass, Surface.Lamp, 0.08f, 1);
                 }
-                MdSlab(m, 0f, fh - 0.3f, cz - 0.4f, bw + 0.4f, 0.4f, inner + 0.8f, frame, Surface.PaintArch, lod);
+                // reaches just past the rear wall, never flush with it
+                MdSlab(m, 0f, fh - 0.3f, cz - 0.375f, bw + 0.4f, 0.4f, inner + 0.85f, frame, Surface.PaintArch, lod);
                 MdParapet(m, 0f, top, cz, bw, inner, 0.7f, second, lod);
                 m.Box((phase - 0.5f) * bw * 0.4f, top, cz, bw * 0.3f, H - top, inner * 0.45f, second, MdSurface(second));
                 var shopFace = MeshData.Wall(0, 0f, cz, bw, inner);
@@ -822,7 +854,7 @@ namespace TerribleTransit.CityGen
 
             // lobby storey shared by all shapes
             const float lobby = 7.2f;
-            m.Box(0f, 0f, 0f, bw, lobby, bd, Palette.DarkStone, Surface.Stone);
+            m.Box(0f, 0f, 0f, bw, lobby, bd, Palette.DarkStone, Surface.Stone, false);
             for (int i = 0; i < 4; i++)
             {
                 var f = MeshData.Wall(i, 0f, 0f, bw, bd);
@@ -831,7 +863,7 @@ namespace TerribleTransit.CityGen
                 for (int c = 0; c < bays; c++)
                     m.Panel(f, 0.5f + c * bay + 0.35f, 0.3f, 0.5f + (c + 1) * bay - 0.35f, lobby - 1.4f, glass, Surface.Lamp, 0.08f);
             }
-            MdSlab(m, 0f, lobby - 0.7f, 0f, bw + 1.2f, 0.7f, bd + 1.2f, wall, MdSurface(wall));
+            MdSlab(m, 0f, lobby - 0.7f, 0f, bw + 0.5f, 0.7f, bd + 0.5f, wall, MdSurface(wall));
             int pattern = piers ? 1 : 0;
 
             switch (shape)

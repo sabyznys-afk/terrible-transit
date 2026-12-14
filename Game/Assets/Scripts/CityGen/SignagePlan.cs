@@ -9,7 +9,7 @@ namespace TerribleTransit.CityGen
         /// <summary>The tile size the budget is kept in; CityWorld streams the same squares.</summary>
         public const double TileM = 128;
         /// <summary>No tile carries more sign triangles than this at lod 0: the lowest-priority signs are left out.</summary>
-        public const int TileTriangleBudget = 12000;
+        public const int TileTriangleBudget = 18000;
         /// <summary>Clear distance between any sign and the edge of any carriageway.</summary>
         public const double KerbClearance = 0.12;
         const float TallOverCap = 1.65f;     // fascia height over cap height: room for accents
@@ -23,11 +23,13 @@ namespace TerribleTransit.CityGen
             public double SA, SB;       // distance along each road
         }
 
-        sealed class Planner
+        sealed partial class Planner
         {
             readonly CityPlan _city;
             readonly IReadOnlyList<StopSite> _stops;
             readonly int _seed;
+            /// <summary>Businesses follow the detail seed: it re-lets the shops without moving a wall.</summary>
+            readonly int _detail;
             readonly Path2[] _paths;
             readonly string[] _names;
             readonly Path2 _street;
@@ -42,6 +44,8 @@ namespace TerribleTransit.CityGen
             public Planner(CityPlan city, IReadOnlyList<StopSite> stops)
             {
                 _city = city; _stops = stops; _seed = SeedOf(city);
+                var config = city.Manifest != null ? city.Manifest.Config : null;
+                _detail = config != null && config.DetailSeed != 0 ? config.DetailSeed : _seed;
                 _paths = new Path2[city.Roads.Count];
                 for (int i = 0; i < _paths.Length; i++) _paths[i] = new Path2(city.Roads[i].Points);
                 _street = _paths[0];
@@ -82,6 +86,7 @@ namespace TerribleTransit.CityGen
                 Warnings();
                 Roadworks();
                 Adverts();
+                Wayfinders();
                 Fascias();
                 return Budget();
             }
@@ -227,11 +232,16 @@ namespace TerribleTransit.CityGen
                         break;
                     }
 
-                    // One advertising panel behind the stop, where the lamps leave room.
-                    for (double back = 8.5; back <= 16; back += 1.5)
-                        if (Advert(s - back, 1, 1)) break;
                 }
+
+                // One advertising panel behind each stop, after all the stops' own furniture stands.
+                foreach (var (s, _) in order)
+                    for (double back = 8.5; back <= 28; back += 1.5)
+                        if (Advert(s - back, 1, 1)) break;
             }
+
+            /// <summary>An advert this close along the kerb to a stop's flag or route board hides it, or is hidden by it.</summary>
+            const double AdvertClearOfStop = 8;
 
             static readonly double[] FlagSteps = { 3.5, 4.5, 6, 7.5, 9, 11, -3, -6, -9, 14, -12, 18, -16, 24, -22, 30 };
             static readonly double[] BoardSteps = { 5.8, 7, 8.5, 10, 12, -6.5, -10, 15, -13, 20, -18, 26, -24, 32 };
@@ -254,6 +264,9 @@ namespace TerribleTransit.CityGen
                 var h = side > 0 ? d : d * -1;
                 var sign = Make(SignKind.AdPanel, at, YawOf(h), random.Pick(Campaigns), random.Int(0, 3));
                 sign.Text2 = random.Pick(Campaigns);
+                foreach (var (other, _) in _signs)
+                    if ((other.Kind == SignKind.RouteBoard || other.Kind == SignKind.StopFlag)
+                        && P2.Distance(other.At, at) < AdvertClearOfStop) return false;
                 return Try(sign, priority);
             }
 
@@ -394,7 +407,7 @@ namespace TerribleTransit.CityGen
                     if (distance >= near[slot]) return;
                     near[slot] = distance; lines[slot] = name;
                 }
-                foreach (var b in _city.Buildings) if (b.Landmark) Offer(LandmarkName(b.Family), b.Footprint.Center);
+                foreach (var t in Targets()) Offer(t.Name, t.At);
                 Offer("CENTRUM", new P2(40, 320));
 
                 var text = "";
@@ -416,6 +429,90 @@ namespace TerribleTransit.CityGen
                         if (other.Kind == SignKind.Direction && P2.Distance(other.At, at) < 45) { crowded = true; break; }
                     if (crowded || Try(sign, 1)) return;
                 }
+            }
+
+            // ------------------------------------------------------------ wayfinding
+
+            /// <summary>What signs point to: the major landmarks by their stop names, and the parks.</summary>
+            List<(string Name, P2 At, bool Park)> Targets()
+            {
+                var targets = new List<(string, P2, bool)>();
+                foreach (var l in _city.Landmarks)
+                    if (l.Major) targets.Add(((l.StopName ?? l.Name).ToUpperInvariant(), l.At, false));
+                foreach (var zone in _city.Zones)
+                    if (zone.IsPark) targets.Add((zone.Name.ToUpperInvariant(), Poly.Centroid(zone.Outline), true));
+                return targets;
+            }
+
+            /// <summary>Small stacked blades at the route's kerb, facing the traffic, to what lies near.</summary>
+            void Wayfinders()
+            {
+                var targets = Targets();
+                var recent = new List<string>();
+                var near = new List<(int Seen, double D, int Index, string Name, P2 At, bool Park)>();
+                for (double s = 55; s < _street.Length - 30; s += 130)
+                {
+                    for (int k = 0; k < 28; k++)
+                    {
+                        int way = (k & 1) == 0 ? 1 : -1;
+                        var p = _street.At(s + (k / 2) * 4.0, out var d);
+                        var h = way > 0 ? d : d * -1;
+                        var at = p + h.Right * 4.6;
+                        near.Clear();
+                        for (int i = 0; i < targets.Count; i++)
+                        {
+                            var v = targets[i].At - at;
+                            double distance = v.Length;
+                            if (distance < 35 || distance > 450 || P2.Dot(v, h) / distance < -0.25) continue;
+                            near.Add((recent.Contains(targets[i].Name) ? 1 : 0, distance, i, targets[i].Name, targets[i].At, targets[i].Park));
+                        }
+                        near.Sort((a, b) => a.Seen != b.Seen ? a.Seen.CompareTo(b.Seen) : a.D != b.D ? a.D.CompareTo(b.D) : a.Index.CompareTo(b.Index));
+
+                        string text = "";
+                        var names = new List<string>();
+                        int parks = 0;
+                        float wide = 0.8f;
+                        foreach (var t in near)
+                        {
+                            if (names.Count == 3) break;
+                            if (names.Contains(t.Name)) continue;
+                            var v = (t.At - at).Normalized;
+                            string line = (P2.Dot(v, h) > 0.8 ? "↑ " : P2.Dot(v, h.Right) < 0 ? "← " : "→ ") + t.Name;
+                            if (t.Park) parks |= 1 << names.Count;
+                            text += (names.Count > 0 ? "\n" : "") + line;
+                            wide = Math.Max(wide, StrokeFont.Width(line, WayfinderCap) + 0.14f);
+                            names.Add(t.Name);
+                        }
+                        if (names.Count == 0) break;
+
+                        var sign = Make(SignKind.Wayfinder, at, YawOf(h), text, parks);
+                        sign.Width = Math.Min(1.3f, wide);
+                        sign.Height = names.Count * WayfinderPitch - 0.03f;
+                        sign.Depth = 0.2f;
+                        if (!InSight(sign) || !Try(sign, 1)) continue;
+                        recent = names;
+                        break;
+                    }
+                }
+            }
+
+            /// <summary>
+            /// No lamp post or street tree on the reader's side of the blades (or just behind them) where it would cut
+            /// across the names: the lamps and trees of a pavement stand in the same line as the sign's post.
+            /// </summary>
+            bool InSight(SignSpec s)
+            {
+                P2 facing = s.Facing, right = s.Footprint.AxisX;
+                foreach (var p in _city.Props)
+                {
+                    bool tree = p.Kind == PropKind.TreeSmall || p.Kind == PropKind.TreeRound || p.Kind == PropKind.TreeTall;
+                    if (!tree && p.Kind != PropKind.Lamp) continue;
+                    var v = p.At - s.At;
+                    double ahead = P2.Dot(v, facing);
+                    if (ahead < -1.5 || ahead > 9) continue;
+                    if (Math.Abs(P2.Dot(v, right)) < s.Width * 0.5 + (tree ? 0.9 : 0.45)) return false;
+                }
+                return true;
             }
 
             // ------------------------------------------------------------ street names
@@ -454,7 +551,7 @@ namespace TerribleTransit.CityGen
             /// <summary>A two-sided name blade running along <paramref name="road"/>, reaching from its post in <paramref name="away"/>.</summary>
             SignSpec Blade(P2 post, P2 road, P2 away, string name, bool posted)
             {
-                const float Cap = 0.15f;
+                const float Cap = 0.17f;
                 float width = StrokeFont.Width(name, Cap) + 0.18f;
                 var normal = road.Right;
                 var sign = Make(SignKind.StreetName, post + away * (width * 0.5 + 0.04), YawOf(normal), name);
@@ -585,27 +682,41 @@ namespace TerribleTransit.CityGen
 
             // ------------------------------------------------------------ shop fascias
 
-            /// <summary>Which names a building may carry and how large; false for families without shop fronts.</summary>
-            static bool FasciaRule(BuildingSpec b, out double chance, out string[] pool, out int slots, out float cap, out float vMax, out string fixedName)
+            static readonly Business Station = new Business
+            {
+                Name = "HLAVNÍ NÁDRAŽÍ", Trade = "", Category = BusinessCategory.Services, Icon = BusinessIcon.Clock,
+                Back = Palette.GlassDeep, Ink = Palette.Cream, Accent = Palette.Butter, Style = SignStyle.Framed
+            };
+
+            static readonly Business Store = new Business
+            {
+                Name = "KORUNA", Trade = "OBCHODNÍ DŮM", Category = BusinessCategory.Clothing, Icon = BusinessIcon.Diamond,
+                Back = Palette.DarkTimber, Ink = Palette.Cream, Accent = Palette.Butter, Style = SignStyle.Cornice,
+                Lettering = Lettering.Raised, Extras = StorefrontExtras.Display | StorefrontExtras.Awning | StorefrontExtras.Lamps
+            };
+
+            /// <summary>Which businesses a building may carry and how large; false for families without shop fronts.</summary>
+            static bool FasciaRule(BuildingSpec b, out double chance, out BusinessCategory? only, out int slots, out float cap, out float vMax,
+                                   out Business own)
             {
                 double w = b.Footprint.Width;
                 bool trade = b.District == DistrictType.Commercial || b.District == DistrictType.Historic || b.District == DistrictType.Waterfront;
-                chance = 0; pool = null; slots = 1; cap = 0.46f; vMax = 6.5f; fixedName = null;
-                    switch (b.Family)
-                    {
-                        case Family.Commercial: chance = 0.95; pool = Shops; slots = w >= 15 ? 2 : 1; break;
-                        case Family.HistoricHouse: chance = trade ? 0.6 : 0.2; pool = Shops; break;
-                        case Family.Townhouse: chance = trade ? 0.6 : 0.3; pool = Shops; slots = Math.Max(1, Math.Min(3, (int)Math.Round(w / 6.8))); break;
-                        case Family.ArtNouveau: chance = trade ? 0.75 : 0.35; pool = Shops; break;
-                        case Family.PerimeterBlock: chance = trade ? 0.75 : 0.3; pool = Shops; slots = w >= 18 ? 2 : 1; break;
-                        case Family.ModernResidential: chance = trade ? 0.5 : 0.15; pool = Shops; break;
-                        case Family.PostWarSlab: chance = 0.25; pool = Shops; break;
-                        case Family.OfficeBlock: case Family.OfficeTower: chance = 0.8; pool = Offices; cap = 0.6f; break;
-                        case Family.Warehouse: case Family.Factory: case Family.FreightShed: chance = 0.75; pool = Works; cap = 0.9f; vMax = 10f; break;
-                        case Family.RailwayStation: chance = 1; pool = Works; cap = 1.1f; vMax = 14f; fixedName = "HLAVNÍ NÁDRAŽÍ"; break;
-                        case Family.DepartmentStore: chance = 1; pool = Shops; cap = 0.9f; vMax = 12f; fixedName = "OBCHODNÍ DŮM KORUNA"; break;
-                        default: return false;
-                    }
+                chance = 0; only = null; slots = 1; cap = 0.46f; vMax = 6.5f; own = null;
+                switch (b.Family)
+                {
+                    case Family.Commercial: chance = 0.95; slots = w >= 15 ? 2 : 1; break;
+                    case Family.HistoricHouse: chance = trade ? 0.6 : 0.2; break;
+                    case Family.Townhouse: chance = trade ? 0.6 : 0.3; slots = Math.Max(1, Math.Min(3, (int)Math.Round(w / 6.8))); break;
+                    case Family.ArtNouveau: chance = trade ? 0.75 : 0.35; break;
+                    case Family.PerimeterBlock: chance = trade ? 0.75 : 0.3; slots = w >= 18 ? 2 : 1; break;
+                    case Family.ModernResidential: chance = trade ? 0.5 : 0.15; break;
+                    case Family.PostWarSlab: chance = 0.25; break;
+                    case Family.OfficeBlock: case Family.OfficeTower: chance = 0.8; only = BusinessCategory.Office; cap = 0.6f; break;
+                    case Family.Warehouse: case Family.Factory: case Family.FreightShed: chance = 0.75; only = BusinessCategory.Industry; cap = 0.9f; vMax = 10f; break;
+                    case Family.RailwayStation: chance = 1; own = Station; cap = 1.1f; vMax = 14f; break;
+                    case Family.DepartmentStore: chance = 1; own = Store; cap = 0.9f; vMax = 12f; break;
+                    default: return false;
+                }
                 return true;
             }
 
@@ -617,7 +728,6 @@ namespace TerribleTransit.CityGen
                 // Scanning a front builds the whole building, so it runs on all cores; the boards are then placed in order.
                 var scans = new FrontScan[Math.Max(1, Environment.ProcessorCount) * 4];
                 for (int i = 0; i < scans.Length; i++) scans[i] = new FrontScan();
-                var used = new Dictionary<string, List<P2>>(StringComparer.Ordinal);
                 for (int start = 0; start < candidates.Count; start += scans.Length)
                 {
                     int count = Math.Min(scans.Length, candidates.Count - start);
@@ -627,90 +737,54 @@ namespace TerribleTransit.CityGen
                         FasciaRule(c, out _, out _, out _, out _, out float top, out _);
                         scans[i].Scan(c, top);
                     });
-                    for (int i = 0; i < count; i++) Fascia(candidates[start + i], scans[i], used);
+                    for (int i = 0; i < count; i++) Frontage(candidates[start + i], scans[i]);
                 }
             }
 
-            void Fascia(BuildingSpec b, FrontScan scan, Dictionary<string, List<P2>> used)
+            void Frontage(BuildingSpec b, FrontScan scan)
             {
-                    FasciaRule(b, out double chance, out string[] pool, out int slots, out float cap, out _, out string fixedName);
-                    var random = Random(b.Footprint.Center, 61);
-                    double w = b.Footprint.Width;
-                    bool trade = b.District == DistrictType.Commercial || b.District == DistrictType.Historic || b.District == DistrictType.Waterfront;
-                    var forward = b.Footprint.AxisZ;
-                    var right = b.Footprint.AxisX;
-                    for (int slot = 0; slot < slots; slot++)
-                    {
-                        if (!random.Chance(chance)) continue;
-                        var names = pool == Shops && trade && random.Chance(0.08) ? Hotels : pool;
-                        string name = fixedName ?? names[random.Int(0, names.Length - 1)];
-                        // The same business does not open twice on one street.
-                        if (fixedName == null)
-                            for (int tries = 0; tries < 6 && Near(used, name, b.Footprint.Center, 90); tries++) name = names[random.Int(0, names.Length - 1)];
-
-                        float from = (float)(-w * 0.5 + slot * w / slots) + 0.2f, to = (float)(-w * 0.5 + (slot + 1) * w / slots) - 0.2f;
-                        if (!Fit(scan, from, to, cap, ref name, fixedName == null, out float v0, out float u, out float z, out float width, out float height)) continue;
-
-                        var at = b.Footprint.Center + right * u + forward * z;
-                        var sign = Make(SignKind.ShopFront, at, b.Footprint.Yaw, name);
-                        sign.BaseY = 0; sign.Bottom = v0; sign.Width = width; sign.Height = height; sign.Depth = 0.1f;
-                        Colours(b, pool, ref random, out sign.Background, out sign.Ink);
-                        // Somebody must be able to stand in front of it.
-                        var street = at - forward * 2.0;
-                        if (_buildings.Overlaps(new OBB(street, 0.5, 0.5, 0))) continue;
-                        // A few buildings behind the blocks reach over a street; no board out there.
-                        bool onRoad = false;
-                        for (double k = -0.5; k <= 0.5001 && !onRoad; k += 0.0625)
-                            onRoad = Edge(at + right * (width * k) - forward * 0.06) < KerbClearance
-                                  || Edge(at + right * (width * k) + forward * 0.06) < KerbClearance;
-                        if (onRoad) continue;
-                        Add(sign, 5);
-                        if (!used.TryGetValue(name, out var places)) used[name] = places = new List<P2>();
-                        places.Add(b.Footprint.Center);
-                    }
-            }
-
-            static bool Near(Dictionary<string, List<P2>> used, string name, P2 at, double within)
-            {
-                if (used.TryGetValue(name, out var places))
-                    foreach (var p in places) if (P2.Distance(p, at) < within) return true;
-                return false;
-            }
-
-            /// <summary>Fits a board and its lettering on the bare wall, shortening the name if need be.</summary>
-            static bool Fit(FrontScan scan, float from, float to, float maxCap, ref string name, bool mayShorten, out float v0, out float u, out float z,
-                            out float width, out float height)
-            {
-                v0 = u = z = width = height = 0f;
-                int space = name.IndexOf(' ');
-                for (int attempt = 0; attempt < 2; attempt++)
+                FasciaRule(b, out double chance, out var only, out int slots, out float cap, out _, out var own);
+                // Which fronts trade follows the city; who trades there follows the detail seed.
+                var layout = Random(b.Footprint.Center, 61);
+                double w = b.Footprint.Width;
+                var forward = b.Footprint.AxisZ;
+                var right = b.Footprint.AxisX;
+                for (int slot = 0; slot < slots; slot++)
                 {
-                    // A shorter name is just the trade: its first word.
-                    if (attempt == 1) { if (space < 0 || !mayShorten) return false; name = name.Substring(0, space); }
-                    foreach (float share in new[] { 1f, 0.72f, 0.52f })
-                    {
-                        float cap = maxCap * share;
-                        if (cap < 0.22f) continue;
-                        float tall = cap * TallOverCap, wide = StrokeFont.Width(name, cap) + cap * 0.7f;
-                        if (!scan.Find(from, to, tall + 0.04f, wide, out float low, out float a, out float b, out z)) continue;
-                        width = Math.Min(b - a - 0.02f, wide + cap * 1.2f);
-                        u = Math.Max(a + width * 0.5f, Math.Min(b - width * 0.5f, (from + to) * 0.5f));
-                        v0 = low + 0.02f; height = tall;
-                        return true;
-                    }
-                }
-                return false;
-            }
+                    if (!layout.Chance(chance)) continue;
+                    var random = new CityRandom(_detail, CityStream.Detail, CityRandom.Id(b.Footprint.Center, 62 + slot));
+                    var door = b.Footprint.Center + right * (-w * 0.5 + (slot + 0.5) * w / slots) - forward * (b.Footprint.Depth * 0.5);
+                    var business = own ?? Choose(b.District, only, door, b.Floors, ref random);
 
-            static void Colours(BuildingSpec b, string[] pool, ref CityRandom random, out int back, out int ink)
-            {
-                int[] backs = pool == Offices ? new[] { Palette.Charcoal, Palette.TowerStone, Palette.GlassDeep }
-                    : pool == Works ? new[] { Palette.Cream, Palette.GlassDeep, Palette.BrickRed }
-                    : new[] { Palette.DarkTimber, Palette.ForestDark, Palette.BrickRed, Palette.GlassDeep, Palette.Charcoal, Palette.Cream, Palette.Butter };
-                back = backs[random.Int(0, backs.Length - 1)];
-                if (back == b.Wall) back = Palette.Charcoal;
-                bool light = back == Palette.Cream || back == Palette.Butter || back == Palette.TowerStone;
-                ink = light ? Palette.Charcoal : random.Chance(0.5) ? Palette.Cream : Palette.Butter;
+                    float from = (float)(-w * 0.5 + slot * w / slots) + 0.2f, to = (float)(-w * 0.5 + (slot + 1) * w / slots) - 0.2f;
+                    var sign = Make(SignKind.ShopFront, default, b.Footprint.Yaw);
+                    if (!Compose(scan, from, to, cap, business, own == Station, sign, out float u, out float v0, out float z)) continue;
+
+                    var at = b.Footprint.Center + right * u + forward * z;
+                    sign.At = at; sign.BaseY = 0; sign.Bottom = v0; sign.Depth = 0.22f;
+                    sign.Business = business;
+                    sign.Value = random.Int(0, 1 << 20);
+                    sign.Background = business.Back; sign.Ink = business.Ink;
+                    // Never a board the colour of its own wall.
+                    if (sign.Background == b.Wall)
+                    {
+                        bool dark = b.Wall != Palette.Charcoal;
+                        sign.Background = dark ? Palette.Charcoal : Palette.Cream;
+                        sign.Ink = dark ? Palette.Cream : Palette.Charcoal;
+                    }
+                    // Somebody must be able to stand in front of it.
+                    var street = at - forward * 2.0;
+                    if (_buildings.Overlaps(new OBB(street, 0.5, 0.5, 0))) continue;
+                    // A few buildings behind the blocks reach over a street; no board out there.
+                    bool onRoad = false;
+                    for (double k = -0.5; k <= 0.5001 && !onRoad; k += 0.0625)
+                        onRoad = Edge(at + right * (sign.Width * k) - forward * 0.11) < KerbClearance
+                              || Edge(at + right * (sign.Width * k) + forward * 0.11) < KerbClearance;
+                    if (onRoad) continue;
+                    Add(sign, 5);
+                    Opened(business, door);
+                    _wanted[sign] = Furnish(scan, sign, from, to, u, z, ref random);
+                }
             }
 
             // ------------------------------------------------------------ budget
@@ -736,6 +810,8 @@ namespace TerribleTransit.CityGen
                 }
                 var result = new List<SignSpec>(_signs.Count);
                 for (int i = 0; i < keep.Length; i++) if (keep[i]) result.Add(_signs[i].Sign);
+                // Then the storefronts take what room their tiles have left.
+                Dress(spent, result);
                 return result;
             }
         }

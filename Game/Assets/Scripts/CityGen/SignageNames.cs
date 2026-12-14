@@ -132,20 +132,41 @@ namespace TerribleTransit.CityGen
             }
         }
 
-        /// <summary>A name for each stop, in the order given: a landmark close by, else the nearest side street. Unique.</summary>
+        /// <summary>
+        /// A name for each stop, in the order given. A stop the city's landmarks claim takes that landmark's stop name;
+        /// the others are named after a landmark close by, else the nearest side street. Unique.
+        /// </summary>
         public static string[] StopNames(CityPlan plan, IReadOnlyList<StopSite> stops) => StopNames(plan, stops, StreetNames(plan));
 
         static string[] StopNames(CityPlan plan, IReadOnlyList<StopSite> stops, string[] streets)
         {
             var names = new string[stops.Count];
             var used = new HashSet<string>(StringComparer.Ordinal);
+
+            // LandmarkInfo.Stop counts the stops in driving order; the list given may be in any order.
+            var street = new Path2(plan.Roads[0].Points);
+            var order = new List<(double S, int Index)>();
+            for (int i = 0; i < stops.Count; i++) { street.Nearest(stops[i].At, out _, out _, out var s); order.Add((s, i)); }
+            order.Sort((a, b) => a.S != b.S ? a.S.CompareTo(b.S) : a.Index.CompareTo(b.Index));
+            var claimed = new List<P2>();
+            foreach (var landmark in plan.Landmarks)
+            {
+                if (landmark.Stop < 0 || landmark.Stop >= order.Count || landmark.StopName == null) continue;
+                var name = landmark.StopName.ToUpperInvariant();
+                if (names[order[landmark.Stop].Index] != null || !used.Add(name)) continue;
+                names[order[landmark.Stop].Index] = name;
+                claimed.Add(landmark.At);
+            }
+
             for (int i = 0; i < stops.Count; i++)
             {
+                if (names[i] != null) continue;
                 var at = stops[i].At;
                 string best = null; double near = 140;
                 foreach (var b in plan.Buildings)
                 {
-                    if (!b.Landmark) continue;
+                    // A landmark that already names its stop does not name a second one.
+                    if (!b.Landmark || claimed.Exists(p => P2.Distance(p, b.Footprint.Center) < 1)) continue;
                     var name = LandmarkName(b.Family);
                     double d = P2.Distance(at, b.Footprint.Center);
                     if (name != null && d < near && !used.Contains(name)) { near = d; best = name; }
@@ -179,27 +200,8 @@ namespace TerribleTransit.CityGen
             return P2.Distance(p, a + ab * t);
         }
 
-        // ------------------------------------------------------------ businesses and campaigns, all invented
+        // ------------------------------------------------------------ campaigns, all invented
 
-        static readonly string[] Shops =
-        {
-            "PEKÁRNA U KLASU", "PEKÁRNA BOCHÁNEK", "KAVÁRNA MODRÝ HRNEK", "KAVÁRNA LIPKA", "KAVÁRNA U HODIN", "POTRAVINY U JANKA",
-            "POTRAVINY KOŠÍK", "LÉKÁRNA U HADA", "LÉKÁRNA HEŘMÁNEK", "KNIHKUPECTVÍ SOVA", "KVĚTINÁŘSTVÍ POMNĚNKA",
-            "ŘEZNICTVÍ U VOLKA", "VINÁRNA SKLÍPEK", "CUKRÁRNA VĚTRNÍK", "HOLIČSTVÍ BŘITVA", "HODINÁŘ TIKTAK",
-            "HRAČKY KOLOTOČ", "OVOCE A ZELENINA", "DROGERIE MÝDLINKA", "ŽELEZÁŘSTVÍ HŘEBÍK", "OBUV ŠNĚROVADLO",
-            "PAPÍRNICTVÍ TUŽKA", "ČAJOVNA TŘI LÍSTKY", "BISTRO NA ROHU",
-        };
-        static readonly string[] Hotels = { "HOTEL ZLATÝ JELEN", "HOTEL MĚSÍC", "HOTEL U ŘEKY", "PENZION ŠTĚSTÍ", "HOTEL BÍLÁ VĚŽ" };
-        static readonly string[] Offices =
-        {
-            "NORVIA POJIŠŤOVNA", "KVADRANT DATA", "SEVERKA ENERGIE", "LIPOVÁ SPOŘITELNA", "ATELIÉR KRUŽÍTKO", "ORBITKA SOFTWARE",
-            "BRÁZDA A SYN", "MERIDIA PROJEKT", "VOSTOK REALITY", "KOMPAS PORADENSTVÍ", "HOLUBÍ POŠTA",
-        };
-        static readonly string[] Works =
-        {
-            "STROJÍRNY BRONEK", "SKLADY DORAN", "MLÝNY JEŘÁBEK", "KOVOVÝROBA TRUMPETA", "PAPÍRNY VLNA", "PŘEKLADIŠTĚ KOTVA",
-            "CIHELNY RUDOŠ", "PIVOVAR KOZLÍK", "SKLÁRNY JISKRA", "LOGISTIKA MRAVENEC", "TEXTILKA NITKA",
-        };
         static readonly string[] Campaigns =
         {
             "LIMONÁDA\nŠŤOVÍK\nOSVĚŽÍ", "CIRKUS\nPAPRIKA\nOD SOBOTY", "JEZDI\nAUTOBUSEM\nS ÚSMĚVEM", "SÝRY\nKRTEK\nZE SKLEPA",

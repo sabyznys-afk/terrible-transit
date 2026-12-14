@@ -257,7 +257,8 @@ Shader "TerribleTransit/Toybox"
                     if (lamp) glow += colour * 2.4 * _TT_Night;
                     else if (pane)
                     {
-                        if (h1 > 0.62) glow += lerp(half3(1.0, 0.6, 0.26), half3(1.0, 0.9, 0.66), h2) * (0.65 + 0.8 * frac(h1 * 13.0)) * _TT_Night;
+                        // a lit room, not a lamp: it stays under the bloom threshold, so frames and shapes keep their edges
+                        if (h1 > 0.62) glow += lerp(half3(1.0, 0.56, 0.22), half3(1.0, 0.8, 0.5), h2) * (0.42 + 0.42 * frac(h1 * 13.0)) * _TT_Night;
                     }
                     else if (colour.r > 0.6) glow += colour * 0.4 * _TT_Night;    // white strip lights; dark doors stay dark
                 }
@@ -350,6 +351,14 @@ Shader "TerribleTransit/Toybox"
                     }
                 }
 
+                // A pitched roof is one flat facet: a glossy one that lines up with the sun flares as a whole, pure white,
+                // even under an overcast sky. Roof slopes stay satin, wet or dry.
+                if ((family == 3 || family == 5) && n.y > 0.15 && n.y < 0.97 && i.positionWS.y > 2.5)
+                {
+                    s.smoothness = min(s.smoothness, 0.45);
+                    s.metallic = min(s.metallic, 0.25);
+                }
+
                 // moonlight must not flare off flat roofs
                 s.smoothness = min(s.smoothness, lerp(1.0, family == 15 || wet > 0.5 ? 0.8 : 0.35, _TT_Night));
                 if (family == 12) s.albedo *= 1.0 - 0.3 * _TT_Night;    // lawns and hills stay behind the lit town
@@ -374,7 +383,14 @@ Shader "TerribleTransit/Toybox"
                 data.alpha = 1;
                 data.emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv).rgb * _EmissionColor.rgb;
 
-                if (family == 15) data.emission += PaneLight(base.rgb, i.anchor, n, viewDir);
+                // The authored town models light lamps and shop interiors with one strongly emissive material. A lamp
+                // (the near-white lamp colour, or a saturated signal colour) may burn; a window's back wall and the goods
+                // in it are large surfaces that would clip to flat white, so they glow dimly and warm instead.
+                bool glowMaterial = _EmissionColor.r > 1.0;
+                // Near-white burns only above the shop fronts: below them it is a lit window back wall, not a lamp.
+                bool burns = (base.r > 0.95 && base.g > 0.75 && i.positionWS.y > 3.6) || min(base.r, min(base.g, base.b)) < 0.2 * max(base.r, max(base.g, base.b));
+                if (glowMaterial && !burns) data.emission = base.rgb * half3(1.0, 0.85, 0.64) * lerp(0.22, 0.68, _TT_Night);
+                else if (family == 15) data.emission += PaneLight(base.rgb, i.anchor, n, viewDir);
                 if (_TT_Night > 0.0 && _TT_LampRect.z > 0.0)
                 {
                     float pool = SAMPLE_TEXTURE2D(_TT_LampMap, sampler_TT_LampMap, (i.positionWS.xz - _TT_LampRect.xy) * _TT_LampRect.zw).r;

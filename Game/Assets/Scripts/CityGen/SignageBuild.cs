@@ -5,6 +5,9 @@ namespace TerribleTransit.CityGen
     public static partial class Signage
     {
         const float Layer = 0.012f;
+        const float WayfinderPitch = 0.23f, WayfinderCap = 0.11f;
+        /// <summary>Route board: each column's margin beside its rail and before the next column.</summary>
+        const float BoardInset = 0.07f;
 
         /// <summary>
         /// Appends one sign to the mesh. lod 0 is everything; lod 1 keeps posts, plates and their colours without
@@ -13,6 +16,7 @@ namespace TerribleTransit.CityGen
         public static void Build(MeshData m, SignSpec s, int lod)
         {
             bool near = lod == 0;
+            if (lod > 1) return;
             if (!near && (s.Kind == SignKind.StreetName || s.Kind == SignKind.Timetable || (s.Kind == SignKind.ShopFront && s.Width < 3f))) return;
             m.SetFrame(s.At, s.Yaw, s.BaseY);
             var t = TypeOf(s.Kind);
@@ -93,6 +97,24 @@ namespace TerribleTransit.CityGen
                     }
                     break;
                 }
+                case SignKind.Wayfinder: Wayfinder(m, s, near); break;
+                case SignKind.ShopFront when s.Business != null:
+                    Fascia(m, s, near);
+                    if (s.Parts == null) break;
+                    for (int i = 0; i < s.Parts.Count; i++)
+                    {
+                        var p = s.Parts[i];
+                        if (near) { DrawPart(m, s, p, i); m.SetFrame(s.At, s.Yaw, s.BaseY); }
+                        else if (p.Kind == ShopPartKind.Awning)
+                        {
+                            // Far off an awning is one sloping sheet.
+                            var f = Side(p.U, p.Z, false);
+                            float r2 = p.W * 0.5f;
+                            P3 a = f.At(-r2, p.V, 0.02f), b = f.At(r2, p.V, 0.02f), c = f.At(r2, p.V - p.H, AwningDepth), d = f.At(-r2, p.V - p.H, AwningDepth);
+                            m.Quad(d, a, b, c, s.Business.Accent, Surface.Fabric);
+                        }
+                    }
+                    break;
                 case SignKind.ShopFront:
                     m.Panel(front, -r, s.Bottom, r, s.Bottom + s.Height, s.Background, Surface.PaintArch, 0.02f);
                     if (near) StrokeFont.DrawCentred(m, s.Text, front, 0f, s.Bottom + s.Height * 0.44f, s.Height / TallOverCap, s.Width - 0.08f, s.Ink, 0.034f);
@@ -130,6 +152,32 @@ namespace TerribleTransit.CityGen
                     StrokeFont.Draw(m, name, front, r - 0.1f - StrokeFont.Width(name, cap), v - cap * 0.5f, cap, s.Ink, Layer * 3);
                 }
                 else StrokeFont.Draw(m, lines[i], front, -r + 0.1f, v - cap * 0.5f, cap, s.Ink, Layer * 3);
+            }
+        }
+
+        /// <summary>Stacked finger blades on one post: brown-black for monuments, green for parks.</summary>
+        static void Wayfinder(MeshData m, SignSpec s, bool near)
+        {
+            float r = s.Width * 0.5f, top = s.Bottom + s.Height;
+            Post(m, 0f, top + 0.05f, 0.05f);
+            var front = Side(0f, -0.03f, false);
+            if (!near || s.Text == null)
+            {
+                BusinessArt.Solid(m, -r, s.Bottom, -0.03f, r, top, 0.01f, Palette.DarkTimber, Surface.Plastic);
+                return;
+            }
+            var lines = s.Text.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                float high = top - i * WayfinderPitch, low = high - (WayfinderPitch - 0.03f);
+                int back = (s.Value & (1 << i)) != 0 ? Palette.HedgeGreen : Palette.DarkTimber;
+                BusinessArt.Solid(m, -r, low, -0.03f, r, high, 0.01f, back, Surface.Plastic);
+                var line = lines[i];
+                bool right = line.Length > 2 && line[0] == '→';
+                if (right) line = line.Substring(2) + " →";
+                float cap = StrokeFont.Fit(line, WayfinderCap, s.Width - 0.12f);
+                float u = right ? r - 0.06f - StrokeFont.Width(line, cap) : -r + 0.06f;
+                StrokeFont.Draw(m, line, front, u, (low + high) * 0.5f - cap * 0.55f, cap, Palette.Cream, Layer);
             }
         }
 
@@ -266,22 +314,25 @@ namespace TerribleTransit.CityGen
             // The line as a ladder of stops, this one marked.
             int stops = lines.Length - 1;
             if (stops <= 0) return;
-            // two columns, so the names are large enough to read
+            // two columns, so the names are large enough to read; every name keeps inside its own column, and all are
+            // set at the size the longest one allows
             int rows = (stops + 1) / 2;
             float from = top - 0.34f, step = Math.Min(0.15f, (s.Height - 0.42f) / rows);
+            float columnWidth = r - 0.04f, first = -r + 0.04f + BoardInset;
+            float cap = Math.Min(0.09f, step * 0.66f);
+            for (int i = 0; i < stops; i++) cap = StrokeFont.Fit(lines[i + 1], cap, columnWidth - BoardInset * 3f);
             for (int column = 0; column < 2; column++)
             {
                 int count = column == 0 ? rows : stops - rows;
-                float rail = -r + 0.1f + column * r;
+                float rail = first + column * columnWidth;
                 if (count > 1) m.Panel(front, rail - 0.01f, from - step * (count - 1), rail + 0.01f, from, type.Accent, Surface.Plastic, Layer * 2);
             }
             for (int i = 0; i < stops; i++)
             {
-                float v = from - step * (i % rows), x = -r + 0.1f + (i / rows) * r;
+                float v = from - step * (i % rows), x = first + (i / rows) * columnWidth;
                 bool here = i == s.Value;
                 Disc(m, front, x, v, Math.Min(here ? 0.04f : 0.028f, step * 0.4f), 6, here ? Palette.BrickRed : type.Accent, Layer * 3);
-                float cap = StrokeFont.Fit(lines[i + 1], Math.Min(0.085f, step * 0.65f), r - 0.2f);
-                StrokeFont.Draw(m, lines[i + 1], front, x + 0.06f, v - cap * 0.5f, cap, here ? Palette.BrickRed : s.Ink, Layer * 3);
+                StrokeFont.Draw(m, lines[i + 1], front, x + BoardInset, v - cap * 0.5f, cap, here ? Palette.BrickRed : s.Ink, Layer * 3);
             }
         }
 

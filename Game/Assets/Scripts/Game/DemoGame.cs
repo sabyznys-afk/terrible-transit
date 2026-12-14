@@ -169,6 +169,7 @@ namespace TerribleTransit.Game
             Weather = ToyboxWeather.CreateRuntime(transform, sun, Camera, ToyboxSkyMaterial, ToyboxRainMaterial, ToyboxSplashMaterial, ToyboxGradeProfile, ToyboxWeather.Requested());
 
             Hud = DriverHudView.Create(_loc);
+            Hud.Compact = true;      // the shift panels show the next stop
             ShiftHud = ShiftHud.Create(_loc);
             Audio = GameAudio.Create(transform); Audio.Apply(Settings);
             SpawnBus(input: PlayerControls());

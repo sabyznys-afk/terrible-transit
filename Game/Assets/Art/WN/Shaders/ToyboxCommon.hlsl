@@ -12,7 +12,8 @@ float _TT_Night;                // 0..1: windows and street lamps light up
 // Air and sky, set with the weather. A density of zero means no weather controller: Unity's own fog is used.
 float4 _TT_AirNear;             // rgb: haze colour close by, a: density per metre
 float4 _TT_AirFar;              // rgb: colour of the far distance and the sky's horizon, a: most it may ever hide
-float4 _TT_AirParams;           // x: thinning with height (1/m), y: clear distance (m), z: glow toward the sun
+float4 _TT_AirParams;           // x: thinning with height (1/m), y: clear distance (m), z: glow toward the sun,
+                                // w: how much of the density a high viewpoint loses (0..1)
 float4 _TT_SunDir;              // xyz: direction to the sun or moon
 float4 _TT_SunGlow;             // rgb: colour of that glow
 float4 _TT_SkyZenith;           // rgb: top of the sky, for reflections
@@ -47,6 +48,24 @@ float TT_Noise3(float3 p)
     return (TT_Noise(p.xy) + TT_Noise(p.yz + 17.1) + TT_Noise(p.zx + 41.7)) / 3.0;
 }
 
+// The cloud deck. The sky draws it and the sun shafts are cut by it, so both must use these.
+float TT_CloudNoise(float2 uv)
+{
+    return TT_Noise(uv) * 0.52 + TT_Noise(uv * 2.3 + 5.1) * 0.27 + TT_Noise(uv * 5.1 + 11.7) * 0.14 + TT_Noise(uv * 11.3 + 2.9) * 0.07;
+}
+
+// where a view direction meets the deck, drifting with time
+float2 TT_CloudUV(float3 direction)
+{
+    return direction.xz / (max(direction.y, 0.0) + 0.14) * 1.25 + _Time.y * float2(0.0035, 0.0012);
+}
+
+// 0..1 how solid the heaped cloud is for a noise value and a cover setting
+float TT_CloudCover(float noise, float clouds)
+{
+    return smoothstep(1.0 - clouds, 1.24 - clouds, noise + clouds * 0.25);
+}
+
 // Frequency-filtered noise: smoothly fades toward 0.5 as the pixel footprint exceeds Nyquist, avoiding moire and shimmer.
 float TT_FilteredNoise(float2 p)
 {
@@ -70,13 +89,25 @@ float3 TT_SunScatter(float3 direction)
     return _TT_SunGlow.rgb * (t4 * t4 * _TT_AirParams.z);
 }
 
+// The mean density along a sight line between two heights, as a share of the ground's. The air thins exponentially
+// with height, so this is the mean of that exponential over the line, over a thin even veil that reaches any height:
+// far mountains are hidden by their distance even where they rise out of the ground mist. A viewer high up looks down
+// through the mist rather than along it, and gets less of it (_TT_AirParams.w), so the city stays readable from above.
+float TT_AirThickness(float eyeY, float targetY)
+{
+    float k = _TT_AirParams.x;
+    float a = k * max(eyeY, 0.0), b = k * max(targetY, 0.0);
+    float mean = abs(b - a) < 0.01 ? exp(-0.5 * (a + b)) : (exp(-a) - exp(-b)) / (b - a);
+    float high = saturate((eyeY - 30.0) / 300.0);
+    return lerp(mean, 1.0, 0.1) * (1.0 - _TT_AirParams.w * high);
+}
+
 // How much of a surface the air hides (never all of it) and the colour it hides it with.
 void TT_Air(float3 positionWS, out float amount, out float3 air)
 {
     float3 ray = positionWS - _WorldSpaceCameraPos;
     float dist = length(ray);
-    float k = _TT_AirParams.x;
-    float thickness = 0.5 * (exp(-max(_WorldSpaceCameraPos.y, 0.0) * k) + exp(-max(positionWS.y, 0.0) * k));
+    float thickness = TT_AirThickness(_WorldSpaceCameraPos.y, positionWS.y);
     amount = _TT_AirFar.a * (1.0 - exp(-_TT_AirNear.a * max(dist - _TT_AirParams.y, 0.0) * thickness));
     air = lerp(_TT_AirNear.rgb, _TT_AirFar.rgb, saturate(dist / 2500.0)) + TT_SunScatter(ray / max(dist, 1e-3));
 }

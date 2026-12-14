@@ -54,6 +54,14 @@ Implemented and checked by automated tests only; nobody has played or listened t
 - **Road events:** seeded pothole, low bridge, rush hour, blown fuse and flat tyre, with warnings and crew counterplay.
 - **Music:** only concept prompts exist; the owner rejected the "Toybox Transit" concept. Two owner-generated tracks are outside the repo with unknown licence.
 
+## Megacity expansion 3.0 (candidate, 2026-12-14)
+
+On branch `agent/G/G01-visual-renaissance`, not yet owner-approved. [Validation and open defects](Documentation/MEGACITY_EXPANSION_VALIDATION.md).
+
+![Masterplan](docs/img/megacity-expansion/aerial_masterplan.jpg)
+![Historic skyline](docs/img/megacity-expansion/skyline_historic.jpg)
+![Night sky](docs/img/megacity-expansion/night_sky_night.jpg)
+
 ## About the art
 
 The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit (windows added to the end walls; backs are blank). Nothing is accepted as production art: four benchmark assets wait for the owner's approval. Frame time was measured on one fast PC only. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md), [pipeline validation](Documentation/ASSET_PIPELINE_VALIDATION.md).

@@ -154,6 +154,11 @@ namespace TerribleTransit.CityGen
                 if (near) WkBox(m, -tx - 1.2f, eaves + 0.15f, -0.4f, -tx + 1.2f, eaves + 0.9f, 1f, Palette.Steel, Surface.Metal);
             }
 
+            // Brick stacks standing up through the roof.
+            if (near && s.Roof != RoofType.Flat)
+                for (int i = 0; i < 2; i++)
+                    WkStack(m, (i == 0 ? -1f : 1f) * w * 0.31f, d * (i == 0 ? 0.22f : -0.12f), 0.7f, 0.7f, eaves, top - 0.05f, Palette.BrickBrown, true);
+
             // ---- walls: bays, loading doors and the hoist column
             var front = MeshData.Wall(0, 0f, 0f, w, d);
             int hoistBay = hoist ? bays / 2 : -1;
@@ -192,6 +197,7 @@ namespace TerribleTransit.CityGen
                     for (int floor = 0; floor < floors; floor++)
                         WkArched(m, front, c - half, c + half, floor * fh + 0.45f, floor * fh + fh * 0.7f, doorColour, Surface.Wood, 0.08f, 3);
                     m.Ledge(front, c - 0.14f, eaves - 0.75f, c + 0.14f, eaves - 0.5f, 0.85f, Palette.DarkTimber, Surface.Wood);
+                    m.Frame(front, c - half - 0.05f, 0.45f, c + half + 0.05f, eaves - 0.95f, 0.24f, 0.2f, 0.34f, Palette.Steel, Surface.Metal);
                     continue;
                 }
                 float wh = Math.Min(bay * 0.27f, 1.1f);
@@ -202,11 +208,18 @@ namespace TerribleTransit.CityGen
                     m.Panel(front, c - 0.05f, 0.4f, c + 0.05f, 3.2f, Palette.Charcoal, Surface.Matte, 0.09f);
                     m.Ledge(front, c - half - 0.2f, 3.3f, c + half + 0.2f, 3.48f, 0.85f, roof, Surface.Metal);
                 }
-                else WkArched(m, front, c - wh, c + wh, 1.2f, Math.Min(fh * 0.66f, 3f), Palette.GlassDeep, Surface.Lamp, 0.06f, 3);
+                else
+                {
+                    float spring = Math.Min(fh * 0.66f, 3f);
+                    WkArched(m, front, c - wh, c + wh, 1.2f, spring, Palette.GlassDeep, Surface.Lamp, 0.06f, 3);
+                    m.ArchRing(front, c, wh, spring, wh, 0.14f, 0.13f, 3, trim, Surface.Stone);
+                }
                 for (int floor = 1; floor < floors; floor++)
                 {
                     float y = floor * fh;
                     WkArched(m, front, c - wh, c + wh, y + fh * 0.22f, y + fh * 0.66f, Palette.GlassDeep, Surface.Lamp, 0.06f, 3);
+                    // an arch that would reach into the eaves does without: the cornice heads it
+                    if (y + fh * 0.66f + wh + 0.14f < eaves - 0.45f) m.ArchRing(front, c, wh, y + fh * 0.66f, wh, 0.14f, 0.13f, 3, trim, Surface.Stone);
                     m.Panel(front, c - wh - 0.15f, y + fh * 0.16f, c + wh + 0.15f, y + fh * 0.22f, trim, Surface.Stone, 0.08f);
                 }
             }
@@ -216,7 +229,7 @@ namespace TerribleTransit.CityGen
                 int n = WkClamp((int)(f.Length / bayPick), 2, side == 2 ? 7 : 5);
                 float b = f.Length / n;
                 for (int i = 0; i <= n; i++)
-                    m.Panel(f, WkMax(0f, i * b - 0.2f), 0.45f, Math.Min(f.Length, i * b + 0.2f), eaves - 0.45f, trim, Surface.Stone, 0.035f);
+                    m.Strip(f, WkClamp(i * b, 0.2f, f.Length - 0.2f), 0.45f, eaves - 0.45f, 0.4f, 0.14f, trim, Surface.Stone);
                 for (int floor = 0; floor < floors; floor++)
                     for (int i = 0; i < n; i++)
                     {
@@ -347,6 +360,7 @@ namespace TerribleTransit.CityGen
                 {
                     float c = (i + 0.5f) * b, half = b * 0.34f, y = floor * fh;
                     WkArched(m, front, c - half, c + half, y + fh * 0.24f, y + fh * 0.7f, Palette.GlassDeep, Surface.Lamp, 0.05f, 3);
+                    if (y + fh * 0.7f + half + 0.14f < wallH - 0.4f) m.ArchRing(front, c, half, y + fh * 0.7f, half, 0.14f, 0.13f, 3, trim, Surface.Stone);
                     m.Panel(front, c - 0.05f, y + fh * 0.24f, c + 0.05f, y + fh * 0.7f, trim, Surface.PaintArch, 0.09f);
                 }
             // Tower: door, stair windows, and a clock under the gable.
@@ -365,6 +379,12 @@ namespace TerribleTransit.CityGen
                 float len = f.Length;
                 int n = WkClamp((int)(len / bayPick), 2, side == 2 ? 7 : 4);
                 float bb = len / n;
+                for (int i = 0; i <= n; i++)
+                {
+                    float u = WkClamp(i * bb, 0.18f, len - 0.18f);
+                    if ((side == 3 && left && u > len - td - 0.4f) || (side == 1 && !left && u < td + 0.4f)) continue;
+                    m.Strip(f, u, 0.45f, wallH - 0.15f, 0.34f, 0.16f, wall, mat);
+                }
                 for (int floor = 0; floor < floors; floor++)
                     for (int i = 0; i < n; i++)
                     {
@@ -490,6 +510,7 @@ namespace TerribleTransit.CityGen
                 if (near) m.Panel(front, c - half - 0.18f, 1.1f, c + half + 0.18f, dh + 0.15f, trim, Surface.Stone, 0.03f);
                 m.Panel(front, c - half, 1.1f, c + half, dh, colour, Surface.Wood, 0.07f);
                 if (!near) continue;
+                m.Frame(front, c - half, 1.1f, c + half, dh, 0.18f, 0.16f, 0.3f, Palette.Steel, Surface.Metal);
                 m.Panel(front, c - 0.06f, 1.1f, c + 0.06f, dh, trim, Surface.PaintArch, 0.1f);
                 m.Panel(front, c - half, 2.3f, c + half, 2.42f, trim, Surface.PaintArch, 0.11f);
             }
@@ -515,7 +536,7 @@ namespace TerribleTransit.CityGen
                 m.Ledge(f, 0f, eaves - 0.35f, f.Length, eaves - 0.1f, 0.15f, trim, Surface.Stone);
                 int n = WkClamp((int)(f.Length / 4f), 2, side == 2 ? 9 : 5);
                 float b = f.Length / n;
-                for (int i = 0; i <= n; i++) m.Panel(f, WkMax(0f, i * b - 0.18f), 0.45f, Math.Min(f.Length, i * b + 0.18f), eaves - 0.35f, trim, Surface.Wood, 0.035f);
+                for (int i = 0; i <= n; i++) m.Strip(f, WkClamp(i * b, 0.18f, f.Length - 0.18f), 0.45f, eaves - 0.35f, 0.36f, 0.13f, trim, Surface.Wood);
                 for (int i = 0; i < n; i++)
                 {
                     float c = (i + 0.5f) * b, half = Math.Min(1.1f, b * 0.3f);
@@ -1451,6 +1472,7 @@ namespace TerribleTransit.CityGen
                 WkQuadFlip(m, !alongX, WkAt(alongX, c, ridge, t0), WkAt(alongX, c, ridge, t1), WkAt(alongX, s1, y0, t1), WkAt(alongX, s1, y0, t0), Palette.DarkTimber, Surface.Wood);
             }
             if (caps) WkProfileCaps(m, new[] { c - span, c, c + span }, new[] { eaves, ridge, eaves }, alongX, t - length, t + length, eaves, wall, wallSurface);
+            if (underside) m.Ridge(WkAt(alongX, c, ridge, t0), WkAt(alongX, c, ridge, t1), 0.15f, 0.08f, Palette.BrickBrown, Surface.Matte);
         }
 
         /// <summary>A hipped roof with its eaves dropped just outside the walls.</summary>
