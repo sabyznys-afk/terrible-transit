@@ -51,7 +51,7 @@ VERIFIED COMPLETE = in the game or build, acceptance met, tests with a recorded 
 | K02, K03 routes | IN PROGRESS | 4 routes pass headless tests; only Route A is in the game |
 | K04 Stage 3 routes | NOT STARTED | No Stage 3 chunks. Commit `b36fcf5`, labelled K04, added spawn tables for the 4 existing routes |
 | T001 repo setup, T002 Unity project | IN PROGRESS | `main` unprotected; no Unity compile in CI |
-| G01, G05, G06 art | IN PROGRESS | Direction and bus layout approved (DR-0004, DR-0005); no asset approved |
+| G01, G05, G06 art | IN PROGRESS | Direction and bus layout approved (DR-0004, DR-0005); no asset approved. Megacity expansion 3.0 candidate on `agent/G/G01-visual-renaissance` (e335fb7), not merged |
 | J01 CI | BLOCKED | No self-hosted runner |
 
 ## Before registering a runner
