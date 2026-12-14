@@ -190,7 +190,7 @@ namespace TerribleTransit.Game
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
             Bags = new LooseBags(CrewWorld); if (!Replica) SpawnBags(); _landings = 0; _bagSeen = false;
-            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1; _seenWarn = _seenHit = _seenAvoid = -1;
+            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1; _seenKnocks = -1; _seenWarn = _seenHit = _seenAvoid = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
 
@@ -316,6 +316,7 @@ namespace TerribleTransit.Game
             if (Roster.Has(Me)) Roster.Wish(Me, LocalWalk());
             _arrived.Clear();
             if (!Replica) Bags.Step(dt, speed * _yawRate, Lurch, Doors, id => Roster.TryGet(new PlayerId(id), out var c) ? (true, c.X, c.Z) : (false, 0f, 0f));
+            if (!Replica) StrikeRidersWithBags();
             Roster.Step(dt, speed * _yawRate, Lurch, Doors, StationOf, _arrived);
             foreach (var (player, station) in _arrived) Claim(player, station);
             // whoever has walked out of reach of their station has left it
@@ -519,6 +520,40 @@ namespace TerribleTransit.Game
 
         void BagSay(string key) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
 
+        /// <summary>How much a suitcase to the body spoils a passenger's mood (assumed, not tuned by play).</summary>
+        public const float BagHitUpset = 0.25f;
+        int _seenKnocks = -1;
+
+        /// <summary>Host: flying and sliding cases run into whoever is in their way.</summary>
+        void StrikeRidersWithBags()
+        {
+            if (Crowd == null) return;
+            foreach (var bag in Bags.All)
+            {
+                var hit = Crowd.StrikeWith(bag); if (hit == null) continue;
+                Shift.Sim.Upset(hit.Id, BagHitUpset);
+                View.BagKnocks++; View.LastKnockId = hit.Id;
+                Announce("hud.bag_hit", GameSound.Bump);
+            }
+        }
+
+        /// <summary>A client is told who was hit and plays it: the fall starts away from the nearest case.</summary>
+        void ShowBagKnocksFromView()
+        {
+            if (_seenKnocks >= 0 && View.BagKnocks > _seenKnocks && Crowd.Of(View.LastKnockId) is PassengerCrowd.Rider r && r.Root != null)
+            {
+                var away = Vector3.forward; float best = float.MaxValue;
+                foreach (var b in Bags.All)
+                {
+                    var d = r.Root.localPosition - new Vector3(b.X, r.Root.localPosition.y, b.Z);
+                    if (b.Carrier == 0 && d.sqrMagnitude < best) { best = d.sqrMagnitude; away = d; }
+                }
+                Crowd.Knock(View.LastKnockId, away);
+                Announce("hud.bag_hit", GameSound.Bump);
+            }
+            _seenKnocks = View.BagKnocks;
+        }
+
         /// <summary>Host: somebody (the host's own player or a client's intent) presses G.</summary>
         public void GrabOrDropBagFor(PlayerId who)
         {
@@ -696,7 +731,7 @@ namespace TerribleTransit.Game
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
             _roofLost = View.RoofLost;
-            if (Replica) ShowRoadEventsFromView();
+            if (Replica) { ShowRoadEventsFromView(); ShowBagKnocksFromView(); }
             Audio.Paused = Menu != null && Menu.Open;
             Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
             bool cutaway = !FirstPerson && !OnRoof;

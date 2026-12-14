@@ -157,6 +157,7 @@ hud.navigator = Call out the next stop
 hud.supervisor = Waiting for complaints
 hud.speed_now = {0} km/h
 net.help = Esc: menu · H: hide help
+hud.bag_hit = A suitcase hit a passenger!
 net.address = Host's IP address
 net.hosting = Others join at {0}
 net.connecting = Connecting...

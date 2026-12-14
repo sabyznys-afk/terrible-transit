@@ -157,6 +157,7 @@ hud.navigator = Hlas další zastávku
 hud.supervisor = Čekáš na stížnosti
 hud.speed_now = {0} km/h
 net.help = Esc: menu · H: skrýt nápovědu
+hud.bag_hit = Kufr trefil cestujícího!
 net.address = IP adresa hostitele
 net.hosting = Ostatní se připojí na {0}
 net.connecting = Připojuji...

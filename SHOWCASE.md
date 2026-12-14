@@ -48,7 +48,7 @@ Every player has a body in the bus, in the colour and number of their station. W
 Implemented and checked by automated tests only; nobody has played or listened to these by hand, and the values are not tuned.
 
 - **Sound layer:** generated placeholder sounds, a code mixer and volume settings. Nothing is recorded; no music is in the game. [Audio](Documentation/AUDIO.md).
-- **Passengers:** falls tuned, wheels turn, the walk cycle follows real movement, boarding walks from the stop to the door and leaving waits at a shut door. Carryable suitcases (pick up, carry, put down, throw, slide when braking). Failed station actions say why; a lost bag is announced; brake hiss and warning sounds.
+- **Passengers:** falls tuned, wheels turn, the walk cycle follows real movement, boarding walks from the stop to the door and leaving waits at a shut door. Carryable suitcases (pick up, carry, put down, throw, slide when braking; a thrown one knocks passengers over, also on clients). Failed station actions say why; a lost bag is announced; brake hiss and warning sounds.
 - **Body roll:** the bus body pitches and rolls on springs from real acceleration (visual only; riders react to sideways push).
 - **Ragdoll:** passengers can go limp on the real skeleton inside a solid bus shell. Playing alone or hosting only, not sent to other players, provisional values.
 - **Road events:** seeded pothole, low bridge, rush hour, blown fuse and flat tyre, with warnings and crew counterplay.

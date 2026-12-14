@@ -28,6 +28,8 @@ namespace TerribleTransit.Game
         public float Heat, Fuel, Tyres, ComplaintKph, ComplaintLurch;
         /// <summary>Sound-only counters kept on THIS machine (not encoded, not sent): rising edges make a sound in AudioCues. DemoGame fills them.</summary>
         public int Tumbles, BagThrows;
+        /// <summary>Passengers hit by a suitcase so far, and who was hit last (the host decides; a client plays the fall).</summary>
+        public int BagKnocks, LastKnockId;
         /// <summary>Road events as the screen needs them, REPLICATED: running counts (a client sees a count rise and shows the event) and the kind of the latest warned / landed one (ShiftEventKind).</summary>
         public int RoadWarnings, RoadHits, RoadAvoids; public byte LastWarnKind, LastHitKind;
         /// <summary>Result of a finished shift and where the host's company stands; Stars is 0 while the shift runs.</summary>
@@ -86,6 +88,7 @@ namespace TerribleTransit.Game
             w.U8((byte)Stars); w.U8((byte)CompanyStage); w.U8((byte)GoodShifts); w.U8((byte)(Promoted ? 1 : 0));
             w.U8((byte)PartServed); w.U8((byte)PartKept); w.U8((byte)PartCare); w.U8((byte)PartQuality);
             w.I32(CashEarned); w.I32(CompanyShifts); w.I32(CompanyCash);
+            w.I32(BagKnocks); w.I32(LastKnockId);
             w.I32(RoadWarnings); w.I32(RoadHits); w.I32(RoadAvoids); w.U8(LastWarnKind); w.U8(LastHitKind);
             return w.ToArray();
         }
@@ -100,6 +103,8 @@ namespace TerribleTransit.Game
             var g = new float[6]; for (int i = 0; i < g.Length; i++) g[i] = r.F32();
             var ops = new ulong[8]; for (int i = 0; i < ops.Length; i++) ops[i] = r.U64();
             int stars = r.U8(), stage = r.U8(), good = r.U8(), promoted = r.U8(), pServed = r.U8(), pKept = r.U8(), pCare = r.U8(), pQuality = r.U8(), earned = r.I32(), shifts = r.I32(), cash = r.I32();
+            int knocks = r.I32(), knocked = r.I32();
+            if (knocks < 0) return false;
             int roadWarn = r.I32(), roadHit = r.I32(), roadAvoid = r.I32(), warnKind = r.U8(), hitKind = r.U8();
             if (roadWarn < 0 || roadHit < 0 || roadAvoid < 0 || warnKind > (int)ShiftEventKind.FlatTyre || hitKind > (int)ShiftEventKind.FlatTyre) return false;
             if (stars > 5 || stage >= Progression.Stages.Length || good > Progression.Window || pServed > 100 || pKept > 100 || pCare > 100 || pQuality > 100) return false;
@@ -113,7 +118,7 @@ namespace TerribleTransit.Game
             Heat = g[0]; Fuel = g[1]; Tyres = g[2]; ComplaintKph = g[3]; ComplaintLurch = g[4]; NextStopDistance = g[5];
             System.Array.Copy(ops, Operators, 8);
             Stars = stars; CompanyStage = stage; GoodShifts = good; Promoted = promoted != 0; PartServed = pServed; PartKept = pKept; PartCare = pCare; PartQuality = pQuality; CashEarned = earned; CompanyShifts = shifts; CompanyCash = cash;
-            RoadWarnings = roadWarn; RoadHits = roadHit; RoadAvoids = roadAvoid; LastWarnKind = (byte)warnKind; LastHitKind = (byte)hitKind;
+            BagKnocks = knocks; LastKnockId = knocked; RoadWarnings = roadWarn; RoadHits = roadHit; RoadAvoids = roadAvoid; LastWarnKind = (byte)warnKind; LastHitKind = (byte)hitKind;
             return true;
         }
 

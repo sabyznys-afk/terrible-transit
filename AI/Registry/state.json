@@ -36,7 +36,7 @@
  "C02": {
   "agent": "claude-code",
   "status": "in_progress",
-  "evidence": "Ragdoll integrated into main (c4f15c2), 12/12 PhysX tests. Update (35bac9b): real ragdoll now drives the visible passenger skeleton inside a kinematic bus collision shell, solo/host only, NOT replicated, values provisional, automated-tested only (PlayMode 131/131 locally), not manually played."
+  "evidence": "Ragdoll integrated into main (c4f15c2), 12/12 PhysX tests. Update (35bac9b): real ragdoll now drives the visible passenger skeleton inside a kinematic bus collision shell, solo/host only, NOT replicated, values provisional, automated-tested only (PlayMode 131/131 locally), not manually played. 2026-12-14: thrown suitcases knock passengers over, host decides, replicated to clients (PlayMode 160/160, EditMode 603/604 with 1 skipped; values guessed, not played by hand)."
  },
  "C04": {
   "agent": "claude-code",

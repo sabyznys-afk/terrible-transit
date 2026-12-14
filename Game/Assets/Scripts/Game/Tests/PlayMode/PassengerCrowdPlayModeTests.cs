@@ -85,6 +85,37 @@ namespace TerribleTransit.Game.PlayModeTests
             Object.Destroy(g);
         }
 
+        [Test] public void A_Case_Strikes_Only_When_Fast_Free_Low_Close_And_Coming_Towards()
+        {
+            var b = new LooseBags.Bag { X = 0f, Z = 0f, Y = 1f, VZ = LooseBags.KnockSpeed + 0.5f };
+            Assert.IsTrue(LooseBags.Strikes(b, 0f, 0.3f));
+            Assert.IsFalse(LooseBags.Strikes(b, 0f, -0.3f), "flying away from them");
+            Assert.IsFalse(LooseBags.Strikes(b, 0f, LooseBags.KnockReach + 0.1f), "not there yet");
+            b.Y = LooseBags.KnockHeight + 0.1f; Assert.IsFalse(LooseBags.Strikes(b, 0f, 0.3f), "over their head"); b.Y = 1f;
+            b.Carrier = 5; Assert.IsFalse(LooseBags.Strikes(b, 0f, 0.3f), "in somebody's hands"); b.Carrier = 0;
+            b.VZ = LooseBags.KnockSpeed - 0.5f; Assert.IsFalse(LooseBags.Strikes(b, 0f, 0.3f), "too slow to hurt");
+        }
+
+        [UnityTest] public IEnumerator A_Flying_Case_Knocks_A_Standing_Passenger_Over_Once()
+        {
+            var s = new DemoShift(Stops);
+            Show(s);
+            for (int i = 0; i < 300 && s.Aboard == 0; i++) { s.Tick(Step, 100f, 0f, null); Show(s); }
+            var rider = _crowd.Of(s.Sim.Agents[0].Id);
+            Assert.IsTrue(rider.Aboard && rider.Seat < 0, "on their feet, just inside the door");
+            var at = rider.Root.localPosition;
+            var bag = new LooseBags.Bag { X = at.x, Z = at.z - 0.3f, Y = 1f, VZ = 7f, Airborne = true };
+            int falls = _crowd.Falls;
+            Assert.AreSame(rider, _crowd.StrikeWith(bag));
+            Assert.AreEqual(falls + 1, _crowd.Falls);
+            Assert.AreEqual(PassengerPose.fall, rider.Figure.Pose, "no ragdoll world here, so the authored fall");
+            Assert.Less(bag.VZ, 0f, "the case bounces off");
+            bag.VZ = 7f;
+            Assert.AreNotSame(rider, _crowd.StrikeWith(bag), "not again while they are still down");
+            Assert.IsFalse(_crowd.Knock(-12345, Vector3.forward), "nobody by that number");
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator Passengers_Board_Walk_To_Their_Own_Seat_Sit_Down_And_Leave()
         {
             var s = new DemoShift(Stops);
