@@ -48,7 +48,7 @@ Every player has a body in the bus, in the colour and number of their station. W
 Implemented and checked by automated tests only; nobody has played or listened to these by hand, and the values are not tuned.
 
 - **Sound layer:** generated placeholder sounds, a code mixer and volume settings. Nothing is recorded; no music is in the game. [Audio](Documentation/AUDIO.md).
-- **Passengers:** falls tuned, wheels turn, the walk cycle follows real movement, boarding walks from the stop to the door and leaving waits at a shut door. Carryable suitcases (pick up, carry, put down, throw, slide when braking). Failed station actions say why; a lost bag is announced; brake hiss and warning sounds.
+- **Passengers:** falls tuned, wheels turn, the walk cycle follows real movement, boarding walks from the stop to the door and leaving waits at a shut door. Carryable suitcases (pick up, carry, put down, throw, slide when braking; a thrown one knocks passengers over, also on clients). Failed station actions say why; a lost bag is announced; brake hiss and warning sounds.
 - **Body roll:** the bus body pitches and rolls on springs from real acceleration (visual only; riders react to sideways push).
 - **Ragdoll:** passengers can go limp on the real skeleton inside a solid bus shell. Playing alone or hosting only, not sent to other players, provisional values.
 - **Road events:** seeded pothole, low bridge, rush hour, blown fuse and flat tyre, with warnings and crew counterplay.
@@ -88,7 +88,7 @@ On the branch `agent/G/G01-visual-renaissance`, not on `main`: distance haze and
 | Passengers | 16 archetypes with different behaviour; 8 animated characters (walking, sitting, falling) | Characters for the other 8 archetypes |
 | Grab and throw | Real PhysX tests: continuous collision stopped 100 of 100 thrown crates at a thin wall | In-game hands and carrying |
 | Routes | Four routes built from chunks, with validated spawn tables | Visible streets |
-| Playing together | Host runs the shift; clients see the same bus, passengers and HUD and operate their stations; UDP on a local network; checked with eight programs on one PC, also with 10 % packet loss | A test between real computers, Steam, internet play, reconnect, host migration |
+| Playing together | Host runs the shift; clients see the same bus, passengers and HUD and operate their stations; UDP on a local network; checked with eight programs on one PC, also with 10 % packet loss | A test between real computers, Steam, internet play, host migration. A player whose link drops can press Rejoin within 5 minutes and keeps their identity and station (automated tests only) |
 | Music and menus | Adaptive music logic, menu flow, English and Czech strings | Recorded audio, AudioMixer asset, real screens |
 
 ## Tests

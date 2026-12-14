@@ -26,6 +26,20 @@ namespace TerribleTransit.Game
         public const float Friction = 2.5f;
         public const float Gravity = 9.81f, ThrowSpeed = 7f, ThrowLift = 2.6f, DropAhead = 0.6f, MaxSlide = 8f;
 
+        /// <summary>A free bag at least this fast (m/s) knocks into whoever it meets: a throw, or a hard brake that had time to build up speed.</summary>
+        public const float KnockSpeed = 3f, KnockReach = 0.45f, KnockHeight = 1.7f;
+
+        /// <summary>Is this bag flying or sliding into somebody standing at (x, z) on the cabin floor? Only on the way towards them, not away.</summary>
+        public static bool Strikes(Bag b, float x, float z)
+        {
+            if (b.Carrier != 0 || b.Y > KnockHeight || b.VX * b.VX + b.VZ * b.VZ < KnockSpeed * KnockSpeed) return false;
+            float dx = x - b.X, dz = z - b.Z;
+            return dx * dx + dz * dz <= KnockReach * KnockReach && dx * b.VX + dz * b.VZ > 0f;
+        }
+
+        /// <summary>The bag bounces off what it hit and loses most of its speed, so one flight cannot hit the same person twice.</summary>
+        public static void Rebound(Bag b) { b.VX *= -0.25f; b.VZ *= -0.25f; }
+
         readonly CrewWorld _world;
         readonly List<Bag> _bags = new List<Bag>();
         int _nextId = 1;

@@ -110,6 +110,68 @@ namespace TerribleTransit.Net.Tests
             c.Leave(LeaveReason.Local); r.Pump(); Assert.AreEqual(ErrorCode.NotFound, new SessionService(r.Net.CreateEndpoint(), "x", () => 0).TryRejoin(tok).Code, "fresh client has no previous host");
         }
 
+        // ------------------------------------------------------------ rejoin with a brand new session (A07)
+        static (Rig, RejoinToken, PlayerId) Crashed()
+        {
+            var r = new Rig(2); var c = r.Clients[0]; var pid = c.LocalPlayer;
+            Assert.IsTrue(c.MyRejoinToken.HasValue, "the client holds its own token from the start"); var mine = c.MyRejoinToken.Value;
+            r.Ts[1].SimulateCrash(); r.Pump(400); Assert.AreEqual(2, r.Host.PlayerCount);
+            return (r, mine, pid);
+        }
+        static SessionService Back(Rig r, RejoinToken t)
+        {
+            var s = r.NewSvc("Somebody else"); Assert.IsTrue(s.Rejoin(r.Host.HostAddress.ToString(), t).IsOk); r.Pump(); return s;
+        }
+
+        [Test] public void A_New_Session_With_The_Token_Gets_The_Same_Identity_Back()
+        {
+            var (r, token, pid) = Crashed(); r.NowMs += 200_000;
+            var s = Back(r, token);
+            Assert.AreEqual(SessionState.Lobby, s.State); Assert.AreEqual(pid, s.LocalPlayer); Assert.AreEqual(3, r.Host.PlayerCount); Assert.AreEqual(3, r.Host.Players.Count);
+            Assert.AreEqual("P0", r.Host.Players[1].Name, "the host keeps the name");
+            Assert.AreNotEqual(token.Value, s.MyRejoinToken.Value.Value, "a fresh secret after every rejoin");
+        }
+
+        [Test] public void Rejoin_During_A_Shift_Goes_Straight_Into_It()
+        {
+            var r = new Rig(2); foreach (var c in r.Clients) c.SetReady(true); r.Pump(); r.Host.SetReady(true); r.Host.StartShift(new ShiftStartParams { ShiftSeed = 9 }); r.Pump();
+            var token = r.Clients[0].MyRejoinToken.Value; var pid = r.Clients[0].LocalPlayer; r.Ts[1].SimulateCrash(); r.Pump(400);
+            var s = Back(r, token);
+            Assert.AreEqual(SessionState.InShift, s.State); Assert.AreEqual(pid, s.LocalPlayer); Assert.AreEqual(9, s.LastShift.ShiftSeed);
+        }
+
+        [Test] public void Late_Wrong_And_Used_Tokens_Are_Refused()
+        {
+            var (r, token, pid) = Crashed();
+            var wrong = Back(r, new RejoinToken("0123456789abcdef", 0, long.MaxValue, pid));
+            Assert.AreEqual(SessionState.None, wrong.State); Assert.AreEqual(2, r.Host.PlayerCount);
+            var good = Back(r, token); Assert.AreEqual(pid, good.LocalPlayer);
+            var thief = Back(r, token); Assert.AreEqual(SessionState.None, thief.State, "used once"); Assert.AreEqual(3, r.Host.PlayerCount);
+
+            var (r2, late, _) = Crashed(); r2.NowMs += RejoinToken.RejoinWindowSeconds * 1000L + 1;
+            var s = Back(r2, late); Assert.AreEqual(SessionState.None, s.State); Assert.AreEqual(2, r2.Host.PlayerCount);
+        }
+
+        [Test] public void Returning_Before_The_Host_Noticed_Replaces_The_Dead_Link()
+        {
+            var r = new Rig(2); var token = r.Clients[0].MyRejoinToken.Value; var pid = r.Clients[0].LocalPlayer; var left = new List<LeaveReason>(); r.Host.PlayerLeft += (id, w) => left.Add(w);
+            var s = Back(r, token);                                   // the old session is still in the roster as connected
+            Assert.AreEqual(pid, s.LocalPlayer); Assert.AreEqual(3, r.Host.PlayerCount); Assert.AreEqual(3, r.Host.Players.Count);
+            Assert.AreEqual(1, left.Count, "the game is told to drop the old body first");
+            r.Pump(400); Assert.AreEqual(3, r.Host.PlayerCount, "the old link dying later changes nothing"); Assert.AreEqual(1, left.Count);
+        }
+
+        [Test] public void Fifty_Drop_And_Rejoin_Cycles_All_Succeed()
+        {
+            var r = new Rig(1); var c = r.Clients[0]; var pid = c.LocalPlayer;
+            for (int i = 0; i < 50; i++)
+            {
+                var token = c.MyRejoinToken.Value; r.Ts[r.Ts.Count - 1].SimulateCrash(); r.Pump(400);
+                Assert.AreEqual(1, r.Host.PlayerCount, "drop " + i);
+                c = Back(r, token); Assert.AreEqual(pid, c.LocalPlayer, "cycle " + i); Assert.AreEqual(2, r.Host.PlayerCount);
+            }
+        }
+
         [Test] public void Hostile_Packets_Never_Corrupt_Roster_And_Three_Strikes_Disconnect()
         {
             var r = new Rig(2); var violations = new List<ErrorCode>(); r.Host.ProtocolViolation += (c, s) => violations.Add(c); var attacker = r.Clients[0]; int before = r.Host.PlayerCount;

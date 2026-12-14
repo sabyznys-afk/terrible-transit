@@ -2,7 +2,7 @@
  "A02": {
   "agent": "claude-code",
   "status": "in_progress",
-  "evidence": "Implemented+automated-tested incl. joining a running shift (1254624). Rejoin tokens never reach the client: identity restore missing."
+  "evidence": "Implemented+automated-tested incl. joining a running shift (1254624). Rejoin after a lost link with identity and station restore added 2026-12-14 (automated tests and 8-process smoke only, not tried by hand or on two PCs)."
  },
  "A09": {
   "agent": "claude-code",
@@ -36,7 +36,7 @@
  "C02": {
   "agent": "claude-code",
   "status": "in_progress",
-  "evidence": "Ragdoll integrated into main (c4f15c2), 12/12 PhysX tests. Update (35bac9b): real ragdoll now drives the visible passenger skeleton inside a kinematic bus collision shell, solo/host only, NOT replicated, values provisional, automated-tested only (PlayMode 131/131 locally), not manually played."
+  "evidence": "Ragdoll integrated into main (c4f15c2), 12/12 PhysX tests. Update (35bac9b): real ragdoll now drives the visible passenger skeleton inside a kinematic bus collision shell, solo/host only, NOT replicated, values provisional, automated-tested only (PlayMode 131/131 locally), not manually played. 2026-12-14: thrown suitcases knock passengers over, host decides, replicated to clients (PlayMode 160/160, EditMode 603/604 with 1 skipped; values guessed, not played by hand)."
  },
  "C04": {
   "agent": "claude-code",

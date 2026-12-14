@@ -27,14 +27,14 @@ namespace TerribleTransit.Game.PlayModeTests
         {
             var shift = new DemoShift(new[] { 100f, 300f });
             var a = new ShiftView(); a.Read(shift, 42f); a.SpeedKph = 31f; a.Operators[(int)StationId.Mechanic] = 7; a.BusPosition = new Vector3(1f, 2f, 3f);
-            a.PartServed = 81; a.PartKept = 100; a.PartCare = 75; a.PartQuality = 88; a.Stars = 4; a.CashEarned = 250; a.CompanyStage = 1; a.CompanyShifts = 3; a.CompanyCash = 900; a.GoodShifts = 2; a.Promoted = true;
+            a.PartServed = 81; a.PartKept = 100; a.PartCare = 75; a.PartQuality = 88; a.Stars = 4; a.CashEarned = 250; a.BagKnocks = 3; a.LastKnockId = 17; a.CompanyStage = 1; a.CompanyShifts = 3; a.CompanyCash = 900; a.GoodShifts = 2; a.Promoted = true;
             var scalars = a.EncodeScalars(); var people = a.EncodePassengers();
             Assert.LessOrEqual(scalars.Length, ShiftView.ScalarLimit); Assert.LessOrEqual(people.Length, ShiftView.PassengerLimit);
             var b = new ShiftView();
             Assert.IsTrue(b.DecodeScalars(scalars)); Assert.IsTrue(b.DecodePassengers(people));
             Assert.AreEqual(42f, b.BusDistance); Assert.AreEqual(31f, b.SpeedKph); Assert.AreEqual(7ul, b.Operators[(int)StationId.Mechanic]); Assert.AreEqual(a.BusPosition, b.BusPosition);
             Assert.AreEqual(a.Passengers.Count, b.Passengers.Count);
-            Assert.AreEqual(81, b.PartServed); Assert.AreEqual(100, b.PartKept); Assert.AreEqual(75, b.PartCare); Assert.AreEqual(88, b.PartQuality); Assert.AreEqual(4, b.Stars); Assert.AreEqual(250, b.CashEarned); Assert.AreEqual(1, b.CompanyStage); Assert.AreEqual(3, b.CompanyShifts); Assert.AreEqual(900, b.CompanyCash); Assert.AreEqual(2, b.GoodShifts); Assert.IsTrue(b.Promoted);
+            Assert.AreEqual(81, b.PartServed); Assert.AreEqual(100, b.PartKept); Assert.AreEqual(75, b.PartCare); Assert.AreEqual(88, b.PartQuality); Assert.AreEqual(4, b.Stars); Assert.AreEqual(250, b.CashEarned); Assert.AreEqual(3, b.BagKnocks); Assert.AreEqual(17, b.LastKnockId); Assert.AreEqual(1, b.CompanyStage); Assert.AreEqual(3, b.CompanyShifts); Assert.AreEqual(900, b.CompanyCash); Assert.AreEqual(2, b.GoodShifts); Assert.IsTrue(b.Promoted);
             Assert.IsTrue(a.Passengers.Zip(b.Passengers, (x, y) => x.Id == y.Id && x.Stop == y.Stop && x.Archetype == y.Archetype && x.State == y.State).All(same => same));
             Assert.IsFalse(b.DecodeScalars(scalars.Take(scalars.Length - 1).ToArray()));
             Assert.IsFalse(b.DecodePassengers(new byte[] { 3, 1, 2 }));
@@ -228,6 +228,90 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Until(() => host.Bags.Carrying(client.Me.Value) == null && (bag.Airborne || bag.Y < LooseBags.CarryHeight - 0.05f || bag.VX != 0f || bag.VZ != 0f), "the host throws it");
             yield return Until(() => client.Bags.Carrying(client.Me.Value) == null, "the client's hands are empty again");
             Assert.AreEqual(1, host.View.BagThrows);
+        }
+
+        [UnityTest] public IEnumerator A_Client_Who_Loses_The_Link_Rejoins_As_The_Same_Player_At_The_Same_Station()
+        {
+            _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("NetTestRejoin", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+            for (int i = 0; i < 2; i++)
+            {
+#if UNITY_EDITOR
+                yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+                yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            }
+            yield return null; yield return null;
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1];
+            const int port = 47816;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna")); Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
+            Assert.IsTrue(client.Net.Session.SetReady(true).IsOk);
+            yield return Until(() => host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client is ready");
+            Assert.IsTrue(host.Net.StartShift());
+            yield return Until(() => client.Link != null && host.Link != null && client.Link.StatesReceived > 3 && client.View.TryCrew(client.Me.Value, out _) && host.Roster.Has(client.Me), "the client is aboard");
+            client.TakeStation(StationId.DoorOperator);
+            yield return Until(() => client.Station == StationId.DoorOperator, "client mans the doors");
+            var me = client.Me;
+            Assert.IsFalse(client.Net.CanRejoin, "nothing to come back to while connected");
+
+            client.Net.SimulateLink(1f);                               // the cable is out: ten seconds until the host gives up, ten more until the client does
+            yield return Until(() => host.Net.Session.PlayerCount == 1 && !host.Roster.Has(me), "the host drops the silent player", 20f);
+            Assert.IsFalse(host.StationOf(me).HasValue, "the station is free meanwhile");
+            yield return Until(() => client.Net.CanRejoin && client.Net.Session == null, "the client notices and keeps its ticket", 20f);
+
+            Assert.IsTrue(client.Net.Rejoin());
+            yield return Until(() => client.Link != null && client.Replica && client.Link.StatesReceived > 3, "back in the running shift");
+            Assert.AreEqual(me, client.Me, "the same player");
+            yield return Until(() => host.StationOf(me) == StationId.DoorOperator && client.Station == StationId.DoorOperator, "and back at the doors", 30f);
+            Assert.IsFalse(client.Net.CanRejoin);
+
+            host.Net.Leave();
+            yield return Until(() => client.Net.Session == null, "the host leaves");
+            Assert.IsFalse(client.Net.CanRejoin, "nothing to come back to when the host left on purpose");
+        }
+
+        [UnityTest] public IEnumerator A_Thrown_Case_Knocks_A_Passenger_Over_On_Host_And_Client()
+        {
+            _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("NetTestKnock", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+            for (int i = 0; i < 2; i++)
+            {
+#if UNITY_EDITOR
+                yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+                yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            }
+            yield return null; yield return null;
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1];
+            const int port = 47817;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna")); Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
+            Assert.IsTrue(client.Net.Session.SetReady(true).IsOk);
+            yield return Until(() => host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client is ready");
+            Assert.IsTrue(host.Net.StartShift());
+            yield return Until(() => client.Link != null && host.Link != null && client.Link.StatesReceived > 3, "shift state reaches the client");
+            host.Bags.Clear();
+            for (int i = 0; i < 300 && host.Shift.Aboard == 0; i++) host.Shift.Tick(0.1f, host.Shift.StopDistance(0), 0f, null);      // somebody gets on, without driving there
+            Assert.Greater(host.Shift.Aboard, 0);
+            int id = host.Shift.Sim.Agents[0].Id;
+            yield return Until(() => host.Crowd.Of(id)?.Aboard == true && client.Crowd.Of(id)?.Aboard == true, "both screens have them aboard");
+            var rider = host.Crowd.Of(id);
+            float mood = host.Shift.Sim.Agents[0].Mood; int hostFalls = host.Crowd.Falls, clientFalls = client.Crowd.Falls;
+            rider.Root.localPosition = new Vector3(0f, rider.Root.localPosition.y, 1.5f);        // stand them in the aisle
+            var bag = host.Bags.Spawn(0f, 1.2f); bag.Y = 1f; bag.VZ = LooseBags.ThrowSpeed; bag.VY = LooseBags.ThrowLift; bag.Airborne = true;
+            yield return Until(() => host.View.BagKnocks == 1, "the host counts the hit", 2f);
+            Assert.AreEqual(id, host.View.LastKnockId);
+            Assert.AreEqual(hostFalls + 1, host.Crowd.Falls, "the passenger goes down");
+            Assert.Less(host.Shift.Sim.Agents[0].Mood, mood - DemoGame.BagHitUpset * 0.5f, "and is not happy about it");
+            yield return Until(() => client.View.BagKnocks == 1 && client.Crowd.Falls > clientFalls, "the client sees the same passenger go down");
+            yield return Until(() => client.Notice.Length > 0, "and says so");
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreEqual(1, host.View.BagKnocks, "one throw, one hit");
         }
 
         [UnityTearDown] public IEnumerator TearDown()

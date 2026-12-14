@@ -259,13 +259,50 @@ namespace TerribleTransit.Game
             r.WasAngry = angry;
         }
 
+        /// <summary>
+        /// Something heavy came at this rider (bus-local velocity). Somebody on their feet goes down; somebody sitting only complains.
+        /// False when there is nobody to hit: not aboard, walking out, or still reeling from the last one.
+        /// </summary>
+        public bool Knock(int id, Vector3 velocity)
+        {
+            if (!_riders.TryGetValue(id, out var r) || r.Root == null || !r.Aboard || r.Leaving || r.Cool > 0f) return false;
+            if (r.Tumble != null && r.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll) return false;
+            var f = r.Figure; r.Cool = FallCooldown; r.Gesture = 2.6f;
+            if (r.SatDown && r.Seat >= 0) { f.Play(PassengerPose.react_complain, 1.6f); return true; }
+            Falls++;
+            var shove = _bus == null ? Vector3.zero : _bus.TransformDirection(velocity.normalized) * 50f;
+            if (Physics != null && _world != null && _bus != null && Ragdoll(r).Knock(_world, Physics.Velocity, shove + Vector3.up * 12f)) Tumbles++;
+            else f.Play(PassengerPose.fall, 1.4f);
+            return true;
+        }
+
+        /// <summary>The first rider this bag runs into, knocked over and the bag bounced off them; null when it hits nobody.</summary>
+        public Rider StrikeWith(LooseBags.Bag bag)
+        {
+            if (bag.Carrier != 0 || bag.VX * bag.VX + bag.VZ * bag.VZ < LooseBags.KnockSpeed * LooseBags.KnockSpeed) return null;
+            foreach (var r in _riders.Values)
+            {
+                if (r.Root == null || !r.Aboard || !LooseBags.Strikes(bag, r.Root.localPosition.x, r.Root.localPosition.z)) continue;
+                if (!Knock(r.Id, new Vector3(bag.VX, 0f, bag.VZ))) continue;
+                LooseBags.Rebound(bag);
+                return r;
+            }
+            return null;
+        }
+
+        SkeletonRagdoll Ragdoll(Rider r)
+        {
+            if (r.Tumble == null) { r.Tumble = r.Root.GetComponent<SkeletonRagdoll>(); if (r.Tumble == null) r.Tumble = r.Root.gameObject.AddComponent<SkeletonRagdoll>(); }
+            return r.Tumble;
+        }
+
         bool Tumble(Rider r, float lurch)
         {
             if (Physics == null || _bus == null || _world == null) return false;
-            if (r.Tumble == null) { r.Tumble = r.Root.GetComponent<SkeletonRagdoll>(); if (r.Tumble == null) r.Tumble = r.Root.gameObject.AddComponent<SkeletonRagdoll>(); }
+            var doll = Ragdoll(r);
             var a = _bus.forward * _viewLurch + _bus.right * Lateral;
             var shove = a.sqrMagnitude > 1e-4f ? -a.normalized * Mathf.Min(a.magnitude, 8f) * 8f : Vector3.zero;
-            return r.Tumble.Knock(_world, Physics.Velocity, shove + Vector3.up * 12f);
+            return doll.Knock(_world, Physics.Velocity, shove + Vector3.up * 12f);
         }
 
         bool TickTumble(Rider r)

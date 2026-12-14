@@ -73,3 +73,9 @@ Station constants in StationLogic.cs, handling profiles, boarding times, music t
 - In main and verified in Unity: C10 core integration (EditMode 475 / PlayMode 17), K04 spawn validator (511), D04 archetype behaviours (534), A02 SessionMenuBridge (545/545 EditMode).
 - Delivered by agents, NOT yet merged or run in Unity (one Unity at a time, parallel Unity instances hang): worktree-agent-aad4d678d0de54c71 (C10 input/HUD/cockpit; merge conflicts in en.txt/cs.txt - keep both appended blocks), worktree-agent-ad14898a894c290ee (C02 humanoid ragdoll, never compiled), worktree-agent-aa04da15fdbea3b93 (B01 profiler benchmarks + Tools/Build/b01_report.py, nothing measured).
 - Next: merge those 3 branches one by one, run editmode+playmode after each, fix compile/test failures, then run b01_report.py. Registry: C10, A02, C02, B01 stay in_progress.
+
+---
+## Session 2026-12-14 - rejoin and suitcase hits
+- **A02 rejoin** (54a3aeb): after a lost link a player can return within 5 minutes with the same identity and station. EditMode 603/604 (1 skipped), PlayMode 157/157, Windows build, 8-process net smoke clean and lossy.
+- **C02 suitcase hits:** a thrown case knocks passengers over, host-decided and replicated. EditMode 603/604 (1 skipped), PlayMode 160/160, Windows build, run_all 7/7, 8-process net smoke clean (own-move median 83 ms) and with 5 % loss + 60 ms delay + 40 ms jitter (median 269 ms).
+- NOT verified for either: playing by hand, two computers. Speeds, reach and mood cost of a suitcase hit are guesses.
