@@ -34,7 +34,7 @@ namespace TerribleTransit.CityGen
     /// </summary>
     public sealed class Masterplan
     {
-        public const string Version = "A-2";
+        public const string Version = "A-3";
 
         public double MinX = -700, MaxX = 1000, MinZ = -350, MaxZ = 2100;
         /// <summary>The rail line runs east-west on an embankment; nothing is built inside this band.</summary>
@@ -157,13 +157,28 @@ namespace TerribleTransit.CityGen
             R("Park Na Výsluní", ZoneKind.NeighbourhoodPark, 846, 1240, 984, 1400);
 
             R("Hutní kombinát", ZoneKind.HeavyIndustry, -412, -342, -196, 112);
-            R("Dílny Západ", ZoneKind.Workshops, -178, -300, -32, 112);
+            R("Dílny Západ", ZoneKind.Workshops, -178, -300, -32, -96);
             R("Dílny Východ", ZoneKind.Workshops, 32, -342, 186, 112);
             R("Logistický park", ZoneKind.Logistics, 214, -342, 512, 112);
             R("Nákladové nádraží", ZoneKind.RailFreight, 530, -44, 708, 112);
             R("Překladiště", ZoneKind.RailFreight, 732, -44, 992, 112);
             R("Energetika", ZoneKind.Utility, 530, -342, 708, -62);
             R("Teplárna", ZoneKind.Utility, 732, -342, 992, -62);
+
+            // Commerce and bus transport.
+            R("Nákupní park Východ", ZoneKind.RetailPark, 736, 668, 988, 868);
+            R("Kancelářský park", ZoneKind.BusinessPark, 396, 206, 684, 420);
+            R("Autobusové nádraží", ZoneKind.BusStation, -86, 184, -14, 262);
+            R("Vozovna", ZoneKind.BusDepot, -178, -80, -22, 106);
+
+            // Woods and green belts inside the city: they separate districts and ravel the straight edges.
+            Z("Městský les Na Hůrce", ZoneKind.Woodland, new P2(-404, 1976), new P2(-150, 1906), new P2(250, 1912), new P2(420, 1984), new P2(420, 2096), new P2(-404, 2096));
+            Z("Zelený pás Severní", ZoneKind.Woodland, new P2(-404, 1356), new P2(-200, 1338), new P2(-70, 1372), new P2(-70, 1438), new P2(-404, 1438));
+            Z("Zelený pás Lindfield", ZoneKind.Woodland, new P2(572, 1380), new P2(700, 1342), new P2(840, 1370), new P2(840, 1438), new P2(572, 1438));
+            Z("Západní les", ZoneKind.Woodland, new P2(-692, 1128), new P2(-520, 1100), new P2(-436, 1220), new P2(-436, 1400), new P2(-520, 1436), new P2(-692, 1436));
+            Z("Les Pod Loukami", ZoneKind.Woodland, new P2(-692, 1478), new P2(-520, 1472), new P2(-440, 1600), new P2(-470, 1850), new P2(-692, 1884));
+            Z("Východní les", ZoneKind.Woodland, new P2(870, 1475), new P2(992, 1475), new P2(992, 2090), new P2(890, 2090), new P2(850, 1800));
+            Z("Jižní remízek", ZoneKind.Woodland, new P2(-692, -340), new P2(-470, -340), new P2(-436, -150), new P2(-470, 60), new P2(-692, 60));
 
             // The monuments: a square for each new one, and which of all landmarks are the major fifteen.
             void Monument(string name, Family family, double x, double z, double width, double depth, double height, double yaw, int wall, int roofColor)

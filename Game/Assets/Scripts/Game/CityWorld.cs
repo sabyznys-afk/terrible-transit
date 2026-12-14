@@ -38,12 +38,12 @@ namespace TerribleTransit.Game
             public Rect Area;
             public GameObject Root, Near;
             public readonly List<BuildingSpec> Generated = new List<BuildingSpec>(), Stands = new List<BuildingSpec>();
-            public readonly List<SiteItem> Parks = new List<SiteItem>(), Industry = new List<SiteItem>(), Woodland = new List<SiteItem>();
+            public readonly List<SiteItem> Parks = new List<SiteItem>(), Industry = new List<SiteItem>(), Woodland = new List<SiteItem>(), Hubs = new List<SiteItem>();
             /// <summary>Parks, industry and forest of this tile, one mesh per level of detail.</summary>
             public readonly GameObject[] Site = new GameObject[3];
             public readonly bool[] SiteBuilt = new bool[3];
             public WoodsBlock WoodsBlock;
-            public bool HasSites => Parks.Count > 0 || Industry.Count > 0 || Woodland.Count > 0;
+            public bool HasSites => Parks.Count > 0 || Industry.Count > 0 || Woodland.Count > 0 || Hubs.Count > 0;
             public readonly List<Prop> Trees = new List<Prop>();
             public readonly List<SignSpec> Signs = new List<SignSpec>();
             public readonly List<DetailSpec> Details = new List<DetailSpec>();
@@ -133,6 +133,7 @@ namespace TerribleTransit.Game
             CityGround.Mountains(ground, water, Plan.Masterplan);
             Parks.Ground(ground, water, Plan);
             Industry.Ground(ground, Plan);
+            CityGen.Hubs.Ground(ground, Plan);
             Arch.MonumentGround(ground, water, Plan);
             Commit("Terrain", ground, _material, transform, false);
             Commit("River", water, _water, transform, false);
@@ -165,6 +166,7 @@ namespace TerribleTransit.Game
             foreach (var item in Parks.Plan(Plan)) TileAt(item.At).Parks.Add(item);
             foreach (var item in Industry.Plan(Plan)) TileAt(item.At).Industry.Add(item);
             foreach (var item in Forest.Plan(Plan)) TileAt(item.At).Woodland.Add(item);
+            foreach (var item in CityGen.Hubs.Plan(Plan)) TileAt(item.At).Hubs.Add(item);
 
             foreach (var prop in Plan.Props)
             {
@@ -276,8 +278,12 @@ namespace TerribleTransit.Game
                         foreach (var reach in new[] { 14f, 26f }) Pool((float)mark.At.X + Mathf.Cos(a) * reach, (float)mark.At.Z + Mathf.Sin(a) * reach);
                     }
             foreach (var tile in _tiles.Values)
+            {
                 foreach (var item in tile.Parks)
                     if (item.Kind == Parks.Lamp) Pool((float)item.At.X, (float)item.At.Z);
+                foreach (var item in tile.Hubs)
+                    if (item.Kind == CityGen.Hubs.LampPost) Pool((float)item.At.X, (float)item.At.Z);
+            }
             if (stops != null)
                 foreach (var s in stops) { var at = RouteScenery.Point(route, s, 5.4f, 0f, out _); Pool(at.x, at.z); }
             _lampMap = new Texture2D(w, h, TextureFormat.R8, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -391,7 +397,7 @@ namespace TerribleTransit.Game
         {
             foreach (var tile in _tiles.Values)
             {
-                if (tile.Woodland.Count == 0 || tile.Parks.Count > 0 || tile.Industry.Count > 0 || tile.Generated.Count > 0 || tile.Stands.Count > 0) continue;
+                if (tile.Woodland.Count == 0 || tile.Parks.Count > 0 || tile.Industry.Count > 0 || tile.Hubs.Count > 0 || tile.Generated.Count > 0 || tile.Stands.Count > 0) continue;
                 var key = ((int)Math.Floor(tile.Key.Item1 / 4.0), (int)Math.Floor(tile.Key.Item2 / 4.0));
                 if (!_woodBlocks.TryGetValue(key, out var block)) _woodBlocks.Add(key, block = new WoodsBlock());
                 block.Tiles.Add(tile);
@@ -459,6 +465,7 @@ namespace TerribleTransit.Game
             foreach (var item in tile.Parks) Parks.Build(data, item, lod);
             foreach (var item in tile.Industry) Industry.Build(data, item, lod);
             foreach (var item in tile.Woodland) Forest.Build(data, item, lod, TerrainHeight);
+            foreach (var item in tile.Hubs) CityGen.Hubs.Build(data, item, lod);
             return data;
         }
 
