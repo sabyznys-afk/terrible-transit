@@ -1,6 +1,6 @@
 # To-do list
 
-Updated 2026-12-13. Source of truth for task status: `AI/Registry/state.json` (8 done, 28 in progress, out of 133 planned).
+Updated 2026-12-15. Source of truth for task status: `AI/Registry/state.json` (8 done, 28 in progress, out of 133 planned).
 
 ## Next, in order
 
@@ -34,7 +34,9 @@ Updated 2026-12-13. Source of truth for task status: `AI/Registry/state.json` (8
 - [x] **Menus:** title, join, crew room with station choice, pause, settings (language, display, interface size, steady camera), connection errors.
 - [x] **Results and progression (demo):** stars and pay at the end of the route, saved company, stages, your rule of 3 good shifts in the last 5 ([DR-0006](Documentation/Decisions/DR-0006-od01-stars-rule.md)).
 - [ ] **Progression, still to do:** judge the star formula and stage numbers by playing (all provisional); close E01 and build E02 proper (three currencies, Chaos Bonus, duplicate protection, company save shared with the crew); leaving before the end books nothing.
-- [ ] **Menus next:** tutorial, session browser, audio settings (needs sound), key rebinding, rounded font and role icons.
+- [x] **UI restyle (F02, 2026-12-15):** rounded Toybox panels, buttons and plates drawn at run time (`UiStyle`, `UiShapes`), eight role glyphs in the crew room, HUD station plate and crew list, title card with the live city and moving sun behind it, results card ([UI_RESTYLE.md](Documentation/UI_RESTYLE.md)). Tests green; NOT tried by hand (keyboard and gamepad navigation), the driver speed-warning line touches its card at 120 % interface size.
+- [x] **Depot hub (F02, 2026-12-15):** before a shift the crew walks the depot yard, the host picks bus and route, everyone readies up, the host starts ([DEPOT.md](Documentation/DEPOT.md)). Solo gets it too; automated runs (`-tt*`, batch) skip it. Only the 14.5 m city bus is real (minibus and party bus are labelled placeholders); the three routes are cuts of the one road line (16 stops 1800 m, 8 stops 900 m, 8 stops 1800 m). Not played by hand, not tried on two computers, the crew does not return to the depot after a networked shift.
+- [ ] **Menus next:** tutorial, session browser, audio settings (needs sound), key rebinding, a rounded font.
 - [x] **Sound layer:** mixer, voices, engine, street, radio, door, fare and footstep sounds, volume settings. All placeholders ([AUDIO.md](Documentation/AUDIO.md)).
 - [ ] **Sound next:** recorded sounds and music, menu tune, listen and tune by ear, AudioMixer asset.
 - [ ] **Demo next:** navigator detour choice (needs a route with a branch); rest calls for the supervisor.
@@ -56,7 +58,7 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 - [ ] A02 lobby: real screens, Steam transport (a plain UDP one works on a LAN), late join, host migration
 - [ ] C10 driver: audio, feel tuning after playtest, new Input System
 - [ ] C11-C17 other stations: connect to the bus, passengers, HUD and audio
-- [ ] F02 menus: real UI built; open: results buttons, garage, route choice, rejoin
+- [ ] F02 menus: restyled UI and depot (bus and route choice) merged 2026-12-15; open: results buttons, tutorial, session browser, hand testing
 - [ ] H03 music: audio files and AudioMixer
 - [ ] T002 project setup: package versions and CI
 

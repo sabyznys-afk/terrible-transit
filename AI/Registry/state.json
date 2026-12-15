@@ -92,7 +92,8 @@
  },
  "F02": {
   "agent": "claude-code",
-  "status": "in_progress"
+  "status": "in_progress",
+  "evidence": "2026-12-15: UI restyle (UiStyle, role glyphs, title with live city and sun, HUD cards) and depot hub (DepotState, walkable yard, host-chosen bus and route, ready check) merged from g07-ui-restyle and g08-depot. EditMode 630/631 (1 skipped), PlayMode 174/174, net_smoke 8 players PASS, run_all PASS, Windows build OK. Not tried by hand, not on two computers, gamepad untested; minibus and party bus are placeholders."
  },
  "G01": {
   "agent": "gemini",
@@ -106,7 +107,7 @@
  "G06": {
   "agent": "claude-code",
   "status": "in_progress",
-  "evidence": "Megacity expansion 3.0 candidate, commit e335fb7 on agent/G/G01-visual-renaissance. .NET CityGen 162/162, Unity EditMode 598 passed 1 skipped, PlayMode 157/157. Not owner-approved, not merged; open defects in Documentation/MEGACITY_EXPANSION_VALIDATION.md. 2026-12-15: retail, business, bus station, depot and woodland zones added on agent/G/G06-district-diversity (city tests, PlayMode 161/161, screenshots; scenery only, candidate art, not merged)."
+  "evidence": "Megacity expansion 3.0 candidate, commit e335fb7 on agent/G/G01-visual-renaissance. .NET CityGen 162/162, Unity EditMode 598 passed 1 skipped, PlayMode 157/157. Not owner-approved, not merged; open defects in Documentation/MEGACITY_EXPANSION_VALIDATION.md. 2026-12-15: retail, business, bus station, depot and woodland zones added on agent/G/G06-district-diversity (city tests, PlayMode 161/161, screenshots; scenery only, candidate art, not merged). 2026-12-15: moving-sun day cycle, layered wall relief, 3D clouds, living bus lights and steering merged to main with F02; art stays candidate, owner has not approved."
  },
  "H01": {
   "agent": "claude-code",
