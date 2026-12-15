@@ -6,7 +6,8 @@ namespace TerribleTransit.Game
     public enum DepotSpotKind { RouteBoard, BusBay, CrewBoard, Dispatch }
 
     /// <summary>A place in the yard where a player can press the use key.</summary>
-    public struct DepotSpot { public DepotSpotKind Kind; public float X, Z, Radius; }
+    public struct DepotSpot { public DepotSpotKind Kind; public float X, Z, Radius; /// <summary>Look yaw (degrees, 0 = north) that faces the thing.</summary>
+        public float Facing; }
 
     /// <summary>One walker as the yard sees them.</summary>
     public struct DepotBody { public float X, Z, Yaw; public bool Moving; }
@@ -56,7 +57,7 @@ namespace TerribleTransit.Game
             return world;
         }
 
-        public void AddSpot(DepotSpotKind kind, float x, float z, float radius) => _spots.Add(new DepotSpot { Kind = kind, X = x, Z = z, Radius = radius });
+        public void AddSpot(DepotSpotKind kind, float x, float z, float radius, float facing = 0f) => _spots.Add(new DepotSpot { Kind = kind, X = x, Z = z, Radius = radius, Facing = facing });
 
         /// <summary>An axis-aligned obstacle from its centre and full size.</summary>
         public void AddBox(float cx, float cz, float width, float depth) =>
@@ -83,6 +84,16 @@ namespace TerribleTransit.Game
             if (_outline != null && !InsidePolygon(x, z)) return false;
             foreach (var b in _boxes) if (x > b.X0 - Radius && x < b.X1 + Radius && z > b.Z0 - Radius && z < b.Z1 + Radius) return false;
             return true;
+        }
+
+        /// <summary>Inside the outer walls with this margin (no obstacles considered); for the camera.</summary>
+        public bool InsideWalls(float x, float z, float margin) => x > MinX + margin && x < MaxX - margin && z > MinZ + margin && z < MaxZ - margin;
+
+        /// <summary>The point is in an obstacle grown by pad; for the camera.</summary>
+        public bool InObstacle(float x, float z, float pad)
+        {
+            foreach (var b in _boxes) if (x > b.X0 - pad && x < b.X1 + pad && z > b.Z0 - pad && z < b.Z1 + pad) return true;
+            return false;
         }
 
         bool InsidePolygon(float x, float z)

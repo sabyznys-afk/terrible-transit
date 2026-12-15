@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TerribleTransit.CityGen;
 using TerribleTransit.Contracts;
 using TerribleTransit.Localization;
 using TerribleTransit.Net;
@@ -10,9 +9,9 @@ using UnityEngine;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// The depot before a shift (G08, prototype): the crew walks about the generated "Vozovna" yard, the host chooses the bus at the
-    /// bay and the line at the route board, everybody says they are ready at the dispatcher, and the host starts the shift. Alone it is
-    /// the same yard with one person, who is ready by being the host. The choice lives in DepotState (host authoritative, carried by
+    /// The depot before a shift (G08, prototype): the crew walks about the indoor depot hall (DepotHall), the host chooses the line and
+    /// the bus at the carrier desk, everybody says they are ready at the dispatch window, and the host starts the shift. Alone it is
+    /// the same hall with one person, who is ready by being the host. First person by default (eyes, mouse look), chase view otherwise. The choice lives in DepotState (host authoritative, carried by
     /// DepotLink); this class is the scene, the walking and the keys. See Documentation/DEPOT.md.
     /// </summary>
     public sealed class DepotController : MonoBehaviour
@@ -32,24 +31,28 @@ namespace TerribleTransit.Game
         /// <summary>The camera is somebody else's (screenshots): the depot does not move it.</summary>
         public bool FreeCamera { get; set; }
         public ulong Me { get; private set; }
+        /// <summary>The indoor hall (built on the first visit).</summary>
+        public DepotHall Hall { get; private set; }
+        /// <summary>Where the local player looks (degrees; yaw 0 = north). First person walks relative to the yaw.</summary>
+        public float LookYaw => _lookYaw;
+        public float LookPitch => _lookPitch;
+        /// <summary>The mouse is captured: first person, walking (no list, no menu), the depot owns the camera, the window has focus.</summary>
+        public bool WantsCursorLock => Active && Game != null && Game.FirstPerson && Walking && !FreeCamera && Application.isFocused;
         /// <summary>A list is open, or the main menu is over the yard: the player does not walk.</summary>
         public bool Walking => Active && !Screen.Modal && (Game.Menu == null || Game.Menu.DepotWalking);
 
         LocalizationService _loc; DepotBody _local;
-        Transform _root, _bayBus; TextMesh _routeText, _busText, _dispatchText, _crewText;
+        Transform _root; TextMesh _routeText, _busText, _dispatchText, _crewText;
+        float _lookYaw, _lookPitch;
         readonly Dictionary<ulong, Figure> _figures = new Dictionary<ulong, Figure>();
         readonly List<ulong> _gone = new List<ulong>();
-        MaterialPropertyBlock _block;       // made in Init: a native object cannot be created in a MonoBehaviour's field initializer
         int _shownVersion = -1; float _modalRefresh, _infoTimer; DepotSpotKind? _open;
-        Vector3 _camVelocity;
-        const float BoardTextSize = 0.22f;
 
         sealed class Figure { public Transform Root; public PassengerFigure Body; public TextMesh Tag; public Vector3 Target; public float Yaw; public bool Moving; }
 
         public void Init(DemoGame game, LocalizationService loc)
         {
             Game = game; _loc = loc;
-            _block = new MaterialPropertyBlock();
             var args = Environment.GetCommandLineArgs();
             bool unattended = Application.isBatchMode || args.Any(a => a.StartsWith("-tt"));
             Enabled = !unattended || args.Contains("-ttDepot");
@@ -85,7 +88,9 @@ namespace TerribleTransit.Game
             var spawn = World.Spawn(0);
             _local = new DepotBody { X = spawn.x, Z = spawn.z, Yaw = 0f };
             Active = true; _root.gameObject.SetActive(true);
+            _lookYaw = 0f; _lookPitch = LevelPitch;
             Game.EnterDepotView();
+            Hall.SetIndoor(true, Game.Weather, Game.Clouds, Game.City != null ? Game.City.gameObject : null, Game.Camera);
             _shownVersion = -1; Near = null; _open = null;
             Screen.Show(true); Screen.Close();
             Screen.Say(T("depot.welcome"), 6f);
@@ -101,6 +106,7 @@ namespace TerribleTransit.Game
             if (_root != null) _root.gameObject.SetActive(false);
             foreach (var f in _figures.Values) if (f.Root != null) Destroy(f.Root.gameObject);
             _figures.Clear();
+            if (Hall != null) Hall.SetIndoor(false, null, null, null, null);
             Game.LeaveDepotView();
         }
 
@@ -127,95 +133,21 @@ namespace TerribleTransit.Game
             }
         }
 
-        // ------------------------------------------------------------ the yard
+        // ------------------------------------------------------------ the hall
         void BuildScene()
         {
             if (_root != null) return;
-            World = BuildWorld(Game.City);
+            World = DepotHall.Plan(DepotCatalog.Buses);
             _root = new GameObject("DepotYard").transform; _root.SetParent(transform, false);
-            float cx = World.CentreX, z0 = World.MinZ, y = 0.12f;
-            var paint = new Color(0.98f, 0.78f, 0.22f); var steel = new Color(0.30f, 0.34f, 0.38f); var board = new Color(0.10f, 0.20f, 0.27f);
-
-            // the gate sign: the first thing everybody sees
-            Cube("GatePostL", new Vector3(cx - 8.5f, 4.2f, z0 + 1.8f), new Vector3(0.4f, 8.4f, 0.4f), steel);
-            Cube("GatePostR", new Vector3(cx + 8.5f, 4.2f, z0 + 1.8f), new Vector3(0.4f, 8.4f, 0.4f), steel);
-            Cube("GateBoard", new Vector3(cx, 8.4f, z0 + 1.8f), new Vector3(17.4f, 1.7f, 0.3f), board);
-            Sign(new Vector3(cx, 8.4f, z0 + 1.6f), T("depot.title"), 0.3f, paint);
-
-            // route board
-            float bx = cx - 24f, bz = z0 + 16f;
-            Cube("BoardPostA", new Vector3(bx - 1.5f, 1.4f, bz), new Vector3(0.18f, 2.8f, 0.18f), steel);
-            Cube("BoardPostB", new Vector3(bx + 1.5f, 1.4f, bz), new Vector3(0.18f, 2.8f, 0.18f), steel);
-            Cube("RouteBoard", new Vector3(bx, 2.3f, bz), new Vector3(3.6f, 1.7f, 0.14f), board);
-            _routeText = Sign(new Vector3(bx, 2.3f, bz - 0.12f), "", BoardTextSize, Color.white);
-
-            // bus bay: painted outline and the chosen bus
-            float yx = cx + 6f, yz = z0 + 17f;
-            Cube("BayFront", new Vector3(yx, y, yz - 2.4f), new Vector3(14f, 0.03f, 0.18f), paint);
-            Cube("BayBack", new Vector3(yx, y, yz + 2.4f), new Vector3(14f, 0.03f, 0.18f), paint);
-            Cube("BayLeft", new Vector3(yx - 7f, y, yz), new Vector3(0.18f, 0.03f, 4.8f), paint);
-            Cube("BayRight", new Vector3(yx + 7f, y, yz), new Vector3(0.18f, 0.03f, 4.8f), paint);
-            Cube("BaySignPost", new Vector3(yx - 9f, 1.2f, z0 + 14f), new Vector3(0.14f, 2.4f, 0.14f), steel);
-            Cube("BaySign", new Vector3(yx - 9f, 2.6f, z0 + 14f), new Vector3(4.2f, 1.1f, 0.12f), board);
-            _busText = Sign(new Vector3(yx - 9f, 2.6f, z0 + 13.88f), "", 0.15f, Color.white);
-            if (Game.BusPrefab != null)
-            {
-                var bus = RouteScenery.Spawn(Game.BusPrefab, new Vector3(yx, y, yz), Quaternion.Euler(0f, 90f, 0f), _root);
-                _bayBus = bus.transform;
-            }
-
-            // crew board
-            float kx = cx + 26f, kz = z0 + 16f;
-            Cube("CrewPostA", new Vector3(kx - 1.5f, 1.4f, kz), new Vector3(0.18f, 2.8f, 0.18f), steel);
-            Cube("CrewPostB", new Vector3(kx + 1.5f, 1.4f, kz), new Vector3(0.18f, 2.8f, 0.18f), steel);
-            Cube("CrewBoard", new Vector3(kx, 2.3f, kz), new Vector3(3.6f, 1.7f, 0.14f), board);
-            _crewText = Sign(new Vector3(kx, 2.3f, kz - 0.12f), "", BoardTextSize, Color.white);
-
-            // dispatcher
-            float dx = cx + 40f, dz = z0 + 16f;
-            Cube("Kiosk", new Vector3(dx, 0.9f, dz), new Vector3(1.8f, 1.8f, 1.2f), steel);
-            Cube("KioskScreen", new Vector3(dx, 1.45f, dz - 0.62f), new Vector3(1.5f, 0.8f, 0.05f), board);
-            _dispatchText = Sign(new Vector3(dx, 1.45f, dz - 0.67f), "", 0.12f, Color.white);
-            Cube("KioskRoof", new Vector3(dx, 2.0f, dz), new Vector3(2.2f, 0.12f, 1.6f), paint);
+            Hall = new DepotHall();
+            Hall.Build(_root, DepotCatalog.Buses, Game.RoadMaterial, Game.BusPrefab, T);
+            _routeText = Hall.RouteText; _busText = Hall.BusText; _dispatchText = Hall.DispatchText; _crewText = Hall.CrewText;
             _root.gameObject.SetActive(false);
         }
 
-        /// <summary>The yard from the city's Vozovna zone: its outline, and its buses, shed and office as things to walk around.</summary>
-        static DepotWorld BuildWorld(CityWorld city)
+        void OnDestroy()
         {
-            var plan = city != null ? city.Plan : null;
-            var zone = plan?.Zones.FirstOrDefault(z => z.Kind == ZoneKind.BusDepot);
-            if (zone == null) return DepotWorld.Vozovna();
-            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
-            foreach (var p in zone.Outline) { x0 = Mathf.Min(x0, (float)p.X); x1 = Mathf.Max(x1, (float)p.X); z0 = Mathf.Min(z0, (float)p.Z); z1 = Mathf.Max(z1, (float)p.Z); }
-            var world = DepotWorld.Layout(new DepotWorld(x0, z0, x1, z1));
-            world.TrimTo(zone.Outline.Select(p => ((float)p.X, (float)p.Z)).ToList());
-            foreach (var item in Hubs.Plan(plan))
-            {
-                if (item.Kind != Hubs.Bus && item.Kind != Hubs.DepotShed && item.Kind != Hubs.Office) continue;
-                if (!zone.Contains(item.At)) continue;
-                bool turned = Mathf.Abs(Mathf.Repeat((float)item.Yaw, 180f) - 90f) < 1f;
-                world.AddBox((float)item.At.X, (float)item.At.Z, (float)(turned ? item.D : item.W), (float)(turned ? item.W : item.D));
-            }
-            return world;
-        }
-
-        Transform Cube(string name, Vector3 centre, Vector3 size, Color colour)
-        {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = name;
-            var collider = g.GetComponent<Collider>(); collider.enabled = false; Destroy(collider);
-            g.transform.SetParent(_root, false); g.transform.position = centre; g.transform.localScale = size;
-            var r = g.GetComponent<Renderer>(); if (Game.RoadMaterial != null) r.sharedMaterial = Game.RoadMaterial;
-            _block.Clear(); _block.SetColor("_BaseColor", colour); _block.SetColor("_Color", colour); r.SetPropertyBlock(_block);
-            return g.transform;
-        }
-
-        TextMesh Sign(Vector3 at, string text, float size, Color colour)
-        {
-            var t = new GameObject("Text").AddComponent<TextMesh>(); t.transform.SetParent(_root, false); t.transform.position = at;
-            t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.fontSize = 64; t.characterSize = size; t.fontStyle = FontStyle.Bold; t.color = colour; t.text = text;
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.font = font; t.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-            return t;
+            if (Hall != null) Hall.SetIndoor(false, null, null, null, null);       // never leave the sun off behind a destroyed depot
         }
 
         void RefreshBoards()
@@ -226,7 +158,7 @@ namespace TerribleTransit.Game
             _busText.text = T(bus.NameKey) + (bus.Placeholder ? "\n" + T("depot.placeholder") : "");
             _crewText.text = T("depot.board.crew") + "\n" + T("depot.board.crew2");
             _dispatchText.text = T("depot.board.dispatch") + "\n" + string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count);
-            if (_bayBus != null) _bayBus.localScale = new Vector3(1f, 1f, bus.BodyScaleZ);
+            Hall.ShowChosen(State.Bus);
             _shownVersion = State.Version;
         }
 
@@ -249,7 +181,15 @@ namespace TerribleTransit.Game
             if (Walking)
             {
                 Vector2 move = MoveSource != null ? MoveSource() : new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+                bool eyes = Game.FirstPerson;
+                if (eyes)
+                {
+                    Look();
+                    float r = _lookYaw * Mathf.Deg2Rad, sin = Mathf.Sin(r), cos = Mathf.Cos(r);
+                    move = new Vector2(move.x * cos + move.y * sin, -move.x * sin + move.y * cos);       // forward is where you look
+                }
                 _local = World.Step(_local, move.x, move.y, dt);
+                if (eyes) _local.Yaw = _lookYaw;
             }
             else if (_local.Moving) _local.Moving = false;
             Link?.Tick(dt, _local);
@@ -399,13 +339,15 @@ namespace TerribleTransit.Game
                 foreach (var id in _figures.Keys) if (id != Me && !Link.Others.ContainsKey(id)) _gone.Add(id);
                 foreach (var id in _gone) { if (_figures[id].Root != null) Destroy(_figures[id].Root.gameObject); _figures.Remove(id); }
             }
-            if (cam != null && Walking && !FreeCamera) FollowCamera(dt, false);
         }
 
         void Show(ulong id, float x, float z, float yaw, bool moving, bool mine, float dt, Camera cam)
         {
             if (!_figures.TryGetValue(id, out var f) || f.Root == null) _figures[id] = f = MakeFigure(id, x, z, yaw);
-            var target = new Vector3(x, 0.12f, z);
+            var target = new Vector3(x, DepotHall.Floor, z);
+            bool hidden = mine && Game.FirstPerson && !FreeCamera;       // your own body and name are not in your eyes
+            if (f.Root.gameObject.activeSelf == hidden) f.Root.gameObject.SetActive(!hidden);
+            if (hidden) { f.Root.position = new Vector3(x, DepotHall.Floor, z); return; }
             f.Root.position = mine || (target - f.Root.position).sqrMagnitude > 25f ? target : Vector3.Lerp(f.Root.position, target, 1f - Mathf.Exp(-14f * dt));
             f.Root.rotation = Quaternion.Slerp(f.Root.rotation, Quaternion.Euler(0f, yaw, 0f), 1f - Mathf.Exp(-14f * dt));
             f.Body.Tick(dt); f.Body.Set(moving ? PassengerPose.walk : PassengerPose.idle);
@@ -416,7 +358,7 @@ namespace TerribleTransit.Game
         Figure MakeFigure(ulong id, float x, float z, float yaw)
         {
             var root = new GameObject("Crew" + id).transform; root.SetParent(transform, false);
-            root.position = new Vector3(x, 0.12f, z); root.rotation = Quaternion.Euler(0f, yaw, 0f);
+            root.position = new Vector3(x, DepotHall.Floor, z); root.rotation = Quaternion.Euler(0f, yaw, 0f);
             var prefabs = Game.PassengerPrefabs; var model = prefabs[(int)(id % (ulong)prefabs.Length)];
             var body = RouteScenery.Spawn(model, root.position, root.rotation, root).GetComponent<PassengerFigure>();
             body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity; body.Dress((int)(id % 4));
@@ -429,34 +371,70 @@ namespace TerribleTransit.Game
         }
 
         // ------------------------------------------------------------ camera
-        Vector3 WantedCamera() => new Vector3(_local.X, 9.5f, _local.Z - 12f);
+        public const float LevelPitch = 4f, ChaseBack = 6f, ChaseHeight = 3.4f, CameraWallMargin = 0.5f;
 
-        void SnapCamera()
+        /// <summary>Mouse look (first person, walking): captured cursor or the right button, pitch clamped like the shift's.</summary>
+        void Look()
         {
-            var cam = Game.Camera; if (cam == null) return;
-            cam.transform.position = WantedCamera(); cam.transform.LookAt(new Vector3(_local.X, 1f, _local.Z + 4f));
+            if (Cursor.lockState == CursorLockMode.Locked || Input.GetMouseButton(1))
+            {
+                _lookYaw += Input.GetAxis("Mouse X") * 4f;
+                _lookPitch -= Input.GetAxis("Mouse Y") * 3f;
+            }
+            _lookPitch = Mathf.Clamp(_lookPitch, -DemoGame.PitchLimit, DemoGame.PitchLimit);
+            _lookYaw = Mathf.Repeat(_lookYaw + 180f, 360f) - 180f;
         }
 
-        void FollowCamera(float dt, bool snap)
+        /// <summary>The eye of the walking figure.</summary>
+        public Vector3 EyePosition => new Vector3(_local.X, DepotHall.Floor + DepotHall.EyeHeight, _local.Z);
+
+        /// <summary>Third person: behind the figure (south, the view of the bays), pulled in before a wall or an obstacle, under the roof.</summary>
+        Vector3 ChasePoint()
+        {
+            float x = _local.X, z = _local.Z, bx = x, bz = z;
+            for (int i = 1; i <= 12; i++)
+            {
+                float tz = z - ChaseBack * i / 12f;
+                if (!World.InsideWalls(x, tz, CameraWallMargin) || World.InObstacle(x, tz, 0.2f)) break;
+                bz = tz;
+            }
+            return new Vector3(bx, Mathf.Min(DepotHall.Floor + ChaseHeight, DepotHall.Floor + DepotHall.Ceiling - 0.8f), bz);
+        }
+
+        void SnapCamera() => PlaceCamera(0f, true);
+
+        void PlaceCamera(float dt, bool snap)
         {
             var cam = Game.Camera; if (cam == null) return;
-            var want = WantedCamera();
-            cam.transform.position = snap ? want : Vector3.Lerp(cam.transform.position, want, 1f - Mathf.Exp(-6f * dt));
-            cam.transform.LookAt(new Vector3(_local.X, 1f, _local.Z + 4f));
+            if (Game.FirstPerson)
+            {
+                cam.transform.SetPositionAndRotation(EyePosition, Quaternion.Euler(_lookPitch, _lookYaw, 0f));
+                cam.nearClipPlane = DemoGame.FirstPersonNear; cam.fieldOfView = DemoGame.FirstPersonFov;
+                return;
+            }
+            var want = ChasePoint();
+            var at = snap ? want : Vector3.Lerp(cam.transform.position, want, 1f - Mathf.Exp(-6f * dt));
+            // the lerp runs between points inside, but keep it inside walls and roof whatever happened before (a teleport, a free camera)
+            at.x = Mathf.Clamp(at.x, World.MinX + CameraWallMargin, World.MaxX - CameraWallMargin);
+            at.z = Mathf.Clamp(at.z, World.MinZ + CameraWallMargin, World.MaxZ - CameraWallMargin);
+            at.y = Mathf.Clamp(at.y, DepotHall.Floor + 0.5f, DepotHall.Floor + DepotHall.Ceiling - 0.8f);
+            cam.transform.position = at;
+            cam.transform.LookAt(new Vector3(_local.X, DepotHall.Floor + 1.2f, _local.Z + 3f));
+            cam.nearClipPlane = DemoGame.ChaseNear; cam.fieldOfView = DemoGame.ChaseFov;
         }
 
         void LateUpdate()
         {
             if (!Active || Game.Camera == null || FreeCamera) return;
-            if (!Walking) FollowCamera(Time.deltaTime, false);
-            Game.Camera.nearClipPlane = 0.3f; Game.Camera.fieldOfView = 60f;
+            PlaceCamera(Time.deltaTime, false);
         }
 
         // ------------------------------------------------------------ test and capture hooks
         /// <summary>Stand at a place (tests and screenshots).</summary>
         public void StandAt(DepotSpotKind kind, float dx = 0f, float dz = 0f)
         {
-            var s = World.SpotOf(kind); _local.X = s.X + dx; _local.Z = s.Z + dz; _local.Moving = false; SnapCamera();
+            var s = World.SpotOf(kind); _local.X = s.X + dx; _local.Z = s.Z + dz; _local.Moving = false;
+            _lookYaw = s.Facing; _lookPitch = 12f; _local.Yaw = s.Facing; SnapCamera();
         }
 
         public void Teleport(float x, float z) { _local.X = x; _local.Z = z; _local.Moving = false; SnapCamera(); }

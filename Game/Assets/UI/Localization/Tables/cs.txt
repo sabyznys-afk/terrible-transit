@@ -277,3 +277,5 @@ menu.lobby.depot = Zpět do vozovny
 menu.settings.camera_mode = Pohled kamery
 menu.settings.camera_first = Z první osoby
 menu.settings.camera_third = Ze třetí osoby
+depot.hall.desk = PŘEPÁŽKA DOPRAVCE
+depot.hall.bay = STÁNÍ {0}

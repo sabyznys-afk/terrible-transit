@@ -881,8 +881,8 @@ namespace TerribleTransit.Game
         /// <summary>Eye height above the feet for the station this player mans (null: walking), from the bus layout JSON.</summary>
         public float EyeHeight(StationId? station) => CrewWorld.Layout.EyeOf(station?.ToString());
 
-        /// <summary>The mouse is captured and hidden: first person, in the shift, no menu open, window focused.</summary>
-        public bool WantsCursorLock => FirstPerson && Bus != null && !InDepot && (Menu == null || !Menu.Open) && Application.isFocused;
+        /// <summary>The mouse is captured and hidden: first person, in the shift, no menu open, window focused; in the depot hall while walking in first person (DepotController decides).</summary>
+        public bool WantsCursorLock => InDepot ? Depot.WantsCursorLock : FirstPerson && Bus != null && (Menu == null || !Menu.Open) && Application.isFocused;
 
         void UpdateCursor()
         {

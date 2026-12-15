@@ -277,3 +277,5 @@ menu.lobby.depot = Back to the depot
 menu.settings.camera_mode = Camera view
 menu.settings.camera_first = First person
 menu.settings.camera_third = Third person
+depot.hall.desk = CARRIER DESK
+depot.hall.bay = BAY {0}

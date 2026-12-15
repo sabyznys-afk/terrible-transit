@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace TerribleTransit.Game
 {
-    /// <summary>Documentation captures of the depot from the built game: -ttDepotShots folder. Walks the yard, opens each list, starts the shift, then quits.</summary>
+    /// <summary>Documentation captures of the depot from the built game: -ttDepotShots folder. Walks the hall (eyes, chase, overview), opens each list, starts the shift, then quits.</summary>
     public sealed class DepotShots : MonoBehaviour
     {
         public DemoGame Game; public string Folder;
@@ -26,9 +26,18 @@ namespace TerribleTransit.Game
             for (int i = 0; i < 20; i++) yield return null;
             yield return Capture("depot_arrival");
 
-            depot.FreeCamera = true;                              // a high view of the apron with the four places
+            bool firstPerson = Game.FirstPerson;                  // through the eyes at the spawn, looking at the parked buses
+            if (!firstPerson) Game.SetFirstPerson(true);
+            for (int i = 0; i < 6; i++) yield return null;
+            yield return Capture("depot_first_person");
+            Game.SetFirstPerson(false); for (int i = 0; i < 20; i++) yield return null;
+            yield return Capture("depot_third_person");
+            Game.SetFirstPerson(firstPerson);
+
+            depot.FreeCamera = true;                              // the inside of the hall from a high corner above the desk
             var c = Game.Camera.transform; var w = depot.World;
-            c.position = new Vector3(w.CentreX + 8f, 26f, w.MinZ - 18f); c.LookAt(new Vector3(w.CentreX + 8f, 0f, w.MinZ + 16f));
+            Game.Camera.fieldOfView = 70f; Game.Camera.nearClipPlane = 0.1f;
+            c.position = new Vector3(w.MinX + 2f, DepotHall.Floor + 7.2f, w.MinZ + 1.5f); c.LookAt(new Vector3(w.CentreX + 6f, 0f, w.MinZ + 18f));
             for (int i = 0; i < 6; i++) yield return null;
             yield return Capture("depot_overview");
             depot.FreeCamera = false;

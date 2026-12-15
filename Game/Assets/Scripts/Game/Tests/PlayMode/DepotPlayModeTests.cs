@@ -87,7 +87,10 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Until(() => depot.Local.Z > before.Z + 2f, "the body walks");
             depot.MoveSource = null; yield return null;
             Assert.IsTrue(game.Depot.World.IsFree(depot.Local.X, depot.Local.Z));
-            Assert.Less(Vector3.Distance(game.Camera.transform.position, new Vector3(depot.Local.X, 9.5f, depot.Local.Z - 12f)), 20f);
+            // the hall camera: at the eyes in first person, a short chase behind in third; inside the hall either way
+            var camAt = game.Camera.transform.position;
+            Assert.Less(new Vector2(camAt.x - depot.Local.X, camAt.z - depot.Local.Z).magnitude, DepotController.ChaseBack + 3f, "the camera stays with the walker");
+            Assert.IsTrue(depot.Hall.Bounds.Contains(camAt), "the camera is inside the hall");
 
             // the route board: the express (line 3), the bus bay: the minibus placeholder
             depot.StandAt(DepotSpotKind.RouteBoard); yield return null;
@@ -202,6 +205,144 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Until(() => host.Depot.State.Count == 1 && host.Depot.State.CanStart, "the host can go alone");
             Assert.IsFalse(client.InDepot, "the one who left is out of the depot");
             host.Net.Leave();
+        }
+
+        static IEnumerator Solo(DemoGame game)
+        {
+            game.Depot.Enabled = true;
+            game.Menu.Flow.ShowFromSession(Screen.Title); yield return null;
+            Choose(game, "solo"); yield return null; yield return null;
+            Assert.IsTrue(game.InDepot);
+        }
+
+        static bool Inside(Bounds outer, Bounds inner) => outer.Contains(inner.min) && outer.Contains(inner.max);
+
+        [UnityTest] public IEnumerator The_Hall_Has_Bounds_A_Desk_And_Parked_Buses_Inside()
+        {
+            yield return Load(1);
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            yield return Solo(game);
+            var hall = game.Depot.Hall; var world = game.Depot.World;
+            Assert.IsNotNull(hall); Assert.IsNotNull(hall.Root); Assert.IsTrue(hall.Root.gameObject.activeInHierarchy);
+            Assert.AreEqual(DepotHall.Width, hall.Bounds.size.x, 0.01f); Assert.AreEqual(DepotHall.Depth, hall.Bounds.size.z, 0.01f);
+            Assert.AreEqual(DepotHall.Ceiling, hall.Bounds.size.y, 0.01f);
+            Assert.AreEqual(world.MinX, hall.Bounds.min.x, 0.01f); Assert.AreEqual(world.MaxZ, hall.Bounds.max.z, 0.01f);
+            Assert.IsTrue(Inside(hall.Bounds, hall.Desk), "the desk stands inside");
+            Assert.GreaterOrEqual(hall.Buses.Count, 3, "at least three parked buses");
+            foreach (var bus in hall.Buses)
+            {
+                Assert.IsTrue(Inside(hall.Bounds, bus), "a parked bus stands inside");
+                Assert.IsFalse(world.IsFree(bus.center.x, bus.center.z), "nobody stands in a bus");
+            }
+            Assert.IsFalse(world.IsFree(hall.Desk.center.x, hall.Desk.center.z), "nobody stands in the desk");
+            foreach (var spot in world.Spots) Assert.IsTrue(world.IsFree(spot.X, spot.Z), spot.Kind + " can be reached");
+            Assert.LessOrEqual(hall.DrawGroups, 24, "the static hall is combined per colour");
+        }
+
+        [UnityTest] public IEnumerator First_Person_Camera_Is_At_Eye_Height_Inside_The_Hall()
+        {
+            yield return Load(1);
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            yield return Solo(game);
+            bool was = game.FirstPerson;
+            game.SetFirstPerson(true); yield return null; yield return null;
+            var depot = game.Depot; var cam = game.Camera;
+            Assert.AreEqual(DepotHall.Floor + DepotHall.EyeHeight, cam.transform.position.y, 0.01f);
+            Assert.AreEqual(depot.Local.X, cam.transform.position.x, 0.01f); Assert.AreEqual(depot.Local.Z, cam.transform.position.z, 0.01f);
+            Assert.IsTrue(depot.Hall.Bounds.Contains(cam.transform.position));
+            Assert.AreEqual(DemoGame.FirstPersonNear, cam.nearClipPlane, 1e-4f); Assert.AreEqual(DemoGame.FirstPersonFov, cam.fieldOfView, 1e-3f);
+            Assert.LessOrEqual(Mathf.Abs(depot.LookPitch), DemoGame.PitchLimit);
+            var own = depot.transform.Find("Crew" + depot.Me);
+            Assert.IsTrue(own == null || !own.gameObject.activeSelf, "your own figure and name tag are not in your eyes");
+
+            // standing at the desk faces it; walking forward then goes towards the desk (south), not north
+            depot.StandAt(DepotSpotKind.RouteBoard); yield return null;
+            Assert.AreEqual(180f, Mathf.Abs(depot.LookYaw), 0.01f);
+            float z = depot.Local.Z; depot.MoveSource = () => new Vector2(0f, 1f);
+            yield return new WaitForSeconds(0.3f);
+            depot.MoveSource = null;
+            Assert.Less(depot.Local.Z, z + 0.01f, "forward is where you look");
+
+            game.SetFirstPerson(false); yield return null; yield return null;
+            Assert.IsTrue(depot.Hall.Bounds.Contains(cam.transform.position), "the chase camera stays inside too");
+            Assert.LessOrEqual(cam.transform.position.y, DepotHall.Floor + DepotHall.Ceiling - 0.5f, "under the roof");
+            game.SetFirstPerson(was);
+        }
+
+        [UnityTest] public IEnumerator A_Walker_Cannot_Leave_The_Hall_Or_Enter_A_Bus()
+        {
+            yield return Load(1);
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            yield return Solo(game);
+            bool was = game.FirstPerson; game.SetFirstPerson(false); yield return null;      // world-relative keys
+            var depot = game.Depot; var world = depot.World; var hall = depot.Hall;
+
+            // straight at the nearest parked bus from the south
+            var bus = hall.Buses[1];
+            depot.Teleport(bus.center.x, bus.min.z - 3f);
+            depot.MoveSource = () => new Vector2(0f, 1f);
+            yield return new WaitForSeconds(1.5f);
+            Assert.Less(depot.Local.Z, bus.min.z, "stopped at the bus");
+            // into the south-west corner, then out through the north doors
+            depot.MoveSource = () => new Vector2(-1f, -1f);
+            yield return new WaitForSeconds(2f);
+            Assert.Greater(depot.Local.X, world.MinX); Assert.Greater(depot.Local.Z, world.MinZ);
+            depot.Teleport(world.CentreX - 2.5f, world.MinZ + 11f);          // the aisle between two bays
+            depot.MoveSource = () => new Vector2(0f, 1f);
+            yield return new WaitForSeconds(6f);
+            depot.MoveSource = null;
+            Assert.Less(depot.Local.Z, world.MaxZ, "the doors stay shut");
+            Assert.IsTrue(hall.Bounds.Contains(new Vector3(depot.Local.X, 1f, depot.Local.Z)));
+
+            // pure: a long walk in every direction never ends in a wall or a bus
+            for (int dir = 0; dir < 8; dir++)
+            {
+                float a = dir * Mathf.PI / 4f; var body = new DepotBody { X = world.Spawn(0).x, Z = world.Spawn(0).z };
+                for (int i = 0; i < 1500; i++)
+                {
+                    body = world.Step(body, Mathf.Sin(a), Mathf.Cos(a), 0.02f);
+                    Assert.IsTrue(world.InsideWalls(body.X, body.Z, 0f), "inside the walls");
+                    foreach (var b in hall.Buses) Assert.IsFalse(b.Contains(new Vector3(body.X, b.center.y, body.Z)), "not in a bus");
+                }
+            }
+            game.SetFirstPerson(was);
+        }
+
+        [UnityTest] public IEnumerator Inside_The_Sun_And_Clouds_Are_Off_And_Back_After_The_Shift_Starts()
+        {
+            yield return Load(1);
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            bool sunBefore = game.Weather != null && game.Weather.Sun != null && game.Weather.Sun.enabled;
+            bool cloudsBefore = game.Clouds != null && game.Clouds.gameObject.activeSelf;
+            bool cityBefore = game.City != null && game.City.gameObject.activeSelf;
+            float far = game.Camera.farClipPlane;
+            yield return Solo(game);
+            yield return null;
+            if (game.Weather != null && game.Weather.Sun != null) Assert.IsFalse(game.Weather.Sun.enabled, "no sun through the roof");
+            if (game.Clouds != null) Assert.IsFalse(game.Clouds.gameObject.activeInHierarchy, "no clouds inside");
+            if (game.City != null) Assert.IsFalse(game.City.gameObject.activeInHierarchy, "the city waits outside");
+            Assert.AreEqual(DepotHall.IndoorFarPlane, game.Camera.farClipPlane, 0.01f);
+            Assert.IsTrue(game.Depot.Hall.Inside);
+
+            Assert.IsTrue(game.Depot.StartShift()); yield return null; yield return null;
+            Assert.IsFalse(game.InDepot); Assert.IsFalse(game.Depot.Hall.Inside);
+            if (game.Weather != null && game.Weather.Sun != null) Assert.AreEqual(sunBefore, game.Weather.Sun.enabled, "the sun is back");
+            if (game.Clouds != null) Assert.AreEqual(cloudsBefore, game.Clouds.gameObject.activeSelf, "the clouds are back");
+            if (game.City != null) Assert.AreEqual(cityBefore, game.City.gameObject.activeSelf, "the city is back");
+            Assert.AreEqual(far, game.Camera.farClipPlane, 0.01f);
+        }
+
+        [UnityTest] public IEnumerator The_Hall_Has_At_Most_Six_Lights_Without_Shadows()
+        {
+            yield return Load(1);
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            yield return Solo(game);
+            var lights = game.Depot.Hall.Root.GetComponentsInChildren<Light>();
+            Assert.Greater(lights.Length, 0, "the hall is lit");
+            Assert.LessOrEqual(lights.Length, DepotHall.MaxLights);
+            Assert.AreEqual(lights.Length, game.Depot.Hall.LightCount);
+            int shadowed = 0; foreach (var l in lights) if (l.shadows != LightShadows.None) shadowed++;
+            Assert.LessOrEqual(shadowed, 1);
         }
 
         // screenshot of the yard with its overlay (the depot canvas is drawn by the camera for the shot)
