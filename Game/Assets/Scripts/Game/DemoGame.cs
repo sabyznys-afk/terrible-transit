@@ -29,6 +29,9 @@ namespace TerribleTransit.Game
         /// <summary>Far enough for the outer mountain ring from either end of the city.</summary>
         public const float FarPlaneM = 6500f;
         public ToyboxWeather Weather { get; private set; }
+        public ToyboxClouds Clouds { get; private set; }
+        /// <summary>Minutes one in-game day takes while playing (assumed; 0 keeps the sun still).</summary>
+        public float DayMinutes = 12f;
         public TextAsset BusLayoutData;                 // the shared geometry of the bus (DR-0004)
         public float SpeedLimitMps = 13.9f;   // 50 km/h, PROVISIONAL
 
@@ -167,6 +170,9 @@ namespace TerribleTransit.Game
             var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional;
             // one weather system: light, sky, haze, rain, wetness and grading (-ttWeather NAME, F5-F10)
             Weather = ToyboxWeather.CreateRuntime(transform, sun, Camera, ToyboxSkyMaterial, ToyboxRainMaterial, ToyboxSplashMaterial, ToyboxGradeProfile, ToyboxWeather.Requested());
+            Clouds = ToyboxClouds.Create(transform, Weather, Camera != null ? Camera.transform : null);
+            // a played shift has a moving sun: one day in DayMinutes (not for tests, screenshots or any -tt run, which keep their chosen look)
+            if (!Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(x => x.StartsWith("-tt")) && DayMinutes > 0f) Weather.StartDay(DayMinutes * 60f, 0.36f);
 
             Hud = DriverHudView.Create(_loc);
             Hud.Compact = true;      // the shift panels show the next stop
@@ -721,6 +727,7 @@ namespace TerribleTransit.Game
             float speed = View.SpeedKph / 3.6f; LateralAccel = speed * _seenYawRate + _seenALat;
             Suspension.Scale = Settings.SteadyCamera ? 0.35f : 1f;
             Suspension.Step(dt, View.Lurch, LateralAccel);
+            Suspension.Speed = speed; Suspension.Tick(dt);
             _tilt = Suspension.Tilt;
             BusVisual.rotation = BusVisual.rotation * _tilt;
         }
@@ -746,6 +753,7 @@ namespace TerribleTransit.Game
             }
             RideOnSprings();
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
+            BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
             if (Replica) SayBagChangesFromView();

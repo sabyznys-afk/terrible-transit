@@ -126,7 +126,24 @@ Shader "TerribleTransit/Toybox"
                     // walls are a little grubby where the street splashes them
                     float foot = saturate(1.0 - positionWS.y / 1.3) * (abs(n.y) < 0.5 ? 1.0 : 0.0);
                     s.albedo *= 1.0 - foot * (0.1 + 0.08 * blotch);
-                    s.normal = TT_Bump(positionWS, n, TT_FilteredNoise3(positionWS * 14.0), 0.0035);
+                    // relief in layers: the wall sways over metres, dents over decimetres, plaster grain on top
+                    float sway = TT_FilteredNoise3(positionWS * 0.9 + 11.3);
+                    float dent = TT_FilteredNoise3(positionWS * 3.4 + 4.1);
+                    float height = 0.045 * sway + 0.010 * dent + 0.0035 * TT_FilteredNoise3(positionWS * 14.0);
+                    // plaster has come off in patches: a recessed step with the brick showing, mostly low on the wall
+                    if (abs(n.y) < 0.5)
+                    {
+                        float patchNoise = TT_FilteredNoise3(positionWS * 1.25 + 7.7);
+                        float low = 0.55 + 0.45 * saturate(1.6 - positionWS.y / 5.0);
+                        float chip = smoothstep(0.7, 0.74, patchNoise * low + 0.02 * sway);
+                        float2 c = TT_Courses(TT_Planar(positionWS, n), float2(0.30, 0.10), 0.007);
+                        half3 brickShade = half3(0.55, 0.27, 0.2) * (0.8 + 0.4 * c.y);
+                        half3 under = lerp(brickShade * 0.55 + half3(0.22, 0.2, 0.18), brickShade, c.x);
+                        s.albedo = lerp(s.albedo, under, chip);
+                        s.smoothness = lerp(s.smoothness, 0.1, chip);
+                        height += chip * (-0.03 + 0.004 * c.x);
+                    }
+                    s.normal = TT_Bump(positionWS, n, height, 1.0);
                 }
                 else if (family == 3)
                 {
@@ -194,7 +211,7 @@ Shader "TerribleTransit/Toybox"
                     s.albedo *= 0.92 + 0.16 * TT_FilteredNoise3(positionWS * 0.3);
                     s.smoothness = brick ? 0.1 : 0.16;
                     s.porosity = lerp(0.95, 0.72, c.x);
-                    s.normal = TT_Bump(positionWS, n, c.x, brick ? 0.007 : 0.005);
+                    s.normal = TT_Bump(positionWS, n, c.x, brick ? 0.014 : 0.008);
                 }
                 else if (family == 10)
                 {

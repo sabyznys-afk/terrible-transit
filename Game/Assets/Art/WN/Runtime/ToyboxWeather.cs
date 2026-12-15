@@ -116,6 +116,19 @@ namespace TerribleTransit.WN
 
         public string CurrentName => Presets[Current].Name;
 
+        /// <summary>Length of one day in seconds; 0 keeps the chosen preset still. F5-F10 or <see cref="Apply(int)"/> stop the cycle.</summary>
+        public float DayLengthSeconds;
+        /// <summary>Where the day is: 0 midnight, 0.25 sunrise, 0.5 noon, 0.75 sunset.</summary>
+        [Range(0f, 1f)] public float TimeOfDay = 0.42f;
+        /// <summary>Freezes the clock (stills) while the sun stays where the time puts it.</summary>
+        public bool ClockStopped;
+        WeatherPreset _live;
+        float _probeClock;
+        WeatherPreset Cur => _live ?? Presets[Current];
+        public bool CycleOn => DayLengthSeconds > 0f;
+        /// <summary>The look in force right now (a preset, or the blend the day cycle has made).</summary>
+        public WeatherPreset Look => Cur;
+
         public void Apply(string name)
         {
             var i = Array.FindIndex(Presets, p => p.Name == name);
@@ -126,7 +139,13 @@ namespace TerribleTransit.WN
         public void Apply(int index)
         {
             Current = Mathf.Clamp(index, 0, Presets.Length - 1);
-            var p = Presets[Current];
+            DayLengthSeconds = 0f; _live = null;
+            ApplyCurrent(true);
+        }
+
+        void ApplyCurrent(bool reflections)
+        {
+            var p = Cur;
             var toSun = Quaternion.Euler(p.SunAngle.x, p.SunAngle.y, 0f) * Vector3.back;
             if (Sun != null)
             {
@@ -155,13 +174,59 @@ namespace TerribleTransit.WN
             SetEmission(_rain, 2600f * p.Rain);
             SetEmission(_splash, 420f * p.Rain);
             foreach (var spray in _spray) SetEmission(spray, p.Wetness > 0.5f ? Mathf.Clamp01(SpraySpeed / 10f) * 90f : 0f);
+            if (!reflections) return;
             if (Probe != null) Probe.RenderProbe();
             else if (Application.isPlaying) DynamicGI.UpdateEnvironment();      // reflections follow the sky
         }
 
+        /// <summary>Starts a moving day: the sun crosses the sky, light and sky colours follow it through dusk and night.</summary>
+        public void StartDay(float lengthSeconds, float timeOfDay)
+        {
+            DayLengthSeconds = Mathf.Max(0f, lengthSeconds); TimeOfDay = Mathf.Repeat(timeOfDay, 1f);
+            if (DayLengthSeconds > 0f) { UpdateDay(); ApplyCurrent(true); }
+        }
+
+        static readonly System.Reflection.FieldInfo[] BlendFields = Array.FindAll(typeof(WeatherPreset).GetFields(),
+            f => f.FieldType == typeof(float) || f.FieldType == typeof(Color));
+
+        WeatherPreset Preset(string name) => Array.Find(Presets, p => p.Name == name) ?? Presets[0];
+
+        /// <summary>The look at a point of the day: night, golden hour and sunny blended by the sun's height.</summary>
+        public WeatherPreset DayLook(float time)
+        {
+            var phase = (time - 0.25f) * 2f * Mathf.PI;
+            var elevation = 58f * Mathf.Sin(phase);                       // degrees above the horizon (negative: night)
+            var sunny = Preset("sunny"); var gold = Preset("golden_hour"); var night = Preset("night");
+            WeatherPreset a, b; float k;
+            if (elevation <= -6f) { a = night; b = night; k = 0f; }
+            else if (elevation < 8f) { a = night; b = gold; k = Mathf.SmoothStep(0f, 1f, (elevation + 6f) / 14f); }
+            else { a = gold; b = sunny; k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((elevation - 8f) / 32f)); }
+            var look = new WeatherPreset { Name = "day" };
+            foreach (var f in BlendFields)
+            {
+                if (f.FieldType == typeof(float)) f.SetValue(look, Mathf.Lerp((float)f.GetValue(a), (float)f.GetValue(b), k));
+                else f.SetValue(look, Color.Lerp((Color)f.GetValue(a), (Color)f.GetValue(b), k));
+            }
+            // the sun (or at night the moon) walks one arc: east to west, the moon over the night
+            var heading = Mathf.Repeat(70f + 190f * Mathf.InverseLerp(0.22f, 0.78f, time), 360f);
+            var nightFraction = Mathf.Clamp01((time >= 0.5f ? time - 0.75f : time + 0.25f) / 0.5f);       // 0..1 across the night
+            var moon = new Vector2(10f + 32f * Mathf.Sin(nightFraction * Mathf.PI), 250f - 150f * nightFraction);
+            var sun = new Vector2(Mathf.Max(elevation, 2.5f), heading);
+            if (elevation <= -6f) look.SunAngle = moon;
+            else if (elevation < 8f) look.SunAngle = new Vector2(Mathf.Lerp(moon.x, sun.x, k), Mathf.LerpAngle(moon.y, sun.y, k));
+            else look.SunAngle = sun;
+            return look;
+        }
+
+        void UpdateDay()
+        {
+            if (!ClockStopped && DayLengthSeconds > 0f) TimeOfDay = Mathf.Repeat(TimeOfDay + Time.deltaTime / DayLengthSeconds, 1f);
+            _live = DayLook(TimeOfDay);
+        }
+
         public void PushGlobals()
         {
-            var p = Presets[Current];
+            var p = Cur;
             Shader.SetGlobalFloat("_TT_Wetness", p.Wetness);
             Shader.SetGlobalFloat("_TT_Puddles", p.Puddles);
             Shader.SetGlobalFloat("_TT_Rain", p.Rain);
@@ -217,7 +282,7 @@ namespace TerribleTransit.WN
         void EnqueueShafts(ScriptableRenderContext context, Camera camera)
         {
             if (!SunShafts || camera.cameraType != CameraType.Game) return;
-            var p = Presets[Current];
+            var p = Cur;
             if (p.Shafts <= 0f || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)) return;
             var data = camera.GetUniversalAdditionalCameraData();
             if (data.renderType != CameraRenderType.Base) return;
@@ -250,6 +315,14 @@ namespace TerribleTransit.WN
 
         void LateUpdate()
         {
+            if (CycleOn)
+            {
+                UpdateDay();
+                _probeClock += Time.deltaTime;
+                var reflect = _probeClock > 4f;                 // reflections are the costly part: every few seconds
+                if (reflect) _probeClock = 0f;
+                ApplyCurrent(reflect);
+            }
             PushGlobals();                                  // shelters move with the bus
             FollowCamera(Target != null ? Target : Camera.main);
         }
@@ -280,6 +353,19 @@ namespace TerribleTransit.WN
             if (e.type != EventType.KeyDown) return;
             var i = e.keyCode - FirstKey;
             if (i >= 0 && i < Presets.Length) Apply(i);
+        }
+
+        /// <summary>-ttDayCycle SECONDS makes the day move (default start 0.42); -ttTimeOfDay 0..1 fixes it for stills. Returns false when neither is given.</summary>
+        public static bool RequestedDay(out float length, out float time, out bool stopped)
+        {
+            length = 0f; time = 0.42f; stopped = false;
+            var args = Environment.GetCommandLineArgs();
+            for (var i = 0; i + 1 < args.Length; i++)
+            {
+                if (args[i] == "-ttDayCycle" && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var l)) length = l;
+                if (args[i] == "-ttTimeOfDay" && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var t)) { time = t; stopped = true; if (length <= 0f) length = 1f; }
+            }
+            return length > 0f;
         }
 
         /// <summary>The preset asked for with -ttWeather NAME; "sunny" without it or for an unknown name.</summary>
@@ -325,6 +411,7 @@ namespace TerribleTransit.WN
             weather.BuildEffects();
             weather.Current = Mathf.Max(0, Array.FindIndex(weather.Presets, p => p.Name == preset));
             go.SetActive(true);
+            if (RequestedDay(out var dayLength, out var dayTime, out var stopped)) { weather.ClockStopped = stopped; weather.StartDay(dayLength, dayTime); }
             return weather;
         }
 

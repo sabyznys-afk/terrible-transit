@@ -226,6 +226,10 @@ namespace TerribleTransit.Game
             Near(views, "sign_shop", SignKind.ShopFront, 8f);
             Near(views, "sign_wayfinder", SignKind.Wayfinder, 5f);
             Expansion(views);
+            views.Add(Street("relief_street_a", 300f)); views.Add(Street("relief_street_b", 900f));
+            var only = Environment.GetCommandLineArgs();
+            var at = Array.IndexOf(only, "-ttCityViews");              // -ttCityViews a,b,c: only these views (the long list takes minutes)
+            if (at >= 0 && at + 1 < only.Length) { var keep = new HashSet<string>(only[at + 1].Split(',')); views.RemoveAll(v => !keep.Contains(v.Name)); }
 
             Game.Camera.enabled = false;
             var camera = new GameObject("ShotCamera", typeof(Camera)).GetComponent<Camera>();

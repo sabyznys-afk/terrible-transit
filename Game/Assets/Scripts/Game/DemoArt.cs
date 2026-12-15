@@ -9,7 +9,16 @@ namespace TerribleTransit.Game
         sealed class Leaf { public Transform Part; public Quaternion Rest; public float Swing; }
         sealed class Wheel { public Transform Part; public Quaternion Rest; }
         readonly List<Wheel> _wheels = new List<Wheel>();
-        float _rolled;
+        readonly List<Wheel> _steered = new List<Wheel>();
+        readonly List<Renderer> _tailLamps = new List<Renderer>(), _headLamps = new List<Renderer>();
+        readonly MaterialPropertyBlock _lampBlock = new MaterialPropertyBlock();
+        float _rolled, _brake, _steerDeg;
+        /// <summary>Front-wheel angle now, degrees (positive: to the right).</summary>
+        public float SteerAngle => _steerDeg;
+        /// <summary>Brake-light strength 0..1 as drawn.</summary>
+        public float BrakeLight => _brake;
+        /// <summary>Wheelbase used to turn the route's yaw rate into a front-wheel angle (assumed from the 14.5 m model).</summary>
+        public const float Wheelbase = 7.4f, MaxSteer = 32f;
         /// <summary>Tyre radius used to turn the wheels with the ground speed (assumed, not read from the model).</summary>
         public const float WheelRadius = 0.5f;
         public int WheelCount => _wheels.Count;
@@ -102,7 +111,16 @@ namespace TerribleTransit.Game
                     { _lid.Add(r); r.enabled = false; }
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("wheel_") && (t.name.EndsWith("_tyre") || t.name.EndsWith("_rim")))
-                    _wheels.Add(new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation });
+                {
+                    var wheel = new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation };
+                    _wheels.Add(wheel);
+                    if (t.name.StartsWith("wheel_f")) _steered.Add(wheel);          // fl and fr steer
+                }
+            foreach (var r in Root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.name == "tail_light_left" || r.name == "tail_light_right") _tailLamps.Add(r);
+                else if (r.name == "headlight_left" || r.name == "headlight_right") _headLamps.Add(r);
+            }
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))
                     _leaves.Add(new Leaf { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Swing = t.name.Contains("_leaf_a") ? 90f : -90f });
@@ -112,7 +130,29 @@ namespace TerribleTransit.Game
         public void Roll(float speedMps, float dt)
         {
             _rolled = Mathf.Repeat(_rolled + speedMps / WheelRadius * dt, Mathf.PI * 2f);
-            foreach (var w in _wheels) w.Part.rotation = Root.rotation * Quaternion.AngleAxis(_rolled * Mathf.Rad2Deg, Vector3.right) * w.Rest;
+            foreach (var w in _wheels)
+            {
+                var steer = _steered.Contains(w) ? Quaternion.Euler(0f, _steerDeg, 0f) : Quaternion.identity;
+                w.Part.rotation = Root.rotation * steer * Quaternion.AngleAxis(_rolled * Mathf.Rad2Deg, Vector3.right) * w.Rest;
+            }
+        }
+
+        /// <summary>
+        /// Front wheels follow the route's turn (Ackermann: angle = atan(wheelbase x yaw rate / speed)), brake lights come on with the braking
+        /// the riders feel, and head and tail lamps glow as the light fades. Presentation of the real motion, changes no gameplay.
+        /// </summary>
+        public void Alive(float speedMps, float yawRate, float longAccel, float night, float dt)
+        {
+            float target = speedMps > 0.5f ? Mathf.Clamp(Mathf.Atan(Wheelbase * yawRate / speedMps) * Mathf.Rad2Deg, -MaxSteer, MaxSteer) : 0f;
+            _steerDeg = Mathf.MoveTowards(_steerDeg, target, 140f * dt);
+            float braking = Mathf.Clamp01((-longAccel - 0.4f) / 1.2f);
+            _brake = Mathf.MoveTowards(_brake, braking, dt * 8f);
+            float tail = 0.5f + 1.6f * night + 3.2f * _brake;                       // above 1 reads as a glowing material in the Toybox shader
+            float head = 1.05f + 2.6f * night;
+            var tailColour = new Color(1f, 0.07f, 0.05f) * tail; tailColour.a = 1f;
+            var headColour = new Color(1f, 0.93f, 0.75f) * head; headColour.a = 1f;
+            foreach (var r in _tailLamps) { _lampBlock.SetColor("_EmissionColor", tailColour); r.SetPropertyBlock(_lampBlock); }
+            foreach (var r in _headLamps) { _lampBlock.SetColor("_EmissionColor", headColour); r.SetPropertyBlock(_lampBlock); }
         }
 
         public void SetDoors(bool open, float dt)

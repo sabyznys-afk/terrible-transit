@@ -40,9 +40,28 @@ namespace TerribleTransit.Game
             }
         }
 
-        public void Reset() { Pitch = Roll = PitchRate = RollRate = 0f; }
+        public void Reset() { Pitch = Roll = PitchRate = RollRate = 0f; _clock = 0f; }
+
+        /// <summary>Engine shudder at a standstill: degrees, and its two beat rates in Hz (a four-stroke idle near 11 Hz, assumed). Fades out above walking pace.</summary>
+        public const float IdleShakeDegrees = 0.035f, IdleHzA = 11.3f, IdleHzB = 7.9f;
+        float _clock;
+        /// <summary>Speed in m/s for the idle shudder.</summary>
+        public float Speed;
+        public float IdleAmount => Mathf.Clamp01(1f - Speed / 3f) * Scale;
+
+        /// <summary>Call every frame with the frame time so the shudder keeps running.</summary>
+        public void Tick(float dt) { _clock += dt; }
 
         /// <summary>The tilt to put on top of the bus's pose.</summary>
-        public Quaternion Tilt => Quaternion.Euler(Pitch, 0f, Roll);
+        public Quaternion Tilt
+        {
+            get
+            {
+                float k = IdleAmount * IdleShakeDegrees;
+                float p = k * (Mathf.Sin(_clock * IdleHzA * 2f * Mathf.PI) + 0.5f * Mathf.Sin(_clock * IdleHzB * 2f * Mathf.PI + 1.3f));
+                float r = k * 0.6f * Mathf.Sin(_clock * IdleHzB * 2f * Mathf.PI);
+                return Quaternion.Euler(Pitch + p, 0f, Roll + r);
+            }
+        }
     }
 }
