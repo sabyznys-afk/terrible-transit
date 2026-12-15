@@ -110,6 +110,7 @@ namespace TerribleTransit.Game
             {
                 if (session != Session) return;
                 if (now == SessionState.Lobby && !session.IsHost) { _message = ""; _back = null; if (_automated) session.SetReady(true); }
+                if (now == SessionState.Lobby) Game.Depot?.EnterSession(session);       // the lobby is the depot (a no-op in automated runs)
                 if (now == SessionState.InShift) Begin();
                 if (now == SessionState.HostLost)
                 {
@@ -126,14 +127,18 @@ namespace TerribleTransit.Game
         public bool StartShift()
         {
             if (Session == null || !Session.IsHost) return false;
+            var depot = Game.Depot; bool inDepot = depot != null && depot.Active;
+            if (inDepot && !depot.State.CanStart) { _message = Game.Text(DepotController.WhyKey(depot.State.Check)); depot.Screen.Say(_message); return false; }
             Session.SetReady(true);
-            var r = Session.StartShift(new ShiftStartParams { ShiftSeed = 1, Bus = BusType.CityBus });
+            var r = Session.StartShift(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = BusType.CityBus });
             if (!r.IsOk) _message = r.Detail;
             return r.IsOk;
         }
 
         void Begin()
         {
+            Game.ApplyShiftParams(Session.LastShift);        // the bus and the line the host chose in the depot (a default shift: city bus, full line)
+            Game.Depot?.Exit();
             Game.Restart();
             Link = new CrewLink(Session, Game);
             if (Session.IsHost) Game.AssignStations(Lobby.Picks);

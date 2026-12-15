@@ -25,7 +25,17 @@ namespace TerribleTransit.Game
         /// <summary>The menu over a running shift (Esc).</summary>
         public bool Paused { get; private set; }
         /// <summary>A menu is on screen.</summary>
-        public bool Open => Flow.Current != Screen.InShift || Paused;
+        public bool Open => !DepotWalking && (Flow.Current != Screen.InShift || Paused);
+        /// <summary>The player is walking about the depot (G08) and no menu is over it.</summary>
+        public bool DepotWalking => _game != null && _game.InDepot && !_depotMenu;
+        bool _depotMenu;
+        /// <summary>Open the menu over the depot: the pause menu alone, the lobby (crew board) in a session.</summary>
+        public void OpenOverDepot()
+        {
+            if (!_game.InDepot) return;
+            _depotMenu = true; _dirty = true;
+            if (Flow.Current == Screen.InShift) { Paused = true; Flow.ShowFromSession(Screen.InShift); }
+        }
         /// <summary>The shift itself is on screen (not a menu page), so its sounds may play.</summary>
         public bool OnShiftScreen => Flow.Current == Screen.InShift;
         /// <summary>Game keys are for the menu: it is open, or it was closed by a key press this very frame.</summary>
@@ -94,7 +104,7 @@ namespace TerribleTransit.Game
         {
             var s = _game.Settings;
             Flow.Define(Screen.Title,
-                MenuFlow.A("solo", "menu.title.solo", () => { _game.Restart(); Paused = false; Flow.ShowFromSession(Screen.InShift); }),
+                MenuFlow.A("solo", "menu.title.solo", () => { _game.Restart(); Paused = false; Flow.ShowFromSession(Screen.InShift); _game.Depot.EnterSolo(); }),
                 MenuFlow.A("host", "menu.title.host", () => _game.Net.Host(NetPlay.LocalAddress(), NetPlay.DefaultPort, s.Name)),
                 MenuFlow.I("join", "menu.title.join", Screen.Join),
                 MenuFlow.I("settings", "menu.title.settings", Screen.Settings),
@@ -136,6 +146,7 @@ namespace TerribleTransit.Game
         {
             var items = new List<MenuFlow.Item> { MenuFlow.A("resume", "menu.shift.resume", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; }) };
             if (!networked) items.Add(MenuFlow.A("restart", "menu.shift.restart", () => { _game.Restart(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
+            if (!networked && _game.Depot != null) items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; _game.Depot.EnterSolo(); }));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
             items.Add(MenuFlow.Bk("leave", "menu.shift.leave"));
             Flow.Define(Screen.InShift, items.ToArray());
@@ -145,6 +156,7 @@ namespace TerribleTransit.Game
         {
             var items = new List<MenuFlow.Item>();
             foreach (var id in ShiftHud.Order) { var station = id; items.Add(MenuFlow.A("station." + (int)id, "hud.role." + ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, id)], () => { _game.Net.Lobby?.Pick(station); })); }
+            if (_game.Depot != null) items.Add(MenuFlow.A("depot", "menu.lobby.depot", () => { _depotMenu = false; _dirty = true; }));
             items.Add(host ? MenuFlow.A("start", "menu.lobby.start", () => _game.Net.StartShift()) : MenuFlow.A("ready", "menu.lobby.ready", ToggleReady));
             items.Add(MenuFlow.Bk("leave", "menu.lobby.leave"));
             Flow.Define(Screen.Lobby, items.ToArray());
@@ -154,7 +166,7 @@ namespace TerribleTransit.Game
         {
             var s = _game.Net.Session; if (s == null) return;
             var me = s.Players.FirstOrDefault(p => p.Id == s.LocalPlayer);
-            s.SetReady(!me.Ready);
+            if (_game.InDepot && _game.Depot.Link != null) _game.Depot.Link.AskReady(!me.Ready); else s.SetReady(!me.Ready);
         }
 
         // ------------------------------------------------------------ events
@@ -177,6 +189,7 @@ namespace TerribleTransit.Game
             if (bridge == null) return;
             bridge.Tick();                     // a refused join has to reach its error screen before we let go
             bridge.Dispose();
+            _depotMenu = false; _game.Depot?.Exit();
             Paused = false; ShapeShift(false, false);
             var at = Flow.Current;
             if (dropped) ShapeHostLost();
@@ -191,7 +204,7 @@ namespace TerribleTransit.Game
             _dirty = true;
             if (to == Screen.InShift && from != Screen.InShift) _closedFrame = Time.frameCount;     // the key that started is not a game key
             if (to != Screen.Title || from == Screen.Title) return;
-            Paused = false;
+            Paused = false; _depotMenu = false; _game.Depot?.Exit();
             if (_game.Net.Session != null) _game.Net.Leave();
             else if (from == Screen.InShift) _game.Restart();
         }
@@ -236,6 +249,7 @@ namespace TerribleTransit.Game
         public void Handle(UiAction action)
         {
             if (!Open) return;
+            if (action == UiAction.Back && _game.InDepot && Flow.Current == Screen.Lobby) { _depotMenu = false; _dirty = true; return; }      // Back from the crew board returns to the yard; Leave still leaves
             if (action == UiAction.Back && Flow.Current == Screen.InShift) { Paused = false; _closedFrame = Time.frameCount; _dirty = true; return; }   // Back resumes; it never leaves
             Flow.Handle(action);
             if (action != UiAction.Back || Flow.Current != Screen.InShift) _game.Audio?.Play(GameSound.UiClick);
@@ -248,8 +262,9 @@ namespace TerribleTransit.Game
             if (Flow == null) return;
             _raw.Typing = _name.isFocused || _address.isFocused;
             bool up = _keys.Pressed(UiAction.Up), down = _keys.Pressed(UiAction.Down), confirm = _keys.Pressed(UiAction.Confirm), back = _keys.Pressed(UiAction.Back);
+            if (_depotMenu && Flow.Current == Screen.InShift && !Paused) _depotMenu = false;      // the pause menu over the depot was closed
             bool menuKey = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.JoystickButton6) || Input.GetKeyDown(KeyCode.JoystickButton7);
-            if (!Open) { if (menuKey) Pause(); }
+            if (!Open) { if (menuKey && !_game.InDepot) Pause(); }
             else
             {
                 if (up) Handle(UiAction.Up);
@@ -351,7 +366,7 @@ namespace TerribleTransit.Game
             _dirty = false;
             bool open = Open;
             if (Canvas.enabled != open) Canvas.enabled = open;
-            bool covering = open && !Paused && Flow.Current != Screen.InShift;       // full-screen menus hide the shift HUD
+            bool covering = _game.InDepot || open && !Paused && Flow.Current != Screen.InShift;       // full-screen menus hide the shift HUD
             _game.ShiftHud.Canvas.enabled = !covering; _game.Hud.Canvas.enabled = !covering;
             if (!open) return;
 
