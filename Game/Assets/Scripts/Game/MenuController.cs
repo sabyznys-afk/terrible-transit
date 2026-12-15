@@ -35,7 +35,14 @@ namespace TerribleTransit.Game
         public string Body => _body.text;
 
         DemoGame _game; LocalizationService _loc; UiInput _keys; MenuKeys _raw;
-        RectTransform _panel; Text _heading, _body; InputField _name, _address; Text _nameLabel, _addressLabel;
+        RectTransform _panel, _panelShadow, _wordmark, _rule; Text _heading, _body, _markTop, _markBottom; InputField _name, _address; Text _nameLabel, _addressLabel;
+        Image _shade, _panelFace;
+        // G07 layout of the current page: where the rows start, how wide they are, how the panel is sized (title is a narrow card on the left)
+        float _top = 100f, _rowW = 380f, _builtRowW, _builtTop, _drift;
+        /// <summary>Seconds the sun takes for a whole day while the title screen is up (the shift itself uses DemoGame.DayMinutes).</summary>
+        public const float TitleDaySeconds = 150f;
+        /// <summary>The title screen is up: the live city runs behind it with a slow camera drift.</summary>
+        public bool OnTitle => Flow != null && Flow.Current == Screen.Title;
         readonly List<Row> _rows = new List<Row>();
         int _closedFrame = -1; float _refresh; bool _froze, _unattended, _dirty = true;
 
@@ -256,8 +263,32 @@ namespace TerribleTransit.Game
             if (freeze && !_froze) { Time.timeScale = 0f; _froze = true; }
             else if (!freeze && _froze) { Time.timeScale = 1f; _froze = false; }
 
+            // the world is frozen behind the title, yet its sun keeps walking (the day clock runs on real time here)
+            if (OnTitle)
+            {
+                _drift += Time.unscaledDeltaTime;
+                var weather = _game.Weather;
+                if (weather != null && weather.CycleOn && !weather.ClockStopped) weather.TimeOfDay = Mathf.Repeat(weather.TimeOfDay + Time.unscaledDeltaTime / TitleDaySeconds, 1f);
+            }
+
             _refresh -= Time.unscaledDeltaTime;
             if (_dirty || _refresh <= 0f) { _refresh = 0.1f; Render(); }
+        }
+
+        /// <summary>Where the camera hangs behind the title: a slow swing round the bus, the bus held right of centre so the card has room.</summary>
+        public static void TitleCameraPose(float seconds, Vector3 bus, Quaternion busRot, out Vector3 position, out Quaternion rotation)
+        {
+            float a = -0.4f + 0.5f * Mathf.Sin(seconds * 0.11f), lift = 4.4f + 0.9f * Mathf.Sin(seconds * 0.07f + 1f);
+            position = bus + busRot * new Vector3(Mathf.Sin(a) * 17f, lift, -Mathf.Cos(a) * 17f);
+            rotation = Quaternion.LookRotation(bus + busRot * new Vector3(0f, 1.8f, 1.5f) - position, Vector3.up);
+            position -= rotation * Vector3.right * 4.5f;
+        }
+
+        void LateUpdate()
+        {
+            if (!OnTitle || _game == null || _game.Camera == null || _game.BusVisual == null) return;
+            TitleCameraPose(_drift, _game.BusVisual.position, _game.BusVisual.rotation, out var pos, out var rot);
+            _game.Camera.transform.SetPositionAndRotation(pos, rot);
         }
 
         // ------------------------------------------------------------ drawing
@@ -272,10 +303,14 @@ namespace TerribleTransit.Game
 
             var shade = Panel((RectTransform)go.transform, "Shade", Vector2.zero, Vector2.zero, new Color(0.03f, 0.07f, 0.09f, 0.72f));
             shade.anchorMin = Vector2.zero; shade.anchorMax = Vector2.one; shade.offsetMin = shade.offsetMax = Vector2.zero;
-            _panel = Panel(shade, "Panel", Vector2.zero, new Vector2(860, 640), Tok(0xF215222B));
-            Panel(_panel, "Stripe", new Vector2(0, 317), new Vector2(860, 6), Tok(0xFFFAA614));
+            _shade = shade.GetComponent<Image>();
+            _panel = UiStyle.Card(shade, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 640), UiStyle.Panel, UiStyle.RadiusLarge);
+            _panelFace = _panel.GetComponent<Image>();
+            _panelShadow = UiStyle.SoftShadow(_panel, UiStyle.RadiusLarge, 28, 0.5f, 10f);
+            _rule = UiStyle.Card(_panel, "Rule", new Vector2(0, 1), new Vector2(40, -82), new Vector2(120, 5), UiStyle.ButtonFocus, 3);
             _heading = Label(_panel, new Vector2(40, -30), new Vector2(780, 50), 36, UiTokens.Text); _heading.fontStyle = FontStyle.Bold;
             _body = Label(_panel, new Vector2(460, -100), new Vector2(370, 510), 18, UiTokens.TextMuted);
+            BuildWordmark();
 
             _nameLabel = Label(_panel, new Vector2(460, -100), new Vector2(370, 24), 17, UiTokens.Text);
             _name = Field(_panel, new Vector2(460, -128), 12);
@@ -283,6 +318,32 @@ namespace TerribleTransit.Game
             _address = Field(_panel, new Vector2(460, -212), 15);
             _name.text = _game.Settings.PlayerName; _address.text = _game.Settings.HostAddress;
             _name.onEndEdit.AddListener(v => { _game.Settings.PlayerName = v; _game.Settings.Save(); });
+        }
+
+        /// <summary>The title wordmark: a bus destination sign, "TERRIBLE" over an ink band reading "TRANSIT". Text is the menu.head.title string, split at its space.</summary>
+        void BuildWordmark()
+        {
+            _wordmark = UiStyle.Card(_panel, "Wordmark", new Vector2(0, 1), new Vector2(40, -28), new Vector2(480, 142), 0xFFFAA614, 24, true);
+            _markTop = Label(_wordmark, new Vector2(10, -6), new Vector2(460, 68), 62, UiStyle.Ink, TextAnchor.MiddleCenter); _markTop.fontStyle = FontStyle.Bold;
+            var band = UiStyle.Card(_wordmark, "Band", new Vector2(0, 1), new Vector2(12, -76), new Vector2(456, 54), UiStyle.Ink, 16);
+            _markBottom = Label(band, new Vector2(8, -2), new Vector2(440, 50), 44, UiStyle.Paper, TextAnchor.MiddleCenter); _markBottom.fontStyle = FontStyle.Bold;
+            // two little lamps on the sign
+            UiStyle.Card(_wordmark, "LampL", new Vector2(0, 1), new Vector2(16, -14), new Vector2(10, 10), UiStyle.Paper, 5);
+            UiStyle.Card(_wordmark, "LampR", new Vector2(1, 1), new Vector2(-26, -14), new Vector2(10, 10), UiStyle.Paper, 5);
+        }
+
+        /// <summary>Panel size and place for the current page; always fits the canvas, whatever the interface size.</summary>
+        void LayoutPanel(bool title)
+        {
+            var cr = ((RectTransform)Canvas.transform).rect;
+            float w = title ? 560f : 860f, h = 640f;
+            float fit = Mathf.Min(1f, UiLayout.FitWidth(w, cr.width, 16f) / w, (cr.height - 32f) / h);
+            _panel.sizeDelta = new Vector2(w, h); _panel.localScale = Vector3.one * fit;
+            _panel.anchoredPosition = title ? new Vector2(-cr.width * 0.5f + 40f + w * fit * 0.5f, 0f) : Vector2.zero;
+            _panelShadow.sizeDelta = _panel.sizeDelta + new Vector2(56f, 56f); _panelShadow.localScale = _panel.localScale;
+            _panelShadow.anchoredPosition = _panel.anchoredPosition + new Vector2(0f, -10f * fit);
+            _panelFace.color = UiStyle.Tok(title ? UiStyle.PanelSoft : UiStyle.Panel);
+            _shade.color = title ? new Color(0.03f, 0.07f, 0.09f, 0.12f) : new Color(0.03f, 0.07f, 0.09f, 0.72f);
         }
 
         void Render()
@@ -295,47 +356,66 @@ namespace TerribleTransit.Game
             if (!open) return;
 
             var at = Flow.Current;
+            bool title = at == Screen.Title;
+            _top = title ? 190f : 100f; _rowW = title ? 480f : 380f;
+            LayoutPanel(title);
             var items = Flow.ItemsOf(at);
-            if (_rows.Count != items.Count || !_rows.Select(r => r.Item).SequenceEqual(items)) Rebuild(items);
+            if (_rows.Count != items.Count || _builtRowW != _rowW || _builtTop != _top || !_rows.Select(r => r.Item).SequenceEqual(items)) Rebuild(items);
             foreach (var r in _rows)
             {
                 bool focused = Flow.Navigator.FocusedId == r.Item.Id;
-                r.Back.color = Tok(focused ? 0xFFFAA614 : 0xFF24404D);
-                r.Label.color = Tok(focused ? 0xFF15222Bu : UiTokens.Text);
+                r.Back.color = UiStyle.Tok(focused ? UiStyle.ButtonFocus : UiStyle.Button);
+                r.Label.color = UiStyle.Tok(focused ? UiStyle.Ink : UiTokens.Text);
                 Set(r.Label, Caption(r.Item));
             }
             Set(_heading, T(HeadingKey(at)));
+            _heading.enabled = !title; _rule.gameObject.SetActive(!title); _wordmark.gameObject.SetActive(title);
+            if (title)
+            {
+                string name = T("menu.head.title"); int space = name.IndexOf(' ');
+                Set(_markTop, (space > 0 ? name.Substring(0, space) : name).ToUpperInvariant()); Set(_markBottom, (space > 0 ? name.Substring(space + 1) : "").ToUpperInvariant());
+            }
             bool join = at == Screen.Join, settings = at == Screen.Settings;
             _name.gameObject.SetActive(join || settings); _nameLabel.gameObject.SetActive(join || settings);
             _address.gameObject.SetActive(join); _addressLabel.gameObject.SetActive(join);
             Set(_nameLabel, T("menu.join.name")); Set(_addressLabel, T("net.address"));
-            _body.rectTransform.anchoredPosition = new Vector2(460, join ? -270 : settings ? -184 : -100);
+            if (title)
+            {
+                float y = _top + items.Count * RowStep(items.Count) + 6f;
+                _body.rectTransform.anchoredPosition = new Vector2(40, -y); _body.rectTransform.sizeDelta = new Vector2(480, Mathf.Max(40f, 616f - y));
+            }
+            else
+            {
+                float y = join ? 270f : settings ? 184f : 100f;
+                _body.rectTransform.anchoredPosition = new Vector2(460, -y); _body.rectTransform.sizeDelta = new Vector2(370, 616f - y);
+            }
             Set(_body, BodyText(at));
         }
+
+        float RowStep(int count) => UiLayout.RowStep(count, 640f - _top - 30f, 58f);
 
         void Rebuild(IReadOnlyList<MenuFlow.Item> items)
         {
             foreach (var r in _rows) Destroy(r.Go);
-            _rows.Clear();
-            float step = Mathf.Min(58f, 510f / Mathf.Max(1, items.Count));
+            _rows.Clear(); _builtRowW = _rowW; _builtTop = _top;
+            float step = RowStep(items.Count);
             for (int i = 0; i < items.Count; i++)
             {
                 var item = items[i];
-                var rt = Panel(_panel, item.Id, Vector2.zero, new Vector2(380, step - 8f), Tok(0xFF24404D));
-                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1); rt.anchoredPosition = new Vector2(40, -100 - i * step);
+                var rt = UiStyle.Card(_panel, item.Id, new Vector2(0, 1), new Vector2(40, -_top - i * step), new Vector2(_rowW, step - 8f), UiStyle.Button, UiStyle.RadiusMedium, true);
                 var row = new Row { Item = item, Go = rt.gameObject, Back = rt.GetComponent<Image>() };
                 row.Back.raycastTarget = true;
-                float indent = 16f;
+                float indent = 18f;
                 int station = StationOfItem(item);
                 if (station >= 0)
                 {
                     int n = Array.IndexOf(ShiftHud.Order, (StationId)station);
-                    var mark = Panel(rt, "Mark", Vector2.zero, new Vector2(30, 30), Tok(ShiftHud.RoleColours[n]));
-                    mark.anchorMin = mark.anchorMax = mark.pivot = new Vector2(0, 0.5f); mark.anchoredPosition = new Vector2(8, 0);
-                    var num = Label(mark, Vector2.zero, new Vector2(30, 30), 18, 0xFF15222B); num.alignment = TextAnchor.MiddleCenter; num.fontStyle = FontStyle.Bold; num.text = (n + 1).ToString();
-                    indent = 48f;
+                    float size = Mathf.Min(40f, step - 14f);
+                    var mark = UiStyle.Badge(rt, "Mark", new Vector2(0, 0.5f), new Vector2(8, 0), size, n, ShiftHud.RoleColours[n]);
+                    mark.pivot = new Vector2(0, 0.5f);
+                    indent = 16f + size;
                 }
-                row.Label = Label(rt, new Vector2(indent, 0), new Vector2(380 - indent - 8, step - 8f), 20, UiTokens.Text); row.Label.alignment = TextAnchor.MiddleLeft;
+                row.Label = Label(rt, new Vector2(indent, 0), new Vector2(_rowW - indent - 10, step - 8f), 20, UiTokens.Text); row.Label.alignment = TextAnchor.MiddleLeft;
                 var button = row.Go.AddComponent<Button>(); button.targetGraphic = row.Back; button.transition = Selectable.Transition.None;
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
                 button.onClick.AddListener(() =>
@@ -448,20 +528,11 @@ namespace TerribleTransit.Game
             return rt;
         }
 
-        static Text Label(RectTransform parent, Vector2 at, Vector2 size, int font, uint colour)
-        {
-            var go = new GameObject("text", typeof(RectTransform)); var rt = (RectTransform)go.transform; rt.SetParent(parent, false);
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1); rt.anchoredPosition = at; rt.sizeDelta = size;
-            var t = go.AddComponent<Text>(); t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = font; t.color = Tok(colour);
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false;
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Max(12, font - 6); t.resizeTextMaxSize = font;
-            return t;
-        }
+        static Text Label(RectTransform parent, Vector2 at, Vector2 size, int font, uint colour, TextAnchor align = TextAnchor.UpperLeft) => UiStyle.Label(parent, at, size, font, colour, align);
 
         static InputField Field(RectTransform parent, Vector2 at, int limit)
         {
-            var rt = Panel(parent, "Field", Vector2.zero, new Vector2(370, 40), Tok(0xFFF5F1E6));
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1); rt.anchoredPosition = at;
+            var rt = UiStyle.Card(parent, "Field", new Vector2(0, 1), at, new Vector2(370, 40), UiStyle.Paper, UiStyle.RadiusSmall);
             var image = rt.GetComponent<Image>(); image.raycastTarget = true;
             var text = Label(rt, new Vector2(10, -6), new Vector2(350, 28), 20, 0xFF15222B);
             text.supportRichText = false; text.resizeTextForBestFit = false; text.raycastTarget = false;

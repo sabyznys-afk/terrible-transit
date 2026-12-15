@@ -17,22 +17,25 @@ namespace TerribleTransit.Game
         public static readonly string[] Keys = { "driver", "door", "conductor", "mechanic", "entertainer", "navigator", "roof", "supervisor" };
         // role colours in the order above; each also carries its number, so colour is never the only cue
         public static readonly uint[] RoleColours = { 0xFFF5F1E6, 0xFF46B35A, 0xFFF5C518, 0xFF1FA7A0, 0xFFA45BD6, 0xFFF2872B, 0xFF4C7CF0, 0xFFEC6FB0 };
-        const uint Panel = 0xE015222B, Good = 0xFF5FD38A, Ink = 0xFF15222B;
+        const uint Panel = UiStyle.PanelSoft, Good = UiStyle.Good, Ink = UiStyle.Ink;
 
         public Canvas Canvas { get; private set; }
         ILocalization _loc;
         Text _route, _crowd, _hint, _plateNumber, _plateName, _status, _prompt, _alerts, _summary, _help;
-        Image _plate, _ring, _ringBack;
+        Text _summaryTitle;
+        Image _plate, _plateGlyph, _ring, _ringBack;
         GameObject _alertPanel, _summaryPanel, _helpPanel, _ringRoot;
-        readonly Text[] _crewState = new Text[8], _crewName = new Text[8]; readonly Image[] _crewMark = new Image[8];
-        static Sprite _round, _donut;
+        RectTransform _alertRect;
+        readonly Text[] _crewState = new Text[8], _crewName = new Text[8]; readonly Image[] _crewMark = new Image[8], _crewRow = new Image[8];
+        // cards behind the driver HUD lines (that view lives in the Stations assembly and draws bare text)
+        DriverHudView _driverHud; RectTransform _speedCard, _warnCard;
 
         public string RouteText => _route.text;
         public string CrowdText => _crowd.text;
         public string StatusText => _status.text;
         public string PromptText => _prompt.text;
         public string AlertText => _alertPanel.activeSelf ? _alerts.text : "";
-        public string SummaryText => _summaryPanel.activeSelf ? _summary.text : "";
+        public string SummaryText => _summaryPanel.activeSelf ? _summaryTitle.text + "\n" + _summary.text : "";
         /// <summary>A network shift: R does not restart it.</summary>
         public bool Networked;
         /// <summary>One line about what this player is trying to do; empty when there is nothing to say.</summary>
@@ -41,7 +44,7 @@ namespace TerribleTransit.Game
         public bool AtRack;
         public string CrewText(StationId id) => _crewState[System.Array.IndexOf(Order, id)].text;
 
-        static Color Tok(uint c) => new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, (byte)(c >> 24));
+        static Color Tok(uint c) => UiStyle.Tok(c);
 
         public static ShiftHud Create(ILocalization loc)
         {
@@ -56,28 +59,32 @@ namespace TerribleTransit.Game
         void Build(RectTransform root)
         {
             const float mx = 64f, my = 40f;          // 5 % safe margin at the 1280x800 reference
-            var route = Box(root, "Route", new Vector2(0, 1), new Vector2(mx, -my), new Vector2(380, 112));
-            _route = Line(route, 14, -10, 352, 30, 22, UiTokens.Text);
-            _crowd = Line(route, 14, -44, 352, 24, 17, UiTokens.TextMuted);
+            var route = Box(root, "Route", new Vector2(0, 1), new Vector2(mx, -my), new Vector2(380, 112), true);
+            var pin = UiStyle.Glyph(route, 5, new Vector2(14, -12), 30f, UiTokens.Accent).rectTransform;
+            pin.anchorMin = pin.anchorMax = pin.pivot = new Vector2(0, 1); pin.anchoredPosition = new Vector2(14, -14);
+            _route = Line(route, 52, -10, 316, 30, 22, UiTokens.Text);
+            _crowd = Line(route, 52, -44, 316, 24, 17, UiTokens.TextMuted);
             _hint = Line(route, 14, -74, 352, 26, 18, UiTokens.Accent);
 
-            var crew = Box(root, "Crew", new Vector2(1, 1), new Vector2(-mx, -my), new Vector2(264, 8 * 25 + 16));
+            var crew = Box(root, "Crew", new Vector2(1, 1), new Vector2(-mx, -my), new Vector2(264, 8 * 25 + 16), true);
             for (int i = 0; i < 8; i++)
             {
-                var mark = Box(crew, "Mark" + i, new Vector2(0, 1), new Vector2(10, -9 - i * 25), new Vector2(22, 22)).GetComponent<Image>();
-                mark.color = Tok(RoleColours[i]); _crewMark[i] = mark;
-                var n = Line((RectTransform)mark.transform, 0, 0, 22, 22, 15, Ink); n.alignment = TextAnchor.MiddleCenter; n.fontStyle = FontStyle.Bold; n.text = (i + 1).ToString();
+                var row = UiStyle.Card(crew, "Row" + i, new Vector2(0, 1), new Vector2(5, -7 - i * 25), new Vector2(254, 24), 0xFFFFFFFF, UiStyle.RadiusSmall);
+                _crewRow[i] = row.GetComponent<Image>(); _crewRow[i].color = new Color(1f, 1f, 1f, 0f);       // lit only on your own job
+                var mark = UiStyle.Badge(crew, "Mark" + i, new Vector2(0, 1), new Vector2(10, -8 - i * 25), 22f, i, RoleColours[i]); mark.pivot = new Vector2(0, 1);
+                _crewMark[i] = mark.GetComponent<Image>();
                 var name = Line(crew, 40, -9 - i * 25, 112, 22, 15, UiTokens.Text); _crewName[i] = name; name.text = _loc.T("hud.role." + Keys[i]); name.alignment = TextAnchor.MiddleLeft;
                 _crewState[i] = Line(crew, 154, -9 - i * 25, 100, 22, 15, UiTokens.TextMuted); _crewState[i].alignment = TextAnchor.MiddleRight;
-                n.rectTransform.anchoredPosition = Vector2.zero;
             }
 
             _alertPanel = Box(root, "Alerts", new Vector2(0.5f, 1), new Vector2(0, -my), new Vector2(420, 40)).gameObject;
-            _alerts = Line((RectTransform)_alertPanel.transform, 12, -6, 396, 28, 19, UiTokens.Danger); _alerts.alignment = TextAnchor.UpperCenter;
+            _alertRect = (RectTransform)_alertPanel.transform;
+            _alerts = Line(_alertRect, 12, -6, 396, 28, 19, UiTokens.Danger); _alerts.alignment = TextAnchor.UpperCenter;
 
-            var station = Box(root, "Station", new Vector2(0.5f, 0), new Vector2(0, my), new Vector2(560, 104));
-            _plate = Box(station, "Plate", new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(80, 80)).GetComponent<Image>();
-            _plateNumber = Line((RectTransform)_plate.transform, 0, -6, 80, 68, 48, Ink); _plateNumber.alignment = TextAnchor.MiddleCenter; _plateNumber.fontStyle = FontStyle.Bold;
+            var station = Box(root, "Station", new Vector2(0.5f, 0), new Vector2(0, my), new Vector2(560, 104), true);
+            var badge = UiStyle.Badge(station, "Plate", new Vector2(0, 0.5f), new Vector2(12, 0), 80f, 0, RoleColours[0]); badge.pivot = new Vector2(0, 0.5f);
+            _plate = badge.GetComponent<Image>(); _plateGlyph = badge.GetChild(0).GetComponent<Image>();
+            _plateNumber = Line(badge, 0, -6, 80, 68, 48, Ink); _plateNumber.alignment = TextAnchor.MiddleCenter; _plateNumber.fontStyle = FontStyle.Bold;
             _plateName = Line(station, 106, -10, 360, 28, 22, UiTokens.Text); _plateName.fontStyle = FontStyle.Bold;
             _status = Line(station, 106, -40, 372, 24, 17, UiTokens.TextMuted);
             _prompt = Line(station, 106, -68, 372, 26, 18, UiTokens.Accent);
@@ -89,9 +96,34 @@ namespace TerribleTransit.Game
             _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(380, 92)).gameObject;
             _help = Line((RectTransform)_helpPanel.transform, 12, -8, 356, 78, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
 
-            _summaryPanel = Box(root, "Summary", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(620, 440)).gameObject;
-            _summary = Line((RectTransform)_summaryPanel.transform, 20, -16, 580, 408, 23, UiTokens.Text); _summary.alignment = TextAnchor.MiddleCenter;
+            // results card: an accent header with the title, the tally below
+            var summary = Box(root, "Summary", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(640, 500), false, UiStyle.RadiusLarge);
+            _summaryPanel = summary.gameObject;
+            var head = UiStyle.Card(summary, "Header", new Vector2(0, 1), new Vector2(16, -16), new Vector2(608, 64), UiStyle.ButtonFocus, UiStyle.RadiusMedium, true);
+            _summaryTitle = Line(head, 16, -6, 576, 52, 24, Ink); _summaryTitle.alignment = TextAnchor.MiddleCenter; _summaryTitle.fontStyle = FontStyle.Bold;
+            _summary = Line(summary, 28, -96, 584, 392, 23, UiTokens.Text); _summary.alignment = TextAnchor.UpperCenter;
             _summaryPanel.SetActive(false); _alertPanel.SetActive(false);
+        }
+
+        /// <summary>Gives the driver HUD's bare text (speed, speed warnings) rounded cards to sit on. Called once after both are made.</summary>
+        public void BackDriverHud(DriverHudView hud)
+        {
+            _driverHud = hud;
+            Canvas.sortingOrder = -10;           // this canvas is drawn first, so these cards lie behind the HUD's own text
+            var root = (RectTransform)Canvas.transform;
+            _speedCard = UiStyle.Card(root, "SpeedCard", new Vector2(0, 0), new Vector2(18, 18), new Vector2(320, 120), Panel, UiStyle.RadiusMedium);
+            _warnCard = UiStyle.Card(root, "WarnCard", new Vector2(0.5f, 1), new Vector2(0, -92), new Vector2(380, 52), Panel, UiStyle.RadiusMedium);
+            _speedCard.SetAsFirstSibling(); _warnCard.SetAsFirstSibling(); _warnCard.gameObject.SetActive(false);
+        }
+
+        void SyncDriverCards()
+        {
+            if (_driverHud == null) return;
+            var e = _driverHud.Elements;
+            _speedCard.gameObject.SetActive(_driverHud.gameObject.activeSelf);       // only while driving
+            int lines = 0; for (int i = 4; i < 7 && i < e.Count; i++) if (e[i].Text.gameObject.activeSelf && !e[i].Current.IsEmpty) lines++;
+            _warnCard.gameObject.SetActive(lines > 0 && _driverHud.gameObject.activeSelf);
+            if (lines > 0) _warnCard.sizeDelta = new Vector2(380, 12 + 44 * lines);
         }
 
         /// <summary>After a language change; everything else is rewritten by the next Render.</summary>
@@ -114,6 +146,7 @@ namespace TerribleTransit.Game
                 string who = op == 0 ? _loc.T("hud.auto") : op == me.Value ? _loc.T("hud.you") : names != null && names.TryGetValue(op, out var n) ? n : "P" + op;
                 Set(_crewState[i], who);
                 _crewState[i].color = Tok(op == 0 ? UiTokens.TextMuted : op == me.Value ? Good : UiTokens.Text);
+                _crewRow[i].color = new Color(1f, 1f, 1f, op == me.Value && op != 0 ? 0.14f : 0f);
             }
 
             var alerts = new List<string>();
@@ -128,17 +161,24 @@ namespace TerribleTransit.Game
             if (alerts.Count > 0)
             {
                 Set(_alerts, "▲ " + string.Join("\n▲ ", alerts));
-                ((RectTransform)_alertPanel.transform).sizeDelta = new Vector2(420, 14 + 24 * alerts.Count);
+                _alertRect.sizeDelta = new Vector2(420, 14 + 24 * alerts.Count);
                 var r = _alerts.rectTransform; r.sizeDelta = new Vector2(396, 26 * alerts.Count);
+                // on a narrow canvas (large interface size) the top row is full: the alerts drop under it
+                bool wide = ((RectTransform)Canvas.transform).rect.width >= 1224f;
+                _alertRect.anchoredPosition = new Vector2(0f, wide ? -40f : -160f);
             }
+            SyncDriverCards();
 
             RenderStation(v, you, doorOpen);
             Set(_help, help);
             bool finished = v.Finished;
             _summaryPanel.SetActive(finished);
             if (finished)
-                Set(_summary, string.Join("\n", _loc.T(Networked ? "game.summary.title_net" : "game.summary.title"), F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
+            {
+                Set(_summaryTitle, _loc.T(Networked ? "game.summary.title_net" : "game.summary.title"));
+                Set(_summary, string.Join("\n", F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
                     F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)));
+            }
         }
 
         string Verdict(ShiftView v)
@@ -156,12 +196,12 @@ namespace TerribleTransit.Game
         {
             if (!you.HasValue)
             {
-                _plate.color = Tok(UiTokens.TextMuted); Set(_plateNumber, "-"); Set(_plateName, _loc.T("game.station.none"));
+                _plate.color = Tok(UiTokens.TextMuted); _plateGlyph.enabled = false; Set(_plateNumber, "-"); Set(_plateName, _loc.T("game.station.none"));
                 Set(_status, v.Parked ? _loc.T("game.parked") : _loc.T("game.autopilot")); Set(_prompt, _loc.T("game.help.take")); _ringRoot.SetActive(false);
                 return;
             }
             int i = System.Array.IndexOf(Order, you.Value);
-            _plate.color = Tok(RoleColours[i]); Set(_plateNumber, (i + 1).ToString()); Set(_plateName, _loc.T("hud.role." + Keys[i]));
+            _plate.color = Tok(RoleColours[i]); _plateGlyph.enabled = true; _plateGlyph.sprite = UiStyle.RoleGlyph(i); Set(_plateNumber, ""); Set(_plateName, _loc.T("hud.role." + Keys[i]));
             string status = "", prompt = ""; float meter = -1f;
             switch (you.Value)
             {
@@ -200,11 +240,10 @@ namespace TerribleTransit.Game
         string F(string key, params object[] args) => string.Format(_loc.T(key), args);
         static void Set(Text t, string s) { if (t.text != s) t.text = s; }
 
-        static RectTransform Box(RectTransform parent, string name, Vector2 anchor, Vector2 at, Vector2 size)
+        static RectTransform Box(RectTransform parent, string name, Vector2 anchor, Vector2 at, Vector2 size, bool shadow = false, int radius = UiStyle.RadiusMedium)
         {
-            var go = new GameObject(name, typeof(RectTransform)); var rt = (RectTransform)go.transform; rt.SetParent(parent, false);
-            rt.anchorMin = rt.anchorMax = rt.pivot = anchor; rt.anchoredPosition = at; rt.sizeDelta = size;
-            var img = go.AddComponent<Image>(); img.sprite = Round(); img.type = Image.Type.Sliced; img.color = Tok(Panel); img.raycastTarget = false;
+            var rt = UiStyle.Card(parent, name, anchor, at, size, Panel, radius);
+            if (shadow) UiStyle.SoftShadow(rt, radius, 14, 0.38f, 6f);
             return rt;
         }
 
@@ -226,25 +265,6 @@ namespace TerribleTransit.Game
             return t;
         }
 
-        // two small shapes drawn in code: a rounded rectangle (8 px corners) and a ring
-        static Sprite Round() => _round != null ? _round : (_round = Shape(24, (x, y) =>
-        {
-            float dx = Mathf.Max(0f, Mathf.Abs(x - 11.5f) - 3.5f), dy = Mathf.Max(0f, Mathf.Abs(y - 11.5f) - 3.5f);
-            return Mathf.Clamp01(8.5f - Mathf.Sqrt(dx * dx + dy * dy));
-        }, new Vector4(10, 10, 10, 10)));
-
-        static Sprite Donut() => _donut != null ? _donut : (_donut = Shape(64, (x, y) =>
-        {
-            float d = Mathf.Sqrt((x - 31.5f) * (x - 31.5f) + (y - 31.5f) * (y - 31.5f));
-            return Mathf.Clamp01(31.5f - d) * Mathf.Clamp01(d - 21f);
-        }, Vector4.zero));
-
-        static Sprite Shape(int size, System.Func<int, int, float> alpha, Vector4 border)
-        {
-            var t = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) t.SetPixel(x, y, new Color(1f, 1f, 1f, alpha(x, y)));
-            t.Apply();
-            return Sprite.Create(t, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
-        }
+        static Sprite Donut() => UiStyle.Donut();
     }
 }

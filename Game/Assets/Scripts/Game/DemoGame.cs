@@ -176,7 +176,7 @@ namespace TerribleTransit.Game
 
             Hud = DriverHudView.Create(_loc);
             Hud.Compact = true;      // the shift panels show the next stop
-            ShiftHud = ShiftHud.Create(_loc);
+            ShiftHud = ShiftHud.Create(_loc); ShiftHud.BackDriverHud(Hud);
             Audio = GameAudio.Create(transform); Audio.Apply(Settings);
             SpawnBus(input: PlayerControls());
             Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
