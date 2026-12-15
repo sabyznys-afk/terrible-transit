@@ -21,7 +21,7 @@ namespace TerribleTransit.Game
         public DemoGame Game; public string ReportPath;
         readonly List<float> _frames = new List<float>(20000);
         ProfilerRecorder _batches, _setPass, _triangles, _memory, _gc;
-        long _maxBatches, _maxSetPass, _maxTriangles, _maxMemory, _gcBytes; float _age, _startDistance; bool _setUp;
+        long _maxBatches, _maxSetPass, _maxTriangles, _maxMemory, _gcBytes; float _age, _startDistance; bool _setUp, _day;
 
         sealed class Cruise : IInputService, IAxisInputSource
         {
@@ -38,6 +38,9 @@ namespace TerribleTransit.Game
             return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
         }
 
+        /// <summary>-ttPerfDay (next to -ttPerf): the day cycle runs during the measurement, as it does for a player (a plain -ttPerf keeps the chosen look still).</summary>
+        public static bool DayRequested() => Array.IndexOf(Environment.GetCommandLineArgs(), "-ttPerfDay") >= 0;
+
         void Awake() { Application.runInBackground = true; }
 
         void SetUp()
@@ -45,6 +48,8 @@ namespace TerribleTransit.Game
             _setUp = true;
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
             Game.SpawnBus(new Cruise());
+            _day = DayRequested();
+            if (_day && Game.Weather != null && Game.DayMinutes > 0f) Game.Weather.StartDay(Game.DayMinutes * 60f, 0.36f);
             var names = Game.PassengerPrefabs.Select(p => p.GetComponent<PassengerFigure>().Archetype).ToArray();
             for (int i = 0; i < 40; i++) Game.Shift.Sim.Add(new PassengerAgent(900 + i, names[i % names.Length], new RuleCardData { CardId = "perf" + i, ArchetypeId = names[i % names.Length] }));
             var anchors = Game.BusVisual.Find("Anchors");
@@ -91,7 +96,7 @@ namespace TerribleTransit.Game
                 $"\"batches\":{Counter(_batches, _maxBatches)}", $"\"setPass\":{Counter(_setPass, _maxSetPass)}", $"\"triangles\":{Counter(_triangles, _maxTriangles)}",
                 $"\"memoryBytes\":{Counter(_memory, _maxMemory)}", $"\"gcBytesPerFrame\":{(_gc.Valid ? (_gcBytes / Math.Max(1, sorted.Count)).ToString() : "null")}",
                 $"\"passengers\":{Game.Shift.Aboard}", $"\"passengerModels\":{Game.Crowd.Riders.Count()}", $"\"metresDriven\":{N(Game.BusDistance - _startDistance)}",
-                $"\"width\":{Screen.width}", $"\"height\":{Screen.height}", $"\"developmentBuild\":{(Debug.isDebugBuild ? "true" : "false")}",
+                $"\"width\":{Screen.width}", $"\"height\":{Screen.height}", $"\"dayCycle\":{(_day ? "true" : "false")}", $"\"developmentBuild\":{(Debug.isDebugBuild ? "true" : "false")}",
                 $"\"quality\":\"{QualitySettings.names[QualitySettings.GetQualityLevel()]}\"", $"\"api\":\"{SystemInfo.graphicsDeviceType}\"",
                 $"\"gpu\":\"{SystemInfo.graphicsDeviceName}\"", $"\"cpu\":\"{SystemInfo.processorType}\"", $"\"ramMb\":{SystemInfo.systemMemorySize}", $"\"os\":\"{SystemInfo.operatingSystem}\""
             }) + "}";

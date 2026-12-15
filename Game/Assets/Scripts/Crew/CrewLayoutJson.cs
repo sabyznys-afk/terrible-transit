@@ -20,7 +20,7 @@ namespace TerribleTransit.Crew
                 seatWidth = Num(root, "seatWidth"), seatLength = Num(root, "seatLength"),
                 doors = Map(root, "doors", o => new CrewLayout.Door { id = Str(o, "id"), z = Num(o, "z"), width = Num(o, "width") }),
                 solids = Map(root, "solids", Solid), roofSolids = Map(root, "roofSolids", Solid),
-                stations = Map(root, "stations", o => new CrewLayout.Station { id = Str(o, "id"), x = Num(o, "x"), y = Num(o, "y"), z = Num(o, "z") }),
+                stations = Map(root, "stations", o => new CrewLayout.Station { id = Str(o, "id"), x = Num(o, "x"), y = Num(o, "y"), z = Num(o, "z"), eye = o.TryGetValue("eye", out var e) && e is double ed ? (float)ed : 0f }),
                 seats = Map(root, "seats", o => new CrewLayout.Spot { x = Num(o, "x"), z = Num(o, "z") })
             };
             var h = Obj(Get(root, "hatch")); l.hatch = new CrewLayout.Hatch { x = Num(h, "x"), z = Num(h, "z"), size = Num(h, "size") };

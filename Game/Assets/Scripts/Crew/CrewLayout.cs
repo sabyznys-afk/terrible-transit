@@ -7,7 +7,7 @@ namespace TerribleTransit.Crew
     public sealed class CrewLayout
     {
         public sealed class Solid { public string id; public float x, y, z, w, h, l; }
-        public sealed class Station { public string id; public float x, y, z; }
+        public sealed class Station { public string id; public float x, y, z; public float eye; /* eye height above the feet; 0 = JSON gives none */ }
         public sealed class Door { public string id; public float z, width; }
         public sealed class Spot { public float x, z; }
         public sealed class Hatch { public float x, z, size; }
@@ -22,5 +22,13 @@ namespace TerribleTransit.Crew
         public Solid[] solids, roofSolids;
         public Station[] stations;
         public Spot[] seats;
+
+        /// <summary>Eye height above the feet for a crew member at this station (JSON station id), or the walking eye height when the station is null, unknown or gives none.</summary>
+        public float EyeOf(string stationId)
+        {
+            if (stationId != null && stations != null)
+                foreach (var st in stations) if (st.id == stationId && st.eye > 0f) return st.eye;
+            return crewEye;
+        }
     }
 }

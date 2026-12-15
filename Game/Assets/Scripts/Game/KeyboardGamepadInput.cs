@@ -17,6 +17,9 @@ namespace TerribleTransit.Game
         {
             if (Blocked != null && Blocked()) return 0f;
             if (action == DriverActions.Steer) return Input.GetAxisRaw("Horizontal");
+            if (action == DriverActions.ShiftUp) return GameKeys.Held(KeyCode.X) ? 1f : 0f;
+            if (action == DriverActions.ShiftDown) return GameKeys.Held(KeyCode.Z) ? 1f : 0f;
+            if (action == DriverActions.Clutch) return GameKeys.Held(KeyCode.LeftShift) ? 1f : 0f;
             float v = Input.GetAxisRaw("Vertical");
             if (action == DriverActions.Throttle) return Mathf.Max(0f, v);
             if (action == DriverActions.Brake) return Mathf.Max(0f, -v);

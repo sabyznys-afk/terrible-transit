@@ -10,7 +10,9 @@ namespace TerribleTransit.Game
         Thud, RoadWarn, RoadHit, BagWhoosh }
 
     /// <summary>Looping beds.</summary>
-    public enum GameLoop { Engine, Ambience, Radio, Karaoke }
+    public enum GameLoop { Engine, Ambience, Radio, Karaoke,
+        // appended: the quiet bed under the title, the menus and the depot yard
+        MenuBed }
 
     /// <summary>
     /// PLACEHOLDER sounds, synthesized in code from sines, noise and our own note patterns, so no third-party audio is involved.
@@ -60,7 +62,7 @@ namespace TerribleTransit.Game
                 case GameSound.Stamp:
                     return Make(0.15f, (t, p) => 0.7f * Sine(200f, t) * (float)Math.Exp(-40f * t) + 0.4f * Noise(rnd) * (float)Math.Exp(-80f * t));
                 case GameSound.UiClick:
-                    return Make(0.05f, (t, p) => 0.5f * Sine(1200f, t) * (1f - p));
+                    return Make(0.08f, (t, p) => 0.85f * (Sine(1200f, t) + 0.4f * Sine(1800f, t)) * (1f - p));
                 case GameSound.BrakeHiss:
                     { float low = 0f; return Make(0.8f, (t, p) => { low += 0.5f * (Noise(rnd) - low); return 0.55f * (Noise(rnd) - low) * Env(p, 0.04f, 2.5f); }); }
                 case GameSound.Warning:
@@ -87,7 +89,10 @@ namespace TerribleTransit.Game
                     // 60 Hz and whole multiples only, so one second loops without a seam
                     return Make(1f, (t, p) => { float s = 0f; for (int h = 1; h <= 8; h++) s += Sine(60f * h, t) / h; return 0.35f * s * (0.8f + 0.2f * Sine(7f, t)); });
                 case GameLoop.Ambience:
-                    return Make(4f, (t, p) => { float s = 0f; for (int k = 0; k < 40; k++) { float f = 40f + k * 53f; s += Sine(f, t + k * 0.0137f) / (1f + k * 0.35f); } return 0.12f * s * (0.85f + 0.15f * Sine(0.5f, t)); });
+                    return Make(4f, (t, p) => { float s = 0f; for (int k = 0; k < 40; k++) { float f = 40f + k * 53f; s += Sine(f, t + k * 0.0137f) / (1f + k * 0.35f); } return 0.22f * s * (0.85f + 0.15f * Sine(0.5f, t)); });
+                case GameLoop.MenuBed:
+                    // a soft held chord (whole hertz only, eight seconds: the loop has no seam) breathing slowly
+                    return Make(8f, (t, p) => 0.3f * (Sine(110f, t) + 0.7f * Sine(165f, t) + 0.5f * Sine(220f, t) + 0.35f * Sine(330f, t) + 0.2f * Sine(495f, t)) / 2.75f * (0.7f + 0.3f * Sine(0.25f, t)) * 2.2f);
                 case GameLoop.Radio:
                     return Tune(0.5f, new[] { 0, 2, 4, 7, 9, 7, 4, 2, 0, 4, 7, 12, 9, 7, 4, 2 }, 261.63f, false);
                 case GameLoop.Karaoke:

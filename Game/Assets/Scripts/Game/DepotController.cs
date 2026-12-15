@@ -264,7 +264,7 @@ namespace TerribleTransit.Game
             else
             {
                 if (Near.HasValue && Walking && Pressed(KeyCode.E, KeyCode.Return, KeyCode.JoystickButton0)) Open(Near.Value.Kind);
-                else if (Walking && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.JoystickButton7))) Game.Menu.OpenOverDepot();
+                else if (Walking && (GameKeys.Down(KeyCode.Escape) || GameKeys.Down(KeyCode.N) || GameKeys.Down(KeyCode.JoystickButton7))) Game.Menu.OpenOverDepot();
             }
             _infoTimer -= Time.unscaledDeltaTime;
             if (_infoTimer <= 0f) { _infoTimer = 0.2f; Screen.SetInfo(InfoText()); }

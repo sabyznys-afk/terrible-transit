@@ -33,7 +33,7 @@ namespace TerribleTransit.Game
         public void OpenOverDepot()
         {
             if (!_game.InDepot) return;
-            _depotMenu = true; _dirty = true;
+            _depotMenu = true; _dirty = true; _openedFrame = Time.frameCount;
             if (Flow.Current == Screen.InShift) { Paused = true; Flow.ShowFromSession(Screen.InShift); }
         }
         /// <summary>The shift itself is on screen (not a menu page), so its sounds may play.</summary>
@@ -54,7 +54,7 @@ namespace TerribleTransit.Game
         /// <summary>The title screen is up: the live city runs behind it with a slow camera drift.</summary>
         public bool OnTitle => Flow != null && Flow.Current == Screen.Title;
         readonly List<Row> _rows = new List<Row>();
-        int _closedFrame = -1; float _refresh; bool _froze, _unattended, _dirty = true;
+        int _closedFrame = -1, _openedFrame = -1; float _refresh; bool _froze, _unattended, _dirty = true;
 
         sealed class Row { public MenuFlow.Item Item; public GameObject Go; public Image Back, Mark; public Text Label, Number; }
 
@@ -67,7 +67,7 @@ namespace TerribleTransit.Game
                 if (action == UiInput.ActionId(UiAction.Up)) return Typing ? Input.GetKey(KeyCode.UpArrow) : Input.GetAxisRaw("Vertical") > 0.5f;
                 if (action == UiInput.ActionId(UiAction.Down)) return Typing ? Input.GetKey(KeyCode.DownArrow) : Input.GetAxisRaw("Vertical") < -0.5f;
                 if (action == UiInput.ActionId(UiAction.Confirm)) return Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.JoystickButton0) || !Typing && Input.GetKey(KeyCode.Space);
-                if (action == UiInput.ActionId(UiAction.Back)) return Input.GetKey(KeyCode.Escape) || Input.GetKey(KeyCode.JoystickButton1);
+                if (action == UiInput.ActionId(UiAction.Back)) return GameKeys.Held(KeyCode.Escape) || Input.GetKey(KeyCode.JoystickButton1);
                 return false;
             }
             public string GlyphFor(string action) => action;
@@ -128,6 +128,7 @@ namespace TerribleTransit.Game
             Flow.Define(Screen.SettingsAccessibility,
                 MenuFlow.A("scale", "menu.settings.text_size", () => Change(() => s.UiScale = (s.UiScale + 1) % GameSettings.UiScales.Length)),
                 MenuFlow.A("camera", "menu.settings.steady_camera", () => Change(() => s.SteadyCamera = !s.SteadyCamera)),
+                MenuFlow.A("cameramode", "menu.settings.camera_mode", () => Change(() => { s.CameraMode = s.ThirdPerson ? GameSettings.CameraFirst : GameSettings.CameraThird; _game.ApplyCameraSetting(); })),
                 MenuFlow.Bk("back", "menu.common.back"));
             ShapeHostLost();
             ShapeShift(false, false);
@@ -241,7 +242,7 @@ namespace TerribleTransit.Game
         public void Pause()
         {
             if (Flow.Current != Screen.InShift || Paused) return;
-            Paused = true; _dirty = true;
+            Paused = true; _dirty = true; _openedFrame = Time.frameCount;
             Flow.ShowFromSession(Screen.InShift);       // focus back on Resume
         }
 
@@ -263,7 +264,9 @@ namespace TerribleTransit.Game
             _raw.Typing = _name.isFocused || _address.isFocused;
             bool up = _keys.Pressed(UiAction.Up), down = _keys.Pressed(UiAction.Down), confirm = _keys.Pressed(UiAction.Confirm), back = _keys.Pressed(UiAction.Back);
             if (_depotMenu && Flow.Current == Screen.InShift && !Paused) _depotMenu = false;      // the pause menu over the depot was closed
-            bool menuKey = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.JoystickButton6) || Input.GetKeyDown(KeyCode.JoystickButton7);
+            bool menuKey = GameKeys.Down(KeyCode.Escape) || GameKeys.Down(KeyCode.N) || GameKeys.Down(KeyCode.JoystickButton6) || GameKeys.Down(KeyCode.JoystickButton7);
+            // the key that opened the menu this frame (the depot reads Esc too, and may run before this Update) must not also close it
+            if (Time.frameCount == _openedFrame) { menuKey = false; up = down = confirm = back = false; }
             if (!Open) { if (menuKey && !_game.InDepot) Pause(); }
             else
             {
@@ -469,6 +472,7 @@ namespace TerribleTransit.Game
                 case string v when v.StartsWith("volume."): return label + ": " + s.Volumes[int.Parse(v.Substring(7))] * 10 + " %";
                 case "scale": return label + ": " + Mathf.RoundToInt(GameSettings.UiScales[s.UiScale] * 100f) + " %";
                 case "camera": return label + ": " + OnOff(s.SteadyCamera);
+                case "cameramode": return label + ": " + T(s.ThirdPerson ? "menu.settings.camera_third" : "menu.settings.camera_first");
                 case "ready":
                     var net = _game.Net.Session;
                     return net != null && net.Players.Any(p => p.Id == net.LocalPlayer && p.Ready) ? T("menu.lobby.not_ready") : label;

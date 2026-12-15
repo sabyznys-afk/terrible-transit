@@ -513,7 +513,29 @@ namespace TerribleTransit.Game
         /// Sets every tile's detail for a viewpoint. With <paramref name="wait"/> the close-up meshes are built before this
         /// returns; otherwise at most one tile at a time is built on a worker thread and appears a moment later.
         /// </summary>
-        public void Refresh(Vector3 view, bool wait)
+        public void Refresh(Vector3 view, bool wait) => Refresh(view, null, wait);
+
+        /// <summary>Tiles this far or more, and wholly behind the viewer (more than <see cref="BehindDegrees"/> off the view direction), are not drawn at all.</summary>
+        public const float HideBehindM = 300f, BehindDegrees = 105f;
+        /// <summary>Tiles whose drawn parts are switched off because the viewer looks away from them (for tests and the log).</summary>
+        public int HiddenTiles { get; private set; }
+
+        /// <summary>True when the whole tile lies behind a viewer who looks along <paramref name="forward"/> (flat), beyond <see cref="HideBehindM"/>.</summary>
+        public static bool IsBehind(Rect area, Vector3 view, Vector3 forward)
+        {
+            var f = new Vector2(forward.x, forward.z);
+            if (f.sqrMagnitude < 1e-6f) return false;           // looking straight up or down: no side is behind
+            f.Normalize();
+            var centre = new Vector2(area.center.x - view.x, area.center.y - view.z);
+            float dist = centre.magnitude;
+            float radius = 0.5f * Mathf.Sqrt(area.width * area.width + area.height * area.height);
+            if (dist - radius < HideBehindM) return false;
+            float angle = Mathf.Acos(Mathf.Clamp(Vector2.Dot(centre / dist, f), -1f, 1f)) * Mathf.Rad2Deg;
+            float half = Mathf.Asin(Mathf.Clamp01(radius / dist)) * Mathf.Rad2Deg;
+            return angle - half > BehindDegrees;
+        }
+
+        public void Refresh(Vector3 view, Vector3? forward, bool wait)
         {
             if (_pending != null && _pending.IsCompleted)
             {
@@ -527,7 +549,7 @@ namespace TerribleTransit.Game
                 _siteDone(_siteJob.IsFaulted ? new MeshData() : _siteJob.Result);
                 _siteJob = null; _siteDone = null;
             }
-            int nearCount = 0, midCount = 0, farCount = 0;
+            int nearCount = 0, midCount = 0, farCount = 0, hiddenCount = 0;
             // Nearest first, so the budget goes to what the camera sees best.
             _order.Clear();
             foreach (var tile in _tiles.Values)
@@ -562,20 +584,23 @@ namespace TerribleTransit.Game
 
                 bool sites = close && tile.Site[0] != null;
                 tile.Level = level;
+                // out of sight behind the viewer: the renderers are switched off (they would only be culled one by one every frame)
+                bool vis = !(level >= 1 && forward.HasValue && IsBehind(tile.Area, view, forward.Value));
+                if (!vis) hiddenCount++;
                 int siteLod = level == 2 ? 2 : 1;
                 bool merged = tile.WoodsBlock != null && level == 2;      // drawn by its block, see ShowWoods
                 if (!sites && !merged && tile.HasSites && !tile.SiteBuilt[siteLod]) RequestSites(tile, siteLod, wait);
                 // Until the wanted level is there, the other light one stands in.
                 int shown = tile.SiteBuilt[siteLod] ? siteLod : 3 - siteLod;
-                Show(tile.Site[0], sites); Show(tile.Site[1], !sites && !merged && shown == 1);
-                if (tile.WoodsBlock == null) Show(tile.Site[2], !sites && shown == 2);      // a woods block shows its tiles itself
-                Show(tile.Gen0, buildings); Show(tile.Gen1, !buildings);
-                Show(tile.Sign0, signs); Show(tile.Sign1, level < 2 && !signs);
-                Show(tile.Detail0, details); Show(tile.Detail1, level < 2 && !details);
-                Show(tile.Paint, level < 2);
+                Show(tile.Site[0], sites && vis); Show(tile.Site[1], !sites && !merged && shown == 1 && vis);
+                if (tile.WoodsBlock == null) Show(tile.Site[2], !sites && shown == 2 && vis);      // a woods block shows its tiles itself
+                Show(tile.Gen0, buildings && vis); Show(tile.Gen1, !buildings && vis);
+                Show(tile.Sign0, signs && vis); Show(tile.Sign1, level < 2 && !signs && vis);
+                Show(tile.Detail0, details && vis); Show(tile.Detail1, level < 2 && !details && vis);
+                Show(tile.Paint, level < 2 && vis);
                 Show(tile.Near, close);
-                Show(tile.Woods, !close);
-                Show(tile.Stand1, !close);
+                Show(tile.Woods, !close && vis);
+                Show(tile.Stand1, !close && vis);
                 if (level == 0) nearCount++;
                 else if (level == 1) midCount++;
                 else farCount++;
@@ -584,6 +609,7 @@ namespace TerribleTransit.Game
             ActiveNearTiles = nearCount;
             ActiveMidTiles = midCount;
             ActiveFarTiles = farCount;
+            HiddenTiles = hiddenCount;
         }
 
         void OnDestroy()
@@ -601,7 +627,7 @@ namespace TerribleTransit.Game
             _wait = Every;
             var camera = Target != null && Target.isActiveAndEnabled ? Target : Camera.main;
             if (camera == null && Camera.allCamerasCount > 0) camera = Camera.allCameras[0];
-            if (camera != null) Refresh(camera.transform.position, false);
+            if (camera != null) Refresh(camera.transform.position, camera.transform.forward, false);
         }
     }
 }

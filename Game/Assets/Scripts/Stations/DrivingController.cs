@@ -22,13 +22,27 @@ namespace TerribleTransit.Stations
         /// <summary>0..1 share of the requested speed the vehicle can deliver (mechanical faults).</summary>
         public float Power { get; set; } = 1f;
         public DriverOutput LastOutput { get; private set; }
+        /// <summary>True when a usable manned command drove the last tick (the player steers); false = autopilot steers (Clunky Auto, unmanned, degraded).</summary>
+        public bool PlayerSteering { get; private set; }
+        /// <summary>Engine and gearbox of the active profile. Automatic by default: it then only reports gear/rpm and never changes the bus's acceleration.</summary>
+        public DriveTrain Drive { get; private set; }
+        public int Gear => Drive.Gear;
+        public float Rpm => Drive.Rpm;
+        public float Rpm01 => Drive.Rpm01;
+        public bool Stalled => Drive.Stalled;
+        /// <summary>Gearbox heat inputs for MechanicLogic.Update(dt, speed, throttle, eff, EngineLoad01, OverRev, ClutchSlip01).</summary>
+        public float EngineLoad01 => Drive.EngineLoad01;
+        public bool OverRev => Drive.OverRev;
+        public float ClutchSlip01 => Drive.ClutchSlip01;
+        /// <summary>Slowdown while the drive is cut (stall, neutral, clutch out) so the bus coasts to a stop.</summary>
+        public const float CoastDecelMps2 = 2.5f;
 
         public DrivingController(BusRouteFollower bus, HandlingProfile profile)
         {
             Bus = bus ?? throw new ArgumentNullException(nameof(bus)); SetProfile(profile ?? throw new ArgumentNullException(nameof(profile)));
         }
 
-        public void SetProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); Profile = p; Bus.ApplyProfile(p); }
+        public void SetProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); Profile = p; Bus.ApplyProfile(p); Drive = new DriveTrain(p.Transmission ?? new TransmissionSpec()); Bus.CoastDecelMps2 = CoastDecelMps2; }
 
         /// <summary>stationEfficiency: StationCore.Efficiency (1.0 manned, 0.6 unmanned).</summary>
         public void Tick(float dt, DriverCommand cmd, float speedLimitMps, float stationEfficiency)
@@ -38,7 +52,13 @@ namespace TerribleTransit.Stations
             Degraded = stationEfficiency >= 0.999f && !usable;
             float eff = usable ? stationEfficiency : StationRules.ClunkyAutoEfficiency;
             var o = Driver.Compute(usable ? cmd.Input : default, speedLimitMps, eff, dt);
-            LastOutput = o; Bus.TargetSpeedMps = o.TargetSpeedMps * Num.Clamp01(Power); Bus.SteerCommand = o.Steer; Bus.Step(dt);
+            PlayerSteering = usable && eff >= 0.999f;
+            // gearbox: an unmanned or degraded driver shifts automatically and never stalls
+            Drive.ForceAutomatic = !PlayerSteering;
+            var inp = usable ? cmd.Input : default;
+            Drive.Update(dt, new DriveTrainInput { Throttle01 = Num.Clamp01(inp.Throttle), Brake01 = Num.Clamp01(inp.Brake), WheelSpeedMps = Bus.SpeedKph / 3.6f, ClutchPedal01 = Num.Clamp01(inp.Clutch), ShiftUp = inp.ShiftUp, ShiftDown = inp.ShiftDown });
+            Bus.AccelScale = Drive.TorqueFactor; Bus.ExtraLocalAccelZ = Drive.Jolt;
+            LastOutput = o; Bus.TargetSpeedMps = o.TargetSpeedMps * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = o.Steer; Bus.Step(dt);
         }
     }
 }

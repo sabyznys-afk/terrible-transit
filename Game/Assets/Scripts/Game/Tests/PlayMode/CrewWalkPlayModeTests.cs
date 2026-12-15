@@ -421,6 +421,7 @@ namespace TerribleTransit.Game.PlayModeTests
                 Assert.AreEqual(ShiftHud.Order[i], _game.StationOf(p));
                 Assert.IsTrue(_game.CrewWorld.CanUseStation(Of(p), ShiftHud.Order[i]), ShiftHud.Order[i] + " has room for its operator");
             }
+            _game.SetFirstPerson(false); yield return null;      // first person is the default now; this picture is the chase view
             Picture("chase_view");
             _game.Camera.transform.position = _game.BusVisual.TransformPoint(new Vector3(6.5f, 10.5f, -1.5f));
             _game.Camera.transform.LookAt(_game.BusVisual.TransformPoint(new Vector3(0f, 0.6f, 0.2f)));

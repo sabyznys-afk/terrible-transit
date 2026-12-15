@@ -272,3 +272,8 @@ depot.why.no_host = Only the host can start the shift.
 depot.why.no_choice = Choose a bus and a route first.
 menu.shift.depot = Back to the depot
 menu.lobby.depot = Back to the depot
+
+# --- package B: camera mode
+menu.settings.camera_mode = Camera view
+menu.settings.camera_first = First person
+menu.settings.camera_third = Third person

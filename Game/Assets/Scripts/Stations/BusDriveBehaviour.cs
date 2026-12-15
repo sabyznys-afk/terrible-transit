@@ -16,7 +16,7 @@ namespace TerribleTransit.Stations
         public DriverStation Station;
         /// <summary>Interlock (doors open, parked): the bus is told to stand whatever the driver or Clunky Auto wants.</summary>
         public bool Hold;
-        DriverCommand _cmd;
+        DriverCommand _cmd; bool _latchUp, _latchDown;   // shift pulses survive frames without a FixedUpdate and are consumed by exactly one tick
 
         public IRouteSource Route { get; private set; }
 
@@ -26,7 +26,7 @@ namespace TerribleTransit.Stations
             Controller = new DrivingController(new BusRouteFollower(route, profile.Type, profile.Id), profile); Apply();
         }
 
-        public void PushInput(DriverInput input) { _cmd = new DriverCommand { Input = input, AgeSec = 0f, Valid = true }; }
+        public void PushInput(DriverInput input) { _latchUp |= input.ShiftUp; _latchDown |= input.ShiftDown; input.ShiftUp = _latchUp; input.ShiftDown = _latchDown; _cmd = new DriverCommand { Input = input, AgeSec = 0f, Valid = true }; }
         public void ClearInput() { _cmd = default; }
 
         void FixedUpdate()
@@ -34,7 +34,7 @@ namespace TerribleTransit.Stations
             if (Controller == null) return;
             _cmd.AgeSec += Time.fixedDeltaTime;
             if (Hold) { Controller.Tick(Time.fixedDeltaTime, default, 0f, StationRules.ClunkyAutoEfficiency); Apply(); return; }
-            Controller.Tick(Time.fixedDeltaTime, _cmd, SpeedLimitMps, Station != null ? Station.Efficiency : StationEfficiency); Apply();
+            Controller.Tick(Time.fixedDeltaTime, _cmd, SpeedLimitMps, Station != null ? Station.Efficiency : StationEfficiency); _latchUp = _latchDown = false; _cmd.Input.ShiftUp = _cmd.Input.ShiftDown = false; Apply();
         }
 
         void Apply()

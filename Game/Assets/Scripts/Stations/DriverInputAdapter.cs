@@ -11,6 +11,8 @@ namespace TerribleTransit.Stations
     {
         public const string Throttle = "drive.throttle", Brake = "drive.brake", Steer = "drive.steer";   // axes: throttle/brake 0..1, steer -1..+1
         public const string SteerLeft = "drive.steer.left", SteerRight = "drive.steer.right";            // digital fallback
+        /// <summary>Manual gearbox (only acts on buses whose transmission is Manual): shift pulses (digital, edge detected here) and the clutch pedal (axis 0..1, or digital 0/1).</summary>
+        public const string ShiftUp = "drive.shift.up", ShiftDown = "drive.shift.down", Clutch = "drive.clutch";
     }
 
     /// <summary>Tuning for DriverInputAdapter. PROVISIONAL values, to be tuned in playtests.</summary>
@@ -29,7 +31,7 @@ namespace TerribleTransit.Stations
     public sealed class DriverInputAdapter
     {
         readonly IInputService _input; readonly IAxisInputSource _axes; readonly IStation _station; readonly Action<DriverInput> _push; readonly Action _clear;
-        float _thr, _brk, _steer; bool _active;
+        float _thr, _brk, _steer; bool _active, _upWas, _downWas;
         public PlayerId LocalPlayer { get; set; }
         public DriverInputSettings Settings { get; }
         public DriverInput Last { get; private set; }
@@ -48,7 +50,7 @@ namespace TerribleTransit.Stations
         {
             if (!LocalPlayerIsOperator)
             {
-                if (_active) { _active = false; _thr = _brk = _steer = 0f; Last = default; _clear?.Invoke(); }
+                if (_active) { _active = false; _thr = _brk = _steer = 0f; _upWas = _downWas = false; Last = default; _clear?.Invoke(); }
                 return false;
             }
             _active = true;
@@ -57,7 +59,10 @@ namespace TerribleTransit.Stations
             if (Settings.InvertSteer) st = -st;
             float k = Settings.SmoothingSeconds > 0f && dt > 0f && !float.IsNaN(dt) ? 1f - (float)Math.Exp(-dt / Settings.SmoothingSeconds) : 1f;
             _thr += (thr - _thr) * k; _brk += (brk - _brk) * k; _steer += (st - _steer) * k;
-            Last = new DriverInput { Throttle = Num.Clamp01(_thr), Brake = Num.Clamp01(_brk), Steer = Num.Clamp(_steer, -1f, 1f) };
+            bool up = _input.Pressed(DriverActions.ShiftUp, LocalPlayer), down = _input.Pressed(DriverActions.ShiftDown, LocalPlayer);
+            float clutch = Num.Clamp01(Read(DriverActions.Clutch, null, null));
+            Last = new DriverInput { Throttle = Num.Clamp01(_thr), Brake = Num.Clamp01(_brk), Steer = Num.Clamp(_steer, -1f, 1f), ShiftUp = up && !_upWas, ShiftDown = down && !_downWas, Clutch = clutch };
+            _upWas = up; _downWas = down;
             _push(Last); return true;
         }
 

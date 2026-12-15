@@ -272,3 +272,8 @@ depot.why.no_host = Směnu může zahájit jen hostitel.
 depot.why.no_choice = Nejdřív vyberte autobus a trasu.
 menu.shift.depot = Zpět do vozovny
 menu.lobby.depot = Zpět do vozovny
+
+# --- package B: camera mode
+menu.settings.camera_mode = Pohled kamery
+menu.settings.camera_first = Z první osoby
+menu.settings.camera_third = Ze třetí osoby

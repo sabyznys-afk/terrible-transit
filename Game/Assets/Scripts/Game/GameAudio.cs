@@ -25,7 +25,9 @@ namespace TerribleTransit.Game
         readonly List<ulong> _stepping = new List<ulong>();
         readonly VoiceLimiter _limiter = new VoiceLimiter(Voices);
         AudioSource[] _pool; int[] _voiceIds; int _nextVoice = 1;
-        AudioSource _engine, _ambience, _music;
+        AudioSource _engine, _ambience, _music, _bed;
+        float _bedLevel; bool _loggedShift;
+        static bool _loggedStart;
         readonly float[] _volume = { 1f, 1f, 1f, 1f, 1f, 1f };      // by AudioBusId, 0..1
 
         /// <summary>The sound is paused (a menu is open over the shift).</summary>
@@ -51,19 +53,20 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Automated runs (batch mode, any -tt argument, or -mute) never make a sound: the owner's speakers stay quiet during checks.</summary>
-        public static bool AutomatedRun
+        public static bool AutomatedRun => IsAutomated(System.Environment.GetCommandLineArgs(), Application.isBatchMode);
+
+        /// <summary>The mute rule as a pure function: batch mode, -mute or any -tt argument. A normal launch (no such argument) is never muted.</summary>
+        public static bool IsAutomated(string[] args, bool batchMode)
         {
-            get
-            {
-                if (Application.isBatchMode) return true;
-                foreach (var a in System.Environment.GetCommandLineArgs()) if (a == "-mute" || a.StartsWith("-tt")) return true;
-                return false;
-            }
+            if (batchMode) return true;
+            if (args != null) foreach (var a in args) if (a == "-mute" || a != null && a.StartsWith("-tt")) return true;
+            return false;
         }
 
         void Awake()
         {
             if (AutomatedRun) AudioListener.volume = 0f;
+            else { AudioListener.volume = 1f; AudioListener.pause = false; }      // a normal launch is never muted by the game
             foreach (var s in PlaceholderSounds.AllSounds()) _clips[s] = PlaceholderSounds.Clip(s);
             foreach (var l in PlaceholderSounds.AllLoops()) _loops[l] = PlaceholderSounds.Clip(l);
             _pool = new AudioSource[Voices]; _voiceIds = new int[Voices];
@@ -71,6 +74,34 @@ namespace TerribleTransit.Game
             _engine = Source("engine", true); _engine.clip = _loops[GameLoop.Engine];
             _ambience = Source("ambience", true); _ambience.clip = _loops[GameLoop.Ambience];
             _music = Source("music", true);
+            _bed = Source("bed", true); _bed.clip = _loops[GameLoop.MenuBed];
+        }
+
+        void Start()
+        {
+            if (_loggedStart) return;
+            _loggedStart = true;
+            Debug.Log(StateLine("start"));
+            if (!AutomatedRun && (AudioListenerCount() == 0 || AudioListener.volume <= 0f)) Debug.LogError("[audio] no enabled AudioListener or the master listener volume is 0: the game would be silent");
+        }
+
+        static int AudioListenerCount()
+        {
+            int n = 0;
+            foreach (var l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None)) if (l.enabled && l.gameObject.activeInHierarchy) n++;
+            return n;
+        }
+
+        /// <summary>One line of audio state for the player log ("[audio] ..."): enough to tell a game-side silence from a device-side one.</summary>
+        public string StateLine(string where)
+        {
+            var cfg = AudioSettings.GetConfiguration();
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            return "[audio] " + where + " automated=" + AutomatedRun + " listeners=" + AudioListenerCount() + " listenerVolume=" + AudioListener.volume.ToString("0.00", inv)
+                + " listenerPause=" + AudioListener.pause + " mixer=gain-table master=" + _volume[0].ToString("0.00", inv) + " music=" + _volume[1].ToString("0.00", inv)
+                + " sfx=" + _volume[2].ToString("0.00", inv) + " ambience=" + _volume[3].ToString("0.00", inv) + " ui=" + _volume[4].ToString("0.00", inv)
+                + " config=" + cfg.sampleRate + "Hz/" + cfg.speakerMode + "/dsp" + cfg.dspBufferSize + "/voices" + cfg.numRealVoices + "+" + cfg.numVirtualVoices
+                + " output=" + AudioSettings.outputSampleRate + "Hz/" + AudioSettings.driverCapabilities + " clips=" + _clips.Count + "+" + _loops.Count;
         }
 
         AudioSource Source(string name, bool loop)
@@ -86,6 +117,10 @@ namespace TerribleTransit.Game
         public float Volume(AudioBusId bus) => _volume[(int)bus];
         /// <summary>What a source on this bus plays at: its own bus times the master.</summary>
         public float BusGain(AudioBusId bus) => bus == AudioBusId.Master ? _volume[0] : _volume[0] * _volume[(int)bus];
+
+        /// <summary>Whether the quiet menu/depot bed is requested now, and its smoothed level 0..1 (for tests).</summary>
+        public bool BedWanted { get; private set; }
+        public float BedLevel => _bedLevel;
 
         public void Apply(GameSettings s) { for (int i = 0; i < _volume.Length; i++) _volume[i] = GameSettings.Volume01(s.Volumes[i]); }
 
@@ -123,6 +158,7 @@ namespace TerribleTransit.Game
         {
             if (AutomatedRun && AudioListener.volume != 0f) AudioListener.volume = 0f;
             Release();
+            if (inShift && !_loggedShift) { _loggedShift = true; Debug.Log(StateLine("shift")); }
             if (!inShift) { _cues.Reset(); _steps.Reset(); _hasLastMps = false; Loops(null, 0f, dt); return; }
 
             _events.Clear(); _cues.Read(v, _events);
@@ -138,6 +174,9 @@ namespace TerribleTransit.Game
             Loops(v, v.SpeedKph / 3.6f, dt);
         }
 
+        /// <summary>Call once per frame where no shift is on screen (the depot yard, which DemoGame's shift update skips): voices are freed and the bed plays.</summary>
+        public void TickIdle(float dt) => Tick(null, null, default, dt, false, 0f);
+
         /// <summary>
         /// The engine's target pitch and volume: the speed curve as before, plus the load. Pushing (load &gt; 0) revs it up and makes it
         /// louder; braking (load &lt; 0) lets it fall a little. A blown fuse stays at the old low volume. Pure, so a test can call it.
@@ -146,7 +185,7 @@ namespace TerribleTransit.Game
         {
             float speed01 = Mathf.Clamp01(float.IsNaN(speedMps) ? 0f : speedMps / 18f), load = float.IsNaN(loadMinus1To1) ? 0f : Mathf.Clamp(loadMinus1To1, -1f, 1f);
             pitch = Mathf.Clamp(Mathf.Lerp(0.8f, 2.0f, speed01) + 0.18f * load, 0.6f, 2.2f);
-            volume = fuseBlown ? 0.2f : Mathf.Clamp01(0.25f + 0.5f * speed01 + 0.2f * Mathf.Max(load, 0f) - 0.05f * Mathf.Max(-load, 0f));
+            volume = fuseBlown ? 0.2f : Mathf.Clamp01(0.4f + 0.45f * speed01 + 0.15f * Mathf.Max(load, 0f) - 0.05f * Mathf.Max(-load, 0f));
         }
 
         void Loops(ShiftView v, float speedMps, float dt)
@@ -165,7 +204,7 @@ namespace TerribleTransit.Game
             EnginePitch = pitch;
             EngineVolume = on ? volume : 0f;
             Drive(_engine, on, EngineVolume * BusGain(AudioBusId.Sfx), EnginePitch);
-            Drive(_ambience, on, (0.5f + 0.5f * speed01) * BusGain(AudioBusId.Ambience), 1f);
+            Drive(_ambience, on, (0.7f + 0.3f * speed01) * BusGain(AudioBusId.Ambience), 1f);
 
             // the tune keeps its place while a menu is open: only a change of setting (or leaving the shift) stops it
             bool inShift = v != null;
@@ -176,8 +215,13 @@ namespace TerribleTransit.Game
                 if (tune.HasValue) { _music.clip = _loops[tune.Value]; _music.Play(); }
             }
             if (tune.HasValue) { if (Paused && _music.isPlaying) _music.Pause(); else if (!Paused) _music.UnPause(); }
-            PlaybackTime = _music.time;
-            _music.volume = 0.6f * BusGain(AudioBusId.Music);
+            PlaybackTime = _music.clip != null && (tune.HasValue || _music.isPlaying) ? _music.time : 0f;      // reading time of a source without a clip logs a warning every frame
+            _music.volume = 0.8f * BusGain(AudioBusId.Music);
+
+            // the bed under the title, menus and depot: fades in and out on real time (the world is frozen behind a menu)
+            BedWanted = v == null;
+            _bedLevel = Mathf.MoveTowards(_bedLevel, BedWanted ? 1f : 0f, Time.unscaledDeltaTime * 1.5f);
+            Drive(_bed, _bedLevel > 0.001f, 0.5f * _bedLevel * BusGain(AudioBusId.Music), 1f);
         }
 
         static void Drive(AudioSource s, bool on, float volume, float pitch)

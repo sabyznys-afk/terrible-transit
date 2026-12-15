@@ -26,20 +26,23 @@ namespace TerribleTransit.Stations.PlayModeTests
         BusDriveBehaviour Spawn(HandlingProfile p, RouteSource r) { var g = new GameObject("bus_" + p.Id); _objs.Add(g); var b = g.AddComponent<BusDriveBehaviour>(); b.Init(r, p); return b; }
         static IEnumerator Sim(float seconds, System.Action each = null) { float t = 0f; while (t < seconds) { yield return new WaitForFixedUpdate(); t += Time.fixedDeltaTime; each?.Invoke(); } }
 
-        [UnityTest] public IEnumerator Bus_Follows_Route_Centreline_Within_Lane_While_Driven_Through_Curves()
+        [UnityTest] public IEnumerator Bus_Follows_Route_Centreline_Within_Lane_While_Driven_Through_Curves_By_A_Perfect_Driver()
         {
             var r = Route(); var bus = Spawn(HandlingProfiles.City, r); float worst = 0f; bus.PushInput(new DriverInput { Throttle = 0.6f });
-            yield return Sim(40f, () => { bus.PushInput(new DriverInput { Throttle = 0.6f }); var b = bus.Controller.Bus; var c = r.Sample(b.RouteChunk, b.RouteT).Position; var d = new Vector3(bus.transform.position.x - c.X, 0f, bus.transform.position.z - c.Z).magnitude; if (d > worst) worst = d; });
+            yield return Sim(40f, () => { bus.PushInput(new DriverInput { Throttle = 0.6f, Steer = bus.Controller.Bus.AutopilotSteerCommand }); var b = bus.Controller.Bus; var c = r.Sample(b.RouteChunk, b.RouteT).Position; var d = new Vector3(bus.transform.position.x - c.X, 0f, bus.transform.position.z - c.Z).magnitude; if (d > worst) worst = d; });
             Debug.Log($"C10 PlayMode (MEASURED): City bus, 40 s sim, 0.6 throttle: reached chunk {bus.Controller.Bus.RouteChunk}, worst distance from centreline {worst:0.000} m");
             Assert.Greater(bus.Controller.Bus.RouteChunk, 0); Assert.LessOrEqual(worst, BusRouteFollower.LaneHalfWidthM + 0.01f); Assert.IsFalse(float.IsNaN(bus.transform.position.x));
         }
 
-        [UnityTest] public IEnumerator Steering_Input_Moves_The_Real_Transform_Sideways_And_Centres_Again()
+        [UnityTest] public IEnumerator Steering_Input_Turns_The_Real_Transform_And_It_Moves_Where_It_Faces()
         {
+            // MIGRATED (steering package): was "moves sideways and centres again" on rails; now the real transform yaws, the velocity follows the heading and the wheels show the steer angle.
             var r = Route(); var bus = Spawn(HandlingProfiles.City, r); yield return Sim(6f, () => bus.PushInput(new DriverInput { Throttle = 0.3f }));
-            Vector3 Lat() { var b = bus.Controller.Bus; var c = r.Sample(b.RouteChunk, b.RouteT).Position; return bus.transform.position - new Vector3(c.X, c.Y, c.Z); }
-            Assert.Less(Lat().magnitude, 0.01f); yield return Sim(3f, () => bus.PushInput(new DriverInput { Throttle = 0.3f, Steer = 1f })); Assert.AreEqual(BusRouteFollower.LaneHalfWidthM, Lat().magnitude, 0.05f);
-            yield return Sim(3f, () => bus.PushInput(new DriverInput { Throttle = 0.3f, Steer = 0f })); Assert.Less(Lat().magnitude, 0.05f);
+            var f = bus.Controller.Bus; Assert.Less(Mathf.Abs(f.LateralOffsetM), 0.01f); float yaw0 = bus.transform.eulerAngles.y;
+            yield return Sim(0.6f, () => bus.PushInput(new DriverInput { Throttle = 0.3f, Steer = 1f }));
+            Assert.Greater(f.SteerAngleRad, 0.05f, "front wheels turned right"); float yaw1 = bus.transform.eulerAngles.y; Assert.AreEqual(f.YawDegrees, Mathf.DeltaAngle(0f, yaw1), 0.01f, "transform yaw is the model heading");
+            Assert.Greater(Mathf.DeltaAngle(yaw0, yaw1), 3f, "the bus turned right");
+            var yawRad = f.YawDegrees * Mathf.Deg2Rad; float lateralVel = f.Velocity.X * Mathf.Cos(yawRad) - f.Velocity.Z * Mathf.Sin(yawRad); Assert.AreEqual(0f, lateralVel, 1e-3f, "no sideways slide");
         }
 
         [UnityTest] public IEnumerator Throttle_Accelerates_And_Brake_Stops_The_Real_Bus()
@@ -52,8 +55,8 @@ namespace TerribleTransit.Stations.PlayModeTests
         {
             var r = Route(); var mini = Spawn(HandlingProfiles.Minibus, r); var hw = Spawn(HandlingProfiles.Highway, r);
             System.Action push = () => { mini.PushInput(new DriverInput { Throttle = 1f, Steer = 1f }); hw.PushInput(new DriverInput { Throttle = 1f, Steer = 1f }); };
-            yield return Sim(0.6f, push); float om = mini.Controller.Bus.LateralOffsetM, oh = hw.Controller.Bus.LateralOffsetM; Assert.Greater(om, oh + 0.3f, "minibus steers faster (0.6 s into the manoeuvre)"); yield return Sim(4.4f, push);
-            float vm = mini.Controller.Bus.SpeedKph / 3.6f, vh = hw.Controller.Bus.SpeedKph / 3.6f; Debug.Log($"C10 PlayMode (MEASURED): after 5 s full throttle+steer: minibus {vm:0.00} m/s offset at 0.6 s {om:0.00} m; highway {vh:0.00} m/s offset at 0.6 s {oh:0.00} m");
+            yield return Sim(0.6f, push); float om = Mathf.Abs(mini.Controller.Bus.SteerAngleRad), oh = Mathf.Abs(hw.Controller.Bus.SteerAngleRad); Assert.Greater(om, oh + 0.1f, "minibus turns its wheels faster (0.6 s into the manoeuvre, rad)"); yield return Sim(4.4f, push);
+            float vm = mini.Controller.Bus.SpeedKph / 3.6f, vh = hw.Controller.Bus.SpeedKph / 3.6f; Debug.Log($"C10 PlayMode (MEASURED): after 5 s full throttle+steer: minibus {vm:0.00} m/s wheel angle at 0.6 s {om:0.00} rad; highway {vh:0.00} m/s wheel angle at 0.6 s {oh:0.00} rad");
             Assert.Greater(vm, vh + 0.5f);
         }
 

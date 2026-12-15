@@ -23,7 +23,8 @@ namespace TerribleTransit.WN
         sealed class Cloud { public Transform T; public Vector2 Home; public float Height; }
         readonly List<Cloud> _clouds = new List<Cloud>();
         Material _material;
-        Vector2 _travel;
+        Vector2 _travel; Color _tint; float _shade = -1f;
+        static readonly int IdBaseColor = Shader.PropertyToID("_BaseColor"), IdShade = Shader.PropertyToID("_Shade");
 
         public int Visible { get; private set; }
         public int Total => _clouds.Count;
@@ -96,8 +97,9 @@ namespace TerribleTransit.WN
             if (look != null)
             {
                 var tint = look.CloudColour;
-                _material.SetColor("_BaseColor", tint);
-                _material.SetFloat("_Shade", Mathf.Lerp(0.42f, 0.18f, Mathf.Clamp01(look.Clouds)));     // overcast skies are flatter
+                if (tint != _tint) { _tint = tint; _material.SetColor(IdBaseColor, tint); }
+                var shade = Mathf.Lerp(0.42f, 0.18f, Mathf.Clamp01(look.Clouds));     // overcast skies are flatter
+                if (shade != _shade) { _shade = shade; _material.SetFloat(IdShade, shade); }
             }
         }
     }

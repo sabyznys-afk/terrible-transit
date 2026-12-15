@@ -45,6 +45,8 @@ namespace TerribleTransit.Game
         public ShiftView View { get; private set; } = new ShiftView();
 
         public BusDriveBehaviour Bus { get; private set; }
+        /// <summary>0 = pure manual steering, 1 = full lane assist. Assumed default, not tuned by play.</summary>
+        public const float LaneAssist = 0.8f;
         public DriverCockpit Cockpit { get; private set; }
         public DriverHudView Hud { get; private set; }
         public ShiftHud ShiftHud { get; private set; }
@@ -92,6 +94,7 @@ namespace TerribleTransit.Game
         public System.Func<CrewInput> WalkControls { get; set; }
         /// <summary>Camera through your own eyes instead of the one following the bus.</summary>
         public bool FirstPerson { get; private set; }
+        FirstPersonHands _hands;
         float _lookYaw, _lookPitch, _yawRate; Vector3 _lastForward = Vector3.forward;
         /// <summary>The bus body on its springs (visual only; the same accelerations that push the crew drive it).</summary>
         public BusSuspension Suspension { get; } = new BusSuspension();
@@ -163,6 +166,7 @@ namespace TerribleTransit.Game
             Catalog = DepotCatalog.Routes(_baked.Select(c => c.Stops.Length).ToList());
 
             Settings = GameSettings.Load();
+            FirstPerson = !Settings.ThirdPerson;          // first person is the default for every station; camera.mode 'third' or V gives the chase view
             KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt") && a != "-ttWeather");
             if (KeepProgress && Company.TryParse(PlayerPrefs.GetString(CompanyKey, ""), out var saved)) Company = saved;
             _loc = new LocalizationService("en");
@@ -214,6 +218,7 @@ namespace TerribleTransit.Game
 
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, _profile); Bus.SpeedLimitMps = SpeedLimitMps;
+            Bus.Controller.Bus.AssistLevel = LaneAssist;   // keyboard players cannot hold a curved road with the wheel alone; the player's own steering input overrides it
             var registry = new StationRegistry(); Parked = false;
             Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f));
             DoorStation = sim.AddComponent<DoorOperatorStation>(); DoorStation.Init(registry);
@@ -244,6 +249,8 @@ namespace TerribleTransit.Game
             Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial);
             Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual));
             if (RagdollPassengers) { Crowd.Physics = new RagdollWorld(CrewWorld.Layout, _world.transform); Crowd.Physics.Snap(Bus.transform.position, Bus.transform.rotation); }
+            _hands = new FirstPersonHands(BusArt, RoadMaterial);
+            _lookYaw = 0f; _lookPitch = FirstPersonPitch; ApplyLens();
             _curPos = _prevPos = Bus.transform.position; _curRot = _prevRot = Bus.transform.rotation;
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
             FillView();
@@ -264,7 +271,7 @@ namespace TerribleTransit.Game
         public void LeaveDepotView()
         {
             if (_world == null) return;
-            _world.SetActive(true); PlaceCamera(true);
+            _world.SetActive(true); ApplyLens(); PlaceCamera(true);
         }
 
         /// <summary>Use this bus and this line for the next shift (indices into DepotCatalog). The route is the city's road line cut to the line's chunks and stops.</summary>
@@ -703,6 +710,7 @@ namespace TerribleTransit.Game
 
         void Update()
         {
+            UpdateCursor();
             if (Bus == null || InDepot) return;
             if (Menu == null || !Menu.Blocking)
             {
@@ -714,13 +722,14 @@ namespace TerribleTransit.Game
                 {
                     // the right stick looks around (axes are in ProjectSettings/InputManager.asset); never throws if a build lacks them
                     float px = PadAxis("Look Pad X"), py = PadAxis("Look Pad Y");
-                    _lookYaw += px * PadLookDegPerSec * Time.unscaledDeltaTime; _lookPitch = Mathf.Clamp(_lookPitch - py * PadLookDegPerSec * 0.7f * Time.unscaledDeltaTime, -70f, 70f);
+                    _lookYaw += px * PadLookDegPerSec * Time.unscaledDeltaTime; _lookPitch = Mathf.Clamp(_lookPitch - py * PadLookDegPerSec * 0.7f * Time.unscaledDeltaTime, -PitchLimit, PitchLimit);
                 }
-                if (FirstPerson && Input.GetMouseButton(1))
+                if (FirstPerson && (WantsCursorLock || Input.GetMouseButton(1)))        // the cursor is captured while playing: the mouse looks without a button
                 {
                     _lookYaw += Input.GetAxis("Mouse X") * 4f;
-                    _lookPitch = Mathf.Clamp(_lookPitch - Input.GetAxis("Mouse Y") * 3f, -70f, 70f);
+                    _lookPitch = Mathf.Clamp(_lookPitch - Input.GetAxis("Mouse Y") * 3f, -PitchLimit, PitchLimit);
                 }
+                if (FirstPerson) ClampLook();
                 if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.JoystickButton3)) StationSecondAction();
                 if (Input.GetKeyDown(KeyCode.JoystickButton5)) GoToStation(NextStation(Station));
                 if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
@@ -788,7 +797,17 @@ namespace TerribleTransit.Game
 
         void LateUpdate()
         {
-            if (Bus == null || InDepot) return;
+            if (Bus == null) return;
+            if (InDepot)
+            {
+                // hook for the depot: the audio keeps running (menu/depot bed) while the shift world is put away
+                if (Audio != null && BusVisual != null)
+                {
+                    Audio.Paused = Menu != null && Menu.Open;
+                    Audio.Tick(View, BusVisual, Me, Time.deltaTime, false, CrewWorld.Layout.floorY);
+                }
+                return;
+            }
             if (Replica)
             {
                 float k = 1f - Mathf.Exp(-15f * Time.deltaTime);
@@ -805,6 +824,7 @@ namespace TerribleTransit.Game
             }
             RideOnSprings();
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
+            // TODO(package C hook): once the bus driving behaviour exposes a real steering angle and gear, pass the angle here instead of the yaw-rate estimate in DemoBusArt.Alive and show the gear on the HUD.
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
@@ -813,33 +833,74 @@ namespace TerribleTransit.Game
             Crowd.Lateral = LateralAccel; Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             View.Tumbles = Crowd.Tumbles;
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
-            Figures.Tick(Time.deltaTime, View, BusVisual, Me, FirstPerson, Camera);
+            bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
+            Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
             _roofLost = View.RoofLost;
             if (Replica) { ShowRoadEventsFromView(); ShowBagKnocksFromView(); }
             Audio.Paused = Menu != null && Menu.Open;
             Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
-            bool cutaway = !FirstPerson && !OnRoof;
+            bool cutaway = !eyes && !OnRoof;          // first person keeps the roof and ceiling on: the bus reads as an interior
             if (cutaway != BusArt.Cutaway) BusArt.SetCutaway(cutaway);
             BusArt.SetLuggage(View.RoofItems, View.Unstrapped, CrewWorld.Layout.roofWork.z - 0.5f, CrewWorld.Layout.roofY, RoadMaterial);
-            PlaceCamera(false);
+            _hands?.Tick(eyes && Station == StationId.Driver);
+            ApplyLens();
+            if (!OnTitle) PlaceCamera(false);
         }
+
+        public const float FirstPersonPitch = 8f, PitchLimit = 70f, DriverYawLimit = 110f, FirstPersonFov = 75f, FirstPersonNear = 0.08f, ChaseFov = 60f, ChaseNear = 0.3f;
 
         public void SetFirstPerson(bool on)
         {
-            FirstPerson = on; _lookYaw = 0f; _lookPitch = 8f;
+            FirstPerson = on; _lookYaw = 0f; _lookPitch = FirstPersonPitch;
             BusArt.SetCutaway(!on);
-            Camera.nearClipPlane = on ? 0.08f : 0.3f;
-            Camera.fieldOfView = on ? 75f : 60f;
+            ApplyLens();
+            UpdateCursor();
             PlaceCamera(true);
         }
+
+        /// <summary>Apply the camera.mode setting now (the settings menu calls this after changing it).</summary>
+        public void ApplyCameraSetting() => SetFirstPerson(!Settings.ThirdPerson);
+
+        bool OnTitle => Menu != null && Menu.OnTitle;
+
+        void ApplyLens()
+        {
+            bool fp = FirstPerson && !OnTitle;
+            Camera.nearClipPlane = fp ? FirstPersonNear : ChaseNear;
+            Camera.fieldOfView = fp ? FirstPersonFov : ChaseFov;
+        }
+
+        /// <summary>The look direction stays in range: the seated driver cannot turn far enough to look through the seat back; others turn all the way round.</summary>
+        void ClampLook()
+        {
+            _lookPitch = Mathf.Clamp(_lookPitch, -PitchLimit, PitchLimit);
+            _lookYaw = Station == StationId.Driver ? Mathf.Clamp(_lookYaw, -DriverYawLimit, DriverYawLimit) : Mathf.Repeat(_lookYaw + 180f, 360f) - 180f;
+        }
+
+        /// <summary>Eye height above the feet for the station this player mans (null: walking), from the bus layout JSON.</summary>
+        public float EyeHeight(StationId? station) => CrewWorld.Layout.EyeOf(station?.ToString());
+
+        /// <summary>The mouse is captured and hidden: first person, in the shift, no menu open, window focused.</summary>
+        public bool WantsCursorLock => FirstPerson && Bus != null && !InDepot && (Menu == null || !Menu.Open) && Application.isFocused;
+
+        void UpdateCursor()
+        {
+            if (Application.isBatchMode) return;
+            bool lockIt = WantsCursorLock;
+            var mode = lockIt ? CursorLockMode.Locked : CursorLockMode.None;
+            if (Cursor.lockState != mode) Cursor.lockState = mode;
+            if (Cursor.visible == lockIt) Cursor.visible = !lockIt;
+        }
+
+        void OnApplicationFocus(bool focused) { if (!focused && !Application.isBatchMode) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
 
         void PlaceCamera(bool snap)
         {
             var t = Camera.transform;
             if (FirstPerson && Figures.Of(Me) is CrewFigures.Body body && body.Root != null)
             {
-                t.position = body.Root.position + BusVisual.up * (Station == StationId.Driver ? 1.22f : CrewWorld.Layout.crewEye);
+                t.position = body.Root.position + BusVisual.up * EyeHeight(Station);
                 t.rotation = BusVisual.rotation * Quaternion.Euler(_lookPitch, _lookYaw, 0f);
                 return;
             }

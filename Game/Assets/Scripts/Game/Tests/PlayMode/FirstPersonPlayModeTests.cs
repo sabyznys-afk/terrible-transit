@@ -1,0 +1,150 @@
+using System.Collections;
+using NUnit.Framework;
+using TerribleTransit.Contracts;
+using TerribleTransit.Crew;
+using TerribleTransit.Stations;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace TerribleTransit.Game.PlayModeTests
+{
+    /// <summary>First person is the default view of every station: eye heights, own body hidden, the bus stays a roofed interior, third person stays selectable.</summary>
+    public class FirstPersonPlayModeTests
+    {
+        sealed class Idle : IInputService, IAxisInputSource
+        {
+            public bool Pressed(string a, PlayerId p) => false; public string GlyphFor(string a) => a;
+            public float Axis(string a, PlayerId p) => 0f;
+        }
+
+        float _scale; Scene _previous, _isolated; DemoGame _game;
+
+        [SetUp] public void SetUp()
+        {
+            PlayerPrefs.DeleteKey("tt.camera.mode");
+            _scale = Time.timeScale; Time.timeScale = 4f; _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene("FirstPersonTest", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+        }
+
+        [UnityTearDown] public IEnumerator TearDown()
+        {
+            Time.timeScale = _scale;
+            SceneManager.SetActiveScene(_previous);
+            var demo = SceneManager.GetSceneByPath("Assets/Scenes/Demo.unity");
+            if (demo.isLoaded) yield return SceneManager.UnloadSceneAsync(demo);
+            yield return SceneManager.UnloadSceneAsync(_isolated);
+            PlayerPrefs.DeleteKey("tt.camera.mode");
+        }
+
+        IEnumerator Load()
+        {
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+            yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            yield return null; yield return null;
+            _game = Object.FindFirstObjectByType<DemoGame>();
+            _game.SpawnBus(new Idle());
+            yield return Sim(0.3f);
+        }
+
+        static IEnumerator Sim(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
+
+        float EyeError(StationId? station)
+        {
+            var body = _game.Figures.Of(_game.Me);
+            return Vector3.Distance(_game.Camera.transform.position, body.Root.position + _game.BusVisual.up * _game.CrewWorld.Layout.EyeOf(station?.ToString()));
+        }
+
+        [Test] public void The_Camera_Mode_Setting_Defaults_To_First_Person_And_Round_Trips()
+        {
+            var s = new GameSettings();
+            Assert.AreEqual(GameSettings.CameraFirst, s.CameraMode); Assert.IsFalse(s.ThirdPerson);
+            s.CameraMode = GameSettings.CameraThird; s.Save();
+            Assert.IsTrue(GameSettings.Load().ThirdPerson, "third person is remembered");
+            PlayerPrefs.DeleteKey("tt.camera.mode");
+            Assert.IsFalse(GameSettings.Load().ThirdPerson, "first is the default");
+        }
+
+        [UnityTest] public IEnumerator A_Normal_Start_Is_First_Person_With_A_Close_Near_Plane_And_A_Wide_View()
+        {
+            yield return Load();
+            Assert.IsTrue(_game.FirstPerson, "first person by default");
+            Assert.AreEqual(0.08f, _game.Camera.nearClipPlane, 1e-4f);
+            Assert.AreEqual(75f, _game.Camera.fieldOfView, 1e-3f);
+        }
+
+        [UnityTest] public IEnumerator The_Eye_Sits_At_The_Height_The_Layout_Gives_For_Each_Station()
+        {
+            yield return Load();
+            var layout = _game.CrewWorld.Layout;
+            Assert.AreEqual(1.22f, _game.EyeHeight(StationId.Driver), 1e-3f, "seated driver");
+            Assert.AreEqual(layout.crewEye, _game.EyeHeight(StationId.Conductor), 1e-3f, "standing at the counter");
+            Assert.AreEqual(layout.crewEye, _game.EyeHeight(null), 1e-3f, "walking");
+            Assert.Less(_game.EyeHeight(StationId.Driver), _game.EyeHeight(null), "the driver sits lower than a walker");
+            Assert.AreEqual(StationId.Driver, _game.Station);
+            Assert.Less(EyeError(StationId.Driver), 0.05f, "camera at the driver's eyes");
+
+            _game.TakeStation(StationId.Conductor); yield return Sim(0.3f); yield return null;
+            Assert.Less(EyeError(StationId.Conductor), 0.05f, "camera at the conductor's eyes");
+
+            _game.TakeStation(null); yield return Sim(0.3f); yield return null;
+            Assert.Less(EyeError(null), 0.05f, "camera at walking head height");
+            Assert.That(layout.crewEye, Is.InRange(1.55f, 1.75f), "head height of a walker");
+        }
+
+        [UnityTest] public IEnumerator Your_Own_Body_Is_Hidden_In_First_Person_And_Back_In_Third()
+        {
+            yield return Load();
+            var body = _game.Figures.Of(_game.Me);
+            Assert.IsFalse(body.Figure.gameObject.activeSelf, "own figure hidden");
+            Assert.IsFalse(body.Tag.gameObject.activeSelf, "own number tag hidden");
+            _game.SetFirstPerson(false); yield return null; yield return null;
+            Assert.IsTrue(body.Figure.gameObject.activeSelf, "visible from the chase camera");
+        }
+
+        [UnityTest] public IEnumerator The_Roof_And_Ceiling_Stay_On_In_First_Person()
+        {
+            yield return Load();
+            int seen = 0;
+            foreach (var r in _game.BusVisual.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!(r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder") && !r.name.StartsWith("roof_bag_")) && !r.name.StartsWith("ceiling_") && !r.name.StartsWith("interior_lining")) continue;
+                seen++; Assert.IsTrue(r.enabled, r.name + " is drawn in first person");
+            }
+            Assert.IsFalse(_game.BusArt.Cutaway, "no cutaway in first person");
+            if (seen == 0) Assert.Inconclusive("the bus art in this scene has no roof parts");
+            _game.SetFirstPerson(false); yield return null; yield return null;
+            Assert.IsTrue(_game.BusArt.Cutaway, "third person takes the roof off again");
+        }
+
+        [UnityTest] public IEnumerator Third_Person_Stays_Selectable_Through_The_Setting_And_The_V_Switch()
+        {
+            yield return Load();
+            _game.Settings.CameraMode = GameSettings.CameraThird; _game.ApplyCameraSetting(); yield return null; yield return null;
+            Assert.IsFalse(_game.FirstPerson);
+            Assert.AreEqual(0.3f, _game.Camera.nearClipPlane, 1e-4f); Assert.AreEqual(60f, _game.Camera.fieldOfView, 1e-3f);
+            Assert.Greater(Vector3.Distance(_game.Camera.transform.position, _game.BusVisual.position), 8f, "behind and above the bus");
+            _game.SetFirstPerson(true); yield return null; yield return null;
+            Assert.IsTrue(_game.FirstPerson);
+            Assert.Less(Vector3.Distance(_game.Camera.transform.position, _game.BusVisual.position), 8f, "inside the bus again");
+        }
+
+        [UnityTest] public IEnumerator The_Driver_Sees_Two_Hands_On_The_Wheel_And_Nobody_Else_Does()
+        {
+            yield return Load();
+            var hands = _game.BusVisual.Find("FirstPersonHands");
+            Assert.IsNotNull(hands, "hands exist");
+            Assert.IsTrue(hands.gameObject.activeSelf, "driver in first person");
+            Assert.IsNotNull(hands.Find("fp_hand_left")); Assert.IsNotNull(hands.Find("fp_hand_right"));
+            _game.TakeStation(StationId.Conductor); yield return Sim(0.3f); yield return null;
+            Assert.IsFalse(hands.gameObject.activeSelf, "not at the wheel");
+            _game.TakeStation(StationId.Driver); yield return Sim(0.3f); yield return null;
+            _game.SetFirstPerson(false); yield return null; yield return null;
+            Assert.IsFalse(hands.gameObject.activeSelf, "not in third person");
+        }
+    }
+}

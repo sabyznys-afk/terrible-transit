@@ -70,7 +70,9 @@ namespace TerribleTransit.Game
         struct Shape { public SkinnedMeshRenderer Renderer; public int Index; public string Name; }
         Shape[] _shapes = new Shape[0];
         Transform _hips;
-        float _seated;
+        float _seated; bool _hidden;
+        /// <summary>Off-screen figures stop animating bones and skinning (the animator's own state machine still runs). Turn off to measure the cost.</summary>
+        public static bool CullOffscreen = true;
 
         void Awake()
         {
@@ -83,6 +85,8 @@ namespace TerribleTransit.Game
                     if (at >= 0) found.Add(new Shape { Renderer = r, Index = i, Name = name.Substring(at) });
                 }
             _shapes = found.ToArray();
+            // the prefab animates always; nobody needs the bones of a figure the camera cannot see
+            if (CullOffscreen && Animator != null && Animator.cullingMode == AnimatorCullingMode.AlwaysAnimate) Animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             if (_shapes.Length > 0 && Animator != null && Animator.isHuman) _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
         }
 
@@ -103,15 +107,20 @@ namespace TerribleTransit.Game
         {
             if (_shapes.Length == 0) return;
             bool animated = Animator != null && Animator.isActiveAndEnabled;        // off while the ragdoll has the body
+            bool sitting = animated && (Pose == PassengerPose.sit_idle || Pose == PassengerPose.sleep);
+            // nobody sees the figure: no shape or hips work; the moment it is seen again the shapes jump to where they would be
+            bool hidden = CullOffscreen && !_shapes[0].Renderer.isVisible;
+            if (hidden) { _hidden = true; return; }
+            bool snap = _hidden; _hidden = false;
             var wanted = animated ? ShapeFor(Pose) : null;
+            float step = snap ? 100f : 400f * Time.deltaTime;
             foreach (var s in _shapes)
             {
                 var now = s.Renderer.GetBlendShapeWeight(s.Index);
-                var next = Mathf.MoveTowards(now, s.Name == wanted ? 100f : 0f, 400f * Time.deltaTime);
+                var next = Mathf.MoveTowards(now, s.Name == wanted ? 100f : 0f, step);
                 if (next != now) s.Renderer.SetBlendShapeWeight(s.Index, next);
             }
-            bool sitting = animated && (Pose == PassengerPose.sit_idle || Pose == PassengerPose.sleep);
-            _seated = Mathf.MoveTowards(_seated, sitting ? 1f : 0f, 4f * Time.deltaTime);
+            _seated = Mathf.MoveTowards(_seated, sitting ? 1f : 0f, snap ? 1f : 4f * Time.deltaTime);
             if (!animated || _seated <= 0f || _hips == null) return;
             // Humanoid retargeting scales the clip's hip height by body size; the seat does not, so the hips are put where the shapes expect them.
             // An absolute target, so it cannot drift when the animator skips a frame.

@@ -123,7 +123,9 @@ namespace TerribleTransit.WN
         /// <summary>Freezes the clock (stills) while the sun stays where the time puts it.</summary>
         public bool ClockStopped;
         WeatherPreset _live;
-        float _probeClock;
+        float _probeClock, _applyClock;
+        /// <summary>While the day runs, how often the light, sky, fog and post volume are rewritten (seconds).</summary>
+        public const float ApplySeconds = 0.1f;
         WeatherPreset Cur => _live ?? Presets[Current];
         public bool CycleOn => DayLengthSeconds > 0f;
         /// <summary>The look in force right now (a preset, or the blend the day cycle has made).</summary>
@@ -143,7 +145,7 @@ namespace TerribleTransit.WN
             ApplyCurrent(true);
         }
 
-        void ApplyCurrent(bool reflections)
+        void ApplyCurrent(bool reflections, bool push = true)
         {
             var p = Cur;
             var toSun = Quaternion.Euler(p.SunAngle.x, p.SunAngle.y, 0f) * Vector3.back;
@@ -151,8 +153,8 @@ namespace TerribleTransit.WN
             {
                 Sun.transform.rotation = Quaternion.LookRotation(-toSun);
                 Sun.color = p.SunColour; Sun.intensity = p.SunIntensity; Sun.shadowStrength = p.ShadowStrength;
-                Sun.shadows = LightShadows.Soft;
-                RenderSettings.sun = Sun;
+                if (Sun.shadows != LightShadows.Soft) Sun.shadows = LightShadows.Soft;
+                if (RenderSettings.sun != Sun) RenderSettings.sun = Sun;
             }
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = p.AmbientSky;
@@ -169,7 +171,7 @@ namespace TerribleTransit.WN
                 Sky.SetColor("_SunColour", p.SunColour); Sky.SetFloat("_SunDisc", p.SunDisc); Sky.SetVector("_SunDirection", toSun);
                 RenderSettings.skybox = Sky;
             }
-            PushGlobals();
+            if (push) PushGlobals();
             ApplyPost(p);
             SetEmission(_rain, 2600f * p.Rain);
             SetEmission(_splash, 420f * p.Rain);
@@ -186,27 +188,58 @@ namespace TerribleTransit.WN
             if (DayLengthSeconds > 0f) { UpdateDay(); ApplyCurrent(true); }
         }
 
-        static readonly System.Reflection.FieldInfo[] BlendFields = Array.FindAll(typeof(WeatherPreset).GetFields(),
-            f => f.FieldType == typeof(float) || f.FieldType == typeof(Color));
+        WeatherPreset _sunnyLook, _goldLook, _nightLook, _liveBuffer; WeatherPreset[] _looksFor;
 
         WeatherPreset Preset(string name) => Array.Find(Presets, p => p.Name == name) ?? Presets[0];
 
-        /// <summary>The look at a point of the day: night, golden hour and sunny blended by the sun's height.</summary>
+        // the three looks the day blends, found once per preset array (not by name, with a closure, every frame)
+        void CacheLooks()
+        {
+            if (_looksFor == Presets && _sunnyLook != null) return;
+            _looksFor = Presets; _sunnyLook = Preset("sunny"); _goldLook = Preset("golden_hour"); _nightLook = Preset("night");
+        }
+
+        static float L(float a, float b, float k) => Mathf.Lerp(a, b, k);
+        static Color L(Color a, Color b, float k) => Color.Lerp(a, b, k);
+
+        /// <summary>Every blended field (the floats and colours of <see cref="WeatherPreset"/>) written explicitly: no reflection, no boxing, no allocation.</summary>
+        static void Blend(WeatherPreset a, WeatherPreset b, float k, WeatherPreset r)
+        {
+            r.SunColour = L(a.SunColour, b.SunColour, k); r.SunIntensity = L(a.SunIntensity, b.SunIntensity, k); r.ShadowStrength = L(a.ShadowStrength, b.ShadowStrength, k);
+            r.AmbientSky = L(a.AmbientSky, b.AmbientSky, k); r.AmbientEquator = L(a.AmbientEquator, b.AmbientEquator, k); r.AmbientGround = L(a.AmbientGround, b.AmbientGround, k);
+            r.Zenith = L(a.Zenith, b.Zenith, k); r.Horizon = L(a.Horizon, b.Horizon, k); r.CloudColour = L(a.CloudColour, b.CloudColour, k);
+            r.Clouds = L(a.Clouds, b.Clouds, k); r.SunDisc = L(a.SunDisc, b.SunDisc, k);
+            r.Fog = L(a.Fog, b.Fog, k); r.FogStart = L(a.FogStart, b.FogStart, k); r.FogEnd = L(a.FogEnd, b.FogEnd, k);
+            r.FarHaze = L(a.FarHaze, b.FarHaze, k);
+            r.AirDensity = L(a.AirDensity, b.AirDensity, k); r.AirMax = L(a.AirMax, b.AirMax, k); r.AirFalloff = L(a.AirFalloff, b.AirFalloff, k);
+            r.AirStart = L(a.AirStart, b.AirStart, k); r.SunScatter = L(a.SunScatter, b.SunScatter, k); r.AirHighRelief = L(a.AirHighRelief, b.AirHighRelief, k);
+            r.Night = L(a.Night, b.Night, k);
+            r.Wetness = L(a.Wetness, b.Wetness, k); r.Puddles = L(a.Puddles, b.Puddles, k); r.Rain = L(a.Rain, b.Rain, k);
+            r.Exposure = L(a.Exposure, b.Exposure, k); r.Saturation = L(a.Saturation, b.Saturation, k); r.Contrast = L(a.Contrast, b.Contrast, k);
+            r.Temperature = L(a.Temperature, b.Temperature, k); r.Bloom = L(a.Bloom, b.Bloom, k);
+            r.Shafts = L(a.Shafts, b.Shafts, k); r.ShaftClouds = L(a.ShaftClouds, b.ShaftClouds, k); r.ShaftHaze = L(a.ShaftHaze, b.ShaftHaze, k);
+            r.Stars = L(a.Stars, b.Stars, k); r.MilkyWay = L(a.MilkyWay, b.MilkyWay, k);
+        }
+
+        /// <summary>The look at a point of the day: night, golden hour and sunny blended by the sun's height. A new object each call; the day cycle itself reuses one.</summary>
         public WeatherPreset DayLook(float time)
         {
+            var look = new WeatherPreset { Name = "day" };
+            DayLookInto(time, look);
+            return look;
+        }
+
+        void DayLookInto(float time, WeatherPreset look)
+        {
+            CacheLooks();
             var phase = (time - 0.25f) * 2f * Mathf.PI;
             var elevation = 58f * Mathf.Sin(phase);                       // degrees above the horizon (negative: night)
-            var sunny = Preset("sunny"); var gold = Preset("golden_hour"); var night = Preset("night");
             WeatherPreset a, b; float k;
-            if (elevation <= -6f) { a = night; b = night; k = 0f; }
-            else if (elevation < 8f) { a = night; b = gold; k = Mathf.SmoothStep(0f, 1f, (elevation + 6f) / 14f); }
-            else { a = gold; b = sunny; k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((elevation - 8f) / 32f)); }
-            var look = new WeatherPreset { Name = "day" };
-            foreach (var f in BlendFields)
-            {
-                if (f.FieldType == typeof(float)) f.SetValue(look, Mathf.Lerp((float)f.GetValue(a), (float)f.GetValue(b), k));
-                else f.SetValue(look, Color.Lerp((Color)f.GetValue(a), (Color)f.GetValue(b), k));
-            }
+            if (elevation <= -6f) { a = _nightLook; b = _nightLook; k = 0f; }
+            else if (elevation < 8f) { a = _nightLook; b = _goldLook; k = Mathf.SmoothStep(0f, 1f, (elevation + 6f) / 14f); }
+            else { a = _goldLook; b = _sunnyLook; k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((elevation - 8f) / 32f)); }
+            look.Name = "day";
+            Blend(a, b, k, look);
             // the sun (or at night the moon) walks one arc: east to west, the moon over the night
             var heading = Mathf.Repeat(70f + 190f * Mathf.InverseLerp(0.22f, 0.78f, time), 360f);
             var nightFraction = Mathf.Clamp01((time >= 0.5f ? time - 0.75f : time + 0.25f) / 0.5f);       // 0..1 across the night
@@ -215,34 +248,40 @@ namespace TerribleTransit.WN
             if (elevation <= -6f) look.SunAngle = moon;
             else if (elevation < 8f) look.SunAngle = new Vector2(Mathf.Lerp(moon.x, sun.x, k), Mathf.LerpAngle(moon.y, sun.y, k));
             else look.SunAngle = sun;
-            return look;
         }
 
         void UpdateDay()
         {
             if (!ClockStopped && DayLengthSeconds > 0f) TimeOfDay = Mathf.Repeat(TimeOfDay + Time.deltaTime / DayLengthSeconds, 1f);
-            _live = DayLook(TimeOfDay);
+            if (_liveBuffer == null) _liveBuffer = new WeatherPreset { Name = "day" };
+            DayLookInto(TimeOfDay, _liveBuffer);
+            _live = _liveBuffer;
         }
+
+        static readonly int IdWetness = Shader.PropertyToID("_TT_Wetness"), IdPuddles = Shader.PropertyToID("_TT_Puddles"), IdRain = Shader.PropertyToID("_TT_Rain"),
+            IdNight = Shader.PropertyToID("_TT_Night"), IdAirNear = Shader.PropertyToID("_TT_AirNear"), IdAirFar = Shader.PropertyToID("_TT_AirFar"),
+            IdAirParams = Shader.PropertyToID("_TT_AirParams"), IdSunDir = Shader.PropertyToID("_TT_SunDir"), IdSunGlow = Shader.PropertyToID("_TT_SunGlow"),
+            IdSkyZenith = Shader.PropertyToID("_TT_SkyZenith"), IdShelter = Shader.PropertyToID("_TT_Shelter"), IdShelterCount = Shader.PropertyToID("_TT_ShelterCount");
 
         public void PushGlobals()
         {
             var p = Cur;
-            Shader.SetGlobalFloat("_TT_Wetness", p.Wetness);
-            Shader.SetGlobalFloat("_TT_Puddles", p.Puddles);
-            Shader.SetGlobalFloat("_TT_Rain", p.Rain);
-            Shader.SetGlobalFloat("_TT_Night", p.Night);
+            Shader.SetGlobalFloat(IdWetness, p.Wetness);
+            Shader.SetGlobalFloat(IdPuddles, p.Puddles);
+            Shader.SetGlobalFloat(IdRain, p.Rain);
+            Shader.SetGlobalFloat(IdNight, p.Night);
             var toSun = Quaternion.Euler(p.SunAngle.x, p.SunAngle.y, 0f) * Vector3.back;
-            Shader.SetGlobalVector("_TT_AirNear", Packed(p.Fog, p.AirDensity));
-            Shader.SetGlobalVector("_TT_AirFar", Packed(p.FarHaze, p.AirMax));
-            Shader.SetGlobalVector("_TT_AirParams", new Vector4(p.AirFalloff, p.AirStart, p.SunScatter, p.AirHighRelief));
-            Shader.SetGlobalVector("_TT_SunDir", toSun);
-            Shader.SetGlobalVector("_TT_SunGlow", Packed(p.SunColour, 0f));
-            Shader.SetGlobalVector("_TT_SkyZenith", Packed(p.Zenith, 0f));
+            Shader.SetGlobalVector(IdAirNear, Packed(p.Fog, p.AirDensity));
+            Shader.SetGlobalVector(IdAirFar, Packed(p.FarHaze, p.AirMax));
+            Shader.SetGlobalVector(IdAirParams, new Vector4(p.AirFalloff, p.AirStart, p.SunScatter, p.AirHighRelief));
+            Shader.SetGlobalVector(IdSunDir, toSun);
+            Shader.SetGlobalVector(IdSunGlow, Packed(p.SunColour, 0f));
+            Shader.SetGlobalVector(IdSkyZenith, Packed(p.Zenith, 0f));
             var count = 0;
             foreach (var shelter in Shelters)
                 if (shelter != null && count < _shelter.Length) _shelter[count++] = shelter.worldToLocalMatrix;
-            Shader.SetGlobalMatrixArray("_TT_Shelter", _shelter);
-            Shader.SetGlobalFloat("_TT_ShelterCount", count);
+            Shader.SetGlobalMatrixArray(IdShelter, _shelter);
+            Shader.SetGlobalFloat(IdShelterCount, count);
         }
 
         static Vector4 Packed(Color colour, float w)
@@ -268,8 +307,8 @@ namespace TerribleTransit.WN
         {
             if (system == null) return;
             var emission = system.emission;
-            emission.rateOverTime = rate;
-            if (rate <= 0f) system.Clear();
+            if (!Mathf.Approximately(emission.rateOverTime.constant, rate)) emission.rateOverTime = rate;
+            if (rate <= 0f && system.particleCount > 0) system.Clear();
         }
 
         void OnEnable()
@@ -318,12 +357,17 @@ namespace TerribleTransit.WN
             if (CycleOn)
             {
                 UpdateDay();
-                _probeClock += Time.deltaTime;
-                var reflect = _probeClock > 4f;                 // reflections are the costly part: every few seconds
-                if (reflect) _probeClock = 0f;
-                ApplyCurrent(reflect);
+                // a whole day takes minutes, so the light, sky and post volume are written ten times a second, not every frame
+                _applyClock += Time.deltaTime; _probeClock += Time.deltaTime;
+                if (_applyClock >= ApplySeconds)
+                {
+                    _applyClock = 0f;
+                    var reflect = _probeClock > 4f;                 // reflections are the costly part: every few seconds
+                    if (reflect) _probeClock = 0f;
+                    ApplyCurrent(reflect, false);
+                }
             }
-            PushGlobals();                                  // shelters move with the bus
+            PushGlobals();                                  // once a frame (the shelters move with the bus)
             FollowCamera(Target != null ? Target : Camera.main);
         }
 

@@ -258,6 +258,7 @@ namespace TerribleTransit.Game
             World.Target = Game.Camera; Game.Camera.enabled = true; RenderSettings.fog = fog;
             _hidden = null;
             foreach (var c in canvases) if (c != null) c.enabled = true;
+            Game.SetFirstPerson(false);          // first person is the default view; this shot is the chase camera
             World.Refresh(Game.Camera.transform.position, true);
             for (int i = 0; i < 4; i++) yield return null;
             yield return Capture("game_chase_camera");

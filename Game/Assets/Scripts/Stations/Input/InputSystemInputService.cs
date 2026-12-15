@@ -26,6 +26,10 @@ namespace TerribleTransit.Stations.InputBridge
             steer.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/leftArrow").With("Positive", "<Keyboard>/rightArrow");
             steer.AddBinding("<Gamepad>/leftStick/x");
             _actions[DriverActions.Steer] = steer;
+            // manual gearbox: Z = shift down, X = shift up (layout independent, unused elsewhere), Left Shift (held) = clutch; pad: bumpers shift, d-pad down = clutch
+            Add(DriverActions.ShiftDown, "<Keyboard>/z", "<Gamepad>/leftShoulder");
+            Add(DriverActions.ShiftUp, "<Keyboard>/x", "<Gamepad>/rightShoulder");
+            Add(DriverActions.Clutch, "<Keyboard>/leftShift", "<Gamepad>/dpad/down");
             Add(InteractionInput.InteractAction, "<Keyboard>/e", "<Gamepad>/buttonSouth");
             _map.Enable();
         }

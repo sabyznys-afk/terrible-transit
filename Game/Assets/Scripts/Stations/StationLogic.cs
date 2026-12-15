@@ -12,7 +12,7 @@ namespace TerribleTransit.Stations
     }
 
     // ---------------------------------------------------------------- C10 Driver
-    public struct DriverInput { public float Throttle, Brake, Steer; }
+    public struct DriverInput { public float Throttle, Brake, Steer; /** manual gearbox: one-tick shift pulses and clutch pedal 0..1 (ignored by automatic buses) */ public bool ShiftUp, ShiftDown; public float Clutch; }
     public struct DriverOutput { public float TargetSpeedMps, Steer; }
 
     /// <summary>Driver: manned = player input decides target speed (full authority, may exceed limit and be penalised); Clunky Auto = cruises at 60 percent of the limit with late braking.</summary>
@@ -27,7 +27,7 @@ namespace TerribleTransit.Stations
             {
                 float t = Num.Clamp01(i.Throttle) * MaxSpeedMps * (1f - Num.Clamp01(i.Brake));
                 if (t > lim && dt > 0f) _speeding += dt;
-                return new DriverOutput { TargetSpeedMps = Math.Min(MaxSpeedMps, t), Steer = Num.Clamp(i.Steer, -1f, 1f) };
+                return new DriverOutput { TargetSpeedMps = Math.Min(MaxSpeedMps, t), Steer = float.IsNaN(i.Steer) ? 0f : Num.Clamp(i.Steer, -1f, 1f) };
             }
             return new DriverOutput { TargetSpeedMps = lim * eff, Steer = 0f };      // Clunky Auto: follows the route, no player steering
         }
@@ -124,10 +124,14 @@ namespace TerribleTransit.Stations
         public bool Overheating => Heat >= OverheatAt; public bool OutOfFuel => Fuel <= 0f; public bool TyreFlat => TyreHealth <= 0f;
         /// <summary>Power factor 0..1 applied to bus acceleration.</summary>
         public float PowerFactor => OutOfFuel || TyreFlat ? 0f : (FuseBlown ? 0.5f : 1f) * (Overheating ? 0.5f : 1f);
-        public void Update(float dt, float speedMps, float throttle01, float efficiency)
+        public void Update(float dt, float speedMps, float throttle01, float efficiency) => UpdateCore(dt, speedMps, throttle01, throttle01, efficiency, 0f);
+        /// <summary>Drivetrain-aware heat (manual gearbox): heat follows the engine load (lugging in a high gear is hotter than the right gear), plus over-rev and clutch-slip penalties. Fuel and fuse still follow the throttle.</summary>
+        public void Update(float dt, float speedMps, float throttle01, float efficiency, float engineLoad01, bool overRev, float clutchSlip01)
+            => UpdateCore(dt, speedMps, throttle01, engineLoad01, efficiency, (overRev ? 1.5f : 0f) + Num.Clamp01(clutchSlip01) * 2f);
+        void UpdateCore(float dt, float speedMps, float throttle01, float heatLoad01, float efficiency, float extraHeatPerSec)
         {
-            if (!(dt > 0f)) return; float sp = Num.Clamp(speedMps, 0f, 50f), th = Num.Clamp01(throttle01);
-            Heat = Num.Clamp(Heat + dt * (th * 2.5f + sp * 0.02f - 1.2f - (efficiency >= 0.999f ? 0.4f : 0f)), 20f, HeatMax);
+            if (!(dt > 0f)) return; float sp = Num.Clamp(speedMps, 0f, 50f), th = Num.Clamp01(throttle01), hl = Num.Clamp01(heatLoad01);
+            Heat = Num.Clamp(Heat + dt * (hl * 2.5f + sp * 0.02f - 1.2f - (efficiency >= 0.999f ? 0.4f : 0f) + extraHeatPerSec), 20f, HeatMax);
             Fuel = Math.Max(0f, Fuel - dt * (0.05f + th * 0.15f)); TyreHealth = Math.Max(0f, TyreHealth - dt * sp / 1000f * TyreWearPerKm);
             if (th > 0.9f && Heat > OverheatAt + 10f) FuseBlown = true;
         }

@@ -22,6 +22,16 @@ namespace TerribleTransit.Game
         /// <summary>Tyre radius used to turn the wheels with the ground speed (assumed, not read from the model).</summary>
         public const float WheelRadius = 0.5f;
         public int WheelCount => _wheels.Count;
+        readonly List<Wheel> _steeringWheel = new List<Wheel>();
+        float _wheelDeg;
+        /// <summary>Steering wheel turned per degree of front-wheel angle (assumed ratio of a bus box, not measured).</summary>
+        public const float SteerRatio = 14f, MaxWheelDeg = 450f;
+        /// <summary>The art's steering wheel normal in bus-local space, pointing at the driver: the wheel is tilted 35 degrees about X (see Art/WN/Bus/manifest.json).</summary>
+        public static readonly Vector3 WheelAxis = new Vector3(0f, Mathf.Sin(35f * Mathf.Deg2Rad), -Mathf.Cos(35f * Mathf.Deg2Rad));
+        /// <summary>The steering wheel part of the bus art (hub pivot), or null when the art has none.</summary>
+        public Transform SteeringWheel => _steeringWheel.Count > 0 ? _steeringWheel[0].Part : null;
+        /// <summary>How far the steering wheel is turned now, degrees (positive: clockwise as the driver sees it, to the right).</summary>
+        public float WheelTurn => _wheelDeg;
         /// <summary>Total angle the wheels have turned, degrees.</summary>
         public float WheelAngle => _rolled * Mathf.Rad2Deg;
         readonly List<Leaf> _leaves = new List<Leaf>();
@@ -116,6 +126,9 @@ namespace TerribleTransit.Game
                     _wheels.Add(wheel);
                     if (t.name.StartsWith("wheel_f")) _steered.Add(wheel);          // fl and fr steer
                 }
+            foreach (var t in Root.GetComponentsInChildren<Transform>(true))
+                if (t.name == "steering_wheel" || t.name.StartsWith("steering_wheel_LOD"))
+                    _steeringWheel.Add(new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation });
             foreach (var r in Root.GetComponentsInChildren<Renderer>(true))
             {
                 if (r.name == "tail_light_left" || r.name == "tail_light_right") _tailLamps.Add(r);
@@ -145,6 +158,8 @@ namespace TerribleTransit.Game
         {
             float target = speedMps > 0.5f ? Mathf.Clamp(Mathf.Atan(Wheelbase * yawRate / speedMps) * Mathf.Rad2Deg, -MaxSteer, MaxSteer) : 0f;
             _steerDeg = Mathf.MoveTowards(_steerDeg, target, 140f * dt);
+            _wheelDeg = Mathf.MoveTowards(_wheelDeg, Mathf.Clamp(_steerDeg * SteerRatio, -MaxWheelDeg, MaxWheelDeg), 900f * dt);
+            foreach (var w in _steeringWheel) w.Part.rotation = Root.rotation * Quaternion.AngleAxis(_wheelDeg, WheelAxis) * w.Rest;
             float braking = Mathf.Clamp01((-longAccel - 0.4f) / 1.2f);
             _brake = Mathf.MoveTowards(_brake, braking, dt * 8f);
             float tail = 0.5f + 1.6f * night + 3.2f * _brake;                       // above 1 reads as a glowing material in the Toybox shader
