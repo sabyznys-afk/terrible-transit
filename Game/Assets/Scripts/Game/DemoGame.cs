@@ -50,6 +50,17 @@ namespace TerribleTransit.Game
         public ShiftHud ShiftHud { get; private set; }
         public NetPlay Net { get; private set; }
         public MenuController Menu { get; private set; }
+        /// <summary>The pre-shift depot (G08): where the crew chooses bus and route. Null until Start.</summary>
+        public DepotController Depot { get; private set; }
+        /// <summary>The depot is on screen: the shift world is hidden and stands still.</summary>
+        public bool InDepot => Depot != null && Depot.Active;
+        /// <summary>The lines of the depot, measured from the baked route chunks (see DepotCatalog).</summary>
+        public IReadOnlyList<DepotRoute> Catalog { get; private set; }
+        /// <summary>The generated city (null when the plain street is used).</summary>
+        public CityWorld City => _city;
+        public int ShiftBus { get; private set; }
+        public int ShiftRoute { get; private set; }
+        List<ChunkData> _baked; HandlingProfile _profile = HandlingProfiles.City;
         public GameSettings Settings { get; private set; }
         public Camera Camera { get; private set; }
         public Canvas HelpCanvas => ShiftHud.Canvas;
@@ -147,7 +158,9 @@ namespace TerribleTransit.Game
             var specs = RouteChunks.Where(t => t != null).OrderBy(t => t.name, System.StringComparer.Ordinal).Select(t => t.text);
             var baked = RouteBaker.BakeSpecs(specs);
             if (!baked.IsOk) { Debug.LogError("Route failed to bake: " + baked.Detail); enabled = false; return; }
-            _route = new RouteSource("downtown", baked.Value);
+            _baked = baked.Value;
+            _route = new RouteSource("downtown", _baked);
+            Catalog = DepotCatalog.Routes(_baked.Select(c => c.Stops.Length).ToList());
 
             Settings = GameSettings.Load();
             KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt") && a != "-ttWeather");
@@ -180,10 +193,13 @@ namespace TerribleTransit.Game
             Audio = GameAudio.Create(transform); Audio.Apply(Settings);
             SpawnBus(input: PlayerControls());
             Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
+            Depot = gameObject.AddComponent<DepotController>(); Depot.Init(this, _loc);
             Menu = gameObject.AddComponent<MenuController>(); Menu.Init(this, _loc);
             if (_city != null) _city.Target = Camera;
             var shots = CityShots.RequestedFolder();
             if (shots != null && _city != null) { var rig = gameObject.AddComponent<CityShots>(); rig.Game = this; rig.World = _city; rig.Folder = shots; }
+            var depotShots = DepotShots.RequestedFolder();
+            if (depotShots != null) { var rig = gameObject.AddComponent<DepotShots>(); rig.Game = this; rig.Folder = depotShots; }
             var report = PerfProbe.RequestedReport();
             if (report != null) { var probe = gameObject.AddComponent<PerfProbe>(); probe.Game = this; probe.ReportPath = report; }
         }
@@ -197,7 +213,7 @@ namespace TerribleTransit.Game
             LocalInput = input;
 
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
-            Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, HandlingProfiles.City); Bus.SpeedLimitMps = SpeedLimitMps;
+            Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, _profile); Bus.SpeedLimitMps = SpeedLimitMps;
             var registry = new StationRegistry(); Parked = false;
             Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f));
             DoorStation = sim.AddComponent<DoorOperatorStation>(); DoorStation.Init(registry);
@@ -233,7 +249,42 @@ namespace TerribleTransit.Game
             FillView();
             PlaceCamera(true);
             if (_city != null) { _city.Target = Camera; _city.Refresh(Camera.transform.position, true); }
+            if (InDepot) _world.SetActive(false);        // the shift waits behind the depot
         }
+
+        /// <summary>The depot opens: the bus world is put away and the shift HUD is hidden until the shift starts.</summary>
+        public void EnterDepotView()
+        {
+            if (_world != null) _world.SetActive(false);
+            if (ShiftHud != null) ShiftHud.Canvas.enabled = false;
+            if (Hud != null) Hud.Canvas.enabled = false;
+        }
+
+        /// <summary>The depot closed: the shift world is shown again (a new shift replaces it at once).</summary>
+        public void LeaveDepotView()
+        {
+            if (_world == null) return;
+            _world.SetActive(true); PlaceCamera(true);
+        }
+
+        /// <summary>Use this bus and this line for the next shift (indices into DepotCatalog). The route is the city's road line cut to the line's chunks and stops.</summary>
+        public void ApplySelection(int bus, int route)
+        {
+            if (Catalog == null) return;
+            ShiftBus = Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1); ShiftRoute = Mathf.Clamp(route, 0, Catalog.Count - 1);
+            var line = Catalog[ShiftRoute]; var chunks = new List<ChunkData>(); int passed = 0;
+            for (int c = line.FirstChunk; c < line.FirstChunk + line.ChunkCount && c < _baked.Count; c++)
+            {
+                var from = _baked[c];
+                chunks.Add(new ChunkData { Id = from.Id, Stage = from.Stage, Points = from.Points, Stops = line.Serve(from.Stops, ref passed) });
+            }
+            _route = new RouteSource("downtown-" + line.Id, chunks);
+            FindStops();
+            _profile = HandlingProfiles.For(DepotCatalog.Buses[ShiftBus].Type);
+        }
+
+        /// <summary>The start parameters the host sent (or the host itself used): the same bus and line on every screen.</summary>
+        public void ApplyShiftParams(ShiftStartParams p) => ApplySelection(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex);
 
         /// <summary>Start the route again with whatever input is in use.</summary>
         public void Restart() => SpawnBus(PlayerControls());
@@ -292,6 +343,7 @@ namespace TerribleTransit.Game
 
         void FixedUpdate()
         {
+            if (InDepot) return;
             if (Crowd?.Physics != null) { var src = Replica ? BusVisual : Bus.transform; if (src != null) Crowd.Physics.Follow(src.position, src.rotation, Time.fixedDeltaTime); }
             if (Bus == null || Shift == null || Replica) return;
             var b = Bus.Controller.Bus;
@@ -651,7 +703,7 @@ namespace TerribleTransit.Game
 
         void Update()
         {
-            if (Bus == null) return;
+            if (Bus == null || InDepot) return;
             if (Menu == null || !Menu.Blocking)
             {
                 if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleSeat();
@@ -736,7 +788,7 @@ namespace TerribleTransit.Game
 
         void LateUpdate()
         {
-            if (Bus == null) return;
+            if (Bus == null || InDepot) return;
             if (Replica)
             {
                 float k = 1f - Mathf.Exp(-15f * Time.deltaTime);
