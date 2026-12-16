@@ -27,6 +27,8 @@ namespace TerribleTransit.Game
         public sealed class Rider
         {
             public int Id; public PassengerFigure Figure; public Transform Root;
+            /// <summary>The simulation's archetype id (replicated as PassengerSight.Archetype).</summary>
+            public string Archetype;
             public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
             public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
@@ -58,6 +60,8 @@ namespace TerribleTransit.Game
         public static string ModelFor(string archetype, IReadOnlyList<string> available)
         {
             if (available.Contains(archetype)) return archetype;
+            var look = PassengerCostume.For(archetype);
+            if (look != null && available.Contains(look.Model)) return look.Model;
             int hash = 0; foreach (var c in archetype) hash = (hash * 31 + c) & 0x7fffffff;
             return available[hash % available.Count];
         }
@@ -71,6 +75,8 @@ namespace TerribleTransit.Game
             r = new Rider { Id = a.Id, Root = g.transform, Figure = g.GetComponent<PassengerFigure>() };
             r.Figure.Dress(a.Id);
             string arch = ShiftView.ArchetypeName(a.Archetype);
+            r.Archetype = arch;
+            PassengerCostume.Wear(r.Figure, arch);
             r.Brace = (arch == "carl" ? 1.35f : arch == "gertrude" ? 0.75f : 1f) * (0.95f + 0.1f * ((a.Id * 37) % 11) / 10f);
             r.Delay = 0.05f + 0.2f * ((a.Id * 53) % 7) / 6f;
             return _riders[a.Id] = r;
@@ -122,6 +128,44 @@ namespace TerribleTransit.Game
             }
         }
         readonly Dictionary<int, int> _queue = new Dictionary<int, int>();
+
+        public const float InspectRange = 7f, InspectCone = 8f;
+        TextMesh _tag; string _tagged;
+        /// <summary>The rider the inspection tag is on, or null.</summary>
+        public Rider Inspected { get; private set; }
+
+        /// <summary>
+        /// A name tag over the passenger the player is looking at (first person): name and type. Works on a client too, the archetype is replicated.
+        /// Pass a null eye to hide it.
+        /// </summary>
+        public void Inspect(Camera eye, System.Func<string, string> text)
+        {
+            Inspected = null;
+            if (eye != null)
+            {
+                float best = InspectCone;
+                foreach (var r in _riders.Values)
+                {
+                    if (r.Root == null) continue;
+                    var to = r.Root.position + Vector3.up * 1.1f - eye.transform.position;
+                    float angle = Vector3.Angle(eye.transform.forward, to);
+                    if (to.magnitude <= InspectRange && angle < best) { best = angle; Inspected = r; }
+                }
+            }
+            if (Inspected == null) { if (_tag != null) _tag.gameObject.SetActive(false); return; }
+            if (_tag == null)
+            {
+                _tag = new GameObject("PassengerTag").AddComponent<TextMesh>();
+                _tag.transform.SetParent(_bus, false);
+                _tag.anchor = TextAnchor.LowerCenter; _tag.alignment = TextAlignment.Center; _tag.fontSize = 64; _tag.characterSize = 0.018f; _tag.color = Color.white;
+                _tagged = null;
+            }
+            _tag.gameObject.SetActive(true);
+            var label = text("pax.name." + Inspected.Archetype) + "\n" + text("pax.type." + Inspected.Archetype);
+            var font = UiFonts.Current;
+            if (label != _tagged || _tag.font != font) { _tagged = label; _tag.font = font; _tag.text = label; _tag.GetComponent<MeshRenderer>().sharedMaterial = font.material; }
+            _tag.transform.SetPositionAndRotation(Inspected.Root.position + Vector3.up * (2.02f * Inspected.Root.localScale.y), eye.transform.rotation);
+        }
 
         /// <summary>Riders who just stopped being listed set off one after the other, the one nearest the door first; an angry one pushes ahead.</summary>
         void QueueLeavers()

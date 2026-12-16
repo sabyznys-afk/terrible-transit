@@ -22,6 +22,11 @@ namespace TerribleTransit.Levels
         public const float DoorMoveSec = 1.5f;
         /// <summary>Boarding one passenger with an unmanned door (0.7 s at 60 percent efficiency).</summary>
         public const float BoardSecPerPassenger = 0.7f / 0.6f;
+        /// <summary>
+        /// The angry limit is never below this many per leg. Some riders (the loner, the introvert) walk out of a crowded bus whatever
+        /// the crew does, about 5 to 7 a leg once the bus fills; a share of the people waiting alone made the later levels unwinnable.
+        /// </summary>
+        public const int CrowdWalkOutsPerLeg = 8;
 
         // Crew scaling, index 0 = two players. The table itself is the four-player game.
         static readonly float[] Waiting = { 0.75f, 0.88f, 1f, 1.05f, 1.10f, 1.15f, 1.20f };
@@ -66,7 +71,7 @@ namespace TerribleTransit.Levels
             }
             r.ExpectedBoarders = boarders; r.CleanRunSec = clean;
             r.TimeLimitSec = (float)Math.Ceiling(clean * spec.TimeSlack * Time[i] / 5f) * 5f;
-            r.MaxAngry = Math.Max(1, (int)(boarders * spec.MaxAngryShare * Angry[i]));
+            r.MaxAngry = Math.Max(legs.Count * CrowdWalkOutsPerLeg, (int)(boarders * spec.MaxAngryShare * Angry[i]));
             r.MaxMissedStops = spec.MaxMissedStops;
             r.Breakdowns = Round(spec.Breakdowns * Faults[i]);
             r.BreakdownGraceSec = spec.BreakdownGraceSec * Grace[i];

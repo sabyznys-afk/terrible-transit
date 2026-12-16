@@ -78,6 +78,8 @@ namespace TerribleTransit.Game
         float _damageTimer; readonly bool _archetypeCards;
         public EntertainerLogic Entertainer { get; } = new EntertainerLogic();
         public bool MechanicManned, EntertainerManned;
+        /// <summary>Levels: an overheated engine counts as broken down, so Clunky Auto has to cool it like any other fault.</summary>
+        public bool AutoCools;
         /// <summary>How hard the engine is being pushed, 0..1.</summary>
         public float Throttle01;
 
@@ -104,7 +106,7 @@ namespace TerribleTransit.Game
         public int Aboard { get { int n = 0; foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) n++; return n; } }
         public int Angry { get { int n = 0; foreach (var a in Sim.Agents) if (a.State == PassengerState.Agitated) n++; return n; } }
 
-        public DemoShift(IReadOnlyList<float> stopDistances, ulong seed = 1, bool archetypeCards = false)
+        public DemoShift(IReadOnlyList<float> stopDistances, ulong seed = 1, bool archetypeCards = false, int minWaiting = MinWaiting, int maxWaiting = MaxWaiting)
         {
             _archetypeCards = archetypeCards;
             if (stopDistances == null || stopDistances.Count == 0) throw new ArgumentException("a shift needs stops", nameof(stopDistances));
@@ -129,7 +131,7 @@ namespace TerribleTransit.Game
             {
                 _waiting[s] = new List<PassengerAgent>();
                 if (s == _stops.Length - 1) continue;            // terminus: nobody boards
-                int n = MinWaiting + (int)(_rng.NextFloat() * (MaxWaiting - MinWaiting + 1)); n = Math.Min(n, MaxWaiting);
+                int n = minWaiting + (int)(_rng.NextFloat() * (maxWaiting - minWaiting + 1)); n = Math.Min(n, maxWaiting);
                 for (int k = 0; k < n; k++)
                 {
                     string arch = ids[Math.Min(ids.Count - 1, (int)(_rng.NextFloat() * ids.Count))];
@@ -229,7 +231,7 @@ namespace TerribleTransit.Game
             Mechanic.Update(dt, speedMps, Throttle01, MechanicManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
             if (MechanicManned || !Damage.AnyFailed) _damageTimer = 0f;
             else if (speedMps <= BusDamage.RepairMaxSpeedMps && (_damageTimer += dt) >= AutoDamageRepairSec) { _damageTimer = 0f; Damage.Repair(FirstFailed(), speedMps); }
-            bool broken = Mechanic.FuseBlown || Mechanic.OutOfFuel || Mechanic.TyreFlat;
+            bool broken = Mechanic.FuseBlown || Mechanic.OutOfFuel || Mechanic.TyreFlat || (AutoCools && Mechanic.Overheating);
             if (MechanicManned || !broken) { _repairTimer = 0f; return; }
             _repairTimer += dt;
             if (_repairTimer < AutoRepairSec) return;      // nobody on board to fix it: Clunky Auto gets there eventually
@@ -237,6 +239,7 @@ namespace TerribleTransit.Game
             if (Mechanic.FuseBlown) Mechanic.ReplaceFuse();
             if (Mechanic.TyreFlat) Mechanic.ReplaceTyre(speedMps);
             if (Mechanic.OutOfFuel) Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+            if (AutoCools && Mechanic.Overheating) Mechanic.Cool(CoolAmount);
         }
 
         void TickEntertainer(float dt)

@@ -102,6 +102,12 @@ GATES = {
 }
 def dep_done(t, tasks): return max((tasks[d]["done"] for d in t["deps"] if d in tasks), default=0)
 
+LEVEL_ACCEPT = {   # DR-0009
+    "E01": "20 levels tabled and tested; playtest pass aims: about 90-70 % (L1-5), 5 % or less (L16-20)",
+    "E05": "Levels unlock in order, free mode after 20; rank and garage gates as in DR-0009",
+    "E10": "Playtested level pass rates near the DR-0009 aims",
+    "K06": "Free mode after level 20 runs endless valid shifts; varied contract generator still to build",
+}
 def build():
     tasks = {}
     for tid, t in V2["tasks"].items():
@@ -109,6 +115,10 @@ def build():
         n["new"] = False; n["reasons"] = []; n["feature"] = None; tasks[tid] = n
     for t in NEW:
         n = dict(t); n["orig_start"] = n["orig_done"] = None; n["reasons"] = ["NEW: " + t["name"][:70]]; tasks[t["id"]] = n
+    # L1: the owner approved about 20 failable levels instead of 4 stages (2026-12-16, DR-0009; old texts are recorded there)
+    for tid, accept in LEVEL_ACCEPT.items():
+        tasks[tid]["accept"] = accept
+        tasks[tid]["reasons"].append("L1: acceptance rewritten for the level design (DR-0009)")
     # R2: split J07
     old = tasks["J07"]["deps"]
     tasks["J07"]["deps"] = [d for d in old if d not in ("A14", "E10")]

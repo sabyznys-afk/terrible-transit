@@ -76,12 +76,15 @@ namespace TerribleTransit.Game
         /// <summary>The whole of another road as one line, or null for a folder the depot has no name for.</summary>
         public static DepotRoute Extra(string folder, int road, IReadOnlyList<int> stopsPerChunk, float lengthM)
         {
-            string id = folder == "Stage1/RouteB_HillRoad" ? "hill" : folder == "Stage2/RouteC_Harbour" ? "harbour" : folder == "Stage2/RouteD_Ridge" ? "ridge"
-                : folder == "Stage3/RouteE_Quarry" ? "quarry" : folder == "Stage4/RouteF_Intercity" ? "intercity" : null;
+            string id = IdOf(folder);
             if (id == null || stopsPerChunk == null || stopsPerChunk.Count == 0) return null;
             int stops = 0; foreach (var n in stopsPerChunk) stops += n;
             return new DepotRoute { Id = id, NameKey = "depot.route." + id, NoteKey = "depot.route." + id + ".note", Road = road, ChunkCount = stopsPerChunk.Count, Stops = stops, LengthM = lengthM };
         }
+
+        /// <summary>The line id of an extra route folder, or null.</summary>
+        public static string IdOf(string folder) => folder == "Stage1/RouteB_HillRoad" ? "hill" : folder == "Stage2/RouteC_Harbour" ? "harbour" : folder == "Stage2/RouteD_Ridge" ? "ridge"
+            : folder == "Stage3/RouteE_Quarry" ? "quarry" : folder == "Stage4/RouteF_Intercity" ? "intercity" : null;
 
         public static int BusIndexOf(BusType type)
         {

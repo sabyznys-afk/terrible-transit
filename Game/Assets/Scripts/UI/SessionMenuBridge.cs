@@ -144,7 +144,7 @@ namespace TerribleTransit.UI
         {
             switch (st)
             {
-                case SessionState.Lobby: return s == Screen.Lobby || s == Screen.RouteSelect;
+                case SessionState.Lobby: return s == Screen.Lobby || s == Screen.RouteSelect || s == Screen.Levels;
                 case SessionState.Loading: case SessionState.InShift: return s == Screen.InShift || s >= Screen.Settings && s <= Screen.SettingsAccessibility;   // settings open over a running shift
                 case SessionState.Results: return s == Screen.Results;
                 case SessionState.Reconnecting: case SessionState.Recovering: return s == Screen.Reconnecting;

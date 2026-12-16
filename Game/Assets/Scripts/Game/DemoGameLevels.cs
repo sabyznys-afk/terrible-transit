@@ -1,0 +1,329 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TerribleTransit.Contracts;
+using TerribleTransit.WN;
+using TerribleTransit.Levels;
+using TerribleTransit.Stations;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// The 20 levels (DR-0009) in the played game: which one is chosen, the route, crowd, weather and hazards of a level,
+    /// its legs, the clock and limits (<see cref="LevelRun"/>), the result and the saved campaign. Host and offline judge;
+    /// a client only learns which level it is (ShiftStartParams.Stage) and draws it.
+    /// </summary>
+    public sealed partial class DemoGame
+    {
+        /// <summary>An attempt dropped before this many seconds of play is not counted (PROVISIONAL): a look at the road is not a try.</summary>
+        public const float FreeLookSeconds = 3f;
+        /// <summary>For the garage, rank gates and director events: this many passed levels stand for one of the four old stages (PROVISIONAL).</summary>
+        public const int LevelsPerStage = 5;
+        /// <summary>A client takes a fall of this much in the host's route distance for the next leg.</summary>
+        const float NewLegDropM = 600f;
+        /// <summary>A client waits this long on "finished" before it says so, so that the change of legs is not announced as the end.</summary>
+        const float ClientResultDelay = 1.5f;
+        const string LevelsField = "levels";
+
+        bool _levelsOn, _levelsUnreadable, _advanceLeg, _legChange, _levelWeather;
+        int _netLevel, _netLeg;
+        float _netDistance, _netFinishedSince = -1f;
+        ShiftStats _earlierLegs; int _earlierFares;
+        List<PlannedBreakdown> _plannedFaults = new List<PlannedBreakdown>();
+        readonly HashSet<int> _faultsDone = new HashSet<int>();
+
+        /// <summary>Levels are the way to play. Off in automated runs unless they switch them on.</summary>
+        public bool LevelsOn
+        {
+            get => _levelsOn;
+            set
+            {
+                if (_levelsOn == value) return;
+                _levelsOn = value;
+                if (value) SelectedLevel = Progress.HighestUnlocked;
+                Menu?.Reshape();
+            }
+        }
+
+        /// <summary>The saved campaign.</summary>
+        public LevelProgress Progress { get; private set; } = new LevelProgress();
+        /// <summary>The level the next shift plays; 0 is free mode.</summary>
+        public int SelectedLevel { get; private set; } = 1;
+        /// <summary>The attempt on the road; null in free mode, in automated runs and on a client.</summary>
+        public LevelRun Run { get; private set; }
+        /// <summary>What the last judged attempt paid and opened.</summary>
+        public LevelPayout Payout { get; private set; }
+        public bool LevelOver => Run != null && Run.Status != LevelStatus.Running;
+
+        bool IsNetClient => Net != null && Net.Session != null && !Net.Session.IsHost;
+        /// <summary>The level of the shift on the road (0: none).</summary>
+        public int ActiveLevel => IsNetClient ? _netLevel : Run != null ? Run.Rules.Spec.Number : LevelsOn ? SelectedLevel : 0;
+        int ActiveLeg => IsNetClient ? _netLeg : Run != null ? Run.Leg : 0;
+        ulong LevelSeed => 1UL + (ulong)ActiveLevel * 104729UL + (ulong)Progress.Attempts[ActiveLevel - 1] * 7919UL + (ulong)ActiveLeg * 31UL;
+        int EffectiveStage => !LevelsOn ? Company.Stage
+            : Mathf.Max(Company.Stage, Mathf.Min(Progression.Stages.Length - 1, Progress.HighestPassed / LevelsPerStage));
+
+        /// <summary>Choose what the next shift plays: an open level, or 0 for free mode once every level is passed. False when locked.</summary>
+        public bool SelectLevel(int level)
+        {
+            if (level == 0 ? !Progress.FreeModeUnlocked : !Progress.CanPlay(level)) return false;
+            SelectedLevel = level;
+            return true;
+        }
+
+        /// <summary>The line (index into <see cref="Lines"/>) that drives this route folder.</summary>
+        public int LineOf(in LegFacts leg)
+        {
+            if (leg.Folder == LevelRoutes.Downtown.Folder) return 0;
+            string id = DepotCatalog.IdOf(leg.Folder);
+            for (int i = 0; i < Lines.Count; i++) if (Lines[i].Id == id) return i;
+            Debug.LogError("No line for level route " + leg.Folder);
+            return 0;
+        }
+
+        /// <summary>Host: put the chosen level into the start parameters; the existing stage field carries it, the line is its first leg.</summary>
+        public ShiftStartParams WithLevel(ShiftStartParams p)
+        {
+            p.Stage = 0;
+            if (LevelsOn && SelectedLevel > 0) { p.Stage = SelectedLevel; p.RouteIndex = LineOf(LevelTable.Get(SelectedLevel).Legs[0]); }
+            return p;
+        }
+
+        // ------------------------------------------------------------ building the shift
+
+        /// <summary>Called by SpawnBus before the world is made: a new attempt (unless this is its next leg) and the leg's road.</summary>
+        void PrepareLevel()
+        {
+            _advanceLeg = false;
+            if (!_legChange)
+            {
+                Run = null; Payout = default; _earlierLegs = default; _earlierFares = 0; _faultsDone.Clear(); _plannedFaults.Clear();
+                _netDistance = 0f; _netFinishedSince = -1f; if (IsNetClient) _netLeg = 0;
+                if (!IsNetClient && LevelsOn && SelectedLevel > 0)
+                {
+                    Run = new LevelRun(LevelRules.For(SelectedLevel, Net?.Session?.PlayerCount ?? 1));
+                    _plannedFaults = Run.Rules.PlanBreakdowns(LevelSeed);
+                }
+            }
+            if (ShiftHud != null) ShiftHud.LevelLine = ShiftHud.LevelLimits = ShiftHud.LevelAlert = ShiftHud.LevelTitle = ShiftHud.LevelResult = "";
+            int level = ActiveLevel;
+            if (level > 0) ApplySelection(ShiftBus, LineOf(LevelTable.Get(level).Legs[Mathf.Min(ActiveLeg, LevelTable.Get(level).Legs.Count - 1)]));
+        }
+
+        DemoShift NewShift()
+        {
+            if (Run == null) return new DemoShift(_stopDistances, archetypeCards: ArchetypeCards);
+            return new DemoShift(_stopDistances, LevelSeed, ArchetypeCards, Run.Rules.MinWaiting, Run.Rules.MaxWaiting) { AutoCools = true };
+        }
+
+        void ApplyLevelWeather()
+        {
+            if (Weather == null || Environment.GetCommandLineArgs().Contains("-ttWeather")) return;
+            int level = ActiveLevel;
+            if (level > 0) { Weather.Apply(LevelTable.PresetName(LevelTable.Get(level).Sky)); _levelWeather = true; return; }
+            if (!_levelWeather) return;
+            _levelWeather = false;
+            Weather.Apply(ToyboxWeather.Requested());
+            if (!Application.isBatchMode && DayMinutes > 0f) Weather.StartDay(DayMinutes * 60f, 0.36f);
+        }
+
+        // ------------------------------------------------------------ playing
+
+        /// <summary>The bus cannot run properly: a fuse, a flat tyre, an empty tank or a boiling engine.</summary>
+        public bool BrokenDown
+        {
+            get { var m = Shift.Mechanic; return m.FuseBlown || m.TyreFlat || m.OutOfFuel || m.Overheating; }
+        }
+
+        float RouteLength
+        {
+            get { float total = 0f; for (int c = 0; c < _route.ChunkCount; c++) total += _route.GetChunk(c).Value.LengthMeters; return total; }
+        }
+
+        void StepLevel(float dt)
+        {
+            float progress = Mathf.Clamp01(BusDistance / RouteLength);
+            for (int i = 0; i < _plannedFaults.Count; i++)
+            {
+                var fault = _plannedFaults[i];
+                if (_faultsDone.Contains(i) || fault.Leg != Run.Leg || progress < fault.At01) continue;
+                _faultsDone.Add(i);
+                Shift.Mechanic.Fault(fault.Kind == BreakdownKind.Fuse ? MechanicFault.Fuse : fault.Kind == BreakdownKind.Tyre ? MechanicFault.Tyre : MechanicFault.Overheat);
+                Tell("level.breakdown", GameSound.RoadHit);
+            }
+            bool done = Shift.Finished;
+            int leg = Run.Leg;
+            var status = Run.Step(new LevelInput
+            {
+                Dt = dt, BusHealth01 = 1f, BrokenDown = BrokenDown, LegProgress01 = progress, LegCompleted = done,
+                // whoever is still aboard at the end of a route did not get where they were going
+                LegAngryLeavers = Shift.LeftAngry + (done ? Shift.Aboard : 0), LegMissedStops = Shift.Missed
+            });
+            if (status != LevelStatus.Running) FinishLevel();
+            else if (Run.Leg != leg)
+            {
+                _earlierLegs = LevelStats(); _earlierFares += Shift.Fares;
+                _advanceLeg = true;
+            }
+        }
+
+        /// <summary>What the whole level did so far, the leg on the road included.</summary>
+        public ShiftStats LevelStats()
+        {
+            var now = Stats();
+            return new ShiftStats
+            {
+                Stops = _earlierLegs.Stops + now.Stops, Missed = _earlierLegs.Missed + now.Missed, Delivered = _earlierLegs.Delivered + now.Delivered,
+                LeftAngry = _earlierLegs.LeftAngry + now.LeftAngry, Mistakes = _earlierLegs.Mistakes + now.Mistakes
+            };
+        }
+
+        /// <summary>The next leg of the same shift: another road, a fresh bus, the same crew at the same stations and the same clock.</summary>
+        void AdvanceLeg()
+        {
+            var operators = ShiftHud.Order.Select(OperatorOf).ToArray();
+            var crew = View.Crew.Select(c => c.Player).ToArray();
+            _legChange = true; SpawnBus(LocalInput); _legChange = false;
+            Net?.Link?.ForgetDrivers();
+            TakeStationFor(Me, null);
+            foreach (var player in crew) AddCrew(new PlayerId(player));
+            for (int i = 0; i < operators.Length; i++) if (!operators[i].IsNone) TakeStationFor(operators[i], ShiftHud.Order[i]);
+            Parked = false;
+            var legs = Run.Rules.Legs;
+            Notice = string.Format(_loc.T("level.leg"), Run.Leg + 1, legs.Count, _loc.T(Lines[LineOf(legs[Run.Leg])].NameKey)); _noticeFor = NoticeSeconds * 2f;
+        }
+
+        // a client is not told about legs: it sees the host's route distance start again
+        void FollowNetLeg()
+        {
+            if (!IsNetClient || _netLevel == 0) return;
+            float distance = View.BusDistance;
+            var legs = LevelTable.Get(_netLevel).Legs;
+            if (_netDistance - distance > NewLegDropM && _netLeg < legs.Count - 1)
+            {
+                _netLeg++;
+                _legChange = true; SpawnBus(LocalInput); _legChange = false;
+                distance = 0f;
+            }
+            _netDistance = distance;
+        }
+
+        // ------------------------------------------------------------ the result
+
+        /// <summary>Give up the running attempt (restart, quit, the host ends the shift): it counts as failed.</summary>
+        public void AbandonLevel()
+        {
+            if (Run == null || Run.Status != LevelStatus.Running || Run.ElapsedSec <= FreeLookSeconds) return;
+            Run.Abandon();
+            FinishLevel();
+        }
+
+        void OnApplicationQuit() => AbandonLevel();
+
+        void FinishLevel()
+        {
+            bool passed = Run.Status == LevelStatus.Passed;
+            var stats = LevelStats();
+            Payout = Progress.Record(Run, Progression.Quality(stats));
+            ShiftCash = Payout.Cash; ShiftStars = passed ? Progression.Stars(stats) : 1;     // never 0: 0 means "still running"
+            Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
+            _promoted = false;
+            BookLevelWallet(passed);
+            SaveCompany();
+            StopDirector();
+            if (passed && Link != null && Payout.Unlocked) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby offers the next one
+            Audio.Play(passed ? GameSound.StopChime : GameSound.Bump);
+            Menu?.Reshape();
+        }
+
+        void BookLevelWallet(bool passed)
+        {
+            double before = Economy.Get(Economy_Cash);
+            Economy.AwardFare("level:" + _shiftId, ShiftCash, _bonus.For(ShiftCash));
+            if (passed)
+            {
+                Economy.Award("rep:" + _shiftId, Currency.Reputation, TerribleTransit.Meta.Ranks.ReputationForShift(ShiftStars));
+                Economy.RecordStars(_shiftId, ShiftStars);
+                Economy.Rank = TerribleTransit.Meta.Ranks.For(Economy.Get(Currency.Reputation));
+            }
+            if (!ShopOpen) return;
+            double bonus = Economy.Get(Economy_Cash) - before - ShiftCash;
+            ShiftHud.Extra = string.Format(_loc.T("game.result.wallet"), Math.Round(Economy.Get(Economy_Cash)), Math.Round(Math.Max(0d, bonus)), Economy.StarsRolling.ToString("0.0")) + "\n" + RankLine();
+        }
+
+        const Currency Economy_Cash = Currency.Cash;
+
+        /// <summary>m:ss, rounded up, for the clock of a level.</summary>
+        public static string Clock(float seconds)
+        {
+            int s = Mathf.CeilToInt(Mathf.Max(0f, seconds));
+            return s / 60 + ":" + (s % 60).ToString("00");
+        }
+
+        /// <summary>The level part of the HUD, rewritten with the rest of its text.</summary>
+        void WriteLevelHud()
+        {
+            var hud = ShiftHud;
+            int level = ActiveLevel;
+            hud.LevelsMode = LevelsOn || level > 0;
+            hud.LevelLine = hud.LevelLimits = hud.LevelAlert = hud.LevelTitle = hud.LevelResult = "";
+            hud.HideSummary = false;
+            if (IsNetClient)
+            {
+                if (level == 0) return;
+                var legs = LevelTable.Get(level).Legs;
+                hud.LevelLine = string.Format(_loc.T("level.hud.client"), level, _netLeg + 1, legs.Count);
+                hud.LevelLimits = _loc.T("level.hud.client_clock");
+                if (!View.Finished) _netFinishedSince = -1f; else if (_netFinishedSince < 0f) _netFinishedSince = Time.unscaledTime;
+                hud.HideSummary = true;
+                if (_netFinishedSince >= 0f && Time.unscaledTime - _netFinishedSince >= ClientResultDelay)
+                {
+                    hud.LevelTitle = string.Format(_loc.T("level.result.client"), level);
+                    hud.LevelResult = _loc.T("level.result.client_note") + "\n" + _loc.T("level.result.menu");
+                }
+                return;
+            }
+            if (Run == null) return;
+            var rules = Run.Rules;
+            hud.HideSummary = true;           // the end of a route is not the end of the level
+            hud.LevelLine = string.Format(_loc.T("level.hud.line"), level, Run.Leg + 1, rules.Legs.Count, Clock(Run.RemainingSec));
+            hud.LevelLimits = string.Format(_loc.T("level.hud.limits"), Run.Angry, rules.MaxAngry, Run.MissedStops, rules.MaxMissedStops);
+            if (!LevelOver)
+            {
+                if (Run.BrokenDownSec > 0f) hud.LevelAlert = string.Format(_loc.T("level.hud.broken"), Mathf.CeilToInt(rules.BreakdownGraceSec - Run.BrokenDownSec));
+                return;
+            }
+            bool passed = Run.Status == LevelStatus.Passed;
+            var stats = LevelStats();
+            var lines = new List<string>();
+            if (!passed) lines.Add(_loc.T("level.fail." + Run.Reason.ToString().ToLowerInvariant()));
+            lines.Add(string.Format(_loc.T("level.result.time"), Clock(Run.ElapsedSec), Clock(rules.TimeLimitSec)));
+            lines.Add(hud.LevelLimits);
+            lines.Add(string.Format(_loc.T("game.summary.delivered"), stats.Delivered));
+            lines.Add(string.Format(_loc.T("game.summary.fares"), _earlierFares + Shift.Fares));
+            if (passed)
+            {
+                lines.Add(string.Format(_loc.T("game.result.stars"), ShiftStars));
+                lines.Add(string.Format(_loc.T("game.result.parts"), _partServed, _partKept, _partCare, _partQuality));
+            }
+            else lines.Add(string.Format(_loc.T("level.result.driven"), Mathf.RoundToInt(Run.Progress01 * 100f)));
+            lines.Add(string.Format(_loc.T("game.result.cash"), ShiftCash));
+            if (Payout.Unlocked) lines.Add(string.Format(_loc.T("level.result.unlocked"), rules.Spec.Number + 1));
+            if (Payout.FreeModeJustUnlocked) lines.Add(_loc.T("level.result.free"));
+            if (hud.Extra.Length > 0) lines.Add(hud.Extra);
+            if (Link != null) lines.Add(_loc.T("level.result.menu"));       // alone the results page opens by itself
+            hud.LevelTitle = string.Format(_loc.T(passed ? "level.result.passed" : "level.result.failed"), level);
+            hud.LevelResult = string.Join("\n", lines);
+        }
+
+        void LoadLevels()
+        {
+            string saved = Storage.Get(LevelsField);
+            _levelsUnreadable = false; Progress = new LevelProgress();
+            // a campaign this build cannot read is left as it is in the file
+            if (saved != null) { if (LevelProgress.TryParse(saved, out var p)) Progress = p; else _levelsUnreadable = true; }
+            SelectedLevel = Progress.HighestUnlocked;
+        }
+    }
+}

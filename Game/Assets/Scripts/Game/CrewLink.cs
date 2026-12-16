@@ -70,6 +70,9 @@ namespace TerribleTransit.Game
             _game.Attach(null, DemoGame.LocalPlayer);
         }
 
+        /// <summary>Host: the bus was replaced (a level's next leg); remote drivers are wired to the new wheel on their next input.</summary>
+        public void ForgetDrivers() => _drivers.Clear();
+
         /// <summary>Client: ask the host for something.</summary>
         public void Send(CrewCommand command, StationId station = StationId.Driver) =>
             _session.Send(PlayerId.None, NetMessageKind.StationOperate, NetChannel.ReliableOrdered, new[] { (byte)command, (byte)station });

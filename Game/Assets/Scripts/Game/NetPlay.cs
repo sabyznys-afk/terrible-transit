@@ -112,6 +112,7 @@ namespace TerribleTransit.Game
                 if (now == SessionState.Lobby && !session.IsHost) { _message = ""; _back = null; if (_automated) session.SetReady(true); }
                 if (now == SessionState.Lobby) Game.Depot?.EnterSession(session);       // the lobby is the depot (a no-op in automated runs)
                 if (now == SessionState.InShift) Begin();
+                if (session.IsHost && (now == SessionState.Results || now == SessionState.Lobby)) Game.AbandonLevel();      // the host ended the shift early
                 if (now == SessionState.HostLost)
                 {
                     bool link = session.LastLeaveReason == LeaveReason.Timeout || session.LastLeaveReason == LeaveReason.TransportError;
@@ -130,7 +131,7 @@ namespace TerribleTransit.Game
             var depot = Game.Depot; bool inDepot = depot != null && depot.Active;
             if (inDepot && !depot.State.CanStart) { _message = Game.Text(DepotController.WhyKey(depot.State.Check)); depot.Screen.Say(_message); return false; }
             Session.SetReady(true);
-            var r = Session.StartShift(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.Buses[Game.ShiftBus].Type, RouteIndex = Game.ShiftRoute });
+            var r = Session.StartShift(Game.WithLevel(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.Buses[Game.ShiftBus].Type, RouteIndex = Game.ShiftRoute }));
             if (!r.IsOk) _message = r.Detail;
             return r.IsOk;
         }

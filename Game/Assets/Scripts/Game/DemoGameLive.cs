@@ -53,10 +53,11 @@ namespace TerribleTransit.Game
         /// <summary>Called by SpawnBus: a new bus, a new shift.</summary>
         void NewShiftSystems()
         {
-            _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); _directorDone = false; _seenBroken = 0;
+            if (!_legChange) { _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); }        // a further leg is the same shift
+            _directorDone = false; _seenBroken = 0;
             ShiftHud.EventLines.Clear(); ShiftHud.Extra = "";
             float length = 0f; for (int c = 0; c < _route.ChunkCount; c++) length += _route.GetChunk(c).Value.LengthMeters;
-            Wear = new Breakdowns(Shift.Damage, ShiftSeed, length);
+            Wear = new Breakdowns(Shift.Damage, ShiftSeed, length, ActiveLevel == 0);
             var specs = EventCatalog.All();
             Director = new TransitEventDirector();
             Director.RegisterDefinitions(EventCatalog.Definitions(specs));
@@ -113,10 +114,11 @@ namespace TerribleTransit.Game
             if (_directorDone) return;
             if (!Director.ShiftActive)
             {
+                if (Run != null && Run.Rules.Spec.HazardIntensity <= 0f) { _directorDone = true; return; }      // a level without hazards
                 var begun = Director.BeginShift(new ShiftParams
                 {
-                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = ChaosDial, FriendlyForce = SoloFriendlyForce,
-                    PlayerCount = SoloEventPlayers, Stage = Company.Stage + 1, PassengerCount = Shift.Aboard,
+                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = Run != null ? Run.Rules.Spec.HazardIntensity : ChaosDial, FriendlyForce = SoloFriendlyForce,
+                    PlayerCount = SoloEventPlayers, Stage = EffectiveStage + 1, PassengerCount = Shift.Aboard,
                     ShiftSeconds = _stopDistances[_stopDistances.Count - 1] / 8f
                 });
                 if (!begun.IsOk) { _directorDone = true; Debug.LogError("Event director did not start: " + begun.Detail); return; }
@@ -203,7 +205,9 @@ namespace TerribleTransit.Game
         {
             var item = ShopItemFor(bus);
             if (!ShopOpen || _garageUnreadable || item == null || Shop.Owns(item.Id)) return "";
-            if (Company.Stage < item.MinStage || Economy.Rank < item.MinRank) return string.Format(_loc.T("garage.locked"), item.MinStage + 1, item.MinRank);
+            if (EffectiveStage < item.MinStage || Economy.Rank < item.MinRank)
+                return !LevelsOn ? string.Format(_loc.T("garage.locked"), item.MinStage + 1, item.MinRank)
+                    : item.MinStage > 0 ? string.Format(_loc.T("garage.locked_level"), item.MinStage * LevelsPerStage, item.MinRank) : string.Format(_loc.T("garage.locked_rank"), item.MinRank);
             return string.Format(_loc.T("garage.buy"), Math.Round(item.Price));
         }
 
@@ -212,7 +216,7 @@ namespace TerribleTransit.Game
         {
             if (!ShopOpen) return "";
             var tier = ContractTier.Tier1;
-            foreach (var t in new[] { ContractTier.Tier2, ContractTier.Endgame }) if (ContractTiers.IsOpen(t, Company.Stage, Economy.Rank)) tier = t;
+            foreach (var t in new[] { ContractTier.Tier2, ContractTier.Endgame }) if (ContractTiers.IsOpen(t, EffectiveStage, Economy.Rank)) tier = t;
             return string.Format(_loc.T("game.garage.wallet"), Math.Round(Economy.Get(Currency.Cash))) + "\n" + RankLine() + "\n" + _loc.T(ContractTiers.NameKey(tier));
         }
 
@@ -224,7 +228,7 @@ namespace TerribleTransit.Game
             if (!ShopOpen || _garageUnreadable || item == null) return null;
             if (!Shop.Owns(item.Id))
             {
-                var bought = Shop.Buy(item.Id, Economy, Company.Stage, Economy.Rank);
+                var bought = Shop.Buy(item.Id, Economy, EffectiveStage, Economy.Rank);
                 if (!bought.IsOk) return bought.Detail == "locked" ? BusTag(bus) : _loc.T("garage.insufficient");
             }
             Shop.Select(item.Bus.Value);
@@ -239,6 +243,7 @@ namespace TerribleTransit.Game
             Economy = new CompanyEconomy(); Shop = new Garage();
             if (money != null) { if (CompanyEconomy.TryParse(money.Replace(SavedBreak, '\n'), out var e)) Economy = e; else _economyUnreadable = true; }
             if (garage != null) { if (Garage.TryParse(garage.Replace(SavedBreak, '\n'), out var g)) Shop = g; else _garageUnreadable = true; }
+            LoadLevels();
         }
 
         // a field this build cannot read is left as it is in the file
@@ -247,6 +252,7 @@ namespace TerribleTransit.Game
             var more = new Dictionary<string, string>();
             if (!_economyUnreadable) more[EconomyField] = Economy.Write().Replace('\n', SavedBreak);
             if (!_garageUnreadable) more[GarageField] = Shop.Write().Replace('\n', SavedBreak);
+            if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
             return more;
         }
     }

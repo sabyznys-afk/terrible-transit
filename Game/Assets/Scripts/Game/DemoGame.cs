@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Contracts;
 using TerribleTransit.Crew;
+using TerribleTransit.Levels;
 using TerribleTransit.Localization;
 using TerribleTransit.Routes;
 using TerribleTransit.Sim;
@@ -116,7 +117,7 @@ namespace TerribleTransit.Game
         /// <summary>The things that happen on this shift's road (host and solo; replicas see their effects, not the plan).</summary>
         public ShiftEvents Events { get; private set; }
         /// <summary>Seed of the road events: different on each shift of the company, the same when the same shift is played again.</summary>
-        public ulong ShiftSeed => 1UL + (ulong)Company.Shifts * 7919UL + (ulong)Company.Stage * 104729UL;
+        public ulong ShiftSeed => ActiveLevel > 0 ? LevelSeed : 1UL + (ulong)Company.Shifts * 7919UL + (ulong)Company.Stage * 104729UL;
         /// <summary>Road events can be switched off (tests that need a quiet road).</summary>
         public bool RoadEvents = true;
         /// <summary>A hard fall of a standing rider is real physics on the visible skeleton (needs the bus shell; tests may switch it off).</summary>
@@ -189,6 +190,7 @@ namespace TerribleTransit.Game
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
             // the same rule for the live systems: automated runs switch on what they test
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = KeepProgress;
+            _levelsOn = KeepProgress;                     // levels are how a player plays; automated runs ask for them
             if (KeepProgress) { Storage = CompanyStorage.ForPlayer(); LoadCompany(); }
             _loc = new LocalizationService("en");
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
@@ -240,7 +242,9 @@ namespace TerribleTransit.Game
         /// <summary>(Re)creates the bus at the route start with this player at the wheel. Tests pass their own input service.</summary>
         public void SpawnBus(IInputService input)
         {
+            if (!_legChange) AbandonLevel();             // throwing a running level away is a failed attempt
             if (_world != null) DestroyImmediate(_world);
+            PrepareLevel();
             _restartAsk = -100f;
             _world = new GameObject("BusWorld");
             LocalInput = input;
@@ -259,8 +263,8 @@ namespace TerribleTransit.Game
             SupervisorStation = sim.AddComponent<SupervisorStation>(); SupervisorStation.Init(registry);
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
-            Shift = new DemoShift(_stopDistances, archetypeCards: ArchetypeCards); Lurch = 0f; _speed = 0f; View = new ShiftView();
-            Events = new ShiftEvents(ShiftSeed, _stopDistances); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
+            Shift = NewShift(); Lurch = 0f; _speed = 0f; View = new ShiftView();
+            Events = new ShiftEvents(ShiftSeed, _stopDistances, Run != null ? Run.Rules.Spec.HazardIntensity : -1f); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
             NewShiftSystems();
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, Me, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
@@ -288,6 +292,8 @@ namespace TerribleTransit.Game
             PlaceCamera(true);
             if (_city != null) { _city.Target = Camera; _city.Refresh(Camera.transform.position, true); }
             if (InDepot) _world.SetActive(false);        // the shift waits behind the depot
+            ApplyLevelWeather();
+            if (Replica) DrawOnly();                     // a client's own new leg: it still only draws
         }
 
         /// <summary>The depot opens: the bus world is put away and the shift HUD is hidden until the shift starts.</summary>
@@ -372,7 +378,11 @@ namespace TerribleTransit.Game
         public bool SaveCompany() => KeepProgress && Storage != null && Storage.Save(Company, WalletFields());
 
         /// <summary>The start parameters the host sent (or the host itself used): the same bus and line on every screen.</summary>
-        public void ApplyShiftParams(ShiftStartParams p) => ApplySelection(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex);
+        public void ApplyShiftParams(ShiftStartParams p)
+        {
+            _netLevel = p.Stage >= 1 && p.Stage <= LevelTable.Count ? p.Stage : 0; _netLeg = 0;      // the level travels in the stage field
+            ApplySelection(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex);
+        }
 
         /// <summary>Start the route again with whatever input is in use.</summary>
         public void Restart() => SpawnBus(PlayerControls());
@@ -401,7 +411,14 @@ namespace TerribleTransit.Game
             _input.Adapter.LocalPlayer = me;
             Bus.GetComponent<DriverHudPresenter>().LocalPlayer = me;
             if (link.IsHost) { TakeStationFor(me, StationId.Driver); return; }
-            Bus.enabled = false; _input.enabled = false;           // the host drives the simulation
+            DrawOnly();
+        }
+
+        // the host drives the simulation
+        void DrawOnly()
+        {
+            _input.Adapter.LocalPlayer = Me; Bus.GetComponent<DriverHudPresenter>().LocalPlayer = Me;
+            Bus.enabled = false; _input.enabled = false;
             Roster = null; View.Crew.Clear();
         }
 
@@ -434,10 +451,16 @@ namespace TerribleTransit.Game
         {
             if (InDepot) return;
             if (Crowd?.Physics != null) { var src = Replica ? BusVisual : Bus.transform; if (src != null) Crowd.Physics.Follow(src.position, src.rotation, Time.fixedDeltaTime); }
-            if (Bus == null || Shift == null || Replica) return;
+            if (Bus == null || Shift == null || Replica || _advanceLeg) return;
             var b = Bus.Controller.Bus;
             float speed = b.SpeedKph / 3.6f;
             Lurch = Mathf.Lerp(Lurch, (speed - _speed) / Time.fixedDeltaTime, 0.2f); _speed = speed;
+            if (LevelOver)
+            {
+                // judged: the bus stops and the shift stands still (a test may have judged it itself)
+                if (ShiftStars == 0) FinishLevel();
+                Bus.Hold = true; StepCrew(Time.fixedDeltaTime, speed); return;
+            }
             Shift.MechanicManned = MechanicStation.IsManned; Shift.EntertainerManned = EntertainerStation.IsManned;
             Shift.NavigatorManned = NavigatorStation.IsManned; Shift.RoofManned = RoofStation.IsManned; Shift.SupervisorManned = SupervisorStation.IsManned;
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
@@ -446,7 +469,8 @@ namespace TerribleTransit.Game
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
             TickShiftSystems(Time.fixedDeltaTime, speed, b);
             StepCrew(Time.fixedDeltaTime, speed);
-            if (Shift.Finished && ShiftStars == 0) BookShift();
+            if (Run != null) StepLevel(Time.fixedDeltaTime);
+            else if (Shift.Finished && ShiftStars == 0) BookShift();
         }
 
         /// <summary>What the finished route is judged on. Whoever is still aboard did not get where they were going.</summary>
@@ -546,6 +570,7 @@ namespace TerribleTransit.Game
         void FillView()
         {
             View.Read(Shift, BusDistance);
+            if (LevelOver) View.Finished = true;          // a failed level ends short of the terminus; clients are told it is over
             View.BusPosition = Bus.transform.position; View.BusRotation = Bus.transform.rotation;
             View.SpeedKph = Bus.Controller.Bus.SpeedKph; View.Lurch = Lurch; View.Parked = Parked; View.AtEnd = Bus.Controller.Bus.AtEnd;
             View.Operators[(int)StationId.Driver] = Cockpit.Operator.Value;
@@ -845,6 +870,7 @@ namespace TerribleTransit.Game
             UpdateCursor();
             UpdateCaptions();
             if (Bus == null || InDepot) return;
+            if (_advanceLeg) AdvanceLeg();
             var keys = KeyBindings.Active;       // F05: every action below follows the player's key map
             if ((Menu == null || !Menu.Blocking) && Time.frameCount != _depotLeftFrame)
             {
@@ -884,6 +910,7 @@ namespace TerribleTransit.Game
             if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) _names[p.Id.Value] = p.Name;
             ShiftHud.Board = BoardText();
             WriteEventLines();
+            WriteLevelHud();
             ShiftHud.Networked = Link != null; ShiftHud.Notice =Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
             ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
         }
@@ -965,6 +992,7 @@ namespace TerribleTransit.Game
                 _replicaPose.Push(Time.time, View.BusPosition, View.BusRotation, View.BusDistance, View.SpeedKph / 3.6f);
                 if (_replicaPose.Sample(Time.time, out var drawnPos, out var drawnRot)) BusVisual.SetPositionAndRotation(drawnPos, drawnRot);
                 else BusVisual.rotation = BusVisual.rotation * Quaternion.Inverse(_tilt);   // nothing arrived yet: keep the pose without the body tilt
+                FollowNetLeg();
             }
             else
             {
@@ -987,6 +1015,7 @@ namespace TerribleTransit.Game
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);
+            Crowd.Inspect(FirstPerson ? Camera : null, _loc.T);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
             _roofLost = View.RoofLost;
             if (Replica) { ShowRoadEventsFromView(); ShowBagKnocksFromView(); }

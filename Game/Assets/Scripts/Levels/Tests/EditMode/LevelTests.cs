@@ -84,7 +84,7 @@ namespace TerribleTransit.Levels.EditModeTests
                 float flatOut = spec.Legs.Sum(l => l.LengthM) / slowest;
                 Assert.Greater(r.TimeLimitSec, flatOut, "level " + spec.Number + ": the slowest bus, without stopping");
                 Assert.GreaterOrEqual(r.TimeLimitSec, r.CleanRunSec * 1.03f, "level " + spec.Number + ": a clean run with all stops");
-                Assert.GreaterOrEqual(r.MaxAngry, 1);
+                Assert.GreaterOrEqual(r.MaxAngry, r.Legs.Count * LevelRules.CrowdWalkOutsPerLeg, "level " + spec.Number + ": riders who leave a full bus whatever the crew does");
                 Assert.Greater(r.BreakdownGraceSec, 10f, "a repair takes a moment");
 
                 var run = new LevelRun(r);

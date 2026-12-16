@@ -131,3 +131,11 @@ Each graph states whether its numbers are **measured**, **simulated** or a **mod
 - The depot is one indoor hall with parked buses and a carrier desk.
 - Real bicycle-model steering, a gearbox model (automatic by default), louder default audio.
 - Entertainer: Q = announcement, B = genre; Supervisor: K = rest call; Navigator: next stops with distances (host and offline only).
+
+## Levels and passengers (2026-12-16, automated tests only, not hand-played)
+- 20 levels with a clock and limits on angry passengers and missed stops; a failed level is repeated, free mode opens after level 20.
+- 16 passenger types you can tell apart (placeholder art, not approved):
+
+![Passenger line-up](docs/img/passengers/lineup.png)
+
+- Bus breakdowns the mechanic repairs, road events in solo shifts, key rebinding, sound captions, 8 menu languages.

@@ -139,7 +139,7 @@ namespace TerribleTransit.UI.PlayModeTests
             yield return _d.Pick("settings", MenuDrive.PadSubmit);
             yield return _d.Pick("language", MenuDrive.PadSubmit);
             while (game.Settings.EffectiveLanguage != "en") yield return _d.Pick("language", MenuDrive.PadSubmit);
-            var pages = new[] { Screen.Title, Screen.Garage, Screen.RouteSelect, Screen.Join, Screen.Quit, Screen.ConnectionError, Screen.HostLost,
+            var pages = new[] { Screen.Title, Screen.Levels, Screen.Garage, Screen.RouteSelect, Screen.Join, Screen.Quit, Screen.ConnectionError, Screen.HostLost,
                 Screen.Results, Screen.Settings, Screen.SettingsAudio, Screen.SettingsControls, Screen.SettingsAccessibility };
             var problems = new List<string>(); var seen = new HashSet<string>();
 

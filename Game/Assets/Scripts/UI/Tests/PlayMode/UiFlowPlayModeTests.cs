@@ -14,8 +14,8 @@ namespace TerribleTransit.UI.PlayModeTests
 {
     /// <summary>
     /// F02: the real menu's flows completed with controller-style keys only (GameKeys seam: arrows, Enter, pad A/B/Start).
-    /// Not driven by keys (said honestly): starting the host session and ending the shift. Hosting is called on loopback because the
-    /// title's Host button binds the LAN address and default port; the shift end is the session's own event (the pause menu has no
+    /// Not driven by keys (said honestly): ending the shift (in play the route ends it). The
+    /// Host button is pressed with its address set to loopback; the shift end is the session's own event (the pause menu has no
     /// end-shift button). Every other step, including Lobby, Results and back, is a key press.
     /// </summary>
     public class UiFlowPlayModeTests
@@ -96,7 +96,8 @@ namespace TerribleTransit.UI.PlayModeTests
             yield return _d.Load("UiFlowLobby");
             var game = _d.Game; var menu = _d.Menu; var flow = menu.Flow;
             yield return _d.ToTitle();
-            Assert.IsTrue(game.Net.Host(IPAddress.Loopback, 47851, "Anna"));
+            menu.HostAddress = IPAddress.Loopback; menu.HostPort = 47851;          // the button itself, on loopback
+            yield return _d.Pick("host", MenuDrive.PadSubmit);
             yield return MenuDrive.Until(() => flow.Current == Screen.Lobby, "the host reaches the lobby");
             yield return null; yield return null;
 

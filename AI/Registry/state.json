@@ -1,77 +1,77 @@
 {
  "A01": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A02": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "Implemented+automated-tested incl. joining a running shift (1254624). Rejoin after a lost link with identity and station restore added 2026-12-14 (automated tests and 8-process smoke only, not tried by hand or on two PCs)."
+  "evidence": "Implemented+automated-tested incl. joining a running shift (1254624). Rejoin after a lost link with identity and station restore added 2026-12-14 (automated tests and 8-process smoke only, not tried by hand or on two PCs).",
+  "status": "in_progress"
  },
  "A03": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A04": {
-  "status": "todo",
-  "evidence": "2026-12-16: slice 1 only: ReplicaInterpolator on clients (5 EditMode tests, jitter/loss, no wire change). Driver prediction needs a wire change (input ack) and waits for the owner."
+  "evidence": "2026-12-16: slice 1 only: ReplicaInterpolator on clients (5 EditMode tests, jitter/loss, no wire change). Driver prediction needs a wire change (input ack) and waits for the owner.",
+  "status": "todo"
  },
  "A05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A09": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: NetEmulationHarnessTests (RTT/loss/jitter match configured within tolerance) + 8-process net_smoke PASS. One PC only; not run on two physical PCs."
+  "evidence": "2026-12-16: NetEmulationHarnessTests (RTT/loss/jitter match configured within tolerance) + 8-process net_smoke PASS. One PC only; not run on two physical PCs.",
+  "status": "done"
  },
  "A10": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A11": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A12": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A13": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A14": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A15": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A16": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A17": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "A18": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "B01": {
   "agent": "claude-code",
@@ -83,32 +83,32 @@
  },
  "B03": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: LurchTuningPlayModeTests (runtime K setter, default 1.6, force scales with K) + LurchForceTests scripted run. 'Plausible' slide is a judgement; not hand-tried."
+  "evidence": "2026-12-16: LurchTuningPlayModeTests (runtime K setter, default 1.6, force scales with K) + LurchForceTests scripted run. 'Plausible' slide is a judgement; not hand-tried.",
+  "status": "done"
  },
  "B04": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: CheckedBodyBudget wrapper + seeded soak (never above 60 dynamic roots) pass; the wrapper is not used by game code, only by tests."
+  "evidence": "2026-12-16: CheckedBodyBudget wrapper + seeded soak (never above 60 dynamic roots) pass; the wrapper is not used by game code, only by tests.",
+  "status": "in_progress"
  },
  "B05": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: HandlingProfileTests compare all 5 profiles pairwise with measurable differences; steering and gearbox data per bus type added. Automated only."
+  "evidence": "2026-12-16: HandlingProfileTests compare all 5 profiles pairwise with measurable differences; steering and gearbox data per bus type added. Automated only.",
+  "status": "done"
  },
  "B06": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: BusDamage model + MechanicLogic hooks with EditMode tests (each failure repairable only when stopped). Not wired into the bus or DemoGame yet (integration line open)."
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. Each of the five failures (engine, tyres, brakes, door, lights) is repaired in a PlayMode test. Wear numbers provisional; clients see no failure HUD (needs a wire change). ",
+  "status": "done"
  },
  "B07": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: editor CPU bench for the body budget and lurch loop at 60 roots (EditMode). The real >=60 fps min-spec check needs a profiler capture on a build."
+  "evidence": "2026-12-16: editor CPU bench for the body budget and lurch loop at 60 roots (EditMode). The real >=60 fps min-spec check needs a profiler capture on a build.",
+  "status": "in_progress"
  },
  "B08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "C01": {
   "agent": "claude-code",
@@ -116,24 +116,24 @@
  },
  "C02": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16 audit + skeptic pass: GrabThrowPhysXTests (100 real PhysX throws, no tunnelling), ragdoll blend-back and a PlayMode throw bot pass. Automated only; not hand-tried."
+  "evidence": "2026-12-16 audit + skeptic pass: GrabThrowPhysXTests (100 real PhysX throws, no tunnelling), ragdoll blend-back and a PlayMode throw bot pass. Automated only; not hand-tried.",
+  "status": "done"
  },
  "C04": {
   "agent": "claude-code",
   "status": "done"
  },
  "C05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "C06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "C07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "C10": {
   "agent": "claude-code",
@@ -141,38 +141,38 @@
  },
  "C11": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: NavigatorMapTests + The_Navigator_Map_Has_A_Node_Per_Stop_And_Tracks_The_Bus; map shown as text of the next stops at the Navigator station on host/offline. Automated only; not on network clients."
+  "evidence": "2026-12-16: NavigatorMapTests + The_Navigator_Map_Has_A_Node_Per_Stop_And_Tracks_The_Bus; map shown as text of the next stops at the Navigator station on host/offline. Automated only; not on network clients.",
+  "status": "done"
  },
  "C12": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: StationLogic/ConductorLogicTests pass with fixed expected values (EditMode 719/720). Automated only."
+  "evidence": "2026-12-16: StationLogic/ConductorLogicTests pass with fixed expected values (EditMode 719/720). Automated only.",
+  "status": "done"
  },
  "C13": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: DoorLogicTests, ClunkyAutoTests pass (door refused at speed, obstruction jams). Automated only."
+  "evidence": "2026-12-16: DoorLogicTests, ClunkyAutoTests pass (door refused at speed, obstruction jams). Automated only.",
+  "status": "done"
  },
  "C14": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: MechanicLogicTests pass (heat, fuel, tyres, fuse, repair). Automated only."
+  "evidence": "2026-12-16: MechanicLogicTests pass (heat, fuel, tyres, fuse, repair). Automated only.",
+  "status": "done"
  },
  "C15": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: RoofLogicTests pass (rack luggage, overhead hazards). Automated only."
+  "evidence": "2026-12-16: RoofLogicTests pass (rack luggage, overhead hazards). Automated only.",
+  "status": "done"
  },
  "C16": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: PA announcement and genre choice (keys Q, B) in DemoShift; DemoShiftTests + StationWiringPlayModeTests pass. Automated only; host/offline only, no pad binding yet."
+  "evidence": "2026-12-16: PA announcement and genre choice (keys Q, B) in DemoShift; DemoShiftTests + StationWiringPlayModeTests pass. Automated only; host/offline only, no pad binding yet.",
+  "status": "done"
  },
  "C17": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: crew fatigue and supervisor rest call (key K) with Needs Board; DemoShiftTests + StationWiringPlayModeTests pass. Automated only; host/offline only, no pad binding yet."
+  "evidence": "2026-12-16: crew fatigue and supervisor rest call (key K) with Needs Board; DemoShiftTests + StationWiringPlayModeTests pass. Automated only; host/offline only, no pad binding yet.",
+  "status": "done"
  },
  "D01": {
   "agent": "claude-code",
@@ -187,136 +187,148 @@
   "status": "done"
  },
  "D04a": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. Rule trigger/resolve tests pass. Logic only, the G03 rig and model are missing (owner exception DR-0008). ",
+  "status": "done"
  },
  "D04b": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. Rule trigger/resolve tests pass. Logic only, the G03 rig and model are missing (owner exception DR-0008). ",
+  "status": "done"
  },
  "D04c": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. Rule trigger/resolve tests pass. Logic only, the G03 rig and model are missing (owner exception DR-0008). ",
+  "status": "done"
  },
  "D05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. Rule trigger/resolve tests pass. Logic only, the G03 rig and model are missing (owner exception DR-0008). ",
+  "status": "done"
  },
  "D06": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: PassengerNeedsTests (needs reflect the Rule Card exactly like IsSatisfied, deterministic) + Needs Board shown at the Supervisor station on host/offline. Not on network clients (no wire change)."
+  "evidence": "2026-12-16: PassengerNeedsTests (needs reflect the Rule Card exactly like IsSatisfied, deterministic) + Needs Board shown at the Supervisor station on host/offline. Not on network clients (no wire change).",
+  "status": "done"
  },
  "D07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. 40-passenger tick benchmark mean 0.009 ms in the editor (budget 1 ms), not measured in a player build. ",
+  "status": "done"
  },
  "E01": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: PROVISIONAL, NOT approved by the owner. economy_sim.py --gate passes on seeds 1,2,3,7,42 with changed data (S1 1.93 h, S2 3.58 h, S3 4.67 h; was 2.2/4.12/7.7), game Progression.cs copied. Owner has not answered whether to change targets or balance. DR-0007 lists the old values. Model only, not play."
+  "evidence": "2026-12-16: Stages replaced by 20 levels (DR-0009, approved for implementation by the owner). Levels tabled and tested, but no simulator models them yet (economy_sim still models the four old stages), so the verify line is open.",
+  "status": "in_progress"
  },
  "E02": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: Acceptance met: Chaos Bonus cap property test over 1e6 shifts passes. Not closed only because E01 (dependency) is open. In the game: results and garage wallet.",
+  "status": "in_progress"
  },
  "E03": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: Same-seed determinism over 1000 seeds passes; director runs in offline shifts. Blocked by E02/E01.",
+  "status": "in_progress"
  },
  "E04a": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: Events in the 36-event director pass the 2..8 matrix in EditMode; in the game only offline shifts use it and there are no VFX hooks.",
+  "status": "in_progress"
  },
  "E04b": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: Events in the 36-event director pass the 2..8 matrix in EditMode; in the game only offline shifts use it and there are no VFX hooks.",
+  "status": "in_progress"
  },
  "E04c": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: Events in the 36-event director pass the 2..8 matrix in EditMode; in the game only offline shifts use it and there are no VFX hooks.",
+  "status": "in_progress"
  },
  "E04d": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: Events in the 36-event director pass the 2..8 matrix in EditMode; in the game only offline shifts use it and there are no VFX hooks.",
+  "status": "in_progress"
  },
  "E05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: Level unlock order, free mode and rank/garage gates pass table tests. Blocked by E02/E01.",
+  "status": "in_progress"
  },
  "E06": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: CompanySaveStore v1 (atomic write, crc32, 3 backups, mirror interface) with 200 simulated kills and bit-flip tests passing. Kills are simulated in-process, not real process kills; the game still stores the company in PlayerPrefs."
+  "evidence": "2026-12-16: CompanySaveStore v1 (atomic write, crc32, 3 backups, mirror interface) with 200 simulated kills and bit-flip tests passing. Kills are simulated in-process, not real process kills; the game still stores the company in PlayerPrefs.",
+  "status": "in_progress"
  },
  "E07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "E08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "E09": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "E10": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "F01": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: UiNavigationPlayModeTests drive the real menu through the GameKeys seam (keyboard, pad buttons, mouse hover/click). The pad D-pad and stick axes are not injected (old Input Manager), so up/down is tested with arrow keys. Not tried with a real pad."
+  "evidence": "2026-12-16: UiNavigationPlayModeTests drive the real menu through the GameKeys seam (keyboard, pad buttons, mouse hover/click). The pad D-pad and stick axes are not injected (old Input Manager), so up/down is tested with arrow keys. Not tried with a real pad.",
+  "status": "done"
  },
  "F02": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: UiFlowPlayModeTests cover real menu flows with keys/pad buttons. Garage and Route select have no path in the real menu, hosting and end-of-shift are direct calls. Not tried with a pad."
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. Title, levels, garage, route select, lobby, results and settings are driven by pad/keys in the scripted UI-flow tests; the shift end is the session event. Not tried with a real pad. ",
+  "status": "done"
  },
  "F03": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "F04": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "F05": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: key binding map, conflict detection, captions model with tests; not wired into DemoGame, QA checklist not run."
+  "evidence": "2026-12-16: Rebinding and captions wired into the game and tested; the checklist is not 100 percent (driving axes, menu keys and station numbers cannot be rebound).",
+  "status": "in_progress"
  },
  "F06": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: machine-translated tables for 6 languages with key/placeholder parity test; not loaded in game, overflow and CJK glyphs unchecked, not reviewed by native speakers."
+  "evidence": "2026-12-16: 8 languages load and switch; a cut-off test passes for menu pages and the shift HUD and writes screenshots. Depot screen not covered, no screenshot diff, translations unreviewed.",
+  "status": "in_progress"
  },
  "F07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "F08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G01": {
   "agent": "gemini",
-  "status": "in_progress",
-  "evidence": "Continued & completed Claude's Masterplan CityGen implementation on agent/G/G01-visual-renaissance (Documentation/CLAUDE_TO_GEMINI_HANDOVER.md, Documentation/MEGACITY_GENERATION_VALIDATION.md). Added Masterplan vs. DetailSeed separation (CityManifest, CityGenerator, CityGeneratorWindow), CityWorld tile counters & SpawnBus immediate Refresh (CityWorld, DemoGame), 2 .NET parity/detail-seed tests, and CityWorldPlayModeTests; synced city_catalog.txt (54 prefabs) & city_manifest.json (seed 10001, 5,684 buildings, planHash 40ad3e12c69f8395). Verified: CityGen.Tests.csproj 22/22 PASS; Write_plan_maps byte-identical SHA-256 regeneration; Unity EditMode 598/599 (1 skipped); Unity Full PlayMode 157/157 PASS (0 failed, 0 skipped); Development player BuildWindows64Development succeeded (0 errors); 1920x1080 multi-seed CityShots captured & inspected (seeds 10001, 20485, 38177); Demo.unity perf (RTX 4060): p50 7.16 ms / p95 8.46 ms (1920x1080) & p50 8.45 ms / p95 9.41 ms (3440x1440), SetPass 68, batches null; verify_toolchain 122/122; run_all.py 7/7 (52/52 .NET); scrub/secret_scan clean. Pending owner visual approval. Visual upgrade on top of accd811 (2026-12-13, claude-code): CANDIDATE, awaiting owner visual approval; tests, measurements and limits in Documentation/MEGACITY_VISUAL_VALIDATION.md."
+  "evidence": "Continued & completed Claude's Masterplan CityGen implementation on agent/G/G01-visual-renaissance (Documentation/CLAUDE_TO_GEMINI_HANDOVER.md, Documentation/MEGACITY_GENERATION_VALIDATION.md). Added Masterplan vs. DetailSeed separation (CityManifest, CityGenerator, CityGeneratorWindow), CityWorld tile counters & SpawnBus immediate Refresh (CityWorld, DemoGame), 2 .NET parity/detail-seed tests, and CityWorldPlayModeTests; synced city_catalog.txt (54 prefabs) & city_manifest.json (seed 10001, 5,684 buildings, planHash 40ad3e12c69f8395). Verified: CityGen.Tests.csproj 22/22 PASS; Write_plan_maps byte-identical SHA-256 regeneration; Unity EditMode 598/599 (1 skipped); Unity Full PlayMode 157/157 PASS (0 failed, 0 skipped); Development player BuildWindows64Development succeeded (0 errors); 1920x1080 multi-seed CityShots captured & inspected (seeds 10001, 20485, 38177); Demo.unity perf (RTX 4060): p50 7.16 ms / p95 8.46 ms (1920x1080) & p50 8.45 ms / p95 9.41 ms (3440x1440), SetPass 68, batches null; verify_toolchain 122/122; run_all.py 7/7 (52/52 .NET); scrub/secret_scan clean. Pending owner visual approval. Visual upgrade on top of accd811 (2026-12-13, claude-code): CANDIDATE, awaiting owner visual approval; tests, measurements and limits in Documentation/MEGACITY_VISUAL_VALIDATION.md.",
+  "status": "in_progress"
  },
  "G02": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G03": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G04": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G05": {
   "agent": "claude-code",
@@ -324,247 +336,248 @@
  },
  "G06": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "Megacity expansion 3.0 candidate, commit e335fb7 on agent/G/G01-visual-renaissance. .NET CityGen 162/162, Unity EditMode 598 passed 1 skipped, PlayMode 157/157. Not owner-approved, not merged; open defects in Documentation/MEGACITY_EXPANSION_VALIDATION.md. 2026-12-15: retail, business, bus station, depot and woodland zones added on agent/G/G06-district-diversity (city tests, PlayMode 161/161, screenshots; scenery only, candidate art, not merged). 2026-12-15: moving-sun day cycle, layered wall relief, 3D clouds, living bus lights and steering merged to main with F02; art stays candidate, owner has not approved."
+  "evidence": "Megacity expansion 3.0 candidate, commit e335fb7 on agent/G/G01-visual-renaissance. .NET CityGen 162/162, Unity EditMode 598 passed 1 skipped, PlayMode 157/157. Not owner-approved, not merged; open defects in Documentation/MEGACITY_EXPANSION_VALIDATION.md. 2026-12-15: retail, business, bus station, depot and woodland zones added on agent/G/G06-district-diversity (city tests, PlayMode 161/161, screenshots; scenery only, candidate art, not merged). 2026-12-15: moving-sun day cycle, layered wall relief, 3D clouds, living bus lights and steering merged to main with F02; art stays candidate, owner has not approved.",
+  "status": "in_progress"
  },
  "G07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G09": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G10": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G11": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G12": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "G13": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "H01": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "Placeholder procedural sound layer in game (9253e63), automated-tested without an audio device. Never listened to; no recorded sounds, no AudioMixer asset, no music."
+  "evidence": "Placeholder procedural sound layer in game (9253e63), automated-tested without an audio device. Never listened to; no recorded sounds, no AudioMixer asset, no music.",
+  "status": "in_progress"
  },
  "H02": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "H03": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "Concept prompts only (df8c694, 24de030, 38059a6): owner rejected concept B Toybox Transit. Two owner-generated tracks exist outside the repo, licence unknown, NOT in the repo, not used by the game. Nobody has listened in game; all game audio remains placeholder."
+  "evidence": "Concept prompts only (df8c694, 24de030, 38059a6): owner rejected concept B Toybox Transit. Two owner-generated tracks exist outside the repo, licence unknown, NOT in the repo, not used by the game. Nobody has listened in game; all game audio remains placeholder.",
+  "status": "in_progress"
  },
  "H04": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "H05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "I01": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "I02": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "I03": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "I04": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "I05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "I06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "I07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "I08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J01": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: unity.yml has nightly playmode+build job; quarantine rule and owner-only steps in GITHUB_AND_DEVOPS_GUIDE.md. Never run on GitHub; branch protection not set."
+  "evidence": "2026-12-16: unity.yml has nightly playmode+build job; quarantine rule and owner-only steps in GITHUB_AND_DEVOPS_GUIDE.md. Never run on GitHub; branch protection not set.",
+  "status": "in_progress"
  },
  "J02": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: golden save fixtures and harness exist, used only by the save tests so far (acceptance wants 5+ lanes)."
+  "evidence": "2026-12-16: golden save fixtures and harness exist, used only by the save tests so far (acceptance wants 5+ lanes).",
+  "status": "in_progress"
  },
  "J03": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J04": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J07b": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J09": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: golden fixture v1, future-version-never-overwritten and unknown-field tests pass; only one format version exists, no nightly job."
+  "evidence": "2026-12-16: golden fixture v1, future-version-never-overwritten and unknown-field tests pass; only one format version exists, no nightly job.",
+  "status": "in_progress"
  },
  "J10": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J11": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: validate_content.py in run_all (0 new, 106 baseline issues: 94 rule card keys missing from the tables). No CI job."
+  "evidence": "2026-12-16: validate_content.py in run_all (0 new, 106 baseline issues: 94 rule card keys missing from the tables). No CI job.",
+  "status": "in_progress"
  },
  "J12": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J13": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J14": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "J15": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "K01": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: run_unity.ps1 -Mode bake-routes, RouteIndex + tests. The <5 min authoring target is an estimate, not measured."
+  "evidence": "2026-12-16: Bake and generator timings recorded; authoring a chunk in under 5 minutes was never timed with a person.",
+  "status": "in_progress"
  },
  "K02": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: ChaosMonkeyTests complete all routes; RouteIndexTests Stage1 dressing hooks valid (hooks are schema slots, no dressing placed). K01 still open."
+  "evidence": "2026-12-16: ChaosMonkeyTests complete all routes; RouteIndexTests Stage1 dressing hooks valid (hooks are schema slots, no dressing placed). K01 still open.",
+  "status": "done"
  },
  "K03": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: ChaosMonkeyTests Stage 2 routes (Harbour, Ridge, 12 chunks each) + RouteIndexTests Stage2. Automated only."
+  "evidence": "2026-12-16: ChaosMonkeyTests Stage 2 routes (Harbour, Ridge, 12 chunks each) + RouteIndexTests Stage2. Automated only.",
+  "status": "done"
  },
  "K04": {
   "agent": "claude-code",
-  "status": "done",
-  "evidence": "2026-12-16: Stage3/RouteE_Quarry, 12 chunks with spawn tables and dressing hooks; ChaosMonkeyTests complete the route on all seeds, RouteIndexTests Stage3 cases and the validator pass. Harder than Stage 2 only counted (obstacles/hazards), not played. Turns were limited to 50 degrees because 60-degree flips exposed a small progress overshoot in BusRouteFollower (0.5104 m per tick vs 0.51 limit); the follower itself was not changed."
+  "evidence": "2026-12-16: Stage3/RouteE_Quarry, 12 chunks with spawn tables and dressing hooks; ChaosMonkeyTests complete the route on all seeds, RouteIndexTests Stage3 cases and the validator pass. Harder than Stage 2 only counted (obstacles/hazards), not played. Turns were limited to 50 degrees because 60-degree flips exposed a small progress overshoot in BusRouteFollower (0.5104 m per tick vs 0.51 limit); the follower itself was not changed.",
+  "status": "done"
  },
  "K05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. Stage4/RouteF_Intercity, 20 chunks, validators and the chaos-monkey pass in EditMode; drivable as a level leg. ",
+  "status": "done"
  },
  "K06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "K08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "L01": {
   "agent": "claude-code",
   "status": "done"
  },
  "M01": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "O01": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "O03": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "O04": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "O05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "O06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "O07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "O08": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  },
  "T001": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: check_asset_naming.py (9 rules, self-test) wired into run_all and green on 2883 files. Not shown on a fresh clone or CI."
+  "evidence": "2026-12-16: EditMode 1663/1664 (1 skipped), PlayMode 243/243 (UI tests rerun 12/12 after the F02 change), build and net_smoke 8 PASS. Not played by hand. validate.yml (fresh checkout, run_all including the asset-naming lint) succeeded on GitHub for main 2e5f816, 5ccbd26 and 3cf8d36. ",
+  "status": "done"
  },
  "T002": {
   "agent": "claude-code",
-  "status": "in_progress",
-  "evidence": "2026-12-16: Documentation/PACKAGE_VERSIONS.md written. No recorded CI compile run."
+  "evidence": "2026-12-16: Documentation/PACKAGE_VERSIONS.md written. No recorded CI compile run.",
+  "status": "in_progress"
  },
  "T003": {
   "agent": "claude-code",
   "status": "done"
  },
  "T004": {
-  "status": "todo",
-  "evidence": "2026-12-16: calibrate_throughput.py + Documentation/AGENT_THROUGHPUT_CALIBRATION.md (12 of 19 lanes flagged, flag only). Not in the board."
+  "evidence": "2026-12-16: calibrate_throughput.py + Documentation/AGENT_THROUGHPUT_CALIBRATION.md (12 of 19 lanes flagged, flag only). Not in the board.",
+  "status": "todo"
  },
  "T005": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
+  "status": "todo"
  }
 }

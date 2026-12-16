@@ -117,13 +117,13 @@ Critical chain (zero-float path to the RC checklist): T001 -> T002 -> J01 -> J12
 
 | ID | Task | Start | Done | Float | Deps | Kind | Acceptance | Verification | Origin |
 |---|---|---|---|---|---|---|---|---|---|
-| E01 | Economy simulator and balance tables (Python tool exists, port to editor tool) | D1 Thu 10 Dec | D4 Sun 13 Dec | 16 | T003 | auto | Stage durations 1.5-2 / 3-4 / 4-5 h at med skill | Sim run in CI; failing gate prints table | V2 |
+| E01 | Economy simulator and balance tables (Python tool exists, port to editor tool) | D1 Thu 10 Dec | D4 Sun 13 Dec | 16 | T003 | auto | 20 levels tabled and tested; playtest pass aims: about 90-70 % (L1-5), 5 % or less (L16-20) | Sim run in CI; failing gate prints table | V2 |
 | E02 | Currencies, Chaos Bonus (35 percent cap, 100/50/25 diminishing), Stars rolling average | D3 Sat 12 Dec | D8 Thu 17 Dec | 14 | E01 | auto | Bonus never >35 percent in 1e6 random shifts | Property-based tests | V2 |
-| E05 | Progression: ranks 1-10, stage gates, garage/shop logic, contracts tiers | D5 Mon 14 Dec | D12 Mon 21 Dec | 16 | E02 | auto | Gates match Master 7.1/7.2 tables | Table-driven tests | V2 |
+| E05 | Progression: ranks 1-10, stage gates, garage/shop logic, contracts tiers | D5 Mon 14 Dec | D12 Mon 21 Dec | 16 | E02 | auto | Levels unlock in order, free mode after 20; rank and garage gates as in DR-0009 | Table-driven tests | V2 |
 | E06 | Company save v1: atomic write, checksum, 3 backups, mirror blob, migration framework | D2 Fri 11 Dec | D8 Thu 17 Dec | 18 | J01 | auto | 0 corrupt in 200 forced-kill writes | Kill-during-write automation (S-10) | V2 |
 | E07 | Steam Cloud profile + conflict flow (S-11) | D10 Sat 19 Dec | D16 Fri 25 Dec | 12 | E06, I02 | auto | No silent overwrite | Two-machine conflict test | V2 |
 | E08 | Achievements system + 50 definitions | D12 Mon 21 Dec | D18 Sun 27 Dec | 12 | I02, E02 | auto | Each triggers exactly once | Test-mode trigger of all 50 | V2 |
-| E10 | Economy tuning from 50k simulated shifts + telemetry | D22 Thu 31 Dec | D26 Mon 04 Jan | 4 | E05, E04d | auto | Stage durations in target bands | Sim + playtest | V2 |
+| E10 | Economy tuning from 50k simulated shifts + telemetry | D22 Thu 31 Dec | D26 Mon 04 Jan | 4 | E05, E04d | auto | Playtested level pass rates near the DR-0009 aims | Sim + playtest | V2 |
 
 ### WS-E2 Events and Director
 
@@ -227,7 +227,7 @@ Critical chain (zero-float path to the RC checklist): T001 -> T002 -> J01 -> J12
 | K03 | Stage 2 routes: 12 chunks | D10 Sat 19 Dec | D16 Fri 25 Dec | 8 | K02 | auto | Route completes | Chaos-monkey | V2 |
 | K04 | Stage 3 routes: 12 chunks | D14 Wed 23 Dec | D20 Tue 29 Dec | 6 | K03 | auto | Route completes | Chaos-monkey | V2 |
 | K05 | Stage 4 routes: 20 chunks | D18 Sun 27 Dec | D24 Sat 02 Jan | 4 | K04 | auto | Journey completes | Chaos-monkey | V2 |
-| K06 | Stage 5 contracts content (open-ended generator) | D22 Thu 31 Dec | D27 Tue 05 Jan | 3 | K05, E05 | auto | Generates valid endless contracts | Property tests | V2 |
+| K06 | Stage 5 contracts content (open-ended generator) | D22 Thu 31 Dec | D27 Tue 05 Jan | 3 | K05, E05 | auto | Free mode after level 20 runs endless valid shifts; varied contract generator still to build | Property tests | V2 |
 | K08 | Public demo packaging (Stage 1, 5 shifts) | D20 Tue 29 Dec | D26 Mon 04 Jan | 4 | K02, I04 | auto | Demo completes in ~60 min | Playthrough bot | V2 |
 
 

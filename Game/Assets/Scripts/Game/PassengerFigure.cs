@@ -22,6 +22,16 @@ namespace TerribleTransit.Game
         public int Variant { get; private set; }
 
         float _hold;
+        bool _staysSeated;
+        /// <summary>A rider in a wheelchair: the pose still says what they are doing, but the body is shown sitting (falling and getting up stay as they are).</summary>
+        public void StaySeated()
+        {
+            _staysSeated = true;
+            if (Animator != null && Animator.isActiveAndEnabled) Animator.Play(Clip(Pose), 0);
+        }
+        /// <summary>The animator state that shows a pose on this figure.</summary>
+        public string Clip(PassengerPose pose) =>
+            !_staysSeated || pose == PassengerPose.fall || pose == PassengerPose.get_up || pose == PassengerPose.sleep ? pose.ToString() : nameof(PassengerPose.sit_idle);
         /// <summary>A one-off gesture or step is still playing.</summary>
         public bool Busy => _hold > 0f;
 
@@ -51,14 +61,14 @@ namespace TerribleTransit.Game
         {
             if (Busy || pose == Pose) return;
             Pose = pose;
-            if (Animator != null && Animator.isActiveAndEnabled) Animator.CrossFadeInFixedTime(pose.ToString(), 0.15f, 0);
+            if (Animator != null && Animator.isActiveAndEnabled) Animator.CrossFadeInFixedTime(Clip(pose), 0.15f, 0);
         }
 
         /// <summary>Play a gesture that must finish before anything else.</summary>
         public void Play(PassengerPose pose, float seconds)
         {
             _hold = 0f; Pose = pose; _hold = seconds;
-            if (Animator != null && Animator.isActiveAndEnabled) Animator.CrossFadeInFixedTime(pose.ToString(), 0.1f, 0, 0f);
+            if (Animator != null && Animator.isActiveAndEnabled) Animator.CrossFadeInFixedTime(Clip(pose), 0.1f, 0, 0f);
         }
 
         public void Tick(float dt) { if (_hold > 0f) _hold -= dt; }
@@ -125,9 +135,9 @@ namespace TerribleTransit.Game
             // Humanoid retargeting scales the clip's hip height by body size; the seat does not, so the hips are put where the shapes expect them.
             // An absolute target, so it cannot drift when the animator skips a frame.
             var height = transform.InverseTransformPoint(_hips.position).y;
-            _hips.position += transform.TransformVector(new Vector3(0f, (SeatedHipHeight - height) * _seated, 0f));
+            _hips.position += transform.TransformVector(new Vector3(0f, (SeatedHipHeight / transform.localScale.y - height) * _seated, 0f));
         }
 
-        void OnEnable() { if (Animator != null) Animator.Play(Pose.ToString(), 0); }
+        void OnEnable() { if (Animator != null) Animator.Play(Clip(Pose), 0); }
     }
 }

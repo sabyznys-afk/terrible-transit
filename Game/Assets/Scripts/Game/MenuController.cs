@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Contracts;
+using TerribleTransit.Levels;
 using TerribleTransit.Localization;
 using TerribleTransit.Net;
 using TerribleTransit.Stations;
@@ -22,6 +23,9 @@ namespace TerribleTransit.Game
     {
         public MenuFlow Flow { get; private set; }
         public SessionMenuBridge Bridge { get; private set; }
+        /// <summary>Where the title's Host button listens; unset means the LAN address and the default port. Tests use loopback.</summary>
+        public System.Net.IPAddress HostAddress { get; set; }
+        public int HostPort { get; set; }
         /// <summary>The menu over a running shift (Esc).</summary>
         public bool Paused { get; private set; }
         /// <summary>A menu is on screen.</summary>
@@ -110,14 +114,8 @@ namespace TerribleTransit.Game
         void Shape()
         {
             var s = _game.Settings;
-            Flow.Define(Screen.Title,
-                MenuFlow.A("solo", "menu.title.solo", () => { _game.Restart(); Paused = false; Flow.ShowFromSession(Screen.InShift); _game.Depot.EnterSolo(); }),
-                MenuFlow.A("host", "menu.title.host", () => _game.Net.Host(NetPlay.LocalAddress(), NetPlay.DefaultPort, s.Name)),
-                MenuFlow.I("join", "menu.title.join", Screen.Join),
-                MenuFlow.I("garage", "menu.title.garage", Screen.Garage),
-                MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect),
-                MenuFlow.I("settings", "menu.title.settings", Screen.Settings),
-                MenuFlow.I("quit", "menu.title.quit", Screen.Quit));
+            ShapeTitle();
+            ShapeLevels();
             Flow.Define(Screen.Settings,
                 MenuFlow.A("language", "menu.settings.language", () => Change(() => s.Language = GameSettings.NextLanguage(s.EffectiveLanguage))),
                 MenuFlow.A("fullscreen", "menu.settings.fullscreen", () => Change(() => s.Fullscreen = !s.Fullscreen)),
@@ -151,13 +149,123 @@ namespace TerribleTransit.Game
             buses.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.Garage, buses.ToArray());
             var lines = new List<MenuFlow.Item>();
-            for (int i = 0; i < _game.Lines.Count; i++) { int at = i; lines.Add(MenuFlow.A("line." + i, _game.Lines[i].NameKey, () => Choose(ChosenBus, at), true)); }
+            // choosing a line by hand is free mode
+            for (int i = 0; i < _game.Lines.Count; i++) { int at = i; lines.Add(MenuFlow.A("line." + i, _game.Lines[i].NameKey, () => { if (_game.LevelsOn) _game.SelectLevel(0); Choose(ChosenBus, at); }, true)); }
             lines.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.RouteSelect, lines.ToArray());
             ShapeJoin(false);
             ShapeResults(false);
             ShapeHostLost();
             ShapeShift(false, false);
+        }
+
+        /// <summary>With levels, "play alone" leads to the level page, and lines are chosen by hand only in free mode.</summary>
+        void ShapeTitle()
+        {
+            var s = _game.Settings;
+            var items = new List<MenuFlow.Item>
+            {
+                _game.LevelsOn ? MenuFlow.I("solo", "menu.title.solo", Screen.Levels) : MenuFlow.A("solo", "menu.title.solo", PlayAlone),
+                MenuFlow.A("host", "menu.title.host", () => _game.Net.Host(HostAddress ?? NetPlay.LocalAddress(), HostPort > 0 ? HostPort : NetPlay.DefaultPort, s.Name)),
+                MenuFlow.I("join", "menu.title.join", Screen.Join),
+                MenuFlow.I("garage", "menu.title.garage", Screen.Garage),
+            };
+            if (!_game.LevelsOn || _game.Progress.FreeModeUnlocked) items.Add(MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect));
+            items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
+            items.Add(MenuFlow.I("quit", "menu.title.quit", Screen.Quit));
+            Flow.Define(Screen.Title, items.ToArray());
+        }
+
+        void PlayAlone()
+        {
+            _game.Restart(); Paused = false; _closedFrame = Time.frameCount; _dirty = true;
+            Flow.ShowFromSession(Screen.InShift);
+            _game.Depot.EnterSolo();
+        }
+
+        // ------------------------------------------------------------ DR-0009 level select
+        const int LevelColumnRows = 5;
+
+        void ShapeLevels()
+        {
+            var items = new List<MenuFlow.Item>();
+            for (int n = 1; n <= LevelTable.Count; n++) { int at = n; items.Add(MenuFlow.A("level." + n, "level.button", () => PickLevel(at))); }
+            items.Add(MenuFlow.A("level.free", "level.free", () => PickLevel(0)));
+            items.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.Levels, items.ToArray());
+        }
+
+        /// <summary>The level page over the depot (its route board).</summary>
+        public void OpenLevelsOverDepot()
+        {
+            if (!_game.InDepot) return;
+            _depotMenu = true; _dirty = true; _openedFrame = Time.frameCount;
+            bool session = _game.Net.Session != null;
+            if (!session) Paused = true;
+            Flow.ShowFromSession(session ? Screen.Lobby : Screen.InShift);
+            string row = session ? "level" : "levels";
+            if (Flow.Navigator.SetFocus(row).IsOk) Flow.Handle(UiAction.Confirm);
+        }
+
+        // a locked level stays on the page; the text beside it says why
+        void PickLevel(int level)
+        {
+            _dirty = true;
+            if (!_game.SelectLevel(level)) return;
+            var session = _game.Net.Session;
+            if (session != null)
+            {
+                if (_game.InDepot) _game.Depot.LevelChosen();
+                Flow.GoBack(); _depotMenu = false;
+                ShapeLobby(session.IsHost);
+                return;
+            }
+            if (_game.InDepot)
+            {
+                _game.Depot.LevelChosen();
+                Paused = false; _depotMenu = false; _closedFrame = Time.frameCount;
+                Flow.ShowFromSession(Screen.InShift);
+                return;
+            }
+            PlayAlone();
+        }
+
+        /// <summary>Pages that depend on the campaign (levels switched on, a level judged) are made again.</summary>
+        public void Reshape()
+        {
+            if (Flow == null) return;
+            var session = _game.Net.Session;
+            ShapeTitle();
+            ShapeShift(session != null, session != null && session.IsHost);
+            if (session != null && session.State == SessionState.Lobby) ShapeLobby(session.IsHost);
+            _dirty = true;
+        }
+
+        string LevelsBody()
+        {
+            string focused = Flow.Navigator.FocusedId ?? "";
+            string progress = string.Format(T("level.info.progress"), _game.Progress.HighestPassed, LevelTable.Count, _game.Progress.Cash);
+            if (focused == "level.free") return T("level.free.note") + "\n\n" + progress;
+            if (!focused.StartsWith("level.")) return progress;
+            int n = int.Parse(focused.Substring(6));
+            var rules = LevelRules.For(n, _game.Net.Session?.PlayerCount ?? 1);
+            var route = string.Join(" + ", rules.Legs.Select(l => T(_game.Lines[_game.LineOf(l)].NameKey)));
+            var lines = new List<string>
+            {
+                string.Format(T("level.info.title"), n),
+                string.Format(T("level.info.route"), route),
+                string.Format(T("level.info.time"), DemoGame.Clock(rules.TimeLimitSec)),
+                string.Format(T("level.info.angry"), rules.MaxAngry),
+                string.Format(T("level.info.missed"), rules.MaxMissedStops),
+                string.Format(T("level.info.waiting"), rules.MinWaiting, rules.MaxWaiting),
+                string.Format(T("level.info.breakdowns"), rules.Breakdowns),
+                string.Format(T("level.info.weather"), T("level.weather." + LevelTable.PresetName(rules.Spec.Sky))),
+                string.Format(T("level.info.reward"), rules.Spec.Reward),
+                "",
+                n <= _game.Progress.HighestPassed ? T("level.info.passed") : _game.Progress.CanPlay(n) ? T("level.info.open") : string.Format(T("level.info.locked"), n - 1),
+                progress
+            };
+            return string.Join("\n", lines);
         }
 
         // ------------------------------------------------------------ F02 garage and route select
@@ -217,12 +325,21 @@ namespace TerribleTransit.Game
         void ShapeResults(bool networked)
         {
             if (networked) { Flow.Define(Screen.Results, _resultsDefaults.ToArray()); return; }
-            var items = new List<MenuFlow.Item> { MenuFlow.A("again", "menu.results.again", () => { _game.Restart(); Paused = false; Flow.ShowFromSession(Screen.InShift); }) };
+            var run = _game.Run;
+            bool passed = run != null && run.Status == LevelStatus.Passed;
+            int next = passed && run.Rules.Spec.Number < LevelTable.Count ? run.Rules.Spec.Number + 1 : 0;
+            var items = new List<MenuFlow.Item>();
+            if (next > 0) items.Add(MenuFlow.A("next", "menu.results.next", () => { _game.SelectLevel(next); PlayOn(); }));
+            items.Add(MenuFlow.A("again", run == null ? "menu.results.again" : passed ? "menu.results.replay" : "menu.results.retry", PlayOn));
+            if (run != null) items.Add(MenuFlow.I("levels", "menu.shift.levels", Screen.Levels));
             if (_game.Depot != null && _game.Depot.Enabled)
-                items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { Paused = false; Flow.ShowFromSession(Screen.InShift); _game.Depot.EnterSolo(); }));
+                items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { if (next > 0) _game.SelectLevel(next); Paused = false; Flow.ShowFromSession(Screen.InShift); _game.Depot.EnterSolo(); }));
             items.Add(MenuFlow.I("title", "menu.results.title", Screen.Title));
             Flow.Define(Screen.Results, items.ToArray());
         }
+
+        // straight back onto the road (no depot), as "play again" always did
+        void PlayOn() { _game.Restart(); Paused = false; Flow.ShowFromSession(Screen.InShift); }
 
         void PollResults()
         {
@@ -250,6 +367,7 @@ namespace TerribleTransit.Game
             if (networked && host) items.Add(_endShift);       // the host ends the shift for everybody: results, then the lobby
             if (!networked) items.Add(MenuFlow.A("restart", "menu.shift.restart", () => { _game.Restart(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
             if (!networked && _game.Depot != null) items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; _game.Depot.EnterSolo(); }));
+            if (!networked && _game.LevelsOn) items.Add(MenuFlow.I("levels", "menu.shift.levels", Screen.Levels));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
             items.Add(MenuFlow.Bk("leave", "menu.shift.leave"));
             Flow.Define(Screen.InShift, items.ToArray());
@@ -259,7 +377,8 @@ namespace TerribleTransit.Game
         {
             var items = new List<MenuFlow.Item>();
             foreach (var id in ShiftHud.Order) { var station = id; items.Add(MenuFlow.A("station." + (int)id, "hud.role." + ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, id)], () => { _game.Net.Lobby?.Pick(station); })); }
-            if (host) items.Add(MenuFlow.I("route", "menu.lobby.route", Screen.RouteSelect));
+            if (host && _game.LevelsOn) items.Add(MenuFlow.I("level", _game.SelectedLevel > 0 ? "menu.lobby.level" : "menu.lobby.free", Screen.Levels));
+            if (host && (!_game.LevelsOn || _game.SelectedLevel == 0)) items.Add(MenuFlow.I("route", "menu.lobby.route", Screen.RouteSelect));
             if (_game.Depot != null) items.Add(MenuFlow.A("depot", "menu.lobby.depot", () => { _depotMenu = false; _dirty = true; }));
             items.Add(host ? MenuFlow.A("start", "menu.lobby.start", () => _game.Net.StartShift()) : MenuFlow.A("ready", "menu.lobby.ready", ToggleReady));
             items.Add(MenuFlow.Bk("leave", "menu.lobby.leave"));
@@ -308,6 +427,7 @@ namespace TerribleTransit.Game
             _dirty = true; _shopSays = "";
             if (to == Screen.InShift && from != Screen.InShift) _closedFrame = Time.frameCount;     // the key that started is not a game key
             if (from == Screen.Join && to != Screen.Join && _keypad) ShapeJoin(false);
+            if (to == Screen.Levels) Flow.Navigator.SetFocus("level." + Mathf.Max(1, _game.SelectedLevel));
             if (to != Screen.Title || from == Screen.Title) return;
             Paused = false; _depotMenu = false; _game.Depot?.Exit();
             if (_game.Net.Session != null) _game.Net.Leave();
@@ -542,6 +662,7 @@ namespace TerribleTransit.Game
                 r.Label.color = UiStyle.Tok(focused ? UiStyle.Ink : UiTokens.Text);
                 if (r.Label.font != UiFonts.Current) r.Label.font = UiFonts.Current;
                 Set(r.Label, Caption(r.Item));
+                if (!focused && IsLevelButton(r.Item) && !_game.Progress.CanPlay(int.Parse(r.Item.Id.Substring(6)))) r.Label.color = UiStyle.Tok(UiTokens.TextMuted);
             }
             Set(_heading, T(HeadingKey(at)));
             _heading.enabled = !title; _rule.gameObject.SetActive(!title); _wordmark.gameObject.SetActive(title);
@@ -575,10 +696,21 @@ namespace TerribleTransit.Game
             foreach (var r in _rows) Destroy(r.Go);
             _rows.Clear(); _builtRowW = _rowW; _builtTop = _top;
             float step = RowStep(items.Count);
+            bool levels = items.Count > 0 && items[0].Id == "level.1";
             for (int i = 0; i < items.Count; i++)
             {
                 var item = items[i];
-                var rt = UiStyle.Card(_panel, item.Id, new Vector2(0, 1), new Vector2(40, -_top - i * step), new Vector2(_rowW, step - 8f), UiStyle.Button, UiStyle.RadiusMedium, true);
+                var at = new Vector2(40, -_top - i * step); var cell = new Vector2(_rowW, step - 8f); float high = step;
+                if (levels)
+                {
+                    // the levels stand in a grid, counted down the columns, so that Down walks them in order; free mode and Back below
+                    bool number = i < LevelTable.Count;
+                    high = number ? 66f : 56f;
+                    at = number ? new Vector2(40 + i / LevelColumnRows * 96, -_top - i % LevelColumnRows * high)
+                        : new Vector2(40, -_top - LevelColumnRows * 66f - 8f - (i - LevelTable.Count) * high);
+                    cell = new Vector2(number ? 90f : _rowW, high - 8f);
+                }
+                var rt = UiStyle.Card(_panel, item.Id, new Vector2(0, 1), at, cell, UiStyle.Button, UiStyle.RadiusMedium, true);
                 var row = new Row { Item = item, Go = rt.gameObject, Back = rt.GetComponent<Image>() };
                 row.Back.raycastTarget = true;
                 float indent = 18f;
@@ -591,7 +723,7 @@ namespace TerribleTransit.Game
                     mark.pivot = new Vector2(0, 0.5f);
                     indent = 16f + size;
                 }
-                row.Label = Label(rt, new Vector2(indent, 0), new Vector2(_rowW - indent - 10, step - 8f), 20, UiTokens.Text); row.Label.alignment = TextAnchor.MiddleLeft;
+                row.Label = Label(rt, new Vector2(indent, 0), new Vector2(cell.x - indent - 10, cell.y), 20, UiTokens.Text); row.Label.alignment = TextAnchor.MiddleLeft;
                 var button = row.Go.AddComponent<Button>(); button.targetGraphic = row.Back; button.transition = Selectable.Transition.None;
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
                 button.onClick.AddListener(() =>
@@ -609,6 +741,8 @@ namespace TerribleTransit.Game
 
         static readonly string[] VolumeKeys = { "master", "music", "effects", "ambience", "interface", "voice" };
 
+        static bool IsLevelButton(MenuFlow.Item item) => item.Id.StartsWith("level.") && item.Id != "level.free";
+
         static int StationOfItem(MenuFlow.Item item) => item.Id.StartsWith("station.") ? int.Parse(item.Id.Substring(8)) : -1;
 
         string Caption(MenuFlow.Item item)
@@ -625,6 +759,12 @@ namespace TerribleTransit.Game
             switch (item.Id)
             {
                 case string x when x.StartsWith("digit."): return string.Format(label, x.Substring(6));
+                case "level": return string.Format(label, _game.SelectedLevel);
+                case "level.free": return _game.SelectedLevel == 0 ? label + "  " + T("depot.chosen") : label;
+                case string x when x.StartsWith("level."):
+                    // a tick on a passed level, a dash on a locked one
+                    int n = int.Parse(x.Substring(6));
+                    return string.Format(label, n) + (n <= _game.Progress.HighestPassed ? " \u221a" : _game.Progress.CanPlay(n) ? "" : " -");
                 case string x when x.StartsWith("bus."):
                     int at = int.Parse(x.Substring(4));
                     return at == ChosenBus ? label + "  " + T("depot.chosen") : _game.BusTag(at).Length > 0 ? label + "  ·  " + _game.BusTag(at) : label;
@@ -663,6 +803,7 @@ namespace TerribleTransit.Game
                 case Screen.Garage: return "menu.title.garage";
                 case Screen.RouteSelect: return "menu.lobby.route";
                 case Screen.Results: return "menu.head.results";
+                case Screen.Levels: return "menu.head.levels";
                 case Screen.ConnectionError: case Screen.HostLost: return "menu.head.error";
                 default: return "menu.title.settings";
             }
@@ -679,6 +820,7 @@ namespace TerribleTransit.Game
                 case Screen.SettingsControls: return ControlsBody();
                 case Screen.Garage: return GarageBody();
                 case Screen.RouteSelect: return RouteBody();
+                case Screen.Levels: return LevelsBody();
                 case Screen.Results: return ResultsBody();
                 case Screen.ConnectionError: case Screen.HostLost:
                     string why = Bridge?.StatusKey != null ? T(Bridge.StatusKey) : "";

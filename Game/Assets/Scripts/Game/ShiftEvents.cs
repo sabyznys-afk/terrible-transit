@@ -46,25 +46,31 @@ namespace TerribleTransit.Game
         public int HappenedCount { get; private set; }
         public int AvoidedCount { get; private set; }
 
-        public ShiftEvents(ulong seed, IReadOnlyList<float> stops)
+        /// <param name="intensity">A level's hazard strength 0..1; negative (the default) keeps the usual road.</param>
+        public ShiftEvents(ulong seed, IReadOnlyList<float> stops, float intensity = -1f)
         {
             _rng = new DeterministicRng(seed ^ 0x5eed5eedUL);
-            _events = Plan(seed, stops);
+            _events = Plan(seed, stops, intensity);
         }
 
+        /// <summary>A level at intensity 1: the chance of an event after a stop, and the fewest events of a road. PROVISIONAL.</summary>
+        public const float FullChance = 0.6f, FullMinEvents = 5f;
+
         /// <summary>The same seed and stops always return the same list, in route order.</summary>
-        public static List<ShiftEvent> Plan(ulong seed, IReadOnlyList<float> stops)
+        public static List<ShiftEvent> Plan(ulong seed, IReadOnlyList<float> stops, float intensity = -1f)
         {
-            var list = new List<ShiftEvent>(); if (stops == null || stops.Count < 2) return list;
+            var list = new List<ShiftEvent>(); if (stops == null || stops.Count < 2 || intensity == 0f) return list;
+            float chance = intensity < 0f ? EventChance : FullChance * Math.Min(1f, intensity);
+            int fewest = intensity < 0f ? MinEvents : (int)Math.Round(FullMinEvents * Math.Min(1f, intensity));
             var rng = new DeterministicRng(seed ^ 0xe7e47UL); int id = 1;
             var s = new List<float>(stops); s.Sort();
             var chosen = new List<int>(); var rest = new List<int>();
             for (int i = 0; i + 1 < s.Count; i++)
             {
                 if (s[i + 1] - s[i] < MinGapM) continue;
-                if (rng.NextFloat() <= EventChance) chosen.Add(i); else rest.Add(i);
+                if (rng.NextFloat() <= chance) chosen.Add(i); else rest.Add(i);
             }
-            while (chosen.Count < MinEvents && rest.Count > 0) { int k = Math.Min(rest.Count - 1, (int)(rng.NextFloat() * rest.Count)); chosen.Add(rest[k]); rest.RemoveAt(k); }
+            while (chosen.Count < fewest && rest.Count > 0) { int k = Math.Min(rest.Count - 1, (int)(rng.NextFloat() * rest.Count)); chosen.Add(rest[k]); rest.RemoveAt(k); }
             chosen.Sort();
             foreach (int i in chosen)
             {

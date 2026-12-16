@@ -22,11 +22,12 @@ namespace TerribleTransit.Game
         public float At(int i) => _at[i];
         public BusSystem SystemOf(int i) => _system[i];
 
-        public Breakdowns(BusDamage damage, ulong seed, float routeM)
+        /// <param name="planned">False in a level: its own planned breakdowns replace these; driving abuse still wears the bus.</param>
+        public Breakdowns(BusDamage damage, ulong seed, float routeM, bool planned = true)
         {
             _damage = damage ?? throw new System.ArgumentNullException(nameof(damage));
             var rng = new DeterministicRng(seed ^ 0xB06B06UL);
-            int count = routeM > LongRouteM ? 2 : 1;
+            int count = !planned ? 0 : routeM > LongRouteM ? 2 : 1;
             _at = new float[count]; _system = new BusSystem[count];
             for (int i = 0; i < count; i++)
             {

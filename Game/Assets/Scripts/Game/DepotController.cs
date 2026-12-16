@@ -115,6 +115,17 @@ namespace TerribleTransit.Game
             Game.LeaveDepotView();
         }
 
+        /// <summary>The host picked a level on the menu page: the boards show it and its first road.</summary>
+        public void LevelChosen()
+        {
+            if (!Active) return;
+            if (Game.SelectedLevel > 0) State.SelectRoute(Me, Game.LineOf(TerribleTransit.Levels.LevelTable.Get(Game.SelectedLevel).Legs[0]));
+            _shownVersion = -1;
+        }
+
+        // the level the host's shift will play, or 0 (free mode, no levels, or a client, who is not told before the start)
+        int HostLevel => Game.LevelsOn && State.IsHost(Me) ? Game.SelectedLevel : 0;
+
         /// <summary>Start from the dispatcher: the host starts the session's shift, alone it simply begins.</summary>
         public bool StartShift()
         {
@@ -164,7 +175,8 @@ namespace TerribleTransit.Game
         {
             if (_routeText == null) return;
             var route = State.SelectedRoute; var bus = State.SelectedBus;
-            _routeText.text = T("depot.board.route") + "\n" + T(route.NameKey) + "\n" + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM));
+            _routeText.text = HostLevel > 0 ? T("depot.board.route") + "\n" + string.Format(T("level.info.title"), HostLevel)
+                : T("depot.board.route") + "\n" + T(route.NameKey) + "\n" + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM));
             _busText.text = T(bus.NameKey) + (bus.Placeholder ? "\n" + T("depot.placeholder") : "");
             _crewText.text = T("depot.board.crew") + "\n" + T("depot.board.crew2");
             _dispatchText.text = T("depot.board.dispatch") + "\n" + string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count);
@@ -243,7 +255,8 @@ namespace TerribleTransit.Game
             {
                 T("depot.title"),
                 T("depot.info.bus") + ": " + T(bus.NameKey) + (bus.Placeholder ? " (" + T("depot.placeholder.short") + ")" : ""),
-                T("depot.info.route") + ": " + T(route.NameKey) + " · " + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM)),
+                HostLevel > 0 ? string.Format(T("level.info.title"), HostLevel)
+                    : T("depot.info.route") + ": " + T(route.NameKey) + " · " + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM)),
             };
             if (State.Count > 1) lines.Add(string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count));
             lines.Add(T("depot.hint"));
@@ -266,6 +279,7 @@ namespace TerribleTransit.Game
         public void Open(DepotSpotKind kind)
         {
             if (!Active) return;
+            if (kind == DepotSpotKind.RouteBoard && HostLevel > 0) { Game.Menu.OpenLevelsOverDepot(); return; }      // levels set the road
             if (kind == DepotSpotKind.CrewBoard)
             {
                 if (Game.Net.Session == null) { Screen.Say(T("depot.crew.solo"), 5f); return; }
@@ -294,6 +308,7 @@ namespace TerribleTransit.Game
                             Chosen = State.Route == i, Do = () => Choose(() => State.SelectRoute(Me, at))
                         });
                     }
+                    if (host && Game.LevelsOn) items.Add(new DepotScreen.Item { Label = T("menu.title.levels"), Detail = T("level.free.note"), Do = () => { Game.Menu.OpenLevelsOverDepot(); return true; } });
                     break;
                 case DepotSpotKind.BusBay:
                     heading = T("depot.head.bus");

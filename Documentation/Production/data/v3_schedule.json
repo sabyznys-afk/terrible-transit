@@ -102,7 +102,7 @@
    "start": 1,
    "done": 4,
    "output": "Sim + tables",
-   "accept": "Stage durations 1.5-2 / 3-4 / 4-5 h at med skill",
+   "accept": "20 levels tabled and tested; playtest pass aims: about 90-70 % (L1-5), 5 % or less (L16-20)",
    "verify": "Sim run in CI; failing gate prints table",
    "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
    "start_txt": "D1 Thu 10 Dec",
@@ -111,7 +111,9 @@
    "orig_done": 4,
    "kind": "auto",
    "new": false,
-   "reasons": [],
+   "reasons": [
+    "L1: acceptance rewritten for the level design (DR-0009)"
+   ],
    "feature": null,
    "float": 16
   },
@@ -1034,7 +1036,7 @@
    "start": 5,
    "done": 12,
    "output": "Progression module",
-   "accept": "Gates match Master 7.1/7.2 tables",
+   "accept": "Levels unlock in order, free mode after 20; rank and garage gates as in DR-0009",
    "verify": "Table-driven tests",
    "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
    "start_txt": "D5 Mon 14 Dec",
@@ -1043,7 +1045,9 @@
    "orig_done": 12,
    "kind": "auto",
    "new": false,
-   "reasons": [],
+   "reasons": [
+    "L1: acceptance rewritten for the level design (DR-0009)"
+   ],
    "feature": null,
    "float": 16
   },
@@ -2485,7 +2489,7 @@
    "start": 22,
    "done": 26,
    "output": "Tuned tables",
-   "accept": "Stage durations in target bands",
+   "accept": "Playtested level pass rates near the DR-0009 aims",
    "verify": "Sim + playtest",
    "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
    "start_txt": "D22 Thu 31 Dec",
@@ -2494,7 +2498,9 @@
    "orig_done": 26,
    "kind": "auto",
    "new": false,
-   "reasons": [],
+   "reasons": [
+    "L1: acceptance rewritten for the level design (DR-0009)"
+   ],
    "feature": null,
    "float": 4
   },
@@ -2558,7 +2564,7 @@
    "start": 22,
    "done": 27,
    "output": "Contracts",
-   "accept": "Generates valid endless contracts",
+   "accept": "Free mode after level 20 runs endless valid shifts; varied contract generator still to build",
    "verify": "Property tests",
    "integ": "Chunk validator green; registered in IRouteSource index",
    "start_txt": "D22 Thu 31 Dec",
@@ -2567,7 +2573,9 @@
    "orig_done": 27,
    "kind": "auto",
    "new": false,
-   "reasons": [],
+   "reasons": [
+    "L1: acceptance rewritten for the level design (DR-0009)"
+   ],
    "feature": null,
    "float": 3
   },

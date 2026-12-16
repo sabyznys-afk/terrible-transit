@@ -1,6 +1,6 @@
-# Design proposal: about 20 failable levels (NOT approved, NOT implemented)
+# Design proposal: about 20 failable levels (approved for implementation)
 
-Status: **PROPOSAL, recorded 2026-12-16. Nothing here is in the game. Do not implement it until the owner approves it.**
+Status: **approved for implementation by the owner on 2026-12-16. The numbers are the agent's and unplayed.** What was built is in [DR-0009](Decisions/DR-0009-levels.md); the text below is the proposal as recorded, and where the two differ DR-0009 holds.
 
 ## The owner's wishes (relayed by the planning session, shortened)
 - About 20 levels instead of 4 stages.

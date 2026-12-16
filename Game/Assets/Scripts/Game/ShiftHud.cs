@@ -49,6 +49,12 @@ namespace TerribleTransit.Game
         public bool AtRack;
         /// <summary>Station side board (extra keys, Needs Board, navigator map) set by DemoGame; empty hides it.</summary>
         public string Board = "";
+        /// <summary>Level lines under the route (clock and limits), an urgent level warning, and the judged result (title, body). Set by DemoGame.</summary>
+        public string LevelLine = "", LevelLimits = "", LevelAlert = "", LevelTitle = "", LevelResult = "";
+        /// <summary>Levels replace the four stages, so the end-of-shift card names no stage; HideSummary holds the card back between two legs.</summary>
+        public bool LevelsMode, HideSummary;
+        public string LevelText => _level.text + "\n" + _limits.text;
+        Text _level, _limits; RectTransform _routeBox;
         Text _board; GameObject _boardPanel;
         public string BoardText => _boardPanel != null && _boardPanel.activeSelf ? _board.text : "";
         public string CrewText(StationId id) => _crewState[System.Array.IndexOf(Order, id)].text;
@@ -74,6 +80,8 @@ namespace TerribleTransit.Game
             _route = Line(route, 52, -10, 316, 30, 22, UiTokens.Text); _route.resizeTextMinSize = 14;       // the longest translations (ru) need it
             _crowd = Line(route, 52, -44, 316, 24, 17, UiTokens.TextMuted);
             _hint = Line(route, 14, -74, 352, 26, 18, UiTokens.Accent);
+            _routeBox = route;
+            _level = Line(route, 14, -106, 352, 24, 17, UiTokens.Text); _limits = Line(route, 14, -132, 352, 24, 17, UiTokens.TextMuted);
 
             var crew = Box(root, "Crew", new Vector2(1, 1), new Vector2(-mx, -my), new Vector2(264, 8 * 25 + 16), true);
             for (int i = 0; i < 8; i++)
@@ -170,7 +178,15 @@ namespace TerribleTransit.Game
             if (v.Complaints > 0) alerts.Add(F("game.complaints", v.Complaints));
             if (v.Unstrapped > 0) alerts.Add(F("hud.loose", v.Unstrapped));
             for (int i = 0; i < SystemKeys.Length; i++) if ((v.Broken & (1 << i)) != 0) alerts.Add(_loc.T("game.break." + SystemKeys[i]));
+            if (LevelAlert.Length > 0) alerts.Add(LevelAlert);
             alerts.AddRange(EventLines);
+            bool level = LevelLine.Length > 0;
+            _level.gameObject.SetActive(level); _limits.gameObject.SetActive(level);
+            Set(_level, LevelLine); Set(_limits, LevelLimits);
+            _routeBox.sizeDelta = new Vector2(380, level ? 164 : 112);
+            ((RectTransform)_boardPanel.transform).anchoredPosition = new Vector2(64f, level ? -216f : -164f);
+            var shadow = _routeBox.parent.Find("RouteShadow") as RectTransform;
+            if (shadow != null) shadow.sizeDelta = _routeBox.sizeDelta + new Vector2(28f, 28f);
             if (Notice.Length > 0) alerts.Add(Notice);
             _alertPanel.SetActive(alerts.Count > 0);
             if (alerts.Count > 0)
@@ -189,9 +205,10 @@ namespace TerribleTransit.Game
             bool board = !string.IsNullOrEmpty(Board);
             if (_boardPanel.activeSelf != board) _boardPanel.SetActive(board);
             if (board) Set(_board, Board);
-            bool finished = v.Finished;
+            bool judged = LevelResult.Length > 0, finished = judged || v.Finished && !HideSummary;
             _summaryPanel.SetActive(finished);
-            if (finished)
+            if (judged) { Set(_summaryTitle, LevelTitle); Set(_summary, LevelResult); }
+            else if (finished)
             {
                 Set(_summaryTitle, _loc.T(Networked ? "game.summary.title_net" : "game.summary.title"));
                 Set(_summary, string.Join("\n", F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
@@ -202,6 +219,7 @@ namespace TerribleTransit.Game
         string Verdict(ShiftView v)
         {
             if (v.Stars == 0) return "";
+            if (LevelsMode) return "\n" + F("game.result.stars", v.Stars) + "   " + F("game.result.cash", v.CashEarned) + "\n" + F("game.result.parts", v.PartServed, v.PartKept, v.PartCare, v.PartQuality);
             var stage = Progression.Stages[v.CompanyStage];
             var head = "\n" + F("game.result.stars", v.Stars) + "   " + F("game.result.cash", v.CashEarned) + "\n" + F("game.result.parts", v.PartServed, v.PartKept, v.PartCare, v.PartQuality) + "\n";
             if (v.Promoted) return head + F("game.result.promoted", v.CompanyStage + 1);
