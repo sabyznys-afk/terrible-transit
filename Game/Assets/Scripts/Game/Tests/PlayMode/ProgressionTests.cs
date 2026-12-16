@@ -38,19 +38,19 @@ namespace TerribleTransit.Game.PlayModeTests
 
         [Test] public void Promotion_Needs_Shifts_Money_And_Three_Of_The_Last_Five_Good()
         {
-            Assert.AreEqual(0, With(5, 5, 5, 5, 5, 5, 5).Stage, "seven shifts are one short");
-            Assert.AreEqual(1, With(5, 5, 5, 5, 5, 5, 5, 5).Stage);
+            Assert.AreEqual(0, With(5, 5, 5, 5, 5, 5).Stage, "six shifts are one short");
+            Assert.AreEqual(1, With(5, 5, 5, 5, 5, 5, 5).Stage);
 
-            var poor = new Company(); for (int i = 0; i < 8; i++) poor.Record(5, 100);
+            var poor = new Company(); for (int i = 0; i < 7; i++) poor.Record(5, 100);
             Assert.AreEqual(0, poor.Stage, "not enough money");
 
-            Assert.AreEqual(0, With(5, 5, 5, 5, 1, 1, 1, 5).Stage, "last five are 5,1,1,1,5: only two good");
-            Assert.AreEqual(1, With(1, 1, 1, 1, 2, 1, 2, 2).Stage, "three of the last five reach the two stars needed");
+            Assert.AreEqual(0, With(5, 5, 5, 1, 1, 1, 5).Stage, "last five are 5,1,1,1,5: only two good");
+            Assert.AreEqual(1, With(1, 1, 1, 2, 1, 2, 2).Stage, "three of the last five reach the two stars needed");
         }
 
         [Test] public void A_New_Stage_Starts_Clean_And_The_Last_Stage_Never_Ends()
         {
-            var c = With(5, 5, 5, 5, 5, 5, 5, 5);
+            var c = With(5, 5, 5, 5, 5, 5, 5);
             Assert.AreEqual(0, c.Shifts); Assert.AreEqual(0, c.Cash); Assert.AreEqual(0, c.Recent.Count);
             for (int i = 0; i < 200; i++) c.Record(5, 100000);
             Assert.AreEqual(Progression.Stages.Length - 1, c.Stage);

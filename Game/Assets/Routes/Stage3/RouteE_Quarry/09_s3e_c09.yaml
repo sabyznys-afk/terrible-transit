@@ -1,0 +1,7 @@
+# Stage 3, RouteE_Quarry, chunk 9 (authored by Tools/Routes/author_stage3_route.py for K04; edit freely)
+id: s3e_c09
+stage: 3
+generate:
+  kind: arc
+  turn_degrees: 30
+stops: [0.5]

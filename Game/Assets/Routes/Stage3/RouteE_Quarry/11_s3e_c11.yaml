@@ -1,0 +1,6 @@
+# Stage 3, RouteE_Quarry, chunk 11 (authored by Tools/Routes/author_stage3_route.py for K04; edit freely)
+id: s3e_c11
+stage: 3
+generate:
+  kind: straight
+stops: [0.6]

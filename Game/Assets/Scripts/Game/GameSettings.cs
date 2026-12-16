@@ -24,6 +24,19 @@ namespace TerribleTransit.Game
         public const int VolumeSteps = 10;
         public static float Volume01(int step) => Mathf.Clamp(step, 0, VolumeSteps) / (float)VolumeSteps;
 
+        /// <summary>F05: the player's key map (PlayerPrefs "tt.bindings"). Load also makes it <see cref="KeyBindings.Active"/>.</summary>
+        public KeyBindings Bindings = KeyBindings.Defaults();
+        /// <summary>F05: show captions for sounds and barks (PlayerPrefs "tt.captions"). Off by default.</summary>
+        public bool Captions;
+        /// <summary>F06: every language with a table in UI/Localization/Tables. en and cs are reviewed; the rest are machine translations.</summary>
+        public static readonly string[] Languages = { "en", "cs", "fr", "de", "es", "pt-BR", "zh-Hans", "ru" };
+        /// <summary>The language after <paramref name="current"/> in <see cref="Languages"/>, wrapping round; unknown goes to the first.</summary>
+        public static string NextLanguage(string current)
+        {
+            int i = System.Array.IndexOf(Languages, current);
+            return Languages[(i + 1) % Languages.Length];
+        }
+
         public string Name => string.IsNullOrWhiteSpace(PlayerName) ? "Player" : PlayerName.Trim();
         public string EffectiveLanguage => Language != "" ? Language : Application.systemLanguage == SystemLanguage.Czech ? "cs" : "en";
 
@@ -37,10 +50,13 @@ namespace TerribleTransit.Game
             CameraMode = PlayerPrefs.GetString(Prefix + "camera.mode", CameraFirst) == CameraThird ? CameraThird : CameraFirst,
             VSync = PlayerPrefs.GetInt(Prefix + "vsync", 1) == 1,
             Fullscreen = PlayerPrefs.GetInt(Prefix + "fullscreen", 1) == 1,
+            Captions = PlayerPrefs.GetInt(Prefix + "captions", 0) == 1,
+            Bindings = KeyBindings.Parse(PlayerPrefs.GetString(Prefix + "bindings", "")),
         }.WithVolumes();
 
         GameSettings WithVolumes()
         {
+            KeyBindings.Active = Bindings;
             for (int i = 0; i < Volumes.Length; i++) Volumes[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "volume" + i, Volumes[i]), 0, VolumeSteps);
             return this;
         }
@@ -56,6 +72,8 @@ namespace TerribleTransit.Game
             PlayerPrefs.SetInt(Prefix + "vsync", VSync ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "fullscreen", Fullscreen ? 1 : 0);
             for (int i = 0; i < Volumes.Length; i++) PlayerPrefs.SetInt(Prefix + "volume" + i, Volumes[i]);
+            PlayerPrefs.SetInt(Prefix + "captions", Captions ? 1 : 0);
+            PlayerPrefs.SetString(Prefix + "bindings", (Bindings ?? KeyBindings.Defaults()).Serialize());
             PlayerPrefs.Save();
         }
     }

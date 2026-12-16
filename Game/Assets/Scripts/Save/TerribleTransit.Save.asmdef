@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Save",
+  "rootNamespace": "TerribleTransit.Save",
+  "references": [],
+  "includePlatforms": [], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": false, "autoReferenced": true,
+  "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}

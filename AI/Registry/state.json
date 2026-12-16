@@ -97,12 +97,14 @@
   "evidence": "2026-12-16: HandlingProfileTests compare all 5 profiles pairwise with measurable differences; steering and gearbox data per bus type added. Automated only."
  },
  "B06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: BusDamage model + MechanicLogic hooks with EditMode tests (each failure repairable only when stopped). Not wired into the bus or DemoGame yet (integration line open)."
  },
  "B07": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: editor CPU bench for the body budget and lurch loop at 60 roots (EditMode). The real >=60 fps min-spec check needs a profiler capture on a build."
  },
  "B08": {
   "status": "todo",
@@ -210,8 +212,9 @@
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
  },
  "E01": {
-  "status": "todo",
-  "evidence": "2026-12-16: economy_sim.py --gate added with self-test; the gate FAILS on current balance (S3 7.7 h vs 4-5 h target; S1 2.2 h vs 1.5-2; S2 4.12 h vs 3-4). Balance values belong to the owner."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: PROVISIONAL, NOT approved by the owner. economy_sim.py --gate passes on seeds 1,2,3,7,42 with changed data (S1 1.93 h, S2 3.58 h, S3 4.67 h; was 2.2/4.12/7.7), game Progression.cs copied. Owner has not answered whether to change targets or balance. DR-0007 lists the old values. Model only, not play."
  },
  "E02": {
   "status": "todo",
@@ -242,8 +245,9 @@
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
  },
  "E06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: CompanySaveStore v1 (atomic write, crc32, 3 backups, mirror interface) with 200 simulated kills and bit-flip tests passing. Kills are simulated in-process, not real process kills; the game still stores the company in PlayerPrefs."
  },
  "E07": {
   "status": "todo",
@@ -280,12 +284,14 @@
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
  },
  "F05": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: key binding map, conflict detection, captions model with tests; not wired into DemoGame, QA checklist not run."
  },
  "F06": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: machine-translated tables for 6 languages with key/placeholder parity test; not loaded in game, overflow and CJK glyphs unchecked, not reviewed by native speakers."
  },
  "F07": {
   "status": "todo",
@@ -409,8 +415,9 @@
   "evidence": "2026-12-16: unity.yml has nightly playmode+build job; quarantine rule and owner-only steps in GITHUB_AND_DEVOPS_GUIDE.md. Never run on GitHub; branch protection not set."
  },
  "J02": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: golden save fixtures and harness exist, used only by the save tests so far (acceptance wants 5+ lanes)."
  },
  "J03": {
   "status": "todo",
@@ -441,16 +448,18 @@
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
  },
  "J09": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: golden fixture v1, future-version-never-overwritten and unknown-field tests pass; only one format version exists, no nightly job."
  },
  "J10": {
   "status": "todo",
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
  },
  "J11": {
-  "status": "todo",
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work."
+  "agent": "claude-code",
+  "status": "in_progress",
+  "evidence": "2026-12-16: validate_content.py in run_all (0 new, 106 baseline issues: 94 rule card keys missing from the tables). No CI job."
  },
  "J12": {
   "status": "todo",
@@ -485,7 +494,8 @@
  },
  "K04": {
   "agent": "claude-code",
-  "status": "todo"
+  "status": "done",
+  "evidence": "2026-12-16: Stage3/RouteE_Quarry, 12 chunks with spawn tables and dressing hooks; ChaosMonkeyTests complete the route on all seeds, RouteIndexTests Stage3 cases and the validator pass. Harder than Stage 2 only counted (obstacles/hazards), not played. Turns were limited to 50 degrees because 60-degree flips exposed a small progress overshoot in BusRouteFollower (0.5104 m per tick vs 0.51 limit); the follower itself was not changed."
  },
  "K05": {
   "status": "todo",

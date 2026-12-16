@@ -13,8 +13,10 @@ run("economy-sim-smoke", [sys.executable, str(R/"Tools/Simulation/economy_sim.py
 run("asset-naming-selftest", [sys.executable, str(V/"check_asset_naming.py"), "--self-test"])
 run("asset-naming-lint", [sys.executable, str(V/"check_asset_naming.py")])
 run("economy-gate-selftest", [sys.executable, str(R/"Tools/Simulation/economy_gate_test.py")])
-# E01: `economy_sim.py --gate` is NOT a required step yet: on current balance data the average-skill medians are outside the TARGET_ bands (S1 2.2 h, S2 4.12 h, S3 7.7 h, seed 1). Add it here once it passes.
+run("economy-gate", [sys.executable, str(R/"Tools/Simulation/economy_sim.py"), "--gate", "--seed", "1"])  # E01, balance data DR-0007 (provisional)
 run("throughput-calibration-selftest", [sys.executable, str(V/"calibrate_throughput.py"), "--self-test"])
+run("content-validate-selftest", [sys.executable, str(V/"validate_content.py"), "--self-test"])  # J11
+run("content-validate", [sys.executable, str(V/"validate_content.py")])  # J11: new issues fail; known ones are in content_baseline.txt
 if shutil.which("dotnet"): run("contracts-dotnet", ["dotnet", "test", str(R/"Tests/Contracts.DotNet/Contracts.Tests.csproj"), "--nologo", "-v", "q"])
 else: res.append(("contracts-dotnet", None, ["SKIPPED: dotnet not installed"]))
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")

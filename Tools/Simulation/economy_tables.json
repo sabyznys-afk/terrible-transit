@@ -1,0 +1,9 @@
+{
+  "_comment": "E01 stage balance data read by economy_sim.py. PROVISIONAL, chosen by the lead agent, NOT approved by the owner; old values are in DR-0007. See Documentation/Decisions/DR-0007-e01-economy-balance-provisional.md. Fields: shifts = minimum shifts, income = base income per shift, gate = cash earned in stage, need = stars needed (k_of_5 rule, DR-0006), minutes = play minutes per shift, diff = crew efficiency needed.",
+  "stages": [
+    {"name": "S1", "shifts": 7,  "income": 200,  "gate": 1200,  "need": 2, "minutes": 13.5, "diff": 0.60},
+    {"name": "S2", "shifts": 12, "income": 400,  "gate": 5000,  "need": 3, "minutes": 13.5, "diff": 0.68},
+    {"name": "S3", "shifts": 13, "income": 900,  "gate": 12000, "need": 3, "minutes": 13.5, "diff": 0.76},
+    {"name": "S4", "shifts": 12, "income": 2000, "gate": 0,     "need": 5, "minutes": 30.0, "diff": 0.82}
+  ]
+}

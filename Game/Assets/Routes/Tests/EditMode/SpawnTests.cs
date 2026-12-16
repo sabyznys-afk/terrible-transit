@@ -9,7 +9,7 @@ namespace TerribleTransit.Routes.Tests
 {
     public class SpawnTests
     {
-        static readonly string[] Routes = { "Stage1/RouteA_DowntownLoop", "Stage1/RouteB_HillRoad", "Stage2/RouteC_Harbour", "Stage2/RouteD_Ridge" };
+        static readonly string[] Routes = { "Stage1/RouteA_DowntownLoop", "Stage1/RouteB_HillRoad", "Stage2/RouteC_Harbour", "Stage2/RouteD_Ridge", "Stage3/RouteE_Quarry" };
         static readonly ISpawnAssetRegistry Reg = SpawnAssetRegistry.Placeholder();
 
         static string Dir(string name) => Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "Routes", name));

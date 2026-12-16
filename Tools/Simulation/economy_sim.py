@@ -15,12 +15,13 @@ Usage:  python economy_sim.py [--crews 400] [--seed 1] [--json out.json] [--md o
 import argparse, json, math, random, statistics as st, sys
 
 # ---- ASSUMED parameters -------------------------------------------------------------------------
-STAGES = [  # name, min_shifts, base_income/shift, cash_gate (earned in stage), stars_need, shift_minutes (play), difficulty (crew efficiency needed)
-    dict(name="S1", shifts=8,  income=200,  gate=1500,  need=2, minutes=13.5, diff=0.60),
-    dict(name="S2", shifts=14, income=400,  gate=5000,  need=3, minutes=13.5, diff=0.68),
-    dict(name="S3", shifts=16, income=900,  gate=12000, need=4, minutes=13.5, diff=0.76),
-    dict(name="S4", shifts=12, income=2000, gate=0,     need=5, minutes=30.0, diff=0.82),
-]
+import os as _os
+# Stage table (name, min shifts, base income/shift, cash gate earned in stage, stars need, shift play minutes, difficulty)
+# lives in the data file economy_tables.json next to this script (E01 tuning, DR-0007). PROVISIONAL, ASSUMED.
+def load_stages(path=None):
+    path = path or _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "economy_tables.json")
+    with open(path, encoding="utf-8") as f: return [dict(d) for d in json.load(f)["stages"]]
+STAGES = load_stages()
 OVERHEAD_MIN = 3.0               # garage/lobby/results per shift
 STATION_W = [0.22, 0.10, 0.12, 0.10, 0.14, 0.08, 0.10, 0.14]   # Driver..Supervisor, sum 1
 CLUNKY = 0.60                    # F-038 (fixed by spec)

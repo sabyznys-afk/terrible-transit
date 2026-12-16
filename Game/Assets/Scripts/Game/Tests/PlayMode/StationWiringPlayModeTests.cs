@@ -80,6 +80,7 @@ namespace TerribleTransit.Game.PlayModeTests
             for (int i = 0; i < moods.Length && i < _game.Shift.Sim.Agents.Count; i++)
                 Assert.GreaterOrEqual(_game.Shift.Sim.Agents[i].Mood, moods[i], "the PA does not lower anyone's mood");
             Assert.IsFalse(_game.Shift.PaAction().IsOk, "the PA is cooling down after the key");
+            yield return new WaitForSecondsRealtime(0.25f);          // the HUD text is rebuilt ten times a second
             StringAssert.Contains(_game.Text("game.help.entertainer_extra"), _game.ShiftHud.BoardText, "the keys are shown on the host");
         }
 

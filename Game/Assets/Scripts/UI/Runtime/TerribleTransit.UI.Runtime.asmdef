@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.UI.Runtime",
+  "rootNamespace": "TerribleTransit.UI.Runtime",
+  "references": [ "TerribleTransit.UI", "UnityEngine.UI" ],
+  "includePlatforms": [], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": false, "autoReferenced": true,
+  "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}

@@ -130,7 +130,14 @@ namespace TerribleTransit.Game
                 MenuFlow.A("scale", "menu.settings.text_size", () => Change(() => s.UiScale = (s.UiScale + 1) % GameSettings.UiScales.Length)),
                 MenuFlow.A("camera", "menu.settings.steady_camera", () => Change(() => s.SteadyCamera = !s.SteadyCamera)),
                 MenuFlow.A("cameramode", "menu.settings.camera_mode", () => Change(() => { s.CameraMode = s.ThirdPerson ? GameSettings.CameraFirst : GameSettings.CameraThird; _game.ApplyCameraSetting(); })),
+                MenuFlow.A("captions", "menu.settings.captions", () => Change(() => s.Captions = !s.Captions)),
                 MenuFlow.Bk("back", "menu.common.back"));
+            // F05 Controls: one row per bindable action (Confirm, then press the new key), reset to defaults, back
+            var binds = new List<MenuFlow.Item>();
+            foreach (var a in KeyBindings.Actions) { var action = a; binds.Add(MenuFlow.A("bind." + action, BindLabelKey(action), () => { _listening = action; _listenFrame = Time.frameCount; _bindStatus = ""; _dirty = true; })); }
+            binds.Add(MenuFlow.A("bind.reset", "controls.reset", () => Change(() => { s.Bindings.ResetToDefaults(); _bindStatus = T("controls.reset_done"); })));
+            binds.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.SettingsControls, binds.ToArray());
             ShapeHostLost();
             ShapeShift(false, false);
         }
@@ -225,6 +232,49 @@ namespace TerribleTransit.Game
             change(); _game.Settings.Save(); ApplySettings(); _dirty = true;
         }
 
+        // ------------------------------------------------------------ F05 key rebinding
+        string _listening, _bindStatus = ""; int _listenFrame = -1;
+        /// <summary>A Controls row is waiting for the player to press the new key.</summary>
+        public bool Rebinding => _listening != null;
+        static readonly KeyCode[] BindableKeys = ((KeyCode[])Enum.GetValues(typeof(KeyCode)))
+            .Where(k => k != KeyCode.None && !(k >= KeyCode.Mouse0 && k <= KeyCode.Mouse6) && k < KeyCode.Joystick1Button0).Distinct().ToArray();
+        static string BindLabelKey(string action) => "controls.action." + action.Replace('.', '_');
+
+        /// <summary>While a row listens: Esc cancels, any other key (keyboard or pad button) is bound to the primary or pad slot.</summary>
+        void PollRebind()
+        {
+            if (Flow.Current != Screen.SettingsControls || !Open) { _listening = null; _dirty = true; return; }
+            if (Time.frameCount == _listenFrame) return;       // the Confirm key that started listening is not the new key
+            if (GameKeys.Down(KeyCode.Escape)) { _listening = null; _bindStatus = ""; _dirty = true; return; }
+            foreach (var k in BindableKeys) if (GameKeys.Down(k)) { Rebind(k); return; }
+        }
+
+        void Rebind(KeyCode key)
+        {
+            var s = _game.Settings; string action = _listening; _listening = null; _dirty = true;
+            bool pad = key >= KeyCode.JoystickButton0 && key <= KeyCode.JoystickButton19;
+            var result = s.Bindings.TryBind(action, pad, key, out var who);
+            string name = KeyBindings.KeyName(key);
+            if (result == KeyBindings.BindResult.Ok) { Change(() => KeyBindings.Active = s.Bindings); _bindStatus = ""; }
+            else if (result == KeyBindings.BindResult.Conflict) _bindStatus = string.Format(T("controls.conflict"), name, T(BindLabelKey(who)));
+            else _bindStatus = string.Format(T("controls.reserved"), name);
+        }
+
+        string BindCaption(string label, string action)
+        {
+            if (_listening == action) return label + ": ...";
+            var p = _game.Settings.Bindings.Get(action);
+            string keys = KeyBindings.KeyName(p.Primary);
+            if (p.Secondary != KeyCode.None) keys += (keys.Length > 0 ? " / " : "") + KeyBindings.KeyName(p.Secondary);
+            return label + ": " + (keys.Length > 0 ? keys : T("controls.none"));
+        }
+
+        string ControlsBody()
+        {
+            if (_listening != null) return string.Format(T("controls.press_key"), T(BindLabelKey(_listening)));
+            return (_bindStatus.Length > 0 ? _bindStatus + "\n\n" : "") + T("controls.hint") + "\n\n" + T("menu.body.controls");
+        }
+
         void ApplySettings()
         {
             var s = _game.Settings;
@@ -250,7 +300,7 @@ namespace TerribleTransit.Game
         /// <summary>One navigation step, from keys, pad or a test.</summary>
         public void Handle(UiAction action)
         {
-            if (!Open) return;
+            if (!Open || _listening != null) return;      // F05: a listening Controls row takes the next key itself
             if (action == UiAction.Back && _game.InDepot && Flow.Current == Screen.Lobby) { _depotMenu = false; _dirty = true; return; }      // Back from the crew board returns to the yard; Leave still leaves
             if (action == UiAction.Back && Flow.Current == Screen.InShift) { Paused = false; _closedFrame = Time.frameCount; _dirty = true; return; }   // Back resumes; it never leaves
             Flow.Handle(action);
@@ -268,6 +318,7 @@ namespace TerribleTransit.Game
             bool menuKey = GameKeys.Down(KeyCode.Escape) || GameKeys.Down(KeyCode.N) || GameKeys.Down(KeyCode.JoystickButton6) || GameKeys.Down(KeyCode.JoystickButton7);
             // the key that opened the menu this frame (the depot reads Esc too, and may run before this Update) must not also close it
             if (Time.frameCount == _openedFrame) { menuKey = false; up = down = confirm = back = false; }
+            if (_listening != null) { PollRebind(); menuKey = false; up = down = confirm = back = false; }     // F05: keys go to the rebind, not the menu
             if (!Open) { if (menuKey && !_game.InDepot) Pause(); }
             else
             {
@@ -474,6 +525,8 @@ namespace TerribleTransit.Game
                 case "scale": return label + ": " + Mathf.RoundToInt(GameSettings.UiScales[s.UiScale] * 100f) + " %";
                 case "camera": return label + ": " + OnOff(s.SteadyCamera);
                 case "cameramode": return label + ": " + T(s.ThirdPerson ? "menu.settings.camera_third" : "menu.settings.camera_first");
+                case "captions": return label + ": " + OnOff(s.Captions);
+                case string b when b.StartsWith("bind.") && b != "bind.reset": return BindCaption(label, b.Substring(5));
                 case "ready":
                     var net = _game.Net.Session;
                     return net != null && net.Players.Any(p => p.Id == net.LocalPlayer && p.Ready) ? T("menu.lobby.not_ready") : label;
@@ -509,7 +562,7 @@ namespace TerribleTransit.Game
                 case Screen.Join: return _game.Net.Message;
                 case Screen.Lobby: return LobbyText();
                 case Screen.InShift: return _game.Link == null ? T("menu.body.paused") : T("menu.body.live");
-                case Screen.SettingsControls: return T("menu.body.controls");
+                case Screen.SettingsControls: return ControlsBody();
                 case Screen.ConnectionError: case Screen.HostLost:
                     string why = Bridge?.StatusKey != null ? T(Bridge.StatusKey) : "";
                     return why.Length > 0 ? why : _game.Net.Message;

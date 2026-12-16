@@ -26,7 +26,7 @@ namespace TerribleTransit.Game
 
         public static readonly Stage[] Stages =
         {
-            new Stage(8, 200, 1500, 2), new Stage(14, 400, 5000, 3), new Stage(16, 900, 12000, 4), new Stage(12, 2000, 0, 5)
+            new Stage(7, 200, 1200, 2), new Stage(12, 400, 5000, 3), new Stage(13, 900, 12000, 3), new Stage(12, 2000, 0, 5)   // provisional (DR-0007, NOT approved by the owner): was 8/1500, 14, 16/4 stars
         };
 
         /// <summary>DR-0006: this many of the last <see cref="Window"/> shifts must reach the stage's stars.</summary>

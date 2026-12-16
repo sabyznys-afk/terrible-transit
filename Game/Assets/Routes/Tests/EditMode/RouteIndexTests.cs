@@ -13,6 +13,7 @@ namespace TerribleTransit.Routes.Tests
         static IEnumerable<string> AllFolders => RouteIndex.All.Select(e => e.Folder);
         static IEnumerable<string> Stage2Folders => RouteIndex.ForStage(2).Select(e => e.Folder);
         static IEnumerable<string> Stage1Folders => RouteIndex.ForStage(1).Select(e => e.Folder);
+        static IEnumerable<string> Stage3Folders => RouteIndex.ForStage(3).Select(e => e.Folder);
 
         [Test] public void Index_Lists_Every_Route_Folder_On_Disk_And_Nothing_Else()
         {
@@ -41,6 +42,37 @@ namespace TerribleTransit.Routes.Tests
             var tables = SpawnTableLoader.LoadDirectory(Path.Combine(Root, folder)); Assert.IsTrue(tables.IsOk, tables.Detail);
             var issues = new List<SpawnIssue>();
             Assert.IsTrue(SpawnValidator.Validate(r.Value, tables.Value, SpawnAssetRegistry.Placeholder(), issues).IsOk, string.Join("; ", issues));
+        }
+
+        // ---- K04 Stage 3 ----
+
+        [Test] public void Stage3_Has_At_Least_One_Indexed_Route() => Assert.GreaterOrEqual(RouteIndex.ForStage(3).Count(), 1);
+
+        [TestCaseSource(nameof(Stage3Folders))] public void Stage3_Route_Is_Stage3_With_Hooks_And_Spawn_Tables_Validate(string folder)
+        {
+            var r = RouteIndex.Load(Root, folder); Assert.IsTrue(r.IsOk, r.Detail);
+            Assert.AreEqual(12, r.Value.ChunkCount);
+            for (int i = 0; i < r.Value.ChunkCount; i++) Assert.AreEqual(3, r.Value.GetChunk(i).Value.Stage);
+            var tables = SpawnTableLoader.LoadDirectory(Path.Combine(Root, folder)); Assert.IsTrue(tables.IsOk, tables.Detail);
+            Assert.AreEqual(r.Value.ChunkCount, tables.Value.Count);
+            foreach (var t in tables.Value) Assert.GreaterOrEqual(t.Dressing.Count, 1, t.ChunkId + " has no dressing hook");
+            var issues = new List<SpawnIssue>();
+            Assert.IsTrue(SpawnValidator.Validate(r.Value, tables.Value, SpawnAssetRegistry.Placeholder(), issues).IsOk, string.Join("; ", issues));
+        }
+
+        static int Danger(SpawnTable t) => t.Spawns.Count(s => s.Kind == SpawnKinds.Obstacle || s.Kind == SpawnKinds.Hazard);
+
+        /// <summary>Stage 3 is harder than every Stage 2 route (more obstacles+hazards in total and in the busiest chunk) and ramps up: no chunk is easier than the one before.</summary>
+        [TestCaseSource(nameof(Stage3Folders))] public void Stage3_Route_Is_Harder_Than_Stage2_And_Ramps_Up(string folder)
+        {
+            var s3 = SpawnTableLoader.LoadDirectory(Path.Combine(Root, folder)).Value.OrderBy(t => t.ChunkId, StringComparer.Ordinal).ToList();
+            for (int i = 1; i < s3.Count; i++) Assert.GreaterOrEqual(Danger(s3[i]), Danger(s3[i - 1]), s3[i].ChunkId + " is easier than " + s3[i - 1].ChunkId);
+            foreach (var f2 in Stage2Folders)
+            {
+                var s2 = SpawnTableLoader.LoadDirectory(Path.Combine(Root, f2)).Value;
+                Assert.Greater(s3.Sum(Danger), s2.Sum(Danger), folder + " not harder in total than " + f2);
+                Assert.Greater(s3.Max(Danger), s2.Max(Danger), folder + " busiest chunk not harder than " + f2);
+            }
         }
 
         [Test] public void Missing_Folder_Is_NotFound_Not_A_Throw()

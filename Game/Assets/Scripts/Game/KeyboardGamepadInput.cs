@@ -12,14 +12,18 @@ namespace TerribleTransit.Game
     {
         /// <summary>True while a menu owns the keys: the controls then read as released.</summary>
         public System.Func<bool> Blocked;
+        /// <summary>Key map to read; null means <see cref="KeyBindings.Active"/> (the saved settings).</summary>
+        public KeyBindings Bindings;
 
         public float Axis(string action, PlayerId player)
         {
             if (Blocked != null && Blocked()) return 0f;
             if (action == DriverActions.Steer) return Input.GetAxisRaw("Horizontal");
-            if (action == DriverActions.ShiftUp) return GameKeys.Held(KeyCode.X) ? 1f : 0f;
-            if (action == DriverActions.ShiftDown) return GameKeys.Held(KeyCode.Z) ? 1f : 0f;
-            if (action == DriverActions.Clutch) return GameKeys.Held(KeyCode.LeftShift) ? 1f : 0f;
+            // F05: gear and clutch keys come from the player's key map (defaults X, Z, Left Shift)
+            var keys = Bindings ?? KeyBindings.Active;
+            if (action == DriverActions.ShiftUp) return keys.Held(KeyBindings.ShiftUp) ? 1f : 0f;
+            if (action == DriverActions.ShiftDown) return keys.Held(KeyBindings.ShiftDown) ? 1f : 0f;
+            if (action == DriverActions.Clutch) return keys.Held(KeyBindings.Clutch) ? 1f : 0f;
             float v = Input.GetAxisRaw("Vertical");
             if (action == DriverActions.Throttle) return Mathf.Max(0f, v);
             if (action == DriverActions.Brake) return Mathf.Max(0f, -v);
