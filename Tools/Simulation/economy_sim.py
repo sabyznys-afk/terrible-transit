@@ -12,7 +12,7 @@ What changed from V2 v1 (which had 3 fixed skill levels, no crews, no Clunky Aut
 Every constant below marked ASSUMED is a tuning input to be replaced by playtest telemetry (E10), not a design fact.
 Usage:  python economy_sim.py [--crews 400] [--seed 1] [--json out.json] [--md out.md]
 """
-import argparse, json, math, random, statistics as st
+import argparse, json, math, random, statistics as st, sys
 
 # ---- ASSUMED parameters -------------------------------------------------------------------------
 STAGES = [  # name, min_shifts, base_income/shift, cash_gate (earned in stage), stars_need, shift_minutes (play), difficulty (crew efficiency needed)
@@ -168,9 +168,29 @@ def calibrate(seed, crews=200, rule="k_of_5"):
             rows.append(dict(cohort=cohort, stage=s["name"], v2_need=s["need"], max_supported_need=ok_need))
     return rows
 
+def gate(seed, crews, rule, players=4):
+    """E01 gate: average-skill cohort, median stage hours must sit inside TARGET_HOURS. Returns (ok, table_lines)."""
+    stages = run_cohort(seed, "average", players, crews, rule)
+    L = [f"E01 gate: cohort=average players={players} rule={rule} crews={crews} seed={seed} (MODEL output, not measured play)",
+         "| Stage | median h | target h | result |", "|---|---|---|---|"]
+    ok = True
+    for name, (lo, hi) in TARGET_HOURS.items():
+        m = stages.get(name, {}).get("median_h")
+        good = m is not None and lo <= m <= hi
+        ok = ok and good
+        L.append(f"| {name} | {m if m is not None else 'none (too few crews finished)'} | {lo}-{hi} | {'PASS' if good else 'FAIL'} |")
+    L.append(("PASS" if ok else "FAIL") + "  economy gate (E01 target bands)")
+    return ok, L
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--crews", type=int, default=400); ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--json"); ap.add_argument("--md"); a = ap.parse_args()
+    ap.add_argument("--json"); ap.add_argument("--md")
+    ap.add_argument("--gate", action="store_true", help="run only the average-skill cohort, print the stage table, exit 1 if any median is outside TARGET_HOURS")
+    ap.add_argument("--rule", default="k_of_5", choices=sorted(STARS_RULES), help="Stars rule used by --gate")
+    ap.add_argument("--players", type=int, default=4, help="crew size used by --gate")
+    a = ap.parse_args()
+    if a.gate:
+        ok, L = gate(a.seed, a.crews, a.rule, a.players); print("\n".join(L)); sys.exit(0 if ok else 1)
     report = dict(seed=a.seed, crews=a.crews, assumptions="see header of economy_sim.py", stars_rules=STARS_RULES, grid=[], exploits=[], sensitivity=None)
     for rule in STARS_RULES:
         for cohort in ("casual", "average", "skilled", "mixed"):

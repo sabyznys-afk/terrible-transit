@@ -32,6 +32,35 @@ namespace TerribleTransit.Game
         readonly List<Complaint> _complaints = new List<Complaint>();
 
         public NavigatorLogic Navigator { get; } = new NavigatorLogic();
+        /// <summary>C11: the navigator's map, one node per stop, with the bus projected on it (see MapPosition).</summary>
+        public NavigatorMap Map { get; }
+        public MapPosition ProjectOnMap(float busDistanceM) => Map.Project(busDistanceM);
+        /// <summary>The shared world state the Rule Cards are tested against (read only).</summary>
+        public IReadOnlyDictionary<string, float> World => _world;
+        /// <summary>D06 Needs Board data: every passenger aboard with mood, boredom and the needs from their Rule Card.</summary>
+        public List<NeedsBoardRow> NeedsBoard() => PassengerNeeds.Board(Sim.Agents, _world);
+
+        // C17 crew fatigue: who mans which station (set by the game each frame; PlayerId.None = nobody)
+        readonly Dictionary<StationId, PlayerId> _crew = new Dictionary<StationId, PlayerId>();
+        public void SetCrew(StationId station, PlayerId player) { if (player.IsNone) _crew.Remove(station); else _crew[station] = player; }
+        public PlayerId CrewAt(StationId station) => _crew.TryGetValue(station, out var p) ? p : PlayerId.None;
+        /// <summary>Fatigue 0..1 of whoever mans the station (0 when nobody does).</summary>
+        public float Fatigue(StationId station) { var p = CrewAt(station); return p.IsNone ? 0f : Supervisor.Fatigue(p); }
+        /// <summary>Manned stations and their crew's fatigue, most tired first (ties by station order) - the crew half of the Needs Board.</summary>
+        public List<KeyValuePair<StationId, float>> CrewFatigue()
+        {
+            var list = new List<KeyValuePair<StationId, float>>();
+            foreach (var kv in _crew) list.Add(new KeyValuePair<StationId, float>(kv.Key, Supervisor.Fatigue(kv.Value)));
+            list.Sort((a, b) => { int c = b.Value.CompareTo(a.Value); return c != 0 ? c : ((int)a.Key).CompareTo((int)b.Key); });
+            return list;
+        }
+        /// <summary>The manned supervisor's rest call: sends the most tired crew member on a break (fatigue back to 0, then a cooldown).</summary>
+        public Result RestCallAction()
+        {
+            var tired = CrewFatigue();
+            if (tired.Count == 0 || !(tired[0].Value > 0f)) return Result.Fail(ErrorCode.InvalidState, "nobody tired");
+            return Supervisor.CallRest(_crew[tired[0].Key]);
+        }
         public RoofLogic Roof { get; } = new RoofLogic();
         public SupervisorLogic Supervisor { get; } = new SupervisorLogic();
         public IReadOnlyList<Complaint> Complaints => _complaints;
@@ -83,6 +112,7 @@ namespace TerribleTransit.Game
             };
             var events = new List<CallOut>(); for (int i = 0; i < _stops.Length; i++) events.Add(new CallOut { Key = i.ToString(), DistanceMeters = _stops[i] });
             Navigator.SetEvents(events);
+            Map = NavigatorMap.FromDistances(_stops);
 
             var ids = new List<string>(PassengerBehaviours.ArchetypeIds); ids.Sort(StringComparer.Ordinal);
             int next = 1;
@@ -145,6 +175,26 @@ namespace TerribleTransit.Game
         /// <summary>The manned entertainer's button: off, radio, karaoke, off...</summary>
         public Result EntertainerAction() => Entertainer.SetMode(
             Entertainer.Mode == EntertainerMode.Off ? EntertainerMode.Radio : Entertainer.Mode == EntertainerMode.Radio ? EntertainerMode.Karaoke : EntertainerMode.Off);
+
+        /// <summary>C16: mood lift every passenger aboard gets from one PA announcement (manned; Clunky Auto scales it by its efficiency).</summary>
+        public const float PaMoodBoost = 0.1f;
+
+        /// <summary>The manned entertainer's PA: an announcement in the current genre that lifts everyone aboard once, then a cooldown.</summary>
+        public Result PaAction()
+        {
+            var r = Entertainer.SetMode(EntertainerMode.PA, Entertainer.Genre);
+            if (!r.IsOk) return r;
+            float boost = PaMoodBoost * (EntertainerManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
+            var agents = Sim.Agents; for (int i = 0; i < agents.Count; i++) Sim.AdjustMood(agents[i].Id, boost);
+            return r;
+        }
+
+        /// <summary>The manned entertainer's genre choice: next of the five genres, keeping the music mode. Not during a PA announcement.</summary>
+        public Result GenreAction()
+        {
+            if (Entertainer.Mode == EntertainerMode.PA) return Result.Fail(ErrorCode.InvalidState, "pa on air");
+            return Entertainer.SetMode(Entertainer.Mode, (Entertainer.Genre + 1) % 5);
+        }
 
         void TickMechanic(float dt, float speedMps)
         {
@@ -222,6 +272,7 @@ namespace TerribleTransit.Game
             Roof.ApplyAcceleration(lurch, RoofManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
 
             Supervisor.Update(dt);
+            foreach (var kv in _crew) Supervisor.TickFatigue(kv.Value, dt);
             for (int i = _complaints.Count - 1; i >= 0; i--)
             {
                 var c = _complaints[i]; c.Age += dt;

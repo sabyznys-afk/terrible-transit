@@ -279,3 +279,24 @@ menu.settings.camera_first = Z první osoby
 menu.settings.camera_third = Ze třetí osoby
 depot.hall.desk = PŘEPÁŽKA DOPRAVCE
 depot.hall.bay = STÁNÍ {0}
+# --- W3-stations (C16 PA, C17 rest calls, D06 Needs Board)
+game.action.pa = Hlášení
+game.action.genre = Změnit žánr
+game.action.rest = Vyhlásit přestávku
+hud.needs.title = TABULE POTŘEB
+hud.needs.fatigue = {0}: únava {1} %
+hud.needs.rest_ready = Přestávka připravena
+hud.needs.rest_cooldown = Přestávka zatím nejde
+hud.needs.passenger_ok = {0} nálada {1} %: spokojen
+hud.needs.passenger_unmet = {0} nálada {1} %: {2}
+needs.key.overall = Všechno
+needs.key.bus_speed = Rychlost
+needs.key.bus_lurch = Házení
+needs.key.bus_noise = Hluk
+needs.key.bus_ramp_deployed = Rampa
+needs.key.bus_seats_free = Volná místa
+# --- wiring
+game.help.entertainer_extra = Q: hlášení. B: změnit žánr
+game.help.supervisor_extra = K: poslat nejunavenějšího na přestávku
+hud.map.title = MAPA TRASY
+hud.map.node = Zastávka {0}: {1} m

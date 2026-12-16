@@ -279,3 +279,24 @@ menu.settings.camera_first = First person
 menu.settings.camera_third = Third person
 depot.hall.desk = CARRIER DESK
 depot.hall.bay = BAY {0}
+# --- W3-stations (C16 PA, C17 rest calls, D06 Needs Board)
+game.action.pa = PA announcement
+game.action.genre = Change genre
+game.action.rest = Call a rest
+hud.needs.title = NEEDS BOARD
+hud.needs.fatigue = {0}: {1}% tired
+hud.needs.rest_ready = Rest call ready
+hud.needs.rest_cooldown = Rest call cooling down
+hud.needs.passenger_ok = {0} mood {1}%: happy
+hud.needs.passenger_unmet = {0} mood {1}%: {2}
+needs.key.overall = Everything
+needs.key.bus_speed = Speed
+needs.key.bus_lurch = Lurching
+needs.key.bus_noise = Noise
+needs.key.bus_ramp_deployed = Ramp
+needs.key.bus_seats_free = Free seats
+# --- wiring
+game.help.entertainer_extra = Q: PA announcement. B: change genre
+game.help.supervisor_extra = K: call a rest for the most tired crew member
+hud.map.title = ROUTE MAP
+hud.map.node = Stop {0}: {1} m

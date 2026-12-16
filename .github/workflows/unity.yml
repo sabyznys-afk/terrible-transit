@@ -1,7 +1,12 @@
 name: unity
 # Runs on the owner's self-hosted Windows runner because Unity Personal licensing is tied to the owner's machine/seat.
 # Do not run on public forks. Keep the repo private or restrict workflows from forks (see GITHUB_AND_DEVOPS_GUIDE).
-on: { pull_request: { paths: ['Game/**', 'Tools/Build/**'] }, merge_group: {} }
+# J01: PR/merge queue = compile + editmode (required check). Nightly (schedule) and manual runs add playmode and a player build.
+on:
+  pull_request: { paths: ['Game/**', 'Tools/Build/**'] }
+  merge_group: {}
+  schedule: [ { cron: '0 2 * * *' } ]   # nightly 02:00 UTC
+  workflow_dispatch: {}
 jobs:
   compile-and-editmode:
     # never run a pull request from a fork on the self-hosted machine: the repository is public
@@ -16,3 +21,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: unity-reports, path: Reports/ }
+  playmode-and-build:
+    # nightly and manual only: too slow for every PR. Never on pull_request, so fork code cannot reach this job.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: compile-and-editmode
+    runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - run: powershell -File Tools/Build/run_unity.ps1 -Mode playmode
+      - run: powershell -File Tools/Build/run_unity.ps1 -Mode build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: unity-nightly-reports, path: Reports/ }

@@ -14,7 +14,7 @@ Trunk-based. `main` protected: PR required, linear history, required checks, mer
 | validate (`run_all.py`) | GitHub-hosted | schedule, plan consistency, skills, contracts tests |
 | secret-scan | GitHub-hosted | patterns; GitHub secret scanning/push protection should also be on |
 | unity compile + editmode | self-hosted | proves Unity compiles; unverified until runner exists |
-| nightly: playmode, fuzz, scenarios, soak, perf | self-hosted | J-lane |
+| nightly: playmode, fuzz, scenarios, soak, perf | self-hosted | J-lane; `unity.yml` job `playmode-and-build` runs playmode + Windows player build at 02:00 UTC and on manual dispatch (not on PRs, not a required check) |
 
 ## 4. Unity licensing and runner decision
 If a Unity licence is needed for CI (it is for batchmode), the build must run where the owner has an active activation, hence the self-hosted runner on the owner PC (OD-07). GameCI hosted runners would require a licence secret in GitHub; that is an owner decision and is not the default. Security: private repo, fork PRs do not run on the runner, workflow files changed by a PR run the base version for secrets-bearing jobs, runner runs under a non-admin account.
@@ -34,3 +34,20 @@ powershell -File Tools/Setup/new_worktree.ps1 -Task A02 -Lane A -Slug validator
 ```
 ## 8. Not verified
 Workflows are untested on a real runner. Branch protection settings are described, not applied.
+
+## 9. Flaky-test quarantine rule (J01)
+- A test is flaky when it fails and then passes on an unchanged commit (re-run of the same job).
+- The first flaky failure is recorded as an issue labelled `flaky` with the test name, run link and log excerpt. A re-run is allowed once; a second flaky failure within 7 days quarantines the test.
+- Quarantine = mark the test `[Category("Quarantine")]` (Unity/NUnit) or move it to a `quarantine` marker list for Python checks, in a PR that links the issue. Quarantined tests still run nightly and report, but do not block merges.
+- A quarantine expires after 14 days: the owner of the lane fixes the test or deletes it with a decision record. Deleting or weakening a test to get green is not quarantine and needs lead approval.
+- Never quarantine a test that guards networking, save data, or the WireFormat contract without the lead's approval.
+- Status: rule written, not yet enforced by tooling; no test currently carries the Quarantine category.
+
+## 10. Needs the owner
+Agents cannot do these (they need repository-admin rights or the owner's machine). Until they are done, "PR cannot merge red" (J01 acceptance) is NOT enforced and the intentional-break-PR check has not been run.
+- Branch protection on `main`: require PR, linear history, no force-push, no deletion.
+- Required status checks: `validate` (run_all.py) and `unity / compile-and-editmode`. The nightly `playmode-and-build` job must not be required.
+- Enable the merge queue on `main` (the workflows already listen to `merge_group`).
+- Register the self-hosted runner on the owner PC with labels `self-hosted, windows, unity`, under a non-admin account, and set `UNITY_EXE` for it.
+- Restrict Actions from fork PRs (Settings > Actions > fork pull request workflows) and turn on secret scanning with push protection.
+- Then open a deliberately broken PR and confirm it is blocked; record the PR link as J01 evidence.

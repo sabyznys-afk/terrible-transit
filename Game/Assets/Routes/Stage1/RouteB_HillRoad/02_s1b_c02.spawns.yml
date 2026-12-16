@@ -5,6 +5,8 @@ road_half_width: 4
 lane_center: 0
 lane_half_width: 1.75
 collision: [0, 150]
+dressing: [0.3, -7.5, greenery]
+dressing: [0.7, 7.5, fence]
 spawns:
   - {kind: stop, t: 0.600, lateral: 5.50, radius: 1.50, asset: stop_shelter}
   - {kind: pedestrian, t: 0.560, lateral: 6.30, radius: 0.50, asset: ped_commuter}

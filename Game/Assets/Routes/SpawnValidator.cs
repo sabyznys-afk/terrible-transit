@@ -9,7 +9,8 @@ namespace TerribleTransit.Routes
     public enum SpawnRule
     {
         UnknownKind, UnknownAsset, BadNumber, OutOfBoundsT, OutOfBoundsLateral, Overlap, BlocksDriveLane, StopMismatch,
-        ChunkTransition, MissingCollision, NoNavigation, MissingTable, UnknownChunk, DuplicateTable, NoPassengerSpawn, TooManySpawns, Internal
+        ChunkTransition, MissingCollision, NoNavigation, MissingTable, UnknownChunk, DuplicateTable, NoPassengerSpawn, TooManySpawns, Internal,
+        BadDressingHook
     }
 
     public sealed class SpawnIssue
@@ -77,6 +78,17 @@ namespace TerribleTransit.Routes
             if (!geomOk) Add(issues, SpawnRule.BadNumber, id, -1, "layout metadata must be finite and 0 < lane_half_width, 0 < road_half_width <= half_width");
 
             if (!CoversFully(tb.Collision, len)) Add(issues, SpawnRule.MissingCollision, id, -1, "collision metadata does not cover the full " + len.ToString("0.#") + " m (declared " + Describe(tb.Collision) + ")");
+
+            var dressing = tb.Dressing ?? new List<DressingHook>();
+            for (int d = 0; d < dressing.Count; d++)
+            {
+                var h = dressing[d];
+                if (!DressingHooks.IsKnown(h.Hook)) Add(issues, SpawnRule.BadDressingHook, id, -1, "dressing #" + d + ": unknown hook '" + h.Hook + "' (expected " + string.Join("|", DressingHooks.All) + ")");
+                else if (!Fin(h.T) || !Fin(h.Lateral) || h.T < 0f || h.T > 1f || (geomOk && Math.Abs(h.Lateral) > tb.HalfWidth))
+                    Add(issues, SpawnRule.BadDressingHook, id, -1, "dressing #" + d + ": t must be in 0..1 and |lateral| within half_width");
+                else if (geomOk && Math.Abs(h.Lateral) < tb.RoadHalfWidth)
+                    Add(issues, SpawnRule.BadDressingHook, id, -1, "dressing #" + d + ": lateral " + h.Lateral.ToString("0.##") + " m is on the drivable road");
+            }
 
             if (sp.Count > MaxSpawnsPerChunk) { Add(issues, SpawnRule.TooManySpawns, id, -1, sp.Count + " spawns exceeds the limit of " + MaxSpawnsPerChunk); return; }
 

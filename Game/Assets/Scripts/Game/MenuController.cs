@@ -64,10 +64,11 @@ namespace TerribleTransit.Game
             public bool Typing;
             public bool Pressed(string action, PlayerId player)
             {
-                if (action == UiInput.ActionId(UiAction.Up)) return Typing ? Input.GetKey(KeyCode.UpArrow) : Input.GetAxisRaw("Vertical") > 0.5f;
-                if (action == UiInput.ActionId(UiAction.Down)) return Typing ? Input.GetKey(KeyCode.DownArrow) : Input.GetAxisRaw("Vertical") < -0.5f;
-                if (action == UiInput.ActionId(UiAction.Confirm)) return Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.JoystickButton0) || !Typing && Input.GetKey(KeyCode.Space);
-                if (action == UiInput.ActionId(UiAction.Back)) return GameKeys.Held(KeyCode.Escape) || Input.GetKey(KeyCode.JoystickButton1);
+                // keys go through GameKeys (Input.GetKey or a test's GameKeys.Press), so a PlayMode test presses the same path; the arrows are also in the Vertical axis
+                if (action == UiInput.ActionId(UiAction.Up)) return Typing ? GameKeys.Held(KeyCode.UpArrow) : Input.GetAxisRaw("Vertical") > 0.5f || GameKeys.Held(KeyCode.UpArrow);
+                if (action == UiInput.ActionId(UiAction.Down)) return Typing ? GameKeys.Held(KeyCode.DownArrow) : Input.GetAxisRaw("Vertical") < -0.5f || GameKeys.Held(KeyCode.DownArrow);
+                if (action == UiInput.ActionId(UiAction.Confirm)) return GameKeys.Held(KeyCode.Return) || GameKeys.Held(KeyCode.KeypadEnter) || GameKeys.Held(KeyCode.JoystickButton0) || !Typing && GameKeys.Held(KeyCode.Space);
+                if (action == UiInput.ActionId(UiAction.Back)) return GameKeys.Held(KeyCode.Escape) || GameKeys.Held(KeyCode.JoystickButton1);
                 return false;
             }
             public string GlyphFor(string action) => action;

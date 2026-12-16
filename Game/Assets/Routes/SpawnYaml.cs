@@ -42,6 +42,12 @@ namespace TerribleTransit.Routes
                         case "lane_center": tb.LaneCenter = Num(val); break;
                         case "lane_half_width": tb.LaneHalfWidth = Num(val); break;
                         case "collision": { var v = Floats(val); if (v.Length != 2) return Bad(lineNo, "collision needs [start_m, end_m]"); tb.Collision.Add(new CollisionSpan(v[0], v[1])); break; }
+                        case "dressing":
+                        {
+                            string inner = val.Trim(); if (inner.StartsWith("[")) inner = inner.Substring(1); if (inner.EndsWith("]")) inner = inner.Substring(0, inner.Length - 1);
+                            var p = inner.Split(','); if (p.Length != 3 || p[2].Trim().Length == 0) return Bad(lineNo, "dressing needs [t, lateral, hook]");
+                            tb.Dressing.Add(new DressingHook(Num(p[0].Trim()), Num(p[1].Trim()), p[2].Trim())); break;
+                        }
                         default: return Bad(lineNo, "unknown key " + key);
                     }
                 }
@@ -87,6 +93,7 @@ namespace TerribleTransit.Routes
             sb.Append("half_width: ").Append(F(tb.HalfWidth)).Append('\n').Append("road_half_width: ").Append(F(tb.RoadHalfWidth)).Append('\n');
             sb.Append("lane_center: ").Append(F(tb.LaneCenter)).Append('\n').Append("lane_half_width: ").Append(F(tb.LaneHalfWidth)).Append('\n');
             foreach (var c in tb.Collision) sb.Append("collision: [").Append(F(c.Start)).Append(", ").Append(F(c.End)).Append("]\n");
+            foreach (var d in tb.Dressing) sb.Append("dressing: [").Append(F(d.T)).Append(", ").Append(F(d.Lateral)).Append(", ").Append(d.Hook).Append("]\n");
             sb.Append("spawns:\n");
             foreach (var s in tb.Spawns)
             {

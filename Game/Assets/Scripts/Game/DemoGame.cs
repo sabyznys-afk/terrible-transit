@@ -106,6 +106,7 @@ namespace TerribleTransit.Game
         public bool RoadEvents = true;
         /// <summary>A hard fall of a standing rider is real physics on the visible skeleton (needs the bus shell; tests may switch it off).</summary>
         public bool RagdollPassengers = true;
+        readonly ReplicaInterpolator _replicaPose = new ReplicaInterpolator();   // A04: the client's smoothed bus pose
         Quaternion _tilt = Quaternion.identity; Vector3 _seenForward = Vector3.forward, _seenPos; float _seenYawRate, _seenVLat, _seenALat;
         /// <summary>Sideways acceleration of the bus as the screen sees it, m/s2 (right turn positive).</summary>
         public float LateralAccel { get; private set; }
@@ -239,6 +240,7 @@ namespace TerribleTransit.Game
             Bags = new LooseBags(CrewWorld); if (!Replica) SpawnBags(); _landings = 0; _bagSeen = false;
             ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1; _seenKnocks = -1; _seenWarn = _seenHit = _seenAvoid = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
+            _replicaPose.Reset();                                                    // a restart, new shift or rejoin starts a fresh pose buffer
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
 
             BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
@@ -359,6 +361,7 @@ namespace TerribleTransit.Game
             Shift.MechanicManned = MechanicStation.IsManned; Shift.EntertainerManned = EntertainerStation.IsManned;
             Shift.NavigatorManned = NavigatorStation.IsManned; Shift.RoofManned = RoofStation.IsManned; Shift.SupervisorManned = SupervisorStation.IsManned;
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
+            foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             if (RoadEvents) Events.Tick(BusDistance, speed, Shift, NavigatorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
@@ -696,6 +699,56 @@ namespace TerribleTransit.Game
             return null;
         }
 
+        public enum ExtraButton { Pa, Genre, Rest }
+
+        /// <summary>
+        /// The extra station buttons: PA and genre for the entertainer, the rest call for the supervisor. Host (and offline) only:
+        /// a client has no CrewCommand for them and adding one would change the wire format, so on a client they do nothing yet.
+        /// </summary>
+        public void StationExtraAction(ExtraButton button)
+        {
+            if (Replica) return;
+            var r = StationExtraActionFor(Me, button);
+            if (r.HasValue && !r.Value.IsOk && Station.HasValue)
+            {
+                Notice = _loc.T("hud.fail." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, Station.Value)]); _noticeFor = NoticeSeconds;
+            }
+        }
+
+        /// <summary>What the extra button did, or null when the player's station has no such button.</summary>
+        public Result? StationExtraActionFor(PlayerId player, ExtraButton button)
+        {
+            var station = StationOf(player);
+            if (station == StationId.Entertainer && button == ExtraButton.Pa) return Shift.PaAction();
+            if (station == StationId.Entertainer && button == ExtraButton.Genre) return Shift.GenreAction();
+            if (station == StationId.Supervisor && button == ExtraButton.Rest) return Shift.RestCallAction();
+            return null;
+        }
+
+        /// <summary>
+        /// The side board for this player's station. Host/offline only: it reads the DemoShift directly (Needs Board, map),
+        /// which a client does not have; its ShiftView carries none of it and the wire is not changed, so a client shows nothing here.
+        /// </summary>
+        string BoardText()
+        {
+            if (Replica || Shift == null) return "";
+            var station = Station;
+            if (station == StationId.Entertainer) return _loc.T("game.help.entertainer_extra");
+            if (station == StationId.Supervisor)
+                return _loc.T("game.help.supervisor_extra") + "\n" + ShiftHud.NeedsBoardText(_loc, Shift.CrewFatigue(), Shift.Supervisor.RestCooldown <= 0f, Shift.NeedsBoard());
+            if (station == StationId.Navigator)
+            {
+                // C11 map as text: the next few stops with the distance to each
+                float at = BusDistance; var p = Shift.ProjectOnMap(at); var nodes = Shift.Map.Nodes;
+                var lines = new List<string> { _loc.T("hud.map.title") };
+                if (p.PastEnd) { lines.Add(_loc.T("game.route_end")); return string.Join("\n", lines); }
+                for (int i = p.NextNode; i >= 0 && i < nodes.Count && i < p.NextNode + 4; i++)
+                    lines.Add(string.Format(_loc.T("hud.map.node"), i + 1, Mathf.Max(0, Mathf.RoundToInt(nodes[i].DistanceM - at))));
+                return string.Join("\n", lines);
+            }
+            return "";
+        }
+
         string Help()
         {
             var lines = new List<string>();
@@ -735,6 +788,10 @@ namespace TerribleTransit.Game
                 if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
                 if (Input.GetKeyDown(KeyCode.G) || Input.GetKeyDown(KeyCode.JoystickButton1)) GrabOrDropBag();
                 if (Input.GetKeyDown(KeyCode.T) || Input.GetKeyDown(KeyCode.JoystickButton8)) ThrowBag();
+                // extra station buttons (host only, see StationExtraAction): Q PA, B genre (entertainer), K rest call (supervisor)
+                if (GameKeys.Down(KeyCode.Q)) StationExtraAction(ExtraButton.Pa);
+                if (GameKeys.Down(KeyCode.B)) StationExtraAction(ExtraButton.Genre);
+                if (GameKeys.Down(KeyCode.K)) StationExtraAction(ExtraButton.Rest);
                 if (Input.GetKeyDown(KeyCode.H)) ShiftHud.ToggleHelp();
                 if (Input.GetKeyDown(KeyCode.R) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();
             }
@@ -745,7 +802,8 @@ namespace TerribleTransit.Game
             _hudTimer = 0.1f;
             _names.Clear();
             if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) _names[p.Id.Value] = p.Name;
-            ShiftHud.Networked = Link != null; ShiftHud.Notice = Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
+            ShiftHud.Board = BoardText();
+            ShiftHud.Networked = Link != null; ShiftHud.Notice =Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
             ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
         }
 
@@ -810,10 +868,10 @@ namespace TerribleTransit.Game
             }
             if (Replica)
             {
-                float k = 1f - Mathf.Exp(-15f * Time.deltaTime);
-                bool far = (BusVisual.position - View.BusPosition).sqrMagnitude > 25f;
-                var shown = BusVisual.rotation * Quaternion.Inverse(_tilt);           // the pose without the body tilt
-                BusVisual.SetPositionAndRotation(far ? View.BusPosition : Vector3.Lerp(BusVisual.position, View.BusPosition, k), far ? View.BusRotation : Quaternion.Slerp(shown, View.BusRotation, k));
+                // A04: draw the host's bus a little in the past from the buffered BusState poses (repeats of the View are ignored)
+                _replicaPose.Push(Time.time, View.BusPosition, View.BusRotation, View.BusDistance, View.SpeedKph / 3.6f);
+                if (_replicaPose.Sample(Time.time, out var drawnPos, out var drawnRot)) BusVisual.SetPositionAndRotation(drawnPos, drawnRot);
+                else BusVisual.rotation = BusVisual.rotation * Quaternion.Inverse(_tilt);   // nothing arrived yet: keep the pose without the body tilt
             }
             else
             {

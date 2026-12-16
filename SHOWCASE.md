@@ -125,3 +125,9 @@ Each graph states whether its numbers are **measured**, **simulated** or a **mod
 - [Playing together: what works and what does not](Documentation/NETWORKED_DEMO.md)
 - [One-page overview](docs/OVERVIEW.md)
 - [All documents](docs/INDEX.md)
+
+## Newer (2026-12-16, not hand-played)
+- First person is the default; the driver sits in the cab with a wheel that turns; third person stays a setting.
+- The depot is one indoor hall with parked buses and a carrier desk.
+- Real bicycle-model steering, a gearbox model (automatic by default), louder default audio.
+- Entertainer: Q = announcement, B = genre; Supervisor: K = rest call; Navigator: next stops with distances (host and offline only).

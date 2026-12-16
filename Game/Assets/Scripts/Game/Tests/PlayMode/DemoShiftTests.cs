@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using TerribleTransit.Contracts;
 using TerribleTransit.Passengers;
 using TerribleTransit.Stations;
 
@@ -149,6 +150,73 @@ namespace TerribleTransit.Game.PlayModeTests
             Hold(s, 100f, 0f, 20f); Assert.AreEqual(0, s.Angry);
             Hold(s, 120f, DemoShift.PeeveSpeedMps + 3f, 8f);
             Assert.Greater(s.Angry + s.LeftAngry, 0);
+        }
+
+        // ---- W3-stations: C16 PA and genre, C17 fatigue and rest calls, C11 map, D06 Needs Board
+
+        [Test] public void A_PA_Announcement_Lifts_Everyone_Aboard_Then_Cools_Down()
+        {
+            var s = new DemoShift(Stops) { EntertainerManned = true }; Hold(s, 100f, 0f, 20f);
+            Assert.Greater(s.Aboard, 0);
+            foreach (var a in s.Sim.Agents) s.Sim.AdjustMood(a.Id, -0.5f);
+            var before = new System.Collections.Generic.Dictionary<int, float>(); foreach (var a in s.Sim.Agents) before[a.Id] = a.Mood;
+            Assert.IsTrue(s.PaAction().IsOk); Assert.AreEqual(EntertainerMode.PA, s.Entertainer.Mode);
+            foreach (var a in s.Sim.Agents) if (a.State != PassengerState.Alighted) Assert.AreEqual(before[a.Id] + DemoShift.PaMoodBoost, a.Mood, 1e-4f, "PA mood effect");
+            Assert.IsFalse(s.PaAction().IsOk, "cooldown");
+            Assert.IsFalse(s.GenreAction().IsOk, "no genre change on air");
+            Hold(s, 100f, 0f, EntertainerLogic.PaAnnounceSec + 0.5f); Assert.AreEqual(EntertainerMode.Off, s.Entertainer.Mode, "announcement ends");
+        }
+
+        [Test] public void The_Entertainer_Picks_A_Genre_And_Matching_Taste_Gains_Mood()
+        {
+            var s = new DemoShift(Stops) { EntertainerManned = true };
+            s.Tick(0.1f, 0f, 0f, null); s.EntertainerAction(); Assert.AreEqual(EntertainerMode.Radio, s.Entertainer.Mode);
+            int g = s.Entertainer.Genre; Assert.IsTrue(s.GenreAction().IsOk); Assert.AreEqual((g + 1) % 5, s.Entertainer.Genre); Assert.AreEqual(EntertainerMode.Radio, s.Entertainer.Mode);
+            Assert.Greater(s.Entertainer.MoodPerSecond(s.Entertainer.Genre, 100f, 1f), 0f);
+            Assert.Less(s.Entertainer.MoodPerSecond((s.Entertainer.Genre + 1) % 5, 100f, 1f), 0f);
+        }
+
+        [Test] public void Crew_On_Stations_Tire_And_The_Supervisor_Calls_A_Rest()
+        {
+            var s = new DemoShift(Stops); var driver = new PlayerId(7); var door = new PlayerId(8);
+            Assert.IsFalse(s.RestCallAction().IsOk, "nobody aboard to rest");
+            s.SetCrew(StationId.Driver, driver); Hold(s, 0f, 0f, 30f);
+            s.SetCrew(StationId.DoorOperator, door); Hold(s, 0f, 0f, 10f);
+            Assert.Greater(s.Fatigue(StationId.Driver), s.Fatigue(StationId.DoorOperator)); Assert.Greater(s.Fatigue(StationId.DoorOperator), 0f);
+            var board = s.CrewFatigue(); Assert.AreEqual(2, board.Count); Assert.AreEqual(StationId.Driver, board[0].Key);
+            Assert.IsTrue(s.RestCallAction().IsOk); Assert.AreEqual(0f, s.Fatigue(StationId.Driver)); Assert.Greater(s.Fatigue(StationId.DoorOperator), 0f);
+            Assert.IsFalse(s.RestCallAction().IsOk, "rest call cooldown");
+            s.SetCrew(StationId.Driver, PlayerId.None); Assert.AreEqual(0f, s.Fatigue(StationId.Driver)); Assert.AreEqual(1, s.CrewFatigue().Count);
+        }
+
+        [Test] public void The_Navigator_Map_Has_A_Node_Per_Stop_And_Tracks_The_Bus()
+        {
+            var s = new DemoShift(Stops); Assert.AreEqual(Stops.Length, s.Map.Nodes.Count);
+            var p = s.ProjectOnMap(200f); Assert.AreEqual(0, p.Segment); Assert.AreEqual(1, p.NextNode); Assert.AreEqual(100f, p.DistanceToNextM, 1e-3f);
+            Assert.IsTrue(s.ProjectOnMap(900f).PastEnd);
+        }
+
+        [Test] public void The_Needs_Board_Shows_Each_Passenger_Aboard_With_Card_Needs()
+        {
+            var s = new DemoShift(Stops); Hold(s, 100f, 0f, 20f);
+            var board = s.NeedsBoard(); Assert.AreEqual(s.Aboard, board.Count);
+            foreach (var r in board) { Assert.AreEqual(2, r.Needs.Count, "two peeves on every demo card"); Assert.That(r.Mood, Is.InRange(0f, 1f)); }
+            Hold(s, 120f, DemoShift.PeeveSpeedMps + 3f, 0.5f);
+            foreach (var r in s.NeedsBoard()) Assert.Greater(r.Unmet, 0, "too fast: the speed peeve shows unmet");
+        }
+
+        sealed class KeyLoc : ILocalization { public string Language { get; set; } = "en"; public string T(string key) => key == "hud.needs.passenger_unmet" ? "{0}|{1}|{2}" : key == "hud.needs.fatigue" ? "{0}={1}" : key; }
+
+        [Test] public void The_Hud_Formats_The_Needs_Board_From_Keys()
+        {
+            var s = new DemoShift(Stops); s.SetCrew(StationId.Driver, new PlayerId(3)); Hold(s, 100f, 0f, 20f);
+            Hold(s, 120f, DemoShift.PeeveSpeedMps + 3f, 0.5f);
+            string text = ShiftHud.NeedsBoardText(new KeyLoc(), s.CrewFatigue(), s.Supervisor.RestCooldown <= 0f, s.NeedsBoard());
+            StringAssert.StartsWith("hud.needs.title", text);
+            StringAssert.Contains("hud.role.driver=", text);
+            StringAssert.Contains("hud.needs.rest_ready", text);
+            if (s.Aboard > 0) StringAssert.Contains("needs.key.bus_speed", text);
+            Assert.AreEqual("", ShiftHud.NeedsBoardText(null, null, true, null));
         }
     }
 }

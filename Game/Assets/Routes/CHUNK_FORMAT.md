@@ -33,11 +33,17 @@ stops: []
 - stops ascending in [0,1]
 - continuity to the previous chunk: gap < 1 cm, tangent break < 2 degrees
 
-Not yet covered (later K tasks): collision, nav and body-budget checks, spawn tables, dressing hooks.
+Collision, navigation, spawn tables and dressing hooks are checked by `SpawnValidator` (below). Body-budget checks are not part of the chunk validator.
 
 ## Commands
 Headless bake of `Assets/Routes/Samples/*.yaml` into `Samples/baked/`:
-`Tools\Build\run_unity.ps1` does not yet have an execute-method mode; run `Unity.exe -batchmode -nographics -projectPath Game -executeMethod TerribleTransit.Routes.Editor.RouteTool.BakeSamples -quit`.
+`Tools\Build\run_unity.ps1 -Mode bake-routes` (runs `RouteTool.BakeSamples` headless; exit code 5 if fewer or more than 3 `*.chunk.yaml` files were written in that run). Any other editor method: `Tools\Build\run_unity.ps1 -Mode execute -ExecuteMethod <Namespace.Class.Method>`.
+
+## Route index (K01/K03)
+`RouteIndex.All` is the one list of route folders (relative to `Assets/Routes`) loaded into a `RouteSource` via `RouteIndex.Load(routesRoot, folder)`. EditMode test `RouteIndexTests` fails if a `Stage*/<route>` folder with chunk YAML exists on disk but is not indexed (or the reverse).
+
+## Timed authoring (K01 target: one chunk from YAML in < 5 min)
+**Estimate, not measured.** No stopwatch session with an author has been recorded. Basis: the author form is 6-8 lines (id, stage, generate kind, turn, stops); writing it is estimated at about 1-2 min, plus one headless bake (`-Mode bake-routes`, wall time depends on Unity start-up on the runner and is not measured here) or an EditMode test run. Replace this section with measured numbers once someone times a real authoring session.
 
 ## Spawn tables (K04)
 One optional `<chunk file name>.spawns.yml` per chunk, next to the chunk YAML (extension `.spawns.yml` so the chunk loaders' `*.yaml` globs never pick it up). Parser: `SpawnYaml` (never throws, returns `Result`). Validator: `SpawnValidator.Validate(route, tables, assetRegistry, issues)`; each issue carries rule, chunk id and spawn index (-1 = chunk level).
@@ -56,3 +62,6 @@ Spawn keys: `kind` (stop | pedestrian | obstacle | prop | hazard), `t` (0..1 alo
 
 Validator rules: unknown kind / asset; non-finite numbers; t outside 0..1; |lateral| beyond half_width; same-class spawns closer than the sum of their radii; blocking spawn touching the drive lane without `bypass`; stop spawns not matching `ChunkInfo.StopCount` / `StopPositions` (t within 0.001); chunk transitions (gap > 1 cm, tangent break > 2 degrees); collision spans not covering the full chunk length; no continuous drivable corridor (>= 3 m wide, swept every 0.5 m, blocking spawns subtracted) or no walkable corridor (>= 1 m wide on at least one sidewalk); chunk without a pedestrian spawn (content bible: every chunk has station and passenger spawn data); missing, duplicate or unknown-chunk tables; > 500 spawns per chunk.
 Asset ids are checked against `SpawnAssetRegistry.Placeholder()` until the real asset registry exists (pass `null` to skip asset checks). Scene collider contents are not verified, only the declared metadata.
+
+## Dressing hooks (K02)
+Optional table-level key in `*.spawns.yml`, repeatable: `dressing: [t, lateral, hook]` - a slot where the environment-dressing pass may place set dressing (no gameplay effect, no collision). `hook` is one of `DressingHooks.All` (shopfront | street_lights | billboard | greenery | fence | harbour | cliff). Validator rule `BadDressingHook`: unknown hook, t outside 0..1, |lateral| beyond half_width, or |lateral| < road_half_width (on the drivable road). Every Stage 1 chunk declares at least one hook (test `RouteIndexTests.Stage1_Every_Chunk_Has_Valid_Dressing_Hooks`).

@@ -42,6 +42,10 @@ namespace TerribleTransit.Game
         public string Notice = "";
         /// <summary>The roof operator stands where the straps are.</summary>
         public bool AtRack;
+        /// <summary>Station side board (extra keys, Needs Board, navigator map) set by DemoGame; empty hides it.</summary>
+        public string Board = "";
+        Text _board; GameObject _boardPanel;
+        public string BoardText => _boardPanel != null && _boardPanel.activeSelf ? _board.text : "";
         public string CrewText(StationId id) => _crewState[System.Array.IndexOf(Order, id)].text;
 
         static Color Tok(uint c) => UiStyle.Tok(c);
@@ -103,6 +107,10 @@ namespace TerribleTransit.Game
             _summaryTitle = Line(head, 16, -6, 576, 52, 24, Ink); _summaryTitle.alignment = TextAnchor.MiddleCenter; _summaryTitle.fontStyle = FontStyle.Bold;
             _summary = Line(summary, 28, -96, 584, 392, 23, UiTokens.Text); _summary.alignment = TextAnchor.UpperCenter;
             _summaryPanel.SetActive(false); _alertPanel.SetActive(false);
+
+            _boardPanel = Box(root, "Board", new Vector2(0, 1), new Vector2(mx, -my - 124), new Vector2(380, 230)).gameObject;
+            _board = Line((RectTransform)_boardPanel.transform, 12, -8, 356, 214, 15, UiTokens.Text); _board.alignment = TextAnchor.UpperLeft;
+            _boardPanel.SetActive(false);
         }
 
         /// <summary>Gives the driver HUD's bare text (speed, speed warnings) rounded cards to sit on. Called once after both are made.</summary>
@@ -171,6 +179,9 @@ namespace TerribleTransit.Game
 
             RenderStation(v, you, doorOpen);
             Set(_help, help);
+            bool board = !string.IsNullOrEmpty(Board);
+            if (_boardPanel.activeSelf != board) _boardPanel.SetActive(board);
+            if (board) Set(_board, Board);
             bool finished = v.Finished;
             _summaryPanel.SetActive(finished);
             if (finished)
@@ -266,5 +277,37 @@ namespace TerribleTransit.Game
         }
 
         static Sprite Donut() => UiStyle.Donut();
+
+        /// <summary>
+        /// C17/D06 Needs Board text: crew fatigue (most tired first, with the rest call when it is ready) and each passenger's unmet needs.
+        /// Pure formatting from keys; DemoGame decides where to show it. At most maxPassengers rows.
+        /// </summary>
+        public static string NeedsBoardText(ILocalization loc, IReadOnlyList<KeyValuePair<StationId, float>> crewFatigue, bool restReady,
+            IReadOnlyList<TerribleTransit.Passengers.NeedsBoardRow> passengers, int maxPassengers = 6)
+        {
+            if (loc == null) return "";
+            var sb = new System.Text.StringBuilder();
+            sb.Append(loc.T("hud.needs.title"));
+            if (crewFatigue != null)
+                foreach (var kv in crewFatigue)
+                {
+                    int i = System.Array.IndexOf(Order, kv.Key); if (i < 0) continue;
+                    sb.Append('\n').Append(string.Format(loc.T("hud.needs.fatigue"), loc.T("hud.role." + Keys[i]), Mathf.RoundToInt(Mathf.Clamp01(kv.Value) * 100f)));
+                }
+            sb.Append('\n').Append(loc.T(restReady ? "hud.needs.rest_ready" : "hud.needs.rest_cooldown"));
+            if (passengers != null)
+            {
+                int shown = 0;
+                foreach (var r in passengers)
+                {
+                    if (r == null || shown >= maxPassengers) break;
+                    string unmet = "";
+                    foreach (var n in r.Needs) if (!n.Met) unmet += (unmet.Length > 0 ? ", " : "") + loc.T(n.LabelKey);
+                    sb.Append('\n').Append(string.Format(loc.T(unmet.Length > 0 ? "hud.needs.passenger_unmet" : "hud.needs.passenger_ok"), r.PassengerId, Mathf.RoundToInt(Mathf.Clamp01(r.Mood) * 100f), unmet));
+                    shown++;
+                }
+            }
+            return sb.ToString();
+        }
     }
 }

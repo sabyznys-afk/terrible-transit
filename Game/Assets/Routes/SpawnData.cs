@@ -25,6 +25,16 @@ namespace TerribleTransit.Routes
         public static bool IsKnown(string k) => Array.IndexOf(All, k) >= 0;
     }
 
+    /// <summary>K02 dressing hook: a named slot where the environment-dressing pass may place set dressing (no gameplay effect).</summary>
+    public struct DressingHook { public float T, Lateral; public string Hook; public DressingHook(float t, float lateral, string hook) { T = t; Lateral = lateral; Hook = hook; } }
+
+    public static class DressingHooks
+    {
+        public const string Shopfront = "shopfront", StreetLights = "street_lights", Billboard = "billboard", Greenery = "greenery", Fence = "fence", Harbour = "harbour", Cliff = "cliff";
+        public static readonly string[] All = { Shopfront, StreetLights, Billboard, Greenery, Fence, Harbour, Cliff };
+        public static bool IsKnown(string h) => Array.IndexOf(All, h) >= 0;
+    }
+
     public struct CollisionSpan { public float Start, End; public CollisionSpan(float s, float e) { Start = s; End = e; } }
 
     /// <summary>Spawn table + layout metadata of one chunk (file: *.spawns.yml, see CHUNK_FORMAT.md). No UnityEngine.</summary>
@@ -37,6 +47,7 @@ namespace TerribleTransit.Routes
         public float LaneCenter, LaneHalfWidth = DefaultLaneHalfWidth;   // the lane the bus must pass through
         public List<CollisionSpan> Collision = new List<CollisionSpan>();   // declared collision coverage, metres along the chunk
         public List<Spawn> Spawns = new List<Spawn>();
+        public List<DressingHook> Dressing = new List<DressingHook>();   // K02: optional dressing slots (key "dressing: [t, lateral, hook]")
     }
 
     /// <summary>Known asset ids per spawn kind. The real registry (asset pipeline) is not built yet; implement this interface when it exists.</summary>
