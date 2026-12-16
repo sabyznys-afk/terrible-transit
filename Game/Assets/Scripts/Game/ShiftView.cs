@@ -28,6 +28,8 @@ namespace TerribleTransit.Game
         public float Heat, Fuel, Tyres, ComplaintKph, ComplaintLurch;
         /// <summary>Sound-only counters kept on THIS machine (not encoded, not sent): rising edges make a sound in AudioCues. DemoGame fills them.</summary>
         public int Tumbles, BagThrows;
+        /// <summary>B06 failed systems (one bit per BusSystem). Kept on THIS machine, not sent: a client does not see it.</summary>
+        public byte Broken;
         /// <summary>Passengers hit by a suitcase so far, and who was hit last (the host decides; a client plays the fall).</summary>
         public int BagKnocks, LastKnockId;
         /// <summary>Road events as the screen needs them, REPLICATED: running counts (a client sees a count rise and shows the event) and the kind of the latest warned / landed one (ShiftEventKind).</summary>
@@ -62,6 +64,7 @@ namespace TerribleTransit.Game
             ComplaintKph = Complaints > 0 ? shift.Complaints[0].SpeedKph : 0f; ComplaintLurch = Complaints > 0 ? shift.Complaints[0].Lurch : 0f;
             var m = shift.Mechanic; Heat = m.Heat; Fuel = m.Fuel; Tyres = m.TyreHealth; FuseBlown = m.FuseBlown; Overheating = m.Overheating;
             NextStop = shift.NextStop;
+            Broken = shift.BrokenMask;
             NextStopWaiting = NextStop >= 0 ? shift.Waiting(NextStop).Count : 0;
             NextStopDistance = NextStop >= 0 ? shift.StopDistance(NextStop) - busDistance : 0f;
             Passengers.Clear();

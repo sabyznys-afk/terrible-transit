@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Events",
+  "rootNamespace": "TerribleTransit.Events",
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Stations", "TerribleTransit.Passengers" ],
+  "includePlatforms": [], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": false, "autoReferenced": true,
+  "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}

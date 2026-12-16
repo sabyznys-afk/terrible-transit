@@ -9,7 +9,7 @@ namespace TerribleTransit.Routes.Tests
 {
     public class SpawnTests
     {
-        static readonly string[] Routes = { "Stage1/RouteA_DowntownLoop", "Stage1/RouteB_HillRoad", "Stage2/RouteC_Harbour", "Stage2/RouteD_Ridge", "Stage3/RouteE_Quarry" };
+        static readonly string[] Routes = { "Stage1/RouteA_DowntownLoop", "Stage1/RouteB_HillRoad", "Stage2/RouteC_Harbour", "Stage2/RouteD_Ridge", "Stage3/RouteE_Quarry", "Stage4/RouteF_Intercity" };
         static readonly ISpawnAssetRegistry Reg = SpawnAssetRegistry.Placeholder();
 
         static string Dir(string name) => Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "Routes", name));
@@ -48,11 +48,11 @@ namespace TerribleTransit.Routes.Tests
             StringAssert.Contains(messagePart, hit.Message);
         }
 
-        // ---------- regression fixtures: the 4 authored routes ----------
+        // ---------- regression fixtures: the authored routes ----------
         [TestCaseSource(nameof(Routes))] public void Authored_Route_SpawnTables_Are_Valid(string name)
         {
             var r = LoadRoute(name); var tables = SpawnTableLoader.LoadDirectory(Dir(name)); Assert.IsTrue(tables.IsOk, tables.Detail);
-            Assert.AreEqual(12, tables.Value.Count);
+            Assert.AreEqual(name.StartsWith("Stage4/") ? 20 : 12, tables.Value.Count);
             var issues = new List<SpawnIssue>(); var res = SpawnValidator.Validate(r, tables.Value, Reg, issues);
             Assert.IsTrue(res.IsOk, string.Join("\n", issues));
             foreach (var t in tables.Value) { Assert.IsTrue(t.Spawns.Any(s => s.Kind == "stop")); Assert.IsTrue(t.Spawns.Any(s => s.Kind == "pedestrian")); }

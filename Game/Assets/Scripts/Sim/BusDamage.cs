@@ -88,6 +88,9 @@ namespace TerribleTransit.Sim
 
         public void Stall() => Add(BusSystem.Engine, StallEngine);
 
+        /// <summary>Wear from anything else (hard braking, door cycles, a scheduled breakdown). NaN or not positive is ignored.</summary>
+        public void Strain(BusSystem s, float amount) { if (amount > 0f && !float.IsInfinity(amount)) Add(s, amount); }
+
         /// <summary>Convenience: feed from a DriveTrain each step (over-rev time + new stalls since last call).</summary>
         public void Observe(float dt, DriveTrain drive, bool overheating)
         {

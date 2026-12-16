@@ -26,7 +26,7 @@ namespace TerribleTransit.Routes.Editor
         public static void BakeAllRoutes()
         {
             bool ok = true;
-            foreach (var name in new[] { "Stage1/RouteA_DowntownLoop", "Stage1/RouteB_HillRoad", "Stage2/RouteC_Harbour", "Stage2/RouteD_Ridge", "Stage3/RouteE_Quarry" })
+            foreach (var name in new[] { "Stage1/RouteA_DowntownLoop", "Stage1/RouteB_HillRoad", "Stage2/RouteC_Harbour", "Stage2/RouteD_Ridge", "Stage3/RouteE_Quarry", "Stage4/RouteF_Intercity" })
             {
                 var issues = new List<string>(); var res = RouteBaker.BakeDirectory("Assets/Routes/" + name, "Assets/Routes/" + name + "/baked", issues);
                 foreach (var i in issues) Debug.LogError("RouteTool: " + name + ": " + i);

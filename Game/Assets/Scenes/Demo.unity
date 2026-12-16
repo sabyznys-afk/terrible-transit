@@ -163,6 +163,92 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 3d0b5cbb5962d954e9fa454a6dfd0aa0, type: 3}
   StringsEn: {fileID: 4900000, guid: bb536a5a914df3d4c9558c9a925cf8b0, type: 3}
   StringsCs: {fileID: 4900000, guid: 0aefec039c6a01e47899536beca746bc, type: 3}
+  StringsMore:
+  - {fileID: 4900000, guid: 3ab5812bcf344706987913bb3020f335, type: 3}
+  - {fileID: 4900000, guid: 5f986ab086984b838c6b1049ddb4860b, type: 3}
+  - {fileID: 4900000, guid: fae41d9266374825b9c9fa85fbc54831, type: 3}
+  - {fileID: 4900000, guid: c6fe6daf8c7644758bbc19aff4ecc2d6, type: 3}
+  - {fileID: 4900000, guid: d2bbf4b017ee4630ad2f00b3c7790a31, type: 3}
+  - {fileID: 4900000, guid: 87ef9aa3fc1d47ec903993cb6a3f4857, type: 3}
+  ExtraRoutes:
+  - Folder: Stage1/RouteB_HillRoad
+    Chunks:
+    - {fileID: 4900000, guid: c128737cd2266ea468c858e61f7d71bd, type: 3}
+    - {fileID: 4900000, guid: 3649c6715675d1646bf3b31624fcf233, type: 3}
+    - {fileID: 4900000, guid: dac605af2a6557740bdac68352d6f60e, type: 3}
+    - {fileID: 4900000, guid: 99dce488a53a62f4abe95af67fe39d8f, type: 3}
+    - {fileID: 4900000, guid: b291af56bb6c4dd4a809b30b5840fe6c, type: 3}
+    - {fileID: 4900000, guid: eadd57d6e5aa902428708d5048df67db, type: 3}
+    - {fileID: 4900000, guid: 2da25a2aff71815439b8abce8db7bf04, type: 3}
+    - {fileID: 4900000, guid: d17eae1d5d881c5469f6f4f4a6e44494, type: 3}
+    - {fileID: 4900000, guid: c89f3483e01c03d4aa6ae2443c3af756, type: 3}
+    - {fileID: 4900000, guid: a6495ab865e64544d94c036ce4b73acd, type: 3}
+    - {fileID: 4900000, guid: 246b29ff1fe58c047a297b54342f70ee, type: 3}
+    - {fileID: 4900000, guid: 92c1c81f456952b408450ee605397119, type: 3}
+  - Folder: Stage2/RouteC_Harbour
+    Chunks:
+    - {fileID: 4900000, guid: 21dd8cc46df7f864a992f36ba78747cb, type: 3}
+    - {fileID: 4900000, guid: 5fb921244514d644ca8e608058524cd5, type: 3}
+    - {fileID: 4900000, guid: 47e4f181f2b7f224fa0b9dc16b1d614c, type: 3}
+    - {fileID: 4900000, guid: 962001aca243ca14294938d55e2646b7, type: 3}
+    - {fileID: 4900000, guid: 3149af7a4b2a3024aa4d8828ca98a14c, type: 3}
+    - {fileID: 4900000, guid: c52de3837a1a94b4f93baebe7da884d9, type: 3}
+    - {fileID: 4900000, guid: 938076ffceab24f44aef57502a2f1bc7, type: 3}
+    - {fileID: 4900000, guid: 4b148f11fbe33014180d99b612a851fe, type: 3}
+    - {fileID: 4900000, guid: 601256dc122ba0340a4a8e6ad81dbd51, type: 3}
+    - {fileID: 4900000, guid: 2502670c9cfa8234f97fc3318ac94886, type: 3}
+    - {fileID: 4900000, guid: 52aae88b029d5f1449c867c189a349a2, type: 3}
+    - {fileID: 4900000, guid: 0a5957e418de25f48a0f7464bedd72e2, type: 3}
+  - Folder: Stage2/RouteD_Ridge
+    Chunks:
+    - {fileID: 4900000, guid: eab7942019f67be4a803fb633663d4d0, type: 3}
+    - {fileID: 4900000, guid: 5bdd33532484a6c4888161451429b123, type: 3}
+    - {fileID: 4900000, guid: 0fe3ab8d3eb07c34fadbf206280523c4, type: 3}
+    - {fileID: 4900000, guid: eb54f9537f24cea47b93639e2842ba55, type: 3}
+    - {fileID: 4900000, guid: ec9704ec697c584478f3ec19d637f747, type: 3}
+    - {fileID: 4900000, guid: 2c873d32d1b75f24fab08294f5734678, type: 3}
+    - {fileID: 4900000, guid: bab459374773e324f9fe7c1443634fd8, type: 3}
+    - {fileID: 4900000, guid: 59170e82f454662458c5a73a899e186c, type: 3}
+    - {fileID: 4900000, guid: 7151f233e4cfc884ea9dc12d5e86eb77, type: 3}
+    - {fileID: 4900000, guid: 75fbe8b25e8c06446b26295ba16b8db8, type: 3}
+    - {fileID: 4900000, guid: a0645b2757270624191239f9c7dce4b4, type: 3}
+    - {fileID: 4900000, guid: dbe7f12f470a8bd468f3b0fc35d44d00, type: 3}
+  - Folder: Stage3/RouteE_Quarry
+    Chunks:
+    - {fileID: 4900000, guid: 37ba5364671a4fc88dbc70978d1be6bc, type: 3}
+    - {fileID: 4900000, guid: dd39e8034e204e1199a26cb828422a56, type: 3}
+    - {fileID: 4900000, guid: 166f13a1923b45038e1884dfbe3a5351, type: 3}
+    - {fileID: 4900000, guid: 53b162fa311242e49ab82040a04be63d, type: 3}
+    - {fileID: 4900000, guid: 53fae6fb3a2f4e94a083eabd2701b689, type: 3}
+    - {fileID: 4900000, guid: 8a82f5e9b57149198357645a917cf4c1, type: 3}
+    - {fileID: 4900000, guid: 96af8c7726bc4a489b9ef252356b89b4, type: 3}
+    - {fileID: 4900000, guid: ea33f7a6f8dd4cce9e1c6edee77eab03, type: 3}
+    - {fileID: 4900000, guid: 316e9d7ef1a44b45a5182ddba495ceda, type: 3}
+    - {fileID: 4900000, guid: 611f1c50d63241c69a83574443923ff3, type: 3}
+    - {fileID: 4900000, guid: e92942ad99fe46ed884f9e15a53c8e2b, type: 3}
+    - {fileID: 4900000, guid: 5b29a138e16741e6a9c6131f30d50324, type: 3}
+  - Folder: Stage4/RouteF_Intercity
+    Chunks:
+    - {fileID: 4900000, guid: d5d789c280af451fb9f853013ad9def8, type: 3}
+    - {fileID: 4900000, guid: 056a4739798e4c519546daf733e4e414, type: 3}
+    - {fileID: 4900000, guid: f838af48c7cf4a42b02a1ce79805e839, type: 3}
+    - {fileID: 4900000, guid: 7b8c8abbc3ba4747a73edcdc09a08be5, type: 3}
+    - {fileID: 4900000, guid: 4299a1a4614e429196bad2ad480fd9fc, type: 3}
+    - {fileID: 4900000, guid: fa06c3bb2210408c896367bff524a7a3, type: 3}
+    - {fileID: 4900000, guid: 7896ad17a61c487b980c4b6d3fe44996, type: 3}
+    - {fileID: 4900000, guid: baeeae383e064754a6cafad80a860e5a, type: 3}
+    - {fileID: 4900000, guid: 023a8c2ba9954c1aa1314cf79bbc34b8, type: 3}
+    - {fileID: 4900000, guid: 3f7eebae957f4d9eaad1f6833867f774, type: 3}
+    - {fileID: 4900000, guid: 96085815a0864bd1814dfae32c0f4856, type: 3}
+    - {fileID: 4900000, guid: 9bc2c24491b24868aefe4f877cac7d6e, type: 3}
+    - {fileID: 4900000, guid: 0fb9241b2b184ba6b81e2cbdaf8315b2, type: 3}
+    - {fileID: 4900000, guid: 7f7af3362bea4014b3fd3aa934d1c6d9, type: 3}
+    - {fileID: 4900000, guid: 1e377204065348aebde6829656cde180, type: 3}
+    - {fileID: 4900000, guid: 6a992671843b42feac95dd8f94fc7837, type: 3}
+    - {fileID: 4900000, guid: 116f0b5ad0ba40a7acb1e780e2240ab2, type: 3}
+    - {fileID: 4900000, guid: 84d79f9da8424087a6c42c6854646fe8, type: 3}
+    - {fileID: 4900000, guid: 5b4ac1401628471eb23c9c4b55246884, type: 3}
+    - {fileID: 4900000, guid: 7e59775729354d2fae057bbc1d34a841, type: 3}
   RoadMaterial: {fileID: 2100000, guid: b96ce024d8e0e8f4ca1927558332847e, type: 2}
   GroundMaterial: {fileID: 2100000, guid: e9c1162bd006bb64c9ef9d6a4d513083, type: 2}
   BusPrefab: {fileID: 9060334334170619614, guid: 9ba26f78ce70de64b82811a6838463d0, type: 3}

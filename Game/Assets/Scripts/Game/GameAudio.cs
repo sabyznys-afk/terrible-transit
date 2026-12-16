@@ -127,9 +127,13 @@ namespace TerribleTransit.Game
         // ------------------------------------------------------------ one-shots
         public int Played(GameSound sound) => _played.TryGetValue(sound, out int n) ? n : 0;
 
+        /// <summary>A sound was asked for (also when the voice limit drops it): what the captions listen to.</summary>
+        public event System.Action<GameSound> Sounded;
+
         /// <summary>Play an event sound; at a world position it is heard from there, otherwise it is flat. False when the voice limit refused it.</summary>
         public bool Play(GameSound sound, Vector3? at = null)
         {
+            Sounded?.Invoke(sound);
             var bus = sound == GameSound.UiClick ? AudioBusId.Ui : AudioBusId.Sfx;
             int id = _nextVoice++;
             if (!_limiter.TryStart(id, Priority[(int)sound], out int evicted)) return false;

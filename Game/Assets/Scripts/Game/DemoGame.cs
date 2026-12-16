@@ -6,6 +6,7 @@ using TerribleTransit.Localization;
 using TerribleTransit.Routes;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
+using TerribleTransit.UI.Runtime;
 using TerribleTransit.WN;
 using UnityEngine;
 
@@ -16,11 +17,16 @@ namespace TerribleTransit.Game
     /// as a client it only draws the ShiftView the host sends. The world is built at start from the serialized route chunks,
     /// string tables and art (assigned by TerribleTransit.Build.BuildScript.CreateDemoScene).
     /// </summary>
-    public sealed class DemoGame : MonoBehaviour
+    public sealed partial class DemoGame : MonoBehaviour
     {
         public IRouteSource Route => _route;
         public IReadOnlyList<float> Stops => _stopDistances;
         public TextAsset[] RouteChunks; public TextAsset StringsEn, StringsCs;
+        /// <summary>F06: the other language tables; each asset is named after its language.</summary>
+        public TextAsset[] StringsMore;
+        /// <summary>The other route folders of RouteIndex, offered after the lines of <see cref="RouteChunks"/>.</summary>
+        public RouteSet[] ExtraRoutes;
+        [System.Serializable] public sealed class RouteSet { public string Folder; public TextAsset[] Chunks; }
         public Material RoadMaterial, GroundMaterial;
         public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules, TownPrefabs; public GameObject BusStopPrefab; public TextAsset StreetLayout;
         public Material ToyboxSkyMaterial;
@@ -58,6 +64,15 @@ namespace TerribleTransit.Game
         public bool InDepot => Depot != null && Depot.Active;
         /// <summary>The lines of the depot, measured from the baked route chunks (see DepotCatalog).</summary>
         public IReadOnlyList<DepotRoute> Catalog { get; private set; }
+        /// <summary>Every line a crew can choose: <see cref="Catalog"/> first (same indices), then one per extra route folder.
+        /// The route index of the depot and of ShiftStartParams points into this list, which is the same on every screen.</summary>
+        public IReadOnlyList<DepotRoute> Lines { get; private set; }
+        /// <summary>F05 captions of sounds; shown when the setting is on.</summary>
+        public CaptionHud Captions { get; private set; }
+        /// <summary>Where the company is kept when <see cref="KeepProgress"/>; tests give it a folder of their own.</summary>
+        public CompanyStorage Storage { get; set; }
+        readonly List<List<ChunkData>> _roads = new List<List<ChunkData>>();
+        int _road; GameObject _street; int _depotLeftFrame = -1; GameLoop? _captionedMusic;
         /// <summary>The generated city (null when the plain street is used).</summary>
         public CityWorld City => _city;
         public int ShiftBus { get; private set; }
@@ -165,22 +180,32 @@ namespace TerribleTransit.Game
             _baked = baked.Value;
             _route = new RouteSource("downtown", _baked);
             Catalog = DepotCatalog.Routes(_baked.Select(c => c.Stops.Length).ToList());
+            BuildLines();
 
             Settings = GameSettings.Load();
             FirstPerson = !Settings.ThirdPerson;          // first person is the default for every station; camera.mode 'third' or V gives the chase view
-            KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt") && a != "-ttWeather");
-            if (KeepProgress && Company.TryParse(PlayerPrefs.GetString(CompanyKey, ""), out var saved)) Company = saved;
+            KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt") && a != "-ttWeather")
+                // a scene added on top of another one is a test run (also in the editor's test runner): no real save there
+                && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
+            // the same rule for the live systems: automated runs switch on what they test
+            BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = KeepProgress;
+            if (KeepProgress) { Storage = CompanyStorage.ForPlayer(); LoadCompany(); }
             _loc = new LocalizationService("en");
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
+            if (StringsMore != null)
+                foreach (var asset in StringsMore)
+                {
+                    if (asset == null) continue;
+                    var table = StringTable.Parse(asset.name, asset.text);
+                    if (table.IsOk) _loc.Add(table.Value); else Debug.LogError("String table " + asset.name + ": " + table.Detail);
+                }
             _loc.Language = Settings.EffectiveLanguage;
+            UiFonts.Use(Settings.EffectiveLanguage);
 
             CrewWorld = new CrewWorld(CrewLayoutJson.Parse(BusLayoutData.text));
             _own = new OwnWalk(CrewWorld);
             FindStops();
-            if (TownPrefabs != null && TownPrefabs.Length > 0)
-                _city = CityWorld.Build(_route, _stopDistances, TownPrefabs, BusStopPrefab);
-            else
-                RouteScenery.Build(_route, _stopDistances, StreetLayout.text, StreetModules, RoadMaterial, GroundMaterial);
+            BuildStreet(_route, _stopDistances);
 
             var cam = new GameObject("ChaseCamera", typeof(Camera), typeof(AudioListener)); Camera = cam.GetComponent<Camera>(); Camera.farClipPlane = FarPlaneM;
             cam.GetComponent<Camera>().allowMSAA = true;
@@ -196,6 +221,9 @@ namespace TerribleTransit.Game
             Hud.Compact = true;      // the shift panels show the next stop
             ShiftHud = ShiftHud.Create(_loc); ShiftHud.BackDriverHud(Hud);
             Audio = GameAudio.Create(transform); Audio.Apply(Settings);
+            Captions = CaptionHud.Create(key => _loc.T(key), DriverHudView.Reference); Captions.transform.SetParent(transform, false);
+            Captions.Captions.Enabled = Settings.Captions;
+            Audio.Sounded += sound => Captions.Captions.OnSound(sound.ToString(), Time.unscaledTimeAsDouble);
             SpawnBus(input: PlayerControls());
             Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
             Depot = gameObject.AddComponent<DepotController>(); Depot.Init(this, _loc);
@@ -231,8 +259,9 @@ namespace TerribleTransit.Game
             SupervisorStation = sim.AddComponent<SupervisorStation>(); SupervisorStation.Init(registry);
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
-            Shift = new DemoShift(_stopDistances); Lurch = 0f; _speed = 0f; View = new ShiftView();
+            Shift = new DemoShift(_stopDistances, archetypeCards: ArchetypeCards); Lurch = 0f; _speed = 0f; View = new ShiftView();
             Events = new ShiftEvents(ShiftSeed, _stopDistances); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
+            NewShiftSystems();
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, Me, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
@@ -272,6 +301,7 @@ namespace TerribleTransit.Game
         /// <summary>The depot closed: the shift world is shown again (a new shift replaces it at once).</summary>
         public void LeaveDepotView()
         {
+            _depotLeftFrame = Time.frameCount;      // the key that closed the depot is not a game key
             if (_world == null) return;
             _world.SetActive(true); ApplyLens(); PlaceCamera(true);
         }
@@ -279,18 +309,67 @@ namespace TerribleTransit.Game
         /// <summary>Use this bus and this line for the next shift (indices into DepotCatalog). The route is the city's road line cut to the line's chunks and stops.</summary>
         public void ApplySelection(int bus, int route)
         {
-            if (Catalog == null) return;
-            ShiftBus = Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1); ShiftRoute = Mathf.Clamp(route, 0, Catalog.Count - 1);
-            var line = Catalog[ShiftRoute]; var chunks = new List<ChunkData>(); int passed = 0;
-            for (int c = line.FirstChunk; c < line.FirstChunk + line.ChunkCount && c < _baked.Count; c++)
+            if (Lines == null) return;
+            ShiftBus = Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1); ShiftRoute = Mathf.Clamp(route, 0, Lines.Count - 1);
+            var line = Lines[ShiftRoute]; var road = _roads[line.Road]; var chunks = new List<ChunkData>(); int passed = 0;
+            if (line.Road != _road)
             {
-                var from = _baked[c];
+                // another road: the street is built along all of it (the lines of one road share one street)
+                _road = line.Road;
+                _route = new RouteSource("road-" + line.Id, road); FindStops();
+                BuildStreet(_route, _stopDistances);
+            }
+            for (int c = line.FirstChunk; c < line.FirstChunk + line.ChunkCount && c < road.Count; c++)
+            {
+                var from = road[c];
                 chunks.Add(new ChunkData { Id = from.Id, Stage = from.Stage, Points = from.Points, Stops = line.Serve(from.Stops, ref passed) });
             }
             _route = new RouteSource("downtown-" + line.Id, chunks);
             FindStops();
             _profile = HandlingProfiles.For(DepotCatalog.Buses[ShiftBus].Type);
         }
+
+        /// <summary>Choose bus and line outside the depot: the bus is put at the start of the line at once.</summary>
+        public void Select(int bus, int route) { ApplySelection(bus, route); Restart(); }
+
+        void BuildLines()
+        {
+            _roads.Clear(); _roads.Add(_baked); _road = 0;
+            var lines = new List<DepotRoute>(Catalog);
+            if (ExtraRoutes != null)
+                foreach (var set in ExtraRoutes)
+                {
+                    if (set == null || set.Chunks == null || set.Chunks.Length == 0) continue;
+                    var road = RouteBaker.BakeSpecs(set.Chunks.Where(t => t != null).OrderBy(t => t.name, System.StringComparer.Ordinal).Select(t => t.text));
+                    if (!road.IsOk) { Debug.LogError("Route " + set.Folder + " failed to bake: " + road.Detail); continue; }
+                    var line = DepotCatalog.Extra(set.Folder, _roads.Count, road.Value.Select(c => c.Stops.Length).ToList(), road.Value.Sum(c => c.Length));
+                    if (line == null) { Debug.LogError("Route " + set.Folder + " has no name in the depot"); continue; }
+                    _roads.Add(road.Value); lines.Add(line);
+                }
+            Lines = lines;
+        }
+
+        void BuildStreet(IRouteSource route, IReadOnlyList<float> stops)
+        {
+            var scene = gameObject.scene;
+            if (_street != null) { scene = _street.scene; DestroyImmediate(_street); _city = null; }
+            if (TownPrefabs != null && TownPrefabs.Length > 0)
+            {
+                _city = CityWorld.Build(route, stops, TownPrefabs, BusStopPrefab);
+                _city.Target = Camera;
+                _street = _city.gameObject;
+            }
+            else
+                _street = RouteScenery.Build(route, stops, StreetLayout.text, StreetModules, RoadMaterial, GroundMaterial);
+            // a rebuilt street goes where the old one was, not into whatever scene happens to be active
+            if (_street.scene != scene && scene.isLoaded && scene != gameObject.scene) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(_street, scene);
+        }
+
+        /// <summary>Read the company from <see cref="Storage"/> (once at start when progress is kept).</summary>
+        public void LoadCompany() { if (Storage != null) { Company = Storage.Load(); LoadWallet(); } }
+
+        /// <summary>Write the company to <see cref="Storage"/>; false when nothing was written.</summary>
+        public bool SaveCompany() => KeepProgress && Storage != null && Storage.Save(Company, WalletFields());
 
         /// <summary>The start parameters the host sent (or the host itself used): the same bus and line on every screen.</summary>
         public void ApplyShiftParams(ShiftStartParams p) => ApplySelection(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex);
@@ -317,6 +396,7 @@ namespace TerribleTransit.Game
             if (Bus != null && StationOf(Me).HasValue) TakeStationFor(Me, null);
             if (Me != me) Roster?.Remove(Me);
             Link = link; Me = me; _own.Forget();
+            if (link != null) StopDirector();
             if (link == null) return;
             _input.Adapter.LocalPlayer = me;
             Bus.GetComponent<DriverHudPresenter>().LocalPlayer = me;
@@ -363,9 +443,8 @@ namespace TerribleTransit.Game
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
             foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
-            if (RoadEvents) Events.Tick(BusDistance, speed, Shift, NavigatorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
-            Bus.Controller.Power = Shift.Mechanic.PowerFactor;
+            TickShiftSystems(Time.fixedDeltaTime, speed, b);
             StepCrew(Time.fixedDeltaTime, speed);
             if (Shift.Finished && ShiftStars == 0) BookShift();
         }
@@ -385,8 +464,8 @@ namespace TerribleTransit.Game
             ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats);
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = Company.Record(ShiftStars, ShiftCash);
-            if (!KeepProgress) return;
-            PlayerPrefs.SetString(CompanyKey, Company.Write()); PlayerPrefs.Save();
+            BookEconomy();
+            SaveCompany();
         }
 
         /// <summary>Which doors the crew can walk through right now.</summary>
@@ -434,7 +513,7 @@ namespace TerribleTransit.Game
             {
                 var move = new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
                 if (FirstPerson) move = Quaternion.Euler(0f, _lookYaw, 0f) * move;   // forward is where you look
-                input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.JoystickButton4) };
+                input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = KeyBindings.Active.Held(KeyBindings.Climb) };
             }
             if (Station == StationId.Driver) { input.MoveX = 0f; input.MoveZ = 0f; }
             return input;
@@ -764,13 +843,14 @@ namespace TerribleTransit.Game
         void Update()
         {
             UpdateCursor();
+            UpdateCaptions();
             if (Bus == null || InDepot) return;
-            if (Menu == null || !Menu.Blocking)
+            var keys = KeyBindings.Active;       // F05: every action below follows the player's key map
+            if ((Menu == null || !Menu.Blocking) && Time.frameCount != _depotLeftFrame)
             {
-                if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton0)) ToggleSeat();
+                if (keys.Down(KeyBindings.Seat)) ToggleSeat();
                 for (int i = 0; i < ShiftHud.Order.Length; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) GoToStation(ShiftHud.Order[i]);
-                if (Input.GetKeyDown(KeyCode.V)) SetFirstPerson(!FirstPerson);
-                if (Input.GetKeyDown(KeyCode.JoystickButton9)) SetFirstPerson(!FirstPerson);
+                if (keys.Down(KeyBindings.View)) SetFirstPerson(!FirstPerson);
                 if (FirstPerson)
                 {
                     // the right stick looks around (axes are in ProjectSettings/InputManager.asset); never throws if a build lacks them
@@ -783,16 +863,16 @@ namespace TerribleTransit.Game
                     _lookPitch = Mathf.Clamp(_lookPitch - Input.GetAxis("Mouse Y") * 3f, -PitchLimit, PitchLimit);
                 }
                 if (FirstPerson) ClampLook();
-                if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.JoystickButton3)) StationSecondAction();
-                if (Input.GetKeyDown(KeyCode.JoystickButton5)) GoToStation(NextStation(Station));
-                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton2)) StationAction();
-                if (Input.GetKeyDown(KeyCode.G) || Input.GetKeyDown(KeyCode.JoystickButton1)) GrabOrDropBag();
-                if (Input.GetKeyDown(KeyCode.T) || Input.GetKeyDown(KeyCode.JoystickButton8)) ThrowBag();
-                // extra station buttons (host only, see StationExtraAction): Q PA, B genre (entertainer), K rest call (supervisor)
-                if (GameKeys.Down(KeyCode.Q)) StationExtraAction(ExtraButton.Pa);
-                if (GameKeys.Down(KeyCode.B)) StationExtraAction(ExtraButton.Genre);
-                if (GameKeys.Down(KeyCode.K)) StationExtraAction(ExtraButton.Rest);
-                if (Input.GetKeyDown(KeyCode.H)) ShiftHud.ToggleHelp();
+                if (keys.Down(KeyBindings.StationSecond)) StationSecondAction();
+                if (GameKeys.Down(KeyCode.JoystickButton5)) GoToStation(NextStation(Station));
+                if (keys.Down(KeyBindings.StationAction)) StationAction();
+                if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
+                if (keys.Down(KeyBindings.Throw)) ThrowBag();
+                // extra station buttons (host only, see StationExtraAction): PA, genre (entertainer), rest call (supervisor)
+                if (keys.Down(KeyBindings.Pa)) StationExtraAction(ExtraButton.Pa);
+                if (keys.Down(KeyBindings.Genre)) StationExtraAction(ExtraButton.Genre);
+                if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
+                if (keys.Down(KeyBindings.Help)) ShiftHud.ToggleHelp();
                 if (Input.GetKeyDown(KeyCode.R) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();
             }
 
@@ -803,8 +883,21 @@ namespace TerribleTransit.Game
             _names.Clear();
             if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) _names[p.Id.Value] = p.Name;
             ShiftHud.Board = BoardText();
+            WriteEventLines();
             ShiftHud.Networked = Link != null; ShiftHud.Notice =Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
             ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
+        }
+
+        // F05: the caption setting, and the music (a loop has no "played" moment, so a change of it is captioned)
+        void UpdateCaptions()
+        {
+            if (Captions == null) return;
+            Captions.Captions.Enabled = Settings.Captions;
+            var music = Audio.MusicPlaying;
+            if (music == _captionedMusic) return;
+            _captionedMusic = music;
+            if (music == GameLoop.Radio) Captions.Captions.Push("caption.music_radio", Time.unscaledTimeAsDouble, null);
+            else if (music == GameLoop.Karaoke) Captions.Captions.Push("caption.music_karaoke", Time.unscaledTimeAsDouble, null);
         }
 
         // The bus moves in FixedUpdate (or with network messages); the picture eases between poses so it stays smooth.
@@ -883,6 +976,7 @@ namespace TerribleTransit.Game
             RideOnSprings();
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             // TODO(package C hook): once the bus driving behaviour exposes a real steering angle and gear, pass the angle here instead of the yaw-rate estimate in DemoBusArt.Alive and show the gear on the HUD.
+            BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);

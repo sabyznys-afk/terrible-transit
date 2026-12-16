@@ -28,6 +28,8 @@ namespace TerribleTransit.Game
         public int StopEvery = 1;
         public int Stops;
         public float LengthM;
+        /// <summary>Which road the line runs on: 0 is the downtown road, the others are the extra route folders.</summary>
+        public int Road;
 
         /// <summary>The stops this line serves in a chunk, given the stops that chunk has and how many the line has passed so far.</summary>
         public float[] Serve(float[] stops, ref int passed)
@@ -69,6 +71,16 @@ namespace TerribleTransit.Game
                 r.Stops = served; r.LengthM = r.ChunkCount * ChunkMeters;
             }
             return list;
+        }
+
+        /// <summary>The whole of another road as one line, or null for a folder the depot has no name for.</summary>
+        public static DepotRoute Extra(string folder, int road, IReadOnlyList<int> stopsPerChunk, float lengthM)
+        {
+            string id = folder == "Stage1/RouteB_HillRoad" ? "hill" : folder == "Stage2/RouteC_Harbour" ? "harbour" : folder == "Stage2/RouteD_Ridge" ? "ridge"
+                : folder == "Stage3/RouteE_Quarry" ? "quarry" : folder == "Stage4/RouteF_Intercity" ? "intercity" : null;
+            if (id == null || stopsPerChunk == null || stopsPerChunk.Count == 0) return null;
+            int stops = 0; foreach (var n in stopsPerChunk) stops += n;
+            return new DepotRoute { Id = id, NameKey = "depot.route." + id, NoteKey = "depot.route." + id + ".note", Road = road, ChunkCount = stopsPerChunk.Count, Stops = stops, LengthM = lengthM };
         }
 
         public static int BusIndexOf(BusType type)

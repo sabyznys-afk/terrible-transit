@@ -152,7 +152,7 @@ namespace TerribleTransit.Sim.Tests
 
         [Test] public void Autopilot_Follows_The_Curvy_Demo_Route_Centreline() => AssertAutopilotFollows(Curvy(), 12f, 0.5f, "12-chunk demo route");
         [Test] public void Autopilot_Follows_The_Sample_Chunks_Centreline() => AssertAutopilotFollows(Load("Samples"), 12f, 0.5f, "samples");
-        [TestCase("Stage1/RouteA_DowntownLoop"), TestCase("Stage1/RouteB_HillRoad"), TestCase("Stage2/RouteC_Harbour"), TestCase("Stage2/RouteD_Ridge")]
+        [TestCase("Stage1/RouteA_DowntownLoop"), TestCase("Stage1/RouteB_HillRoad"), TestCase("Stage2/RouteC_Harbour"), TestCase("Stage2/RouteD_Ridge"), TestCase("Stage4/RouteF_Intercity")]
         public void Autopilot_Follows_The_Real_Route_Data(string name) => AssertAutopilotFollows(Load(name), 8f, 1.5f, name);
 
         [Test] public void Lane_Assist_Keeps_A_Hands_Off_Player_On_The_Road_And_Steering_Overrides_It()

@@ -1,0 +1,253 @@
+using System;
+using System.Collections.Generic;
+using TerribleTransit.Contracts;
+using TerribleTransit.Economy;
+using TerribleTransit.Events;
+using TerribleTransit.Meta;
+using TerribleTransit.Sim;
+using TerribleTransit.Stations;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// The parts of a played shift that automated runs leave off unless they ask for them: breakdowns (B06), the Event Director
+    /// and its 36 events (E03/E04), the archetype Rule Cards, and the company's wallet and garage (E02/E05).
+    /// </summary>
+    public sealed partial class DemoGame
+    {
+        /// <summary>B06 damage sources (host and offline). Repairs and effects work either way.</summary>
+        public bool BreakdownsOn { get; set; }
+        /// <summary>
+        /// Offline: the Event Director runs the road instead of <see cref="ShiftEvents"/>. A network shift keeps the old road
+        /// events, because clients would need a new message to be told of director events. Needs <see cref="RoadEvents"/>.
+        /// </summary>
+        public bool DirectorEvents { get; set; }
+        /// <summary>Passengers carry their archetype's Rule Card and say its peeve when they have had enough (host and offline).</summary>
+        public bool ArchetypeCards { get; set; }
+        /// <summary>Buses have to be bought and the results show the wallet. Off: every bus is free to choose.</summary>
+        public bool ShopOpen { get; set; }
+
+        /// <summary>PROVISIONAL: the Chaos Dial (all 36 events are reachable at 0.6) and Friendly Force for one player.</summary>
+        public const float ChaosDial = 0.6f, SoloFriendlyForce = 1f;
+        /// <summary>PROVISIONAL: the crew count the director plans for when one player is alone (events need two).</summary>
+        public const int SoloEventPlayers = 2;
+        /// <summary>PROVISIONAL: share of the shift's fare the Chaos Bonus gets for one event sorted out (capped by the economy).</summary>
+        public const double BonusPerEvent = 0.1;
+        /// <summary>PROVISIONAL: seconds between two spoken peeves.</summary>
+        public const float PeeveGapSeconds = 5f;
+
+        public TransitEventDirector Director { get; private set; }
+        public EventRunner Runner { get; private set; }
+        public Breakdowns Wear { get; private set; }
+        public CompanyEconomy Economy { get; private set; } = new CompanyEconomy();
+        public Garage Shop { get; private set; } = new Garage();
+
+        const string EconomyField = "economy", GarageField = "garage";
+        const char SavedBreak = '\u001f';          // save values are single lines
+        bool _economyUnreadable, _garageUnreadable, _directorDone;
+        StationShiftWorld _eventWorld;
+        readonly ChaosBonus _bonus = new ChaosBonus();
+        string _shiftId; float _nextPeeve; byte _seenBroken;
+
+        /// <summary>Called by SpawnBus: a new bus, a new shift.</summary>
+        void NewShiftSystems()
+        {
+            _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); _directorDone = false; _seenBroken = 0;
+            ShiftHud.EventLines.Clear(); ShiftHud.Extra = "";
+            float length = 0f; for (int c = 0; c < _route.ChunkCount; c++) length += _route.GetChunk(c).Value.LengthMeters;
+            Wear = new Breakdowns(Shift.Damage, ShiftSeed, length);
+            var specs = EventCatalog.All();
+            Director = new TransitEventDirector();
+            Director.RegisterDefinitions(EventCatalog.Definitions(specs));
+            var shift = Shift;
+            _eventWorld = new StationShiftWorld(shift.Roof, shift.Mechanic, shift.Door, shift.Conductor, shift.Entertainer, shift.Sim,
+                id => !OperatorOf(id).IsNone, (n, rng) => shift.AddCrowdAt(shift.NextStop, n, rng));
+            Runner = new EventRunner(Director, specs, _eventWorld);
+            Runner.Told += OnEventTold;
+            Runner.Ended += OnEventEnded;
+            _nextPeeve = 0f;
+            if (ArchetypeCards) shift.Sim.Escalated += OnEscalated;
+        }
+
+        /// <summary>Host and offline, every physics step: events, breakdowns and what they do to the driving.</summary>
+        void TickShiftSystems(float dt, float speed, BusRouteFollower b)
+        {
+            if (RoadEvents)
+            {
+                if (DirectorEvents && Link == null) TickDirector(dt, speed, b);
+                else Events.Tick(BusDistance, speed, Shift, NavigatorStation.IsManned);
+            }
+            if (BreakdownsOn)
+            {
+                Wear.Tick(dt, BusDistance, b.LocalAcceleration.Z, b.EdgeContact, b.LateralOffsetM < 0f ? -1 : 1, Shift.Door.State);
+                Shift.Mechanic.FeedDamage(Shift.Damage, dt, Bus.Controller.Drive);
+            }
+            var mods = Shift.Damage.Modifiers;
+            Bus.Controller.Power = Shift.Mechanic.CombinedPowerFactor(Shift.Damage);
+            b.MaxBrakeMps2 = Bus.Controller.Profile.MaxBrakeMps2 * mods.BrakeFactor;
+            Bus.Controller.SteerBias = mods.SteeringBias;
+            AnnounceBreakdowns();
+        }
+
+        void AnnounceBreakdowns()
+        {
+            byte now = Shift.BrokenMask;
+            if (now == _seenBroken) return;
+            for (int i = 0; i < ShiftHud.SystemKeys.Length; i++)
+                if ((now & (1 << i)) != 0 && (_seenBroken & (1 << i)) == 0) Tell("game.break." + ShiftHud.SystemKeys[i], GameSound.RoadHit);
+            if ((_seenBroken & ~now) != 0) Tell("game.break.fixed", GameSound.StopChime);
+            _seenBroken = now;
+        }
+
+        // a notice, a sound and a caption
+        void Tell(string key, GameSound sound)
+        {
+            Announce(key, sound);
+            Captions?.Captions.Push(key, Time.unscaledTimeAsDouble, null);
+        }
+
+        void TickDirector(float dt, float speed, BusRouteFollower b)
+        {
+            if (Shift.Finished) { StopDirector(); return; }
+            if (_directorDone) return;
+            if (!Director.ShiftActive)
+            {
+                var begun = Director.BeginShift(new ShiftParams
+                {
+                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = ChaosDial, FriendlyForce = SoloFriendlyForce,
+                    PlayerCount = SoloEventPlayers, Stage = Company.Stage + 1, PassengerCount = Shift.Aboard,
+                    ShiftSeconds = _stopDistances[_stopDistances.Count - 1] / 8f
+                });
+                if (!begun.IsOk) { _directorDone = true; Debug.LogError("Event director did not start: " + begun.Detail); return; }
+            }
+            var acc = b.LocalAcceleration;
+            _eventWorld.SpeedMps = speed; _eventWorld.BusDistanceM = BusDistance;
+            _eventWorld.LurchMps2 = Mathf.Sqrt(acc.X * acc.X + acc.Z * acc.Z);
+            Runner.Tick(dt);
+        }
+
+        /// <summary>End of the shift, or a network session took over: whatever is running is undone.</summary>
+        void StopDirector()
+        {
+            if (_directorDone || Runner == null) return;
+            _directorDone = true;
+            Runner.AbortAll(); Director.EndShift();
+            ShiftHud.EventLines.Clear();
+        }
+
+        void OnEventTold(RunningEvent e) => Tell(e.Spec.TellKey, GameSound.RoadWarn);
+
+        void OnEventEnded(RunningEvent e)
+        {
+            if (e.Result != EventResult.Resolved && e.Result != EventResult.Failed) return;
+            bool won = e.Result == EventResult.Resolved;
+            Notice = string.Format(_loc.T(won ? EventSpec.ResolvedKey : EventSpec.FailedKey), _loc.T(e.Spec.NameKey)); _noticeFor = NoticeSeconds;
+            Audio.Play(won ? GameSound.StopChime : GameSound.Bump);
+            if (won) _bonus.Add(e.Spec.Id, BonusPerEvent);
+            else if (e.Spec.FailJoltMps2 > 0f)
+            {
+                Suspension.PitchRate += 8f; Suspension.RollRate += 5f;
+                if (BreakdownsOn) Shift.Damage.Pothole(1f, e.InstanceId % 2 == 0 ? -1 : 1);
+            }
+        }
+
+        /// <summary>The running events as HUD lines (rewritten with the rest of the HUD text).</summary>
+        void WriteEventLines()
+        {
+            ShiftHud.EventLines.Clear();
+            if (Replica || Runner == null) return;
+            foreach (var e in Runner.Running)
+                ShiftHud.EventLines.Add(string.Format(_loc.T("evt.hud.running"), _loc.T(e.Spec.NameKey), Mathf.CeilToInt(e.SecondsLeft), _loc.T(e.Spec.TellKey)));
+        }
+
+        void OnEscalated(int id, TerribleTransit.Passengers.EscalationAction action)
+        {
+            if (Time.time < _nextPeeve) return;
+            foreach (var a in Shift.Sim.Agents)
+                if (a.Id == id)
+                {
+                    _nextPeeve = Time.time + PeeveGapSeconds;
+                    string key = "card." + a.ArchetypeId + ".peeve";
+                    Notice = _loc.T(key); _noticeFor = NoticeSeconds;
+                    Captions?.Captions.Push(key, Time.unscaledTimeAsDouble, null);
+                    return;
+                }
+        }
+
+        // ------------------------------------------------------------ E02 / E05 wallet and garage
+        /// <summary>Book a finished shift into the wallet: cash plus Chaos Bonus, reputation, stars and rank.</summary>
+        void BookEconomy()
+        {
+            double before = Economy.Get(Currency.Cash);
+            Economy.AwardFare("shift:" + _shiftId, ShiftCash, _bonus.For(ShiftCash));
+            Economy.Award("rep:" + _shiftId, Currency.Reputation, Ranks.ReputationForShift(ShiftStars));
+            Economy.RecordStars(_shiftId, ShiftStars);
+            Economy.Rank = Ranks.For(Economy.Get(Currency.Reputation));
+            if (!ShopOpen) return;
+            double bonus = Economy.Get(Currency.Cash) - before - ShiftCash;
+            ShiftHud.Extra = string.Format(_loc.T("game.result.wallet"), Math.Round(Economy.Get(Currency.Cash)), Math.Round(bonus), Economy.StarsRolling.ToString("0.0")) + "\n" + RankLine();
+        }
+
+        string RankLine() => string.Format(_loc.T("game.result.rank"), Economy.Rank, _loc.T(Ranks.NameKey(Economy.Rank)), Math.Round(Economy.Get(Currency.Reputation)));
+
+        static ShopItem ShopItemFor(int bus)
+        {
+            var type = DepotCatalog.Buses[Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1)].Type;
+            foreach (var item in Garage.Buses) if (item.Bus == type) return item;
+            return null;
+        }
+
+        /// <summary>What to add to a bus's name in the garage and the bus bay: its price or what unlocks it; empty when owned.</summary>
+        public string BusTag(int bus)
+        {
+            var item = ShopItemFor(bus);
+            if (!ShopOpen || _garageUnreadable || item == null || Shop.Owns(item.Id)) return "";
+            if (Company.Stage < item.MinStage || Economy.Rank < item.MinRank) return string.Format(_loc.T("garage.locked"), item.MinStage + 1, item.MinRank);
+            return string.Format(_loc.T("garage.buy"), Math.Round(item.Price));
+        }
+
+        /// <summary>Wallet, rank and the best contract tier open, for the garage pages; empty while the shop is shut.</summary>
+        public string GarageSummary()
+        {
+            if (!ShopOpen) return "";
+            var tier = ContractTier.Tier1;
+            foreach (var t in new[] { ContractTier.Tier2, ContractTier.Endgame }) if (ContractTiers.IsOpen(t, Company.Stage, Economy.Rank)) tier = t;
+            return string.Format(_loc.T("game.garage.wallet"), Math.Round(Economy.Get(Currency.Cash))) + "\n" + RankLine() + "\n" + _loc.T(ContractTiers.NameKey(tier));
+        }
+
+        /// <summary>Choosing a bus: buys it first when the shop is open and it is not owned. Null when it may be used, else why not.</summary>
+        public string TryTakeBus(int bus)
+        {
+            var item = ShopItemFor(bus);
+            // a garage this build cannot read is never written, so nothing may be bought from the wallet: it would be paid for and lost
+            if (!ShopOpen || _garageUnreadable || item == null) return null;
+            if (!Shop.Owns(item.Id))
+            {
+                var bought = Shop.Buy(item.Id, Economy, Company.Stage, Economy.Rank);
+                if (!bought.IsOk) return bought.Detail == "locked" ? BusTag(bus) : _loc.T("garage.insufficient");
+            }
+            Shop.Select(item.Bus.Value);
+            SaveCompany();
+            return null;
+        }
+
+        void LoadWallet()
+        {
+            string money = Storage.Get(EconomyField), garage = Storage.Get(GarageField);
+            _economyUnreadable = _garageUnreadable = false;
+            Economy = new CompanyEconomy(); Shop = new Garage();
+            if (money != null) { if (CompanyEconomy.TryParse(money.Replace(SavedBreak, '\n'), out var e)) Economy = e; else _economyUnreadable = true; }
+            if (garage != null) { if (Garage.TryParse(garage.Replace(SavedBreak, '\n'), out var g)) Shop = g; else _garageUnreadable = true; }
+        }
+
+        // a field this build cannot read is left as it is in the file
+        Dictionary<string, string> WalletFields()
+        {
+            var more = new Dictionary<string, string>();
+            if (!_economyUnreadable) more[EconomyField] = Economy.Write().Replace('\n', SavedBreak);
+            if (!_garageUnreadable) more[GarageField] = Shop.Write().Replace('\n', SavedBreak);
+            return more;
+        }
+    }
+}

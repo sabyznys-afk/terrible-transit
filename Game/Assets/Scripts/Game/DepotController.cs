@@ -68,7 +68,12 @@ namespace TerribleTransit.Game
             if (!Enabled) return;
             Begin(DemoGame.LocalPlayer.Value);
             State.Add(Me, true);
+            ChooseCurrent();
         }
+
+        // what was chosen in the menu or driven last is what the boards show
+        // (a bus another host drove us in is not ours: an unowned one falls back to the starter bus)
+        void ChooseCurrent() { State.SelectBus(Me, Game.BusTag(Game.ShiftBus).Length == 0 ? Game.ShiftBus : 0); State.SelectRoute(Me, Game.ShiftRoute); }
 
         /// <summary>The session reached its lobby: everybody stands in the yard. The host's roster is the depot's roster.</summary>
         public void EnterSession(SessionService session)
@@ -76,14 +81,14 @@ namespace TerribleTransit.Game
             if (!Enabled || session == null || Active) return;
             Begin(session.LocalPlayer.Value);
             Link = new DepotLink(session, State, World);
-            if (session.IsHost) { State.Add(Me, true); }
+            if (session.IsHost) { State.Add(Me, true); ChooseCurrent(); }
         }
 
         void Begin(ulong me)
         {
             if (Active) Exit();
             Me = me;
-            State = new DepotState(DepotCatalog.Buses, Game.Catalog);
+            State = new DepotState(DepotCatalog.Buses, Game.Lines);
             BuildScene();
             var spawn = World.Spawn(0);
             _local = new DepotBody { X = spawn.x, Z = spawn.z, Yaw = 0f };
@@ -136,14 +141,19 @@ namespace TerribleTransit.Game
         // ------------------------------------------------------------ the hall
         void BuildScene()
         {
-            if (_root != null) return;
+            if (_root != null && _builtLanguage == _loc.Language) return;
+            if (_root != null) { DestroyImmediate(_root.gameObject); _routeText = null; }      // the signs are written once: rebuild in the new language
+            _builtLanguage = _loc.Language;
             World = DepotHall.Plan(DepotCatalog.Buses);
             _root = new GameObject("DepotYard").transform; _root.SetParent(transform, false);
             Hall = new DepotHall();
             Hall.Build(_root, DepotCatalog.Buses, Game.RoadMaterial, Game.BusPrefab, T);
             _routeText = Hall.RouteText; _busText = Hall.BusText; _dispatchText = Hall.DispatchText; _crewText = Hall.CrewText;
+            UiFonts.Apply(_root);
             _root.gameObject.SetActive(false);
         }
+
+        string _builtLanguage;
 
         void OnDestroy()
         {
@@ -198,25 +208,25 @@ namespace TerribleTransit.Game
 
             Screen.Tick(dt);
             if (World.TryNearest(_local.X, _local.Z, out var spot)) Near = spot; else Near = null;
-            Screen.SetPrompt(Near.HasValue && Walking ? "[E]  " + T(PromptKey(Near.Value.Kind)) : null);
+            Screen.SetPrompt(Near.HasValue && Walking ? "[" + KeyBindings.KeyName(KeyBindings.Active.Primary(KeyBindings.Seat)) + "]  " + T(PromptKey(Near.Value.Kind)) : null);
 
             if (Screen.Modal) { ModalKeys(dt); }
             else
             {
-                if (Near.HasValue && Walking && Pressed(KeyCode.E, KeyCode.Return, KeyCode.JoystickButton0)) Open(Near.Value.Kind);
+                if (Near.HasValue && Walking && Pressed(KeyBindings.Active.Primary(KeyBindings.Seat), KeyBindings.Active.Secondary(KeyBindings.Seat), KeyCode.Return, KeyCode.JoystickButton0)) Open(Near.Value.Kind);
                 else if (Walking && (GameKeys.Down(KeyCode.Escape) || GameKeys.Down(KeyCode.N) || GameKeys.Down(KeyCode.JoystickButton7))) Game.Menu.OpenOverDepot();
             }
             _infoTimer -= Time.unscaledDeltaTime;
             if (_infoTimer <= 0f) { _infoTimer = 0.2f; Screen.SetInfo(InfoText()); }
         }
 
-        static bool Pressed(params KeyCode[] keys) { foreach (var k in keys) if (Input.GetKeyDown(k)) return true; return false; }
+        static bool Pressed(params KeyCode[] keys) { foreach (var k in keys) if (GameKeys.Down(k)) return true; return false; }
 
         float _axisHeld;
         void ModalKeys(float dt)
         {
             float v = Input.GetAxisRaw("Vertical");
-            bool up = Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W), down = Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S);
+            bool up = GameKeys.Down(KeyCode.UpArrow) || GameKeys.Down(KeyCode.W), down = GameKeys.Down(KeyCode.DownArrow) || GameKeys.Down(KeyCode.S);
             if (Mathf.Abs(v) > 0.6f) { if (_axisHeld == 0f) { if (v > 0) up = true; else down = true; } _axisHeld = v; } else _axisHeld = 0f;
             if (up) Screen.Move(-1);
             if (down) Screen.Move(1);
@@ -290,11 +300,18 @@ namespace TerribleTransit.Game
                     for (int i = 0; i < State.Buses.Count; i++)
                     {
                         int at = i; var b = State.Buses[i];
+                        string tag = Game.BusTag(i), shop = Game.GarageSummary();
                         items.Add(new DepotScreen.Item
                         {
-                            Label = T(b.NameKey) + (b.Placeholder ? " *" : "") + (State.Bus == i ? "   " + T("depot.chosen") : ""),
-                            Detail = T(b.NoteKey) + (b.Placeholder ? "\n\n" + T("depot.placeholder.long") : "") + (host ? "" : "\n\n" + T("depot.host_only")),
-                            Chosen = State.Bus == i, Do = () => Choose(() => State.SelectBus(Me, at))
+                            Label = T(b.NameKey) + (b.Placeholder ? " *" : "") + (State.Bus == i ? "   " + T("depot.chosen") : tag.Length > 0 ? "   " + tag : ""),
+                            Detail = T(b.NoteKey) + (b.Placeholder ? "\n\n" + T("depot.placeholder.long") : "") + (shop.Length > 0 ? "\n\n" + shop : "") + (host ? "" : "\n\n" + T("depot.host_only")),
+                            Chosen = State.Bus == i, Do = () =>
+                            {
+                                // only the host buys; a client is told so by Choose
+                                string refused = State.IsHost(Me) ? Game.TryTakeBus(at) : null;
+                                if (refused != null) { Screen.Say(refused); return false; }
+                                return Choose(() => State.SelectBus(Me, at));
+                            }
                         });
                     }
                     break;

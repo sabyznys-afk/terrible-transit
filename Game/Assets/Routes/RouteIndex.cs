@@ -17,6 +17,7 @@ namespace TerribleTransit.Routes
             new Entry("Stage2/RouteC_Harbour", 2),
             new Entry("Stage2/RouteD_Ridge", 2),
             new Entry("Stage3/RouteE_Quarry", 3),
+            new Entry("Stage4/RouteF_Intercity", 4),
         };
 
         public static IEnumerable<Entry> ForStage(int stage) { foreach (var e in All) if (e.Stage == stage) yield return e; }

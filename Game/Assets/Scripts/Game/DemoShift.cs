@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TerribleTransit.Contracts;
 using TerribleTransit.Passengers;
+using TerribleTransit.Sim;
 using TerribleTransit.Stations;
 
 namespace TerribleTransit.Game
@@ -68,6 +69,13 @@ namespace TerribleTransit.Game
         public int Unstrapped { get { int n = 0; foreach (var l in Roof.Items) if (!l.Strapped) n++; return n; } }
 
         public MechanicLogic Mechanic { get; } = new MechanicLogic();
+        /// <summary>B06: what is broken on the bus. Its sources live in <see cref="Breakdowns"/>; the Mechanic repairs it.</summary>
+        public BusDamage Damage { get; } = new BusDamage();
+        /// <summary>Unmanned: Clunky Auto repairs one failure after this many seconds standing still (added up). PROVISIONAL.</summary>
+        public const float AutoDamageRepairSec = 20f;
+        /// <summary>Mood lost per second by everyone aboard while the lights are out. PROVISIONAL.</summary>
+        public const float DarkMoodPerSec = 0.004f;
+        float _damageTimer; readonly bool _archetypeCards;
         public EntertainerLogic Entertainer { get; } = new EntertainerLogic();
         public bool MechanicManned, EntertainerManned;
         /// <summary>How hard the engine is being pushed, 0..1.</summary>
@@ -96,8 +104,9 @@ namespace TerribleTransit.Game
         public int Aboard { get { int n = 0; foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) n++; return n; } }
         public int Angry { get { int n = 0; foreach (var a in Sim.Agents) if (a.State == PassengerState.Agitated) n++; return n; } }
 
-        public DemoShift(IReadOnlyList<float> stopDistances, ulong seed = 1)
+        public DemoShift(IReadOnlyList<float> stopDistances, ulong seed = 1, bool archetypeCards = false)
         {
+            _archetypeCards = archetypeCards;
             if (stopDistances == null || stopDistances.Count == 0) throw new ArgumentException("a shift needs stops", nameof(stopDistances));
             _stops = new float[stopDistances.Count]; for (int i = 0; i < _stops.Length; i++) _stops[i] = stopDistances[i];
             Array.Sort(_stops);
@@ -124,13 +133,20 @@ namespace TerribleTransit.Game
                 for (int k = 0; k < n; k++)
                 {
                     string arch = ids[Math.Min(ids.Count - 1, (int)(_rng.NextFloat() * ids.Count))];
-                    var card = new RuleCardData { CardId = "demo" + next, ArchetypeId = arch };
-                    card.PeeveAny.Add(new Condition("bus.speed", CompareOp.Gt, PeeveSpeedMps));
-                    card.PeeveAny.Add(new Condition("bus.lurch", CompareOp.Gt, PeeveLurchMps2));
-                    _waiting[s].Add(new PassengerAgent(next++, arch, card));
+                    _waiting[s].Add(new PassengerAgent(next, arch, Card(arch, next)));
+                    next++;
                 }
             }
             _nextId = next;
+        }
+
+        // the archetype's own card (live game) plus the two peeves every demo passenger has
+        RuleCardData Card(string arch, int id)
+        {
+            var card = (_archetypeCards ? ArchetypeRuleCards.Create(arch, "demo" + id) : null) ?? new RuleCardData { CardId = "demo" + id, ArchetypeId = arch };
+            card.PeeveAny.Add(new Condition("bus.speed", CompareOp.Gt, PeeveSpeedMps));
+            card.PeeveAny.Add(new Condition("bus.lurch", CompareOp.Gt, PeeveLurchMps2));
+            return card;
         }
 
         /// <summary>A crowd turns up at a stop that has not been served yet (a route event). Uses the caller's random numbers so the shift's own sequence is not disturbed. Returns how many were added.</summary>
@@ -141,10 +157,8 @@ namespace TerribleTransit.Game
             for (int k = 0; k < count; k++)
             {
                 string arch = ids[Math.Min(ids.Count - 1, (int)(rng.NextFloat() * ids.Count))];
-                var card = new RuleCardData { CardId = "demo" + _nextId, ArchetypeId = arch };
-                card.PeeveAny.Add(new Condition("bus.speed", CompareOp.Gt, PeeveSpeedMps));
-                card.PeeveAny.Add(new Condition("bus.lurch", CompareOp.Gt, PeeveLurchMps2));
-                _waiting[stop].Add(new PassengerAgent(_nextId++, arch, card));
+                _waiting[stop].Add(new PassengerAgent(_nextId, arch, Card(arch, _nextId)));
+                _nextId++;
             }
             return count;
         }
@@ -166,10 +180,24 @@ namespace TerribleTransit.Game
         public Result MechanicAction(float speedMps)
         {
             if (Mechanic.FuseBlown) return Mechanic.ReplaceFuse();
+            if (Damage.AnyFailed && Math.Abs(speedMps) <= BusDamage.RepairMaxSpeedMps) return Mechanic.RepairSystem(Damage, FirstFailed(), speedMps);
             if (Mechanic.Heat > CoolAbove) return Mechanic.Cool(CoolAmount);
             if (Mechanic.TyreHealth < ServiceBelow) return Mechanic.ReplaceTyre(speedMps);
             if (Mechanic.Fuel < ServiceBelow) return Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+            if (Damage.AnyFailed) return Result.Fail(ErrorCode.Denied, "bus moving");
             return Result.Fail(ErrorCode.InvalidState, "nothing to fix");
+        }
+
+        BusSystem FirstFailed()
+        {
+            for (int i = 0; i < BusDamage.SystemCount; i++) if (Damage.IsFailed((BusSystem)i)) return (BusSystem)i;
+            return BusSystem.Engine;
+        }
+
+        /// <summary>One bit per failed <see cref="BusSystem"/>.</summary>
+        public byte BrokenMask
+        {
+            get { int m = 0; for (int i = 0; i < BusDamage.SystemCount; i++) if (Damage.IsFailed((BusSystem)i)) m |= 1 << i; return (byte)m; }
         }
 
         /// <summary>The manned entertainer's button: off, radio, karaoke, off...</summary>
@@ -199,6 +227,8 @@ namespace TerribleTransit.Game
         void TickMechanic(float dt, float speedMps)
         {
             Mechanic.Update(dt, speedMps, Throttle01, MechanicManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
+            if (MechanicManned || !Damage.AnyFailed) _damageTimer = 0f;
+            else if (speedMps <= BusDamage.RepairMaxSpeedMps && (_damageTimer += dt) >= AutoDamageRepairSec) { _damageTimer = 0f; Damage.Repair(FirstFailed(), speedMps); }
             bool broken = Mechanic.FuseBlown || Mechanic.OutOfFuel || Mechanic.TyreFlat;
             if (MechanicManned || !broken) { _repairTimer = 0f; return; }
             _repairTimer += dt;
@@ -303,6 +333,7 @@ namespace TerribleTransit.Game
                 if (wanted && Door.State == DoorState.Closed) Door.Open(speedMps);
                 else if (!wanted && Door.State == DoorState.Open) Door.Close();
             }
+            Door.Stuck = Damage.IsFailed(BusSystem.Door);
             Door.Update(dt, _pending.Count > 0, doorEfficiency);
 
             if (Door.State == DoorState.Open && DockedStop >= 0)
@@ -330,7 +361,9 @@ namespace TerribleTransit.Game
             _world["bus.speed"] = speedMps;
             var acc = bus != null ? bus.LocalAcceleration : default;
             _world["bus.lurch"] = (float)Math.Sqrt(acc.X * acc.X + acc.Z * acc.Z);
+            _world["bus.door_jammed"] = Door.State == DoorState.Jammed || Door.Stuck ? 1f : 0f;
             Sim.Step(dt, _world, bus);
+            if (Damage.IsFailed(BusSystem.Lights)) { var dark = Sim.Agents; for (int i = 0; i < dark.Count; i++) Sim.AdjustMood(dark[i].Id, -DarkMoodPerSec * dt); }
             TickRoofAndSupervisor(dt, _world["bus.lurch"]);
         }
 

@@ -98,12 +98,14 @@ namespace TerribleTransit.Stations
         public const float MoveSeconds = 1.5f, MaxOpenSpeedMps = 1.0f, UnjamManned = 2f, UnjamAuto = 5f;
         public DoorState State { get; private set; } = DoorState.Closed; public bool RampDeployed { get; private set; } public float JamTimer { get; private set; }
         float _t; public int JamCount { get; private set; }
-        public Result Open(float busSpeedMps) { if (State == DoorState.Jammed) return Result.Fail(ErrorCode.InvalidState, "jammed"); if (!(busSpeedMps <= MaxOpenSpeedMps)) return Result.Fail(ErrorCode.Denied, "bus moving"); if (State == DoorState.Open || State == DoorState.Opening) return Result.Ok; State = DoorState.Opening; _t = 0; return Result.Ok; }
-        public Result Close() { if (State == DoorState.Jammed) return Result.Fail(ErrorCode.InvalidState, "jammed"); if (RampDeployed) return Result.Fail(ErrorCode.Denied, "ramp out"); if (State == DoorState.Closed || State == DoorState.Closing) return Result.Ok; State = DoorState.Closing; _t = 0; return Result.Ok; }
+        /// <summary>The mechanism is broken (bus damage): it neither opens nor closes until it is cleared.</summary>
+        public bool Stuck { get; set; }
+        public Result Open(float busSpeedMps) { if (Stuck) return Result.Fail(ErrorCode.InvalidState, "stuck"); if (State == DoorState.Jammed) return Result.Fail(ErrorCode.InvalidState, "jammed"); if (!(busSpeedMps <= MaxOpenSpeedMps)) return Result.Fail(ErrorCode.Denied, "bus moving"); if (State == DoorState.Open || State == DoorState.Opening) return Result.Ok; State = DoorState.Opening; _t = 0; return Result.Ok; }
+        public Result Close() { if (Stuck) return Result.Fail(ErrorCode.InvalidState, "stuck"); if (State == DoorState.Jammed) return Result.Fail(ErrorCode.InvalidState, "jammed"); if (RampDeployed) return Result.Fail(ErrorCode.Denied, "ramp out"); if (State == DoorState.Closed || State == DoorState.Closing) return Result.Ok; State = DoorState.Closing; _t = 0; return Result.Ok; }
         public Result SetRamp(bool deploy, float busSpeedMps) { if (deploy) { if (State != DoorState.Open) return Result.Fail(ErrorCode.InvalidState, "door not open"); if (!(busSpeedMps <= MaxOpenSpeedMps)) return Result.Fail(ErrorCode.Denied, "bus moving"); } RampDeployed = deploy; return Result.Ok; }
         public void Update(float dt, bool obstruction, float efficiency)
         {
-            if (!(dt > 0f)) return;
+            if (!(dt > 0f) || Stuck) return;
             switch (State)
             {
                 case DoorState.Opening: _t += dt; if (_t >= MoveSeconds) State = DoorState.Open; break;

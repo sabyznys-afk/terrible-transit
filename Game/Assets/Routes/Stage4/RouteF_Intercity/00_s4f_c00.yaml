@@ -1,0 +1,8 @@
+# Stage 4, RouteF_Intercity, chunk 0 (authored by Tools/Routes/author_stage4_route.py for K05; PROVISIONAL; edit freely)
+id: s4f_c00
+stage: 4
+start: [0, 0, 0]
+heading_degrees: 0
+generate:
+  kind: straight
+stops: [0.6]

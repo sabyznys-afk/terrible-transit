@@ -1,0 +1,22 @@
+# Spawn table for s4f_c16 (K05, authored by script; PROVISIONAL). Positions: t along chunk, lateral metres (+ = right).
+chunk: s4f_c16
+half_width: 8
+road_half_width: 4
+lane_center: 0
+lane_half_width: 1.75
+collision: [0, 150]
+dressing: [0.3, -7.5, greenery]
+dressing: [0.7, 7.5, fence]
+spawns:
+  - {kind: stop, t: 0.500, lateral: 5.50, radius: 1.50, asset: stop_shelter}
+  - {kind: pedestrian, t: 0.460, lateral: 6.30, radius: 0.50, asset: ped_tourist}
+  - {kind: pedestrian, t: 0.540, lateral: 5.20, radius: 0.50, asset: ped_dockworker}
+  - {kind: obstacle, t: 0.200, lateral: -3.20, radius: 1.00, asset: car_parked}
+  - {kind: obstacle, t: 0.450, lateral: 3.20, radius: 1.00, asset: van_parked}
+  - {kind: obstacle, t: 0.850, lateral: -3.20, radius: 1.00, asset: crate_stack}
+  - {kind: hazard, t: 0.150, lateral: 0.60, radius: 0.60, asset: pothole}
+  - {kind: hazard, t: 0.350, lateral: -0.60, radius: 0.60, asset: puddle}
+  - {kind: hazard, t: 0.550, lateral: 0.60, radius: 0.60, asset: oil_slick}
+  - {kind: hazard, t: 0.950, lateral: -0.60, radius: 0.60, asset: pothole}
+  - {kind: prop, t: 0.100, lateral: -6.80, radius: 0.30, asset: tree_roadside}
+  - {kind: prop, t: 0.900, lateral: -6.80, radius: 0.30, asset: lamp_post}

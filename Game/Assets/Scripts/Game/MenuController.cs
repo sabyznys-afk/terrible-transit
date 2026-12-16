@@ -56,6 +56,8 @@ namespace TerribleTransit.Game
         readonly List<Row> _rows = new List<Row>();
         int _closedFrame = -1, _openedFrame = -1; float _refresh; bool _froze, _unattended, _dirty = true;
 
+        List<MenuFlow.Item> _joinDefaults, _resultsDefaults; MenuFlow.Item _endShift;
+
         sealed class Row { public MenuFlow.Item Item; public GameObject Go; public Image Back, Mark; public Text Label, Number; }
 
         /// <summary>Keyboard and gamepad through the legacy input manager, as the menu's UiInput wants them.</summary>
@@ -81,6 +83,11 @@ namespace TerribleTransit.Game
             // automated runs (tests, network check, measurement) go straight into the game
             _unattended = Application.isBatchMode || Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt"));
             Flow = new MenuFlow();
+            _joinDefaults = Flow.ItemsOf(Screen.Join).ToList();
+            _resultsDefaults = Flow.ItemsOf(Screen.Results).ToList();
+            _endShift = Flow.ItemsOf(Screen.InShift).First(i => i.Id == "end");
+            ShowResultsAfterShift = !_unattended;
+            Build();
             Shape();
             Flow.ScreenChanged += OnScreen;
             Flow.Command += OnCommand;
@@ -88,7 +95,6 @@ namespace TerribleTransit.Game
             _game.Net.Left += OnLeft;
             _game.Net.Closing += () => { Bridge?.Dispose(); Bridge = null; };
             _game.Net.Polled += () => Bridge?.Tick();
-            Build();
             ApplySettings();
             if (_unattended) Flow.ShowFromSession(Screen.InShift);
         }
@@ -108,10 +114,12 @@ namespace TerribleTransit.Game
                 MenuFlow.A("solo", "menu.title.solo", () => { _game.Restart(); Paused = false; Flow.ShowFromSession(Screen.InShift); _game.Depot.EnterSolo(); }),
                 MenuFlow.A("host", "menu.title.host", () => _game.Net.Host(NetPlay.LocalAddress(), NetPlay.DefaultPort, s.Name)),
                 MenuFlow.I("join", "menu.title.join", Screen.Join),
+                MenuFlow.I("garage", "menu.title.garage", Screen.Garage),
+                MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect),
                 MenuFlow.I("settings", "menu.title.settings", Screen.Settings),
                 MenuFlow.I("quit", "menu.title.quit", Screen.Quit));
             Flow.Define(Screen.Settings,
-                MenuFlow.A("language", "menu.settings.language", () => Change(() => s.Language = s.EffectiveLanguage == "cs" ? "en" : "cs")),
+                MenuFlow.A("language", "menu.settings.language", () => Change(() => s.Language = GameSettings.NextLanguage(s.EffectiveLanguage))),
                 MenuFlow.A("fullscreen", "menu.settings.fullscreen", () => Change(() => s.Fullscreen = !s.Fullscreen)),
                 MenuFlow.A("vsync", "menu.settings.vsync", () => Change(() => s.VSync = !s.VSync)),
                 MenuFlow.I("audio", "menu.settings.audio", Screen.SettingsAudio),
@@ -138,8 +146,93 @@ namespace TerribleTransit.Game
             binds.Add(MenuFlow.A("bind.reset", "controls.reset", () => Change(() => { s.Bindings.ResetToDefaults(); _bindStatus = T("controls.reset_done"); })));
             binds.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.SettingsControls, binds.ToArray());
+            var buses = new List<MenuFlow.Item>();
+            for (int i = 0; i < DepotCatalog.Buses.Count; i++) { int at = i; buses.Add(MenuFlow.A("bus." + i, DepotCatalog.Buses[i].NameKey, () => ChooseBus(at), true)); }
+            buses.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.Garage, buses.ToArray());
+            var lines = new List<MenuFlow.Item>();
+            for (int i = 0; i < _game.Lines.Count; i++) { int at = i; lines.Add(MenuFlow.A("line." + i, _game.Lines[i].NameKey, () => Choose(ChosenBus, at), true)); }
+            lines.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.RouteSelect, lines.ToArray());
+            ShapeJoin(false);
+            ShapeResults(false);
             ShapeHostLost();
             ShapeShift(false, false);
+        }
+
+        // ------------------------------------------------------------ F02 garage and route select
+        /// <summary>The bus and the line the next shift takes: the depot's while standing in it.</summary>
+        public int ChosenBus => _game.InDepot ? _game.Depot.State.Bus : _game.ShiftBus;
+        public int ChosenRoute => _game.InDepot ? _game.Depot.State.Route : _game.ShiftRoute;
+
+        string _shopSays = "";
+        // E05: a bus that is not owned is bought first; a refusal stays on the page
+        void ChooseBus(int bus)
+        {
+            string refused = _game.TryTakeBus(bus);
+            _shopSays = refused ?? "";
+            if (refused == null) Choose(bus, ChosenRoute); else _dirty = true;
+        }
+
+        void Choose(int bus, int route)
+        {
+            if (_game.InDepot) { var d = _game.Depot; d.State.SelectBus(d.Me, bus); d.State.SelectRoute(d.Me, route); }
+            else _game.Select(bus, route);
+            _dirty = true;
+        }
+
+        // ------------------------------------------------------------ F02 the address, without a keyboard
+        bool _keypad;
+        void ShapeJoin(bool keypad)
+        {
+            _keypad = keypad;
+            var items = new List<MenuFlow.Item>();
+            if (!keypad)
+            {
+                items.Add(_joinDefaults[0]);      // "connect": the flow's own join command
+                items.Add(MenuFlow.A("address", "menu.join.edit_address", () => ShapeJoin(true)));
+                items.Add(MenuFlow.Bk("back", "menu.common.back"));
+            }
+            else
+            {
+                items.Add(MenuFlow.A("done", "menu.join.done", () => ShapeJoin(false)));
+                for (int i = 0; i <= 9; i++) { char c = (char)('0' + i); items.Add(MenuFlow.A("digit." + i, "menu.join.digit", () => Type(c))); }
+                items.Add(MenuFlow.A("dot", "menu.join.dot", () => Type('.')));
+                items.Add(MenuFlow.A("delete", "menu.join.delete", () => { var t = _address.text; if (t.Length > 0) _address.text = t.Substring(0, t.Length - 1); _dirty = true; }));
+                items.Add(MenuFlow.Bk("back", "menu.common.back"));
+            }
+            Flow.Define(Screen.Join, items.ToArray());
+            _dirty = true;
+        }
+
+        void Type(char c) { if (_address.text.Length < _address.characterLimit) _address.text += c; _dirty = true; }
+
+        // ------------------------------------------------------------ F02 results
+        /// <summary>A finished solo shift opens the results page (off in automated runs, which expect the game to go on).</summary>
+        public bool ShowResultsAfterShift { get; set; }
+        /// <summary>Seconds the HUD's own summary is seen before the page opens (PROVISIONAL).</summary>
+        public const float ResultsDelay = 3f;
+        float _finishedFor; bool _resultsShown;
+
+        void ShapeResults(bool networked)
+        {
+            if (networked) { Flow.Define(Screen.Results, _resultsDefaults.ToArray()); return; }
+            var items = new List<MenuFlow.Item> { MenuFlow.A("again", "menu.results.again", () => { _game.Restart(); Paused = false; Flow.ShowFromSession(Screen.InShift); }) };
+            if (_game.Depot != null && _game.Depot.Enabled)
+                items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { Paused = false; Flow.ShowFromSession(Screen.InShift); _game.Depot.EnterSolo(); }));
+            items.Add(MenuFlow.I("title", "menu.results.title", Screen.Title));
+            Flow.Define(Screen.Results, items.ToArray());
+        }
+
+        void PollResults()
+        {
+            if (_game.ShiftStars == 0) { _finishedFor = 0f; _resultsShown = false; return; }
+            if (!ShowResultsAfterShift || _resultsShown || _game.Link != null || _game.InDepot || Paused || Flow.Current != Screen.InShift) return;
+            _finishedFor += Time.unscaledDeltaTime;
+            if (_finishedFor < ResultsDelay) return;
+            _resultsShown = true;
+            ShapeResults(false);
+            Flow.ShowFromSession(Screen.Results);
         }
 
         /// <summary>Rejoin is offered only when the link was lost, not when the host left.</summary>
@@ -154,6 +247,7 @@ namespace TerribleTransit.Game
         void ShapeShift(bool networked, bool host)
         {
             var items = new List<MenuFlow.Item> { MenuFlow.A("resume", "menu.shift.resume", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; }) };
+            if (networked && host) items.Add(_endShift);       // the host ends the shift for everybody: results, then the lobby
             if (!networked) items.Add(MenuFlow.A("restart", "menu.shift.restart", () => { _game.Restart(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
             if (!networked && _game.Depot != null) items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; _game.Depot.EnterSolo(); }));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
@@ -165,6 +259,7 @@ namespace TerribleTransit.Game
         {
             var items = new List<MenuFlow.Item>();
             foreach (var id in ShiftHud.Order) { var station = id; items.Add(MenuFlow.A("station." + (int)id, "hud.role." + ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, id)], () => { _game.Net.Lobby?.Pick(station); })); }
+            if (host) items.Add(MenuFlow.I("route", "menu.lobby.route", Screen.RouteSelect));
             if (_game.Depot != null) items.Add(MenuFlow.A("depot", "menu.lobby.depot", () => { _depotMenu = false; _dirty = true; }));
             items.Add(host ? MenuFlow.A("start", "menu.lobby.start", () => _game.Net.StartShift()) : MenuFlow.A("ready", "menu.lobby.ready", ToggleReady));
             items.Add(MenuFlow.Bk("leave", "menu.lobby.leave"));
@@ -186,7 +281,7 @@ namespace TerribleTransit.Game
             // role and join are only known after the first state change, so the lobby is shaped then
             session.StateChanged += (was, now) =>
             {
-                if (now == SessionState.Lobby) { ShapeLobby(session.IsHost); ShapeShift(true, session.IsHost); }
+                if (now == SessionState.Lobby) { Paused = false; ShapeLobby(session.IsHost); ShapeShift(true, session.IsHost); ShapeResults(true); }
                 _dirty = true;
             };
             Bridge = new SessionMenuBridge(Flow, session, SessionOptions.Default("demo", session.BuildId));
@@ -199,7 +294,7 @@ namespace TerribleTransit.Game
             bridge.Tick();                     // a refused join has to reach its error screen before we let go
             bridge.Dispose();
             _depotMenu = false; _game.Depot?.Exit();
-            Paused = false; ShapeShift(false, false);
+            Paused = false; ShapeShift(false, false); ShapeResults(false);
             var at = Flow.Current;
             if (dropped) ShapeHostLost();
             if (dropped && _game.Net.CanRejoin) Flow.ShowFromSession(Screen.HostLost);     // also after a rejoin attempt that failed
@@ -210,12 +305,13 @@ namespace TerribleTransit.Game
 
         void OnScreen(Screen from, Screen to)
         {
-            _dirty = true;
+            _dirty = true; _shopSays = "";
             if (to == Screen.InShift && from != Screen.InShift) _closedFrame = Time.frameCount;     // the key that started is not a game key
+            if (from == Screen.Join && to != Screen.Join && _keypad) ShapeJoin(false);
             if (to != Screen.Title || from == Screen.Title) return;
             Paused = false; _depotMenu = false; _game.Depot?.Exit();
             if (_game.Net.Session != null) _game.Net.Leave();
-            else if (from == Screen.InShift) _game.Restart();
+            else if (from == Screen.InShift || from == Screen.Results) _game.Restart();
         }
 
         void OnCommand(string id)
@@ -245,7 +341,8 @@ namespace TerribleTransit.Game
         {
             if (Flow.Current != Screen.SettingsControls || !Open) { _listening = null; _dirty = true; return; }
             if (Time.frameCount == _listenFrame) return;       // the Confirm key that started listening is not the new key
-            if (GameKeys.Down(KeyCode.Escape)) { _listening = null; _bindStatus = ""; _dirty = true; return; }
+            // Esc, or a pad's Back or Start, cancels: a player without a keyboard can get out too
+            if (GameKeys.Down(KeyCode.Escape) || GameKeys.Down(KeyCode.JoystickButton6) || GameKeys.Down(KeyCode.JoystickButton7)) { _listening = null; _bindStatus = ""; _dirty = true; return; }
             foreach (var k in BindableKeys) if (GameKeys.Down(k)) { Rebind(k); return; }
         }
 
@@ -279,12 +376,17 @@ namespace TerribleTransit.Game
         {
             var s = _game.Settings;
             _loc.Language = s.EffectiveLanguage;
+            UiFonts.Use(s.EffectiveLanguage);
             _game.Audio?.Apply(s);
             QualitySettings.vSyncCount = s.VSync ? 1 : 0;
             if (!_unattended && !Application.isEditor) UnityEngine.Screen.fullScreenMode = s.Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             var size = DriverHudView.Reference / GameSettings.UiScales[s.UiScale];
-            foreach (var canvas in new[] { Canvas, _game.ShiftHud.Canvas, _game.Hud.Canvas })
-                if (canvas != null && canvas.TryGetComponent<CanvasScaler>(out var scaler)) scaler.referenceResolution = size;
+            foreach (var canvas in new[] { Canvas, _game.ShiftHud.Canvas, _game.Hud.Canvas, _game.Captions?.Canvas, _game.Depot?.Screen.Canvas })
+            {
+                if (canvas == null) continue;
+                if (canvas.TryGetComponent<CanvasScaler>(out var scaler)) scaler.referenceResolution = size;
+                UiFonts.Apply(canvas.transform);
+            }
             _game.ShiftHud.Relabel();
         }
 
@@ -327,6 +429,8 @@ namespace TerribleTransit.Game
                 if (confirm) Handle(UiAction.Confirm);
                 else if (back || menuKey && Flow.Current == Screen.InShift) Handle(UiAction.Back);
             }
+
+            PollResults();
 
             // alone the world waits behind a menu; a network shift never stops
             bool freeze = Open && _game.Link == null;
@@ -436,6 +540,7 @@ namespace TerribleTransit.Game
                 bool focused = Flow.Navigator.FocusedId == r.Item.Id;
                 r.Back.color = UiStyle.Tok(focused ? UiStyle.ButtonFocus : UiStyle.Button);
                 r.Label.color = UiStyle.Tok(focused ? UiStyle.Ink : UiTokens.Text);
+                if (r.Label.font != UiFonts.Current) r.Label.font = UiFonts.Current;
                 Set(r.Label, Caption(r.Item));
             }
             Set(_heading, T(HeadingKey(at)));
@@ -462,7 +567,8 @@ namespace TerribleTransit.Game
             Set(_body, BodyText(at));
         }
 
-        float RowStep(int count) => UiLayout.RowStep(count, 640f - _top - 30f, 58f);
+        // the title keeps room for its blurb under the rows
+        float RowStep(int count) => UiLayout.RowStep(count, 640f - _top - (OnTitle ? 100f : 30f), 58f);
 
         void Rebuild(IReadOnlyList<MenuFlow.Item> items)
         {
@@ -518,6 +624,11 @@ namespace TerribleTransit.Game
             }
             switch (item.Id)
             {
+                case string x when x.StartsWith("digit."): return string.Format(label, x.Substring(6));
+                case string x when x.StartsWith("bus."):
+                    int at = int.Parse(x.Substring(4));
+                    return at == ChosenBus ? label + "  " + T("depot.chosen") : _game.BusTag(at).Length > 0 ? label + "  ·  " + _game.BusTag(at) : label;
+                case string x when x.StartsWith("line."): return int.Parse(x.Substring(5)) == ChosenRoute ? label + "  " + T("depot.chosen") : label;
                 case "language": return label + ": " + T("menu.settings.language_name");
                 case "fullscreen": return label + ": " + OnOff(s.Fullscreen);
                 case "vsync": return label + ": " + OnOff(s.VSync);
@@ -549,6 +660,9 @@ namespace TerribleTransit.Game
                 case Screen.SettingsControls: return "menu.settings.controls";
                 case Screen.SettingsAccessibility: return "menu.settings.accessibility";
                 case Screen.Quit: return "menu.title.quit";
+                case Screen.Garage: return "menu.title.garage";
+                case Screen.RouteSelect: return "menu.lobby.route";
+                case Screen.Results: return "menu.head.results";
                 case Screen.ConnectionError: case Screen.HostLost: return "menu.head.error";
                 default: return "menu.title.settings";
             }
@@ -563,11 +677,40 @@ namespace TerribleTransit.Game
                 case Screen.Lobby: return LobbyText();
                 case Screen.InShift: return _game.Link == null ? T("menu.body.paused") : T("menu.body.live");
                 case Screen.SettingsControls: return ControlsBody();
+                case Screen.Garage: return GarageBody();
+                case Screen.RouteSelect: return RouteBody();
+                case Screen.Results: return ResultsBody();
                 case Screen.ConnectionError: case Screen.HostLost:
                     string why = Bridge?.StatusKey != null ? T(Bridge.StatusKey) : "";
                     return why.Length > 0 ? why : _game.Net.Message;
                 default: return "";
             }
+        }
+
+        int FocusedIndex(string prefix, int otherwise)
+        {
+            var f = Flow.Navigator.FocusedId;
+            return f != null && f.StartsWith(prefix) ? int.Parse(f.Substring(prefix.Length)) : otherwise;
+        }
+
+        string GarageBody()
+        {
+            var bus = DepotCatalog.Buses[FocusedIndex("bus.", ChosenBus)];
+            string shop = _game.GarageSummary();
+            return T(bus.NoteKey) + (bus.Placeholder ? "\n\n" + T("depot.placeholder.long") : "") + (shop.Length > 0 ? "\n\n" + shop : "") + (_shopSays.Length > 0 ? "\n" + _shopSays : "");
+        }
+
+        string RouteBody()
+        {
+            var line = _game.Lines[FocusedIndex("line.", ChosenRoute)];
+            return T(line.NoteKey) + "\n\n" + string.Format(T("depot.route.info"), line.Stops, Mathf.RoundToInt(line.LengthM));
+        }
+
+        // the HUD's summary card without its own title line (that one tells the player to press R)
+        string ResultsBody()
+        {
+            var summary = _game.Summary(); int cut = summary.IndexOf('\n');
+            return cut < 0 ? "" : summary.Substring(cut + 1);
         }
 
         string LobbyText()

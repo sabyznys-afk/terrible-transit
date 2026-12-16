@@ -25,6 +25,9 @@ namespace TerribleTransit.Build
             game.RouteChunks = Directory.GetFiles(RouteDir, "*.yaml").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<TextAsset>(p.Replace('\\', '/'))).ToArray();
             game.StringsEn = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UI/Localization/Tables/en.txt");
             game.StringsCs = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UI/Localization/Tables/cs.txt");
+            game.StringsMore = new[] { "fr", "de", "es", "pt-BR", "zh-Hans", "ru" }.Select(l => AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UI/Localization/Tables/" + l + ".txt")).ToArray();
+            game.ExtraRoutes = TerribleTransit.Routes.RouteIndex.All.Where(e => "Assets/Routes/" + e.Folder != RouteDir)
+                .Select(e => new DemoGame.RouteSet { Folder = e.Folder, Chunks = Directory.GetFiles("Assets/Routes/" + e.Folder, "*.yaml").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<TextAsset>(p.Replace('\\', '/'))).ToArray() }).ToArray();
             game.RoadMaterial = Mat("Road", new Color(0.16f, 0.16f, 0.18f));
             game.GroundMaterial = Mat("Ground", new Color(0.30f, 0.42f, 0.26f));
             game.BusPrefab = Prefab(ArtDir + "/Prefabs/TT_CityBus14.prefab");
@@ -45,7 +48,8 @@ namespace TerribleTransit.Build
             // the scene itself has fog on, so the player keeps the linear fog variants
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
             if (game.StreetLayout == null || game.StreetModules.Length == 0) throw new System.Exception("demo scene: missing street art");
-            if (game.RouteChunks.Length == 0 || game.RouteChunks.Any(c => c == null) || game.StringsEn == null || game.StringsCs == null) throw new System.Exception("demo scene: missing route or string assets");
+            if (game.RouteChunks.Length == 0 || game.RouteChunks.Any(c => c == null) || game.StringsEn == null || game.StringsCs == null
+                || game.StringsMore.Any(t => t == null) || game.ExtraRoutes.Any(r => r.Chunks.Length == 0 || r.Chunks.Any(c => c == null))) throw new System.Exception("demo scene: missing route or string assets");
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();

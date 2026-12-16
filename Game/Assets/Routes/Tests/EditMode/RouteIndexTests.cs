@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using TerribleTransit.Contracts;
 
 namespace TerribleTransit.Routes.Tests
 {
@@ -14,6 +15,7 @@ namespace TerribleTransit.Routes.Tests
         static IEnumerable<string> Stage2Folders => RouteIndex.ForStage(2).Select(e => e.Folder);
         static IEnumerable<string> Stage1Folders => RouteIndex.ForStage(1).Select(e => e.Folder);
         static IEnumerable<string> Stage3Folders => RouteIndex.ForStage(3).Select(e => e.Folder);
+        static IEnumerable<string> Stage4Folders => RouteIndex.ForStage(4).Select(e => e.Folder);
 
         [Test] public void Index_Lists_Every_Route_Folder_On_Disk_And_Nothing_Else()
         {
@@ -32,7 +34,7 @@ namespace TerribleTransit.Routes.Tests
         {
             var r = RouteIndex.Load(Root, folder); Assert.IsTrue(r.IsOk, r.Detail);
             var issues = new List<string>(); Assert.IsTrue(r.Value.Validate(issues).IsOk, string.Join("; ", issues));
-            Assert.AreEqual(12, r.Value.ChunkCount);
+            Assert.AreEqual(folder.StartsWith("Stage4/") ? 20 : 12, r.Value.ChunkCount);
         }
 
         [TestCaseSource(nameof(Stage2Folders))] public void Stage2_Route_Is_Stage2_And_Spawn_Tables_Validate(string folder)
@@ -73,6 +75,49 @@ namespace TerribleTransit.Routes.Tests
                 Assert.Greater(s3.Sum(Danger), s2.Sum(Danger), folder + " not harder in total than " + f2);
                 Assert.Greater(s3.Max(Danger), s2.Max(Danger), folder + " busiest chunk not harder than " + f2);
             }
+        }
+
+        // ---- K05 Stage 4 ----
+
+        [Test] public void Stage4_Has_Twenty_Chunks_In_The_Index()
+        {
+            Assert.AreEqual(20, Stage4Folders.Sum(f => RouteIndex.Load(Root, f).Value.ChunkCount));
+        }
+
+        [TestCaseSource(nameof(Stage4Folders))] public void Stage4_Route_Is_Stage4_With_Spawn_Tables_Hooks_And_Bounded_Turns(string folder)
+        {
+            var r = RouteIndex.Load(Root, folder); Assert.IsTrue(r.IsOk, r.Detail);
+            var tables = SpawnTableLoader.LoadDirectory(Path.Combine(Root, folder)); Assert.IsTrue(tables.IsOk, tables.Detail);
+            Assert.AreEqual(r.Value.ChunkCount, tables.Value.Count);
+            foreach (var t in tables.Value) Assert.GreaterOrEqual(t.Dressing.Count, 1, t.ChunkId + " has no dressing hook");
+            var issues = new List<SpawnIssue>();
+            Assert.IsTrue(SpawnValidator.Validate(r.Value, tables.Value, SpawnAssetRegistry.Placeholder(), issues).IsOk, string.Join("; ", issues));
+            for (int i = 0; i < r.Value.ChunkCount; i++)
+            {
+                Assert.AreEqual(4, r.Value.GetChunk(i).Value.Stage);
+                var a = r.Value.Sample(i, 0f).Tangent; var b = r.Value.Sample(i, 1f).Tangent;
+                double turn = Math.Acos(Math.Min(1.0, Math.Max(-1.0, a.X * b.X + a.Z * b.Z))) * 180.0 / Math.PI;
+                Assert.LessOrEqual(turn, 51.0, "chunk " + i + " turns more than 50 degrees (ChaosMonkey jump limit)");
+            }
+        }
+
+        /// <summary>A journey out of town must not cross or run into itself: points of chunks that are not neighbours stay apart.</summary>
+        [TestCaseSource(nameof(Stage4Folders))] public void Stage4_Route_Does_Not_Cross_Itself(string folder)
+        {
+            var r = RouteIndex.Load(Root, folder).Value;
+            for (int i = 0; i < r.ChunkCount; i++)
+                for (int j = i + 2; j < r.ChunkCount; j++)
+                    for (int a = 0; a <= 20; a++)
+                        for (int b = 0; b <= 20; b++)
+                            if (!(j == i + 2 && a == 20 && b == 0))
+                                Assert.Greater((r.Sample(i, a / 20f).Position - r.Sample(j, b / 20f).Position).SqrMagnitude, 20f * 20f, "chunks " + i + " and " + j + " come within 20 m");
+        }
+
+        [TestCaseSource(nameof(Stage4Folders))] public void Stage4_Route_Ramps_Up_And_Is_Longer_Than_Stage3(string folder)
+        {
+            var s4 = SpawnTableLoader.LoadDirectory(Path.Combine(Root, folder)).Value.OrderBy(t => t.ChunkId, StringComparer.Ordinal).ToList();
+            for (int i = 1; i < s4.Count; i++) Assert.GreaterOrEqual(Danger(s4[i]), Danger(s4[i - 1]), s4[i].ChunkId + " is easier than " + s4[i - 1].ChunkId);
+            foreach (var f3 in Stage3Folders) Assert.Greater(s4.Sum(Danger), SpawnTableLoader.LoadDirectory(Path.Combine(Root, f3)).Value.Sum(Danger), folder + " not harder in total than " + f3);
         }
 
         [Test] public void Missing_Folder_Is_NotFound_Not_A_Throw()

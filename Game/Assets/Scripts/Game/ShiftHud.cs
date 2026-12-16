@@ -40,6 +40,11 @@ namespace TerribleTransit.Game
         public bool Networked;
         /// <summary>One line about what this player is trying to do; empty when there is nothing to say.</summary>
         public string Notice = "";
+        /// <summary>The director events that are running, already worded (host and offline; set by DemoGame).</summary>
+        public readonly List<string> EventLines = new List<string>();
+        /// <summary>Company lines under the end-of-shift tally (wallet, rank); empty hides them.</summary>
+        public string Extra = "";
+        public static readonly string[] SystemKeys = { "engine", "tyres", "brakes", "door", "lights" };
         /// <summary>The roof operator stands where the straps are.</summary>
         public bool AtRack;
         /// <summary>Station side board (extra keys, Needs Board, navigator map) set by DemoGame; empty hides it.</summary>
@@ -66,7 +71,7 @@ namespace TerribleTransit.Game
             var route = Box(root, "Route", new Vector2(0, 1), new Vector2(mx, -my), new Vector2(380, 112), true);
             var pin = UiStyle.Glyph(route, 5, new Vector2(14, -12), 30f, UiTokens.Accent).rectTransform;
             pin.anchorMin = pin.anchorMax = pin.pivot = new Vector2(0, 1); pin.anchoredPosition = new Vector2(14, -14);
-            _route = Line(route, 52, -10, 316, 30, 22, UiTokens.Text);
+            _route = Line(route, 52, -10, 316, 30, 22, UiTokens.Text); _route.resizeTextMinSize = 14;       // the longest translations (ru) need it
             _crowd = Line(route, 52, -44, 316, 24, 17, UiTokens.TextMuted);
             _hint = Line(route, 14, -74, 352, 26, 18, UiTokens.Accent);
 
@@ -97,8 +102,8 @@ namespace TerribleTransit.Game
             _ringBack = Fill(rr, Donut(), new Color(1f, 1f, 1f, 0.15f));
             _ring = Fill(rr, Donut(), Tok(Good)); _ring.type = Image.Type.Filled; _ring.fillMethod = Image.FillMethod.Radial360; _ring.fillOrigin = (int)Image.Origin360.Top;
 
-            _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(380, 92)).gameObject;
-            _help = Line((RectTransform)_helpPanel.transform, 12, -8, 356, 78, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
+            _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(380, 136)).gameObject;
+            _help = Line((RectTransform)_helpPanel.transform, 12, -8, 356, 122, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
 
             // results card: an accent header with the title, the tally below
             var summary = Box(root, "Summary", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(640, 500), false, UiStyle.RadiusLarge);
@@ -164,6 +169,8 @@ namespace TerribleTransit.Game
             if (v.Dispute) alerts.Add(_loc.T("game.fare.dispute"));
             if (v.Complaints > 0) alerts.Add(F("game.complaints", v.Complaints));
             if (v.Unstrapped > 0) alerts.Add(F("hud.loose", v.Unstrapped));
+            for (int i = 0; i < SystemKeys.Length; i++) if ((v.Broken & (1 << i)) != 0) alerts.Add(_loc.T("game.break." + SystemKeys[i]));
+            alerts.AddRange(EventLines);
             if (Notice.Length > 0) alerts.Add(Notice);
             _alertPanel.SetActive(alerts.Count > 0);
             if (alerts.Count > 0)
@@ -188,7 +195,7 @@ namespace TerribleTransit.Game
             {
                 Set(_summaryTitle, _loc.T(Networked ? "game.summary.title_net" : "game.summary.title"));
                 Set(_summary, string.Join("\n", F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
-                    F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)));
+                    F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)) + (Extra.Length > 0 ? "\n" + Extra : ""));
             }
         }
 
@@ -227,7 +234,7 @@ namespace TerribleTransit.Game
                     status = F("game.fare.queue", v.FareQueue); prompt = _loc.T(v.Dispute ? "game.action.settle" : "game.action.fare"); meter = 1f - Mathf.Clamp01(v.FareQueue / 8f);
                     break;
                 case StationId.Mechanic:
-                    status = F("game.engine", Mathf.RoundToInt(v.Heat), Mathf.RoundToInt(v.Fuel), Mathf.RoundToInt(v.Tyres)); prompt = _loc.T("game.action.repair"); meter = 1f - Mathf.Clamp01(v.Heat / 100f);
+                    status = F("game.engine", Mathf.RoundToInt(v.Heat), Mathf.RoundToInt(v.Fuel), Mathf.RoundToInt(v.Tyres)); prompt = _loc.T(v.Broken != 0 ? "game.action.fix_damage" : "game.action.repair"); meter = 1f - Mathf.Clamp01(v.Heat / 100f);
                     break;
                 case StationId.Entertainer:
                     status = _loc.T("game.music." + v.Music.ToString().ToLowerInvariant()); prompt = _loc.T("game.action.music");
@@ -270,7 +277,7 @@ namespace TerribleTransit.Game
         {
             var go = new GameObject("text", typeof(RectTransform)); var rt = (RectTransform)go.transform; rt.SetParent(parent, false);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1); rt.anchoredPosition = new Vector2(x, y); rt.sizeDelta = new Vector2(w, h);
-            var t = go.AddComponent<Text>(); t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = size; t.color = Tok(colour);
+            var t = go.AddComponent<Text>(); t.font = UiFonts.Current; t.fontSize = size; t.color = Tok(colour);
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false;
             t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Max(12, size - 5); t.resizeTextMaxSize = size;      // longer languages shrink instead of being cut
             return t;
@@ -304,6 +311,7 @@ namespace TerribleTransit.Game
                     string unmet = "";
                     foreach (var n in r.Needs) if (!n.Met) unmet += (unmet.Length > 0 ? ", " : "") + loc.T(n.LabelKey);
                     sb.Append('\n').Append(string.Format(loc.T(unmet.Length > 0 ? "hud.needs.passenger_unmet" : "hud.needs.passenger_ok"), r.PassengerId, Mathf.RoundToInt(Mathf.Clamp01(r.Mood) * 100f), unmet));
+                    if (r.ArchetypeId != null) sb.Append(" - ").Append(loc.T("pax.name." + r.ArchetypeId));
                     shown++;
                 }
             }

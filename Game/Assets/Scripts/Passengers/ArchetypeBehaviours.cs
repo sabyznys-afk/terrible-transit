@@ -153,13 +153,13 @@ namespace TerribleTransit.Passengers
             public override int PreferredStop => 12;
         }
 
-        // Parent with a pram: needs the ramp, stays mid-aisle with the pram, noise wakes the baby, gives up and leaves.
+        // Parent with a pram: needs the ramp, stays mid-aisle with the pram, noise louder than the radio (45) wakes the baby, gives up and leaves.
         sealed class Pete : PassengerBehaviour
         {
             public override string ArchetypeId => "pete";
             public override BoardingIntent GetBoardingIntent(in PassengerEnvironment env) => new BoardingIntent { NeedsRamp = true };
             public override SpotChoice ChooseSpot(in PassengerEnvironment env, DeterministicRng rng) => SpotChoice.StandMid;
-            public override float DisruptionMoodRate(in PassengerEnvironment env) => -0.006f * Over(env.Noise, 25f) - 0.25f * env.LurchG;
+            public override float DisruptionMoodRate(in PassengerEnvironment env) => -0.006f * Over(env.Noise, 45f) - 0.25f * env.LurchG;
             public override EscalationAction Escalate(float mood, float t, in PassengerEnvironment env) => t >= 16f ? EscalationAction.LeaveEarly : t >= 8f ? EscalationAction.Complain : EscalationAction.None;
             public override int PreferredStop => 13;
         }

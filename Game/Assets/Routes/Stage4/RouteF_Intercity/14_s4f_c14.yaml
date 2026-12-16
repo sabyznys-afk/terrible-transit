@@ -1,0 +1,7 @@
+# Stage 4, RouteF_Intercity, chunk 14 (authored by Tools/Routes/author_stage4_route.py for K05; PROVISIONAL; edit freely)
+id: s4f_c14
+stage: 4
+generate:
+  kind: arc
+  turn_degrees: 45
+stops: [0.4]

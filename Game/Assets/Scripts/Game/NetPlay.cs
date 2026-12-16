@@ -130,7 +130,7 @@ namespace TerribleTransit.Game
             var depot = Game.Depot; bool inDepot = depot != null && depot.Active;
             if (inDepot && !depot.State.CanStart) { _message = Game.Text(DepotController.WhyKey(depot.State.Check)); depot.Screen.Say(_message); return false; }
             Session.SetReady(true);
-            var r = Session.StartShift(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = BusType.CityBus });
+            var r = Session.StartShift(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.Buses[Game.ShiftBus].Type, RouteIndex = Game.ShiftRoute });
             if (!r.IsOk) _message = r.Detail;
             return r.IsOk;
         }
