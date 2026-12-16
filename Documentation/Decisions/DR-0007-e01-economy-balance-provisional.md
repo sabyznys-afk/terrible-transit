@@ -1,6 +1,6 @@
 # DR-0007: E01 economy stage balance (provisional)
 
-Status: **PROVISIONAL. Chosen by the lead agent to hit the E01 targets, NOT approved by the owner (the owner has not answered whether to change targets or balance). Easy to revert: the old values are listed below.** 2026-12-16.
+Status: **PROVISIONAL. Values proposed by the lead agent, awaiting the owner's decision. The owner has neither approved nor delegated it. Easy to revert: the old values are listed below.** 2026-12-16.
 
 All hours below are **model output of `Tools/Simulation/economy_sim.py`, not measured play**. Average-skill cohort, 4-player crews, Stars rule `k_of_5` (DR-0006), 400 crews per run.
 
