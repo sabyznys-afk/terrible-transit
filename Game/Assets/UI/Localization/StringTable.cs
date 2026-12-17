@@ -44,12 +44,15 @@ namespace TerribleTransit.Localization
 
         public void Add(StringTable table) { if (table == null) throw new ArgumentNullException(nameof(table)); _tables[table.Language] = table; }
         public string Language { get => _language; set => _language = string.IsNullOrEmpty(value) ? FallbackLanguage : value; }
+        /// <summary>Applied to every text found, at the moment it is read (the game fills in the names of the bound keys).</summary>
+        public Func<string, string> Expand { get; set; }
+        string Out(string value) => Expand == null ? value : Expand(value);
 
         public string T(string key)
         {
             if (key == null) return "[null]";
-            if (_tables.TryGetValue(_language, out var t) && t.TryGet(key, out var v)) return v;
-            if (_tables.TryGetValue(FallbackLanguage, out var f) && f.TryGet(key, out var fv)) return fv;
+            if (_tables.TryGetValue(_language, out var t) && t.TryGet(key, out var v)) return Out(v);
+            if (_tables.TryGetValue(FallbackLanguage, out var f) && f.TryGet(key, out var fv)) return Out(fv);
             return "[" + key + "]";
         }
     }
@@ -58,7 +61,7 @@ namespace TerribleTransit.Localization
     public static class StringTableLint
     {
         static readonly Regex KeyRx = new Regex(@"^[a-z0-9_]+(\.[a-z0-9_]+)+$", RegexOptions.Compiled);
-        static readonly Regex PlaceholderRx = new Regex(@"\{(\d+)\}", RegexOptions.Compiled);
+        static readonly Regex PlaceholderRx = new Regex(@"\{(\d+)\}|\[\[([a-z0-9_.]+)\]\]", RegexOptions.Compiled);
 
         /// <summary>Checks key shape and empty values in every table, and that every key of the reference table exists in the others with identical placeholders.</summary>
         public static List<string> Check(StringTable reference, IEnumerable<StringTable> others)
@@ -84,6 +87,6 @@ namespace TerribleTransit.Localization
             if (string.IsNullOrWhiteSpace(value)) issues.Add(t.Language + ": empty value for " + key);
         }
 
-        static string Placeholders(string s) { var l = new List<string>(); foreach (Match m in PlaceholderRx.Matches(s)) l.Add(m.Groups[1].Value); l.Sort(StringComparer.Ordinal); return string.Join(",", l); }
+        static string Placeholders(string s) { var l = new List<string>(); foreach (Match m in PlaceholderRx.Matches(s)) l.Add(m.Value); l.Sort(StringComparer.Ordinal); return string.Join(",", l); }
     }
 }

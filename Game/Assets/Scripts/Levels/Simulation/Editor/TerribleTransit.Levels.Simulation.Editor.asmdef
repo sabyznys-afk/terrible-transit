@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Levels.Simulation.Editor",
+  "rootNamespace": "TerribleTransit.Levels.Simulation",
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Levels", "TerribleTransit.Passengers", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Game" ],
+  "includePlatforms": [ "Editor" ], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": false, "autoReferenced": true,
+  "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}

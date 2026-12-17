@@ -25,7 +25,7 @@ namespace TerribleTransit.UI.Runtime
             var scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = referenceResolution; scaler.matchWidthOrHeight = 0.5f;
 
             var strip = new GameObject("Strip", typeof(RectTransform)); var rt = (RectTransform)strip.transform; rt.SetParent(go.transform, false);
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f); rt.pivot = new Vector2(0.5f, 0f); rt.anchoredPosition = new Vector2(0f, 150f); rt.sizeDelta = new Vector2(900f, 96f);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f); rt.pivot = new Vector2(0.5f, 0f); rt.anchoredPosition = new Vector2(0f, 150f); rt.sizeDelta = new Vector2(900f, 140f);
             hud._back = strip.AddComponent<Image>(); hud._back.color = new Color(0f, 0f, 0f, 0.65f); hud._back.raycastTarget = false;
 
             var label = new GameObject("Text", typeof(RectTransform)); var lt = (RectTransform)label.transform; lt.SetParent(rt, false);

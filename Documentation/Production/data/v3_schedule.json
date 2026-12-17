@@ -2564,7 +2564,7 @@
    "start": 22,
    "done": 27,
    "output": "Contracts",
-   "accept": "Free mode after level 20 runs endless valid shifts; varied contract generator still to build",
+   "accept": "Generates valid endless contracts",
    "verify": "Property tests",
    "integ": "Chunk validator green; registered in IRouteSource index",
    "start_txt": "D22 Thu 31 Dec",
@@ -2573,9 +2573,7 @@
    "orig_done": 27,
    "kind": "auto",
    "new": false,
-   "reasons": [
-    "L1: acceptance rewritten for the level design (DR-0009)"
-   ],
+   "reasons": [],
    "feature": null,
    "float": 3
   },

@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Recovery.EditModeTests",
+  "rootNamespace": "TerribleTransit.Recovery.EditModeTests",
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Sim", "TerribleTransit.Stations", "TerribleTransit.Passengers", "TerribleTransit.Levels", "TerribleTransit.Events", "TerribleTransit.Game", "TerribleTransit.Recovery", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "includePlatforms": [ "Editor" ], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": true, "precompiledReferences": [ "nunit.framework.dll" ],
+  "autoReferenced": false, "defineConstraints": [ "UNITY_INCLUDE_TESTS" ], "versionDefines": [], "noEngineReferences": false
+}

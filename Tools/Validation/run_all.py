@@ -19,5 +19,19 @@ run("content-validate-selftest", [sys.executable, str(V/"validate_content.py"), 
 run("content-validate", [sys.executable, str(V/"validate_content.py")])  # J11: new issues fail; known ones are in content_baseline.txt
 if shutil.which("dotnet"): run("contracts-dotnet", ["dotnet", "test", str(R/"Tests/Contracts.DotNet/Contracts.Tests.csproj"), "--nologo", "-v", "q"])
 else: res.append(("contracts-dotnet", None, ["SKIPPED: dotnet not installed"]))
+if shutil.which("dotnet"): run("free-contracts-dotnet", ["dotnet", "test", str(R/"Tests/Levels.DotNet/Levels.Tests.csproj"), "--nologo", "-v", "q"])  # K06 property tests
+else: res.append(("free-contracts-dotnet", None, ["SKIPPED: dotnet not installed"]))
+if shutil.which("dotnet"):  # E01: the 20 levels through the campaign simulator; the pass-rate table is printed, a level outside its band fails
+    p = subprocess.run(["dotnet", "run", "-c", "Release", "--project", str(R/"Tests/Balance.DotNet/Balance.csproj")], cwd=R, capture_output=True, text=True)
+    out = (p.stdout + p.stderr).strip(); print(out); res.append(("level-balance-sim", p.returncode == 0, out.splitlines()[-1:] or [""]))
+    run("level-balance-gate-selftest", ["dotnet", "run", "-c", "Release", "--no-build", "--project", str(R/"Tests/Balance.DotNet/Balance.csproj"), "--", "--self-test"])
+else: res.append(("level-balance-sim", None, ["SKIPPED: dotnet not installed"]))
+# E09: stuck-shift and 1000-shift chaos tests on the real shift logic
+if shutil.which("dotnet"): run("recovery-dotnet", ["dotnet", "test", str(R/"Tests/Recovery.DotNet/Recovery.Tests.csproj"), "--nologo", "-v", "q"])
+else: res.append(("recovery-dotnet", None, ["SKIPPED: dotnet not installed"]))
+# E02/E03/E05: economy property tests (1e6 shifts) and meta gate tables
+for n, proj in (("economy-dotnet", "Tests/Economy.DotNet"), ("meta-dotnet", "Tests/Meta.DotNet"), ("events-dotnet", "Tests/Events.DotNet")):
+    if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"])
+    else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")
 sys.exit(0 if all(ok is not False for _, ok, _ in res) else 1)

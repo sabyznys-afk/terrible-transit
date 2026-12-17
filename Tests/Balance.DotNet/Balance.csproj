@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The campaign simulator of the 20 levels (E01) without Unity: the same sources as the editor menu item, plus the game's own pure C#. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
+    <!-- only what the simulator uses: other files of the Levels assembly may need other assemblies -->
+    <Compile Include="../../Game/Assets/Scripts/Levels/LevelTable.cs;../../Game/Assets/Scripts/Levels/LevelRules.cs;../../Game/Assets/Scripts/Levels/LevelRun.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Levels/Simulation/Editor/*.cs" Exclude="../../Game/Assets/Scripts/Levels/Simulation/Editor/CampaignSimMenu.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Passengers/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs;../../Game/Assets/Scripts/Stations/NavigatorMap.cs;../../Game/Assets/Scripts/Stations/MechanicLogicBusDamage.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusDamage.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/DemoShift.cs;../../Game/Assets/Scripts/Game/ShiftEvents.cs;../../Game/Assets/Scripts/Game/Breakdowns.cs" />
+  </ItemGroup>
+</Project>

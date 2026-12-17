@@ -117,7 +117,7 @@ namespace TerribleTransit.Game
         /// <summary>The things that happen on this shift's road (host and solo; replicas see their effects, not the plan).</summary>
         public ShiftEvents Events { get; private set; }
         /// <summary>Seed of the road events: different on each shift of the company, the same when the same shift is played again.</summary>
-        public ulong ShiftSeed => ActiveLevel > 0 ? LevelSeed : 1UL + (ulong)Company.Shifts * 7919UL + (ulong)Company.Stage * 104729UL;
+        public ulong ShiftSeed => ActiveContract != null ? AttemptSeed : ActiveLevel > 0 ? LevelSeed : 1UL + (ulong)Company.Shifts * 7919UL + (ulong)Company.Stage * 104729UL;
         /// <summary>Road events can be switched off (tests that need a quiet road).</summary>
         public bool RoadEvents = true;
         /// <summary>A hard fall of a standing rider is real physics on the visible skeleton (needs the bus shell; tests may switch it off).</summary>
@@ -189,10 +189,10 @@ namespace TerribleTransit.Game
                 // a scene added on top of another one is a test run (also in the editor's test runner): no real save there
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
             // the same rule for the live systems: automated runs switch on what they test
-            BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = KeepProgress;
+            BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
             _levelsOn = KeepProgress;                     // levels are how a player plays; automated runs ask for them
             if (KeepProgress) { Storage = CompanyStorage.ForPlayer(); LoadCompany(); }
-            _loc = new LocalizationService("en");
+            _loc = new LocalizationService("en") { Expand = KeyText.Expand };      // key help names the keys bound now
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
             if (StringsMore != null)
                 foreach (var asset in StringsMore)
@@ -471,6 +471,7 @@ namespace TerribleTransit.Game
             StepCrew(Time.fixedDeltaTime, speed);
             if (Run != null) StepLevel(Time.fixedDeltaTime);
             else if (Shift.Finished && ShiftStars == 0) BookShift();
+            TickRecovery(Time.fixedDeltaTime);      // E09: host and offline only (a client returned above)
         }
 
         /// <summary>What the finished route is judged on. Whoever is still aboard did not get where they were going.</summary>
@@ -535,7 +536,8 @@ namespace TerribleTransit.Game
             if (WalkControls != null) input = WalkControls();
             else
             {
-                var move = new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
+                var walk = PlayerAxes.Walk(KeyBindings.Active);
+                var move = new Vector3(walk.x, 0f, walk.y);
                 if (FirstPerson) move = Quaternion.Euler(0f, _lookYaw, 0f) * move;   // forward is where you look
                 input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = KeyBindings.Active.Held(KeyBindings.Climb) };
             }
@@ -875,7 +877,7 @@ namespace TerribleTransit.Game
             if ((Menu == null || !Menu.Blocking) && Time.frameCount != _depotLeftFrame)
             {
                 if (keys.Down(KeyBindings.Seat)) ToggleSeat();
-                for (int i = 0; i < ShiftHud.Order.Length; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) GoToStation(ShiftHud.Order[i]);
+                for (int i = 0; i < ShiftHud.Order.Length; i++) if (keys.Down(KeyBindings.GoStations[i])) GoToStation(ShiftHud.Order[i]);
                 if (keys.Down(KeyBindings.View)) SetFirstPerson(!FirstPerson);
                 if (FirstPerson)
                 {
@@ -890,7 +892,7 @@ namespace TerribleTransit.Game
                 }
                 if (FirstPerson) ClampLook();
                 if (keys.Down(KeyBindings.StationSecond)) StationSecondAction();
-                if (GameKeys.Down(KeyCode.JoystickButton5)) GoToStation(NextStation(Station));
+                if (keys.Down(KeyBindings.NextStation)) GoToStation(NextStation(Station));
                 if (keys.Down(KeyBindings.StationAction)) StationAction();
                 if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
                 if (keys.Down(KeyBindings.Throw)) ThrowBag();
@@ -899,7 +901,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.Genre)) StationExtraAction(ExtraButton.Genre);
                 if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
                 if (keys.Down(KeyBindings.Help)) ShiftHud.ToggleHelp();
-                if (Input.GetKeyDown(KeyCode.R) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();
+                if (keys.Down(KeyBindings.Restart) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();
             }
 
             Follow(Time.deltaTime);

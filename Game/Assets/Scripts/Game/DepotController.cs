@@ -120,6 +120,7 @@ namespace TerribleTransit.Game
         {
             if (!Active) return;
             if (Game.SelectedLevel > 0) State.SelectRoute(Me, Game.LineOf(TerribleTransit.Levels.LevelTable.Get(Game.SelectedLevel).Legs[0]));
+            else if (Game.ContractsOpen && Game.SelectedContract != null) State.SelectRoute(Me, Game.LineOf(Game.SelectedContract.Rules.Legs[0]));
             _shownVersion = -1;
         }
 
@@ -202,7 +203,7 @@ namespace TerribleTransit.Game
 
             if (Walking)
             {
-                Vector2 move = MoveSource != null ? MoveSource() : new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+                Vector2 move = MoveSource != null ? MoveSource() : PlayerAxes.Walk(KeyBindings.Active);
                 bool eyes = Game.FirstPerson;
                 if (eyes)
                 {
@@ -226,7 +227,7 @@ namespace TerribleTransit.Game
             else
             {
                 if (Near.HasValue && Walking && Pressed(KeyBindings.Active.Primary(KeyBindings.Seat), KeyBindings.Active.Secondary(KeyBindings.Seat), KeyCode.Return, KeyCode.JoystickButton0)) Open(Near.Value.Kind);
-                else if (Walking && (GameKeys.Down(KeyCode.Escape) || GameKeys.Down(KeyCode.N) || GameKeys.Down(KeyCode.JoystickButton7))) Game.Menu.OpenOverDepot();
+                else if (Walking && (GameKeys.Down(KeyCode.Escape) || KeyBindings.Active.Down(KeyBindings.MenuOpen) || GameKeys.Down(KeyCode.JoystickButton7))) Game.Menu.OpenOverDepot();
             }
             _infoTimer -= Time.unscaledDeltaTime;
             if (_infoTimer <= 0f) { _infoTimer = 0.2f; Screen.SetInfo(InfoText()); }
@@ -237,13 +238,14 @@ namespace TerribleTransit.Game
         float _axisHeld;
         void ModalKeys(float dt)
         {
-            float v = Input.GetAxisRaw("Vertical");
-            bool up = GameKeys.Down(KeyCode.UpArrow) || GameKeys.Down(KeyCode.W), down = GameKeys.Down(KeyCode.DownArrow) || GameKeys.Down(KeyCode.S);
+            float v = PlayerAxes.Stick("Stick Y");
+            var keys = KeyBindings.Active;
+            bool up = GameKeys.Down(KeyCode.UpArrow) || keys.Down(KeyBindings.MenuUp), down = GameKeys.Down(KeyCode.DownArrow) || keys.Down(KeyBindings.MenuDown);
             if (Mathf.Abs(v) > 0.6f) { if (_axisHeld == 0f) { if (v > 0) up = true; else down = true; } _axisHeld = v; } else _axisHeld = 0f;
             if (up) Screen.Move(-1);
             if (down) Screen.Move(1);
-            if (Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.Space, KeyCode.E, KeyCode.JoystickButton0)) { Screen.Confirm(); Refresh(); }
-            else if (Pressed(KeyCode.Escape, KeyCode.Backspace, KeyCode.JoystickButton1, KeyCode.N)) { Screen.Close(); _open = null; }
+            if (Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.JoystickButton0) || keys.Down(KeyBindings.MenuConfirm) || keys.Down(KeyBindings.Seat)) { Screen.Confirm(); Refresh(); }
+            else if (Pressed(KeyCode.Escape, KeyCode.JoystickButton1) || keys.Down(KeyBindings.MenuBack) || keys.Down(KeyBindings.MenuOpen)) { Screen.Close(); _open = null; }
             _modalRefresh -= dt;
             if (_open.HasValue && _modalRefresh <= 0f) { _modalRefresh = 0.25f; Refresh(); }
         }
@@ -258,6 +260,8 @@ namespace TerribleTransit.Game
                 HostLevel > 0 ? string.Format(T("level.info.title"), HostLevel)
                     : T("depot.info.route") + ": " + T(route.NameKey) + " · " + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM)),
             };
+            // a contract chosen alone is not driven in a session, so a session's depot does not announce it
+            if (HostLevel == 0 && Game.ContractsOpen && Game.SelectedContract != null) lines.Add(T("contract.depot"));
             if (State.Count > 1) lines.Add(string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count));
             lines.Add(T("depot.hint"));
             return string.Join("\n", lines);
@@ -305,7 +309,7 @@ namespace TerribleTransit.Game
                         {
                             Label = T(r.NameKey) + (State.Route == i ? "   " + T("depot.chosen") : ""),
                             Detail = T(r.NoteKey) + "\n\n" + string.Format(T("depot.route.info"), r.Stops, Mathf.RoundToInt(r.LengthM)) + (host ? "" : "\n\n" + T("depot.host_only")),
-                            Chosen = State.Route == i, Do = () => Choose(() => State.SelectRoute(Me, at))
+                            Chosen = State.Route == i, Do = () => Choose(() => { if (!State.SelectRoute(Me, at)) return false; Game.ClearContract(); return true; })
                         });
                     }
                     if (host && Game.LevelsOn) items.Add(new DepotScreen.Item { Label = T("menu.title.levels"), Detail = T("level.free.note"), Do = () => { Game.Menu.OpenLevelsOverDepot(); return true; } });

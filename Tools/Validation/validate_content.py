@@ -51,6 +51,13 @@ def load_table(p):
     return keys
 
 
+PLACEHOLDER_RX = re.compile(r"\{\d+\}|\[\[[a-z0-9_.]+\]\]")   # {0} values and [[action]] key names
+
+
+def placeholders(value):
+    return sorted(PLACEHOLDER_RX.findall(value))
+
+
 def check_routes(root, issues):
     routes = root / "Game/Assets/Routes"
     if not routes.exists(): issues.append("routes: Game/Assets/Routes missing"); return
@@ -139,6 +146,7 @@ def check_loc(root, tables, issues):
             if k not in t: issues.append(f"loc: {lang} lacks key {k}")
         for k in t:
             if k not in en: issues.append(f"loc: {lang} has extra key {k} not in en")
+            elif placeholders(t[k]) != placeholders(en[k]): issues.append(f"loc: {lang} placeholder mismatch in {k}")
 
 
 def scan(root):
@@ -171,8 +179,8 @@ def self_test():
         w(r + "02_sx_c09.spawns.yml", "chunk: sx_c09\n")                                    # orphan spawn table
         w(r + "03_wrong.yaml", "id: sx_c00\n")                                              # duplicate + name mismatch
         w("Game/Assets/Scripts/Passengers/Cards/a.rulecards.txt", "card: a\narchetype: a\nwant_key: card.a.want\ncard: a\nwant_key: card.b.want\n")
-        w("Game/Assets/UI/Localization/Tables/en.txt", "# en\ncard.a.want = A\nmenu.play = Play\ncaption.x = [x]\n")
-        w("Game/Assets/UI/Localization/Tables/cs.txt", "card.a.want = A\nmenu.play = Hrat\n")
+        w("Game/Assets/UI/Localization/Tables/en.txt", "# en\ncard.a.want = A\nmenu.play = Play\ncaption.x = [x]\nmenu.key = [[hud.help]]: {0}\n")
+        w("Game/Assets/UI/Localization/Tables/cs.txt", "card.a.want = A\nmenu.play = Hrat\nmenu.key = H: {0}\n")
         w("Game/Assets/Scripts/UI/X.cs", 'class X { void F() { a = T("menu.play"); b = T("menu.nope"); c = MenuFlow.A("id", "menu.gone", null); d = "caption.x"; e = T("hud.role." + r); } }\n')
         w("Game/Assets/Scripts/UI/Tests/Y.cs", 'class Y { void F() { a = T("test.only"); } }\n')
         got = "\n".join(scan(root))
@@ -184,7 +192,7 @@ def self_test():
             "routes: duplicate chunk id sx_c00",
             "cards: duplicate card id a", "cards: card a has no archetype", "loc: card a want_key card.b.want missing in en",
             "loc: key menu.nope used at", "loc: key menu.gone used at", "loc: key caption.x used at Game/Assets/Scripts/UI/X.cs:1 missing in cs",
-            "loc: cs lacks key caption.x",
+            "loc: cs lacks key caption.x", "loc: cs placeholder mismatch in menu.key",
         ]
         for e in expect: assert e in got, "self-test expected: " + e + "\n--- got:\n" + got
         for bad in ("test.only", "hud.role", "menu.play used", "sx_c00 (Game/Assets/Routes/Stage1/RouteX) has no"):
@@ -194,7 +202,7 @@ def self_test():
 
 
 def main(argv):
-    if "--self-test" in argv: self_test(); print("validate_content self-test ok (routes, cards, loc: 12 planted issues found, no false positives)"); return 0
+    if "--self-test" in argv: self_test(); print("validate_content self-test ok (routes, cards, loc: 13 planted issues found, no false positives)"); return 0
     args = [a for a in argv if not a.startswith("--")]
     root = pathlib.Path(args[0]) if args else pathlib.Path(__file__).resolve().parents[2]
     issues = scan(root)

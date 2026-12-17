@@ -61,14 +61,61 @@ namespace TerribleTransit.Game
         public int ActiveLevel => IsNetClient ? _netLevel : Run != null ? Run.Rules.Spec.Number : LevelsOn ? SelectedLevel : 0;
         int ActiveLeg => IsNetClient ? _netLeg : Run != null ? Run.Leg : 0;
         ulong LevelSeed => 1UL + (ulong)ActiveLevel * 104729UL + (ulong)Progress.Attempts[ActiveLevel - 1] * 7919UL + (ulong)ActiveLeg * 31UL;
-        int EffectiveStage => !LevelsOn ? Company.Stage
-            : Mathf.Max(Company.Stage, Mathf.Min(Progression.Stages.Length - 1, Progress.HighestPassed / LevelsPerStage));
+        int EffectiveStage => !LevelsOn ? Company.Stage : StageForLevels(Company.Stage, Progress.HighestPassed, Progression.Stages.Length);
+
+        /// <summary>The rank and garage stage: every <see cref="LevelsPerStage"/> passed levels stand for one old stage; a company that is already further keeps its stage (DR-0009).</summary>
+        public static int StageForLevels(int companyStage, int highestPassed, int stageCount) =>
+            Mathf.Max(companyStage, Mathf.Min(stageCount - 1, highestPassed / LevelsPerStage));
+
+        // ------------------------------------------------------------ K06 contracts of free mode
+        /// <summary>Contracts on the board at once (PROVISIONAL).</summary>
+        public const int ContractOffers = 3;
+        const string ContractsField = "contracts";
+        ulong _companySeed, _contractIndex;
+        FreeContract _runContract;
+
+        /// <summary>The contract the next shift takes; null is plain free mode (or a level).</summary>
+        public FreeContract SelectedContract { get; private set; }
+        /// <summary>The contract being driven or just judged.</summary>
+        public FreeContract ActiveContract => Run != null ? _runContract : null;
+        /// <summary>What the last judged contract paid.</summary>
+        public int ContractCash { get; private set; }
+        /// <summary>
+        /// Contracts belong to free mode, and to one player for now: a client is told only a level number (ShiftStartParams.Stage),
+        /// so it could draw neither the later legs nor the weather of a contract.
+        /// </summary>
+        public bool ContractsOpen => LevelsOn && Progress.FreeModeUnlocked && (Net == null || Net.Session == null);
+
+        /// <summary>The contracts on offer: the same company gets the same ones until one of them is passed.</summary>
+        public List<FreeContract> ContractBoard() =>
+            FreeContracts.Offers(_companySeed, _contractIndex, ContractOffers, EffectiveStage, Economy.Rank, 1);
+
+        /// <summary>Take the contract in this place of the board. False when contracts are shut.</summary>
+        public bool SelectContract(int place)
+        {
+            if (!ContractsOpen || place < 0 || place >= ContractOffers || !SelectLevel(0)) return false;
+            SelectedContract = ContractBoard()[place];
+            return true;
+        }
+
+        public void ClearContract() => SelectedContract = null;
+
+        // the seed of the attempt on the road: a level's, or the contract's own
+        ulong AttemptSeed => ActiveContract != null ? ActiveContract.Seed + (ulong)Run.Leg * 31UL : LevelSeed;
+
+        void LoadContracts()
+        {
+            _companySeed = 0; _contractIndex = 0; SelectedContract = null;
+            var parts = (Storage.Get(ContractsField) ?? "").Split(' ');
+            if (parts.Length == 2 && ulong.TryParse(parts[0], out var seed) && ulong.TryParse(parts[1], out var index)) { _companySeed = seed; _contractIndex = index; }
+            else _companySeed = BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0);        // a new company gets its own board
+        }
 
         /// <summary>Choose what the next shift plays: an open level, or 0 for free mode once every level is passed. False when locked.</summary>
         public bool SelectLevel(int level)
         {
             if (level == 0 ? !Progress.FreeModeUnlocked : !Progress.CanPlay(level)) return false;
-            SelectedLevel = level;
+            SelectedLevel = level; SelectedContract = null;
             return true;
         }
 
@@ -98,30 +145,37 @@ namespace TerribleTransit.Game
             _advanceLeg = false;
             if (!_legChange)
             {
-                Run = null; Payout = default; _earlierLegs = default; _earlierFares = 0; _faultsDone.Clear(); _plannedFaults.Clear();
+                Run = null; Payout = default; _runContract = null; ContractCash = 0; _earlierLegs = default; _earlierFares = 0; _faultsDone.Clear(); _plannedFaults.Clear();
                 _netDistance = 0f; _netFinishedSince = -1f; if (IsNetClient) _netLeg = 0;
                 if (!IsNetClient && LevelsOn && SelectedLevel > 0)
                 {
                     Run = new LevelRun(LevelRules.For(SelectedLevel, Net?.Session?.PlayerCount ?? 1));
                     _plannedFaults = Run.Rules.PlanBreakdowns(LevelSeed);
                 }
+                else if (SelectedContract != null && SelectedLevel == 0 && ContractsOpen)
+                {
+                    _runContract = SelectedContract;
+                    Run = new LevelRun(_runContract.Rules);
+                    _plannedFaults = new List<PlannedBreakdown>(_runContract.Breakdowns);
+                }
             }
             if (ShiftHud != null) ShiftHud.LevelLine = ShiftHud.LevelLimits = ShiftHud.LevelAlert = ShiftHud.LevelTitle = ShiftHud.LevelResult = "";
             int level = ActiveLevel;
             if (level > 0) ApplySelection(ShiftBus, LineOf(LevelTable.Get(level).Legs[Mathf.Min(ActiveLeg, LevelTable.Get(level).Legs.Count - 1)]));
+            else if (Run != null) ApplySelection(ShiftBus, LineOf(Run.Rules.Legs[Mathf.Min(Run.Leg, Run.Rules.Legs.Count - 1)]));
         }
 
         DemoShift NewShift()
         {
             if (Run == null) return new DemoShift(_stopDistances, archetypeCards: ArchetypeCards);
-            return new DemoShift(_stopDistances, LevelSeed, ArchetypeCards, Run.Rules.MinWaiting, Run.Rules.MaxWaiting) { AutoCools = true };
+            return new DemoShift(_stopDistances, AttemptSeed, ArchetypeCards, Run.Rules.MinWaiting, Run.Rules.MaxWaiting) { AutoCools = true };
         }
 
         void ApplyLevelWeather()
         {
             if (Weather == null || Environment.GetCommandLineArgs().Contains("-ttWeather")) return;
             int level = ActiveLevel;
-            if (level > 0) { Weather.Apply(LevelTable.PresetName(LevelTable.Get(level).Sky)); _levelWeather = true; return; }
+            if (level > 0 || Run != null) { Weather.Apply(LevelTable.PresetName(level > 0 ? LevelTable.Get(level).Sky : Run.Rules.Spec.Sky)); _levelWeather = true; return; }
             if (!_levelWeather) return;
             _levelWeather = false;
             Weather.Apply(ToyboxWeather.Requested());
@@ -225,8 +279,14 @@ namespace TerribleTransit.Game
         {
             bool passed = Run.Status == LevelStatus.Passed;
             var stats = LevelStats();
-            Payout = Progress.Record(Run, Progression.Quality(stats));
-            ShiftCash = Payout.Cash; ShiftStars = passed ? Progression.Stars(stats) : 1;     // never 0: 0 means "still running"
+            if (_runContract == null) { Payout = Progress.Record(Run, Progression.Quality(stats)); ShiftCash = Payout.Cash; }
+            else
+            {
+                Payout = default;
+                ShiftCash = ContractCash = _runContract.Pay(Run);
+                if (passed) { _contractIndex += ContractOffers; SelectedContract = null; }      // the board moves on; a failed contract stays chosen
+            }
+            ShiftStars = passed ? Progression.Stars(stats) : 1;     // never 0: 0 means "still running"
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = false;
             BookLevelWallet(passed);
@@ -266,7 +326,7 @@ namespace TerribleTransit.Game
         {
             var hud = ShiftHud;
             int level = ActiveLevel;
-            hud.LevelsMode = LevelsOn || level > 0;
+            hud.LevelsMode = LevelsOn || level > 0 || Run != null;
             hud.LevelLine = hud.LevelLimits = hud.LevelAlert = hud.LevelTitle = hud.LevelResult = "";
             hud.HideSummary = false;
             if (IsNetClient)
@@ -287,7 +347,9 @@ namespace TerribleTransit.Game
             if (Run == null) return;
             var rules = Run.Rules;
             hud.HideSummary = true;           // the end of a route is not the end of the level
-            hud.LevelLine = string.Format(_loc.T("level.hud.line"), level, Run.Leg + 1, rules.Legs.Count, Clock(Run.RemainingSec));
+            var contract = ActiveContract;
+            hud.LevelLine = contract != null ? string.Format(_loc.T("contract.hud.line"), Run.Leg + 1, rules.Legs.Count, Clock(Run.RemainingSec))
+                : string.Format(_loc.T("level.hud.line"), level, Run.Leg + 1, rules.Legs.Count, Clock(Run.RemainingSec));
             hud.LevelLimits = string.Format(_loc.T("level.hud.limits"), Run.Angry, rules.MaxAngry, Run.MissedStops, rules.MaxMissedStops);
             if (!LevelOver)
             {
@@ -308,17 +370,26 @@ namespace TerribleTransit.Game
                 lines.Add(string.Format(_loc.T("game.result.parts"), _partServed, _partKept, _partCare, _partQuality));
             }
             else lines.Add(string.Format(_loc.T("level.result.driven"), Mathf.RoundToInt(Run.Progress01 * 100f)));
+            if (contract != null)
+                foreach (var goal in contract.Goals)
+                    lines.Add(string.Format(_loc.T(goal.Met(Run) ? "contract.goal.met" : "contract.goal.unmet"), GoalText(goal), goal.Bonus));
             lines.Add(string.Format(_loc.T("game.result.cash"), ShiftCash));
             if (Payout.Unlocked) lines.Add(string.Format(_loc.T("level.result.unlocked"), rules.Spec.Number + 1));
             if (Payout.FreeModeJustUnlocked) lines.Add(_loc.T("level.result.free"));
             if (hud.Extra.Length > 0) lines.Add(hud.Extra);
             if (Link != null) lines.Add(_loc.T("level.result.menu"));       // alone the results page opens by itself
-            hud.LevelTitle = string.Format(_loc.T(passed ? "level.result.passed" : "level.result.failed"), level);
+            hud.LevelTitle = contract != null ? _loc.T(passed ? "contract.result.passed" : "contract.result.failed")
+                : string.Format(_loc.T(passed ? "level.result.passed" : "level.result.failed"), level);
             hud.LevelResult = string.Join("\n", lines);
         }
 
+        /// <summary>One optional goal in words.</summary>
+        public string GoalText(in ContractGoal goal) =>
+            string.Format(_loc.T(goal.Key), goal.Kind == ContractGoalKind.FinishWithin ? Clock(goal.Target) : ((int)goal.Target).ToString());
+
         void LoadLevels()
         {
+            LoadContracts();
             string saved = Storage.Get(LevelsField);
             _levelsUnreadable = false; Progress = new LevelProgress();
             // a campaign this build cannot read is left as it is in the file

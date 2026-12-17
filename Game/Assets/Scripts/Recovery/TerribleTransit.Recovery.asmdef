@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Recovery",
+  "rootNamespace": "TerribleTransit.Recovery",
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Sim", "TerribleTransit.Stations", "TerribleTransit.Passengers" ],
+  "includePlatforms": [], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": false, "autoReferenced": true,
+  "defineConstraints": [], "versionDefines": [], "noEngineReferences": true
+}

@@ -1,6 +1,6 @@
 {
     "name": "TerribleTransit.Game",
     "rootNamespace": "TerribleTransit.Game",
-    "references": [ "TerribleTransit.Contracts", "TerribleTransit.Levels", "TerribleTransit.Crew", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Routes", "TerribleTransit.Localization", "TerribleTransit.UI", "TerribleTransit.UI.Runtime", "TerribleTransit.Save", "TerribleTransit.Passengers", "TerribleTransit.Net", "TerribleTransit.Audio", "TerribleTransit.WN.Runtime", "TerribleTransit.CityGen", "TerribleTransit.Events", "TerribleTransit.Economy", "TerribleTransit.Meta", "UnityEngine.UI" ],
+    "references": [ "TerribleTransit.Contracts", "TerribleTransit.Levels", "TerribleTransit.Recovery", "TerribleTransit.Crew", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Routes", "TerribleTransit.Localization", "TerribleTransit.UI", "TerribleTransit.UI.Runtime", "TerribleTransit.Save", "TerribleTransit.Passengers", "TerribleTransit.Net", "TerribleTransit.Audio", "TerribleTransit.WN.Runtime", "TerribleTransit.CityGen", "TerribleTransit.Events", "TerribleTransit.Economy", "TerribleTransit.Meta", "UnityEngine.UI" ],
     "autoReferenced": true
 }

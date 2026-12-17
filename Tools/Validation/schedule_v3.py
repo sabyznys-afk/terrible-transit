@@ -106,7 +106,6 @@ LEVEL_ACCEPT = {   # DR-0009
     "E01": "20 levels tabled and tested; playtest pass aims: about 90-70 % (L1-5), 5 % or less (L16-20)",
     "E05": "Levels unlock in order, free mode after 20; rank and garage gates as in DR-0009",
     "E10": "Playtested level pass rates near the DR-0009 aims",
-    "K06": "Free mode after level 20 runs endless valid shifts; varied contract generator still to build",
 }
 def build():
     tasks = {}

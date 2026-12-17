@@ -13,25 +13,64 @@ namespace TerribleTransit.Game
     {
         static readonly Dictionary<KeyCode, int> Injected = new Dictionary<KeyCode, int>();
 
+        static readonly HashSet<KeyCode> Holding = new HashSet<KeyCode>();
+
         /// <summary>Key went down this frame (real keyboard or a test's <see cref="Press"/>).</summary>
         public static bool Down(KeyCode key) => Input.GetKeyDown(key) || IsInjected(key);
 
         /// <summary>Key is held this frame (real keyboard or a test's <see cref="Press"/>).</summary>
-        public static bool Held(KeyCode key) => Input.GetKey(key) || IsInjected(key);
+        public static bool Held(KeyCode key) => Input.GetKey(key) || IsInjected(key) || Holding.Contains(key);
 
         /// <summary>For tests: the key reads as pressed in the next frame's Update calls, and only in that frame.</summary>
         public static void Press(KeyCode key) => Injected[key] = Time.frameCount + 1;
 
-        /// <summary>For tests: forget every pressed key.</summary>
-        public static void Reset() => Injected.Clear();
+        /// <summary>For tests: the key reads as held (not as newly pressed) until <see cref="Release"/> or <see cref="Reset"/>.</summary>
+        public static void Hold(KeyCode key) => Holding.Add(key);
+        public static void Release(KeyCode key) => Holding.Remove(key);
+
+        /// <summary>For tests: forget every pressed and held key.</summary>
+        public static void Reset() { Injected.Clear(); Holding.Clear(); }
 
         static bool IsInjected(KeyCode key) => Injected.Count > 0 && Injected.TryGetValue(key, out int frame) && frame == Time.frameCount;
     }
 
     /// <summary>
-    /// F05 key remapping: action id -> primary (keyboard) and secondary (gamepad) key. Defaults are the keys the game used before
-    /// remapping existed. Keys the menus and walking need (Esc, Enter, N, W A S D, arrows, 1-8, R, pad Start/Back, mouse) are
-    /// reserved and cannot be bound. A key may serve only one action: <see cref="TryBind"/> refuses a conflict and names it.
+    /// Key help in the string tables: "[[action]]" reads as the key bound to that action now; "[[walk]]", "[[drive]]",
+    /// "[[stations]]" and "[[menu.move]]" as the keys of the group. So every help line follows the player's key map.
+    /// </summary>
+    public static class KeyText
+    {
+        static readonly System.Text.RegularExpressions.Regex Token = new System.Text.RegularExpressions.Regex(@"\[\[([a-z0-9_.]+)\]\]");
+
+        public static string Expand(string text) => Expand(text, KeyBindings.Active);
+
+        public static string Expand(string text, KeyBindings keys)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf("[[", StringComparison.Ordinal) < 0) return text;
+            return Token.Replace(text, m => Name(m.Groups[1].Value, keys));
+        }
+
+        static string Name(string token, KeyBindings keys)
+        {
+            string s;
+            switch (token)
+            {
+                case "walk": s = keys.Keys("/", KeyBindings.WalkForward, KeyBindings.WalkLeft, KeyBindings.WalkBack, KeyBindings.WalkRight); break;
+                case "drive": s = keys.Keys("/", KeyBindings.Throttle, KeyBindings.SteerLeft, KeyBindings.Brake, KeyBindings.SteerRight); break;
+                case "stations": s = keys.Keys(" ", KeyBindings.GoStations); break;
+                case "menu.move": s = keys.Keys("/", KeyBindings.MenuUp, KeyBindings.MenuDown); break;
+                default: s = keys.Label(token); break;
+            }
+            return s.Length > 0 ? s : "-";
+        }
+    }
+
+    /// <summary>
+    /// F05 key remapping: action id -> primary (keyboard) and secondary (pad button, or a second keyboard key) key. Defaults are
+    /// the keys the game used before remapping existed. Every button action can be rebound: station, walking, driving, station
+    /// numbers, restart and the menu keys. Fixed, so that no map can lock a player out: Esc, Enter, the arrow keys (menus), pad
+    /// Back / Start, the mouse, and in menus pad A / B. Sticks and mouse look are analogue and are not keys. Two actions may
+    /// share a key only when they are never read together: driving and walking, or a menu key and a key of the game.
     /// Persisted as one string (see <see cref="Serialize"/>) in GameSettings.
     /// </summary>
     public sealed class KeyBindings
@@ -39,9 +78,21 @@ namespace TerribleTransit.Game
         public const string StationAction = "station.action", StationSecond = "station.second", Seat = "station.seat",
             Grab = "bag.grab", Throw = "bag.throw", Pa = "station.pa", Genre = "station.genre", Rest = "station.rest",
             Help = "hud.help", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch";
+        public const string WalkForward = "walk.forward", WalkBack = "walk.back", WalkLeft = "walk.left", WalkRight = "walk.right",
+            Throttle = "drive.throttle", Brake = "drive.brake", SteerLeft = "drive.left", SteerRight = "drive.right",
+            NextStation = "station.next", Restart = "shift.restart", MenuOpen = "menu.open",
+            MenuUp = "menu.up", MenuDown = "menu.down", MenuConfirm = "menu.confirm", MenuBack = "menu.back";
+        /// <summary>"Walk to station n" (the number keys), in ShiftHud.Order.</summary>
+        public static readonly string[] GoStations = { "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8" };
 
         /// <summary>Every bindable action, in the order the Controls screen lists them.</summary>
-        public static readonly string[] Actions = { StationAction, StationSecond, Seat, Grab, Throw, Pa, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch };
+        public static readonly string[] Actions =
+        {
+            StationAction, StationSecond, Seat, Grab, Throw, Pa, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch,
+            Throttle, Brake, SteerLeft, SteerRight, WalkForward, WalkBack, WalkLeft, WalkRight,
+            "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8",
+            NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack
+        };
 
         public struct Pair { public KeyCode Primary, Secondary; public Pair(KeyCode p, KeyCode s) { Primary = p; Secondary = s; } }
 
@@ -61,16 +112,52 @@ namespace TerribleTransit.Game
             { ShiftUp, new Pair(KeyCode.X, KeyCode.None) },
             { ShiftDown, new Pair(KeyCode.Z, KeyCode.None) },
             { Clutch, new Pair(KeyCode.LeftShift, KeyCode.None) },
+            { Throttle, new Pair(KeyCode.W, KeyCode.UpArrow) },
+            { Brake, new Pair(KeyCode.S, KeyCode.DownArrow) },
+            { SteerLeft, new Pair(KeyCode.A, KeyCode.LeftArrow) },
+            { SteerRight, new Pair(KeyCode.D, KeyCode.RightArrow) },
+            { WalkForward, new Pair(KeyCode.W, KeyCode.UpArrow) },
+            { WalkBack, new Pair(KeyCode.S, KeyCode.DownArrow) },
+            { WalkLeft, new Pair(KeyCode.A, KeyCode.LeftArrow) },
+            { WalkRight, new Pair(KeyCode.D, KeyCode.RightArrow) },
+            { "station.go1", new Pair(KeyCode.Alpha1, KeyCode.None) },
+            { "station.go2", new Pair(KeyCode.Alpha2, KeyCode.None) },
+            { "station.go3", new Pair(KeyCode.Alpha3, KeyCode.None) },
+            { "station.go4", new Pair(KeyCode.Alpha4, KeyCode.None) },
+            { "station.go5", new Pair(KeyCode.Alpha5, KeyCode.None) },
+            { "station.go6", new Pair(KeyCode.Alpha6, KeyCode.None) },
+            { "station.go7", new Pair(KeyCode.Alpha7, KeyCode.None) },
+            { "station.go8", new Pair(KeyCode.Alpha8, KeyCode.None) },
+            { NextStation, new Pair(KeyCode.Tab, KeyCode.JoystickButton5) },
+            { Restart, new Pair(KeyCode.R, KeyCode.None) },
+            { MenuOpen, new Pair(KeyCode.N, KeyCode.None) },
+            { MenuUp, new Pair(KeyCode.W, KeyCode.None) },
+            { MenuDown, new Pair(KeyCode.S, KeyCode.None) },
+            { MenuConfirm, new Pair(KeyCode.Space, KeyCode.None) },
+            { MenuBack, new Pair(KeyCode.Backspace, KeyCode.None) },
         };
 
         static readonly HashSet<KeyCode> ReservedKeys = new HashSet<KeyCode>
         {
-            KeyCode.Escape, KeyCode.Return, KeyCode.KeypadEnter, KeyCode.N, KeyCode.R, KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D,
+            KeyCode.Escape, KeyCode.Return, KeyCode.KeypadEnter,
             KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.LeftArrow, KeyCode.RightArrow,
-            KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5, KeyCode.Alpha6, KeyCode.Alpha7, KeyCode.Alpha8,
-            KeyCode.JoystickButton5, KeyCode.JoystickButton6, KeyCode.JoystickButton7,
+            KeyCode.JoystickButton6, KeyCode.JoystickButton7,
             KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.Mouse2, KeyCode.Mouse3, KeyCode.Mouse4, KeyCode.Mouse5, KeyCode.Mouse6,
         };
+
+        static bool IsMenuKey(string a) => a == MenuUp || a == MenuDown || a == MenuConfirm || a == MenuBack;
+        static bool IsDriving(string a) => a.StartsWith("drive.", StringComparison.Ordinal);
+        static bool IsWalking(string a) => a.StartsWith("walk.", StringComparison.Ordinal);
+        /// <summary>Moving, choosing a station, restart and opening the menu: another action asking for their key is told it is reserved.</summary>
+        static bool IsCore(string a) => IsWalking(a) || a == Throttle || a == Brake || a == SteerLeft || a == SteerRight
+            || a.StartsWith("station.go", StringComparison.Ordinal) || a == Restart || a == MenuOpen;
+
+        /// <summary>Whether two actions can be read in the same moment, so that they must not share a key.</summary>
+        public static bool Overlap(string a, string b)
+        {
+            if (IsMenuKey(a) || IsMenuKey(b)) return (IsMenuKey(a) || a == MenuOpen) && (IsMenuKey(b) || b == MenuOpen);
+            return !(IsDriving(a) && IsWalking(b) || IsWalking(a) && IsDriving(b));
+        }
 
         /// <summary>The binding the whole game reads (KeyboardGamepadInput). GameSettings.Load points it at the player's saved map.
         /// Declared after DefaultMap and ReservedKeys on purpose: static initialisers run in source order.</summary>
@@ -88,13 +175,13 @@ namespace TerribleTransit.Game
         public KeyCode Primary(string action) => Get(action).Primary;
         public KeyCode Secondary(string action) => Get(action).Secondary;
 
-        /// <summary>The action (other than <paramref name="except"/>) that already uses <paramref name="key"/> in either slot, or null.</summary>
-        public string UsedBy(KeyCode key, string except = null)
+        /// <summary>The first other action that would be read together with <paramref name="action"/> and uses <paramref name="key"/>, or null.</summary>
+        public string UsedBy(KeyCode key, string action)
         {
             if (key == KeyCode.None) return null;
             foreach (var a in Actions)
             {
-                if (a == except) continue;
+                if (a == action || action != null && !Overlap(action, a)) continue;
                 var p = Get(a); if (p.Primary == key || p.Secondary == key) return a;
             }
             return null;
@@ -102,39 +189,72 @@ namespace TerribleTransit.Game
 
         public enum BindResult { Ok, UnknownAction, Reserved, Conflict }
 
-        /// <summary>Bind one slot. Refuses reserved keys and keys another action uses (<paramref name="conflictWith"/> names it). KeyCode.None clears the slot.</summary>
+        static bool IsPadButton(KeyCode k) => k >= KeyCode.JoystickButton0 && k <= KeyCode.JoystickButton19;
+
+        /// <summary>
+        /// Bind one slot. Refuses fixed keys, the keys of moving, stations, restart and the menu key (Reserved), and keys another
+        /// action uses (Conflict); <paramref name="conflictWith"/> names the owner when there is one. KeyCode.None clears the slot.
+        /// </summary>
         public BindResult TryBind(string action, bool secondary, KeyCode key, out string conflictWith)
         {
             conflictWith = null;
             if (action == null || !DefaultMap.ContainsKey(action)) return BindResult.UnknownAction;
-            if (IsReserved(key)) return BindResult.Reserved;
+            if (IsReserved(key) || IsMenuKey(action) && (key == KeyCode.JoystickButton0 || key == KeyCode.JoystickButton1)) return BindResult.Reserved;
             conflictWith = UsedBy(key, action);
-            if (conflictWith != null) return BindResult.Conflict;
-            var p = Get(action);
-            if (secondary) p.Secondary = key; else p.Primary = key;
+            if (conflictWith != null) return IsCore(conflictWith) ? BindResult.Reserved : BindResult.Conflict;
+            var p = Get(action); var d = DefaultOf(action);
+            if (secondary) p.Secondary = key;
+            else
+            {
+                p.Primary = key;
+                // a second keyboard key of the default map (the arrows) goes with the default key, not with a new one
+                if (d.Secondary != KeyCode.None && !IsPadButton(d.Secondary))
+                {
+                    if (key == d.Primary && p.Secondary == KeyCode.None) p.Secondary = d.Secondary;
+                    else if (key != d.Primary && p.Secondary == d.Secondary) p.Secondary = KeyCode.None;
+                }
+            }
             if (p.Primary != KeyCode.None && p.Primary == p.Secondary) { conflictWith = action; return BindResult.Conflict; }
             _map[action] = p;
             return BindResult.Ok;
         }
 
-        /// <summary>Every key that two or more slots share, as "key: actionA, actionB" (a saved map edited by hand may hold them).</summary>
+        /// <summary>Every key that two actions read together, as "key: actionA, actionB" (a saved map edited by hand may hold them).</summary>
         public List<string> Conflicts()
         {
-            var users = new Dictionary<KeyCode, List<string>>();
-            foreach (var a in Actions)
-            {
-                var p = Get(a);
-                foreach (var k in new[] { p.Primary, p.Secondary })
-                {
-                    if (k == KeyCode.None) continue;
-                    if (!users.TryGetValue(k, out var l)) users[k] = l = new List<string>();
-                    l.Add(a);
-                }
-            }
             var issues = new List<string>();
-            foreach (var kv in users) if (kv.Value.Count > 1) issues.Add(kv.Key + ": " + string.Join(", ", kv.Value));
+            for (int i = 0; i < Actions.Length; i++)
+                for (int j = i + 1; j < Actions.Length; j++)
+                {
+                    if (!Overlap(Actions[i], Actions[j])) continue;
+                    var a = Get(Actions[i]); var b = Get(Actions[j]);
+                    foreach (var k in new[] { a.Primary, a.Secondary })
+                        if (k != KeyCode.None && (b.Primary == k || b.Secondary == k)) issues.Add(k + ": " + Actions[i] + ", " + Actions[j]);
+                }
             issues.Sort(StringComparer.Ordinal);
             return issues;
+        }
+
+        /// <summary>The bound keys of an action as the player reads them: "Space / Pad 2"; empty when nothing is bound.</summary>
+        public string Label(string action)
+        {
+            var p = Get(action);
+            string keys = KeyName(p.Primary);
+            if (p.Secondary != KeyCode.None) keys += (keys.Length > 0 ? " / " : "") + KeyName(p.Secondary);
+            return keys;
+        }
+
+        /// <summary>The first key of each action, joined: "W/A/S/D", "1 2 3".</summary>
+        public string Keys(string separator, params string[] actions)
+        {
+            var sb = new StringBuilder();
+            foreach (var a in actions)
+            {
+                var p = Get(a);
+                if (sb.Length > 0) sb.Append(separator);
+                sb.Append(KeyName(p.Primary != KeyCode.None ? p.Primary : p.Secondary));
+            }
+            return sb.ToString();
         }
 
         public bool Held(string action) { var p = Get(action); return HeldKey(p.Primary) || HeldKey(p.Secondary); }
@@ -173,6 +293,10 @@ namespace TerribleTransit.Game
                 if (keys.Length > 1 && TryKey(keys[1], out var k1)) p.Secondary = k1;
                 b._map[action] = p;
             }
+            // Tab became the next station key after saved maps could already hold it: the player's own binding keeps it
+            var next = b.Get(NextStation);
+            if (next.Primary == DefaultOf(NextStation).Primary && b.UsedBy(next.Primary, NextStation) != null)
+            { next.Primary = KeyCode.None; b._map[NextStation] = next; }
             if (b.Conflicts().Count > 0) b.ResetToDefaults();
             return b;
         }

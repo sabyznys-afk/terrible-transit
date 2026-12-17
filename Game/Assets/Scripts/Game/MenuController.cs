@@ -71,10 +71,12 @@ namespace TerribleTransit.Game
             public bool Pressed(string action, PlayerId player)
             {
                 // keys go through GameKeys (Input.GetKey or a test's GameKeys.Press), so a PlayMode test presses the same path; the arrows are also in the Vertical axis
-                if (action == UiInput.ActionId(UiAction.Up)) return Typing ? GameKeys.Held(KeyCode.UpArrow) : Input.GetAxisRaw("Vertical") > 0.5f || GameKeys.Held(KeyCode.UpArrow);
-                if (action == UiInput.ActionId(UiAction.Down)) return Typing ? GameKeys.Held(KeyCode.DownArrow) : Input.GetAxisRaw("Vertical") < -0.5f || GameKeys.Held(KeyCode.DownArrow);
-                if (action == UiInput.ActionId(UiAction.Confirm)) return GameKeys.Held(KeyCode.Return) || GameKeys.Held(KeyCode.KeypadEnter) || GameKeys.Held(KeyCode.JoystickButton0) || !Typing && GameKeys.Held(KeyCode.Space);
-                if (action == UiInput.ActionId(UiAction.Back)) return GameKeys.Held(KeyCode.Escape) || GameKeys.Held(KeyCode.JoystickButton1);
+                // arrows, Enter, Esc, the left stick and pad A / B are fixed, so no key map can lock a player out; the bound keys come on top
+                var keys = KeyBindings.Active;
+                if (action == UiInput.ActionId(UiAction.Up)) return GameKeys.Held(KeyCode.UpArrow) || !Typing && (PlayerAxes.Stick("Stick Y") > 0.5f || keys.Held(KeyBindings.MenuUp));
+                if (action == UiInput.ActionId(UiAction.Down)) return GameKeys.Held(KeyCode.DownArrow) || !Typing && (PlayerAxes.Stick("Stick Y") < -0.5f || keys.Held(KeyBindings.MenuDown));
+                if (action == UiInput.ActionId(UiAction.Confirm)) return GameKeys.Held(KeyCode.Return) || GameKeys.Held(KeyCode.KeypadEnter) || GameKeys.Held(KeyCode.JoystickButton0) || !Typing && keys.Held(KeyBindings.MenuConfirm);
+                if (action == UiInput.ActionId(UiAction.Back)) return GameKeys.Held(KeyCode.Escape) || GameKeys.Held(KeyCode.JoystickButton1) || !Typing && keys.Held(KeyBindings.MenuBack);
                 return false;
             }
             public string GlyphFor(string action) => action;
@@ -116,14 +118,7 @@ namespace TerribleTransit.Game
             var s = _game.Settings;
             ShapeTitle();
             ShapeLevels();
-            Flow.Define(Screen.Settings,
-                MenuFlow.A("language", "menu.settings.language", () => Change(() => s.Language = GameSettings.NextLanguage(s.EffectiveLanguage))),
-                MenuFlow.A("fullscreen", "menu.settings.fullscreen", () => Change(() => s.Fullscreen = !s.Fullscreen)),
-                MenuFlow.A("vsync", "menu.settings.vsync", () => Change(() => s.VSync = !s.VSync)),
-                MenuFlow.I("audio", "menu.settings.audio", Screen.SettingsAudio),
-                MenuFlow.I("controls", "menu.settings.controls", Screen.SettingsControls),
-                MenuFlow.I("access", "menu.settings.accessibility", Screen.SettingsAccessibility),
-                MenuFlow.Bk("back", "menu.common.back"));
+            ShapeSettings(false);
             var volumes = new List<MenuFlow.Item>();
             for (int i = 0; i < VolumeKeys.Length - 1; i++)       // no voice chat row until voice exists
             {
@@ -186,13 +181,35 @@ namespace TerribleTransit.Game
         // ------------------------------------------------------------ DR-0009 level select
         const int LevelColumnRows = 5;
 
+        bool _contracts;
+
         void ShapeLevels()
         {
+            _contracts = false;
             var items = new List<MenuFlow.Item>();
             for (int n = 1; n <= LevelTable.Count; n++) { int at = n; items.Add(MenuFlow.A("level." + n, "level.button", () => PickLevel(at))); }
             items.Add(MenuFlow.A("level.free", "level.free", () => PickLevel(0)));
+            if (_game.ContractsOpen) items.Add(MenuFlow.A("level.contracts", "contract.board", ShapeContracts));
             items.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.Levels, items.ToArray());
+        }
+
+        /// <summary>K06: the contract board takes the level page's place.</summary>
+        void ShapeContracts()
+        {
+            _contracts = true;
+            var items = new List<MenuFlow.Item>();
+            for (int i = 0; i < DemoGame.ContractOffers; i++) { int at = i; items.Add(MenuFlow.A("contract." + i, "contract.button", () => PickContract(at))); }
+            items.Add(MenuFlow.A("level.free", "level.free", () => PickLevel(0)));
+            items.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.Levels, items.ToArray());
+            _dirty = true;
+        }
+
+        void PickContract(int place)
+        {
+            _dirty = true;
+            if (_game.SelectContract(place)) StartChosen();
         }
 
         /// <summary>The level page over the depot (its route board).</summary>
@@ -220,6 +237,12 @@ namespace TerribleTransit.Game
                 ShapeLobby(session.IsHost);
                 return;
             }
+            StartChosen();
+        }
+
+        // alone: what was picked starts at once (or is what the depot's boards show)
+        void StartChosen()
+        {
             if (_game.InDepot)
             {
                 _game.Depot.LevelChosen();
@@ -236,14 +259,36 @@ namespace TerribleTransit.Game
             if (Flow == null) return;
             var session = _game.Net.Session;
             ShapeTitle();
+            if (!_contracts) ShapeLevels();
             ShapeShift(session != null, session != null && session.IsHost);
             if (session != null && session.State == SessionState.Lobby) ShapeLobby(session.IsHost);
             _dirty = true;
         }
 
+        string ContractBody(int place)
+        {
+            var contract = _game.ContractBoard()[place]; var rules = contract.Rules;
+            var lines = new List<string>
+            {
+                T(TerribleTransit.Meta.ContractTiers.NameKey(contract.Tier)),
+                string.Format(T("level.info.route"), string.Join(" + ", rules.Legs.Select(l => T(_game.Lines[_game.LineOf(l)].NameKey)))),
+                string.Format(T("level.info.time"), DemoGame.Clock(rules.TimeLimitSec)),
+                string.Format(T("level.info.angry"), rules.MaxAngry),
+                string.Format(T("level.info.missed"), rules.MaxMissedStops),
+                string.Format(T("level.info.waiting"), rules.MinWaiting, rules.MaxWaiting),
+                string.Format(T("level.info.breakdowns"), rules.Breakdowns),
+                string.Format(T("level.info.weather"), T("level.weather." + LevelTable.PresetName(rules.Spec.Sky))),
+                string.Format(T("level.info.reward"), contract.Reward),
+            };
+            foreach (var goal in contract.Goals) lines.Add(string.Format(T("contract.goal.offer"), _game.GoalText(goal), goal.Bonus));
+            return string.Join("\n", lines);
+        }
+
         string LevelsBody()
         {
             string focused = Flow.Navigator.FocusedId ?? "";
+            if (focused.StartsWith("contract.")) return ContractBody(int.Parse(focused.Substring(9)));
+            if (focused == "level.contracts") return T("contract.board.note");
             string progress = string.Format(T("level.info.progress"), _game.Progress.HighestPassed, LevelTable.Count, _game.Progress.Cash);
             if (focused == "level.free") return T("level.free.note") + "\n\n" + progress;
             if (!focused.StartsWith("level.")) return progress;
@@ -299,6 +344,7 @@ namespace TerribleTransit.Game
             {
                 items.Add(_joinDefaults[0]);      // "connect": the flow's own join command
                 items.Add(MenuFlow.A("address", "menu.join.edit_address", () => ShapeJoin(true)));
+                items.Add(MenuFlow.A("editname", "menu.join.edit_name", () => ShapeNameKeys(Screen.Join)));
                 items.Add(MenuFlow.Bk("back", "menu.common.back"));
             }
             else
@@ -312,6 +358,52 @@ namespace TerribleTransit.Game
             Flow.Define(Screen.Join, items.ToArray());
             _dirty = true;
         }
+
+        void ShapeSettings(bool nameKeys)
+        {
+            var s = _game.Settings;
+            if (nameKeys) { ShapeNameKeys(Screen.Settings); return; }
+            _naming = false;
+            Flow.Define(Screen.Settings,
+                MenuFlow.A("language", "menu.settings.language", () => Change(() => s.Language = GameSettings.NextLanguage(s.EffectiveLanguage))),
+                MenuFlow.A("fullscreen", "menu.settings.fullscreen", () => Change(() => s.Fullscreen = !s.Fullscreen)),
+                MenuFlow.A("vsync", "menu.settings.vsync", () => Change(() => s.VSync = !s.VSync)),
+                MenuFlow.I("audio", "menu.settings.audio", Screen.SettingsAudio),
+                MenuFlow.I("controls", "menu.settings.controls", Screen.SettingsControls),
+                MenuFlow.I("access", "menu.settings.accessibility", Screen.SettingsAccessibility),
+                MenuFlow.A("name", "menu.settings.name", () => ShapeSettings(true)),
+                MenuFlow.Bk("back", "menu.common.back"));
+            _dirty = true;
+        }
+
+        // ------------------------------------------------------------ F05 the name, without a keyboard
+        bool _naming;
+        /// <summary>The characters of the on-screen keyboard. A name in another script still needs a real keyboard.</summary>
+        public const string NameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        const int NameColumns = 8;
+
+        void ShapeNameKeys(Screen page)
+        {
+            _naming = true;
+            var items = new List<MenuFlow.Item>();
+            foreach (char ch in NameCharacters) { char c = ch; items.Add(MenuFlow.A("char." + c, "menu.join.digit", () => TypeName(c))); }
+            items.Add(MenuFlow.A("name.space", "menu.name.space", () => TypeName(' ')));
+            items.Add(MenuFlow.A("name.delete", "menu.join.delete", () => SetName(_name.text.Length > 0 ? _name.text.Substring(0, _name.text.Length - 1) : "")));
+            items.Add(MenuFlow.A("name.done", "menu.join.done", () => { if (page == Screen.Join) ShapeJoin(false); else ShapeSettings(false); _naming = false; }));
+            items.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(page, items.ToArray());
+            _dirty = true;
+        }
+
+        // a capital starts each word, the rest is small
+        void TypeName(char c)
+        {
+            string text = _name.text;
+            if (text.Length >= _name.characterLimit) return;
+            SetName(text + (text.Length == 0 || text[text.Length - 1] == ' ' ? c : char.ToLowerInvariant(c)));
+        }
+
+        void SetName(string name) { _name.text = name; _game.Settings.PlayerName = name; _game.Settings.Save(); _dirty = true; }
 
         void Type(char c) { if (_address.text.Length < _address.characterLimit) _address.text += c; _dirty = true; }
 
@@ -327,8 +419,18 @@ namespace TerribleTransit.Game
             if (networked) { Flow.Define(Screen.Results, _resultsDefaults.ToArray()); return; }
             var run = _game.Run;
             bool passed = run != null && run.Status == LevelStatus.Passed;
-            int next = passed && run.Rules.Spec.Number < LevelTable.Count ? run.Rules.Spec.Number + 1 : 0;
+            bool contract = _game.ActiveContract != null;
+            int next = passed && !contract && run.Rules.Spec.Number < LevelTable.Count ? run.Rules.Spec.Number + 1 : 0;
             var items = new List<MenuFlow.Item>();
+            if (contract)
+            {
+                // a passed contract is gone; a failed one can be driven again
+                if (!passed) items.Add(MenuFlow.A("again", "menu.results.retry", PlayOn));
+                items.Add(MenuFlow.A("contracts", "contract.board", () => { Flow.ShowFromSession(Screen.Levels); ShapeContracts(); }));
+                items.Add(MenuFlow.I("title", "menu.results.title", Screen.Title));
+                Flow.Define(Screen.Results, items.ToArray());
+                return;
+            }
             if (next > 0) items.Add(MenuFlow.A("next", "menu.results.next", () => { _game.SelectLevel(next); PlayOn(); }));
             items.Add(MenuFlow.A("again", run == null ? "menu.results.again" : passed ? "menu.results.replay" : "menu.results.retry", PlayOn));
             if (run != null) items.Add(MenuFlow.I("levels", "menu.shift.levels", Screen.Levels));
@@ -426,7 +528,9 @@ namespace TerribleTransit.Game
         {
             _dirty = true; _shopSays = "";
             if (to == Screen.InShift && from != Screen.InShift) _closedFrame = Time.frameCount;     // the key that started is not a game key
-            if (from == Screen.Join && to != Screen.Join && _keypad) ShapeJoin(false);
+            if (from == Screen.Join && to != Screen.Join && (_keypad || _naming)) { _naming = false; ShapeJoin(false); }
+            if (from == Screen.Settings && to != Screen.Settings && _naming) ShapeSettings(false);
+            if (from == Screen.Levels && to != Screen.Levels && _contracts) ShapeLevels();
             if (to == Screen.Levels) Flow.Navigator.SetFocus("level." + Mathf.Max(1, _game.SelectedLevel));
             if (to != Screen.Title || from == Screen.Title) return;
             Paused = false; _depotMenu = false; _game.Depot?.Exit();
@@ -454,7 +558,10 @@ namespace TerribleTransit.Game
         public bool Rebinding => _listening != null;
         static readonly KeyCode[] BindableKeys = ((KeyCode[])Enum.GetValues(typeof(KeyCode)))
             .Where(k => k != KeyCode.None && !(k >= KeyCode.Mouse0 && k <= KeyCode.Mouse6) && k < KeyCode.Joystick1Button0).Distinct().ToArray();
-        static string BindLabelKey(string action) => "controls.action." + action.Replace('.', '_');
+        static string BindLabelKey(string action) => action.StartsWith("station.go") ? "controls.action.station_go" : "controls.action." + action.Replace('.', '_');
+        /// <summary>The name of an action on the Controls page.</summary>
+        string BindName(string action) => action.StartsWith("station.go")
+            ? string.Format(T("controls.action.station_go"), T("hud.role." + ShiftHud.Keys[Array.IndexOf(KeyBindings.GoStations, action)])) : T(BindLabelKey(action));
 
         /// <summary>While a row listens: Esc cancels, any other key (keyboard or pad button) is bound to the primary or pad slot.</summary>
         void PollRebind()
@@ -473,22 +580,20 @@ namespace TerribleTransit.Game
             var result = s.Bindings.TryBind(action, pad, key, out var who);
             string name = KeyBindings.KeyName(key);
             if (result == KeyBindings.BindResult.Ok) { Change(() => KeyBindings.Active = s.Bindings); _bindStatus = ""; }
-            else if (result == KeyBindings.BindResult.Conflict) _bindStatus = string.Format(T("controls.conflict"), name, T(BindLabelKey(who)));
+            else if (who != null) _bindStatus = string.Format(T("controls.conflict"), name, BindName(who));
             else _bindStatus = string.Format(T("controls.reserved"), name);
         }
 
         string BindCaption(string label, string action)
         {
             if (_listening == action) return label + ": ...";
-            var p = _game.Settings.Bindings.Get(action);
-            string keys = KeyBindings.KeyName(p.Primary);
-            if (p.Secondary != KeyCode.None) keys += (keys.Length > 0 ? " / " : "") + KeyBindings.KeyName(p.Secondary);
+            string keys = _game.Settings.Bindings.Label(action);
             return label + ": " + (keys.Length > 0 ? keys : T("controls.none"));
         }
 
         string ControlsBody()
         {
-            if (_listening != null) return string.Format(T("controls.press_key"), T(BindLabelKey(_listening)));
+            if (_listening != null) return string.Format(T("controls.press_key"), BindName(_listening));
             return (_bindStatus.Length > 0 ? _bindStatus + "\n\n" : "") + T("controls.hint") + "\n\n" + T("menu.body.controls");
         }
 
@@ -537,7 +642,7 @@ namespace TerribleTransit.Game
             _raw.Typing = _name.isFocused || _address.isFocused;
             bool up = _keys.Pressed(UiAction.Up), down = _keys.Pressed(UiAction.Down), confirm = _keys.Pressed(UiAction.Confirm), back = _keys.Pressed(UiAction.Back);
             if (_depotMenu && Flow.Current == Screen.InShift && !Paused) _depotMenu = false;      // the pause menu over the depot was closed
-            bool menuKey = GameKeys.Down(KeyCode.Escape) || GameKeys.Down(KeyCode.N) || GameKeys.Down(KeyCode.JoystickButton6) || GameKeys.Down(KeyCode.JoystickButton7);
+            bool menuKey = GameKeys.Down(KeyCode.Escape) || !_raw.Typing && KeyBindings.Active.Down(KeyBindings.MenuOpen) || GameKeys.Down(KeyCode.JoystickButton6) || GameKeys.Down(KeyCode.JoystickButton7);
             // the key that opened the menu this frame (the depot reads Esc too, and may run before this Update) must not also close it
             if (Time.frameCount == _openedFrame) { menuKey = false; up = down = confirm = back = false; }
             if (_listening != null) { PollRebind(); menuKey = false; up = down = confirm = back = false; }     // F05: keys go to the rebind, not the menu
@@ -549,6 +654,9 @@ namespace TerribleTransit.Game
                 if (confirm) Handle(UiAction.Confirm);
                 else if (back || menuKey && Flow.Current == Screen.InShift) Handle(UiAction.Back);
             }
+
+            // the Controls list is longer than the page: the wheel walks it
+            if (Open && _listening == null && Flow.Current == Screen.SettingsControls && Input.mouseScrollDelta.y != 0f) Handle(Input.mouseScrollDelta.y > 0f ? UiAction.Up : UiAction.Down);
 
             PollResults();
 
@@ -566,7 +674,7 @@ namespace TerribleTransit.Game
             }
 
             _refresh -= Time.unscaledDeltaTime;
-            if (_dirty || _refresh <= 0f) { _refresh = 0.1f; Render(); }
+            if (_dirty || _refresh <= 0f || Flow.Navigator.FocusedId != _renderedFocus) { _refresh = 0.1f; Render(); }
         }
 
         /// <summary>Where the camera hangs behind the title: a slow swing round the bus, the bus held right of centre so the card has room.</summary>
@@ -655,6 +763,8 @@ namespace TerribleTransit.Game
             LayoutPanel(title);
             var items = Flow.ItemsOf(at);
             if (_rows.Count != items.Count || _builtRowW != _rowW || _builtTop != _top || !_rows.Select(r => r.Item).SequenceEqual(items)) Rebuild(items);
+            if (at == Screen.SettingsControls) Scroll();
+            _renderedFocus = Flow.Navigator.FocusedId;
             foreach (var r in _rows)
             {
                 bool focused = Flow.Navigator.FocusedId == r.Item.Id;
@@ -691,11 +801,31 @@ namespace TerribleTransit.Game
         // the title keeps room for its blurb under the rows
         float RowStep(int count) => UiLayout.RowStep(count, 640f - _top - (OnTitle ? 100f : 30f), 58f);
 
+        /// <summary>Rows of the Controls page shown at once; the list follows the focus.</summary>
+        public const int VisibleRows = 11;
+        const float ScrollStep = 46f;
+        int _first;
+        string _renderedFocus;
+
+        void Scroll()
+        {
+            int focus = _rows.FindIndex(r => r.Item.Id == Flow.Navigator.FocusedId);
+            if (focus >= 0) _first = Mathf.Clamp(_first, focus - VisibleRows + 1, focus);
+            _first = Mathf.Clamp(_first, 0, Mathf.Max(0, _rows.Count - VisibleRows));
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                bool shown = i >= _first && i < _first + VisibleRows;
+                if (_rows[i].Go.activeSelf != shown) _rows[i].Go.SetActive(shown);
+                ((RectTransform)_rows[i].Go.transform).anchoredPosition = new Vector2(40, -_top - (i - _first) * ScrollStep);
+            }
+        }
+
         void Rebuild(IReadOnlyList<MenuFlow.Item> items)
         {
-            foreach (var r in _rows) Destroy(r.Go);
-            _rows.Clear(); _builtRowW = _rowW; _builtTop = _top;
-            float step = RowStep(items.Count);
+            foreach (var r in _rows) { r.Go.SetActive(false); Destroy(r.Go); }
+            _rows.Clear(); _builtRowW = _rowW; _builtTop = _top; _first = 0;
+            float step = Flow.Current == Screen.SettingsControls ? ScrollStep : RowStep(items.Count);
+            bool names = items.Count > 0 && items[0].Id == "char.A";
             bool levels = items.Count > 0 && items[0].Id == "level.1";
             for (int i = 0; i < items.Count; i++)
             {
@@ -710,10 +840,19 @@ namespace TerribleTransit.Game
                         : new Vector2(40, -_top - LevelColumnRows * 66f - 8f - (i - LevelTable.Count) * high);
                     cell = new Vector2(number ? 90f : _rowW, high - 8f);
                 }
+                else if (names)
+                {
+                    // the letters and digits in a grid, counted along the rows; space, delete, done and Back below
+                    int count = NameCharacters.Length, rows = (count + NameColumns - 1) / NameColumns;
+                    bool letter = i < count;
+                    at = letter ? new Vector2(40 + i % NameColumns * 48, -_top - i / NameColumns * 52f)
+                        : new Vector2(40, -_top - rows * 52f - 4f - (i - count) * 48f);
+                    cell = new Vector2(letter ? 44f : _rowW, letter ? 46f : 42f);
+                }
                 var rt = UiStyle.Card(_panel, item.Id, new Vector2(0, 1), at, cell, UiStyle.Button, UiStyle.RadiusMedium, true);
                 var row = new Row { Item = item, Go = rt.gameObject, Back = rt.GetComponent<Image>() };
                 row.Back.raycastTarget = true;
-                float indent = 18f;
+                float indent = names && i < NameCharacters.Length ? 12f : 18f;
                 int station = StationOfItem(item);
                 if (station >= 0)
                 {
@@ -741,7 +880,7 @@ namespace TerribleTransit.Game
 
         static readonly string[] VolumeKeys = { "master", "music", "effects", "ambience", "interface", "voice" };
 
-        static bool IsLevelButton(MenuFlow.Item item) => item.Id.StartsWith("level.") && item.Id != "level.free";
+        static bool IsLevelButton(MenuFlow.Item item) => item.Id.StartsWith("level.") && item.Id.Length > 6 && char.IsDigit(item.Id[6]);
 
         static int StationOfItem(MenuFlow.Item item) => item.Id.StartsWith("station.") ? int.Parse(item.Id.Substring(8)) : -1;
 
@@ -760,6 +899,11 @@ namespace TerribleTransit.Game
             {
                 case string x when x.StartsWith("digit."): return string.Format(label, x.Substring(6));
                 case "level": return string.Format(label, _game.SelectedLevel);
+                case "level.contracts": return label;
+                case string x when x.StartsWith("contract."):
+                    return string.Format(label, int.Parse(x.Substring(9)) + 1, _game.ContractBoard()[int.Parse(x.Substring(9))].Reward);
+                case string x when x.StartsWith("char."): return string.Format(label, x.Substring(5));
+                case "name": return label + ": " + s.Name;
                 case "level.free": return _game.SelectedLevel == 0 ? label + "  " + T("depot.chosen") : label;
                 case string x when x.StartsWith("level."):
                     // a tick on a passed level, a dash on a locked one
@@ -777,7 +921,7 @@ namespace TerribleTransit.Game
                 case "camera": return label + ": " + OnOff(s.SteadyCamera);
                 case "cameramode": return label + ": " + T(s.ThirdPerson ? "menu.settings.camera_third" : "menu.settings.camera_first");
                 case "captions": return label + ": " + OnOff(s.Captions);
-                case string b when b.StartsWith("bind.") && b != "bind.reset": return BindCaption(label, b.Substring(5));
+                case string b when b.StartsWith("bind.") && b != "bind.reset": return BindCaption(BindName(b.Substring(5)), b.Substring(5));
                 case "ready":
                     var net = _game.Net.Session;
                     return net != null && net.Players.Any(p => p.Id == net.LocalPlayer && p.Ready) ? T("menu.lobby.not_ready") : label;

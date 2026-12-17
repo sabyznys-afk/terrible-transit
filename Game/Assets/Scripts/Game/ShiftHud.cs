@@ -25,6 +25,7 @@ namespace TerribleTransit.Game
         Text _summaryTitle;
         Image _plate, _plateGlyph, _ring, _ringBack;
         GameObject _alertPanel, _summaryPanel, _helpPanel, _ringRoot;
+        const float AlertWidth = 640f;
         RectTransform _alertRect;
         readonly Text[] _crewState = new Text[8], _crewName = new Text[8]; readonly Image[] _crewMark = new Image[8], _crewRow = new Image[8];
         // cards behind the driver HUD lines (that view lives in the Stations assembly and draws bare text)
@@ -94,9 +95,9 @@ namespace TerribleTransit.Game
                 _crewState[i] = Line(crew, 154, -9 - i * 25, 100, 22, 15, UiTokens.TextMuted); _crewState[i].alignment = TextAnchor.MiddleRight;
             }
 
-            _alertPanel = Box(root, "Alerts", new Vector2(0.5f, 1), new Vector2(0, -my), new Vector2(420, 40)).gameObject;
+            _alertPanel = Box(root, "Alerts", new Vector2(0.5f, 1), new Vector2(0, -my), new Vector2(AlertWidth, 40)).gameObject;
             _alertRect = (RectTransform)_alertPanel.transform;
-            _alerts = Line(_alertRect, 12, -6, 396, 28, 19, UiTokens.Danger); _alerts.alignment = TextAnchor.UpperCenter;
+            _alerts = Line(_alertRect, 12, -6, AlertWidth - 24f, 28, 19, UiTokens.Danger); _alerts.alignment = TextAnchor.UpperCenter;
 
             var station = Box(root, "Station", new Vector2(0.5f, 0), new Vector2(0, my), new Vector2(560, 104), true);
             var badge = UiStyle.Badge(station, "Plate", new Vector2(0, 0.5f), new Vector2(12, 0), 80f, 0, RoleColours[0]); badge.pivot = new Vector2(0, 0.5f);
@@ -110,8 +111,8 @@ namespace TerribleTransit.Game
             _ringBack = Fill(rr, Donut(), new Color(1f, 1f, 1f, 0.15f));
             _ring = Fill(rr, Donut(), Tok(Good)); _ring.type = Image.Type.Filled; _ring.fillMethod = Image.FillMethod.Radial360; _ring.fillOrigin = (int)Image.Origin360.Top;
 
-            _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(380, 136)).gameObject;
-            _help = Line((RectTransform)_helpPanel.transform, 12, -8, 356, 122, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
+            _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(430, 210)).gameObject;
+            _help = Line((RectTransform)_helpPanel.transform, 12, -8, 406, 196, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
 
             // results card: an accent header with the title, the tally below
             var summary = Box(root, "Summary", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(640, 500), false, UiStyle.RadiusLarge);
@@ -192,8 +193,14 @@ namespace TerribleTransit.Game
             if (alerts.Count > 0)
             {
                 Set(_alerts, "▲ " + string.Join("\n▲ ", alerts));
-                _alertRect.sizeDelta = new Vector2(420, 14 + 24 * alerts.Count);
-                var r = _alerts.rectTransform; r.sizeDelta = new Vector2(396, 26 * alerts.Count);
+                // wide enough for the longest orders on one line; whatever still wraps gets the height for its lines at the full size
+                var r = _alerts.rectTransform; r.sizeDelta = new Vector2(AlertWidth - 24f, 26 * alerts.Count);
+                var generation = _alerts.GetGenerationSettings(new Vector2(AlertWidth - 24f, 0f));
+                generation.resizeTextForBestFit = false; generation.fontSize = 19;
+                float wanted = _alerts.cachedTextGeneratorForLayout.GetPreferredHeight(_alerts.text, generation) / _alerts.pixelsPerUnit;
+                float height = Mathf.Max(26f * alerts.Count, Mathf.Ceil(wanted) + 2f);
+                r.sizeDelta = new Vector2(AlertWidth - 24f, height);
+                _alertRect.sizeDelta = new Vector2(AlertWidth, 14f + height - 2f * alerts.Count);
                 // on a narrow canvas (large interface size) the top row is full: the alerts drop under it
                 bool wide = ((RectTransform)Canvas.transform).rect.width >= 1224f;
                 _alertRect.anchoredPosition = new Vector2(0f, wide ? -40f : -160f);

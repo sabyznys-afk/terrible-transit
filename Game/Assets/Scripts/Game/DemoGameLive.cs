@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using TerribleTransit.Contracts;
 using TerribleTransit.Economy;
 using TerribleTransit.Events;
@@ -55,9 +56,10 @@ namespace TerribleTransit.Game
         {
             if (!_legChange) { _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); }        // a further leg is the same shift
             _directorDone = false; _seenBroken = 0;
+            NewRecovery();
             ShiftHud.EventLines.Clear(); ShiftHud.Extra = "";
             float length = 0f; for (int c = 0; c < _route.ChunkCount; c++) length += _route.GetChunk(c).Value.LengthMeters;
-            Wear = new Breakdowns(Shift.Damage, ShiftSeed, length, ActiveLevel == 0);
+            Wear = new Breakdowns(Shift.Damage, ShiftSeed, length, ActiveLevel == 0 && Run == null);     // levels and contracts plan their own
             var specs = EventCatalog.All();
             Director = new TransitEventDirector();
             Director.RegisterDefinitions(EventCatalog.Definitions(specs));
@@ -253,6 +255,7 @@ namespace TerribleTransit.Game
             if (!_economyUnreadable) more[EconomyField] = Economy.Write().Replace('\n', SavedBreak);
             if (!_garageUnreadable) more[GarageField] = Shop.Write().Replace('\n', SavedBreak);
             if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
+            more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);
             return more;
         }
     }
