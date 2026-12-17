@@ -197,6 +197,12 @@ def verify(root):
             p = root / f["file"]
             if not p.exists():
                 print("MISSING", f["file"]); problems += 1; continue
+            with open(p, "rb") as fh:
+                head = fh.read(200)
+            if head.startswith(b"version https://git-lfs"):   # checkout without LFS: the pointer's oid is the sha256 of the real file
+                if ("oid sha256:" + f["sha256"]) not in head.decode("ascii", "replace"):
+                    print("CHANGED (LFS pointer)", f["file"]); problems += 1
+                continue
             if sha(p) != f["sha256"]:
                 print("CHANGED", f["file"]); problems += 1; continue
             x, sr = sc.read_wav(p)

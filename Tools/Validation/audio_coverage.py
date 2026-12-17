@@ -26,6 +26,18 @@ MANIFEST = "Documentation/AUDIO_CANDIDATES_MANIFEST.json"
 BARK_VARIANTS = 3
 
 
+def lfs_oid(path):
+    """sha256 a Git LFS pointer file stands for (a checkout without LFS, as on the CI runner), or None for a real file."""
+    with open(path, "rb") as fh:
+        head = fh.read(200)
+    if not head.startswith(b"version https://git-lfs"):
+        return None
+    for line in head.decode("ascii", "replace").splitlines():
+        if line.startswith("oid sha256:"):
+            return line[len("oid sha256:"):].strip()
+    return None
+
+
 def _read_wav(path):
     with wave.open(str(path), "rb") as w:
         if w.getsampwidth() != 2 or w.getnchannels() != 1:
@@ -87,6 +99,11 @@ def check(root, check_catalogue=False):
             p = root / f["file"]
             if not p.exists():
                 problems.append(f"{id_}: file missing {f['file']}"); ok = False; continue
+            oid = lfs_oid(p)
+            if oid is not None:   # LFS pointer: the oid IS the sha256 of the real file, so identity is checked; levels need the real file
+                if oid != f["sha256"]:
+                    problems.append(f"{id_}: LFS pointer differs from the manifest {f['file']}"); ok = False
+                continue
             if hashlib.sha256(p.read_bytes()).hexdigest() != f["sha256"]:
                 problems.append(f"{id_}: file changed since manifest {f['file']}"); ok = False; continue
             try:
