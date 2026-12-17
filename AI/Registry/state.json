@@ -218,18 +218,18 @@
  },
  "E01": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Stages replaced by 20 levels (DR-0009, approved for implementation by the owner). Levels tabled and tested, but no simulator models them yet (economy_sim still models the four old stages), so the verify line is open.",
-  "status": "in_progress"
+  "evidence": "2026-12-17: engine-free campaign simulator over the real shift rules (Tests/Balance.DotNet, editor menu item), crews 2-8, three skill cohorts; gate in run_all prints the table and fails a level outside its band; GitHub validate run 1701f85 green. 20 levels tabled (DR-0009). Average-crew mean pass rate L1-5 about 88-67 %, L16-20 about 4-2 % (MODEL OUTPUT, not measured; the skill model was written before the first run but the level limits were tuned on the gate's own seeds). Not playtested: the playtest pass aims stay with E10.",
+  "status": "done"
  },
  "E02": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Acceptance met: Chaos Bonus cap property test over 1e6 shifts passes. Not closed only because E01 (dependency) is open. In the game: results and garage wallet.",
-  "status": "in_progress"
+  "evidence": "2026-12-17: 1,000,000 random shifts through the real ChaosBonus and CompanyEconomy.AwardFare, 35 % cap checked and reached (Tests/Economy.DotNet 7/7, now in run_all and in GitHub validate 1701f85 green).",
+  "status": "done"
  },
  "E03": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Same-seed determinism over 1000 seeds passes; director runs in offline shifts. Blocked by E02/E01.",
-  "status": "in_progress"
+  "evidence": "2026-12-17: event streams and hashes of two real TransitEventDirectors equal for 1000 seeds and differ between seeds; Chaos Dial and Friendly Force tests; Tests/Events.DotNet 818 tests in run_all, GitHub validate green. Determinism checked within one process only.",
+  "status": "done"
  },
  "E04a": {
   "agent": "claude-code",
@@ -253,8 +253,8 @@
  },
  "E05": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Level unlock order, free mode and rank/garage gates pass table tests. Blocked by E02/E01.",
-  "status": "in_progress"
+  "evidence": "2026-12-17: Tests/Meta.DotNet 50/50 (ranks, tiers, garage, stage gates); level order and free mode after level 20 and the level-to-stage gate mapping (DemoGame.StageForLevels) in EditMode LevelGateMappingTests; EditMode 1748/1749 (1 skipped); validate green. Not played by hand.",
+  "status": "done"
  },
  "E06": {
   "agent": "claude-code",
@@ -270,8 +270,9 @@
   "status": "todo"
  },
  "E09": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-17: recovery watchdog (rest stop 45 s, Tow and Fine 90 s, depot tow 135 s, Walk-of-Shame scooter, fatigue rest, night quiet) wired into host and offline play; 8 PlayMode tests on the real game (stuck driver, flat tyre with idle mechanic, door broken open, door left open, comes straight back, tow never passes a level, without recovery it stays stuck) pass; chaos monkey 1000 seeded shifts all end (Tests/Recovery.DotNet 16/16, in run_all). All timings and fines PROVISIONAL, unplayed. Network clients get no recovery message (needs a protocol change, deferred).",
+  "status": "done"
  },
  "E10": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -302,8 +303,8 @@
  },
  "F06": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: 8 languages load and switch; a cut-off test passes for menu pages and the shift HUD and writes screenshots. Depot screen not covered, no screenshot diff, translations unreviewed.",
-  "status": "in_progress"
+  "evidence": "2026-12-17: UiOverflowPlayModeTests in 8 languages cover every menu page, keypads, contract board, lobby, depot lists, level/contract result cards, shift HUDs, recovery alerts and captions (found and fixed four real overflows); screenshot diff of 11 menu pages per language against committed baselines (UiDiff, block tolerance; baselines made from this build, looked at in 2 samples only). PlayMode 295 tests all pass in the final run except the B08 soak limit, since adjusted. HUD, depot and lobby are checked for fit but not pictured; native review stays with F08.",
+  "status": "done"
  },
  "F07": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -515,8 +516,9 @@
   "status": "done"
  },
  "K06": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-17: FreeContracts generator (route legs, crowd, weather, hazards, breakdowns, limits, goals, pay), 18 property tests incl. 20000 seeds per tier and driven runs through LevelRun (Tests/Levels.DotNet, in run_all, validate green); board of 3 offers wired for offline free mode after level 20, PlayMode contract tests pass. 'Valid' means against the model; no contract played by hand; contracts are offline only (clients are told only a level number).",
+  "status": "done"
  },
  "K08": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",

@@ -1,6 +1,6 @@
 # To-do list
 
-Updated 2026-12-16. Source of truth for task status: `AI/Registry/state.json` (33 done, 27 in progress, out of 133 planned).
+Updated 2026-12-17. Source of truth for task status: `AI/Registry/state.json` (40 done, 22 in progress, 71 to do, out of 133 planned).
 
 ## Next, in order
 
@@ -63,7 +63,7 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 
 - [x] **20 failable levels, 36 road events, three currencies and garage, 16 recognisable passenger types, menus in 8 languages (2026-12-16):** automated tests only, nothing played by hand ([DR-0009](Documentation/Decisions/DR-0009-levels.md)). EditMode 1663/1664 (1 skipped), PlayMode 243/243, net_smoke PASS, run_all PASS.
 - [ ] **Play the levels:** every limit is an unplayed number; levels 9, 10, 15, 16 and 20 first.
-- [ ] **Level simulator:** `economy_sim.py` still models the four old stages; E01 stays open until it models the levels, and E02, E03, E05 wait on E01.
+- [x] **Level simulator (2026-12-17):** `Tests/Balance.DotNet` plays the 20 levels with the real shift rules; E01, E02, E03, E05, E09, F06 and K06 closed (40 of 133). Pass rates are model output; the old `economy_sim.py` stage gate still runs beside it.
 - [ ] **Network:** clients see neither the level clock nor the result, breakdowns or road events; needs a message change (your decision).
 - [ ] **Your call:** passenger figures and their type names are placeholders; six of the languages are machine translated.
 
