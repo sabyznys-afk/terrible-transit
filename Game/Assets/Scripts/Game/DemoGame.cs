@@ -490,6 +490,7 @@ namespace TerribleTransit.Game
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = Company.Record(ShiftStars, ShiftCash);
             BookEconomy();
+            ReportAchievementFacts(stats, false);
             SaveCompany();
         }
 

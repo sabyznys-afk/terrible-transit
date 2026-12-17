@@ -290,6 +290,7 @@ namespace TerribleTransit.Game
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = false;
             BookLevelWallet(passed);
+            if (passed) ReportAchievementFacts(stats, true);
             SaveCompany();
             StopDirector();
             if (passed && Link != null && Payout.Unlocked) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby offers the next one

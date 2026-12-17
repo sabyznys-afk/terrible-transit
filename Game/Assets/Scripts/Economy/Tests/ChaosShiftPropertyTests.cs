@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
 using TerribleTransit.Contracts;
+using TerribleTransit.TestSupport;
 
 namespace TerribleTransit.Economy.Tests
 {
@@ -12,7 +13,7 @@ namespace TerribleTransit.Economy.Tests
         {
             var kinds = new string[24];
             for (int i = 0; i < kinds.Length; i++) kinds[i] = "kind" + i;
-            var random = new Random(20261216);
+            var random = SeededRng.Create(20261216);
             var bonus = new ChaosBonus();
             var economy = new CompanyEconomy();
             int violations = 0, atCap = 0;

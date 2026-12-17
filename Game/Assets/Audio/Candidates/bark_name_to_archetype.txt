@@ -1,0 +1,22 @@
+# PROVISIONAL display name to archetype id for passenger barks (H04). One 'name<TAB>archetype' per line; names match case-insensitively.
+# Archetype ids are the ones in ArchetypeBehaviours.cs; a bark set is bark.<archetype> = bark_<archetype>_v1..v3.wav
+Carl	carl
+Commuter	carl
+Gertrude	gertrude
+Gert	gertrude
+Zed	zed
+Brad	brad
+Stan	stan
+Sally	sally
+Chad	chad
+Karen	karen
+Ron and Rhonda	ron_and_rhonda
+Ron	ron_and_rhonda
+Rhonda	ron_and_rhonda
+Tina	tina
+Ian	ian
+Sid	sid
+Rita	rita
+Pete	pete
+Frank	frank
+Cathy	cathy

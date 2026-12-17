@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Threading;
 using NUnit.Framework;
+using TerribleTransit.TestSupport;
 
 namespace TerribleTransit.Crew.Tests
 {
@@ -209,7 +210,7 @@ namespace TerribleTransit.Crew.Tests
 
         List<float> Play(int seed)
         {
-            var random = new Random(seed);
+            var random = SeededRng.Create(seed);
             for (int i = 0; i < 8; i++) World.Spawn(Crew, 8, i, CrewLevel.Cabin, 0f, -4f + i);
             var trace = new List<float>();
             for (int frame = 0; frame < 300; frame++)
@@ -226,7 +227,7 @@ namespace TerribleTransit.Crew.Tests
             int outside = 0, roof = 0, climbs = 0;
             for (int seed = 0; seed < 40; seed++)
             {
-                var random = new Random(seed);
+                var random = SeededRng.Create(seed);
                 for (int i = 0; i < 8; i++)
                 {
                     float x = i < 2 ? 0.5f : i < 4 ? 1.8f : 0f;

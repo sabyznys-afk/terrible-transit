@@ -4,6 +4,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TerribleTransit.Game;
+using TerribleTransit.TestSupport;
 
 namespace TerribleTransit.Meta.Tests
 {
@@ -56,7 +57,7 @@ namespace TerribleTransit.Meta.Tests
         public void The_Gates_Agree_With_The_Game_Over_Random_Careers()
         {
             Assert.AreEqual(Progression.Stages.Length, StageGates.Count);
-            var random = new Random(77);
+            var random = SeededRng.Create(77);
             var promotions = new int[StageGates.Count];
             for (int career = 0; career < 300; career++)
             {

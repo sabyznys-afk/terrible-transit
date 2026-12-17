@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
+using TerribleTransit.TestSupport;
 
 namespace TerribleTransit.Save.Tests
 {
@@ -15,16 +16,12 @@ namespace TerribleTransit.Save.Tests
     {
         static string FixtureDir => Path.Combine(UnityEngine.Application.dataPath, "Scripts", "Save", "Tests", "EditMode", "Fixtures");
 
-        static byte[] Fixture(string name)
-        {
-            var path = Path.Combine(FixtureDir, name);
-            Assert.IsTrue(File.Exists(path), "golden fixture missing: " + path);
-            return File.ReadAllBytes(path);
-        }
+        static byte[] Fixture(string name) { return new GoldenFile(FixtureDir).Bytes(name); }
 
-        string _dir;
-        [SetUp] public void SetUp() { _dir = Path.Combine(Path.GetTempPath(), "tt_save_golden_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(_dir); }
-        [TearDown] public void TearDown() { try { Directory.Delete(_dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        TempDirFixture _temp;
+        string _dir => _temp.Path;
+        [SetUp] public void SetUp() { _temp = TempDirFixture.Create("tt_save_golden_"); }
+        [TearDown] public void TearDown() { _temp.Dispose(); }
 
         [Test] public void Golden_V1_Loads_With_Expected_Fields()
         {
@@ -39,7 +36,7 @@ namespace TerribleTransit.Save.Tests
             {
                 var bytes = Fixture(name);
                 Assert.AreEqual(SaveFormat.ParseResult.Ok, SaveFormat.TryParse(bytes, out var d), name);
-                CollectionAssert.AreEqual(bytes, SaveFormat.Serialize(d), name);
+                AssertEx.BytesEqual(bytes, SaveFormat.Serialize(d), name);
             }
         }
 

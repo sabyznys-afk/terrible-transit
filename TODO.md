@@ -107,3 +107,20 @@ The ragdoll work is on the branch `wip/c02-ragdoll`, not on `main`. B01 evidence
 - [x] **Rejoin after a lost link (A02, 2026-12-14):** every client is given a one-use secret when it joins; after a drop the menu offers Rejoin for 5 minutes and the player is back with the same id, name and, if still free, station (also straight into a running shift, and before the host has noticed the drop). Local: EditMode 603/604 (1 skipped), PlayMode 157/157, Windows build, 8-process net smoke clean and with 5 % loss + 60 ms delay + 40 ms jitter. NOT tried by hand or between two computers; the secret is unencrypted, kept in memory only, and lost if the host restarts.
 - [x] **A thrown suitcase hits passengers (C02, 2026-12-14):** a free case flying fast and low into someone knocks a standing passenger over (a seated one complains), costs mood, bounces off and is announced; the host decides and a client plays the same fall. Because the message format changed, older builds refuse to join (`NetPlay.WireFormat`). Speed, reach and mood cost are guesses, not played by hand.
 - [x] **More district types (G06, 2026-12-15, branch only):** retail park, business park, bus station, depot and woods inside the city; see `TERRIBLE_TRANSIT_ENVIRONMENT_EXPANSION_REPORT.md`. Scenery only, not merged into `main`, art not approved.
+
+## Needs the owner (2026-12-17 integration, DR-0010 / DR-0011 / DR-0012)
+
+- [ ] **Self-hosted Unity runner and GitHub branch protection / merge queue** (T002, J01): the nightly perf flight (J05), the soak (B08) and every Unity job need them. Until then the perf baseline is hand-copied and unproven.
+- [ ] **Steam (I01, I02):** Steamworks app and AppID; the achievement wrapper. Achievements are recorded locally only; the Steam ids must be created with the ids in DR-0011.
+- [ ] **The 50 achievement definitions (E08):** confirm, change or replace; every threshold is provisional. The game reports only 12 of the 31 facts so far (DR-0011 integration note); the rest need sources (star streak, event and station types, VIPs, assists, lifetime fares).
+- [ ] **Audio approval (H02, H04):** listen to the 215 effects and 48 barks (candidates, nothing approved; start with the 23 ids the game already plays). Decide loudness targets, the licence line and whether 18 MB of WAV belongs in git. Approvals need a separate list: a full rebuild resets the manifest flag.
+- [ ] **Min-spec hardware for B07:** a measurement on the real weakest target PC; none exists.
+- [ ] **Human playtests:** B08 stability feel, F07 Deck H-6 legibility, gamepad, every provisional number; Unity EditMode and PlayMode have not been run since this batch.
+- [ ] **Network protocol change** (version bump and a network test): level progress, events and recovery messages for clients (this list's "Network" item), and the input-ack field (A04).
+- [ ] **Translations review:** the 8 tables now also hold the garage bus names, `achievement.unlocked` and 100 achievement strings; de, es, fr, pt-BR, ru and zh-Hans have the English achievement texts as placeholders (untranslated); bus names and the unlock notice are unreviewed machine translation.
+
+## Integrated 2026-12-17 (automated checks only; Unity not run)
+
+- [x] run_all now also runs: save fixtures (J09), harness users (J02), perf gate self-test (J05), font sizes (F07), soak report checker self-test (B08), audio catalogue and coverage (H02/H04), and the dotnet projects Save (E06, 200 real process kills, about 20 s), Achievements (E08) and Audio. All 49 Unity assemblies compile against the Unity DLLs with Unity's Roslyn.
+- [x] E08 mechanism wired into the game (host and offline) with a notice and a save field; see DR-0011.
+- [ ] **Open from this batch:** audio candidates are not played by the game (no runtime loading path, 208 ids without an emitter); the Unity fallback in `CompanySaveStore.MoveOver` keeps the old Windows gap; J09 has no older-version fixture or cloud kill test; E06 has no power-loss test; 12 Stage 3 Route E chunks still need Unity to bake; world-space text sizes are unjudged; the CI workflow wiring (nightly fixtures, merge queue) is only partly done.

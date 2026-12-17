@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
 using TerribleTransit.Contracts;
+using TerribleTransit.TestSupport;
 
 namespace TerribleTransit.Economy.Tests
 {
@@ -9,7 +10,7 @@ namespace TerribleTransit.Economy.Tests
         [Test]
         public void Bonus_Never_Passes_35_Percent_In_A_Million_Random_Fares()
         {
-            var random = new Random(1234);
+            var random = SeededRng.Create(1234);
             var economy = new CompanyEconomy();
             var bonus = new ChaosBonus();
             for (int i = 0; i < 1_000_000; i++)

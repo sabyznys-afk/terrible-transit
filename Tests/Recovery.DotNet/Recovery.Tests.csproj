@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Recovery/**/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Levels/LevelTable.cs;../../Game/Assets/Scripts/Levels/LevelRules.cs;../../Game/Assets/Scripts/Levels/LevelRun.cs" />
     <Compile Include="../../Game/Assets/Scripts/Events/*.cs;../../Game/Assets/Scripts/Passengers/*.cs" />

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- E06 / S-10: the child process that writes company saves in a loop until the test kills it. Engine-free sources only. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <Optimize>true</Optimize>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../Shared/*.cs" />
+    <Compile Include="../../../Game/Assets/Scripts/Save/CompanySaveStore.cs;../../../Game/Assets/Scripts/Save/SaveFormat.cs" />
+  </ItemGroup>
+</Project>

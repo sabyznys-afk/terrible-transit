@@ -1,0 +1,6831 @@
+{
+ "schema": 1,
+ "task": "H02/H04",
+ "status": "procedural, awaiting owner approval",
+ "note": "Every file is a procedural CANDIDATE. approved is false everywhere; nobody has listened to any of them. Loudness is RMS of the audible part in dBFS (not LUFS). Targets are PROVISIONAL.",
+ "generator": "Tools/Audio/make_candidates.py",
+ "licence": "original synthesis by project tools, no third-party material; licence to be set by owner (CC0 proposed)",
+ "targets_rms_dbfs": {
+  "sfx": -18.0,
+  "ui": -22.0,
+  "stinger": -17.0,
+  "loop": -24.0,
+  "bark": -19.0
+ },
+ "peak_ceiling_dbfs": -3.0,
+ "entries": [
+  {
+   "id": "bark.brad",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_brad_v1.wav",
+     "sha256": "f306feebaeb0d14ffcb9363629f39726be41e742199b34f1d35a36d6c5503c10",
+     "metrics": {
+      "seconds": 0.583,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.13,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 7e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1523,
+      "loop_level_jump_db": 0.83,
+      "loop_end_dip_db": -0.15
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_brad_v2.wav",
+     "sha256": "590bc43b2be8264809073e4f72da34e1296f4a4d3cebeef1342a862d444ece8e",
+     "metrics": {
+      "seconds": 0.569,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.23,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.007,
+      "dc_offset": 7e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1326,
+      "loop_level_jump_db": 0.44,
+      "loop_end_dip_db": -0.22
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_brad_v3.wav",
+     "sha256": "f2d7757fdb550ab9c28bfeac1d4680ce715fa4473c917f9d17005a16dbf6d80a",
+     "metrics": {
+      "seconds": 0.344,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.71,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 0.0001,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12277,
+      "loop_level_jump_db": 2.5,
+      "loop_end_dip_db": -0.84
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.carl",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_carl_v1.wav",
+     "sha256": "2578dc2261c4e11f3d4861361f194ead46d66253ad8b0f24fc523e0421c7d234",
+     "metrics": {
+      "seconds": 0.656,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.37,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 5e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09304,
+      "loop_level_jump_db": 2.0,
+      "loop_end_dip_db": -1.47
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_carl_v2.wav",
+     "sha256": "c3b4504eec65c3cc87841a5f30e2550cc6a98f3944801e7cc95d7bab7017bd45",
+     "metrics": {
+      "seconds": 0.603,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.03,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 9e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08678,
+      "loop_level_jump_db": -0.12,
+      "loop_end_dip_db": -0.34
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_carl_v3.wav",
+     "sha256": "58b6c25f89f1de60490d6e161838de8b92cb87489648086800715dc1f77ba808",
+     "metrics": {
+      "seconds": 0.647,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.04,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 7e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08604,
+      "loop_level_jump_db": -1.32,
+      "loop_end_dip_db": 0.46
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.cathy",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_cathy_v1.wav",
+     "sha256": "908872849ccf40048e908e45a7470b43be3aaccb88ba46e68aa7eebfc660d779",
+     "metrics": {
+      "seconds": 0.545,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.57,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.10673,
+      "loop_level_jump_db": 3.32,
+      "loop_end_dip_db": -0.57
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_cathy_v2.wav",
+     "sha256": "a7ae057466b36e365263ae9cae97c1fd3ba189aee9dea2e8a584715d067a15f6",
+     "metrics": {
+      "seconds": 0.566,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.51,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": -4e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08882,
+      "loop_level_jump_db": 5.16,
+      "loop_end_dip_db": -2.67
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_cathy_v3.wav",
+     "sha256": "5b2851382c2000b1a35171b6c9c3400b562bddcc0779e9789131cc1776e959d4",
+     "metrics": {
+      "seconds": 0.701,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.21,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 6e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07914,
+      "loop_level_jump_db": 3.2,
+      "loop_end_dip_db": -4.69
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.chad",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_chad_v1.wav",
+     "sha256": "351ae356a33ac4bc4724360b9512e5d9a3b3749e3b697d6653309564fa46e57a",
+     "metrics": {
+      "seconds": 0.529,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.99,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 4e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06858,
+      "loop_level_jump_db": 2.46,
+      "loop_end_dip_db": -2.17
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_chad_v2.wav",
+     "sha256": "356b5649461fdfc26fbc7c09a533d5ca3b29776befd8ad052aea1bd6d63c97c1",
+     "metrics": {
+      "seconds": 0.568,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.78,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.005,
+      "dc_offset": 4e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07124,
+      "loop_level_jump_db": 2.44,
+      "loop_end_dip_db": -2.17
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_chad_v3.wav",
+     "sha256": "9bcbf8701c720b1f6f20b0ed5adba7a619f071d9505e7d077d97f4a7bf503efa",
+     "metrics": {
+      "seconds": 0.851,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.82,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07731,
+      "loop_level_jump_db": -1.8,
+      "loop_end_dip_db": -0.81
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.frank",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_frank_v1.wav",
+     "sha256": "8bc2415a70a6adfa6564b041f36adde02a521e2bcc8eaa3d4e49bec943cebe4a",
+     "metrics": {
+      "seconds": 0.448,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.07,
+      "rms_dbfs": -19.2,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.006,
+      "dc_offset": 0.0002,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0735,
+      "loop_level_jump_db": 1.85,
+      "loop_end_dip_db": -0.95
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_frank_v2.wav",
+     "sha256": "dc183eb0a7240ac78862c0fc7153611d27c002108f24c4b16fae334f2fec8396",
+     "metrics": {
+      "seconds": 0.427,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.15,
+      "rms_dbfs": -19.13,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 0.00016,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06532,
+      "loop_level_jump_db": 0.99,
+      "loop_end_dip_db": -0.69
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_frank_v3.wav",
+     "sha256": "2fac2c2a7fbab00ce2359bf699795b2c9b42ecdbd277a73e3bef6ce13362a8b2",
+     "metrics": {
+      "seconds": 0.698,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.19,
+      "rms_dbfs": -19.12,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.006,
+      "dc_offset": 0.00014,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07414,
+      "loop_level_jump_db": 1.49,
+      "loop_end_dip_db": -3.03
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.gertrude",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_gertrude_v1.wav",
+     "sha256": "92635f83a30d8da661043789c359a0a8af0fe7109d066f85eed3bc762c71972d",
+     "metrics": {
+      "seconds": 0.636,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.82,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05414,
+      "loop_level_jump_db": -0.51,
+      "loop_end_dip_db": -1.95
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_gertrude_v2.wav",
+     "sha256": "fcd3f385dfb4ff38bb39bd85a00dec603cb8969ff2e661a8e82b81c5b43b2253",
+     "metrics": {
+      "seconds": 0.727,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.51,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04302,
+      "loop_level_jump_db": 0.48,
+      "loop_end_dip_db": -2.07
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_gertrude_v3.wav",
+     "sha256": "948bc2f3d01a442203662349961319228a70f613f415e2f931c26ae018d7d257",
+     "metrics": {
+      "seconds": 0.996,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.2,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05654,
+      "loop_level_jump_db": 0.74,
+      "loop_end_dip_db": -0.92
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.ian",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_ian_v1.wav",
+     "sha256": "b3e9602f0b1495f075570bc1ffadf5ce62b74c7d44101f39c3d2187ae9f0de77",
+     "metrics": {
+      "seconds": 0.653,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.4,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06405,
+      "loop_level_jump_db": -11.07,
+      "loop_end_dip_db": -4.67
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_ian_v2.wav",
+     "sha256": "f6d2428d6441534fa0807a417da9cb108df270829c132faeccba71fed240e68e",
+     "metrics": {
+      "seconds": 0.429,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.54,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 6e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07655,
+      "loop_level_jump_db": -0.34,
+      "loop_end_dip_db": -1.55
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_ian_v3.wav",
+     "sha256": "baeb44d0d56312c1789308f706e72799a29dc13e96dbad54c7495e3ca8381fc3",
+     "metrics": {
+      "seconds": 0.465,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.52,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.005,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0586,
+      "loop_level_jump_db": 2.54,
+      "loop_end_dip_db": -4.4
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.karen",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_karen_v1.wav",
+     "sha256": "39c3ea080f345739ec8a8d109d309ac91486a25628cde7331e34a1b00b0e2bf5",
+     "metrics": {
+      "seconds": 0.523,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.05,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09786,
+      "loop_level_jump_db": -1.35,
+      "loop_end_dip_db": -0.07
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_karen_v2.wav",
+     "sha256": "b8a9bcc90c47b4d4a0be106ccd6061517f65c555dd78492f9762aadf332c4e7d",
+     "metrics": {
+      "seconds": 0.716,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.36,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07578,
+      "loop_level_jump_db": -3.38,
+      "loop_end_dip_db": 0.11
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_karen_v3.wav",
+     "sha256": "5fde3b6f7382dfa3fe17d94f662447241f7b2aadc30cf6443df404c6c1e5230e",
+     "metrics": {
+      "seconds": 0.538,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.86,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05988,
+      "loop_level_jump_db": -4.87,
+      "loop_end_dip_db": -2.32
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.pete",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_pete_v1.wav",
+     "sha256": "4d7ea18ca8a9c3ad142f274ff1822417f80dd02c935ab2ad200792e2877a0f1d",
+     "metrics": {
+      "seconds": 0.665,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.19,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.005,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08131,
+      "loop_level_jump_db": 1.2,
+      "loop_end_dip_db": -1.57
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_pete_v2.wav",
+     "sha256": "f24e2d8bd3b41e35982f9b5b2e82f5891a3e1281a31dd900a75fd848fbc78934",
+     "metrics": {
+      "seconds": 0.917,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.7,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08622,
+      "loop_level_jump_db": 2.0,
+      "loop_end_dip_db": -1.17
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_pete_v3.wav",
+     "sha256": "a753ad8916798c8dae267b7fdd31f4d9a5617fa0d71dbe1ef660bf1d1aaf345e",
+     "metrics": {
+      "seconds": 0.883,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.24,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.005,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07644,
+      "loop_level_jump_db": 5.77,
+      "loop_end_dip_db": -3.21
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.rita",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_rita_v1.wav",
+     "sha256": "49aaffe8d945a775a57c8f80e655a18ff738e49946edeceebd5f4e9f0fb96573",
+     "metrics": {
+      "seconds": 0.524,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.6,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06398,
+      "loop_level_jump_db": 2.82,
+      "loop_end_dip_db": -2.24
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_rita_v2.wav",
+     "sha256": "4e3f3c7b750e4999c61633accd91396937518334e257a02c975f2819e82a10bc",
+     "metrics": {
+      "seconds": 0.555,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.82,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07704,
+      "loop_level_jump_db": 0.8,
+      "loop_end_dip_db": -0.78
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_rita_v3.wav",
+     "sha256": "0051722ab06cecb68f8ec868897bed2abccd7de454dd79f7b6dfb89b0446e092",
+     "metrics": {
+      "seconds": 0.761,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.52,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.005,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07771,
+      "loop_level_jump_db": 1.1,
+      "loop_end_dip_db": -1.05
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.ron_and_rhonda",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_ron_and_rhonda_v1.wav",
+     "sha256": "cbd08b158ad8b9d445d55ae8db4c1d48aaed0aa3b63a71de54ba1ba9a52181ab",
+     "metrics": {
+      "seconds": 0.752,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.23,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 6e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.084,
+      "loop_level_jump_db": -2.23,
+      "loop_end_dip_db": -0.09
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_ron_and_rhonda_v2.wav",
+     "sha256": "71dd21b8f2b2a02125b6faf82928ea24b9b0b19c9889a5d056102a0333db54ac",
+     "metrics": {
+      "seconds": 0.777,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.71,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 5e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08465,
+      "loop_level_jump_db": -2.07,
+      "loop_end_dip_db": 0.22
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_ron_and_rhonda_v3.wav",
+     "sha256": "019b902303d644d694368b41b9658fc89291815454520f933d456a2f51b8d227",
+     "metrics": {
+      "seconds": 0.865,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.1,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 5e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06682,
+      "loop_level_jump_db": 1.1,
+      "loop_end_dip_db": -1.59
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.sally",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_sally_v1.wav",
+     "sha256": "6b5a25629ce05538308c27e082ed187b003feddec86a1e92701c9e5e86d1c720",
+     "metrics": {
+      "seconds": 0.754,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.59,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03563,
+      "loop_level_jump_db": 6.63,
+      "loop_end_dip_db": -3.87
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_sally_v2.wav",
+     "sha256": "ba742511d2b447e0a83fe8154b91243dbbf20ae42bceddb4f3b432ca7573088d",
+     "metrics": {
+      "seconds": 0.689,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.43,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06008,
+      "loop_level_jump_db": 0.24,
+      "loop_end_dip_db": -1.74
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_sally_v3.wav",
+     "sha256": "947d3b79c2ca29b66feb27040a57bbd61d009020a9f843efb87165673cecaa3d",
+     "metrics": {
+      "seconds": 0.769,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.73,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.005,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05013,
+      "loop_level_jump_db": 2.7,
+      "loop_end_dip_db": -3.25
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.sid",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_sid_v1.wav",
+     "sha256": "a04077871244eb744bfd436929ca2435847ad1bb5031ecf648201326cb67a295",
+     "metrics": {
+      "seconds": 0.723,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.45,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09556,
+      "loop_level_jump_db": -0.7,
+      "loop_end_dip_db": -0.58
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_sid_v2.wav",
+     "sha256": "d2a9a42c07a105e7fc7c8354a0c5e52b9257acc85e297ddea0d1df894668e0ca",
+     "metrics": {
+      "seconds": 0.467,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.97,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.15087,
+      "loop_level_jump_db": 1.86,
+      "loop_end_dip_db": -0.59
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_sid_v3.wav",
+     "sha256": "9e9642bdc927a897e7bcc01e38aa3634bc1f599fb8ea978fe22a1a14f30c2f2b",
+     "metrics": {
+      "seconds": 0.535,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.12,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.005,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.13866,
+      "loop_level_jump_db": 0.73,
+      "loop_end_dip_db": -0.54
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.stan",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_stan_v1.wav",
+     "sha256": "05653445b46c087c896f4d58a7320b506b86282151492fdcf0ec7cfb5057aa99",
+     "metrics": {
+      "seconds": 0.578,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.46,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -6e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.10738,
+      "loop_level_jump_db": -2.01,
+      "loop_end_dip_db": 0.84
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_stan_v2.wav",
+     "sha256": "1baeae9ecfcc5aa3329f4a7212c1157ff19bb4e48137a0685d9a08ad042c88a0",
+     "metrics": {
+      "seconds": 0.64,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.8,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": -4e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05788,
+      "loop_level_jump_db": -3.75,
+      "loop_end_dip_db": -0.88
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_stan_v3.wav",
+     "sha256": "86b0de331bb35ddf49aeb66de98e0e23dead793c54f47504b40074bd317a8534",
+     "metrics": {
+      "seconds": 0.679,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.73,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": -3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07399,
+      "loop_level_jump_db": 1.35,
+      "loop_end_dip_db": -1.71
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.tina",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_tina_v1.wav",
+     "sha256": "6e68d185efc415072ce1c3ef5aca1ec136145b38e18ee46164282d152044f387",
+     "metrics": {
+      "seconds": 0.688,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.23,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1037,
+      "loop_level_jump_db": -1.04,
+      "loop_end_dip_db": 0.15
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_tina_v2.wav",
+     "sha256": "6b52d4b6d915d7782ed586dca9d692b13c36db15430887a15d2ca08344254de7",
+     "metrics": {
+      "seconds": 0.919,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.17,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08717,
+      "loop_level_jump_db": -0.58,
+      "loop_end_dip_db": 2.49
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_tina_v3.wav",
+     "sha256": "ee83002e3f331640a5c6e6654dbdbe5646b28f1d38247c708469c6509e663777",
+     "metrics": {
+      "seconds": 0.733,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.63,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07556,
+      "loop_level_jump_db": -2.1,
+      "loop_end_dip_db": 2.25
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "bark.zed",
+   "group": "bark",
+   "class": "bark",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_zed_v1.wav",
+     "sha256": "983badb2c853ed51b1408d8c3ed1ffaca0f4187f1628e4737e7da5e28ba509ec",
+     "metrics": {
+      "seconds": 0.48,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.89,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04242,
+      "loop_level_jump_db": 0.9,
+      "loop_end_dip_db": -0.94
+     },
+     "variant": 1
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_zed_v2.wav",
+     "sha256": "ed3df17e9192b2dde2cf6b7fb4561918cfe070f82010d96d9e94589e09ad8a11",
+     "metrics": {
+      "seconds": 0.539,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.31,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 5e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03886,
+      "loop_level_jump_db": 1.3,
+      "loop_end_dip_db": -0.27
+     },
+     "variant": 2
+    },
+    {
+     "file": "Game/Assets/Audio/Candidates/bark/bark_zed_v3.wav",
+     "sha256": "d8e0cd98d133ef6f82fedae8a88c462b0d94e3dc32a519c86c692c147a58e653",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.29,
+      "rms_dbfs": -19.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 6e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04414,
+      "loop_level_jump_db": 4.97,
+      "loop_end_dip_db": -3.01
+     },
+     "variant": 3
+    }
+   ]
+  },
+  {
+   "id": "loop.game.ambience",
+   "group": "game",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/loop_game_ambience.wav",
+     "sha256": "7fc63b1621db0f0fffc34fe64fe2e56c04adca8e9b34b42239422fe6056a02f7",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -14.32,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.00203,
+      "loop_typical_step": 0.01035,
+      "loop_level_jump_db": 5.12,
+      "loop_end_dip_db": -0.86
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.game.engine",
+   "group": "game",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/loop_game_engine.wav",
+     "sha256": "3feab4cc486865ad906f66993856fd342a4466d8a9dcaa928a107c79e8f2b9f4",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -17.28,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.00868,
+      "loop_typical_step": 0.00663,
+      "loop_level_jump_db": 1.23,
+      "loop_end_dip_db": -0.39
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.game.karaoke",
+   "group": "game",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/loop_game_karaoke.wav",
+     "sha256": "a8350b9cdc0590666c42592291b85034cd1ac777733d44f7ce90a5bc98772612",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.51,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.01704,
+      "loop_typical_step": 0.05711,
+      "loop_level_jump_db": 4.3,
+      "loop_end_dip_db": -5.05
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.game.menu_bed",
+   "group": "game",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/loop_game_menu_bed.wav",
+     "sha256": "e4d52cf0a29373924f70e08da8c9c0ed04f59f97d7e9d9add4346e2caf6d8428",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.48,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 4e-05,
+      "loop_typical_step": 0.00615,
+      "loop_level_jump_db": 1.93,
+      "loop_end_dip_db": -0.16
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.game.radio",
+   "group": "game",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/loop_game_radio.wav",
+     "sha256": "c821e53f573fd1e260ff279893ae1b716de7fbb29a213b4fdb412311a3bda7ee",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.27,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.01463,
+      "loop_typical_step": 0.04388,
+      "loop_level_jump_db": 2.78,
+      "loop_end_dip_db": -4.23
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.sky.fog",
+   "group": "level",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/loop_sky_fog.wav",
+     "sha256": "69315bbea8470f9add41f92157efd6476ca2a2c933f306864188039e95837915",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.74,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.00088,
+      "loop_typical_step": 0.00632,
+      "loop_level_jump_db": -0.1,
+      "loop_end_dip_db": -0.5
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.sky.golden_hour",
+   "group": "level",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/loop_sky_golden_hour.wav",
+     "sha256": "6498eda0677787541827846725e67ccf243198be9c06b9f880f225a3ab7afab1",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.44,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.00027,
+      "loop_typical_step": 0.01025,
+      "loop_level_jump_db": 2.88,
+      "loop_end_dip_db": -4.79
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.sky.night",
+   "group": "level",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/loop_sky_night.wav",
+     "sha256": "7b65104a8b89643cc4453de236fc648c6f83409d9b4a89dfc7a54b335f73c5b9",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -15.64,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 5e-05,
+      "loop_typical_step": 0.00661,
+      "loop_level_jump_db": 0.71,
+      "loop_end_dip_db": -0.34
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.sky.overcast",
+   "group": "level",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/loop_sky_overcast.wav",
+     "sha256": "14d0395fd3352de240d4cdf3f03bba8c1f6c7f6a181af71d6d784756296d00ee",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -15.12,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.00399,
+      "loop_typical_step": 0.01379,
+      "loop_level_jump_db": 2.86,
+      "loop_end_dip_db": -2.78
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.sky.rain",
+   "group": "level",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/loop_sky_rain.wav",
+     "sha256": "6c7fcbca8476baa4dbc2c4aa4ba618b5aa2162b8a2a0efc761a3a4df611a44e9",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -14.39,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.15211,
+      "loop_typical_step": 0.1845,
+      "loop_level_jump_db": 0.05,
+      "loop_end_dip_db": -0.1
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "loop.sky.sunny",
+   "group": "level",
+   "class": "loop",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/loop_sky_sunny.wav",
+     "sha256": "f0bc909d2d16ecc64cacc6ee4a541c0675afcf6a45d4d02f857d94554a75f9e2",
+     "metrics": {
+      "seconds": 4.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -13.03,
+      "rms_dbfs": -24.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.00218,
+      "loop_typical_step": 0.01199,
+      "loop_level_jump_db": 2.26,
+      "loop_end_dip_db": -0.56
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.bus.fail.brakes",
+   "group": "bus",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bus/sfx_bus_fail_brakes.wav",
+     "sha256": "766ee6899b54b26a9dd122c0b753d57a166166c27316dc4ecd4bc03cb7a96e36",
+     "metrics": {
+      "seconds": 0.8,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.79,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.25977,
+      "loop_level_jump_db": 10.4,
+      "loop_end_dip_db": -8.01
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.bus.fail.door",
+   "group": "bus",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bus/sfx_bus_fail_door.wav",
+     "sha256": "305bf89d4b00d8536b775d09e15f77976bc2d23763cd9bb5c110bca593b3c173",
+     "metrics": {
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.42,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1037,
+      "loop_level_jump_db": 18.26,
+      "loop_end_dip_db": -15.19
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.bus.fail.engine",
+   "group": "bus",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bus/sfx_bus_fail_engine.wav",
+     "sha256": "001fe0e6c56a443d4936aa711826cb5111ff8c19fc7579172f1862419fa9df94",
+     "metrics": {
+      "seconds": 1.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.63,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04235,
+      "loop_level_jump_db": 16.11,
+      "loop_end_dip_db": -13.49
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.bus.fail.lights",
+   "group": "bus",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bus/sfx_bus_fail_lights.wav",
+     "sha256": "b1159c1b200bc9dd2abcdad33cdd9170681321c30a35312368c2cde681aad052",
+     "metrics": {
+      "seconds": 0.52,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.06,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.46772,
+      "loop_level_jump_db": 1.77,
+      "loop_end_dip_db": 1.04
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.bus.fail.tyres",
+   "group": "bus",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/bus/sfx_bus_fail_tyres.wav",
+     "sha256": "3944c5b3a3d956618b6db3a09173536398c34123cd4be8b5d9713cfa7d725f92",
+     "metrics": {
+      "seconds": 0.8,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.05,
+      "rms_dbfs": -18.61,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 6e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1632,
+      "loop_level_jump_db": 23.64,
+      "loop_end_dip_db": -19.43
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.closed_street.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_closed_street_active.wav",
+     "sha256": "ec19d4161fc8b2d9dabc60cfb83d570d7d187887373e3d01e0f96693e21ced02",
+     "metrics": {
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.46,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.006,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02176,
+      "loop_level_jump_db": 14.75,
+      "loop_end_dip_db": -13.84
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.closed_street.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_closed_street_tell.wav",
+     "sha256": "f05eb564256a5b4f04e487c1cbc8cedc018963f4136f7ed2d80c3a90b09cb0ee",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.26,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07557,
+      "loop_level_jump_db": 4.16,
+      "loop_end_dip_db": -2.67
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.cobblestones.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_cobblestones_active.wav",
+     "sha256": "24616d9f7c5a41388feccc38f7b1e9f842594d6eb68204ab5aed70117022af3c",
+     "metrics": {
+      "seconds": 0.742,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.74,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.004,
+      "trailing_silence_s": 0.005,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.088,
+      "loop_level_jump_db": 1.28,
+      "loop_end_dip_db": -0.33
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.cobblestones.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_cobblestones_tell.wav",
+     "sha256": "2edb832ff2f532f51e1bccef677683bbe2526caf41356e4e3a4d7029da2d982b",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.99,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1087,
+      "loop_level_jump_db": 10.68,
+      "loop_end_dip_db": -10.59
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.coin_shortage.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_coin_shortage_active.wav",
+     "sha256": "bb350af3f5c465310c5a8b5b593e865ff91fc24afe86c804955ecd2eb7313000",
+     "metrics": {
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.72,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.15744,
+      "loop_level_jump_db": 10.62,
+      "loop_end_dip_db": -8.35
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.coin_shortage.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_coin_shortage_tell.wav",
+     "sha256": "cff7e1382fd6f92048fe41e5f3590ec979c5c3ccac9c56599bac7806b05d7ccf",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.83,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09084,
+      "loop_level_jump_db": 10.05,
+      "loop_end_dip_db": -10.72
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.crying_baby.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_crying_baby_active.wav",
+     "sha256": "984fda5a62ca21beb602d1301c0a236078f2272498af905ad2e902840b72a2e8",
+     "metrics": {
+      "seconds": 1.38,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.77,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06651,
+      "loop_level_jump_db": 0.08,
+      "loop_end_dip_db": -4.15
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.crying_baby.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_crying_baby_tell.wav",
+     "sha256": "bf96a6eb3c31d1adf3808725eb3b5337bc83ecdf1b807760a45444edf484839f",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.86,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02041,
+      "loop_level_jump_db": 12.17,
+      "loop_end_dip_db": -11.67
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.dashboard_sparks.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_dashboard_sparks_active.wav",
+     "sha256": "c181369efac8107b70863232a12eba3c0922a3bbe0490b7a98b2841485c62f52",
+     "metrics": {
+      "seconds": 0.9,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.03,
+      "rms_dbfs": -18.08,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.16607,
+      "loop_level_jump_db": 9.99,
+      "loop_end_dip_db": -7.94
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.dashboard_sparks.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_dashboard_sparks_tell.wav",
+     "sha256": "1164f815164eea864c4bea273768072911b9e9129a7a5055551b16e41afc74b9",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.56,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.088,
+      "loop_level_jump_db": 8.67,
+      "loop_end_dip_db": -9.44
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.duck_crossing.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_duck_crossing_active.wav",
+     "sha256": "f7d7435d7876badd7a82719e0e87ac57cb9e6b376703e010946c55381ec87d6d",
+     "metrics": {
+      "seconds": 0.58,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.05,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12516,
+      "loop_level_jump_db": 0.01,
+      "loop_end_dip_db": -1.98
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.duck_crossing.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_duck_crossing_tell.wav",
+     "sha256": "02a0e7b29fe679fde6e62e62ada47799ac48941c4526790b5dad8cda01d7b067",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.76,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.17,
+      "loop_level_jump_db": 11.52,
+      "loop_end_dip_db": -11.55
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.engine_smoke.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_engine_smoke_active.wav",
+     "sha256": "df7279617bedaab7ac3bdbc840c985e906aea6360511c5cdf530ca4d4c723e29",
+     "metrics": {
+      "seconds": 1.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.23,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03008,
+      "loop_level_jump_db": 13.35,
+      "loop_end_dip_db": -11.24
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.engine_smoke.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_engine_smoke_tell.wav",
+     "sha256": "04ee94dbbe1e672383a9f7e3be90fba817de09ac473ac7c6b3f73bf5cb17ee0b",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.46,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06639,
+      "loop_level_jump_db": 11.52,
+      "loop_end_dip_db": -11.24
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.failed",
+   "group": "event",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_failed.wav",
+     "sha256": "161e7d3b1988189469d7ddf19bf893bf0297f5e38df7140cb8ea555e5ea2a813",
+     "metrics": {
+      "seconds": 0.84,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.61,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06622,
+      "loop_level_jump_db": 8.78,
+      "loop_end_dip_db": -10.19
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.fare_dodgers.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_fare_dodgers_active.wav",
+     "sha256": "96231891efc1a0406e8131e284dc8d1b6d700533cb61d4b5994827245d446905",
+     "metrics": {
+      "seconds": 0.691,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.6,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.004,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.31578,
+      "loop_level_jump_db": 5.13,
+      "loop_end_dip_db": -14.67
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.fare_dodgers.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_fare_dodgers_tell.wav",
+     "sha256": "3c6b5c783240d1743b27c14e8df47f0bfb30f4b6ba86e46e0ef33f84fb4d306f",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.08,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0673,
+      "loop_level_jump_db": 15.27,
+      "loop_end_dip_db": -13.1
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.fog_bank.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_fog_bank_active.wav",
+     "sha256": "af633928589eeb3192151b5f05ef115975515d36498d72cc533740920534a00b",
+     "metrics": {
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.43,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.01741,
+      "loop_level_jump_db": 4.71,
+      "loop_end_dip_db": -8.38
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.fog_bank.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_fog_bank_tell.wav",
+     "sha256": "3d762994a2ae15459be102528e66cfd7d8e3aa1fb9569c1b071e11239e822042",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.39,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.13359,
+      "loop_level_jump_db": 10.5,
+      "loop_end_dip_db": -10.71
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.football_fans.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_football_fans_active.wav",
+     "sha256": "f54022a000c47cf91a19f4c944a2b533c6eb2913fbcb89b8a9a9925c840f5bc2",
+     "metrics": {
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.62,
+      "rms_dbfs": -18.02,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.008,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.10529,
+      "loop_level_jump_db": 8.32,
+      "loop_end_dip_db": -21.49
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.football_fans.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_football_fans_tell.wav",
+     "sha256": "4971a5c11559739506f6b338339294fbaa8694546049623f9bd025ee8bce0c62",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.61,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07248,
+      "loop_level_jump_db": 11.08,
+      "loop_end_dip_db": -9.79
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.fuse_pop.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_fuse_pop_active.wav",
+     "sha256": "bafb5f94a18551219625d2dfb4001516aa2051a8f74ed53549ea3ed38ddd0baf",
+     "metrics": {
+      "seconds": 0.45,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.1,
+      "rms_dbfs": -18.33,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -4e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.50313,
+      "loop_level_jump_db": 25.56,
+      "loop_end_dip_db": -19.96
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.fuse_pop.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_fuse_pop_tell.wav",
+     "sha256": "323e86196f1c739828635a0af8f7a0ca37186a3cdfd9eca9c4fdbcff46fba933",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.49,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08404,
+      "loop_level_jump_db": 10.58,
+      "loop_end_dip_db": -10.75
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.gale_warning.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_gale_warning_active.wav",
+     "sha256": "4803d20f81bdbf2d1ae3ec93afa8d105fea61fda987f41d1b9b0e600311fa63b",
+     "metrics": {
+      "seconds": 1.299,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.14,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.18658,
+      "loop_level_jump_db": 0.37,
+      "loop_end_dip_db": -14.39
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.gale_warning.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_gale_warning_tell.wav",
+     "sha256": "2b541c166f93597ede7c5e4c1048c69b54306ab1043b729eede34906a9415458",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.61,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05383,
+      "loop_level_jump_db": 9.82,
+      "loop_end_dip_db": -9.57
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.ice_patch.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_ice_patch_active.wav",
+     "sha256": "750459ae621891bdb380c8484e6c680d85ca1ec351c3bd4678853338818849e4",
+     "metrics": {
+      "seconds": 0.8,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.37,
+      "rms_dbfs": -18.02,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.008,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.46849,
+      "loop_level_jump_db": 17.73,
+      "loop_end_dip_db": -16.61
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.ice_patch.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_ice_patch_tell.wav",
+     "sha256": "652f4f0dd5bca3d23fedda69229dcea3f8845a66f605362062181003805fbdd1",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.14,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09253,
+      "loop_level_jump_db": 9.62,
+      "loop_end_dip_db": -10.4
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.inspector_visit.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_inspector_visit_active.wav",
+     "sha256": "f697ae2a3c59b27683e115fdbeaf3182f87ce8909665430a2b5dae766891fc6e",
+     "metrics": {
+      "seconds": 0.52,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.62,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03177,
+      "loop_level_jump_db": 7.37,
+      "loop_end_dip_db": -6.44
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.inspector_visit.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_inspector_visit_tell.wav",
+     "sha256": "c7a09bbd5b4a3d8da65a13d0a65d6518b87bd0ba58691598e5540d65c4ecf930",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.35,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0839,
+      "loop_level_jump_db": 9.81,
+      "loop_end_dip_db": -10.11
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.karaoke_hijack.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_karaoke_hijack_active.wav",
+     "sha256": "7b095b2051a99350855b22bd895b3e1ae4bf4ac6b139939e50230fca29a7fb85",
+     "metrics": {
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.86,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08384,
+      "loop_level_jump_db": 5.35,
+      "loop_end_dip_db": -4.72
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.karaoke_hijack.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_karaoke_hijack_tell.wav",
+     "sha256": "2ed1b6664cd71024cec8fc126e57c56a85bf4b9b31aa5f2f16f963bed55a7830",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.69,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.13817,
+      "loop_level_jump_db": 10.7,
+      "loop_end_dip_db": -10.95
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.loose_suitcases.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_loose_suitcases_active.wav",
+     "sha256": "db8a03d0d25d00f191f973a02561069fa09554c153aebc08276c89b21fdb0d58",
+     "metrics": {
+      "seconds": 0.56,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.6,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04493,
+      "loop_level_jump_db": 6.5,
+      "loop_end_dip_db": -11.16
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.loose_suitcases.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_loose_suitcases_tell.wav",
+     "sha256": "1bc4305d9d8795bcef329fc9cb4c3d5f96663d02f5b2f102db5ed35a8eebc487",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.95,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.01995,
+      "loop_level_jump_db": 6.37,
+      "loop_end_dip_db": -8.06
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.lost_tourists.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_lost_tourists_active.wav",
+     "sha256": "51670c00c1929c70431c779f12a4d078aa5518c21c85a12582139a9bdc6a5e0b",
+     "metrics": {
+      "seconds": 0.92,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.25,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02441,
+      "loop_level_jump_db": 6.36,
+      "loop_end_dip_db": -10.46
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.lost_tourists.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_lost_tourists_tell.wav",
+     "sha256": "07ff6219f30e45c8d3c0bba4fb9f58db522924aa28247519535693f5b0837062",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.69,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03025,
+      "loop_level_jump_db": 10.35,
+      "loop_end_dip_db": -9.89
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.marching_band.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_marching_band_active.wav",
+     "sha256": "79810bcb1cad21478be5f28d446fad4f3b5d44fea4246c3c1c70633d9092dffa",
+     "metrics": {
+      "seconds": 1.06,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.83,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.15439,
+      "loop_level_jump_db": 1.02,
+      "loop_end_dip_db": -5.13
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.marching_band.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_marching_band_tell.wav",
+     "sha256": "e6f4958542a9e629c2ac475723d2e8959e2bde8157bb0b3fb32da50982780af6",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.51,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.15399,
+      "loop_level_jump_db": 9.71,
+      "loop_end_dip_db": -9.54
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.nail_strip.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_nail_strip_active.wav",
+     "sha256": "e6b4e45f9a36b22db48ef2bfed7f281b9cd62eebaf541519e7a3857f57d7e7c1",
+     "metrics": {
+      "seconds": 0.94,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.39,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.006,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.4398,
+      "loop_level_jump_db": 17.77,
+      "loop_end_dip_db": -22.11
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.nail_strip.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_nail_strip_tell.wav",
+     "sha256": "21d370f2a0a0121887144de28713cbc103a839b9067024609aa7d1f89f4a2bfb",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.59,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05432,
+      "loop_level_jump_db": 10.5,
+      "loop_end_dip_db": -10.42
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.parcel_rush.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_parcel_rush_active.wav",
+     "sha256": "6dd912f5f7b4c4b4e1815b7d886f0e744b95251c4b332205c2f44a2d917a330f",
+     "metrics": {
+      "seconds": 0.762,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.53,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.004,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05487,
+      "loop_level_jump_db": 2.97,
+      "loop_end_dip_db": -6.35
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.parcel_rush.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_parcel_rush_tell.wav",
+     "sha256": "183280ad99ad337ad39255951428c7a2219a7102cbabefd1feac1267cd61390a",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.94,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03019,
+      "loop_level_jump_db": 7.23,
+      "loop_end_dip_db": -9.3
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.radiator_boil.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_radiator_boil_active.wav",
+     "sha256": "d83b30faa794c9e6f00a3b15a3c64a626525eaae703ad64ab43afd7ece9f94ca",
+     "metrics": {
+      "seconds": 0.991,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.47,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.004,
+      "trailing_silence_s": 0.013,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06366,
+      "loop_level_jump_db": 7.56,
+      "loop_end_dip_db": -29.19
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.radiator_boil.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_radiator_boil_tell.wav",
+     "sha256": "6f474be76251ffa6f5fdfa3764e495c0db5619207956e6044b69a074e941b6a5",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.52,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -6e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12921,
+      "loop_level_jump_db": 13.56,
+      "loop_end_dip_db": -12.22
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.resolved",
+   "group": "event",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_resolved.wav",
+     "sha256": "9953be2a960ee7c0bf6f258853f5c2782730d71c2ee5631e5374ad72466730a5",
+     "metrics": {
+      "seconds": 0.88,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.67,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06289,
+      "loop_level_jump_db": 18.58,
+      "loop_end_dip_db": -19.0
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.roadworks.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_roadworks_active.wav",
+     "sha256": "a7425b731a6ae9a7ede1e6911f5c25cb6c4bbf949a8ee0512b942ef74c2e73b7",
+     "metrics": {
+      "seconds": 0.925,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.72,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.14421,
+      "loop_level_jump_db": 1.19,
+      "loop_end_dip_db": -1.77
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.roadworks.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_roadworks_tell.wav",
+     "sha256": "3759577aef9b1894c6297ac76b5930ec9d9dfb6ab9319289d919d5921337056d",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.95,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09699,
+      "loop_level_jump_db": 9.85,
+      "loop_end_dip_db": -10.03
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.rumour_panic.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_rumour_panic_active.wav",
+     "sha256": "18aba502a45838a10558ad3cb754c77436428b95129df3d38c397456ac9f8f5a",
+     "metrics": {
+      "seconds": 1.2,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.61,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.004,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06614,
+      "loop_level_jump_db": -1.27,
+      "loop_end_dip_db": -5.16
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.rumour_panic.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_rumour_panic_tell.wav",
+     "sha256": "13f1c31b23f536f79cb6d7528ad1024f5e03a94f913298a60d05a9a1ca78c38d",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.81,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04255,
+      "loop_level_jump_db": 12.06,
+      "loop_end_dip_db": -11.64
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.runaway_umbrella.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_runaway_umbrella_active.wav",
+     "sha256": "28bf88262856d3d3c4c725719039f71552aa75ef4023f4de2576ccbb2085a045",
+     "metrics": {
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.63,
+      "rms_dbfs": -18.01,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.31653,
+      "loop_level_jump_db": 2.75,
+      "loop_end_dip_db": 2.18
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.runaway_umbrella.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_runaway_umbrella_tell.wav",
+     "sha256": "b391af570a61bacbf994492033b6f3e7304d13f5bec475fd696376b234316723",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.05,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05592,
+      "loop_level_jump_db": 7.57,
+      "loop_end_dip_db": -9.42
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.school_outing.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_school_outing_active.wav",
+     "sha256": "adbf0ae4c8adf0246748ac858915fa79963ed59b234de6dd9942c8fdc0a2f0f7",
+     "metrics": {
+      "seconds": 0.983,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.29,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.004,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0621,
+      "loop_level_jump_db": 2.54,
+      "loop_end_dip_db": -5.57
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.school_outing.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_school_outing_tell.wav",
+     "sha256": "f8bcb6f6bda412082f71a2b3231b4347257c1f7acc233ccba9de95211e0593a4",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.34,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02308,
+      "loop_level_jump_db": 7.44,
+      "loop_end_dip_db": -8.96
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.school_zone.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_school_zone_active.wav",
+     "sha256": "d28716c7a435f39c2d25689b43691b3c3adfa3ee47645f436efdf0130c9d1a91",
+     "metrics": {
+      "seconds": 0.98,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.64,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08604,
+      "loop_level_jump_db": 6.82,
+      "loop_end_dip_db": -16.16
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.school_zone.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_school_zone_tell.wav",
+     "sha256": "98c84e4a707ab7d699988ddf9ab71a85b4f4183cf5ce323f40520810333b007d",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.36,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.10764,
+      "loop_level_jump_db": 10.13,
+      "loop_end_dip_db": -10.44
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.seat_feud.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_seat_feud_active.wav",
+     "sha256": "c030f029327322274ede401bec2098feda5876c42fb793454e5777a653ae325f",
+     "metrics": {
+      "seconds": 0.964,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.34,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.004,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05169,
+      "loop_level_jump_db": 1.0,
+      "loop_end_dip_db": -2.79
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.seat_feud.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_seat_feud_tell.wav",
+     "sha256": "1948f6ef7d552537946bc7bbacd010b3847a55da3259662b68a83cd1aadb9fbf",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.58,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07903,
+      "loop_level_jump_db": 7.59,
+      "loop_end_dip_db": -8.63
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.singalong_demand.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_singalong_demand_active.wav",
+     "sha256": "75d7822dd423e5c8f85fdf07c10079f809504081c5e40a5479a4b424312b6390",
+     "metrics": {
+      "seconds": 0.952,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.03,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.01924,
+      "loop_level_jump_db": 2.07,
+      "loop_end_dip_db": -6.15
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.singalong_demand.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_singalong_demand_tell.wav",
+     "sha256": "8361a5f8371a3d7d5657f192c686ca5712ff0c8cb740da67a66b683301006a17",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.74,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.01954,
+      "loop_level_jump_db": 11.91,
+      "loop_end_dip_db": -11.67
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.slow_puncture.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_slow_puncture_active.wav",
+     "sha256": "1ad4d9ecee2d5c8f6551460894e3e4de81819c076bc034f514cdd1608b7e5b48",
+     "metrics": {
+      "seconds": 1.2,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.38,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.46295,
+      "loop_level_jump_db": 16.97,
+      "loop_end_dip_db": -19.26
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.slow_puncture.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_slow_puncture_tell.wav",
+     "sha256": "7c9d3be01944625acfe47c75820db5497701c09d4c86b70be7b9676097644f4e",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.53,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09205,
+      "loop_level_jump_db": 10.87,
+      "loop_end_dip_db": -10.73
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.speed_camera.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_speed_camera_active.wav",
+     "sha256": "9917b4b3ad3066a96f8c87697562d6e6b7733c06e097b56785b4c66d50d77cdb",
+     "metrics": {
+      "seconds": 0.38,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.16,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.38983,
+      "loop_level_jump_db": 22.04,
+      "loop_end_dip_db": -17.3
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.speed_camera.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_speed_camera_tell.wav",
+     "sha256": "f228094a865dd8d0188d6fc870c9f103b1d4f452acb8f0a2c0fca4d9fc5d4b9e",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.59,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.16925,
+      "loop_level_jump_db": 10.68,
+      "loop_end_dip_db": -10.63
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.sticky_door.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_sticky_door_active.wav",
+     "sha256": "46cb9c7bbdc944cad4aad895dd497bbe52bfd43c054f4fbc7f70d774d9e4179c",
+     "metrics": {
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.65,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.19339,
+      "loop_level_jump_db": 15.59,
+      "loop_end_dip_db": -12.56
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.sticky_door.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_sticky_door_tell.wav",
+     "sha256": "124403bdb0dfaeb764478245a829e927ecdf4c883d193b8f96a864e03aa77c83",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -8.29,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.01482,
+      "loop_level_jump_db": 10.16,
+      "loop_end_dip_db": -10.63
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.street_parade.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_street_parade_active.wav",
+     "sha256": "dd06abfb9cb8ebc2ab2fb62627c01d4c10e4c3a7b15d6817af1834f3b03999eb",
+     "metrics": {
+      "seconds": 1.15,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.39,
+      "rms_dbfs": -18.03,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -6e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.17378,
+      "loop_level_jump_db": 3.71,
+      "loop_end_dip_db": -6.6
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.street_parade.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_street_parade_tell.wav",
+     "sha256": "11502a1dfbc38df07eef030b57006936dee41a8a62c7aa00a8e46bba0b10d2e1",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.88,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1464,
+      "loop_level_jump_db": 10.21,
+      "loop_end_dip_db": -9.76
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.stuffy_cabin.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_stuffy_cabin_active.wav",
+     "sha256": "55063485a5837c6d5f8df9469400f498c2741894f1f88e51dc6e6612a446f544",
+     "metrics": {
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.55,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.003,
+      "trailing_silence_s": 0.006,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.13533,
+      "loop_level_jump_db": 4.45,
+      "loop_end_dip_db": -18.75
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.stuffy_cabin.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_stuffy_cabin_tell.wav",
+     "sha256": "26c8994abfd67f14496d5cf18411ba2b51b0a818166531ca88cda73b460e0392",
+     "metrics": {
+      "seconds": 0.481,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.87,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03063,
+      "loop_level_jump_db": 9.91,
+      "loop_end_dip_db": -9.58
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.tight_connection.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_tight_connection_active.wav",
+     "sha256": "106574de4576420847d7c22b8281a449adfeb88cd23b020c2860a13854dfe7eb",
+     "metrics": {
+      "seconds": 1.058,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.7,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05971,
+      "loop_level_jump_db": -4.03,
+      "loop_end_dip_db": 0.16
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.tight_connection.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_tight_connection_tell.wav",
+     "sha256": "4a15d6c59f8bd10a467b23691133d270b1a388c078c3cb4a138a0db6baf31461",
+     "metrics": {
+      "seconds": 0.496,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.95,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09687,
+      "loop_level_jump_db": 9.82,
+      "loop_end_dip_db": -10.28
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.upside_down_map.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_upside_down_map_active.wav",
+     "sha256": "ade9102b76a5f1f0452560ee792f5d8a40138acb02e9a22583040cc957f75908",
+     "metrics": {
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.77,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.26099,
+      "loop_level_jump_db": 7.36,
+      "loop_end_dip_db": -9.78
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.upside_down_map.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_upside_down_map_tell.wav",
+     "sha256": "abd72f9611b436eca07d6cf2306f2c1e9079a58915d4654c7a556f1f5e3216bb",
+     "metrics": {
+      "seconds": 0.511,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.48,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12245,
+      "loop_level_jump_db": 4.3,
+      "loop_end_dip_db": -1.79
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.wasp_aboard.active",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_wasp_aboard_active.wav",
+     "sha256": "ab2458ebbca310933b9ad707abd6e0b0d88f4e344e565ff7733f7c6f6284b517",
+     "metrics": {
+      "seconds": 1.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.82,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12673,
+      "loop_level_jump_db": 6.63,
+      "loop_end_dip_db": -5.5
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.evt.wasp_aboard.tell",
+   "group": "event",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/event/sfx_evt_wasp_aboard_tell.wav",
+     "sha256": "665b4198223d675c82d5fb55663a39daf2c273530f371119f017c4c8d75ac635",
+     "metrics": {
+      "seconds": 0.526,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.88,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05299,
+      "loop_level_jump_db": 10.18,
+      "loop_end_dip_db": -9.7
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.angry",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_angry.wav",
+     "sha256": "d5d7a9f817bb29b0c3e8612874f176eeec4814037bc09d2b5c89463571731d0e",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.4,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04255,
+      "loop_level_jump_db": 11.04,
+      "loop_end_dip_db": -9.21
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.bag_whoosh",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_bag_whoosh.wav",
+     "sha256": "7bd992b493b9f8bee5c40414c7ef0023da3671772ae8ee0c0be9cbd134514b91",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.9,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.27713,
+      "loop_level_jump_db": -4.54,
+      "loop_end_dip_db": -10.89
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.brake_hiss",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_brake_hiss.wav",
+     "sha256": "aaed1fef813b5dd375e3e1adda03dd59ffe7afba0e758fcd7c790ce3c0495e80",
+     "metrics": {
+      "seconds": 0.8,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.46,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.007,
+      "dc_offset": -5e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.45682,
+      "loop_level_jump_db": 16.39,
+      "loop_end_dip_db": -19.91
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.bump",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_bump.wav",
+     "sha256": "1376a880c31cd50c77a6cbf4187389bbf6d8b3d772bad9400b9f4dbe947dcbc0",
+     "metrics": {
+      "seconds": 0.35,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.65,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02908,
+      "loop_level_jump_db": 25.34,
+      "loop_end_dip_db": -20.01
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.door_close",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_door_close.wav",
+     "sha256": "14927bf8e001b85ede3dd067cd5e1813ff75d2dc4dbc07dd07e127e952f736a5",
+     "metrics": {
+      "seconds": 0.48,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.43,
+      "rms_dbfs": -18.05,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.13026,
+      "loop_level_jump_db": 6.26,
+      "loop_end_dip_db": -11.66
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.door_open",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_door_open.wav",
+     "sha256": "40427035b6b680c0e0fc2caddf38ec1258b61a1b37a73818ecaf6d57dcc539ce",
+     "metrics": {
+      "seconds": 0.45,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.66,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09209,
+      "loop_level_jump_db": 15.45,
+      "loop_end_dip_db": -12.68
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.fare",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_fare.wav",
+     "sha256": "669f100175f4d2016edc8d8cf70ac19b4a988a9168604d6e1406f149f2e004b3",
+     "metrics": {
+      "seconds": 0.57,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.89,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.15921,
+      "loop_level_jump_db": 22.94,
+      "loop_end_dip_db": -19.7
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.footstep",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_footstep.wav",
+     "sha256": "cf84e25ad401afdecb5994afbc328c31c60ba972ea6ccbf9cacf7bfb7363d015",
+     "metrics": {
+      "seconds": 0.12,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.42,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06542,
+      "loop_level_jump_db": 26.25,
+      "loop_end_dip_db": -20.95
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.fuse",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_fuse.wav",
+     "sha256": "4fa8c846739831a181ae4b519fcf1ccf71edf653d7b954f41862b1ff533c771d",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.23,
+      "rms_dbfs": -18.07,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.01,
+      "dc_offset": 4e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.49082,
+      "loop_level_jump_db": 27.85,
+      "loop_end_dip_db": -22.05
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.missed",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_missed.wav",
+     "sha256": "02450d5d59f3dc86c5ab887a1ae5eb8d3aeed3fa8774bf0a46274ac682a699b6",
+     "metrics": {
+      "seconds": 0.504,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.87,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0174,
+      "loop_level_jump_db": 4.75,
+      "loop_end_dip_db": -5.14
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.road_hit",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_road_hit.wav",
+     "sha256": "e5a081e6a549e1468d5355922de3d8a9d0f501885da2bd7a60d0e465ee347db4",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.02,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.006,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.106,
+      "loop_level_jump_db": 26.91,
+      "loop_end_dip_db": -23.59
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.road_warn",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_road_warn.wav",
+     "sha256": "a6710374217e19ebeef902c7711272069730426d53e40dba67ba8c55ce006780",
+     "metrics": {
+      "seconds": 0.612,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.0,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03223,
+      "loop_level_jump_db": 4.79,
+      "loop_end_dip_db": -6.64
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.route_end",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_route_end.wav",
+     "sha256": "b563a24a9f9f6000e588beefcf07a95c32b017c9cd5f503f1b9bd74176ffa93c",
+     "metrics": {
+      "seconds": 1.28,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.21,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06343,
+      "loop_level_jump_db": 13.45,
+      "loop_end_dip_db": -16.4
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.stamp",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_stamp.wav",
+     "sha256": "8b3c6e12d121467d8331de32b51f93165af8253d5890bd3332e2f69faa45c015",
+     "metrics": {
+      "seconds": 0.22,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.63,
+      "rms_dbfs": -18.04,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.013,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1327,
+      "loop_level_jump_db": 35.3,
+      "loop_end_dip_db": -29.62
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.stop_chime",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_stop_chime.wav",
+     "sha256": "2daa87aec1a15ef1eb189d8a6dbe02e2fbf1125a3d38d1fdde869bb65493b5c0",
+     "metrics": {
+      "seconds": 1.08,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.73,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0562,
+      "loop_level_jump_db": 11.09,
+      "loop_end_dip_db": -11.78
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.thud",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_thud.wav",
+     "sha256": "2f6f0ee4f332f7df07f0f75c0420df955a4cb6e0b8dec9761f9567944ae730bf",
+     "metrics": {
+      "seconds": 0.3,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.28,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.01942,
+      "loop_level_jump_db": 24.19,
+      "loop_end_dip_db": -18.97
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.ui_click",
+   "group": "game",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_ui_click.wav",
+     "sha256": "70cb0869cf31a0c2e338ddddb4ca780c58a4309829f2b5106fae9145bcb96c55",
+     "metrics": {
+      "seconds": 0.05,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.19,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.007,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.13284,
+      "loop_level_jump_db": 40.27,
+      "loop_end_dip_db": -34.59
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.game.warning",
+   "group": "game",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/game/sfx_game_warning.wav",
+     "sha256": "3e7a651afc99fa81706849be3440f40f384829a87a332f850288fa130071f2c0",
+     "metrics": {
+      "seconds": 0.48,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.98,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12849,
+      "loop_level_jump_db": 0.07,
+      "loop_end_dip_db": 0.2
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.fail.abandoned",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_fail_abandoned.wav",
+     "sha256": "b95296316cf248c83f39270f4126fcd17a34682e27c81ac1db38539084cb870b",
+     "metrics": {
+      "seconds": 1.05,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.99,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0659,
+      "loop_level_jump_db": 10.7,
+      "loop_end_dip_db": -11.41
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.fail.broken_down_too_long",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_fail_broken_down_too_long.wav",
+     "sha256": "65a0e8b2b8d27b7c3b8d0120fafa3e40f8f63ec39e76b0edc50deb7ec9e56522",
+     "metrics": {
+      "seconds": 1.3,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.58,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06692,
+      "loop_level_jump_db": 9.36,
+      "loop_end_dip_db": -11.58
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.fail.bus_destroyed",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_fail_bus_destroyed.wav",
+     "sha256": "4ff0fc37e9becab262debe06e67d8189d507ad5f54c2b8862c8b8a1da1aa899c",
+     "metrics": {
+      "seconds": 1.24,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.76,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04847,
+      "loop_level_jump_db": 10.73,
+      "loop_end_dip_db": -13.67
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.fail.time_up",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_fail_time_up.wav",
+     "sha256": "c7dc447dd37b70dceada9101e696c22c13f70e9b09e8d1f749533a6959602096",
+     "metrics": {
+      "seconds": 1.2,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.13,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08125,
+      "loop_level_jump_db": 10.18,
+      "loop_end_dip_db": -12.46
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.fail.too_many_angry",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_fail_too_many_angry.wav",
+     "sha256": "28c86c360a55c33044b77e98a01effdb8c78aac3cd82bf88b1a028753f623e79",
+     "metrics": {
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.36,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06782,
+      "loop_level_jump_db": 11.49,
+      "loop_end_dip_db": -12.81
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.fail.too_many_missed_stops",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_fail_too_many_missed_stops.wav",
+     "sha256": "9af84bf3d389537373458451d42010ed4b56b0bd3045ce8157dbd55cb61b946d",
+     "metrics": {
+      "seconds": 1.3,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.09,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06769,
+      "loop_level_jump_db": 10.12,
+      "loop_end_dip_db": -13.33
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.pass",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_pass.wav",
+     "sha256": "373dc2e4d18ed3f1409e59c43bee998af8d816302075ec54b94b9537d56d5bbe",
+     "metrics": {
+      "seconds": 1.48,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.41,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08488,
+      "loop_level_jump_db": 15.73,
+      "loop_end_dip_db": -19.37
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.promoted",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_promoted.wav",
+     "sha256": "2cf372d1959c4b5520faf85361a65270b457e92e1fc0412346a1f3cab3e15c1e",
+     "metrics": {
+      "seconds": 1.14,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.9,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1326,
+      "loop_level_jump_db": 8.48,
+      "loop_end_dip_db": -10.71
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.stars_1",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_stars_1.wav",
+     "sha256": "1b770ef865f84dfc1689b6a2418fa36f28ec13c0e5f07c1263346afb6fb31826",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.94,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12155,
+      "loop_level_jump_db": 16.68,
+      "loop_end_dip_db": -12.75
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.stars_2",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_stars_2.wav",
+     "sha256": "a6cc5914a480297764354e9f2268ed418a4c18e51e0e8dcb0ed4b1c973630179",
+     "metrics": {
+      "seconds": 0.72,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.9,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12705,
+      "loop_level_jump_db": 14.19,
+      "loop_end_dip_db": -14.19
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.stars_3",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_stars_3.wav",
+     "sha256": "ca9c1f4c59021311ab76edd4af75e5503d3558e09e7eb8b1b731e99423a982ea",
+     "metrics": {
+      "seconds": 0.94,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.69,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.13568,
+      "loop_level_jump_db": 12.23,
+      "loop_end_dip_db": -14.79
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.level.start",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_start.wav",
+     "sha256": "7a0ab046840b9264d7c0885a0831615ff156094874ba084166f98b022c18fa5c",
+     "metrics": {
+      "seconds": 0.66,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.66,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02193,
+      "loop_level_jump_db": 6.97,
+      "loop_end_dip_db": -8.51
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.agitated",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_agitated.wav",
+     "sha256": "e1fa8dd1cea7b902e0465844db2137b6db54ea4ad295b2e7633097e4749b1eeb",
+     "metrics": {
+      "seconds": 0.424,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.41,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.004,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04174,
+      "loop_level_jump_db": 1.04,
+      "loop_end_dip_db": -4.66
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.alight",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_alight.wav",
+     "sha256": "37e1c3051ac53f06bac17bc1d5a7a35f7cba8d93fc4d10bf922f56ed5bea4111",
+     "metrics": {
+      "seconds": 0.38,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.29,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03667,
+      "loop_level_jump_db": 19.86,
+      "loop_end_dip_db": -16.09
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.block_door",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_block_door.wav",
+     "sha256": "6b2ebbe40704daaf9935d89016e78d18fa6012098c8d6e38be80c2499a794ebe",
+     "metrics": {
+      "seconds": 0.463,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.12,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.006,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.00967,
+      "loop_level_jump_db": 20.9,
+      "loop_end_dip_db": -15.61
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.board",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_board.wav",
+     "sha256": "45f3b081068d48284dcc46aa8d71944028169a19d23b205242ac9e3ec5310ee4",
+     "metrics": {
+      "seconds": 0.2,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.04,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04733,
+      "loop_level_jump_db": 18.81,
+      "loop_end_dip_db": -15.04
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.call_supervisor",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_call_supervisor.wav",
+     "sha256": "e2513d9047f4875ec8b1c6c251d1bbe51ec0038aecd3d789acf0d98a6149a3f8",
+     "metrics": {
+      "seconds": 0.38,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.19,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06956,
+      "loop_level_jump_db": 0.65,
+      "loop_end_dip_db": 0.59
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.complain",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_complain.wav",
+     "sha256": "f909333455253bfba6ac15ade834b24e5dfb2341ac1b7837fb7790acd3cee471",
+     "metrics": {
+      "seconds": 0.713,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.17,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06222,
+      "loop_level_jump_db": 4.94,
+      "loop_end_dip_db": -4.7
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.knocked",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_knocked.wav",
+     "sha256": "ca6e7650e835096bce9c59316d6935f9874d0a8c447ec4bfb743d1114b3433e2",
+     "metrics": {
+      "seconds": 0.34,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.1,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0179,
+      "loop_level_jump_db": 21.84,
+      "loop_end_dip_db": -16.65
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.leave_early",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_leave_early.wav",
+     "sha256": "c7fff526e09e19c8e24aa5b41c18aab29c7afe15b7132eb7e3bc95fa674a2bf4",
+     "metrics": {
+      "seconds": 1.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.43,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.011,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0361,
+      "loop_level_jump_db": 14.51,
+      "loop_end_dip_db": -21.98
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.sit",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_sit.wav",
+     "sha256": "10bc6f5ca76cc7aa2282fab1febab9773005bf1eaafe30b071a0e2a8315c0c18",
+     "metrics": {
+      "seconds": 0.2,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.85,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02918,
+      "loop_level_jump_db": 27.16,
+      "loop_end_dip_db": -21.84
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.passenger.stand",
+   "group": "passenger",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/passenger/sfx_passenger_stand.wav",
+     "sha256": "25022a011dfe992d97821b1323479dbf0c99a8154149eb98baea1997e3835bde",
+     "metrics": {
+      "seconds": 0.29,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.91,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.15967,
+      "loop_level_jump_db": -12.02,
+      "loop_end_dip_db": -9.5
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.recovery.night_quiet",
+   "group": "recovery",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/recovery/sfx_recovery_night_quiet.wav",
+     "sha256": "9fe6869ebc0cb9e4b398b8414fc0a1ffe4fff4d320a6cf36cc00c0e0e61bc15c",
+     "metrics": {
+      "seconds": 1.95,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.53,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02245,
+      "loop_level_jump_db": 15.16,
+      "loop_end_dip_db": -14.19
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.recovery.rest_stop",
+   "group": "recovery",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/recovery/sfx_recovery_rest_stop.wav",
+     "sha256": "6394416c7aa150d39484cf9e6327144ceee64c8745f8567ff35514a85db05faf",
+     "metrics": {
+      "seconds": 1.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.77,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04078,
+      "loop_level_jump_db": 14.68,
+      "loop_end_dip_db": -13.73
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.recovery.tow_and_fine",
+   "group": "recovery",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/recovery/sfx_recovery_tow_and_fine.wav",
+     "sha256": "19845286c8b3ff338949c58db28a29ec3f817c6cca5aeb4fa02daba23880d4fa",
+     "metrics": {
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.44,
+      "rms_dbfs": -17.02,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.18218,
+      "loop_level_jump_db": 3.23,
+      "loop_end_dip_db": -12.66
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.recovery.tow_to_depot",
+   "group": "recovery",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/recovery/sfx_recovery_tow_to_depot.wav",
+     "sha256": "10e0ddce392479539aeb952060eaf427c49ae91e80ac0f3483a1da0bc4ce0022",
+     "metrics": {
+      "seconds": 1.0,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.19,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02822,
+      "loop_level_jump_db": 15.31,
+      "loop_end_dip_db": -13.32
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.recovery.walk_of_shame",
+   "group": "recovery",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/recovery/sfx_recovery_walk_of_shame.wav",
+     "sha256": "71f1b2b4972d5ff05fb2ee484cf1cfaf7df1bd5a99040dc5bb568c019386d953",
+     "metrics": {
+      "seconds": 1.15,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.28,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.00776,
+      "loop_level_jump_db": -0.03,
+      "loop_end_dip_db": -5.36
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.blown_fuse.avoid",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_blown_fuse_avoid.wav",
+     "sha256": "166e29463a28e41cd9d5ee3ec67d4a0396afa7aa3f5b9746d1afcafe7e37c1a6",
+     "metrics": {
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.04,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.29976,
+      "loop_level_jump_db": 21.99,
+      "loop_end_dip_db": -16.9
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.blown_fuse.hit",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_blown_fuse_hit.wav",
+     "sha256": "b24400deacb88f14377af17bcb479f529f328e13e485e1d20168f80afcb09557",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.04,
+      "rms_dbfs": -18.25,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.008,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.54125,
+      "loop_level_jump_db": 29.35,
+      "loop_end_dip_db": -24.29
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.blown_fuse.warn",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_blown_fuse_warn.wav",
+     "sha256": "7eb43f441ffd7724b256d6d491bf6833ceda6e4bdd34cfe79eb041771adfa76f",
+     "metrics": {
+      "seconds": 0.506,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.86,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.11457,
+      "loop_level_jump_db": 6.35,
+      "loop_end_dip_db": -7.13
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.flat_tyre.avoid",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_flat_tyre_avoid.wav",
+     "sha256": "249bdff47a914361d780a759b253a569b66e8e2c60abcb2f4485243a031ed8e0",
+     "metrics": {
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.04,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05995,
+      "loop_level_jump_db": 22.02,
+      "loop_end_dip_db": -16.92
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.flat_tyre.hit",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_flat_tyre_hit.wav",
+     "sha256": "fce7c1368918ebca221f18e34a23dc6b0ff981b464ab13e7a2e30f7bbbadbee1",
+     "metrics": {
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.01,
+      "rms_dbfs": -18.72,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 0.00025,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.18201,
+      "loop_level_jump_db": 20.9,
+      "loop_end_dip_db": -16.87
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.flat_tyre.warn",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_flat_tyre_warn.wav",
+     "sha256": "f244134d7f0199ad9a77bfd1eab89a3031a3a04ca19c25aadab2ad87583e594b",
+     "metrics": {
+      "seconds": 0.506,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.33,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02014,
+      "loop_level_jump_db": 5.71,
+      "loop_end_dip_db": -6.65
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.low_bridge.avoid",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_low_bridge_avoid.wav",
+     "sha256": "3378411e79c6c3e3ddbab69e89553f061f92468b327f609893ec148667c7b87d",
+     "metrics": {
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.37,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.15416,
+      "loop_level_jump_db": 22.05,
+      "loop_end_dip_db": -16.96
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.low_bridge.hit",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_low_bridge_hit.wav",
+     "sha256": "6c2e800c9f8a014a328b3c488e77be67bdbf97a7f348260632d33db0697422ed",
+     "metrics": {
+      "seconds": 0.8,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.55,
+      "rms_dbfs": -18.03,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03374,
+      "loop_level_jump_db": 16.79,
+      "loop_end_dip_db": -13.63
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.low_bridge.warn",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_low_bridge_warn.wav",
+     "sha256": "f23ba8066e8bc18c4689f7615d3016b5ea764e362ae4ad8812cb359931f6af55",
+     "metrics": {
+      "seconds": 0.506,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.51,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05608,
+      "loop_level_jump_db": 5.89,
+      "loop_end_dip_db": -6.81
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.pothole.avoid",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_pothole_avoid.wav",
+     "sha256": "2fcc950b0953c2a12fde6a556cda69e76592158f087ac85115782fdd08865827",
+     "metrics": {
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.44,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.07798,
+      "loop_level_jump_db": 21.93,
+      "loop_end_dip_db": -16.88
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.pothole.hit",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_pothole_hit.wav",
+     "sha256": "ff62ab050ea0a8ebb5c58b1599ad4a7d79fe6dbc789fef1f658167f5a22c1c76",
+     "metrics": {
+      "seconds": 0.45,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.89,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05439,
+      "loop_level_jump_db": 29.06,
+      "loop_end_dip_db": -24.34
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.pothole.warn",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_pothole_warn.wav",
+     "sha256": "9ea526ea8e493b4e30eef2bcdc8ba21f2593662cbf36d2a12cfacd90933c1fcb",
+     "metrics": {
+      "seconds": 0.506,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.45,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02726,
+      "loop_level_jump_db": 5.77,
+      "loop_end_dip_db": -6.7
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.rush_hour.avoid",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_rush_hour_avoid.wav",
+     "sha256": "23ab98ceffb8b7c43fea82ac3f8bef12722dd276bb64b81ada93959a84dd5ed2",
+     "metrics": {
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.57,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.1052,
+      "loop_level_jump_db": 22.04,
+      "loop_end_dip_db": -16.96
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.rush_hour.hit",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_rush_hour_hit.wav",
+     "sha256": "adcb6dd3404a350feb7f1add3ae5935a7cc49b820697fef4618280cb2561840b",
+     "metrics": {
+      "seconds": 0.65,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.97,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06888,
+      "loop_level_jump_db": 9.67,
+      "loop_end_dip_db": -8.99
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.road.rush_hour.warn",
+   "group": "road",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/road/sfx_road_rush_hour_warn.wav",
+     "sha256": "cfd9366e57df94a1d6d9b5019bbc8577ca51bb2bfd7d5782e46a33d49cbf62dc",
+     "metrics": {
+      "seconds": 0.506,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.75,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0369,
+      "loop_level_jump_db": 5.72,
+      "loop_end_dip_db": -6.7
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.conductor.dispute_escalate",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_conductor_dispute_escalate.wav",
+     "sha256": "706ef16b4deb8a20c5dd55c72c97d887bc56e3cf70d91091e296f818ee0dee4f",
+     "metrics": {
+      "seconds": 0.525,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.73,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.009,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05219,
+      "loop_level_jump_db": 11.52,
+      "loop_end_dip_db": -8.68
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.conductor.dispute_open",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_conductor_dispute_open.wav",
+     "sha256": "8c7959fd61b4a19e601f43d63459e2ced5172dd9a674f7ebf60e8f8f58f51395",
+     "metrics": {
+      "seconds": 0.36,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.58,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06233,
+      "loop_level_jump_db": 7.44,
+      "loop_end_dip_db": -6.71
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.conductor.dispute_resolve",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_conductor_dispute_resolve.wav",
+     "sha256": "83bfc45b7778f21be3e0590bd9626800632da80b15e6e017ac1939d68b4eb6d3",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.21,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08234,
+      "loop_level_jump_db": 17.28,
+      "loop_end_dip_db": -14.66
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.conductor.ticket_serve",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_conductor_ticket_serve.wav",
+     "sha256": "bf54e99b2afb46b7a8e995a71d269bb2c06b89966c0331b77e1cdda83cce683a",
+     "metrics": {
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.58,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.38604,
+      "loop_level_jump_db": 13.45,
+      "loop_end_dip_db": -11.57
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.crew.denied",
+   "group": "station",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_crew_denied.wav",
+     "sha256": "02fd42dd60a5e1c330b1269db364c188afa677f5bcbb86ccd702ae11eb3a6855",
+     "metrics": {
+      "seconds": 0.208,
+      "sample_rate": 44100,
+      "peak_dbfs": -14.45,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03068,
+      "loop_level_jump_db": 10.75,
+      "loop_end_dip_db": -8.76
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.crew.drop",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_crew_drop.wav",
+     "sha256": "1b1d918d0a5f6af8839f2baa741916dbcc1c024fc043e535f560f4c64d4f0124",
+     "metrics": {
+      "seconds": 0.15,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.04,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.063,
+      "loop_level_jump_db": 24.05,
+      "loop_end_dip_db": -18.84
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.crew.grab",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_crew_grab.wav",
+     "sha256": "187661760ba3a46aad6d4c228b04a24f34370a5c8a881ce613f9a5dc8deb0723",
+     "metrics": {
+      "seconds": 0.09,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.72,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.22931,
+      "loop_level_jump_db": 8.02,
+      "loop_end_dip_db": -10.07
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.crew.interact",
+   "group": "station",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_crew_interact.wav",
+     "sha256": "455b5abd6af7945307913d3e6d393e454ca00c6d8b8938f31d7528ecc4b98614",
+     "metrics": {
+      "seconds": 0.07,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.65,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03288,
+      "loop_level_jump_db": 19.6,
+      "loop_end_dip_db": -14.91
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.crew.take_station",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_crew_take_station.wav",
+     "sha256": "fb25502199ae1101afd4266e5b4fc93582ff097343c01f20174dab516b1f1cf2",
+     "metrics": {
+      "seconds": 0.35,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.12,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06604,
+      "loop_level_jump_db": 19.42,
+      "loop_end_dip_db": -15.13
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.crew.throw",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_crew_throw.wav",
+     "sha256": "8762a13177bc9dfee64e858ba8537f85a44b054040501dcf6989c335fd66ca92",
+     "metrics": {
+      "seconds": 0.35,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.8,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.23074,
+      "loop_level_jump_db": 4.5,
+      "loop_end_dip_db": -5.4
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.door.jammed",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_door_jammed.wav",
+     "sha256": "ac6a13c9fa8a6011e2045fc2463cd95d3346b969ee0d90044305840dc76e69c7",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.08,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 4e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06266,
+      "loop_level_jump_db": 4.75,
+      "loop_end_dip_db": 0.54
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.door.ramp_in",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_door_ramp_in.wav",
+     "sha256": "b8b4dcd5d881740620c2daf68b1c59e8b1698dbdb1ca30d837dd47774b3102c9",
+     "metrics": {
+      "seconds": 0.58,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.39,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.10467,
+      "loop_level_jump_db": -1.61,
+      "loop_end_dip_db": -0.0
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.door.ramp_out",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_door_ramp_out.wav",
+     "sha256": "d19045870b113671df9774c0b2a426dbbe0c3a41ca5836e8c339a19a9c7a6977",
+     "metrics": {
+      "seconds": 0.62,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.6,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.10294,
+      "loop_level_jump_db": -3.1,
+      "loop_end_dip_db": -1.0
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.door.safety_close",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_door_safety_close.wav",
+     "sha256": "b8e5ab129c70af5cefc7feda45396c5363489ef8e75a84477ce8ef1169b11ec7",
+     "metrics": {
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.27,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.16526,
+      "loop_level_jump_db": 15.56,
+      "loop_end_dip_db": -15.14
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.driver.shift_down",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_driver_shift_down.wav",
+     "sha256": "58b5ac0fe15962e4908cbe24813173604653d8cba8fb1eac0072807cdc7c5296",
+     "metrics": {
+      "seconds": 0.15,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.5,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.005,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.11007,
+      "loop_level_jump_db": 23.98,
+      "loop_end_dip_db": -19.07
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.driver.shift_up",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_driver_shift_up.wav",
+     "sha256": "15398c6528dfb2089ea60d822b5bdfeb0ab8b7e71337e06f3c82052975551902",
+     "metrics": {
+      "seconds": 0.1,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.47,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.13108,
+      "loop_level_jump_db": 31.33,
+      "loop_end_dip_db": -25.76
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.driver.speed_near",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_driver_speed_near.wav",
+     "sha256": "32f32d46d9a544bd611780c4fe42521414d1ec384595d6a4999b85a2c7c7a88a",
+     "metrics": {
+      "seconds": 0.312,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.54,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05561,
+      "loop_level_jump_db": 16.29,
+      "loop_end_dip_db": -13.14
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.driver.speed_over",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_driver_speed_over.wav",
+     "sha256": "e003e2bd78c9d62c6a855bf4140f4784bc54d17be67d62d00f34a4026521fc87",
+     "metrics": {
+      "seconds": 0.46,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.12,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.17143,
+      "loop_level_jump_db": 6.23,
+      "loop_end_dip_db": -6.7
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.entertainer.mode_karaoke",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_entertainer_mode_karaoke.wav",
+     "sha256": "c04588b33d435166a25542b213e2d73f4906b9d8cd3a6a8310d659e69d5a1ef9",
+     "metrics": {
+      "seconds": 0.36,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.08,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.09258,
+      "loop_level_jump_db": 4.33,
+      "loop_end_dip_db": -3.95
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.entertainer.mode_off",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_entertainer_mode_off.wav",
+     "sha256": "f8c6d391026bfec87177c56c246a62f223652c4ae6b210f46d2ebaf007695022",
+     "metrics": {
+      "seconds": 0.25,
+      "sample_rate": 44100,
+      "peak_dbfs": -6.59,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08908,
+      "loop_level_jump_db": 16.33,
+      "loop_end_dip_db": -11.82
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.entertainer.mode_pa",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_entertainer_mode_pa.wav",
+     "sha256": "3c0154ec1aeddff8ed906ca476961f4b055135459d4a3123b21949ce8c3965cc",
+     "metrics": {
+      "seconds": 1.36,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.85,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.05652,
+      "loop_level_jump_db": 14.55,
+      "loop_end_dip_db": -16.79
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.entertainer.mode_radio",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_entertainer_mode_radio.wav",
+     "sha256": "4e530fe4fc55f5aca9f6678c088e7cf1787797520a63ae35a9c1eb2ef2d6ed91",
+     "metrics": {
+      "seconds": 0.35,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.22,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12694,
+      "loop_level_jump_db": -10.61,
+      "loop_end_dip_db": -18.09
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.mechanic.cool",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_mechanic_cool.wav",
+     "sha256": "bd9d351a21156317b1d6b1250415e58480e720fcdc944412b34aced550384340",
+     "metrics": {
+      "seconds": 0.8,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.93,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.4073,
+      "loop_level_jump_db": 13.12,
+      "loop_end_dip_db": -16.78
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.mechanic.fault_fuse",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_mechanic_fault_fuse.wav",
+     "sha256": "c3c6487521acdf7db3389111d5686ee0a1586bb8662d04035b3e07de30316cdd",
+     "metrics": {
+      "seconds": 0.45,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.18,
+      "rms_dbfs": -18.25,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.009,
+      "dc_offset": -7e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.48117,
+      "loop_level_jump_db": 27.71,
+      "loop_end_dip_db": -21.55
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.mechanic.fault_overheat",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_mechanic_fault_overheat.wav",
+     "sha256": "44bd9dcd650a2f6b98f8801ea93ce2e139c2a70dbb97b717f827b7dbf0d7eb55",
+     "metrics": {
+      "seconds": 0.9,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.14,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.10078,
+      "loop_level_jump_db": 8.79,
+      "loop_end_dip_db": -7.18
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.mechanic.fault_tyre",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_mechanic_fault_tyre.wav",
+     "sha256": "5564de059d09fd4c4e09f3492922693070e06e905f68e74541351f992081c12b",
+     "metrics": {
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.06,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.008,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.3691,
+      "loop_level_jump_db": 20.74,
+      "loop_end_dip_db": -21.74
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.mechanic.refuel",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_mechanic_refuel.wav",
+     "sha256": "835a5c9df6c401fbcd263a81928c03ebe02c4a08b69e4ce08ea637537bcc7785",
+     "metrics": {
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "peak_dbfs": -7.51,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04918,
+      "loop_level_jump_db": 2.16,
+      "loop_end_dip_db": -2.41
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.mechanic.replace_fuse",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_mechanic_replace_fuse.wav",
+     "sha256": "6f4bfb19a0eefd98b923ef8760e89d0ee6b30a29276c3d580da8e40e5626d39c",
+     "metrics": {
+      "seconds": 0.24,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.27,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.21234,
+      "loop_level_jump_db": 26.3,
+      "loop_end_dip_db": -21.53
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.mechanic.replace_tyre",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_mechanic_replace_tyre.wav",
+     "sha256": "a3804666d2a6a2c450c3ec5ba9f512c41df96c89c2fe9f84a04b38fbf29f2983",
+     "metrics": {
+      "seconds": 0.75,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.63,
+      "rms_dbfs": -18.01,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.18192,
+      "loop_level_jump_db": 11.57,
+      "loop_end_dip_db": -17.03
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.navigator.callout",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_navigator_callout.wav",
+     "sha256": "c41360d6351fc1d7ad92cd02a2ca1f6f087a6dcbd0e289f2d0eb966cd09b5af2",
+     "metrics": {
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.14,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.08228,
+      "loop_level_jump_db": 17.61,
+      "loop_end_dip_db": -15.22
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.navigator.detour_choose",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_navigator_detour_choose.wav",
+     "sha256": "9b0644cd7553ce7ebd14bca6e139163f09e833248c010fe11016bbe83580a98b",
+     "metrics": {
+      "seconds": 0.36,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.21,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.15762,
+      "loop_level_jump_db": 16.03,
+      "loop_end_dip_db": -13.38
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.roof.item_lost",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_roof_item_lost.wav",
+     "sha256": "67b4d0fa3168aeac470d3e1c48a676a12559e4a905c27dec75ef98480b3ddda3",
+     "metrics": {
+      "seconds": 0.9,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.36,
+      "rms_dbfs": -18.04,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.004,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.16204,
+      "loop_level_jump_db": 8.69,
+      "loop_end_dip_db": -18.41
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.roof.load",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_roof_load.wav",
+     "sha256": "cf2fddb65f780f6441c939e3a9348ee83cf89b239b174943055db77bc597e96d",
+     "metrics": {
+      "seconds": 0.2,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.86,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04661,
+      "loop_level_jump_db": 21.72,
+      "loop_end_dip_db": -16.68
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.roof.strap",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_roof_strap.wav",
+     "sha256": "80e2987a6f2c6888539ef9b59474c14b77d6729439ebfef7afaa8301fe1d2978",
+     "metrics": {
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.07,
+      "rms_dbfs": -18.27,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.00025,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.25831,
+      "loop_level_jump_db": 21.64,
+      "loop_end_dip_db": -17.65
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.roof.unload",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_roof_unload.wav",
+     "sha256": "cce7a0ff07550d4edf3c81f7a6ea4b0a99c96d040b046e87cd94fe819e407564",
+     "metrics": {
+      "seconds": 0.3,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.46,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.003,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03389,
+      "loop_level_jump_db": 22.71,
+      "loop_end_dip_db": -19.18
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.supervisor.rest_call",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_supervisor_rest_call.wav",
+     "sha256": "7fa894d5798e347c6ae55c62f59205f7c02a2d45cc315cbe348e560c170763f1",
+     "metrics": {
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "peak_dbfs": -4.78,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04007,
+      "loop_level_jump_db": 15.57,
+      "loop_end_dip_db": -14.33
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.supervisor.stamp_overrule",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_supervisor_stamp_overrule.wav",
+     "sha256": "bb4500fd51b990adce76f0455546f7eae0a88e888739082ac29d683bea85deb0",
+     "metrics": {
+      "seconds": 0.3,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.01,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.10287,
+      "loop_level_jump_db": 13.16,
+      "loop_end_dip_db": -10.76
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.supervisor.stamp_uphold",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_supervisor_stamp_uphold.wav",
+     "sha256": "61a9c8ab331d5ceb0b6fe94bd1538b1fbd27fbfe82b88614feb42ee8e3feb4be",
+     "metrics": {
+      "seconds": 0.35,
+      "sample_rate": 44100,
+      "peak_dbfs": -3.25,
+      "rms_dbfs": -18.05,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.002,
+      "dc_offset": 5e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.12162,
+      "loop_level_jump_db": 21.19,
+      "loop_end_dip_db": -17.02
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.station.supervisor.stamps_out",
+   "group": "station",
+   "class": "sfx",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/station/sfx_station_supervisor_stamps_out.wav",
+     "sha256": "bdc3cd37bc755df52125377c052c661661d307b54c6226e798f73ce16bb485df",
+     "metrics": {
+      "seconds": 0.234,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.61,
+      "rms_dbfs": -18.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04641,
+      "loop_level_jump_db": 14.59,
+      "loop_end_dip_db": -11.72
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.menu.denied",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_menu_denied.wav",
+     "sha256": "7d20fddcbd3020c046d3f370a64689d38d31e389e751c484d61884bdafeb862f",
+     "metrics": {
+      "seconds": 0.208,
+      "sample_rate": 44100,
+      "peak_dbfs": -14.22,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03104,
+      "loop_level_jump_db": 12.91,
+      "loop_end_dip_db": -10.69
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.nav.back",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_nav_back.wav",
+     "sha256": "516a57723ce6217405d73ebfc5b959ebaf450f9123931eeaa76b369d0d79a0ea",
+     "metrics": {
+      "seconds": 0.17,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.73,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0333,
+      "loop_level_jump_db": 11.94,
+      "loop_end_dip_db": -10.39
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.nav.confirm",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_nav_confirm.wav",
+     "sha256": "a965c8247dc58954bd8c87482521738fd05deec86f6541a887c40fd1461ba754",
+     "metrics": {
+      "seconds": 0.17,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.51,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03582,
+      "loop_level_jump_db": 11.93,
+      "loop_end_dip_db": -10.36
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.nav.down",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_nav_down.wav",
+     "sha256": "a7eba5f1c6119cbf1f4a520df72319fcd7ad4c95c87106290ccbb3265ffec197",
+     "metrics": {
+      "seconds": 0.06,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.74,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0359,
+      "loop_level_jump_db": 20.28,
+      "loop_end_dip_db": -15.65
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.nav.left",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_nav_left.wav",
+     "sha256": "d8bb4c87df14d1ac8971d49f2839a3111fd0426b2a417a93ba248afd0c3a18be",
+     "metrics": {
+      "seconds": 0.06,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.4,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02492,
+      "loop_level_jump_db": 20.46,
+      "loop_end_dip_db": -15.81
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.nav.right",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_nav_right.wav",
+     "sha256": "00e916462ebc4ef811ee3053285853ccf055252a8e99e8e9ad934f7cec1dda16",
+     "metrics": {
+      "seconds": 0.06,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.32,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03328,
+      "loop_level_jump_db": 20.3,
+      "loop_end_dip_db": -15.64
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.nav.up",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_nav_up.wav",
+     "sha256": "fdb29ad1c1c21e76d1ce255621e9ddc59db72e4ca5c69f51a3293598868ddfd6",
+     "metrics": {
+      "seconds": 0.06,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.78,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -3e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04466,
+      "loop_level_jump_db": 20.41,
+      "loop_end_dip_db": -15.77
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.connection_error",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_connection_error.wav",
+     "sha256": "05bb7c96383605a1fbd1e72b2373b069603106c8fea6193c9d8abe9ff369471a",
+     "metrics": {
+      "seconds": 0.364,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.18,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.00583,
+      "loop_level_jump_db": 7.69,
+      "loop_end_dip_db": -6.13
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.garage",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_garage.wav",
+     "sha256": "48fc5d9ca9a1ca3934c185cc3630481338f1b4fbecd388b7451e1dae3a2bc51c",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.77,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.003,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03267,
+      "loop_level_jump_db": 2.52,
+      "loop_end_dip_db": -7.14
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.host_lost",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_host_lost.wav",
+     "sha256": "a811a3b3ce6bc059660089ca71087543f5171514cd88a61f274356a2a8c7f9b6",
+     "metrics": {
+      "seconds": 0.504,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.32,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.00605,
+      "loop_level_jump_db": 5.45,
+      "loop_end_dip_db": -6.04
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.in_shift",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_in_shift.wav",
+     "sha256": "1abdee537ec90ecfa4b7c99b6eadc65ca9f12f77f61df48182a2ef8f4e84aec9",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.89,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04126,
+      "loop_level_jump_db": 2.21,
+      "loop_end_dip_db": -7.09
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.join",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_join.wav",
+     "sha256": "2fdb55adbb7732aeff8c59da5f0ae088925beb0b2a416b554a1143d4e683ffc8",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.78,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02989,
+      "loop_level_jump_db": 2.41,
+      "loop_end_dip_db": -7.43
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.levels",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_levels.wav",
+     "sha256": "4e63bc2969ffd698069888fd07bfa998703ebafe7f2fe4f2f4fb0b055a2ae5b0",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.18,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03183,
+      "loop_level_jump_db": 2.66,
+      "loop_end_dip_db": -7.32
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.lobby",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_lobby.wav",
+     "sha256": "bf9b96b98ee6b024873d7ddfb888bb8d00d17a13542cb11e5fc71bf5071cd6a8",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.77,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03334,
+      "loop_level_jump_db": 2.12,
+      "loop_end_dip_db": -6.91
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.quit",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_quit.wav",
+     "sha256": "c62c4682173deaa376c4893a99f8c93210c7b6cf390d1a94d259bc127b18d4d3",
+     "metrics": {
+      "seconds": 0.36,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.68,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.01782,
+      "loop_level_jump_db": 5.06,
+      "loop_end_dip_db": -4.64
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.reconnecting",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_reconnecting.wav",
+     "sha256": "bd000ad80c186b245b330ea335368e05bbc1e196dea032b3599a82544eeea6c2",
+     "metrics": {
+      "seconds": 0.432,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.54,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.01673,
+      "loop_level_jump_db": 7.19,
+      "loop_end_dip_db": -6.83
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.results",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_results.wav",
+     "sha256": "441c843b0fce513fa956121caa651c0eec7aa73decf606b37e5af6f9183a9ac8",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.63,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03712,
+      "loop_level_jump_db": 2.09,
+      "loop_end_dip_db": -7.09
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.route_select",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_route_select.wav",
+     "sha256": "e46843dce806c8aefbdfe84e3f2103dd093833753a8c385fae676cf7d5b62169",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.1,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03431,
+      "loop_level_jump_db": 2.06,
+      "loop_end_dip_db": -7.09
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.settings",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_settings.wav",
+     "sha256": "7558b1de899c6c928e1d7005dee079a721d50cbeab27df4a2ac4c0702f509e97",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.15,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03921,
+      "loop_level_jump_db": 1.97,
+      "loop_end_dip_db": -7.02
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.settings_accessibility",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_settings_accessibility.wav",
+     "sha256": "55e727036db41aa05619081b765769044de588aaa45ffe5846e8c0540c9664cd",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.82,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03191,
+      "loop_level_jump_db": 2.41,
+      "loop_end_dip_db": -7.22
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.settings_audio",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_settings_audio.wav",
+     "sha256": "375ce1ec10f303f3f147b99282c3f9af7730fb63dc80dcb4ca3558daf5a1b1e1",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.86,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04099,
+      "loop_level_jump_db": 2.36,
+      "loop_end_dip_db": -7.34
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.settings_controls",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_settings_controls.wav",
+     "sha256": "72d1d463460cbafa29799fdf5abbd1c0074b236dd794e311524791cb45b03cdc",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.95,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03108,
+      "loop_level_jump_db": 2.05,
+      "loop_end_dip_db": -7.19
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.title",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_title.wav",
+     "sha256": "05bdc8ed6f73ca2677edfe21f081e2158ce2652b7fc6906f9d237acbd5a64379",
+     "metrics": {
+      "seconds": 1.14,
+      "sample_rate": 44100,
+      "peak_dbfs": -9.15,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.02211,
+      "loop_level_jump_db": 14.94,
+      "loop_end_dip_db": -16.09
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.setting.toggle_off",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_setting_toggle_off.wav",
+     "sha256": "9e474ec9b153097730b65eca354e2c820aca57e8aebb2644b041609eaff60fe9",
+     "metrics": {
+      "seconds": 0.12,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.8,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.0464,
+      "loop_level_jump_db": 13.08,
+      "loop_end_dip_db": -11.22
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.setting.toggle_on",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_setting_toggle_on.wav",
+     "sha256": "c6ecc1c18f8a130f1ec687ab9144db10a243766205fd0fed080c41a4a496f7aa",
+     "metrics": {
+      "seconds": 0.12,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.48,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -2e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04804,
+      "loop_level_jump_db": 13.11,
+      "loop_end_dip_db": -11.26
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.setting.volume_step",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_setting_volume_step.wav",
+     "sha256": "6326a8dfd98f4f363d98a993641f575b985ac000515947beb5fad530cc6a5210",
+     "metrics": {
+      "seconds": 0.05,
+      "sample_rate": 44100,
+      "peak_dbfs": -10.93,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.06509,
+      "loop_level_jump_db": 18.19,
+      "loop_end_dip_db": -13.97
+     },
+     "variant": 0
+    }
+   ]
+  }
+ ]
+}

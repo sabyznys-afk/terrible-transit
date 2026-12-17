@@ -62,7 +62,8 @@ def check(files):
     """files: repo-relative posix paths. Returns list of (rule, path, message)."""
     errs = []
     fileset = set(files)
-    assets = [f for f in files if f.startswith("Game/Assets/")]
+    # Unity ignores any folder whose name ends in "~" (no import, no .meta), e.g. test baselines; they are not assets.
+    assets = [f for f in files if f.startswith("Game/Assets/") and not any(seg.endswith("~") for seg in f.split("/"))]
     folders = set()
     for f in assets:
         parts = f.split("/")
@@ -107,6 +108,7 @@ def self_test():
             "Game/Assets/Scripts/TerribleTransit.Bus.asmdef", "Game/Assets/Scripts/TerribleTransit.Bus.asmdef.meta",
             "Game/Packages/manifest.json"]
     assert check(good) == [], check(good)
+    assert check(good + ["Game/Assets/Scripts/Tests/Baselines~/a b.png"]) == [], "tilde folders are ignored by Unity"
     cases = {
         "R1": ["Game/Assets/Scripts.meta", "Game/Assets/Scripts/Bus.cs"],
         "R2": ["Game/Assets/Scripts.meta", "Game/Assets/Scripts/Gone.cs.meta"],

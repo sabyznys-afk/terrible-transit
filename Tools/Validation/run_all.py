@@ -33,5 +33,19 @@ else: res.append(("recovery-dotnet", None, ["SKIPPED: dotnet not installed"]))
 for n, proj in (("economy-dotnet", "Tests/Economy.DotNet"), ("meta-dotnet", "Tests/Meta.DotNet"), ("events-dotnet", "Tests/Events.DotNet")):
     if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"])
     else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
+# Integrated 2026-12-17 (a07-rejoin): pure-Python checks first, then the dotnet projects. All run on ubuntu with Python 3.11 / .NET 8.
+for n, a in (("save-fixtures-selftest", ["check_save_fixtures.py", "--self-test"]), ("save-fixtures", ["check_save_fixtures.py"]),  # J09
+             ("harness-users-selftest", ["harness_users.py", "--self-test"]), ("harness-users", ["harness_users.py"]),  # J02
+             ("perf-gate-selftest", ["perf_gate.py", "--self-test"]),  # J05 (the real flight needs the self-hosted runner)
+             ("font-sizes-selftest", ["check_font_sizes.py", "--self-test"]), ("font-sizes", ["check_font_sizes.py"]),  # F07 (legibility script only)
+             ("b08-soak-report-selftest", ["check_b08_soak_report.py", "--self-test"]),  # B08 (the report itself needs Unity: exit 2 = not run, not a pass)
+             ("audio-coverage-selftest", ["audio_coverage.py", "--self-test"]), ("audio-coverage", ["audio_coverage.py", "--check-catalogue"])):  # H02/H04
+    run(n, [sys.executable, str(V/a[0])] + a[1:])
+for n, a in (("audio-catalogue-selftest", ["build_catalogue.py", "--self-test"]), ("audio-catalogue-fresh", ["build_catalogue.py", "--check"]),
+             ("audio-synth-selftest", ["make_candidates.py", "--self-test"]), ("audio-candidates-verify", ["make_candidates.py", "--verify"])):
+    run(n, [sys.executable, str(R/"Tools/Audio"/a[0])] + a[1:])
+for n, proj in (("save-dotnet", "Tests/Save.DotNet/Save.Tests.csproj"), ("achievements-dotnet", "Tests/Achievements.DotNet/Achievements.Tests.csproj"), ("audio-dotnet", "Tests/Audio.DotNet/Audio.Tests.csproj")):  # E06 (200 process kills, ~20 s), E08, H02
+    if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"])
+    else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")
 sys.exit(0 if all(ok is not False for _, ok, _ in res) else 1)

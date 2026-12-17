@@ -246,6 +246,7 @@ namespace TerribleTransit.Game
             if (money != null) { if (CompanyEconomy.TryParse(money.Replace(SavedBreak, '\n'), out var e)) Economy = e; else _economyUnreadable = true; }
             if (garage != null) { if (Garage.TryParse(garage.Replace(SavedBreak, '\n'), out var g)) Shop = g; else _garageUnreadable = true; }
             LoadLevels();
+            LoadAchievements();
         }
 
         // a field this build cannot read is left as it is in the file
@@ -255,6 +256,7 @@ namespace TerribleTransit.Game
             if (!_economyUnreadable) more[EconomyField] = Economy.Write().Replace('\n', SavedBreak);
             if (!_garageUnreadable) more[GarageField] = Shop.Write().Replace('\n', SavedBreak);
             if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
+            AddAchievementFields(more);
             more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);
             return more;
         }

@@ -1,0 +1,31 @@
+# DR-0011: achievements system and the 50 definitions (E08)
+
+Status: **PROPOSAL, awaiting owner confirmation.** Written under the delegation in DR-0010. The system (mechanism) is built and tested; the list of 50 achievements, their names, thresholds and texts are the agent's proposal and every number in them is PROVISIONAL.
+
+## Decision
+- New engine-free assembly `TerribleTransit.Achievements` (`Game/Assets/Scripts/Achievements`). It references only Contracts.
+- An achievement is **data**: an id, a group and one to three clauses (`fact >= n` or `fact <= n`). All clauses are checked against **one fact batch**, the facts reported for one moment (shift end, level end, recovery finished). A fact that was not reported satisfies no clause, including an at-most clause.
+- Facts are **snapshots** (running totals from the save, or this shift's value), never deltas. Replaying a batch therefore cannot count anything twice.
+- `AchievementService` consumes batches. "Exactly once" means: the `Unlocked` event fires once per id for the life of the saved set, a replayed batch or a reload followed by a replay does nothing, and the platform is asked to unlock an id once; only `SyncWithPlatform()` retries ids the platform has not confirmed (offline start), and it adopts ids the platform already holds without an event.
+- Persistence: `AchievementProgress.Write()/TryParse()` is one save string field, `1|id,id,...` in catalogue order. A damaged string, an unknown id or a duplicate refuses the whole string (fresh set), as `LevelProgress` does. **No wire or contract change**; the only platform calls are `UnlockAchievement` and `IsAchievementUnlocked` from `IPlatformService`. The Steam wrapper stays I02.
+- Localisation keys: `ach.<id>.name` and `ach.<id>.desc`; `{0}` in a description is the first clause threshold. Proposed en and cs texts: `Documentation/Production/data/achievement_strings.json`.
+
+## The proposal (50)
+Shift 13: first_shift, shifts_10, shifts_50, shifts_200, five_stars, streak_5, streak_15, nobody_left_behind, full_bus_day, every_stop, time_to_spare, dented_not_dead, spotless_bus.
+Economy 13: first_thousand, ten_thousand, hundred_thousand, big_fare_day, lifetime_fares, rank_3, rank_6, rank_10, chaos_cap, chaos_stamps, first_upgrade, upgrades_10, second_bus.
+Stations and events 10: stations_3, all_stations, first_event, events_25, event_collector, event_master, calm_under_fire, meet_the_crowd, vip_first, vip_25.
+Level progress 9: level_1, level_5, level_10, level_20, free_mode, first_try_10, stubborn, stage_1, stage_3.
+Recovery and crew 5: back_on_the_bus, survived_the_drop, recoveries_10, full_crew, helping_hand.
+
+## Open points for the owner
+1. Confirm, change or replace any of the 50, and their thresholds (all PROVISIONAL, none playtested).
+2. `all_stations` (8 station kinds), `event_collector`/`event_master` (10 and 20 event kinds), `meet_the_crowd` (6 passenger kinds) assume counts of content that is not final; they must be re-checked against the real content lists.
+3. The game must report the facts. Not yet reported by anything: StarStreak (needs a save field), LevelFirstTryPasses, LevelAttemptsSingle (derivable from `LevelProgress.Attempts`), CrewAssists, EventTypesSeen, StationTypesUsed, PassengerTypesDelivered, VipDelivered, ChaosBonusCapHit. Wiring is integration work in the Game assembly and the I02 wrapper.
+4. Steam achievement ids must be created in Steamworks with these ids (that is outside the agent's reach).
+5. Achievement text and icons: no icons exist; any icon made later is a candidate awaiting owner approval.
+
+## Evidence
+`dotnet test Tests/Achievements.DotNet`: 26 tests, including trigger of all 50 in test mode, a missed/missing-clause check per clause, and exactly once over 1000 random shift replays with random reloads against an independent oracle. The same test source is the Unity EditMode suite; Unity has not been run (evidence rung: automated tests passed in .NET only).
+
+## Integration (2026-12-17, still PROVISIONAL)
+`DemoGameAchievements.cs` (Game assembly, host and offline only) creates the service, loads the progress string from the company save field `achievements` and a shift counter from `achstats` (`1|<shifts>`), and reports a fact batch after each booked shift and each passed level. An unreadable field is left as it is in the file and nothing is reported for it. A new key `achievement.unlocked` shows the notice. The platform behind the service is the in-memory `MockPlatform` until the Steam wrapper (I02) exists, so nothing reaches Steam. Facts reported today: ShiftStars, ShiftsCompleted, PassengersDelivered, PassengersLost, ShiftFareCash, AllStopsServed, CrewSize, CashBalance, Rank, StageReached, LevelsPassed, FreeModeUnlocked. All other facts (see open point 3) are unset, so achievements that need them cannot fire yet. The save field is an extra dictionary entry, not a format version change; no golden fixture was changed. Compiled with Unity's Roslyn against the Unity DLLs (all 49 assemblies); never run in Unity; no EditMode test exists for the wiring itself.

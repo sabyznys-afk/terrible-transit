@@ -70,15 +70,20 @@ namespace TerribleTransit.Save
             // Rotate backups only when the current primary is valid, so a corrupt primary never pushes out good backups.
             if (existing != null)
             {
-                if (File.Exists(BackupPath(BackupCount))) File.Delete(BackupPath(BackupCount));
+                // Every step is a single replacing rename, and the new newest backup is copied to a scratch name first, so a kill
+                // at any instant never leaves a half-written backup file (the real process-kill test, S-10, found that it did).
                 for (int n = BackupCount - 1; n >= 1; n--)
-                    if (File.Exists(BackupPath(n))) File.Move(BackupPath(n), BackupPath(n + 1));
-                File.Copy(PrimaryPath, BackupPath(1), true);
+                    if (File.Exists(BackupPath(n))) MoveOver(BackupPath(n), BackupPath(n + 1));
+                var scratch = BackupPath(1) + ".tmp";
+                File.Copy(PrimaryPath, scratch, true);
+                MoveOver(scratch, BackupPath(1));
             }
             FaultInjector?.Invoke(SaveStep.BackupsRotated);
 
-            if (File.Exists(PrimaryPath)) File.Replace(TempPath, PrimaryPath, null);
-            else File.Move(TempPath, PrimaryPath);
+            // One rename that replaces the target (rename(2) on Unix, MoveFileEx REPLACE_EXISTING on Windows). Not File.Replace:
+            // on Windows that first moves the old primary to a scratch file, and a kill in that gap leaves NO primary file
+            // (found by the real process-kill test, S-10).
+            MoveOver(TempPath, PrimaryPath);
             FaultInjector?.Invoke(SaveStep.Committed);
 
             if (Mirror != null)
@@ -87,6 +92,23 @@ namespace TerribleTransit.Save
                 catch (Exception) { /* a mirror failure must not lose or fail the local save */ }
             }
             return SaveStatus.Saved;
+        }
+
+        // File.Move(source, target, overwrite) is .NET Core 3.0+ and not in Unity's netstandard 2.1 surface, so it is looked up at run time
+        // (present under .NET 8, which the process-kill test uses). Without it the fallback is File.Replace, which is atomic in
+        // content but on Windows has a short gap with no target file; that gap is what the kill test found. Open item for a Unity run.
+        static readonly System.Reflection.MethodInfo MoveOverwrite = typeof(File).GetMethod("Move", new[] { typeof(string), typeof(string), typeof(bool) });
+        static void MoveOver(string source, string target)
+        {
+            if (MoveOverwrite != null)
+            {
+                // Invoke wraps a failure in TargetInvocationException; unwrap so callers see the same IOException as a direct call.
+                try { MoveOverwrite.Invoke(null, new object[] { source, target, true }); }
+                catch (System.Reflection.TargetInvocationException e) when (e.InnerException != null)
+                { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw(); }
+                return;
+            }
+            if (File.Exists(target)) File.Replace(source, target, null); else File.Move(source, target);
         }
 
         /// <summary>Loads the primary file, else the newest valid backup. A temp file is never trusted.</summary>

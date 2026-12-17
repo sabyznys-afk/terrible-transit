@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- E06 / J09: company save tests without Unity. Real process-kill tests (a child process is killed mid-write),
+       plus the existing engine-free save NUnit files, compiled unchanged. Only engine-free sources may be listed. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <Optimize>true</Optimize>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="Shared/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Save/CompanySaveStore.cs;../../Game/Assets/Scripts/Save/SaveFormat.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Save/Tests/EditMode/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+    <!-- builds the child process; the test finds its dll through the metadata below -->
+    <ProjectReference Include="Writer/SaveKillWriter.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>WriterDll</_Parameter1>
+      <_Parameter2>$(MSBuildProjectDirectory)/Writer/bin/$(Configuration)/net8.0/SaveKillWriter.dll</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>GameAssetsPath</_Parameter1>
+      <_Parameter2>$(MSBuildProjectDirectory)/../../Game/Assets</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

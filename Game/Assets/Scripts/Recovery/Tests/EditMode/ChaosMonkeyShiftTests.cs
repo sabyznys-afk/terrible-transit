@@ -7,6 +7,7 @@ using TerribleTransit.Game;
 using TerribleTransit.Levels;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
+using TerribleTransit.TestSupport;
 
 namespace TerribleTransit.Recovery.EditModeTests
 {
@@ -22,7 +23,7 @@ namespace TerribleTransit.Recovery.EditModeTests
 
         static ShiftRig Build(int seed, bool watchdog)
         {
-            var rng = new Random(seed);
+            var rng = SeededRng.Create(seed);
             var stops = new float[rng.Next(3, 7)];
             float at = 0f;
             for (int i = 0; i < stops.Length; i++) stops[i] = at += 40f + (float)rng.NextDouble() * 120f;
@@ -57,7 +58,7 @@ namespace TerribleTransit.Recovery.EditModeTests
 
         static bool Play(ShiftRig rig, int seed)
         {
-            var rng = new Random(seed * 31 + 1);
+            var rng = SeededRng.Create(seed * 31 + 1);
             var events = EventCatalog.All();
             float next = 1f;
             return rig.Run(Patience, r => { if (r.Time >= next) { next += MonkeyEverySec * (0.25f + 1.5f * (float)rng.NextDouble()); Monkey(r, rng, events); } });

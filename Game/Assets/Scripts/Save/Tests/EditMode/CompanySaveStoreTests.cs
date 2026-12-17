@@ -3,24 +3,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using NUnit.Framework;
+using TerribleTransit.TestSupport;
 
 namespace TerribleTransit.Save.Tests
 {
     /// <summary>E06: atomic write, checksum, rotating backups, fallback, mirror hook. Directory injected (temp folder).</summary>
     public class CompanySaveStoreTests
     {
-        string _dir;
+        TempDirFixture _temp;
+        string _dir => _temp.Path;
 
-        [SetUp] public void SetUp()
-        {
-            _dir = Path.Combine(Path.GetTempPath(), "tt_save_tests_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(_dir);
-        }
+        [SetUp] public void SetUp() { _temp = TempDirFixture.Create("tt_save_tests_"); }
 
-        [TearDown] public void TearDown()
-        {
-            try { Directory.Delete(_dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        }
+        [TearDown] public void TearDown() { _temp.Dispose(); }
 
         static SaveDocument Doc(string company)
         {
@@ -149,7 +144,7 @@ namespace TerribleTransit.Save.Tests
 
         [Test] public void Two_Hundred_Simulated_Kills_Produce_Zero_Corrupt_Loads()
         {
-            var rng = new Random(1);
+            var rng = SeededRng.Create(1);
             var steps = (SaveStep[])Enum.GetValues(typeof(SaveStep));
             var s = new CompanySaveStore(_dir);
             string lastCommitted = null;

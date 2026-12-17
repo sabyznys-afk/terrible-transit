@@ -9,7 +9,13 @@ Checks cross-references between content sets that exist today:
            every *_key exists in en and cs.
   loc      string-table keys referenced literally in C# (T("..."), MenuFlow.A/I/Bk(id, "key"), "caption.*" literals)
            exist in en and cs; every table in UI/Localization/Tables has exactly the keys of en.txt.
-Not validated (data does not exist yet): events and VFX data sets, spawn `asset:` ids against an art catalogue.
+  events   EventCatalog ids unique and equal to Count; evt.<id>.name/.tell in en and cs; no orphan evt.* loc keys;
+           event_strings.en-cs.txt covers every event in en and cs; rule cards / spawn tables naming an event name a real one.
+  garage   `new ShopItem("id", ...)` outside tests needs loc key economy.item.<id> in en and cs.
+  achievements  activates when `new AchievementDefinition("id", ...)` exists outside tests: ach.<id>.name/.desc in en and cs, no orphan ach.* keys.
+  vfx/sound     activate when a *.vfxids.txt / *.soundids.txt id list exists (PROVISIONAL convention: one id per line): EventCatalog vfx ids
+           present and no orphan vfx.evt.* ids; "sfx.*" literals in code present, no unused sound ids.
+Not validated (data does not exist yet): VFX / sound / achievement data sets (their checks are armed above), spawn `asset:` ids.
 
 Known issues that predate this validator are listed in Tools/Validation/content_baseline.txt; they are reported
 but do not fail the run. Anything new fails. --strict fails on every issue. --self-test runs on a temporary tree.
@@ -149,6 +155,124 @@ def check_loc(root, tables, issues):
             elif placeholders(t[k]) != placeholders(en[k]): issues.append(f"loc: {lang} placeholder mismatch in {k}")
 
 
+# ---- J11 part 2: events, shop/cosmetic ids, achievements, vfx/sound id catalogues (each activates when its data exists)
+EVENT_ADD_RX = re.compile(r'\bAdd\(\s*l\s*,\s*"([a-z0-9_]+)"')
+SHOP_RX = re.compile(r'new\s+ShopItem\(\s*"([a-z0-9_.]+)"')
+ACH_RX = re.compile(r'new\s+AchievementDefinition\(\s*"([a-z0-9_.]+)"')
+# PROVISIONAL id-list convention for catalogues that have no data format yet: one id per line (first token), '#' comments.
+ID_LISTS = {"vfx": "*.vfxids.txt", "sound": "*.soundids.txt"}
+
+
+def non_test_cs(root):
+    for f in sorted((root / "Game/Assets").rglob("*.cs")):
+        posix = f.as_posix()
+        if "/Tests/" in posix or "/Editor/" in posix: continue
+        yield f, "\n".join(l.split("//")[0] for l in read(f).split("\n"))
+
+
+def event_ids(root):
+    p = root / "Game/Assets/Scripts/Events/EventCatalog.cs"
+    if not p.exists(): return None, None
+    text = read(p); ids = EVENT_ADD_RX.findall(text)
+    m = re.search(r"const\s+int\s+Count\s*=\s*(\d+)", text)
+    return ids, int(m.group(1)) if m else None
+
+
+def check_events(root, tables, issues):
+    ids, count = event_ids(root)
+    if ids is None: return
+    idset = set(ids)
+    for i in sorted({x for x in ids if ids.count(x) > 1}): issues.append(f"events: duplicate event id {i}")
+    total = len(ids); ids = list(dict.fromkeys(ids))
+    if count is not None and count != total: issues.append(f"events: EventCatalog.Count is {count} but {total} events are added")
+    for lang in ("en", "cs"):
+        t = tables.get(lang)
+        if t is None: continue
+        for i in ids:
+            for part in ("name", "tell"):
+                if f"evt.{i}.{part}" not in t: issues.append(f"events: evt.{i}.{part} missing in {lang} table")
+    for lang, t in sorted(tables.items()):
+        for k in t:
+            m = re.match(r"evt\.([a-z0-9_]+)\.(name|tell)$", k)
+            if m and m.group(1) not in ("hud", "result") and m.group(1) not in idset: issues.append(f"events: orphan loc key {k} in {lang} table (no such event)")
+    proposal = root / "Game/Assets/Scripts/Events/event_strings.en-cs.txt"
+    if proposal.exists():
+        block = None; seen = {"en": set(), "cs": set()}
+        for line in read(proposal).split("\n"):
+            m = re.match(r"#\s*-+\s*(en|cs)\b", line)
+            if m: block = m.group(1); continue
+            m = re.match(r"evt\.([a-z0-9_]+)\.(name|tell)\s*=", line)
+            if m and block:
+                seen[block].add(m.group(1))
+                if m.group(1) not in idset: issues.append(f"events: event_strings.en-cs.txt ({block}) lists unknown event {m.group(1)}")
+        for lang, got in seen.items():
+            for i in ids:
+                if i not in got: issues.append(f"events: event_strings.en-cs.txt has no {lang} text for event {i}")
+    # rule cards and spawn tables that name an event must name a real one (no such references exist today)
+    refs = []
+    for f in sorted((root / "Game/Assets/Scripts/Passengers/Cards").glob("*.rulecards.txt")) if (root / "Game/Assets/Scripts/Passengers/Cards").exists() else []:
+        for line in read(f).split("\n"):
+            m = re.match(r"\s*(?:event|events|event_id)\s*:\s*(.+?)\s*(?:#.*)?$", line)
+            if m: refs += [(f.name, x.strip()) for x in m.group(1).strip("[]").split(",") if x.strip()]
+    for f in sorted((root / "Game/Assets/Routes").rglob("*.spawns.yml")) if (root / "Game/Assets/Routes").exists() else []:
+        for m in re.finditer(r"\bevent(?:_id)?:\s*([a-z0-9_]+)", read(f)): refs.append((f.name, m.group(1)))
+    for src, ref in refs:
+        if ref not in idset: issues.append(f"events: {src} references unknown event {ref}")
+    # vfx ids the catalogue implies must exist in a vfx id list once one exists
+    vfx = id_list(root, "vfx")
+    if vfx is not None:
+        want = {f"vfx.evt.{i}.{k}" for i in ids for k in ("tell", "active", "end")}
+        for v in sorted(want - vfx): issues.append(f"vfx: id {v} (from EventCatalog) missing in the vfx id list")
+        for v in sorted(x for x in vfx - want if x.startswith("vfx.evt.")): issues.append(f"vfx: orphan id {v} (no such event or phase)")
+
+
+def id_list(root, kind):
+    files = sorted((root / "Game/Assets").rglob(ID_LISTS[kind]))
+    if not files: return None
+    out = set()
+    for f in files:
+        for line in read(f).split("\n"):
+            t = line.split("#")[0].strip()
+            if t: out.add(t.split()[0])
+    return out
+
+
+def check_garage(root, tables, issues):
+    for f, text in non_test_cs(root):
+        for i in SHOP_RX.findall(text):
+            for lang in ("en", "cs"):
+                if lang in tables and "economy.item." + i not in tables[lang]:
+                    issues.append(f"garage: shop item {i} ({f.relative_to(root).as_posix()}) has no loc key economy.item.{i} in {lang}")
+
+
+def check_achievements(root, tables, issues):
+    ids = []
+    for f, text in non_test_cs(root): ids += ACH_RX.findall(text)
+    for i in sorted({x for x in ids if ids.count(x) > 1}): issues.append(f"achievements: duplicate achievement id {i}")
+    if not ids: return                                                  # activates when definitions exist
+    idset = set(ids)
+    for lang in ("en", "cs"):
+        if lang not in tables: continue
+        for i in ids:
+            for part in ("name", "desc"):
+                if f"ach.{i}.{part}" not in tables[lang]: issues.append(f"achievements: ach.{i}.{part} missing in {lang} table")
+    for lang, t in sorted(tables.items()):
+        for k in t:
+            m = re.match(r"ach\.(.+)\.(name|desc)$", k)
+            if m and m.group(1) not in idset: issues.append(f"achievements: orphan loc key {k} in {lang} table (no such achievement)")
+
+
+def check_sounds(root, issues):
+    sounds = id_list(root, "sound")
+    if sounds is None: return                                           # activates when a *.soundids.txt exists
+    used = {}
+    for f, text in non_test_cs(root):
+        for m in re.finditer(r'"(sfx\.[a-z0-9_.]+)"', text): used.setdefault(m.group(1), f.relative_to(root).as_posix())
+    for k, where in sorted(used.items()):
+        if k not in sounds: issues.append(f"sound: id {k} used in {where} missing in the sound id list")
+    for k in sorted(sounds - set(used)): issues.append(f"sound: orphan id {k} (in the sound id list, used nowhere in code)")
+
+
 def scan(root):
     issues = []
     tdir = root / "Game/Assets/UI/Localization/Tables"
@@ -156,6 +280,10 @@ def scan(root):
     check_routes(root, issues)
     check_cards(root, tables, issues)
     check_loc(root, tables, issues)
+    check_events(root, tables, issues)
+    check_garage(root, tables, issues)
+    check_achievements(root, tables, issues)
+    check_sounds(root, issues)
     return issues
 
 
@@ -183,6 +311,17 @@ def self_test():
         w("Game/Assets/UI/Localization/Tables/cs.txt", "card.a.want = A\nmenu.play = Hrat\nmenu.key = H: {0}\n")
         w("Game/Assets/Scripts/UI/X.cs", 'class X { void F() { a = T("menu.play"); b = T("menu.nope"); c = MenuFlow.A("id", "menu.gone", null); d = "caption.x"; e = T("hud.role." + r); } }\n')
         w("Game/Assets/Scripts/UI/Tests/Y.cs", 'class Y { void F() { a = T("test.only"); } }\n')
+        # events / garage / achievements / id lists
+        w("Game/Assets/Scripts/Events/EventCatalog.cs", 'class E { public const int Count = 4; void A(){ Add(l, "fog", G); Add(l, "ice", G); Add(l, "ice", G); } }\n')
+        w("Game/Assets/Scripts/Events/event_strings.en-cs.txt", "# ---- en\nevt.fog.name = F\nevt.ghost.tell = G\n# ---- cs\nevt.fog.name = F\n")
+        w("Game/Assets/Scripts/Passengers/Cards/b.rulecards.txt", "card: b\narchetype: a\nevent: nope\n")
+        w("Game/Assets/Scripts/Meta/G.cs", 'class G { void F() { x = new ShopItem("cosmetic.hat", c, 3, 0, 1); } }\n')
+        w("Game/Assets/Scripts/Achievements/Cat.cs", 'class C { void F() { a = new AchievementDefinition("first_run", g, c); b = new AchievementDefinition("lost", g, c); } }\n')
+        w("Game/Assets/Audio/x.vfxids.txt", "vfx.evt.fog.tell\nvfx.evt.zzz.tell  # orphan\n")
+        w("Game/Assets/Audio/x.soundids.txt", "sfx.honk\nsfx.unused\n")
+        w("Game/Assets/Scripts/Game/Snd.cs", 'class S { void F() { Play("sfx.honk"); Play("sfx.missing"); } }\n')
+        en = root / "Game/Assets/UI/Localization/Tables/en.txt"
+        en.write_text(en.read_text(encoding="utf-8") + "evt.fog.name = F\nevt.fog.tell = T\nevt.stale.name = S\nach.first_run.name = A\nach.first_run.desc = A\nach.gone.name = G\n", encoding="utf-8")
         got = "\n".join(scan(root))
         expect = [
             "routes: chunk sx_c01 (Game/Assets/Routes/Stage1/RouteX) has no baked chunk",
@@ -194,15 +333,23 @@ def self_test():
             "loc: key menu.nope used at", "loc: key menu.gone used at", "loc: key caption.x used at Game/Assets/Scripts/UI/X.cs:1 missing in cs",
             "loc: cs lacks key caption.x", "loc: cs placeholder mismatch in menu.key",
         ]
+        expect += [
+            "events: duplicate event id ice", "events: EventCatalog.Count is 4 but 3 events", "events: evt.ice.name missing in en table", "events: evt.fog.name missing in cs table",
+            "events: orphan loc key evt.stale.name in en table", "events: event_strings.en-cs.txt (en) lists unknown event ghost",
+            "events: event_strings.en-cs.txt has no cs text for event ice", "events: b.rulecards.txt references unknown event nope",
+            "garage: shop item cosmetic.hat (Game/Assets/Scripts/Meta/G.cs) has no loc key economy.item.cosmetic.hat in en",
+            "achievements: ach.lost.name missing in en table", "achievements: ach.lost.desc missing in cs table", "achievements: orphan loc key ach.gone.name in en table",
+            "vfx: id vfx.evt.fog.active (from EventCatalog) missing", "vfx: orphan id vfx.evt.zzz.tell", "sound: id sfx.missing used in Game/Assets/Scripts/Game/Snd.cs missing", "sound: orphan id sfx.unused",
+        ]
         for e in expect: assert e in got, "self-test expected: " + e + "\n--- got:\n" + got
-        for bad in ("test.only", "hud.role", "menu.play used", "sx_c00 (Game/Assets/Routes/Stage1/RouteX) has no"):
+        for bad in ("test.only", "hud.role", "menu.play used", "ach.first_run.name missing in en", "ach.first_run.desc missing in en", "evt.fog.name missing in en", "evt.fog.tell missing in en", "sfx.honk missing", "orphan id sfx.honk", "evt.hud", "vfx.evt.fog.tell (from", "sx_c00 (Game/Assets/Routes/Stage1/RouteX) has no"):
             assert bad not in got, "self-test false positive: " + bad + "\n--- got:\n" + got
         assert "loc: key caption.x used at Game/Assets/Scripts/UI/X.cs:1 missing in en" not in got
     return True
 
 
 def main(argv):
-    if "--self-test" in argv: self_test(); print("validate_content self-test ok (routes, cards, loc: 13 planted issues found, no false positives)"); return 0
+    if "--self-test" in argv: self_test(); print("validate_content self-test ok (routes, cards, loc, events, garage, achievements, vfx/sound id lists: 29 planted issues found, no false positives)"); return 0
     args = [a for a in argv if not a.startswith("--")]
     root = pathlib.Path(args[0]) if args else pathlib.Path(__file__).resolve().parents[2]
     issues = scan(root)

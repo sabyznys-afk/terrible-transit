@@ -1,0 +1,23 @@
+{
+  "status": "PROVISIONAL",
+  "note": "Transcribed by hand from Reports/perf_demo.md (measured 2026-12-11). ONE machine, one run per build, other programs were running, so it is a regression tripwire and not a performance claim. The raw report.json files were not kept; the next nightly run on the owner's runner should replace this file with its own measurement (python Tools/Validation/perf_gate.py --run --update-baseline, reviewed by the owner). 'Awaiting owner approval' of the 10 percent threshold.",
+  "thresholdPercent": 10,
+  "measured": "2026-12-11",
+  "machine": {
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12400F",
+    "gpu": "NVIDIA GeForce RTX 4060",
+    "api": "Direct3D12",
+    "ramMb": 32557
+  },
+  "scene": { "passengers": 40, "width": 1920, "height": 1080, "quality": "Ultra", "dayCycle": false },
+  "builds": {
+    "release": {
+      "p95Ms": 5.17, "p99Ms": 5.56, "setPass": 28, "triangles": 1129243, "memoryBytes": 150852625,
+      "gcBytesPerFrame": null, "batches": null
+    },
+    "development": {
+      "p95Ms": 5.16, "p99Ms": 5.54, "setPass": 56, "triangles": 1391202, "memoryBytes": 542445503,
+      "gcBytesPerFrame": 2056, "batches": null
+    }
+  }
+}
