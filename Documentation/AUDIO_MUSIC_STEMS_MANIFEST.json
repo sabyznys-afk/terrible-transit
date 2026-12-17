@@ -1,0 +1,58 @@
+{
+ "schema": 1,
+ "task": "H03",
+ "status": "procedural, awaiting owner approval",
+ "note": "Every file is a procedural CANDIDATE. approved is false everywhere; nobody has listened to any of them. Loudness is the RMS of the audible part in dBFS (not LUFS) of the sum of the 4 stems of a theme; targets are PROVISIONAL.",
+ "generator": "Tools/Audio/make_music.py",
+ "licence": "original synthesis by project tools, no third-party material; licence to be set by owner (CC0 proposed)",
+ "sample_rate": 44100,
+ "channels": 1,
+ "bpm": 110.0,
+ "beats_per_bar": 4,
+ "bars": 8,
+ "loop_samples": 769745,
+ "chaos_thresholds": [
+  0.0,
+  0.25,
+  0.5,
+  0.75
+ ],
+ "layer_roles": [
+  "bed: pad and bass, always on",
+  "rhythm: drums and the bus indicator tick",
+  "tension: bus horn motif and plucked ostinato",
+  "chaos: 16th arpeggio, dissonant stabs, siren, risers"
+ ],
+ "target_mix_rms_dbfs": -21.0,
+ "peak_ceiling_dbfs": -3.0,
+ "mix_spread_max_db": 1.5,
+ "themes": [
+  {"id": "garage", "music_theme": "Garage", "region": "garage", "routes": [], "key": "C major (bright workshop)", "feel": "bouncy 110 BPM, marimba and clanks", "mix_rms_dbfs": -21.0, "mix_peak_dbfs": -4.47},
+  {"id": "city", "music_theme": "RegionUrban", "region": "city", "routes": ["Stage1/RouteA_DowntownLoop"], "key": "D dorian (funky downtown)", "feel": "tight funk groove, plucked lead", "mix_rms_dbfs": -21.0, "mix_peak_dbfs": -4.08},
+  {"id": "coast", "music_theme": "RegionHighway", "region": "coast", "routes": ["Stage2/RouteC_Harbour", "Stage4/RouteF_Intercity"], "key": "E mixolydian (open harbour)", "feel": "rolling, sailing, bell lead", "mix_rms_dbfs": -21.0, "mix_peak_dbfs": -5.82},
+  {"id": "highland", "music_theme": "RegionHills", "region": "highland", "routes": ["Stage1/RouteB_HillRoad", "Stage2/RouteD_Ridge"], "key": "G aeolian (high ridge)", "feel": "sparse half-time, drone and harp", "mix_rms_dbfs": -21.0, "mix_peak_dbfs": -7.38},
+  {"id": "results", "music_theme": "Results", "region": "results", "routes": [], "key": "F major (fanfare)", "feel": "steady march, brass lead, resolves into the loop", "mix_rms_dbfs": -21.0, "mix_peak_dbfs": -5.57}
+ ],
+ "stems": [
+  {"theme": "Garage", "id": "garage", "layer": 0, "name": "base", "file": "Game/Assets/Audio/Candidates/music/music_garage_base.wav", "sha256": "3c53b316e2e0cf7b634b5906e4bbd4a73289a7dbe55e72e6fc978feec62dae90", "seconds": 17.455, "peak_dbfs": -10.83, "rms_dbfs": -22.66, "approved": false},
+  {"theme": "Garage", "id": "garage", "layer": 1, "name": "rhythm", "file": "Game/Assets/Audio/Candidates/music/music_garage_rhythm.wav", "sha256": "1ac826ff3a964201173a887f14ab6ad1777d044eeeee34574ad8d2c28528b8f5", "seconds": 17.455, "peak_dbfs": -10.61, "rms_dbfs": -29.03, "approved": false},
+  {"theme": "Garage", "id": "garage", "layer": 2, "name": "tension", "file": "Game/Assets/Audio/Candidates/music/music_garage_tension.wav", "sha256": "57d7ab7bf1064922956de83acdd1d4930d8ab4fdb05d2f17a5b8c59d2ab9a383", "seconds": 17.455, "peak_dbfs": -12.69, "rms_dbfs": -29.15, "approved": false},
+  {"theme": "Garage", "id": "garage", "layer": 3, "name": "chaos", "file": "Game/Assets/Audio/Candidates/music/music_garage_chaos.wav", "sha256": "1fd74571b958616e1a005dd9f0bc58ff091b8b7c4bc47282932da048fb25565f", "seconds": 17.455, "peak_dbfs": -17.63, "rms_dbfs": -33.77, "approved": false},
+  {"theme": "RegionUrban", "id": "city", "layer": 0, "name": "base", "file": "Game/Assets/Audio/Candidates/music/music_city_base.wav", "sha256": "fcf8f1230fd6f8c46e538715640c2bfdf127449d00a46392af6a58c8527c88fa", "seconds": 17.455, "peak_dbfs": -11.65, "rms_dbfs": -24.31, "approved": false},
+  {"theme": "RegionUrban", "id": "city", "layer": 1, "name": "rhythm", "file": "Game/Assets/Audio/Candidates/music/music_city_rhythm.wav", "sha256": "9a2f68f08d2b22c7fda31cd19b27e9a598d9ffdc1b60b7a3791153ae5e23cf5c", "seconds": 17.455, "peak_dbfs": -12.46, "rms_dbfs": -26.93, "approved": false},
+  {"theme": "RegionUrban", "id": "city", "layer": 2, "name": "tension", "file": "Game/Assets/Audio/Candidates/music/music_city_tension.wav", "sha256": "4845c160e4014d8217dc540f4bf47cb7cbec35149ec236dd00a44c0b89b8a123", "seconds": 17.455, "peak_dbfs": -12.18, "rms_dbfs": -27.89, "approved": false},
+  {"theme": "RegionUrban", "id": "city", "layer": 3, "name": "chaos", "file": "Game/Assets/Audio/Candidates/music/music_city_chaos.wav", "sha256": "a75795bfcd95f12e7add32f00bfeb9f6526ab71c9309f091d7804aa49feedb72", "seconds": 17.455, "peak_dbfs": -14.78, "rms_dbfs": -31.1, "approved": false},
+  {"theme": "RegionHighway", "id": "coast", "layer": 0, "name": "base", "file": "Game/Assets/Audio/Candidates/music/music_coast_base.wav", "sha256": "ba7cf8c5b66a1b1515ca1b4ae0d7df9f1b148a1a7ba7750fdda9dd0ae6567134", "seconds": 17.455, "peak_dbfs": -10.38, "rms_dbfs": -22.66, "approved": false},
+  {"theme": "RegionHighway", "id": "coast", "layer": 1, "name": "rhythm", "file": "Game/Assets/Audio/Candidates/music/music_coast_rhythm.wav", "sha256": "b2a81a3acbf4e1b3ac57fcbcc5d1a8699a7247e1a445eafa8a5b2d364e57c8d6", "seconds": 17.455, "peak_dbfs": -18.72, "rms_dbfs": -32.89, "approved": false},
+  {"theme": "RegionHighway", "id": "coast", "layer": 2, "name": "tension", "file": "Game/Assets/Audio/Candidates/music/music_coast_tension.wav", "sha256": "d6a5a96f72d5d1040d92925998b3900972b3ab9fcc74515d753a30c18ce40871", "seconds": 17.455, "peak_dbfs": -12.3, "rms_dbfs": -27.49, "approved": false},
+  {"theme": "RegionHighway", "id": "coast", "layer": 3, "name": "chaos", "file": "Game/Assets/Audio/Candidates/music/music_coast_chaos.wav", "sha256": "f109f372e813bd58ffee6521d13842d1cdb219146727927dac7a69811a1a0741", "seconds": 17.455, "peak_dbfs": -21.22, "rms_dbfs": -36.47, "approved": false},
+  {"theme": "RegionHills", "id": "highland", "layer": 0, "name": "base", "file": "Game/Assets/Audio/Candidates/music/music_highland_base.wav", "sha256": "bd635b0a74b97ed751cbf6111ab5ea20658c51632d1fbe5a9da410b17a078dae", "seconds": 17.455, "peak_dbfs": -11.4, "rms_dbfs": -21.55, "approved": false},
+  {"theme": "RegionHills", "id": "highland", "layer": 1, "name": "rhythm", "file": "Game/Assets/Audio/Candidates/music/music_highland_rhythm.wav", "sha256": "28a27251c2ac3b444f0f711515c31175d0ddd1a0248c1bf09b6ccc49f5243038", "seconds": 17.455, "peak_dbfs": -20.51, "rms_dbfs": -33.28, "approved": false},
+  {"theme": "RegionHills", "id": "highland", "layer": 2, "name": "tension", "file": "Game/Assets/Audio/Candidates/music/music_highland_tension.wav", "sha256": "b77dcda5efc5b1d22fc4b04a691672c00482b6086fd01219a7b4e5e912904c12", "seconds": 17.455, "peak_dbfs": -17.32, "rms_dbfs": -32.47, "approved": false},
+  {"theme": "RegionHills", "id": "highland", "layer": 3, "name": "chaos", "file": "Game/Assets/Audio/Candidates/music/music_highland_chaos.wav", "sha256": "2521c6dc8e6d7a38a667d5531bdd5144f8de54f582fbad161b10f59dad7f66c5", "seconds": 17.455, "peak_dbfs": -21.65, "rms_dbfs": -38.15, "approved": false},
+  {"theme": "Results", "id": "results", "layer": 0, "name": "base", "file": "Game/Assets/Audio/Candidates/music/music_results_base.wav", "sha256": "af8880eea533356f8d4285d775ded69a45d86b39098bf5b18c53b21e4eb70e95", "seconds": 17.455, "peak_dbfs": -12.5, "rms_dbfs": -25.57, "approved": false},
+  {"theme": "Results", "id": "results", "layer": 1, "name": "rhythm", "file": "Game/Assets/Audio/Candidates/music/music_results_rhythm.wav", "sha256": "86be0ae8d00ec72430d6cbf2e096f399209c2f68f2ddd5a4a7079358a1eec7ec", "seconds": 17.455, "peak_dbfs": -10.15, "rms_dbfs": -26.78, "approved": false},
+  {"theme": "Results", "id": "results", "layer": 2, "name": "tension", "file": "Game/Assets/Audio/Candidates/music/music_results_tension.wav", "sha256": "53df3d2fb82d8fdaa2dd1481d89ff593ea0cf5e0f85d3f5b9e7fffa2456b97e5", "seconds": 17.455, "peak_dbfs": -10.25, "rms_dbfs": -24.41, "approved": false},
+  {"theme": "Results", "id": "results", "layer": 3, "name": "chaos", "file": "Game/Assets/Audio/Candidates/music/music_results_chaos.wav", "sha256": "2db5dcfd88ffb3360844b32ddee4194de5e4b0c2662b509f342f462f11031956", "seconds": 17.455, "peak_dbfs": -18.3, "rms_dbfs": -33.21, "approved": false}
+ ]
+}

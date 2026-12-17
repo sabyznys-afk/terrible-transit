@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- G09: writes the 60 procedural candidate models as OBJ plus the provenance log, or verifies them against the log. No Unity needed.
+       Run with: dotnet run, pointing at this project file; the option verify checks only. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Export.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Cosmetics/*.cs" />
+  </ItemGroup>
+</Project>

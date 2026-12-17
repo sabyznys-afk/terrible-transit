@@ -140,10 +140,11 @@ namespace TerribleTransit.Game
             ShiftHud.EventLines.Clear();
         }
 
-        void OnEventTold(RunningEvent e) => Tell(e.Spec.TellKey, GameSound.RoadWarn);
+        void OnEventTold(RunningEvent e) { Tell(e.Spec.TellKey, GameSound.RoadWarn); SpawnTell(e); }
 
         void OnEventEnded(RunningEvent e)
         {
+            EndTell(e);
             if (e.Result != EventResult.Resolved && e.Result != EventResult.Failed) return;
             bool won = e.Result == EventResult.Resolved;
             Notice = string.Format(_loc.T(won ? EventSpec.ResolvedKey : EventSpec.FailedKey), _loc.T(e.Spec.NameKey)); _noticeFor = NoticeSeconds;
@@ -247,6 +248,7 @@ namespace TerribleTransit.Game
             if (garage != null) { if (Garage.TryParse(garage.Replace(SavedBreak, '\n'), out var g)) Shop = g; else _garageUnreadable = true; }
             LoadLevels();
             LoadAchievements();
+            LoadProfile();
         }
 
         // a field this build cannot read is left as it is in the file
@@ -257,6 +259,7 @@ namespace TerribleTransit.Game
             if (!_garageUnreadable) more[GarageField] = Shop.Write().Replace('\n', SavedBreak);
             if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
             AddAchievementFields(more);
+            AddProfileFields(more);
             more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);
             return more;
         }

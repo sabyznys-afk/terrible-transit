@@ -119,14 +119,8 @@ namespace TerribleTransit.Game
             ShapeTitle();
             ShapeLevels();
             ShapeSettings(false);
-            var volumes = new List<MenuFlow.Item>();
-            for (int i = 0; i < VolumeKeys.Length - 1; i++)       // no voice chat row until voice exists
-            {
-                int bus = i;
-                volumes.Add(MenuFlow.A("volume." + i, "menu.volume." + VolumeKeys[i], () => Change(() => s.Volumes[bus] = (s.Volumes[bus] + 1) % (GameSettings.VolumeSteps + 1))));
-            }
-            volumes.Add(MenuFlow.Bk("back", "menu.common.back"));
-            Flow.Define(Screen.SettingsAudio, volumes.ToArray());
+            ShapeAudio();
+            ShapeProfile();
             Flow.Define(Screen.SettingsAccessibility,
                 MenuFlow.A("scale", "menu.settings.text_size", () => Change(() => s.UiScale = (s.UiScale + 1) % GameSettings.UiScales.Length)),
                 MenuFlow.A("camera", "menu.settings.steady_camera", () => Change(() => s.SteadyCamera = !s.SteadyCamera)),
@@ -167,6 +161,7 @@ namespace TerribleTransit.Game
             };
             if (!_game.LevelsOn || _game.Progress.FreeModeUnlocked) items.Add(MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
+            if (_game.ProfilePages) { items.Add(MenuFlow.I("tutorial", "menu.title.tutorial", Screen.Tutorial)); items.Add(MenuFlow.I("cosmetics", "menu.title.cosmetics", Screen.Cosmetics)); }
             items.Add(MenuFlow.I("quit", "menu.title.quit", Screen.Quit));
             Flow.Define(Screen.Title, items.ToArray());
         }
@@ -253,6 +248,25 @@ namespace TerribleTransit.Game
             PlayAlone();
         }
 
+        /// <summary>The audio settings page. Made again by Reshape, because the candidate rows depend on the profile pages flag.</summary>
+        void ShapeAudio()
+        {
+            var s = _game.Settings;
+            var volumes = new List<MenuFlow.Item>();
+            for (int i = 0; i < VolumeKeys.Length - 1; i++)       // no voice chat row until voice exists
+            {
+                int bus = i;
+                volumes.Add(MenuFlow.A("volume." + i, "menu.volume." + VolumeKeys[i], () => Change(() => s.Volumes[bus] = (s.Volumes[bus] + 1) % (GameSettings.VolumeSteps + 1))));
+            }
+            if (_game.ProfilePages)       // A07: the candidate audio switches (off by default); the pictured page of the automated runs keeps its rows
+            {
+                volumes.Add(MenuFlow.A("musiccand", "menu.settings.music_cand", () => Change(() => { s.MusicCandidates = !s.MusicCandidates; _game.MusicCandidates = s.MusicCandidates; })));
+                volumes.Add(MenuFlow.A("soundcand", "menu.settings.sound_cand", () => Change(() => { s.SoundCandidates = !s.SoundCandidates; _game.SoundCandidates = s.SoundCandidates; })));
+            }
+            volumes.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.SettingsAudio, volumes.ToArray());
+        }
+
         /// <summary>Pages that depend on the campaign (levels switched on, a level judged) are made again.</summary>
         public void Reshape()
         {
@@ -260,6 +274,8 @@ namespace TerribleTransit.Game
             var session = _game.Net.Session;
             ShapeTitle();
             if (!_contracts) ShapeLevels();
+            ShapeAudio();
+            ShapeProfile();
             ShapeShift(session != null, session != null && session.IsHost);
             if (session != null && session.State == SessionState.Lobby) ShapeLobby(session.IsHost);
             _dirty = true;
@@ -463,6 +479,56 @@ namespace TerribleTransit.Game
             Flow.Define(Screen.HostLost, items.ToArray());
         }
 
+        /// <summary>A07: the tutorial page (start or replay, skip) and the cosmetics page (one row per slot: confirm wears the next unlocked item).</summary>
+        void ShapeProfile()
+        {
+            var tut = _game.Tutorial;
+            var rows = new List<MenuFlow.Item>
+            {
+                MenuFlow.A("tutorial.start", "menu.tutorial.start", () => { _game.BeginTutorial(); PlayAlone(); }),
+            };
+            if (tut != null && tut.State == TerribleTransit.Tutorial.TutorialState.Active) rows.Add(MenuFlow.A("tutorial.skip", TerribleTransit.Tutorial.TutorialKeys.Skip, () => { _game.SkipTutorial(); _dirty = true; Reshape(); }));
+            rows.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.Tutorial, rows.ToArray());
+            var slots = new List<MenuFlow.Item>();
+            for (int i = 0; i < TerribleTransit.Cosmetics.CosmeticCatalog.SlotCount; i++)
+            {
+                var slot = (TerribleTransit.Cosmetics.CosmeticSlot)i;
+                slots.Add(MenuFlow.A("slot." + i, TerribleTransit.Cosmetics.CosmeticKeys.SlotKey(slot), () => { _game.CycleCosmetic(slot); _dirty = true; }));
+            }
+            slots.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.Cosmetics, slots.ToArray());
+        }
+
+        string CosmeticName(TerribleTransit.Cosmetics.CosmeticItem item) => item == null ? T("menu.cosmetics.none") : T(item.NameKey);
+
+        string CosmeticsBody()
+        {
+            string focused = Flow.Navigator.FocusedId ?? "slot.0";
+            var lines = new List<string> { T("menu.cosmetics.help"), "" };
+            if (!focused.StartsWith("slot.")) return string.Join("\n", lines);
+            var slot = (TerribleTransit.Cosmetics.CosmeticSlot)int.Parse(focused.Substring(5));
+            var worn = _game.Loadout?.Worn(slot);
+            foreach (var item in _game.CosmeticCatalog.InSlot(slot))
+            {
+                string rarity = T(TerribleTransit.Cosmetics.CosmeticKeys.RarityKey(item.Rarity)), name = T(item.NameKey);
+                if (worn != null && worn.Id == item.Id) lines.Add(string.Format(T("menu.cosmetics.item_worn"), name, rarity));
+                else if (_game.IsUnlocked(item)) lines.Add(string.Format(T("menu.cosmetics.item_open"), name, rarity));
+                else
+                {
+                    string how = string.Format(T(item.Unlock.HintKey), item.Unlock.Kind == TerribleTransit.Cosmetics.UnlockKind.Achievement ? T("ach." + item.Unlock.AchievementId + ".name") : item.Unlock.Amount.ToString());
+                    lines.Add(string.Format(T("menu.cosmetics.item_locked"), name, rarity, how));
+                }
+            }
+            return string.Join("\n", lines);
+        }
+
+        string TutorialBody()
+        {
+            var state = _game.Tutorial == null ? TerribleTransit.Tutorial.TutorialState.NotStarted : _game.Tutorial.State;
+            return T("menu.tutorial.state." + state.ToString().ToLowerInvariant());
+        }
+
         void ShapeShift(bool networked, bool host)
         {
             var items = new List<MenuFlow.Item> { MenuFlow.A("resume", "menu.shift.resume", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; }) };
@@ -470,6 +536,7 @@ namespace TerribleTransit.Game
             if (!networked) items.Add(MenuFlow.A("restart", "menu.shift.restart", () => { _game.Restart(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
             if (!networked && _game.Depot != null) items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; _game.Depot.EnterSolo(); }));
             if (!networked && _game.LevelsOn) items.Add(MenuFlow.I("levels", "menu.shift.levels", Screen.Levels));
+            if (_game.HotSeatMenuAvailable) items.Add(MenuFlow.A("hotseat", "menu.shift.hotseat", () => { _game.StartHotSeat(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
             items.Add(MenuFlow.Bk("leave", "menu.shift.leave"));
             Flow.Define(Screen.InShift, items.ToArray());
@@ -606,7 +673,9 @@ namespace TerribleTransit.Game
             QualitySettings.vSyncCount = s.VSync ? 1 : 0;
             if (!_unattended && !Application.isEditor) UnityEngine.Screen.fullScreenMode = s.Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             var size = DriverHudView.Reference / GameSettings.UiScales[s.UiScale];
-            foreach (var canvas in new[] { Canvas, _game.ShiftHud.Canvas, _game.Hud.Canvas, _game.Captions?.Canvas, _game.Depot?.Screen.Canvas })
+            var canvases = new List<Canvas> { Canvas, _game.ShiftHud.Canvas, _game.Hud.Canvas, _game.Captions?.Canvas, _game.Depot?.Screen.Canvas };
+            canvases.AddRange(_game.HudCanvases());
+            foreach (var canvas in canvases)
             {
                 if (canvas == null) continue;
                 if (canvas.TryGetComponent<CanvasScaler>(out var scaler)) scaler.referenceResolution = size;
@@ -921,6 +990,10 @@ namespace TerribleTransit.Game
                 case "camera": return label + ": " + OnOff(s.SteadyCamera);
                 case "cameramode": return label + ": " + T(s.ThirdPerson ? "menu.settings.camera_third" : "menu.settings.camera_first");
                 case "captions": return label + ": " + OnOff(s.Captions);
+                case "musiccand": return label + ": " + OnOff(s.MusicCandidates);
+                case "soundcand": return label + ": " + OnOff(s.SoundCandidates);
+                case string x when x.StartsWith("slot."): return label + ": " + CosmeticName(_game.Loadout?.Worn((TerribleTransit.Cosmetics.CosmeticSlot)int.Parse(x.Substring(5))));
+                case "tutorial.start": return _game.Tutorial != null && _game.Tutorial.State != TerribleTransit.Tutorial.TutorialState.NotStarted ? T(TerribleTransit.Tutorial.TutorialKeys.Replay) : label;
                 case string b when b.StartsWith("bind.") && b != "bind.reset": return BindCaption(BindName(b.Substring(5)), b.Substring(5));
                 case "ready":
                     var net = _game.Net.Session;
@@ -948,6 +1021,8 @@ namespace TerribleTransit.Game
                 case Screen.RouteSelect: return "menu.lobby.route";
                 case Screen.Results: return "menu.head.results";
                 case Screen.Levels: return "menu.head.levels";
+                case Screen.Tutorial: return "menu.head.tutorial";
+                case Screen.Cosmetics: return "menu.head.cosmetics";
                 case Screen.ConnectionError: case Screen.HostLost: return "menu.head.error";
                 default: return "menu.title.settings";
             }
@@ -965,6 +1040,8 @@ namespace TerribleTransit.Game
                 case Screen.Garage: return GarageBody();
                 case Screen.RouteSelect: return RouteBody();
                 case Screen.Levels: return LevelsBody();
+                case Screen.Tutorial: return TutorialBody();
+                case Screen.Cosmetics: return CosmeticsBody();
                 case Screen.Results: return ResultsBody();
                 case Screen.ConnectionError: case Screen.HostLost:
                     string why = Bridge?.StatusKey != null ? T(Bridge.StatusKey) : "";

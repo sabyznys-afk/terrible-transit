@@ -28,6 +28,10 @@ namespace TerribleTransit.Game
         public KeyBindings Bindings = KeyBindings.Defaults();
         /// <summary>F05: show captions for sounds and barks (PlayerPrefs "tt.captions"). Off by default.</summary>
         public bool Captions;
+        /// <summary>A07: play the generated music stems (candidates, nobody has approved them). Off by default (PlayerPrefs "tt.musicCandidates").</summary>
+        public bool MusicCandidates;
+        /// <summary>A07: play the generated sound candidates through the action sound bank instead of the placeholders. Off by default (PlayerPrefs "tt.soundCandidates").</summary>
+        public bool SoundCandidates;
         /// <summary>F06: every language with a table in UI/Localization/Tables. en and cs are reviewed; the rest are machine translations.</summary>
         public static readonly string[] Languages = { "en", "cs", "fr", "de", "es", "pt-BR", "zh-Hans", "ru" };
         /// <summary>The language after <paramref name="current"/> in <see cref="Languages"/>, wrapping round; unknown goes to the first.</summary>
@@ -51,6 +55,8 @@ namespace TerribleTransit.Game
             VSync = PlayerPrefs.GetInt(Prefix + "vsync", 1) == 1,
             Fullscreen = PlayerPrefs.GetInt(Prefix + "fullscreen", 1) == 1,
             Captions = PlayerPrefs.GetInt(Prefix + "captions", 0) == 1,
+            MusicCandidates = PlayerPrefs.GetInt(Prefix + "musicCandidates", 0) == 1,
+            SoundCandidates = PlayerPrefs.GetInt(Prefix + "soundCandidates", 0) == 1,
             Bindings = KeyBindings.Parse(PlayerPrefs.GetString(Prefix + "bindings", "")),
         }.WithVolumes();
 
@@ -73,6 +79,8 @@ namespace TerribleTransit.Game
             PlayerPrefs.SetInt(Prefix + "fullscreen", Fullscreen ? 1 : 0);
             for (int i = 0; i < Volumes.Length; i++) PlayerPrefs.SetInt(Prefix + "volume" + i, Volumes[i]);
             PlayerPrefs.SetInt(Prefix + "captions", Captions ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "musicCandidates", MusicCandidates ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "soundCandidates", SoundCandidates ? 1 : 0);
             PlayerPrefs.SetString(Prefix + "bindings", (Bindings ?? KeyBindings.Defaults()).Serialize());
             PlayerPrefs.Save();
         }

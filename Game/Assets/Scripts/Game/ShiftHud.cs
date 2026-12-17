@@ -58,6 +58,16 @@ namespace TerribleTransit.Game
         Text _level, _limits; RectTransform _routeBox;
         Text _board; GameObject _boardPanel;
         public string BoardText => _boardPanel != null && _boardPanel.activeSelf ? _board.text : "";
+        Vector2? _boardRest;
+        /// <summary>A07: moves the side board down while a station HUD plate occupies its place (0 puts it back).</summary>
+        public void DropBoard(float dy)
+        {
+            if (_boardPanel == null) return;
+            var rt = (RectTransform)_boardPanel.transform;
+            if (!_boardRest.HasValue) _boardRest = rt.anchoredPosition;
+            rt.anchoredPosition = _boardRest.Value + new Vector2(0f, -dy);
+        }
+
         public string CrewText(StationId id) => _crewState[System.Array.IndexOf(Order, id)].text;
 
         static Color Tok(uint c) => UiStyle.Tok(c);

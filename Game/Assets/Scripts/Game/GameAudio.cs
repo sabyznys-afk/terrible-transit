@@ -125,6 +125,22 @@ namespace TerribleTransit.Game
         public void Apply(GameSettings s) { for (int i = 0; i < _volume.Length; i++) _volume[i] = GameSettings.Volume01(s.Volumes[i]); }
 
         // ------------------------------------------------------------ one-shots
+        // A07: the generated sound candidates, only when switched on (Settings: off by default). A sound without a candidate file keeps its placeholder.
+        public bool SoundCandidates { get; set; }
+        TerribleTransit.Audio.ActionSoundBank _candidateBank;
+        readonly Dictionary<GameSound, AudioClip> _candidateClips = new Dictionary<GameSound, AudioClip>();
+        /// <summary>How many one-shots were played from a candidate file (for tests; 0 while the switch is off).</summary>
+        public int CandidatePlays { get; private set; }
+
+        AudioClip CandidateFor(GameSound sound)
+        {
+            if (_candidateClips.TryGetValue(sound, out var c)) return c;
+            if (_candidateBank == null) _candidateBank = CandidateAudio.GameSoundBank();
+            string id = TerribleTransit.Audio.AudioActionIds.GameSound(sound.ToString());
+            if (_candidateBank.TryResolve(id, 0, out var stem)) c = CandidateAudio.Load("game/" + stem + ".wav");
+            _candidateClips[sound] = c; return c;
+        }
+
         public int Played(GameSound sound) => _played.TryGetValue(sound, out int n) ? n : 0;
 
         /// <summary>A sound was asked for (also when the voice limit drops it): what the captions listen to.</summary>
@@ -143,7 +159,9 @@ namespace TerribleTransit.Game
             for (int i = 0; i < Voices && slot < 0; i++) if (!_pool[i].isPlaying) { _limiter.Stop(_voiceIds[i]); slot = i; }
             if (slot < 0) { _limiter.Stop(id); return false; }
             var s = _pool[slot]; _voiceIds[slot] = id;
-            s.clip = _clips[sound]; s.volume = BusGain(bus); s.pitch = 1f;
+            var candidate = SoundCandidates ? CandidateFor(sound) : null;
+            if (candidate != null) CandidatePlays++;
+            s.clip = candidate != null ? candidate : _clips[sound]; s.volume = BusGain(bus); s.pitch = 1f;
             if (at.HasValue) { s.transform.position = at.Value; s.spatialBlend = 1f; } else s.spatialBlend = 0f;
             s.Play(); _played[sound] = Played(sound) + 1;
             return true;

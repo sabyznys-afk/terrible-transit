@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TerribleTransit.UI
 {
-    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift, Join, Levels }
+    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift, Join, Levels, Tutorial, Cosmetics }
 
     /// <summary>
     /// Menu architecture (F02). Pure logic: each screen is a UiNavigator with focusables; Confirm on an item navigates, Back pops the stack.
@@ -27,7 +27,7 @@ namespace TerribleTransit.UI
 
         public MenuFlow()
         {
-            Def(Screen.Title, new Item { Id = "play", LabelKey = "menu.title.play", Goto = Screen.Lobby, Do = () => Command?.Invoke("play") }, I("garage", "menu.title.garage", Screen.Garage), I("settings", "menu.title.settings", Screen.Settings), I("join", "menu.title.join", Screen.Join), I("levels", "menu.title.levels", Screen.Levels), I("quit", "menu.title.quit", Screen.Quit));
+            Def(Screen.Title, new Item { Id = "play", LabelKey = "menu.title.play", Goto = Screen.Lobby, Do = () => Command?.Invoke("play") }, I("garage", "menu.title.garage", Screen.Garage), I("settings", "menu.title.settings", Screen.Settings), I("join", "menu.title.join", Screen.Join), I("levels", "menu.title.levels", Screen.Levels), I("tutorial", "menu.title.tutorial", Screen.Tutorial), I("cosmetics", "menu.title.cosmetics", Screen.Cosmetics), I("quit", "menu.title.quit", Screen.Quit));
             Def(Screen.Levels, Bk("back", "menu.common.back"));
             Def(Screen.Join, A("connect", "menu.join.connect", () => Command?.Invoke("join")), Bk("back", "menu.common.back"));
             Def(Screen.Garage, Bk("back", "menu.common.back"));
@@ -36,6 +36,7 @@ namespace TerribleTransit.UI
             Def(Screen.Results, new Item { Id = "again", LabelKey = "menu.results.again", Goto = Screen.Lobby, Do = () => Command?.Invoke("again") }, I("title", "menu.results.title", Screen.Title));
             Def(Screen.Settings, I("audio", "menu.settings.audio", Screen.SettingsAudio), I("controls", "menu.settings.controls", Screen.SettingsControls), I("access", "menu.settings.accessibility", Screen.SettingsAccessibility), Bk("back", "menu.common.back"));
             Def(Screen.SettingsAudio, Bk("back", "menu.common.back")); Def(Screen.SettingsControls, Bk("back", "menu.common.back")); Def(Screen.SettingsAccessibility, Bk("back", "menu.common.back"));
+            Def(Screen.Tutorial, Bk("back", "menu.common.back")); Def(Screen.Cosmetics, Bk("back", "menu.common.back"));
             Def(Screen.Quit, A("quit", "menu.quit.confirm", () => QuitRequested = true), Bk("back", "menu.common.back"));
             Def(Screen.ConnectionError, Bk("ok", "menu.error.ok"));
             Def(Screen.HostLost, A("rejoin", "menu.hostlost.rejoin", () => Command?.Invoke("rejoin")), Bk("leave", "menu.hostlost.leave"));

@@ -77,7 +77,7 @@ namespace TerribleTransit.Game
     {
         public const string StationAction = "station.action", StationSecond = "station.second", Seat = "station.seat",
             Grab = "bag.grab", Throw = "bag.throw", Pa = "station.pa", Genre = "station.genre", Rest = "station.rest",
-            Help = "hud.help", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch";
+            Help = "hud.help", Ping = "hud.ping", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch";
         public const string WalkForward = "walk.forward", WalkBack = "walk.back", WalkLeft = "walk.left", WalkRight = "walk.right",
             Throttle = "drive.throttle", Brake = "drive.brake", SteerLeft = "drive.left", SteerRight = "drive.right",
             NextStation = "station.next", Restart = "shift.restart", MenuOpen = "menu.open",
@@ -91,7 +91,7 @@ namespace TerribleTransit.Game
             StationAction, StationSecond, Seat, Grab, Throw, Pa, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch,
             Throttle, Brake, SteerLeft, SteerRight, WalkForward, WalkBack, WalkLeft, WalkRight,
             "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8",
-            NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack
+            NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack, Ping
         };
 
         public struct Pair { public KeyCode Primary, Secondary; public Pair(KeyCode p, KeyCode s) { Primary = p; Secondary = s; } }
@@ -107,6 +107,7 @@ namespace TerribleTransit.Game
             { Genre, new Pair(KeyCode.B, KeyCode.None) },
             { Rest, new Pair(KeyCode.K, KeyCode.None) },
             { Help, new Pair(KeyCode.H, KeyCode.None) },
+            { Ping, new Pair(KeyCode.O, KeyCode.None) },
             { View, new Pair(KeyCode.V, KeyCode.JoystickButton9) },
             { Climb, new Pair(KeyCode.C, KeyCode.JoystickButton4) },
             { ShiftUp, new Pair(KeyCode.X, KeyCode.None) },

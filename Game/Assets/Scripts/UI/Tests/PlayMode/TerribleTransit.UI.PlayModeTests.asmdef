@@ -1,7 +1,7 @@
 {
     "name": "TerribleTransit.UI.PlayModeTests",
     "rootNamespace": "TerribleTransit.UI.PlayModeTests",
-    "references": [ "TerribleTransit.Contracts", "TerribleTransit.Game", "TerribleTransit.Stations", "TerribleTransit.Net", "TerribleTransit.UI", "TerribleTransit.UI.Runtime", "TerribleTransit.Localization", "TerribleTransit.Audio", "TerribleTransit.Levels", "TerribleTransit.Crew", "TerribleTransit.Sim", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "references": [ "TerribleTransit.Contracts", "TerribleTransit.Game", "TerribleTransit.Stations", "TerribleTransit.Net", "TerribleTransit.UI", "TerribleTransit.UI.Runtime", "TerribleTransit.Localization", "TerribleTransit.Audio", "TerribleTransit.Tutorial", "TerribleTransit.Cosmetics", "TerribleTransit.Save", "TerribleTransit.Recovery", "TerribleTransit.Levels", "TerribleTransit.Crew", "TerribleTransit.Sim", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
     "includePlatforms": [],
     "overrideReferences": true,
     "precompiledReferences": [ "nunit.framework.dll" ],

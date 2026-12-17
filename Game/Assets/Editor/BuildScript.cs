@@ -39,6 +39,10 @@ namespace TerribleTransit.Build
                 .Concat(new[] { ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse.prefab", ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse_Books.prefab", ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse_Flowers.prefab" })
                 .OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<GameObject>(p.Replace('\\', '/'))).Where(p => p != null).ToArray();
             game.BusStopPrefab = Prefab(ArtDir + "/Prefabs/Benchmarks/BM_BusStop.prefab");
+            // A07: the generated VFX tell prefabs (candidates). Absent until Tools/Build/build_vfx.ps1 has run: the game then plays without them, silently.
+            game.VfxPrefabs = Directory.Exists("Assets/Art/Vfx/Prefabs")
+                ? Directory.GetFiles("Assets/Art/Vfx/Prefabs", "vfx_evt_*_tell.prefab").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<GameObject>(p.Replace('\\', '/'))).Where(p => p != null).ToArray()
+                : new GameObject[0];
             game.ToyboxSkyMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/Weather/TT_Sky.mat");
             // referenced by the scene so a player build keeps the rain shader and the post-processing variants
             game.ToyboxRainMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/Weather/TT_Rain.mat");

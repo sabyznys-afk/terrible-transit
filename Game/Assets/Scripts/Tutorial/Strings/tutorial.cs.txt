@@ -1,0 +1,27 @@
+# Tutorial strings (F04). CANDIDATE text, awaiting owner review. Append to the language table at integration.
+tutorial.skip = Preskocit navod
+tutorial.replay = Zopakovat navod
+tutorial.progress = Krok {0} z {1}
+tutorial.done = Navod dokoncen
+tutorial.skipped = Navod preskocen. Muzete ho zopakovat v menu.
+tutorial.step.welcome = Vitejte na palube. Tato kratka prohlidka ukaze vsechny prace v autobuse. Zacnete tlacitkem Dal.
+tutorial.step.walk = Projdete se po autobuse.
+tutorial.step.driver_seat = Sednete za volant na stanovisti ridice.
+tutorial.step.drive = Jedte vpred. Ridte, davejte plyn a brzdete.
+tutorial.step.stop = Zastavte u znacky zastavky.
+tutorial.step.nav_seat = Jdete na stanoviste navigatora.
+tutorial.step.nav_route = Prectete mapu a naplanujte trasu k dalsi zastavce.
+tutorial.step.cond_seat = Jdete na stanoviste pruvodciho.
+tutorial.step.cond_fare = Vyberte jizdne od cestujiciho.
+tutorial.step.door_seat = Jdete na stanoviste obsluhy dveri.
+tutorial.step.door_open = Otevrete dvere.
+tutorial.step.door_close = Zavrete dvere.
+tutorial.step.mech_seat = Jdete na stanoviste mechanika.
+tutorial.step.mech_repair = Opravte poskozenou cast.
+tutorial.step.roof_seat = Vylezte na stanoviste obsluhy strechy.
+tutorial.step.roof_secure = Zajistete zavazadla na strese.
+tutorial.step.ent_seat = Jdete na stanoviste bavice.
+tutorial.step.ent_cheer = Pobavte cestujici, aby se rozveselili.
+tutorial.step.sup_seat = Jdete na stanoviste dispecera.
+tutorial.step.sup_orders = Zkontrolujte pokyny ke smene.
+tutorial.step.finish = To je cely autobus. Spolupracujte a udrzte ho v pohybu. Hodne stesti.

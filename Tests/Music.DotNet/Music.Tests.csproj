@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- H03: the engine-free MusicDirector and the very same EditMode test files Unity runs (the director tests were not run on CI before). No Unity shim needed. -->
+    <Compile Include="../../Game/Assets/Audio/Scripts/MusicDirector.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/Tests/EditMode/MusicDirectorTests.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/Tests/EditMode/MusicStemsTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+  </ItemGroup>
+</Project>

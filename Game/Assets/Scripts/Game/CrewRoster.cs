@@ -50,6 +50,8 @@ namespace TerribleTransit.Game
         }
 
         public bool Has(PlayerId player) => Index(player) >= 0;
+        /// <summary>Everybody aboard, in slot order.</summary>
+        public List<PlayerId> Players() { var l = new List<PlayerId>(); for (int i = 0; i < Size; i++) if (_members[i].Player != 0) l.Add(new PlayerId(_members[i].Player)); return l; }
         public bool TryGet(PlayerId player, out CrewState state) { int i = Index(player); state = i < 0 ? default : _state[i]; return i >= 0; }
         /// <summary>The station this player is walking to.</summary>
         public StationId? GoalOf(PlayerId player) { int i = Index(player); return i < 0 ? null : _members[i].Goal; }

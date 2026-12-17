@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using TerribleTransit.Audio;
+using TerribleTransit.Events;
+using TerribleTransit.Levels;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// A07: the generated VFX tells (G03 candidates) and the music and sound candidates. Every one is behind a flag, falls back silently when its files are
+    /// missing, and nothing here is approved art or sound.
+    /// <see cref="VfxTells"/> defaults to on only when the prefabs were built and assigned (Terrible Transit / Art / Build VFX prefabs);
+    /// <see cref="MusicCandidates"/> and <see cref="SoundCandidates"/> follow the settings toggles (off by default).
+    /// </summary>
+    public sealed partial class DemoGame
+    {
+        /// <summary>The built tell prefabs (Assets/Art/Vfx/Prefabs), assigned by the scene builder; empty when they were not built.</summary>
+        public GameObject[] VfxPrefabs = new GameObject[0];
+        bool? _vfxTells;
+        /// <summary>Spawn the tell effect of every running event. Default: on when <see cref="VfxPrefabs"/> has prefabs.</summary>
+        public bool VfxTells { get => _vfxTells ?? (VfxPrefabs != null && VfxPrefabs.Length > 0); set => _vfxTells = value; }
+        readonly Dictionary<int, GameObject> _tells = new Dictionary<int, GameObject>();
+        public int ActiveTellEffects => _tells.Count;
+        /// <summary>The last tell effect id that was looked for (for tests).</summary>
+        public string LastTellEffect { get; private set; }
+
+        /// <summary>The tell prefab of an event id, or null: vfx.evt.&lt;id&gt;.tell is built as vfx_evt_&lt;id&gt;_tell.prefab.</summary>
+        GameObject TellPrefab(string eventId)
+        {
+            if (VfxPrefabs == null) return null;
+            string name = "vfx_evt_" + eventId + "_tell";
+            foreach (var p in VfxPrefabs) if (p != null && p.name == name) return p;
+            return null;
+        }
+
+        /// <summary>Where on the bus each catalogue anchor sits (bus-local metres; the bus front is +z). Candidate placement.</summary>
+        static Vector3 AnchorOffset(string anchor)
+        {
+            switch (anchor)
+            {
+                case "bus_front": return new Vector3(0f, 1.0f, 5.2f);
+                case "bus_rear": return new Vector3(0f, 1.0f, -5.2f);
+                case "bus_roof": return new Vector3(0f, 3.4f, 0f);
+                case "wheel": return new Vector3(1.2f, 0.4f, 3.0f);
+                case "door": return new Vector3(1.3f, 1.2f, 1.5f);
+                case "engine": return new Vector3(0f, 0.9f, -4.4f);
+                case "dashboard": return new Vector3(0f, 1.6f, 3.6f);
+                case "above_head": return new Vector3(0f, 3.0f, 0f);
+                case "cabin": case "station": return new Vector3(0f, 1.5f, 0f);
+                default: return new Vector3(0f, 1.2f, 12f);               // world: ahead of the bus
+            }
+        }
+
+        void SpawnTell(RunningEvent e)
+        {
+            if (!VfxTells || BusVisual == null || e == null || _tells.ContainsKey(e.InstanceId)) return;
+            string id = e.Spec.TellVfxId; LastTellEffect = id;
+            var prefab = TellPrefab(e.Spec.Id);
+            if (prefab == null) return;                                          // silent fallback: no prefab, no effect
+            var go = Instantiate(prefab, BusVisual);
+            go.transform.localPosition = AnchorOffset(AnchorOf(prefab));
+            go.transform.localRotation = Quaternion.identity;
+            _tells[e.InstanceId] = go;
+        }
+
+        /// <summary>The anchor the builder wrote into the prefab (child "anchor.&lt;name&gt;"); the bus front when there is none.</summary>
+        static string AnchorOf(GameObject prefab)
+        {
+            foreach (Transform child in prefab.transform) if (child.name.StartsWith("anchor.")) return child.name.Substring(7);
+            return "bus_front";
+        }
+
+        void EndTell(RunningEvent e)
+        {
+            if (e == null || !_tells.TryGetValue(e.InstanceId, out var go)) return;
+            _tells.Remove(e.InstanceId);
+            if (go != null) Destroy(go);
+        }
+
+        void ClearTells() { foreach (var go in _tells.Values) if (go != null) Destroy(go); _tells.Clear(); }
+
+        // ------------------------------------------------------------ music
+        public bool MusicCandidates { get; set; }
+        CandidateMusic _candidateMusic;
+        public CandidateMusic CandidateMusicPlayer => _candidateMusic;
+        /// <summary>The chaos level the music follows, 0..1 (running events, broken systems, angry passengers). A model of the mood, not a measurement.</summary>
+        public float ChaosLevel { get; private set; }
+        public MusicTheme MusicThemeNow { get; private set; } = MusicTheme.Silent;
+
+        float ComputeChaos()
+        {
+            if (Replica || Shift == null || InDepot) return 0f;
+            float c = 0f;
+            if (Runner != null) c += 0.25f * Runner.Running.Count;
+            byte mask = Shift.BrokenMask; for (int i = 0; i < 8; i++) if ((mask & (1 << i)) != 0) c += 0.15f;
+            int aboard = Shift.Aboard; if (aboard > 0) c += 0.5f * Shift.Angry / aboard;
+            return Mathf.Clamp01(c);
+        }
+
+        MusicTheme ThemeNow()
+        {
+            if (InDepot) return MusicTheme.Garage;
+            if (LevelOver) return MusicTheme.Results;
+            int level = ActiveLevel; if (level <= 0) return MusicTheme.RegionUrban;
+            var legs = LevelTable.Get(level).Legs;
+            int leg = IsNetClient ? _netLeg : 0;
+            return leg >= 0 && leg < legs.Count ? CandidateAudio.ThemeOfRoute(legs[leg].Folder) : MusicTheme.RegionUrban;
+        }
+
+        /// <summary>Every frame: the sound switch, and the music candidates. Both off means nothing is created and nothing plays.</summary>
+        void TickCandidateAudio(float dt)
+        {
+            if (Audio != null) Audio.SoundCandidates = SoundCandidates;      // the listener volume is 0 in automated runs: candidates stay silent there too
+            bool on = MusicCandidates;
+            if (on && _candidateMusic == null) _candidateMusic = CandidateMusic.Create(transform);
+            if (_candidateMusic == null) return;
+            ChaosLevel = ComputeChaos(); MusicThemeNow = ThemeNow();
+            _candidateMusic.Tick(on, dt, ChaosLevel, MusicThemeNow, Settings != null ? GameSettings.Volume01(Settings.Volumes[(int)AudioBusId.Music]) : 1f, Menu != null && Menu.Open);
+        }
+
+        public bool SoundCandidates { get; set; }
+    }
+}

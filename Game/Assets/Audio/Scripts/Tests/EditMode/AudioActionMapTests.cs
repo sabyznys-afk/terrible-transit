@@ -83,7 +83,7 @@ namespace TerribleTransit.Audio.Tests
                 Assert.IsTrue(File.Exists(Path.Combine(Candidates, group, AudioActionIds.FileStem(id) + ".wav")), "no sound file for " + id);
                 checkedIds++;
             }
-            Assert.AreEqual(215, checkedIds, "215 non-bark ids (a changed count means the catalogue changed: rerun make_candidates.py)");
+            Assert.AreEqual(217, checkedIds, "217 non-bark ids (A07 added the Tutorial and Cosmetics screen sounds) (a changed count means the catalogue changed: rerun make_candidates.py)");
         }
     }
 }

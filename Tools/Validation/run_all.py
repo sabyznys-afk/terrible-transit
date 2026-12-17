@@ -39,12 +39,18 @@ for n, a in (("save-fixtures-selftest", ["check_save_fixtures.py", "--self-test"
              ("perf-gate-selftest", ["perf_gate.py", "--self-test"]),  # J05 (the real flight needs the self-hosted runner)
              ("font-sizes-selftest", ["check_font_sizes.py", "--self-test"]), ("font-sizes", ["check_font_sizes.py"]),  # F07 (legibility script only)
              ("b08-soak-report-selftest", ["check_b08_soak_report.py", "--self-test"]),  # B08 (the report itself needs Unity: exit 2 = not run, not a pass)
-             ("audio-coverage-selftest", ["audio_coverage.py", "--self-test"]), ("audio-coverage", ["audio_coverage.py", "--check-catalogue"])):  # H02/H04
+             ("audio-coverage-selftest", ["audio_coverage.py", "--self-test"]), ("audio-coverage", ["audio_coverage.py", "--check-catalogue"]),
+             ("station-hud-selftest", ["check_station_hud.py", "--self-test"]), ("station-hud", ["check_station_hud.py"]),  # F03 (static legibility only; needs the visual review)
+             ("vfx-coverage-selftest", ["vfx_coverage.py", "--self-test"]), ("vfx-coverage", ["vfx_coverage.py", "--require-strings"]),  # G08/G02 (data only; prefabs need Unity)
+             ("cosmetics-selftest", ["check_cosmetics.py", "--self-test"]), ("cosmetics-validate", ["check_cosmetics.py"])):  # G09  # H02/H04
     run(n, [sys.executable, str(V/a[0])] + a[1:])
 for n, a in (("audio-catalogue-selftest", ["build_catalogue.py", "--self-test"]), ("audio-catalogue-fresh", ["build_catalogue.py", "--check"]),
+             ("music-stems-selftest", ["make_music.py", "--self-test"]), ("music-stems-verify", ["make_music.py", "--verify"]),
              ("audio-synth-selftest", ["make_candidates.py", "--self-test"]), ("audio-candidates-verify", ["make_candidates.py", "--verify"])):
     run(n, [sys.executable, str(R/"Tools/Audio"/a[0])] + a[1:])
-for n, proj in (("save-dotnet", "Tests/Save.DotNet/Save.Tests.csproj"), ("achievements-dotnet", "Tests/Achievements.DotNet/Achievements.Tests.csproj"), ("audio-dotnet", "Tests/Audio.DotNet/Audio.Tests.csproj")):  # E06 (200 process kills, ~20 s), E08, H02
+for n, proj in (("save-dotnet", "Tests/Save.DotNet/Save.Tests.csproj"), ("achievements-dotnet", "Tests/Achievements.DotNet/Achievements.Tests.csproj"), ("audio-dotnet", "Tests/Audio.DotNet/Audio.Tests.csproj"),
+             ("stations-assignment-dotnet", "Tests/Stations.DotNet/Stations.Assignment.Tests.csproj"), ("ui-hud-dotnet", "Tests/UiHud.DotNet/UiHud.Tests.csproj"), ("tutorial-dotnet", "Tests/Tutorial.DotNet/Tutorial.Tests.csproj"),
+             ("cosmetics-dotnet", "Tests/Cosmetics.DotNet/Cosmetics.Tests.csproj"), ("music-dotnet", "Tests/Music.DotNet/Music.Tests.csproj")):  # E06 (200 process kills, ~20 s), E08, H02
     if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"])
     else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")

@@ -240,9 +240,11 @@ namespace TerribleTransit.Game
             var crew = View.Crew.Select(c => c.Player).ToArray();
             _legChange = true; SpawnBus(LocalInput); _legChange = false;
             Net?.Link?.ForgetDrivers();
+            _restoringCrew = true;                 // the same crew at the same stations: the planner must not shuffle them
             TakeStationFor(Me, null);
-            foreach (var player in crew) AddCrew(new PlayerId(player));
+            foreach (var player in crew) { AddCrew(new PlayerId(player)); if (!_planOrder.Contains(new PlayerId(player))) _planOrder.Add(new PlayerId(player)); }
             for (int i = 0; i < operators.Length; i++) if (!operators[i].IsNone) TakeStationFor(operators[i], ShiftHud.Order[i]);
+            _restoringCrew = false;
             Parked = false;
             var legs = Run.Rules.Legs;
             Notice = string.Format(_loc.T("level.leg"), Run.Leg + 1, legs.Count, _loc.T(Lines[LineOf(legs[Run.Leg])].NameKey)); _noticeFor = NoticeSeconds * 2f;

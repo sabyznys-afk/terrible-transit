@@ -1,0 +1,85 @@
+# PROPOSED strings for F03: station HUDs, Needs Board, ping wheel (provisional wording). Not loaded by the game:
+# append each block to Game/Assets/UI/Localization/Tables/<lang>.txt (all eight tables need the same keys; de, es, fr, pt-BR, ru, zh-Hans get the English text until translated).
+# Existing keys reused (not repeated here): hud.role.*, hud.speed, hud.driver.*, hud.navigator, hud.supervisor.
+
+# ---- en
+hud.st.navigator.dist = Stop in {0} m
+hud.st.navigator.name = Next: {0}
+hud.st.navigator.warn = Off the route!
+hud.st.conductor.fares = Fares: {0}
+hud.st.conductor.till = Till: {0} cash
+hud.st.conductor.warn = No ticket!
+hud.st.conductor.hint = Take fares at the counter
+hud.st.door.state = Doors: {0}
+hud.st.door.queue = Waiting at the stop: {0}
+hud.st.door.warn = Door jammed!
+hud.st.door.hint = Open at the stop, close to go
+hud.st.mechanic.damage = Damage: {0}%
+hud.st.mechanic.heat = Engine heat: {0}%
+hud.st.mechanic.warn = Overheating!
+hud.st.mechanic.hint = Fix what is flashing
+hud.st.roof.loose = Loose: {0}
+hud.st.roof.cases = Strapped cases: {0}
+hud.st.roof.warn = Bridge ahead!
+hud.st.roof.hint = Strap luggage at the rack
+hud.st.entertainer.volume = Volume: {0}%
+hud.st.entertainer.mood = Crowd mood: {0}%
+hud.st.entertainer.warn = Too loud!
+hud.st.entertainer.hint = Pick a track on the deck
+hud.st.supervisor.complaints = Complaints: {0}
+hud.st.supervisor.rule = Rule card: {0}
+hud.st.supervisor.warn = Wrong ruling!
+hud.needs.title = Needs board
+hud.needs.row = #{0}: {1}
+hud.needs.helper = Helps: {0}
+hud.needs.more = +{0} more
+hud.needs.empty = Everyone is content
+hud.ping.go = Go here
+hud.ping.look = Look!
+hud.ping.danger = Danger!
+hud.ping.help = Help!
+hud.ping.stop = Stop here
+hud.ping.thanks = Thanks
+hud.ping.wait = Wait
+hud.ping.cheer = Hooray!
+
+# ---- cs
+hud.st.navigator.dist = Zastávka za {0} m
+hud.st.navigator.name = Další: {0}
+hud.st.navigator.warn = Mimo trasu!
+hud.st.conductor.fares = Jízdné: {0}
+hud.st.conductor.till = Pokladna: {0}
+hud.st.conductor.warn = Bez jízdenky!
+hud.st.conductor.hint = Vybírej jízdné u pultu
+hud.st.door.state = Dveře: {0}
+hud.st.door.queue = Čeká na zastávce: {0}
+hud.st.door.warn = Zaseknuté dveře!
+hud.st.door.hint = Na zastávce otevři, před jízdou zavři
+hud.st.mechanic.damage = Poškození: {0} %
+hud.st.mechanic.heat = Teplota motoru: {0} %
+hud.st.mechanic.warn = Přehřátí motoru!
+hud.st.mechanic.hint = Oprav, co bliká
+hud.st.roof.loose = Volné: {0}
+hud.st.roof.cases = Připoutané kufry: {0}
+hud.st.roof.warn = Přijíždí most!
+hud.st.roof.hint = Připoutej zavazadla u zábradlí
+hud.st.entertainer.volume = Hlasitost: {0} %
+hud.st.entertainer.mood = Nálada: {0} %
+hud.st.entertainer.warn = Příliš hlasitě!
+hud.st.entertainer.hint = Vyber skladbu na přehrávači
+hud.st.supervisor.complaints = Stížnosti: {0}
+hud.st.supervisor.rule = Pravidlo: {0}
+hud.st.supervisor.warn = Špatný verdikt!
+hud.needs.title = Tabule potřeb
+hud.needs.row = č. {0}: {1}
+hud.needs.helper = Pomůže: {0}
+hud.needs.more = +{0} dalších
+hud.needs.empty = Všichni jsou spokojení
+hud.ping.go = Jdi sem
+hud.ping.look = Koukni!
+hud.ping.danger = Pozor!
+hud.ping.help = Pomoc!
+hud.ping.stop = Zastav
+hud.ping.thanks = Díky
+hud.ping.wait = Počkej
+hud.ping.cheer = Hurá!

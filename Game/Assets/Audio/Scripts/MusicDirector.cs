@@ -55,7 +55,7 @@ namespace TerribleTransit.Audio
             if (_hasPending && _xf >= 1f) { if (boundary) Begin(_pending); else { _waited += dt; if (_waited >= MaxWaitBars * bar) Begin(_pending); } }       // never start a crossfade while another is running: no gain discontinuity
             for (int i = 0; i < LayerCount; i++)
             {
-                if (!_on[i] && chaos >= ChaosThresholds[i] + (i == 0 ? 0f : 0f)) _on[i] = true; else if (_on[i] && i > 0 && chaos < ChaosThresholds[i] - Hysteresis) _on[i] = false;
+                if (!_on[i] && chaos >= ChaosThresholds[i] + (i == 0 ? 0f : 0f)) _on[i] = true; else if (_on[i] && i > 0 && chaos < ChaosThresholds[i] - Hysteresis - 1e-4f) _on[i] = false;
                 float target = Current == MusicTheme.Silent ? 0f : (_on[i] ? 1f : 0f); float step = LayerFadePerSec * dt;
                 _cur[i] = _cur[i] < target ? Math.Min(target, _cur[i] + step) : Math.Max(target, _cur[i] - step);
             }

@@ -1,0 +1,11 @@
+{
+ "schema": 1,
+ "status": "CANDIDATE awaiting owner approval; every value PROVISIONAL (chosen by eye on paper, never seen in the game)",
+ "presets": [
+  {"id": "day_clear",    "sunEuler": [52, -30, 0],  "sunColour": [1.00, 0.96, 0.88], "sunIntensity": 1.15, "shadowStrength": 0.85, "ambientSky": [0.62, 0.74, 0.95], "ambientEquator": [0.62, 0.62, 0.66], "ambientGround": [0.40, 0.36, 0.34], "fogColour": [0.78, 0.86, 0.96], "fogDensity": 0.004},
+  {"id": "golden_hour",    "sunEuler": [14, 70, 0],   "sunColour": [1.00, 0.72, 0.42], "sunIntensity": 1.30, "shadowStrength": 0.90, "ambientSky": [0.78, 0.66, 0.74], "ambientEquator": [0.70, 0.52, 0.46], "ambientGround": [0.34, 0.26, 0.26], "fogColour": [0.96, 0.74, 0.56], "fogDensity": 0.007},
+  {"id": "overcast",          "sunEuler": [60, 10, 0],   "sunColour": [0.80, 0.82, 0.86], "sunIntensity": 0.70, "shadowStrength": 0.45, "ambientSky": [0.66, 0.70, 0.76], "ambientEquator": [0.58, 0.60, 0.64], "ambientGround": [0.40, 0.40, 0.42], "fogColour": [0.70, 0.73, 0.78], "fogDensity": 0.010},
+  {"id": "night_street",  "sunEuler": [-35, 200, 0], "sunColour": [0.45, 0.55, 0.95], "sunIntensity": 0.35, "shadowStrength": 0.70, "ambientSky": [0.14, 0.18, 0.34], "ambientEquator": [0.12, 0.12, 0.22], "ambientGround": [0.06, 0.05, 0.10], "fogColour": [0.08, 0.09, 0.18], "fogDensity": 0.012},
+  {"id": "bus_interior",  "sunEuler": [70, 0, 0],    "sunColour": [1.00, 0.90, 0.72], "sunIntensity": 0.40, "shadowStrength": 0.60, "ambientSky": [0.74, 0.66, 0.54], "ambientEquator": [0.66, 0.56, 0.44], "ambientGround": [0.40, 0.32, 0.26], "fogColour": [0.60, 0.50, 0.40], "fogDensity": 0.0}
+ ]
+}

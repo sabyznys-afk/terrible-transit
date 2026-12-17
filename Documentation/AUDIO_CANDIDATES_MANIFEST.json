@@ -6342,6 +6342,33 @@
    ]
   },
   {
+   "id": "sfx.ui.screen.cosmetics",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_cosmetics.wav",
+     "sha256": "595d0609a0af3ab4cbeabd3b8016abbd94f5b4eb0a35e8d59eff9a9c643d5c15",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.13,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.003,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -1e-05,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03408,
+      "loop_level_jump_db": 2.32,
+      "loop_end_dip_db": -7.34
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
    "id": "sfx.ui.screen.garage",
    "group": "ui",
    "class": "ui",
@@ -6741,6 +6768,33 @@
       "loop_typical_step": 0.02211,
       "loop_level_jump_db": 14.94,
       "loop_end_dip_db": -16.09
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.tutorial",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_tutorial.wav",
+     "sha256": "e43a1e449cffb9cfe282aabe23ca6e991a36759996bee297d10a94696a88d362",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.78,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03352,
+      "loop_level_jump_db": 2.45,
+      "loop_end_dip_db": -7.1
      },
      "variant": 0
     }

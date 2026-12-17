@@ -1,0 +1,27 @@
+# Tutorial strings (F04). CANDIDATE text, awaiting owner review. Append to the language table at integration.
+tutorial.skip = Skip tutorial
+tutorial.replay = Replay tutorial
+tutorial.progress = Step {0} of {1}
+tutorial.done = Tutorial complete
+tutorial.skipped = Tutorial skipped. You can replay it from the menu.
+tutorial.step.welcome = Welcome aboard. This short tour shows every job on the bus. Press Next to start.
+tutorial.step.walk = Walk around inside the bus.
+tutorial.step.driver_seat = Take the wheel at the driver station.
+tutorial.step.drive = Drive forward. Steer, accelerate and brake.
+tutorial.step.stop = Stop at the bus stop marker.
+tutorial.step.nav_seat = Go to the navigator station.
+tutorial.step.nav_route = Read the map and plot the route to the next stop.
+tutorial.step.cond_seat = Go to the conductor station.
+tutorial.step.cond_fare = Take a passenger's fare.
+tutorial.step.door_seat = Go to the door operator station.
+tutorial.step.door_open = Open the doors.
+tutorial.step.door_close = Close the doors.
+tutorial.step.mech_seat = Go to the mechanic station.
+tutorial.step.mech_repair = Repair the damaged part.
+tutorial.step.roof_seat = Climb to the roof operator station.
+tutorial.step.roof_secure = Secure the luggage on the roof.
+tutorial.step.ent_seat = Go to the entertainer station.
+tutorial.step.ent_cheer = Entertain the passengers to cheer them up.
+tutorial.step.sup_seat = Go to the supervisor station.
+tutorial.step.sup_orders = Check the shift orders.
+tutorial.step.finish = That is the whole bus. Work together and keep it moving. Good luck.

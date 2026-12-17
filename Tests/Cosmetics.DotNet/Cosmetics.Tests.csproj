@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- G09 / C07: engine-free cosmetics, loadout persistence and procedural models. The EditMode test file is compiled unchanged.
+       Save and Achievements sources are included only to prove the save round trip and that unlock rules name real achievements. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Game/Assets/Scripts/Cosmetics/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Cosmetics/Tests/EditMode/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Save/CompanySaveStore.cs;../../Game/Assets/Scripts/Save/SaveFormat.cs" />
+    <Compile Include="../Save.DotNet/Shared/UnityShim.cs" />
+    <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
+    <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Achievements/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+  </ItemGroup>
+</Project>

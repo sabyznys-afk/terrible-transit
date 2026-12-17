@@ -487,7 +487,7 @@ def _(r): return add(tone(m(91), 0.05, "sine", 0.02), at(tone(m(79), 0.08, "sine
 @reg("sfx.ui.setting.volume_step", "ui")
 def _(r): return add(tone(m(84), 0.05, "tri", 0.02), scale(nz(r, 0.02, 2500, None, 0.005), 0.2))
 _SCREENS = ["title", "garage", "lobby", "route_select", "results", "settings", "settings_audio", "settings_controls", "settings_accessibility",
-            "quit", "connection_error", "host_lost", "reconnecting", "in_shift", "join", "levels"]
+            "quit", "connection_error", "host_lost", "reconnecting", "in_shift", "join", "levels", "tutorial", "cosmetics"]
 def _screen(i, name):
     def f(r):
         if name == "connection_error":

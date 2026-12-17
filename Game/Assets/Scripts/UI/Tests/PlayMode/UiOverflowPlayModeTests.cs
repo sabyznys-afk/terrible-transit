@@ -103,7 +103,8 @@ namespace TerribleTransit.UI.PlayModeTests
         }
 
         static readonly Screen[] Pages = { Screen.Title, Screen.Levels, Screen.Garage, Screen.RouteSelect, Screen.Join, Screen.Quit, Screen.ConnectionError,
-            Screen.HostLost, Screen.Reconnecting, Screen.Results, Screen.Settings, Screen.SettingsAudio, Screen.SettingsControls, Screen.SettingsAccessibility };
+            Screen.HostLost, Screen.Reconnecting, Screen.Results, Screen.Settings, Screen.SettingsAudio, Screen.SettingsControls, Screen.SettingsAccessibility,
+            Screen.Tutorial, Screen.Cosmetics };
 
         [UnityTest] public IEnumerator Menu_Pages_Keypads_Contracts_And_Lobby_Fit([ValueSource(typeof(GameSettings), nameof(GameSettings.Languages))] string language)
         {
@@ -116,6 +117,15 @@ namespace TerribleTransit.UI.PlayModeTests
                 Check(language + "/" + page, _d.Menu.Canvas);
                 yield return CheckPage(language + "/" + page, page);
             }
+
+            // A07: the title with its two profile rows and the audio page with the candidate switches (only a played game has them)
+            game.ProfilePages = true; game.Menu.Reshape(); yield return null;
+            foreach (var page in new[] { Screen.Title, Screen.SettingsAudio, Screen.Tutorial, Screen.Cosmetics })
+            {
+                flow.ShowFromSession(page); yield return null; yield return null;
+                yield return CheckPage(language + "/profile/" + page, page);
+            }
+            game.ProfilePages = false; game.Menu.Reshape(); yield return null;
 
             yield return _d.ToTitle();
             yield return _d.Pick("settings", MenuDrive.PadSubmit);
@@ -165,6 +175,7 @@ namespace TerribleTransit.UI.PlayModeTests
             var game = _d.Game; var flow = _d.Menu.Flow;
             game.Depot.Enabled = false;
             game.LevelsOn = true;
+            game.StationHuds = true; game.TutorialOn = true; game.BeginTutorial();      // A07: the station plates, the needs board, the ping wheel and the tutorial strip
 
             // each station's HUD (prompt, key help, needs board, map), the failed card and the result menu
             foreach (var mode in new[] { "level", "contract" })
@@ -178,6 +189,13 @@ namespace TerribleTransit.UI.PlayModeTests
                     game.TakeStationFor(game.Me, station);
                     yield return Settle();
                     Check(language + "/" + mode + "/" + station, game.ShiftHud.Canvas);
+                    foreach (var hud in game.HudCanvases()) Check(language + "/" + mode + "/" + station + "/" + hud.name, hud);
+                    if (station == ShiftHud.Order[0] && game.PingModel != null)
+                    {
+                        game.PingModel.Open(); game.PingModel.Aim(1f, 0f); game.PingHud.Refresh(); Canvas.ForceUpdateCanvases();
+                        Check(language + "/" + mode + "/ping wheel", game.PingHud.Canvas);
+                        game.PingModel.Cancel();
+                    }
                 }
                 game.TakeStationFor(game.Me, null);
                 yield return Settle();

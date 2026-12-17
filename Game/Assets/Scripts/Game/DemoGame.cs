@@ -154,6 +154,7 @@ namespace TerribleTransit.Game
         {
             if (player.IsNone) return null;
             if (Cockpit.Operator == player) return StationId.Driver;
+            if (CrewPlanning && Planner.InCrew(player)) { var main = Planner.StationsOf(player)[0]; if (main != StationId.Driver && _others[main].Operator == player) return main; }
             foreach (var pair in _others) if (pair.Value.Operator == player) return pair.Key;
             return null;
         }
@@ -190,6 +191,8 @@ namespace TerribleTransit.Game
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
             // the same rule for the live systems: automated runs switch on what they test
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
+            CrewPlanning = StationHuds = TutorialOn = ProfilePages = KeepProgress;
+            MusicCandidates = Settings.MusicCandidates; SoundCandidates = Settings.SoundCandidates;      // A07: the crew planner, the station HUDs, the tutorial and the profile pages are part of a played game, not of the automated runs
             _levelsOn = KeepProgress;                     // levels are how a player plays; automated runs ask for them
             if (KeepProgress) { Storage = CompanyStorage.ForPlayer(); LoadCompany(); }
             _loc = new LocalizationService("en") { Expand = KeyText.Expand };      // key help names the keys bound now
@@ -252,7 +255,7 @@ namespace TerribleTransit.Game
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, _profile); Bus.SpeedLimitMps = SpeedLimitMps;
             Bus.Controller.Bus.AssistLevel = LaneAssist;   // keyboard players cannot hold a curved road with the wheel alone; the player's own steering input overrides it
-            var registry = new StationRegistry(); Parked = false;
+            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false;
             Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f));
             DoorStation = sim.AddComponent<DoorOperatorStation>(); DoorStation.Init(registry);
             ConductorStation = sim.AddComponent<ConductorStation>(); ConductorStation.Init(registry);
@@ -467,6 +470,7 @@ namespace TerribleTransit.Game
             foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
+            TickPlanner();
             TickShiftSystems(Time.fixedDeltaTime, speed, b);
             StepCrew(Time.fixedDeltaTime, speed);
             if (Run != null) StepLevel(Time.fixedDeltaTime);
@@ -521,7 +525,7 @@ namespace TerribleTransit.Game
             foreach (StationId id in ShiftHud.Order)
             {
                 var player = OperatorOf(id);
-                if (id == StationId.Driver || player.IsNone || !Roster.TryGet(player, out var s)) continue;
+                if (id == StationId.Driver || player.IsNone || !Roster.TryGet(player, out var s) || IsSecondaryHat(player, id)) continue;
                 if (id == StationId.RoofOperator && s.Level == CrewLevel.Roof) continue;      // the straps are up there (DR-0004)
                 if (!s.Braced && !CrewWorld.CanUseStation(s, id)) Claim(player, null);
             }
@@ -533,7 +537,7 @@ namespace TerribleTransit.Game
         public CrewInput LocalWalk()
         {
             var input = default(CrewInput);
-            if (Menu != null && Menu.Open) return input;
+            if (Menu != null && Menu.Open || PingModel != null && PingModel.IsOpen) return input;
             if (WalkControls != null) input = WalkControls();
             else
             {
@@ -560,8 +564,20 @@ namespace TerribleTransit.Game
             }
         }
 
-        public void AddCrew(PlayerId player) { Roster?.Add(player); }
-        public void RemoveCrew(PlayerId player) { Roster?.Remove(player); }
+        public void AddCrew(PlayerId player)
+        {
+            if (Roster == null) return;
+            Roster.Add(player);
+            if (!_planOrder.Contains(player)) _planOrder.Add(player);
+            Replan();
+        }
+
+        public void RemoveCrew(PlayerId player)
+        {
+            Roster?.Remove(player);
+            _planOrder.Remove(player); _planOptOut.Remove(player.Value);
+            Replan();
+        }
         public void WalkWishFor(PlayerId player, CrewInput input)
         {
             if (Roster == null) return;
@@ -643,8 +659,8 @@ namespace TerribleTransit.Game
         public void GoToStationFor(PlayerId player, StationId wanted)
         {
             if (StationOf(player) == wanted) return;
-            if (!OperatorOf(wanted).IsNone) return;
-            Roster.Add(player);
+            if (!OperatorOf(wanted).IsNone) { TrySwapForHotSeat(player, wanted); return; }
+            if (Roster.Add(player) && !_planOrder.Contains(player)) _planOrder.Add(player);
             if (Roster.GoalOf(player) == wanted) return;               // already on the way: asking again changes nothing
             if (Roster.TryGet(player, out var s) && CrewWorld.CanUseStation(s, wanted)) { Roster.CancelWalk(player); Claim(player, wanted); return; }
             Claim(player, null);
@@ -665,6 +681,9 @@ namespace TerribleTransit.Game
             for (int i = 0; i < picks.Length; i++) if (picks[i] != 0) TakeStationFor(new PlayerId(picks[i]), (StationId)i);
             if (!StationOf(Me).HasValue && Cockpit.Operator.IsNone) TakeStationFor(Me, StationId.Driver);
             Parked = false;
+            foreach (var p in Roster.Players()) if (!_planOrder.Contains(p)) _planOrder.Add(p);
+            _planOptOut.Clear();
+            Replan();
         }
 
         /// <summary>Host: seat a player at once (lobby assignment, tests). Their body is put at the station.</summary>
@@ -679,6 +698,7 @@ namespace TerribleTransit.Game
         {
             var now = StationOf(player);
             if (now == wanted) return false;
+            if (CrewPlanning && !_restoringCrew) { ReleaseExtraHats(player); if (!wanted.HasValue) _planOptOut.Add(player.Value); else _planOptOut.Remove(player.Value); }
             if (wanted.HasValue && !(wanted == StationId.Driver ? Cockpit.CanInteract(player) : _others[wanted.Value].CanInteract(player))) return false;
             if (now == StationId.Driver) { Parked = Bus.Controller.Bus.SpeedKph / 3.6f < DemoShift.DockSpeedMps; Cockpit.Leave(player); }
             else if (now.HasValue) _others[now.Value].SetOperator(PlayerId.None);
@@ -780,8 +800,10 @@ namespace TerribleTransit.Game
 
         public void StationAction()
         {
+            TutorialNotify(TerribleTransit.Tutorial.TutorialEvent.Acknowledged);
             if (Replica) { Link.Send(CrewCommand.Action); return; }
             var r = StationActionFor(Me);
+            if (r.HasValue && r.Value.IsOk) NotifyAction(ActionStationOf(Me));
             if (r.HasValue && !r.Value.IsOk && Station.HasValue)       // tell the player why nothing happened
             {
                 Notice = _loc.T("hud.fail." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, Station.Value)]); _noticeFor = NoticeSeconds;
@@ -791,12 +813,12 @@ namespace TerribleTransit.Game
         /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
         public void StationSecondAction() { if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me); }
 
-        public void StationSecondActionFor(PlayerId player) { if (StationOf(player) == StationId.Supervisor) Shift.Rule(false); }
+        public void StationSecondActionFor(PlayerId player) { if (ActionStationOf(player) == StationId.Supervisor) Shift.Rule(false); }
 
         /// <summary>What the manned station's button did, or null when the player has no button.</summary>
         public Result? StationActionFor(PlayerId player)
         {
-            var station = StationOf(player);
+            var station = ActionStationOf(player);
             if (station == StationId.DoorOperator) return Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
             if (station == StationId.Conductor) return Shift.ConductorAction();
             if (station == StationId.Mechanic) return Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
@@ -825,7 +847,7 @@ namespace TerribleTransit.Game
         /// <summary>What the extra button did, or null when the player's station has no such button.</summary>
         public Result? StationExtraActionFor(PlayerId player, ExtraButton button)
         {
-            var station = StationOf(player);
+            var station = ActionStationOf(player);
             if (station == StationId.Entertainer && button == ExtraButton.Pa) return Shift.PaAction();
             if (station == StationId.Entertainer && button == ExtraButton.Genre) return Shift.GenreAction();
             if (station == StationId.Supervisor && button == ExtraButton.Rest) return Shift.RestCallAction();
@@ -906,6 +928,7 @@ namespace TerribleTransit.Game
             }
 
             Follow(Time.deltaTime);
+            UpdatePing(); TickTutorial(Time.deltaTime); TickCandidateAudio(Time.deltaTime);
             _hudTimer -= Time.unscaledDeltaTime;                 // text ten times a second: building strings every frame is waste
             if (_hudTimer > 0f) return;
             _hudTimer = 0.1f;
@@ -916,6 +939,7 @@ namespace TerribleTransit.Game
             WriteLevelHud();
             ShiftHud.Networked = Link != null; ShiftHud.Notice =Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
             ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
+            UpdateStationHuds();
         }
 
         // F05: the caption setting, and the music (a loop has no "played" moment, so a change of it is captioned)
@@ -1018,6 +1042,7 @@ namespace TerribleTransit.Game
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);
+            ApplyWornHat();
             Crowd.Inspect(FirstPerson ? Camera : null, _loc.T);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
             _roofLost = View.RoofLost;
