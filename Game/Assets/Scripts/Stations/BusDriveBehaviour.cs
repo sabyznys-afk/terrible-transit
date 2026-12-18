@@ -37,6 +37,9 @@ namespace TerribleTransit.Stations
             Controller.Tick(Time.fixedDeltaTime, _cmd, SpeedLimitMps, Station != null ? Station.Efficiency : StationEfficiency); _latchUp = _latchDown = false; _cmd.Input.ShiftUp = _cmd.Input.ShiftDown = false; Apply();
         }
 
+        /// <summary>Put the transform where the simulation says the bus is (after it was moved outside a physics step).</summary>
+        public void SyncPose() => Apply();
+
         void Apply()
         {
             var b = Controller.Bus; transform.SetPositionAndRotation(new Vector3(b.Position.X, b.Position.Y, b.Position.Z), Quaternion.Euler(0f, b.YawDegrees, 0f));

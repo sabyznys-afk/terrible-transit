@@ -75,7 +75,13 @@ namespace TerribleTransit.Game
 
             // the server step: from the route distance while moving (immune to jitter and loss), else from the arrival times
             float avg = 0.5f * (Math.Abs(_v[n]) + Math.Abs(speedMps)), step;
-            if (avg > SlowSpeed) step = Math.Abs(distance - _d[n]) / avg;
+            if (avg > SlowSpeed)
+            {
+                // a free-driving host: route progress stands still off the road (or jumps on rejoining), the pose does not
+                float moved = Math.Abs(distance - _d[n]), chord = (pos - _p[n]).magnitude;
+                if (moved < 0.25f * chord || moved > 4f * chord + 2f) moved = chord;
+                step = moved / avg;
+            }
             else step = Math.Max(1f, (float)Math.Round((now - _clockOff - _t[n]) / SendInterval)) * SendInterval;
             step = Clamp(step, 0.01f, 1f);
             float t = _t[n] + step;

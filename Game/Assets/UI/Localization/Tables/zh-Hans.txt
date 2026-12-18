@@ -918,3 +918,16 @@ hud.st.door.word.opening = opening
 hud.st.door.word.open = open
 hud.st.door.word.closing = closing
 hud.st.door.word.jammed = JAMMED
+hud.free.next = 下一站 {0} 米
+hud.free.map_help = 停车时按住 [[drive.brake]] 倒车\n[[drive.back_to_road]]:回到道路
+hud.free.returned = 你已回到道路上。
+hud.free.auto_returned = 公交车被卡住或驶离了道路,已被放回道路上。
+hud.free.last_stop = 这是终点站。在此停车将结束班次,未服务的车站({0})记为错过。
+controls.action.drive_back_to_road = 回到道路
+# DR-0014 playable English build
+menu.title.depot = 车场
+level.drive = 自由驾驶
+level.drive.note = 按自己的节奏在城里兜风。没有计时，没有限制。
+level.info.best = 最佳：{0} · 生气乘客：{1} · 星级：{2}/5
+level.info.tried = 尝试过，尚未通过
+hud.start.hint = 驾驶：[[drive.throttle]] 前进，[[drive.left]] 和 [[drive.right]] 转向\n倒车：停车后按住 [[drive.brake]]\n车门：到站停车后自动打开\n离开驾驶座：[[station.seat]]\n回到道路：[[drive.back_to_road]]\n菜单：Esc\n全部按键：[[hud.help]]

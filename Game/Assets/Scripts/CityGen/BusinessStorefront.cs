@@ -504,7 +504,7 @@ namespace TerribleTransit.CityGen
                 {
                     // A tall blade spells the trade downwards under its icon.
                     BusinessArt.Icon(m, f, b.Icon, 0f, top - wide * 0.42f, wide * 0.66f, 0.028f, 0.012f, s.Ink, b.Accent);
-                    var word = b.Category == BusinessCategory.Cinema ? "KINO" : "HOTEL";
+                    var word = CityText.Show(b.Category == BusinessCategory.Cinema ? "KINO" : "HOTEL");
                     float room = p.H - wide * 0.9f, step = room / word.Length, cap = Math.Min(step * 0.66f, wide * 0.4f);
                     for (int i = 0; i < word.Length; i++)
                         StrokeFont.DrawCentred(m, word[i].ToString(), f, 0f, top - wide * 0.8f - step * (i + 0.5f), cap, wide, s.Ink, 0.032f);

@@ -918,3 +918,16 @@ hud.st.door.word.opening = opening
 hud.st.door.word.open = open
 hud.st.door.word.closing = closing
 hud.st.door.word.jammed = JAMMED
+hud.free.next = Prochain arrêt {0} m
+hud.free.map_help = Maintenir [[drive.brake]] à l'arrêt : reculer\n[[drive.back_to_road]] : revenir à la route
+hud.free.returned = Vous êtes de retour sur la route.
+hud.free.auto_returned = Le bus était coincé ou hors de la route : il y a été replacé.
+hud.free.last_stop = C'est le terminus. Vous arrêter ici termine le service ; les arrêts non desservis ({0}) comptent comme manqués.
+controls.action.drive_back_to_road = Revenir à la route
+# DR-0014 playable English build
+menu.title.depot = Dépôt
+level.drive = Conduite libre
+level.drive.note = Parcourez la ville à votre rythme. Sans chrono ni limites.
+level.info.best = Record : {0} · passagers fâchés : {1} · étoiles : {2} sur 5
+level.info.tried = Essayé, pas encore réussi
+hud.start.hint = Conduire : [[drive.throttle]] avancer, [[drive.left]] et [[drive.right]] tourner\nMarche arrière : arrêtez-vous puis maintenez [[drive.brake]]\nPortes : à l'arrêt, elles s'ouvrent seules\nQuitter le volant : [[station.seat]]\nRetour à la route : [[drive.back_to_road]]\nMenu : Échap\nToutes les touches : [[hud.help]]

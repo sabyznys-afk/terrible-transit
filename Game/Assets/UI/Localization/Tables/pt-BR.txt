@@ -918,3 +918,16 @@ hud.st.door.word.opening = opening
 hud.st.door.word.open = open
 hud.st.door.word.closing = closing
 hud.st.door.word.jammed = JAMMED
+hud.free.next = Próxima parada {0} m
+hud.free.map_help = Segure [[drive.brake]] parado para dar ré\n[[drive.back_to_road]]: voltar para a rua
+hud.free.returned = Você voltou para a rua.
+hud.free.auto_returned = O ônibus estava preso ou fora da rua e foi colocado de volta nela.
+hud.free.last_stop = Esta é a última parada. Parar aqui encerra o turno, e as paradas não atendidas ({0}) contam como perdidas.
+controls.action.drive_back_to_road = Voltar para a rua
+# DR-0014 playable English build
+menu.title.depot = Garagem
+level.drive = Direção livre
+level.drive.note = Passeie pela cidade no seu ritmo. Sem relógio e sem limites.
+level.info.best = Melhor: {0} · passageiros irritados: {1} · estrelas: {2} de 5
+level.info.tried = Tentado, ainda não concluído
+hud.start.hint = Dirigir: [[drive.throttle]] avança, [[drive.left]] e [[drive.right]] viram\nRé: pare e segure [[drive.brake]]\nPortas: no ponto, abrem sozinhas\nSair do volante: [[station.seat]]\nVoltar à pista: [[drive.back_to_road]]\nMenu: Esc\nTodas as teclas: [[hud.help]]

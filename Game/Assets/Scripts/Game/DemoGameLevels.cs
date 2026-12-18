@@ -24,7 +24,17 @@ namespace TerribleTransit.Game
         const float NewLegDropM = 600f;
         /// <summary>A client waits this long on "finished" before it says so, so that the change of legs is not announced as the end.</summary>
         const float ClientResultDelay = 1.5f;
-        const string LevelsField = "levels";
+        const string LevelsField = "levels", LevelBestField = "levelbest";
+        bool _bestUnreadable, _allLevelsOpen;
+
+        /// <summary>DR-0014: all 20 levels and free drive are open from the start. On for a played game; automated runs keep the locked campaign.</summary>
+        public bool AllLevelsOpen
+        {
+            get => _allLevelsOpen;
+            set { _allLevelsOpen = value; Progress.AllOpen = value; Menu?.Reshape(); }
+        }
+        /// <summary>Picking a level puts the player straight into the driver's seat; the depot yard is its own menu entry. On for a played game.</summary>
+        public bool DirectStart { get; set; }
 
         bool _levelsOn, _levelsUnreadable, _advanceLeg, _legChange, _levelWeather;
         int _netLevel, _netLeg;
@@ -61,7 +71,7 @@ namespace TerribleTransit.Game
         public int ActiveLevel => IsNetClient ? _netLevel : Run != null ? Run.Rules.Spec.Number : LevelsOn ? SelectedLevel : 0;
         int ActiveLeg => IsNetClient ? _netLeg : Run != null ? Run.Leg : 0;
         ulong LevelSeed => 1UL + (ulong)ActiveLevel * 104729UL + (ulong)Progress.Attempts[ActiveLevel - 1] * 7919UL + (ulong)ActiveLeg * 31UL;
-        int EffectiveStage => !LevelsOn ? Company.Stage : StageForLevels(Company.Stage, Progress.HighestPassed, Progression.Stages.Length);
+        int EffectiveStage => !LevelsOn ? Company.Stage : StageForLevels(Company.Stage, Progress.PassedCount, Progression.Stages.Length);
 
         /// <summary>The rank and garage stage: every <see cref="LevelsPerStage"/> passed levels stand for one old stage; a company that is already further keeps its stage (DR-0009).</summary>
         public static int StageForLevels(int companyStage, int highestPassed, int stageCount) =>
@@ -114,7 +124,7 @@ namespace TerribleTransit.Game
         /// <summary>Choose what the next shift plays: an open level, or 0 for free mode once every level is passed. False when locked.</summary>
         public bool SelectLevel(int level)
         {
-            if (level == 0 ? !Progress.FreeModeUnlocked : !Progress.CanPlay(level)) return false;
+            if (level == 0 ? !Progress.FreeModeUnlocked && !AllLevelsOpen : !Progress.CanPlay(level)) return false;
             SelectedLevel = level; SelectedContract = null;
             return true;
         }
@@ -281,7 +291,7 @@ namespace TerribleTransit.Game
         {
             bool passed = Run.Status == LevelStatus.Passed;
             var stats = LevelStats();
-            if (_runContract == null) { Payout = Progress.Record(Run, Progression.Quality(stats)); ShiftCash = Payout.Cash; }
+            if (_runContract == null) { Payout = Progress.Record(Run, Progression.Quality(stats), passed ? Progression.Stars(stats) : 0); ShiftCash = Payout.Cash; }
             else
             {
                 Payout = default;
@@ -295,7 +305,7 @@ namespace TerribleTransit.Game
             if (passed) ReportAchievementFacts(stats, true);
             SaveCompany();
             StopDirector();
-            if (passed && Link != null && Payout.Unlocked) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby offers the next one
+            if (passed && Link != null && _runContract == null && Run.Rules.Spec.Number < LevelTable.Count) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby offers the next one
             Audio.Play(passed ? GameSound.StopChime : GameSound.Bump);
             Menu?.Reshape();
         }
@@ -394,9 +404,12 @@ namespace TerribleTransit.Game
         {
             LoadContracts();
             string saved = Storage.Get(LevelsField);
-            _levelsUnreadable = false; Progress = new LevelProgress();
+            _levelsUnreadable = false; _bestUnreadable = false; Progress = new LevelProgress();
             // a campaign this build cannot read is left as it is in the file
             if (saved != null) { if (LevelProgress.TryParse(saved, out var p)) Progress = p; else _levelsUnreadable = true; }
+            string best = Storage.Get(LevelBestField);
+            if (best != null) _bestUnreadable = !Progress.ReadBest(best);
+            Progress.AllOpen = AllLevelsOpen;
             SelectedLevel = Progress.HighestUnlocked;
         }
     }

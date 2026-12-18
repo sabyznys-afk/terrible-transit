@@ -58,12 +58,23 @@ namespace TerribleTransit.Stations
             if (Settings.InvertThrottleBrake) { float t = thr; thr = brk; brk = t; }
             if (Settings.InvertSteer) st = -st;
             float k = Settings.SmoothingSeconds > 0f && dt > 0f && !float.IsNaN(dt) ? 1f - (float)Math.Exp(-dt / Settings.SmoothingSeconds) : 1f;
-            _thr += (thr - _thr) * k; _brk += (brk - _brk) * k; _steer += (st - _steer) * k;
+            _thr = Approach(_thr, thr, k); _brk = Approach(_brk, brk, k); _steer = Approach(_steer, st, k);
             bool up = _input.Pressed(DriverActions.ShiftUp, LocalPlayer), down = _input.Pressed(DriverActions.ShiftDown, LocalPlayer);
             float clutch = Num.Clamp01(Read(DriverActions.Clutch, null, null));
             Last = new DriverInput { Throttle = Num.Clamp01(_thr), Brake = Num.Clamp01(_brk), Steer = Num.Clamp(_steer, -1f, 1f), ShiftUp = up && !_upWas, ShiftDown = down && !_downWas, Clutch = clutch };
             _upWas = up; _downWas = down;
             _push(Last); return true;
+        }
+
+        /// <summary>Nearer than this the smoothed value is the target itself.</summary>
+        public const float SettledWithin = 0.001f;
+
+        // Exponential smoothing alone never arrives: a released pedal stayed a hair above 0 for good, and "throttle released"
+        // (which reversing asks for) was then never true again.
+        static float Approach(float value, float target, float k)
+        {
+            float next = value + (target - value) * k;
+            return Math.Abs(target - next) < SettledWithin ? target : next;
         }
 
         /// <summary>Raw reading to a clean value: NaN/Inf to 0, clamp, deadzone with rescale. Analogue axis first, else digital action(s).</summary>

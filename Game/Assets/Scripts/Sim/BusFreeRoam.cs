@@ -1,0 +1,277 @@
+using System;
+using TerribleTransit.Contracts;
+
+namespace TerribleTransit.Sim
+{
+    /// <summary>
+    /// Free driving: the same bicycle model in world x/z, without the road corridor. The pose only ever changes to one the
+    /// <see cref="RoamWorld"/> calls free, so the bus never ends inside anything. Holding the brake at a standstill reverses
+    /// slowly. The route is only a reference here: progress is projected onto it, the autopilot follows it while the bus is on
+    /// the road, and <see cref="BackToRoad"/> puts the bus on it again.
+    /// </summary>
+    public sealed partial class BusRouteFollower
+    {
+        public const float ReverseSpeedMps = 3f, ReverseAccelMps2 = 1.5f, ReverseDelaySec = 0.4f, ReverseBrake = 0.5f;
+        /// <summary>On the road: within this of the centreline, in metres (the oncoming lane included).</summary>
+        public const float OnRoadM = 7f;
+        /// <summary>How near the centreline and how well aligned the autopilot needs the bus to drive on by itself.</summary>
+        public const float AutoPickUpM = 4f, AutoOffRoadWaitSec = 3f, WedgedSec = 12f, WedgedMoveM = 1.5f;
+
+        public RoamWorld Roam { get; private set; }
+        public bool FreeRoaming => Roam != null;
+        public float BoxHalfLength { get; private set; } = 6f;
+        public float BoxHalfWidth { get; private set; } = 1.275f;
+        /// <summary>0..1 brake held by a player with the throttle released: at a standstill the bus backs up.</summary>
+        public float ReverseInput { get; set; }
+        /// <summary>The bus is moving backwards.</summary>
+        public bool Reversing => _v < -1e-3f;
+        /// <summary>Real metres driven while free, forwards or backwards.</summary>
+        public float OdometerM { get; private set; }
+        /// <summary>Metres along this line of the point nearest the bus.</summary>
+        public float RouteDistanceM { get; private set; }
+        /// <summary>Distance from the bus to the line, metres.</summary>
+        public float OffRoadM { get; private set; }
+        public bool OnRoad => OffRoadM <= OnRoadM;
+        /// <summary>How many times the bus has been put back on the road, and how many of those by itself.</summary>
+        public int Returns { get; private set; }
+        public int AutoReturns { get; private set; }
+
+        float[] _sx, _sz, _sh, _sd;                  // the line sampled: x, z, heading, distance
+        int _near;
+        float _v, _x, _z, _brakeHeld, _offWait, _wedged, _anchorX, _anchorZ;
+
+        RoamBox BoxAt(float x, float z, float heading) => new RoamBox(x, z, BoxHalfWidth, BoxHalfLength, heading);
+        /// <summary>The bus footprint as it is now.</summary>
+        public RoamBox Box => BoxAt(Position.X, Position.Z, _heading);
+
+        /// <summary>Leave the corridor behind: from here the bus drives anywhere the world allows. Takes the current pose over.</summary>
+        public void EnableFreeRoam(RoamWorld world, float halfLength, float halfWidth)
+        {
+            if (world == null) throw new ArgumentNullException(nameof(world));
+            BoxHalfLength = halfLength; BoxHalfWidth = halfWidth;
+            SampleLine();
+            float x = Position.X, z = Position.Z;
+            Roam = world; _x = x; _z = z; _v = _speed; _near = 0; Project(true);
+            if (!world.Free(BoxAt(_x, _z, _heading))) Place(RouteDistanceM);
+            _anchorX = _x; _anchorZ = _z;
+            Publish(0f, 0f);
+        }
+
+        void SampleLine()
+        {
+            float total = 0f; for (int c = 0; c < _route.ChunkCount; c++) total += _route.GetChunk(c).Value.LengthMeters;
+            int count = Math.Max(2, (int)Math.Ceiling(total / 2f) + 1);
+            _sx = new float[count]; _sz = new float[count]; _sh = new float[count]; _sd = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                _sd[i] = total * i / (count - 1);
+                ChunkAt(_sd[i], out int chunk, out float t);
+                var p = _route.Sample(chunk, t);
+                _sx[i] = p.Position.X; _sz[i] = p.Position.Z; _sh[i] = (float)Math.Atan2(p.Tangent.X, p.Tangent.Z);
+            }
+        }
+
+        void ChunkAt(float distance, out int chunk, out float t)
+        {
+            float d = distance; chunk = 0;
+            while (true)
+            {
+                float len = _route.GetChunk(chunk).Value.LengthMeters;
+                if (d < len || chunk >= _route.ChunkCount - 1) { t = len > 0f ? Math.Min(1f, Math.Max(0f, d / len)) : 0f; return; }
+                d -= len; chunk++;
+            }
+        }
+
+        float Squared(int i) => (_sx[i] - _x) * (_sx[i] - _x) + (_sz[i] - _z) * (_sz[i] - _z);
+
+        // the nearest point of the line: near the last one while the bus is by the road, anywhere once it has left it
+        void Project(bool whole)
+        {
+            int best = _near; float d = Squared(best);
+            for (int i = Math.Max(0, _near - 20); i <= Math.Min(_sx.Length - 1, _near + 20); i++) { float e = Squared(i); if (e < d) { d = e; best = i; } }
+            if (whole || d > OnRoadM * OnRoadM)
+                for (int i = 0; i < _sx.Length; i++) { float e = Squared(i); if (e < d - 1f) { d = e; best = i; } }
+            _near = best;
+            // between the samples
+            float tx = (float)Math.Sin(_sh[best]), tz = (float)Math.Cos(_sh[best]);
+            float along = Math.Min(1f, Math.Max(-1f, (_x - _sx[best]) * tx + (_z - _sz[best]) * tz));
+            RouteDistanceM = Math.Min(_sd[_sd.Length - 1], Math.Max(0f, _sd[best] + along));
+            float ax = _x - (_sx[best] + tx * along), az = _z - (_sz[best] + tz * along);
+            OffRoadM = (float)Math.Sqrt(ax * ax + az * az);
+            _e = ax * tz - az * tx;                                   // right positive
+            ChunkAt(RouteDistanceM, out int chunk, out float t);
+            RouteChunk = chunk; RouteT = t;
+            _distInChunk = t * _route.GetChunk(chunk).Value.LengthMeters;
+            HeadingErrorRad = BicycleModel.Wrap(_heading - _sh[best]);
+        }
+
+        void Place(float distance)
+        {
+            float total = _sd[_sd.Length - 1];
+            // the point itself, else the nearest free one along the line, both ways
+            for (float off = 0f; off <= total; off += 4f)
+                foreach (float at in new[] { distance - off, distance + off })
+                {
+                    if (at < 0f || at > total) continue;
+                    ChunkAt(at, out int chunk, out float t);
+                    var p = _route.Sample(chunk, t);
+                    float heading = (float)Math.Atan2(p.Tangent.X, p.Tangent.Z);
+                    if (!Roam.Free(BoxAt(p.Position.X, p.Position.Z, heading))) continue;
+                    Stand(p.Position.X, p.Position.Z, heading, at);
+                    return;
+                }
+            // nothing is free (cannot happen with a world that keeps its road line clear): stand on the line anyway
+            ChunkAt(distance, out int c, out float u);
+            var q = _route.Sample(c, u);
+            Stand(q.Position.X, q.Position.Z, (float)Math.Atan2(q.Tangent.X, q.Tangent.Z), distance);
+        }
+
+        void Stand(float x, float z, float heading, float distance)
+        {
+            _x = x; _z = z; _heading = BicycleModel.Wrap(heading); _v = 0f; _speed = 0f; _prevSpeed = 0f; _steer = 0f; _yawRate = 0f;
+            _brakeHeld = 0f; _offWait = 0f; _wedged = 0f; _anchorX = x; _anchorZ = z;
+            _near = Math.Min(_sd.Length - 1, Math.Max(0, (int)Math.Round(distance / _sd[_sd.Length - 1] * (_sd.Length - 1))));
+            Project(false);
+        }
+
+        /// <summary>Put the bus on the nearest point of the route, facing along it, standing still.</summary>
+        public void BackToRoad()
+        {
+            if (!FreeRoaming) return;
+            Project(true); Place(RouteDistanceM); Returns++; EdgeContact = false;
+            _first = true; Publish(0f, 0f);
+        }
+
+        /// <summary>Stand the bus somewhere else (tests and tools). False, and nothing changes, when that spot is not free.</summary>
+        public bool PlaceAt(float x, float z, float yawDegrees)
+        {
+            float heading = yawDegrees * (float)Math.PI / 180f;
+            if (!FreeRoaming || !Roam.Free(BoxAt(x, z, heading))) return false;
+            _x = x; _z = z; _heading = BicycleModel.Wrap(heading); _v = 0f; _speed = 0f; _steer = 0f; _yawRate = 0f;
+            _brakeHeld = 0f; _offWait = 0f; _wedged = 0f; _anchorX = x; _anchorZ = z; EdgeContact = false;
+            Project(true); _first = true; Publish(0f, 0f);
+            return true;
+        }
+
+        /// <summary>Can the bus move at all, forwards or backwards, with some wheel angle.</summary>
+        public bool CanMove()
+        {
+            float max = MaxSteerDeg * (float)Math.PI / 180f;
+            foreach (float way in new[] { 0.3f, -0.3f })
+                foreach (float steer in new[] { 0f, max, -max })
+                {
+                    float h = _heading + way * (float)Math.Tan(steer) / Math.Max(1f, WheelbaseM);
+                    if (Roam.Free(BoxAt(_x + (float)Math.Sin(h) * way, _z + (float)Math.Cos(h) * way, h))) return true;
+                }
+            return false;
+        }
+
+        void StepFree(float dt)
+        {
+            float want = float.IsNaN(TargetSpeedMps) ? 0f : Math.Min(Math.Min(MaxSpeedMps, TopSpeedMps), Math.Max(0f, TargetSpeedMps));
+            float accel = MaxAccelMps2 * Math.Min(1f, Math.Max(0f, float.IsNaN(AccelScale) ? 1f : AccelScale));
+            _prevSpeed = _speed;
+            Project(false);
+
+            // ---- the autopilot drives only along the road
+            if (AutoSteer && want > 0f)
+            {
+                bool pickedUp = OffRoadM <= AutoPickUpM && Math.Abs(HeadingErrorRad) <= MaxHeadingErrorRad;
+                bool ended = RouteDistanceM >= _sd[_sd.Length - 1] - 1f;
+                _offWait = pickedUp && !(EdgeContact && _speed < 0.2f) ? 0f : _offWait + dt;
+                if (!pickedUp || ended) want = 0f;
+                if (_offWait >= AutoOffRoadWaitSec) { AutoReturns++; BackToRoad(); return; }
+            }
+            else _offWait = 0f;
+
+            // ---- reverse: the brake held at a standstill
+            float brake = float.IsNaN(ReverseInput) ? 0f : Math.Min(1f, Math.Max(0f, ReverseInput));
+            bool asked = !AutoSteer && brake >= ReverseBrake && want <= 0.01f;
+            _brakeHeld = asked && _v <= 0.05f ? _brakeHeld + dt : asked ? _brakeHeld : 0f;
+            float target = asked && _brakeHeld >= ReverseDelaySec ? -ReverseSpeedMps * brake : want;
+
+            if (_v < 0f && target > _v) _v = Math.Min(Math.Min(0f, target), _v + MaxBrakeMps2 * dt);        // stop going backwards first
+            else if (target > _v)
+            {
+                _v = Math.Min(target, _v + accel * dt);
+                if (accel <= 1e-4f && CoastDecelMps2 > 0f) _v = Math.Max(0f, _v - CoastDecelMps2 * dt);
+            }
+            else if (_v > 0f) _v = Math.Max(Math.Max(0f, target), _v - MaxBrakeMps2 * dt);
+            else _v = Math.Max(target, _v - ReverseAccelMps2 * dt);
+
+            // ---- wheel
+            float speed = Math.Abs(_v);
+            _speed = speed;
+            float limit = SteerLimitRadNow, wheelRate = Math.Min(360f, Math.Max(0f, float.IsNaN(SteerRateDegPerSec) ? 0f : SteerRateDegPerSec)) * (float)Math.PI / 180f;
+            float theta = TangentHeading(RouteChunk, _distInChunk);
+            float auto = AutopilotTargetRad(theta, limit);
+            AutopilotSteerCommand = limit > 1e-5f ? Math.Min(1f, Math.Max(-1f, auto / limit)) : 0f;
+            float cmd = float.IsNaN(SteerCommand) ? 0f : Math.Min(1f, Math.Max(-1f, SteerCommand));
+            // the lane assist only helps along the road: off it, or going backwards, the wheel is the player's alone
+            float assist = OffRoadM <= AutoPickUpM && Math.Abs(HeadingErrorRad) < 0.6f && _v >= 0f ? Math.Min(1f, Math.Max(0f, float.IsNaN(AssistLevel) ? 0f : AssistLevel)) : 0f;
+            float wheel = AutoSteer ? auto : cmd * limit + (1f - Math.Abs(cmd)) * assist * auto;
+            _steer = BicycleModel.StepSteer(_steer, Math.Min(limit, Math.Max(-limit, wheel)), wheelRate, dt); _steer = Math.Min(limit, Math.Max(-limit, _steer));
+
+            // ---- move, in pieces no longer than half a metre, onto free ground only
+            EdgeContact = false; GripLimited = false; _yawRate = 0f;
+            int pieces = Math.Max(1, (int)Math.Ceiling(speed * dt / 0.5f));
+            float h = dt / pieces, turned = 0f;
+            for (int i = 0; i < pieces && !EdgeContact; i++)
+            {
+                float yaw = BicycleModel.YawRate(Math.Abs(_v), _steer, WheelbaseM, MaxLatAccelMps2, out bool grip) * Math.Sign(_v);
+                GripLimited |= grip;
+                float heading = BicycleModel.Wrap(_heading + yaw * h), dx = (float)Math.Sin(heading) * _v * h, dz = (float)Math.Cos(heading) * _v * h;
+                if (Math.Abs(_v) <= 1e-5f) break;
+                if (Roam.Free(BoxAt(_x + dx, _z + dz, heading))) { Move(dx, dz); _heading = heading; turned += yaw * h; continue; }
+                Collide(dx, dz, h);
+            }
+            _speed = Math.Abs(_v);
+            _yawRate = turned / dt;
+            Project(false);
+            WatchWedged(dt, want > 0f || asked);
+            Publish(dt, turned);
+        }
+
+        void Move(float dx, float dz) { _x += dx; _z += dz; OdometerM += (float)Math.Sqrt(dx * dx + dz * dz); }
+
+        // no penetration: slide along whatever is free, else stay, and lose speed either way
+        void Collide(float dx, float dz, float dt)
+        {
+            EdgeContact = true;
+            foreach (var (mx, mz) in new[] { (dx, 0f), (0f, dz) })
+            {
+                if (Math.Abs(mx) + Math.Abs(mz) < 1e-4f || !Roam.Free(BoxAt(_x + mx, _z + mz, _heading))) continue;
+                Move(mx, mz);
+                float keep = Math.Min(1f, (float)Math.Sqrt((mx * mx + mz * mz) / Math.Max(1e-12f, dx * dx + dz * dz)));
+                _v *= Math.Max(0f, 1f - (1f - keep) * 4f * dt - 0.5f * dt);
+                return;
+            }
+            _v = 0f;
+        }
+
+        // never stuck: no possible move at all, or a long time of pushing without getting anywhere
+        void WatchWedged(float dt, bool pushing)
+        {
+            if (!pushing) { _wedged = 0f; _anchorX = _x; _anchorZ = _z; return; }
+            if (EdgeContact && !CanMove()) { AutoReturns++; BackToRoad(); return; }
+            float ax = _x - _anchorX, az = _z - _anchorZ;
+            if (ax * ax + az * az > WedgedMoveM * WedgedMoveM) { _wedged = 0f; _anchorX = _x; _anchorZ = _z; return; }
+            _wedged = EdgeContact || _wedged > 0f ? _wedged + dt : 0f;
+            if (_wedged >= WedgedSec) { AutoReturns++; BackToRoad(); }
+        }
+
+        void Publish(float dt, float turned)
+        {
+            ChunkAt(RouteDistanceM, out int chunk, out float t);
+            float y = _route.Sample(chunk, t).Position.Y;
+            Position = new Float3(_x, y, _z);
+            float sh = (float)Math.Sin(_heading), ch = (float)Math.Cos(_heading);
+            Velocity = new Float3(sh * _v, 0f, ch * _v);
+            YawDegrees = _heading * 180f / (float)Math.PI;
+            LocalAcceleration = (!_first && dt > 0f) ? new Float3(_speed * _yawRate, 0f, (_v < 0f ? -1f : 1f) * (_speed - _prevSpeed) / dt + ExtraLocalAccelZ) : Float3.Zero;
+            LocalVelocity = new Float3(0f, 0f, _v);
+            AtEnd = RouteDistanceM >= _sd[_sd.Length - 1] - 2f && OnRoad;
+            _first = false;
+        }
+    }
+}

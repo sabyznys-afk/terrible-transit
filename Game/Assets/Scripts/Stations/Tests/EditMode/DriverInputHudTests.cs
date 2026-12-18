@@ -62,6 +62,17 @@ namespace TerribleTransit.Stations.Tests
             Assert.Greater(prev, 0.99f);
         }
 
+        [Test] public void A_Released_Pedal_Reads_Exactly_Zero_Again()
+        {
+            var r = new Rig(new DriverInputSettings()); r.St.SetOperator(Me);
+            r.In.Axes[DriverActions.Throttle] = 1f; r.In.Axes[DriverActions.Steer] = -1f;
+            for (int i = 0; i < 120; i++) r.A.Update(1f / 60f);
+            Assert.AreEqual(1f, r.A.Last.Throttle); Assert.AreEqual(-1f, r.A.Last.Steer);
+            r.In.Axes.Clear();
+            for (int i = 0; i < 120; i++) r.A.Update(1f / 60f);
+            Assert.AreEqual(0f, r.A.Last.Throttle); Assert.AreEqual(0f, r.A.Last.Steer);
+        }
+
         [Test] public void NaN_Infinity_And_Out_Of_Range_Axes_Never_Produce_Invalid_Output()
         {
             var r = new Rig(); r.St.SetOperator(Me);

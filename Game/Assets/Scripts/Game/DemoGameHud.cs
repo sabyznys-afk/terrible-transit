@@ -18,6 +18,14 @@ namespace TerribleTransit.Game
     public sealed partial class DemoGame
     {
         public bool StationHuds { get; set; }
+        bool _tidyHud;
+        /// <summary>
+        /// The layout a player gets (default: on in a played game, off in automated runs): the old key help starts hidden (H shows it),
+        /// one controls hint stands at a time, and the team layers (ping wheel, station plates, Needs Board) wait for a second player.
+        /// </summary>
+        public bool TidyHud { get => _tidyHud; set { _tidyHud = value; if (ShiftHud != null) ShiftHud.ShowHelp(!value); } }
+        /// <summary>The ping wheel, the plates and the board are for a crew; alone, the shift HUD already says it all.</summary>
+        bool TeamHud => StationHuds && (!TidyHud || Net?.Session != null && Net.Session.PlayerCount > 1);
         readonly Dictionary<StationId, StationHudView> _stationViews = new Dictionary<StationId, StationHudView>();
         readonly List<NeedsBoardItem> _needItems = new List<NeedsBoardItem>();
         readonly List<StationId> _myStations = new List<StationId>();
@@ -37,6 +45,8 @@ namespace TerribleTransit.Game
             if (NeedsBoardHud != null) yield return NeedsBoardHud.Canvas;
             if (PingHud != null) yield return PingHud.Canvas;
             if (_tutorialHud != null) yield return _tutorialHud.Canvas;
+            if (RoamHud != null) yield return RoamHud.Canvas;
+            if (StartHintCanvas != null) yield return StartHintCanvas;
         }
 
         StationHudView ViewFor(StationId station)
@@ -57,7 +67,7 @@ namespace TerribleTransit.Game
         /// <summary>Every frame in a shift: opens, aims and confirms the ping wheel. Local only.</summary>
         void UpdatePing()
         {
-            if (!StationHuds || InDepot) { if (PingModel != null && PingModel.IsOpen) PingModel.Cancel(); return; }
+            if (!TeamHud || InDepot) { if (PingModel != null) { if (PingModel.IsOpen) PingModel.Cancel(); PingHud.Refresh(); } return; }
             if (PingModel == null)
             {
                 PingModel = new PingWheelModel(Me);
@@ -95,7 +105,7 @@ namespace TerribleTransit.Game
         /// <summary>Ten times a second: shows the plate of the station this player holds, and the Needs Board.</summary>
         void UpdateStationHuds()
         {
-            bool live = StationHuds && Bus != null && !InDepot && Shift != null && (Menu == null || !Menu.Open);
+            bool live = TeamHud && Bus != null && !InDepot && Shift != null && (Menu == null || !Menu.Open);
             StationId? want = live ? Station : null;
             if (want.HasValue && ViewFor(want.Value) == null) want = null;          // the driver's panel is the driver HUD itself
             StationHudShown = want;
@@ -136,7 +146,7 @@ namespace TerribleTransit.Game
                 {
                     int next = Shift.NextStop;
                     if (next < 0) { m.Hide(p + ".primary"); m.Hide(p + ".secondary"); break; }
-                    m.Show(p + ".primary", Mathf.Max(0, Mathf.RoundToInt(Shift.StopDistance(next) - BusDistance)));
+                    m.Show(p + ".primary", Mathf.Max(0, Mathf.RoundToInt(Roaming ? View.NextStopDistance : Shift.StopDistance(next) - BusDistance)));
                     m.Show(p + ".secondary", (next + 1) + "/" + Shift.StopCount);
                     break;
                 }

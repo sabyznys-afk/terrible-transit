@@ -11,6 +11,8 @@ namespace TerribleTransit.Stations
     public sealed class DriverHudView : MonoBehaviour
     {
         public static readonly Vector2 Reference = new Vector2(1280f, 800f);
+        /// <summary>Height one warning takes in the compact stack at the bottom right.</summary>
+        public const float CompactWarningStep = 52f;
         public sealed class Element { public Text Text; public Func<DriverHudModel, HudLine> Source; public HudLine Current; }
 
         ILocalization _loc; readonly List<Element> _elements = new List<Element>();
@@ -27,6 +29,12 @@ namespace TerribleTransit.Stations
                 _compact = value;
                 foreach (var e in _elements)
                     if (value && e.Text.GetComponent<Outline>() == null) e.Text.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.75f);
+                for (int i = FirstWarningElement; value && i < _elements.Count; i++)
+                {
+                    var t = _elements[i].Text; var rt = t.rectTransform;
+                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f); rt.sizeDelta = new Vector2(280f, 48f); t.alignment = TextAnchor.MiddleRight;
+                    t.resizeTextForBestFit = true; t.resizeTextMinSize = UiTokens.FontSizes[1]; t.resizeTextMaxSize = t.fontSize;
+                }
             }
         }
         bool _compact;
@@ -73,7 +81,7 @@ namespace TerribleTransit.Stations
             _elements.Add(new Element { Text = t, Source = src });
         }
 
-        const int NextStopElement = 3;
+        const int NextStopElement = 3, FirstWarningElement = 4;
 
         string Format(HudLine l)
         {
@@ -93,6 +101,8 @@ namespace TerribleTransit.Stations
                 e.Text.gameObject.SetActive(on);
                 if (on) { var s = Format(e.Current); if (e.Text.text != s) e.Text.text = s; }
             }
+            for (int i = FirstWarningElement, n = 0; _compact && i < _elements.Count; i++)
+                if (_elements[i].Text.gameObject.activeSelf) _elements[i].Text.rectTransform.anchoredPosition = new Vector2(-32f, 24f + CompactWarningStep * n++);
         }
     }
 }

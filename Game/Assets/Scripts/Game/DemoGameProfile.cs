@@ -23,6 +23,7 @@ namespace TerribleTransit.Game
         /// <summary>The tutorial state; created on first use, so it can be read before any company save was loaded.</summary>
         public TutorialFlow Tutorial { get { if (_tutorial == null) EnsureProfile(); return _tutorial; } private set { _tutorial = value; } }
         TutorialHud _tutorialHud; bool _tutorialUnreadable;
+        const float FirstShiftHintSeconds = 8f;
         const string CosmeticsField = CosmeticLoadout.SaveKey;
 
         public CosmeticCatalog CosmeticCatalog => CosmeticCatalog.Default;
@@ -65,7 +66,7 @@ namespace TerribleTransit.Game
         // ------------------------------------------------------------ cosmetics
         public void RefreshCosmeticUnlocks()
         {
-            CosmeticUnlocks = new UnlockProgress { Rank = Economy != null ? Economy.Rank : 1, LevelsCompleted = Progress != null ? Progress.HighestPassed : 0 };
+            CosmeticUnlocks = new UnlockProgress { Rank = Economy != null ? Economy.Rank : 1, LevelsCompleted = Progress != null ? Progress.PassedCount : 0 };
             if (Achievements != null)
                 foreach (var item in CosmeticCatalog.Items)
                     if (item.Unlock.Kind == UnlockKind.Achievement && Achievements.IsUnlocked(item.Unlock.AchievementId)) CosmeticUnlocks.GrantAchievement(item.Unlock.AchievementId);
@@ -180,7 +181,7 @@ namespace TerribleTransit.Game
                     if (_tutPos) { float d = Mathf.Sqrt((c.X - _tutX) * (c.X - _tutX) + (c.Z - _tutZ) * (c.Z - _tutZ)); if (d < 2f) TutorialNotify(TutorialEvent.Moved, null, d); }
                     _tutX = c.X; _tutZ = c.Z; _tutPos = true;
                 }
-                float dist = BusDistance;
+                float dist = DrivenMetres;
                 if (_tutDist && now == StationId.Driver && dist > _tutDistance && dist - _tutDistance < 50f) TutorialNotify(TutorialEvent.Drove, StationId.Driver, dist - _tutDistance);
                 _tutDistance = dist; _tutDist = true;
                 var door = View.Door;
@@ -199,7 +200,8 @@ namespace TerribleTransit.Game
                 string next = step != null && step.Trigger == TutorialEvent.Acknowledged ? _loc.T("tutorial.next") : "";
                 _tutorialHud.Show(_loc.T(Tutorial.CurrentPromptKey), string.Format(_loc.T(TutorialKeys.Progress), Tutorial.StepIndex + 1, Tutorial.StepCount), next);
             }
-            else if (Tutorial.State == TutorialState.NotStarted && Company.Shifts == 0 && !LevelOver && _tutHint < 20f)
+            else if (Tutorial.State == TutorialState.NotStarted && Company.Shifts == 0 && !LevelOver && _tutHint < (TidyHud ? FirstShiftHintSeconds : 20f)
+                && !(TidyHud && (StartHintShown || ShiftHud.HelpShown)))      // one hint at a time
             {
                 _tutHint += dt;                                   // a few seconds of the first shift: where to find it
                 _tutorialHud.Show(_loc.T("tutorial.hint.first"), "", "");

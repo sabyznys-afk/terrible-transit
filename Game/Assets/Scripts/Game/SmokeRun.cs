@@ -1,0 +1,213 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using TerribleTransit.Contracts;
+using TerribleTransit.Save;
+using TerribleTransit.Stations;
+using TerribleTransit.UI;
+using UnityEngine;
+using Screen = TerribleTransit.UI.Screen;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// -ttSmoke &lt;folder&gt; in the built game (muted, like every -tt run): goes through the real menu to level 15, drives, leaves the
+    /// route, runs into a building, backs out, returns to the road and pauses, pressing the same keys a player presses
+    /// (<see cref="GameKeys"/>). Writes numbered pictures with the UI and smoke.json into the folder and quits with 0 only if every
+    /// step worked and nothing logged an error. Its company is kept inside the folder; the player's save is not touched.
+    /// Start it in a window (not -batchmode), or there are no pictures.
+    /// </summary>
+    public sealed class SmokeRun : MonoBehaviour
+    {
+        public const string Switch = "-ttSmoke";
+        public const int Level = 15;
+        /// <summary>The whole run, in real seconds, before it is given up.</summary>
+        public const float LimitSeconds = 240f;
+
+        public DemoGame Game; public string Folder;
+        /// <summary>Quit the program when done; a test keeps it running.</summary>
+        public bool QuitWhenDone = true;
+        public bool Done { get; private set; }
+        public bool Succeeded { get; private set; }
+        public string Report { get; private set; } = "";
+
+        readonly List<string> _errors = new List<string>(), _steps = new List<string>(), _pictures = new List<string>();
+        string _step = "start", _failure; float _began; int _shot;
+
+        public static string RequestedFolder() => FolderFrom(Environment.GetCommandLineArgs());
+
+        public static string FolderFrom(string[] args)
+        {
+            int i = Array.IndexOf(args, Switch);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        /// <summary>A company of its own for each run, inside the output folder.</summary>
+        public static CompanyStorage Storage(string folder) =>
+            new CompanyStorage(new CompanySaveStore(Path.Combine(folder, "save_" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture))), () => "");
+
+        void Awake() { Application.runInBackground = true; Application.logMessageReceived += OnLog; }
+        void OnDestroy() { Application.logMessageReceived -= OnLog; GameKeys.Reset(); }
+
+        void OnLog(string message, string trace, LogType type)
+        {
+            if ((type == LogType.Error || type == LogType.Exception || type == LogType.Assert) && _errors.Count < 50) _errors.Add(type + ": " + message);
+        }
+
+        void Start() { _began = Time.realtimeSinceStartup; Directory.CreateDirectory(Folder); StartCoroutine(Run()); }
+
+        void Update()
+        {
+            // a step that threw or never ends must not leave the game running
+            if (!Done && _began > 0f && Time.realtimeSinceStartup - _began > LimitSeconds) Finish("timed out in step " + _step);
+        }
+
+        Sim.BusRouteFollower Bus => Game.Bus.Controller.Bus;
+        static KeyCode Key(string action) => KeyBindings.Active.Primary(action);
+
+        IEnumerator Run()
+        {
+            while (Game.Menu == null || Game.Bus == null) yield return null;
+            var menu = Game.Menu;
+
+            _step = "title";
+            if (menu.Flow.Current != Screen.Title) menu.Flow.ShowFromSession(Screen.Title);
+            yield return new WaitForSecondsRealtime(3f);
+            if (!Check(menu.Open && menu.Flow.Current == Screen.Title && menu.Flow.Navigator.FocusedId == "solo", "the title does not offer Play")) yield break;
+            yield return Picture("title");
+
+            _step = "level select";
+            yield return Tap(KeyCode.Return);
+            if (!Check(menu.Flow.Current == Screen.Levels, "Play did not open the level page")) yield break;
+            for (int i = 0; i < 30 && menu.Flow.Navigator.FocusedId != "level." + Level; i++) yield return Tap(KeyCode.DownArrow);
+            if (!Check(menu.Flow.Navigator.FocusedId == "level." + Level, "level " + Level + " cannot be reached")) yield break;
+            yield return Picture("level_select");
+
+            _step = "driver seat";
+            yield return Tap(KeyCode.Return);
+            yield return new WaitForSecondsRealtime(2f);
+            if (!Check(!menu.Open && !Game.InDepot && Game.Run != null && Game.Run.Rules.Spec.Number == Level, "level " + Level + " did not start")) yield break;
+            if (!Check(Game.Station == StationId.Driver && Game.Roaming, "not in the driver's seat of a free-driving bus")) yield break;
+            yield return Picture("driver_seat");
+
+            _step = "drive";
+            var throttle = Key(KeyBindings.Throttle);
+            float from = Bus.OdometerM, end = Time.time + 60f;
+            while (Bus.OdometerM - from < 20f && Time.time < end) { Hold(throttle, true); yield return null; }
+            if (!Check(Bus.OdometerM - from >= 20f, "the bus did not drive forward")) yield break;
+            yield return Picture("driving");
+
+            _step = "leave the route";
+            var brake = Key(KeyBindings.Brake); var left = Key(KeyBindings.SteerLeft); var right = Key(KeyBindings.SteerRight);
+            bool offRoad = false, hit = false;
+            float heading = Bus.YawDegrees * Mathf.Deg2Rad;
+            foreach (var target in SmokeDriver.Targets(Game.RoamWorld, Bus.Position.X, Bus.Position.Z, heading, 6))
+            {
+                end = Time.time + 35f;
+                int returns = Bus.Returns;
+                while (Time.time < end && !hit && Bus.Returns == returns)
+                {
+                    int steer = SmokeDriver.Steer(Bus.Position.X, Bus.Position.Z, Bus.YawDegrees * Mathf.Deg2Rad, target.X, target.Z);
+                    Hold(left, steer < 0); Hold(right, steer > 0);
+                    Hold(throttle, Bus.SpeedKph < 22f);
+                    if (!offRoad && Bus.OffRoadM > 10f) { offRoad = true; ReleaseKeys(); yield return Picture("off_route"); }
+                    hit = offRoad && Bus.EdgeContact;
+                    yield return null;
+                }
+                if (hit) break;
+                ReleaseKeys();
+                yield return Tap(Key(KeyBindings.BackToRoad));
+                offRoad = false;
+            }
+            ReleaseKeys();
+            if (!Check(offRoad, "the bus did not get off the route")) yield break;
+            if (!Check(hit, "no building stopped the bus")) yield break;
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (!Check(Game.RoamWorld.Free(Bus.Box), "the bus is inside something")) yield break;
+            yield return Picture("building");
+
+            _step = "reverse";
+            from = Bus.OdometerM; end = Time.time + 20f;
+            var spot = Bus.Position;
+            while (Bus.OdometerM - from < 3f && Time.time < end) { Hold(brake, true); yield return null; }
+            ReleaseKeys();
+            var moved = new Vector2(Bus.Position.X - spot.X, Bus.Position.Z - spot.Z).magnitude;
+            if (!Check(moved > 1f && Game.RoamWorld.Free(Bus.Box), "the bus could not back out")) yield break;
+            yield return Picture("reversed");
+
+            _step = "back to the road";
+            int before = Bus.Returns;
+            yield return Tap(Key(KeyBindings.BackToRoad));
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (!Check(Bus.Returns > before && Bus.OffRoadM < 2f, "back to the road did nothing")) yield break;
+            yield return Picture("on_road_again");
+
+            _step = "pause";
+            yield return Tap(KeyCode.Escape);
+            if (!Check(menu.Open && menu.Paused, "Esc did not open the menu")) yield break;
+            yield return Picture("pause_menu");
+            Finish(null);
+        }
+
+        static void Hold(KeyCode key, bool down) { if (down) GameKeys.Hold(key); else GameKeys.Release(key); }
+        static void ReleaseKeys() => GameKeys.Reset();
+
+        static IEnumerator Tap(KeyCode key)
+        {
+            GameKeys.Press(key);
+            for (int i = 0; i < 4; i++) yield return null;
+        }
+
+        bool Check(bool ok, string what)
+        {
+            if (!ok) Finish(_step + ": " + what);
+            return ok;
+        }
+
+        IEnumerator Picture(string name)
+        {
+            string file = (++_shot).ToString("00", CultureInfo.InvariantCulture) + "_" + name + ".png";
+            Note(name);
+            if (Application.isBatchMode) yield break;          // nothing is drawn to a screen there
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            var tex = new Texture2D(UnityEngine.Screen.width, UnityEngine.Screen.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, tex.width, tex.height), 0, 0); tex.Apply();
+            File.WriteAllBytes(Path.Combine(Folder, file), tex.EncodeToPNG());
+            Destroy(tex);
+            _pictures.Add(file);
+        }
+
+        static string N(float v) => float.IsNaN(v) || float.IsInfinity(v) ? "0" : v.ToString("0.00", CultureInfo.InvariantCulture);
+
+        static string Quoted(string s) => "\"" + string.Concat((s ?? "").Select(c =>
+            c == '"' ? "\\\"" : c == '\\' ? "\\\\" : c < ' ' ? "\\u" + ((int)c).ToString("x4") : c.ToString())) + "\"";
+
+        void Note(string name)
+        {
+            bool bus = Game.Bus != null;
+            _steps.Add("{\"step\":" + Quoted(name)
+                + (bus ? ",\"x\":" + N(Bus.Position.X) + ",\"z\":" + N(Bus.Position.Z) + ",\"offRouteM\":" + N(Bus.OffRoadM) + ",\"drivenM\":" + N(Bus.OdometerM) : "")
+                + ",\"level\":" + Game.ActiveLevel + "}");
+        }
+
+        void Finish(string failure)
+        {
+            if (Done) return;
+            Done = true; _failure = failure;
+            GameKeys.Reset();
+            Succeeded = _failure == null && _errors.Count == 0;
+            Report = "{\"ok\":" + (Succeeded ? "true" : "false") + ",\"failure\":" + (_failure == null ? "null" : Quoted(_failure))
+                + ",\"language\":" + Quoted(Game.Settings.EffectiveLanguage) + ",\"level\":" + Game.ActiveLevel
+                + ",\"steps\":[" + string.Join(",", _steps) + "],\"pictures\":[" + string.Join(",", _pictures.Select(Quoted)) + "]"
+                + ",\"errors\":[" + string.Join(",", _errors.Select(Quoted)) + "]}";
+            try { File.WriteAllText(Path.Combine(Folder, "smoke.json"), Report); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Succeeded = false; Debug.LogWarning("ttSmoke could not write: " + e.Message); }
+            Debug.Log("ttSmoke " + Report);
+            if (QuitWhenDone) Application.Quit(Succeeded ? 0 : 1);
+        }
+    }
+}

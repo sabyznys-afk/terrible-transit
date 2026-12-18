@@ -918,3 +918,16 @@ hud.st.door.word.opening = opening
 hud.st.door.word.open = open
 hud.st.door.word.closing = closing
 hud.st.door.word.jammed = JAMMED
+hud.free.next = Nächste Haltestelle {0} m
+hud.free.map_help = [[drive.brake]] im Stand halten: rückwärts\n[[drive.back_to_road]]: zurück zur Straße
+hud.free.returned = Du bist wieder auf der Straße.
+hud.free.auto_returned = Der Bus steckte fest oder war abseits der Straße und wurde zurückgesetzt.
+hud.free.last_stop = Das ist die Endhaltestelle. Ein Halt hier beendet die Schicht; offene Haltestellen ({0}) gelten als verpasst.
+controls.action.drive_back_to_road = Zurück zur Straße
+# DR-0014 playable English build
+menu.title.depot = Depot
+level.drive = Freie Fahrt
+level.drive.note = Fahr in Ruhe durch die Stadt. Ohne Uhr und ohne Limits.
+level.info.best = Bestwert: {0} · verärgerte Fahrgäste: {1} · Sterne: {2} von 5
+level.info.tried = Versucht, noch nicht bestanden
+hud.start.hint = Fahren: [[drive.throttle]] vorwärts, [[drive.left]] und [[drive.right]] lenken\nRückwärts: anhalten, dann [[drive.brake]] halten\nTüren: an der Haltestelle öffnen sie von selbst\nFahrersitz verlassen: [[station.seat]]\nZurück zur Straße: [[drive.back_to_road]]\nMenü: Esc\nAlle Tasten: [[hud.help]]

@@ -4,6 +4,8 @@ Updated 2026-12-17. Source of truth for task status: `AI/Registry/state.json` (4
 
 ## Next, in order
 
+- [x] **Playable English build (2026-12-18, DR-0014):** English by default; Play opens a level page with all 20 levels open and a best result per level; free driving anywhere in the city with collisions, reverse, L for back to the road, minimap and arrow. Automated tests and a silent walkthrough of the build only; nobody has played it by hand.
+- [ ] **Open from it:** level time limits still assume the route; trees, lamps, benches, fences and stop shelters are not solid; a gamepad has no back-to-road button; network clients have no minimap.
 - [x] **Ragdoll on `main`:** 12 of 12 PhysX tests pass since the bone spin is capped at 7 rad/s (joint overshoot 42 to 5.7 degrees; the foot no longer sinks). PR 2 is superseded, still open.
 - [ ] **Ragdoll, still to do:** use it in the game (a fall that knocks a passenger or crew member over), replicate it, test it inside the bus and against other players, measure it in the player build. Hard-hit result is MEASURED on PGS only.
 - [x] **First playable scene:** `Assets/Scenes/Demo.unity`, driver only.

@@ -37,6 +37,7 @@ namespace TerribleTransit.CityGen
         /// <summary>Ink width of one line in metres.</summary>
         public static float Width(string text, float capHeight)
         {
+            text = CityText.Show(text);
             if (string.IsNullOrEmpty(text)) return 0f;
             float units = 0f;
             for (int i = 0; i < text.Length; i++) units += (text[i] == ' ' ? SpaceUnits : Of(text[i]).Width) + (i + 1 < text.Length ? Gap : 0f);
@@ -54,6 +55,7 @@ namespace TerribleTransit.CityGen
         public static void Draw(MeshData m, string text, in Face f, float u, float v, float capHeight, int color,
                                 float proud, int surface = Surface.Plastic)
         {
+            text = CityText.Show(text);
             if (string.IsNullOrEmpty(text)) return;
             float s = capHeight * Unit, h = s * 0.5f, x = u;
             foreach (char c in text)
@@ -92,6 +94,7 @@ namespace TerribleTransit.CityGen
         /// <summary>Widest reach of a styled line, ink and lean included.</summary>
         public static float Width(string text, float capHeight, in LetterStyle style)
         {
+            text = CityText.Show(text);
             if (string.IsNullOrEmpty(text)) return 0f;
             float unit = capHeight * Unit;
             return Width(text, capHeight) + (text.Length - 1) * style.Tracking * unit + style.Bold * unit
@@ -102,6 +105,7 @@ namespace TerribleTransit.CityGen
         public static void DrawCentred(MeshData m, string text, in Face f, float uc, float vMiddle, float capHeight, float maxWidth,
                                        int color, float proud, in LetterStyle style)
         {
+            text = CityText.Show(text);
             if (string.IsNullOrEmpty(text)) return;
             float wide = Width(text, capHeight, style);
             if (wide > maxWidth) { capHeight *= maxWidth / wide; wide = maxWidth; }

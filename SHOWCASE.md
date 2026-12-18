@@ -8,6 +8,8 @@ A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone 
 
 *Captured by the automated test from the demo scene.*
 
+> **2026-12-18:** the built game starts in English, lets you pick any of the 20 levels and lets you drive anywhere in the city (L puts the bus back on the road). The description below is older.
+
 ## Play the demo
 
 Stop within 12 m of a bus stop: the doors open, people get off and board one at a time, and their fares are collected. The bus cannot move until the doors are closed. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The roof is taken off the bus so you can see inside, and put back when you stand on it or look from your own eyes.

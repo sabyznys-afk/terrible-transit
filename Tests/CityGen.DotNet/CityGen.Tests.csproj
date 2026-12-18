@@ -10,6 +10,19 @@
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
     <Compile Include="../../Game/Assets/Routes/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/CityGen/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/FreeRoam.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusFreeRoam.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusRouteFollower.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/HandlingProfiles.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/DriveTrain.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/Tests/EditMode/FreeRoamTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/FreeRoamCity.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/CityGround.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/SmokeDriver.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/StationCore.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/DriverInputAdapter.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/DrivingController.cs" />
     <Compile Include="*.cs" />
   </ItemGroup>
   <ItemGroup>

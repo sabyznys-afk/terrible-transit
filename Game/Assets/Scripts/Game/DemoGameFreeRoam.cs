@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using TerribleTransit.Contracts;
+using TerribleTransit.Sim;
+using TerribleTransit.Stations;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// Free driving in the demo scene (host and offline): the bus goes anywhere the city allows, stops are places served from
+    /// any side in any order, the route is a recommendation shown by the arrow and the minimap, and the bus can always be put
+    /// back on the road. A client only sees the pose and the next-stop numbers the host already sends.
+    /// </summary>
+    public sealed partial class DemoGame
+    {
+        /// <summary>On for a played game; automated runs ask for it, like the other live systems. Takes effect with the next bus.</summary>
+        public bool FreeRoam { get; set; }
+        /// <summary>The bus on the road now drives freely.</summary>
+        public bool Roaming => !Replica && Bus != null && Bus.Controller.Bus.FreeRoaming;
+        public RoamWorld RoamWorld { get; private set; }
+        public FreeRoamHud RoamHud { get; private set; }
+        /// <summary>Real metres driven (free driving), else the metres along the route.</summary>
+        public float DrivenMetres => Roaming ? Bus.Controller.Bus.OdometerM : BusDistance;
+
+        /// <summary>The bus's half length is the drawn body's; its half width is a city bus's.</summary>
+        public const float BusHalfWidthM = 1.275f, TerminusWarnM = 40f;
+        GameObject _roamStreet;
+        float _progress;
+        int _seenReturns, _seenAutoReturns;
+        bool _warnedTerminus;
+        GameObject _markers;
+
+        void NewRoam()
+        {
+            _progress = 0f; _seenReturns = _seenAutoReturns = 0; _warnedTerminus = false;
+            _markers = null;                       // they belonged to the old bus world
+            if (!FreeRoam || Replica) { if (RoamHud != null) RoamHud.Show(false); return; }
+            if (RoamWorld == null || _roamStreet != _street)
+            {
+                var road = new List<(float X, float Z)>();
+                foreach (var p in CityWorld.RouteLine(new TerribleTransit.Routes.RouteSource("roam", _roads[_road]))) road.Add(((float)p.X, (float)p.Z));
+                RoamWorld = _city != null ? FreeRoamCity.Build(_city.Plan, road) : FreeRoamCity.Street(road);
+                _roamStreet = _street;
+                if (RoamHud != null) { Destroy(RoamHud.gameObject); RoamHud = null; }
+            }
+            var bus = Bus.Controller.Bus;
+            bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, BusHalfWidthM);
+            Bus.SyncPose();
+
+            var spots = new Float3[_stopDistances.Count];
+            for (int i = 0; i < spots.Length; i++) spots[i] = PointAt(_stopDistances[i]);
+            Shift.StopSpots = spots;
+
+            if (RoamHud == null)
+            {
+                RoamHud = FreeRoamHud.Create(_loc, RoamWorld, _city != null ? _city.Plan : null, transform);
+                ApplyScaleToHudCanvas(RoamHud.Canvas);
+            }
+            RoamHud.SetLine(_route);
+            MakeMarkers(spots);
+        }
+
+        Float3 PointAt(float distance)
+        {
+            for (int c = 0; c < _route.ChunkCount; c++)
+            {
+                float length = _route.GetChunk(c).Value.LengthMeters;
+                if (distance <= length || c == _route.ChunkCount - 1) return _route.Sample(c, Mathf.Clamp01(distance / length)).Position;
+                distance -= length;
+            }
+            return Float3.Zero;
+        }
+
+        // a gold diamond over every stop still open
+        void MakeMarkers(IReadOnlyList<Float3> spots)
+        {
+            _markers = new GameObject("StopMarkers"); _markers.transform.SetParent(_world.transform, false);
+            var gold = new MaterialPropertyBlock(); gold.SetColor("_BaseColor", new Color(1f, 0.72f, 0.1f));
+            foreach (var p in spots)
+            {
+                var mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                DestroyImmediate(mark.GetComponent<Collider>());
+                mark.name = "StopMarker"; mark.transform.SetParent(_markers.transform, false);
+                mark.transform.position = new Vector3(p.X, p.Y + 6f, p.Z);
+                mark.transform.rotation = Quaternion.Euler(45f, 0f, 45f);
+                mark.transform.localScale = Vector3.one * 1.1f;
+                var drawn = mark.GetComponent<Renderer>(); drawn.sharedMaterial = RoadMaterial; drawn.SetPropertyBlock(gold);
+            }
+        }
+
+        // every physics step, before the shift: what the autopilot passes, and how far along the line the shift is
+        void TickRoam()
+        {
+            if (!Roaming) return;
+            var bus = Bus.Controller.Bus;
+            // off the road the nearest point of the line leaps about as the bus rolls: only driving along it passes a stop
+            Shift.AutoAtM = Bus.Controller.PlayerSteering || !bus.OnRoad ? float.NaN : bus.RouteDistanceM;
+            // progress never goes back (a client reads a falling distance as a new leg)
+            if (bus.OnRoad) _progress = Mathf.Max(_progress, bus.RouteDistanceM);
+            if (Shift.DockedStop >= 0 && Shift.Served(Shift.DockedStop)) _progress = Mathf.Max(_progress, Shift.StopDistance(Shift.DockedStop));
+            if (bus.Returns != _seenReturns)
+            {
+                bool byItself = bus.AutoReturns != _seenAutoReturns;
+                _seenReturns = bus.Returns; _seenAutoReturns = bus.AutoReturns;
+                Announce(byItself ? "hud.free.auto_returned" : "hud.free.returned");
+                Bus.SyncPose(); SnapBusVisuals();
+            }
+            WarnAtTerminus();
+        }
+
+        void WarnAtTerminus()
+        {
+            int last = Shift.StopCount - 1;
+            if (Shift.Finished || Shift.Served(last)) return;
+            int open = Shift.StopCount - Shift.DoneCount - 1;
+            var p = Bus.Controller.Bus.Position; var s = Shift.StopSpots[last];
+            float d = Mathf.Sqrt((p.X - s.X) * (p.X - s.X) + (p.Z - s.Z) * (p.Z - s.Z));
+            if (d > TerminusWarnM * 1.5f) _warnedTerminus = false;
+            if (open <= 0 || d > TerminusWarnM || _warnedTerminus) return;
+            _warnedTerminus = true;
+            Notice = string.Format(_loc.T("hud.free.last_stop"), open); _noticeFor = RecoveryNoticeSeconds;
+        }
+
+        // a jump of the bus is not a movement: nothing eases across it or is thrown by it
+        void SnapBusVisuals()
+        {
+            _curPos = _prevPos = Bus.transform.position; _curRot = _prevRot = Bus.transform.rotation;
+            BusVisual.SetPositionAndRotation(_curPos, _curRot);
+            _lastForward = Bus.transform.forward; _seenForward = Bus.transform.forward; _seenPos = _curPos; _seenVLat = 0f; _seenYawRate = 0f; _yawRate = 0f;
+            Crowd?.Physics?.Snap(Bus.transform.position, Bus.transform.rotation);
+        }
+
+        /// <summary>The "back to the road" action (host and offline).</summary>
+        public void ReturnToRoad()
+        {
+            if (!Roaming || LevelOver) return;
+            Bus.Controller.Bus.BackToRoad();
+        }
+
+        // what the arrow, the route panel and a client's HUD point at
+        void FillRoamView()
+        {
+            if (!Roaming) return;
+            var bus = Bus.Controller.Bus;
+            int target = Shift.TargetStop(bus.Position);
+            View.NextStop = target;
+            View.NextStopWaiting = target >= 0 ? Shift.Waiting(target).Count : 0;
+            View.NextStopDistance = target < 0 ? 0f : Vector2.Distance(new Vector2(bus.Position.X, bus.Position.Z), new Vector2(Shift.StopSpots[target].X, Shift.StopSpots[target].Z));
+        }
+
+        void UpdateRoamHud()
+        {
+            if (RoamHud == null) return;
+            bool roaming = Roaming;
+            bool show = roaming && !OnTitle && (Menu == null || !Menu.Open) && !Shift.Finished && !LevelOver;
+            RoamHud.Show(show);
+            if (roaming && _markers != null)
+                for (int i = 0; i < Shift.StopCount && i < _markers.transform.childCount; i++)
+                    _markers.transform.GetChild(i).gameObject.SetActive(!Shift.Served(i));
+            RoamHud.KeysShown = !(TidyHud && (StartHintShown || ShiftHud.HelpShown));
+            if (show) RoamHud.Render(Shift, View, BusVisual, Camera);
+        }
+    }
+}

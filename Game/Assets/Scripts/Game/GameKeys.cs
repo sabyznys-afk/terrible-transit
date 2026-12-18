@@ -77,7 +77,8 @@ namespace TerribleTransit.Game
     {
         public const string StationAction = "station.action", StationSecond = "station.second", Seat = "station.seat",
             Grab = "bag.grab", Throw = "bag.throw", Pa = "station.pa", Genre = "station.genre", Rest = "station.rest",
-            Help = "hud.help", Ping = "hud.ping", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch";
+            Help = "hud.help", Ping = "hud.ping", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch",
+            BackToRoad = "drive.back_to_road";
         public const string WalkForward = "walk.forward", WalkBack = "walk.back", WalkLeft = "walk.left", WalkRight = "walk.right",
             Throttle = "drive.throttle", Brake = "drive.brake", SteerLeft = "drive.left", SteerRight = "drive.right",
             NextStation = "station.next", Restart = "shift.restart", MenuOpen = "menu.open",
@@ -88,7 +89,7 @@ namespace TerribleTransit.Game
         /// <summary>Every bindable action, in the order the Controls screen lists them.</summary>
         public static readonly string[] Actions =
         {
-            StationAction, StationSecond, Seat, Grab, Throw, Pa, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch,
+            StationAction, StationSecond, Seat, Grab, Throw, Pa, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch, BackToRoad,
             Throttle, Brake, SteerLeft, SteerRight, WalkForward, WalkBack, WalkLeft, WalkRight,
             "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8",
             NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack, Ping
@@ -113,6 +114,7 @@ namespace TerribleTransit.Game
             { ShiftUp, new Pair(KeyCode.X, KeyCode.None) },
             { ShiftDown, new Pair(KeyCode.Z, KeyCode.None) },
             { Clutch, new Pair(KeyCode.LeftShift, KeyCode.None) },
+            { BackToRoad, new Pair(KeyCode.L, KeyCode.None) },
             { Throttle, new Pair(KeyCode.W, KeyCode.UpArrow) },
             { Brake, new Pair(KeyCode.S, KeyCode.DownArrow) },
             { SteerLeft, new Pair(KeyCode.A, KeyCode.LeftArrow) },
@@ -298,6 +300,10 @@ namespace TerribleTransit.Game
             var next = b.Get(NextStation);
             if (next.Primary == DefaultOf(NextStation).Primary && b.UsedBy(next.Primary, NextStation) != null)
             { next.Primary = KeyCode.None; b._map[NextStation] = next; }
+            // so did "back to the road"
+            var home = b.Get(BackToRoad);
+            if (home.Primary == DefaultOf(BackToRoad).Primary && b.UsedBy(home.Primary, BackToRoad) != null)
+            { home.Primary = KeyCode.None; b._map[BackToRoad] = home; }
             if (b.Conflicts().Count > 0) b.ResetToDefaults();
             return b;
         }

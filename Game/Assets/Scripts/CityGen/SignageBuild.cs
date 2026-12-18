@@ -140,7 +140,7 @@ namespace TerribleTransit.CityGen
             m.Panel(front, -r + 0.03f, s.Bottom + 0.03f, r - 0.03f, top - 0.03f, s.Background, Surface.Plastic, Layer * 2);
             m.Panel(back, -r, s.Bottom, r, top, Palette.Steel, Surface.Plastic, Layer);
             if (!near || s.Text == null) return;
-            var lines = s.Text.Split('\n');
+            var lines = CityText.Show(s.Text).Split('\n');
             for (int i = 0; i < lines.Length; i++)
             {
                 float v = top - 0.06f - 0.34f * i - 0.18f;
@@ -166,7 +166,7 @@ namespace TerribleTransit.CityGen
                 BusinessArt.Solid(m, -r, s.Bottom, -0.03f, r, top, 0.01f, Palette.DarkTimber, Surface.Plastic);
                 return;
             }
-            var lines = s.Text.Split('\n');
+            var lines = CityText.Show(s.Text).Split('\n');
             for (int i = 0; i < lines.Length; i++)
             {
                 float high = top - i * WayfinderPitch, low = high - (WayfinderPitch - 0.03f);
@@ -307,7 +307,7 @@ namespace TerribleTransit.CityGen
 
             // The road side carries the stop's name, large.
             StrokeFont.DrawCentred(m, s.Text2, back, 0f, s.Bottom + s.Height * 0.62f, 0.24f, s.Width - 0.14f, s.Background, Layer);
-            var lines = s.Text.Split('\n');
+            var lines = CityText.Show(s.Text).Split('\n');
             StrokeFont.DrawCentred(m, lines[0], back, 0f, s.Bottom + s.Height * 0.26f, 0.17f, s.Width - 0.14f, Palette.Butter, Layer);
             StrokeFont.DrawCentred(m, lines[0], front, 0f, top - 0.12f, 0.11f, s.Width - 0.1f, s.Background, Layer);
 
@@ -358,7 +358,7 @@ namespace TerribleTransit.CityGen
                     Disc(m, f, 0f, motif, 0.3f, 10, scheme == 1 ? Palette.DustyBlue : Palette.Ochre, Layer * 2);
                     Disc(m, f, 0f, motif, 0.15f, 8, scheme == 1 ? Palette.Terracotta : ink, Layer * 3);
                 }
-                var lines = text.Split('\n');
+                var lines = CityText.Show(text).Split('\n');
                 for (int i = 0; i < lines.Length; i++)
                     StrokeFont.DrawCentred(m, lines[i], f, 0f, top - 0.26f - i * 0.25f, i == 0 ? 0.17f : 0.13f, s.Width - 0.18f, ink, Layer * 4);
             }

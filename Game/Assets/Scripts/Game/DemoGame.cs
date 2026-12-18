@@ -174,6 +174,9 @@ namespace TerribleTransit.Game
 
         public string Text(string key) => _loc.T(key);
 
+        /// <summary>Command-line switches of the measuring and screenshot runs. -ttSmoke is not one: it drives the game a player gets.</summary>
+        public static bool IsAutomatedArg(string a) => a.StartsWith("-tt") && a != SmokeRun.Switch;
+
         void Start()
         {
             var specs = RouteChunks.Where(t => t != null).OrderBy(t => t.name, System.StringComparer.Ordinal).Select(t => t.text);
@@ -186,15 +189,20 @@ namespace TerribleTransit.Game
 
             Settings = GameSettings.Load();
             FirstPerson = !Settings.ThirdPerson;          // first person is the default for every station; camera.mode 'third' or V gives the chase view
-            KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tt") && a != "-ttWeather")
+            var smoke = SmokeRun.RequestedFolder();
+            KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => IsAutomatedArg(a) && a != "-ttWeather")
                 // a scene added on top of another one is a test run (also in the editor's test runner): no real save there
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
             // the same rule for the live systems: automated runs switch on what they test
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
+            FreeRoam = KeepProgress;                      // a played game drives anywhere; automated runs ask for it
             CrewPlanning = StationHuds = TutorialOn = ProfilePages = KeepProgress;
             MusicCandidates = Settings.MusicCandidates; SoundCandidates = Settings.SoundCandidates;      // A07: the crew planner, the station HUDs, the tutorial and the profile pages are part of a played game, not of the automated runs
             _levelsOn = KeepProgress;                     // levels are how a player plays; automated runs ask for them
-            if (KeepProgress) { Storage = CompanyStorage.ForPlayer(); LoadCompany(); }
+            AllLevelsOpen = DirectStart = KeepProgress;
+            TidyHud = KeepProgress;
+            // the smoke run keeps its company beside its pictures: the player's own save is never touched
+            if (KeepProgress) { Storage = smoke != null ? SmokeRun.Storage(smoke) : CompanyStorage.ForPlayer(); LoadCompany(); }
             _loc = new LocalizationService("en") { Expand = KeyText.Expand };      // key help names the keys bound now
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
             if (StringsMore != null)
@@ -210,6 +218,10 @@ namespace TerribleTransit.Game
             CrewWorld = new CrewWorld(CrewLayoutJson.Parse(BusLayoutData.text));
             _own = new OwnWalk(CrewWorld);
             FindStops();
+            // the painted words of the city follow the language: English, except for a player who chose Czech
+            if (KeepProgress) TerribleTransit.CityGen.CityText.English = Settings.EffectiveLanguage != "cs";
+            // numbers are written as the English text around them expects, whatever the system's region is
+            if (KeepProgress) System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
             BuildStreet(_route, _stopDistances);
 
             var cam = new GameObject("ChaseCamera", typeof(Camera), typeof(AudioListener)); Camera = cam.GetComponent<Camera>(); Camera.farClipPlane = FarPlaneM;
@@ -224,7 +236,7 @@ namespace TerribleTransit.Game
 
             Hud = DriverHudView.Create(_loc);
             Hud.Compact = true;      // the shift panels show the next stop
-            ShiftHud = ShiftHud.Create(_loc); ShiftHud.BackDriverHud(Hud);
+            ShiftHud = ShiftHud.Create(_loc); ShiftHud.BackDriverHud(Hud); ShiftHud.ShowHelp(!TidyHud);
             Audio = GameAudio.Create(transform); Audio.Apply(Settings);
             Captions = CaptionHud.Create(key => _loc.T(key), DriverHudView.Reference); Captions.transform.SetParent(transform, false);
             Captions.Captions.Enabled = Settings.Captions;
@@ -240,6 +252,7 @@ namespace TerribleTransit.Game
             if (depotShots != null) { var rig = gameObject.AddComponent<DepotShots>(); rig.Game = this; rig.Folder = depotShots; }
             var report = PerfProbe.RequestedReport();
             if (report != null) { var probe = gameObject.AddComponent<PerfProbe>(); probe.Game = this; probe.ReportPath = report; }
+            if (smoke != null) { var run = gameObject.AddComponent<SmokeRun>(); run.Game = this; run.Folder = smoke; }
         }
 
         /// <summary>(Re)creates the bus at the route start with this player at the wheel. Tests pass their own input service.</summary>
@@ -269,6 +282,7 @@ namespace TerribleTransit.Game
             Shift = NewShift(); Lurch = 0f; _speed = 0f; View = new ShiftView();
             Events = new ShiftEvents(ShiftSeed, _stopDistances, Run != null ? Run.Rules.Spec.HazardIntensity : -1f); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
             NewShiftSystems();
+            NewRoam();
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, Me, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             Cockpit.Interact(Me);
@@ -444,6 +458,7 @@ namespace TerribleTransit.Game
             get
             {
                 if (Replica) return View.BusDistance;
+                if (Roaming) return _progress;
                 var b = Bus.Controller.Bus; float d = 0f;
                 for (int c = 0; c < b.RouteChunk; c++) d += _route.GetChunk(c).Value.LengthMeters;
                 return d + b.RouteT * _route.GetChunk(b.RouteChunk).Value.LengthMeters;
@@ -467,6 +482,7 @@ namespace TerribleTransit.Game
             Shift.MechanicManned = MechanicStation.IsManned; Shift.EntertainerManned = EntertainerStation.IsManned;
             Shift.NavigatorManned = NavigatorStation.IsManned; Shift.RoofManned = RoofStation.IsManned; Shift.SupervisorManned = SupervisorStation.IsManned;
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
+            TickRoam();
             foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
@@ -589,6 +605,7 @@ namespace TerribleTransit.Game
         void FillView()
         {
             View.Read(Shift, BusDistance);
+            FillRoamView();
             if (LevelOver) View.Finished = true;          // a failed level ends short of the terminus; clients are told it is over
             View.BusPosition = Bus.transform.position; View.BusRotation = Bus.transform.rotation;
             View.SpeedKph = Bus.Controller.Bus.SpeedKph; View.Lurch = Lurch; View.Parked = Parked; View.AtEnd = Bus.Controller.Bus.AtEnd;
@@ -924,10 +941,12 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.Genre)) StationExtraAction(ExtraButton.Genre);
                 if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
                 if (keys.Down(KeyBindings.Help)) ShiftHud.ToggleHelp();
+                if (keys.Down(KeyBindings.BackToRoad)) ReturnToRoad();
                 if (keys.Down(KeyBindings.Restart) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();
             }
 
             Follow(Time.deltaTime);
+            TickStartHint(Time.deltaTime);
             UpdatePing(); TickTutorial(Time.deltaTime); TickCandidateAudio(Time.deltaTime);
             _hudTimer -= Time.unscaledDeltaTime;                 // text ten times a second: building strings every frame is waste
             if (_hudTimer > 0f) return;
@@ -1005,6 +1024,7 @@ namespace TerribleTransit.Game
             if (Bus == null) return;
             if (InDepot)
             {
+                RoamHud?.Show(false);
                 // hook for the depot: the audio keeps running (menu/depot bed) while the shift world is put away
                 if (Audio != null && BusVisual != null)
                 {
@@ -1033,7 +1053,7 @@ namespace TerribleTransit.Game
             // TODO(package C hook): once the bus driving behaviour exposes a real steering angle and gear, pass the angle here instead of the yaw-rate estimate in DemoBusArt.Alive and show the gear on the HUD.
             BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
-            BusArt.Roll(View.SpeedKph / 3.6f, Time.deltaTime);
+            BusArt.Roll((Roaming && Bus.Controller.Bus.Reversing ? -View.SpeedKph : View.SpeedKph) / 3.6f, Time.deltaTime);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
             if (Replica) SayBagChangesFromView();
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
@@ -1055,6 +1075,7 @@ namespace TerribleTransit.Game
             _hands?.Tick(eyes && Station == StationId.Driver);
             ApplyLens();
             if (!OnTitle) PlaceCamera(false);
+            UpdateRoamHud();
         }
 
         public const float FirstPersonPitch = 8f, PitchLimit = 70f, DriverYawLimit = 110f, FirstPersonFov = 75f, FirstPersonNear = 0.08f, ChaseFov = 60f, ChaseNear = 0.3f;

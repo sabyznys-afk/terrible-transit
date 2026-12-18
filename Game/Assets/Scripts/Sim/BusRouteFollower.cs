@@ -49,7 +49,7 @@ namespace TerribleTransit.Sim
     /// with curvature feed-forward) drives Clunky Auto/unmanned buses along the centreline through the same steering model.
     /// Pure C#, fixed-step, no randomness: identical inputs give bit-identical state (B02 determinism check).
     /// </summary>
-    public sealed class BusRouteFollower : IBusState
+    public sealed partial class BusRouteFollower : IBusState
     {
         public const float FixedDt = 1f / 60f;
         readonly IRouteSource _route;
@@ -148,6 +148,7 @@ namespace TerribleTransit.Sim
         public void Step(float dt = FixedDt)
         {
             if (!(dt > 0f)) return;
+            if (Roam != null) { StepFree(dt); Tick++; return; }
             float want = float.IsNaN(TargetSpeedMps) ? 0f : Math.Min(Math.Min(MaxSpeedMps, TopSpeedMps), Math.Max(0f, TargetSpeedMps));   // NaN/inf/negative commands are sanitised (found by the chaos monkey)
             float accel = MaxAccelMps2 * Math.Min(1f, Math.Max(0f, float.IsNaN(AccelScale) ? 1f : AccelScale));
             _prevSpeed = _speed;

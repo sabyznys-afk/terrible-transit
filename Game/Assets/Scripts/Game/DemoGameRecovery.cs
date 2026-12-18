@@ -32,19 +32,29 @@ namespace TerribleTransit.Game
 
         void TickRecovery(float dt)
         {
-            if (!RecoveryOn || Replica || Watchdog == null || LevelOver) return;
+            if (!RecoveryOn || Replica || Watchdog == null || LevelOver || StandingByChoice) return;
             float mood = 0f, tired = 0f; int aboard = Shift.Aboard;
             foreach (var a in Shift.Sim.Agents) if (a.State != PassengerState.Alighted) mood += a.Mood;
             foreach (StationId id in ShiftHud.Order) tired = Mathf.Max(tired, Shift.Fatigue(id));
             var input = new RecoveryInput
             {
-                Dt = dt, BusDistanceM = BusDistance, NextStop = Shift.NextStop, Boarded = aboard + Shift.Delivered + Shift.LeftAngry,
+                // free driving: real metres count, and a stop dealt with out of order is progress too
+                Dt = dt, BusDistanceM = DrivenMetres, NextStop = Roaming && !Shift.Finished ? Shift.DoneCount : Shift.NextStop, Boarded = aboard + Shift.Delivered + Shift.LeftAngry,
                 Finished = Shift.Finished, Parked = Parked, DriverManned = !Cockpit.Operator.IsNone, Docked = Shift.DockedStop >= 0,
                 Night = Run != null ? Run.Rules.Spec.Sky == LevelSky.Night : Weather != null && Weather.Look.Night > 0.5f,
                 ActiveEvents = Runner != null ? Runner.Running.Count : 0, AverageMood = aboard > 0 ? mood / aboard : 1f, MaxFatigue = tired
             };
             if (Watchdog.Tick(input, out var order)) CarryOut(order, dt);
         }
+
+        /// <summary>
+        /// Free driving: somebody sits at the wheel of a bus that could go and touches neither pedal. That is looking around, not
+        /// being stuck: the watchdog's clock stands, so it neither takes the seat nor tows. A bus that cannot go is not excused.
+        /// </summary>
+        public bool StandingByChoice =>
+            Roaming && Bus.Controller.PlayerSteering && !Cockpit.Operator.IsNone && !BrokenDown && !Shift.Damage.AnyFailed
+            && Shift.Door.State == DoorState.Closed && !Shift.Door.Stuck && Bus.Controller.Bus.SpeedKph < 1f
+            && Bus.Controller.LastOutput.TargetSpeedMps < 0.1f && !(Bus.Controller.Bus.ReverseInput > 0f);
 
         void CarryOut(in RecoveryOrder order, float dt)
         {
@@ -67,6 +77,7 @@ namespace TerribleTransit.Game
             {
                 Run?.Abandon();         // a tow never passes a level or a contract
                 // every stop left counts as missed, and the shift is over
+                if (Roaming) Shift.EndShift();
                 Shift.Tick(dt, _stopDistances[_stopDistances.Count - 1] + 10f * DemoShift.DockDistanceM, 0f, null);
             }
             Notice = string.Format(_loc.T(RecoveryKey(order)), order.Fine); _noticeFor = RecoveryNoticeSeconds;

@@ -313,21 +313,80 @@ namespace TerribleTransit.Game
             }
         }
 
+        // ---- free driving: stops are places, served from any side and in any order
+        /// <summary>A bus standing within this of a stop's place is at the stop.</summary>
+        public const float DockRadiusM = 12f;
+        /// <summary>The stops' places on the ground, one per stop in route order. Null: stops are distances along the route, passed in order.</summary>
+        public IReadOnlyList<Float3> StopSpots { get; set; }
+        /// <summary>Free driving only: metres along the route while Clunky Auto drives it, NaN while a player does. The autopilot passing a stop misses it.</summary>
+        public float AutoAtM { get; set; } = float.NaN;
+        float _autoWasAt = float.NaN;
+        /// <summary>Stops served or given up.</summary>
+        public int DoneCount { get { int n = 0; foreach (var d in _done) if (d) n++; return n; } }
+
+        /// <summary>The shift is over: every stop still open counts as missed.</summary>
+        public void EndShift() { for (int i = 0; i < _done.Length; i++) if (!_done[i]) { _done[i] = true; Missed++; } }
+
+        float Metres(Float3 at, int stop) { float x = at.X - StopSpots[stop].X, z = at.Z - StopSpots[stop].Z; return (float)Math.Sqrt(x * x + z * z); }
+
+        /// <summary>The stop to head for from here: the nearest one still open, the last stop (it ends the shift) only when nothing else is. -1 when none is.</summary>
+        public int TargetStop(Float3 from)
+        {
+            if (StopSpots == null) return NextStop;
+            int best = -1; float near = float.MaxValue;
+            for (int i = 0; i < _stops.Length - 1; i++)
+            {
+                if (_done[i]) continue;
+                float d = Metres(from, i); if (d < near) { near = d; best = i; }
+            }
+            return best >= 0 ? best : NextStop;
+        }
+
+        // the stop the bus is standing at: the one it is already docked at, else the nearest open one, else the nearest
+        int StopAt(Float3 at)
+        {
+            if (DockedStop >= 0 && Metres(at, DockedStop) <= DockRadiusM) return DockedStop;
+            int best = -1; float near = float.MaxValue;
+            for (int i = 0; i < _stops.Length; i++)
+            {
+                float d = Metres(at, i); if (d > DockRadiusM) continue;
+                if (_done[i]) d += 2f * DockRadiusM;
+                if (d < near) { near = d; best = i; }
+            }
+            return best;
+        }
+
         public void Tick(float dt, float busDistanceM, float speedMps, IBusState bus, bool doorManned = false, bool conductorManned = false)
         {
             if (!(dt > 0f)) return;
 
+            bool places = StopSpots != null && bus != null;
             int docked = -1;
             if (speedMps < DockSpeedMps)
-                for (int i = 0; i < _stops.Length; i++) if (Math.Abs(busDistanceM - _stops[i]) <= DockDistanceM) { docked = i; break; }
+            {
+                if (places) docked = StopAt(bus.Position);
+                else for (int i = 0; i < _stops.Length; i++) if (Math.Abs(busDistanceM - _stops[i]) <= DockDistanceM) { docked = i; break; }
+            }
             if (DockedStop >= 0 && docked != DockedStop)
             {
                 _waiting[DockedStop].AddRange(_pending);   // drove off while they were still outside
                 _pending.Clear();
             }
             DockedStop = docked;
-            for (int i = 0; i < _stops.Length; i++)
-                if (!_done[i] && busDistanceM > _stops[i] + DockDistanceM) { _done[i] = true; Missed++; }
+            if (!places)
+                for (int i = 0; i < _stops.Length; i++)
+                    if (!_done[i] && busDistanceM > _stops[i] + DockDistanceM) { _done[i] = true; Missed++; }
+            if (places && !float.IsNaN(AutoAtM) && !float.IsNaN(_autoWasAt))
+            {
+                for (int i = 0; i < _stops.Length; i++)
+                {
+                    float line = _stops[i] + DockDistanceM;
+                    if (_done[i] || !(_autoWasAt <= line && AutoAtM > line)) continue;
+                    _done[i] = true; Missed++;
+                    if (i == _stops.Length - 1) EndShift();
+                }
+            }
+            _autoWasAt = AutoAtM;
 
             float doorEfficiency = doorManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
             if (!doorManned)
@@ -383,6 +442,7 @@ namespace TerribleTransit.Game
             _done[stop] = true; Supervisor.NewStop();
             if (stop == _stops.Length - 1)
             {
+                if (StopSpots != null) EndShift();        // free driving: the last stop ends the shift, whatever is left is missed
                 var all = new List<int>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) all.Add(a.Id);
                 foreach (var id in all) Sim.Alight(id);
                 Delivered += all.Count; return;

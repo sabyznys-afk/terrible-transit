@@ -126,7 +126,7 @@ namespace TerribleTransit.Game
                 if (!begun.IsOk) { _directorDone = true; Debug.LogError("Event director did not start: " + begun.Detail); return; }
             }
             var acc = b.LocalAcceleration;
-            _eventWorld.SpeedMps = speed; _eventWorld.BusDistanceM = BusDistance;
+            _eventWorld.SpeedMps = speed; _eventWorld.BusDistanceM = DrivenMetres;
             _eventWorld.LurchMps2 = Mathf.Sqrt(acc.X * acc.X + acc.Z * acc.Z);
             Runner.Tick(dt);
         }
@@ -258,6 +258,7 @@ namespace TerribleTransit.Game
             if (!_economyUnreadable) more[EconomyField] = Economy.Write().Replace('\n', SavedBreak);
             if (!_garageUnreadable) more[GarageField] = Shop.Write().Replace('\n', SavedBreak);
             if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
+            if (!_levelsUnreadable && !_bestUnreadable) more[LevelBestField] = Progress.WriteBest();
             AddAchievementFields(more);
             AddProfileFields(more);
             more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);

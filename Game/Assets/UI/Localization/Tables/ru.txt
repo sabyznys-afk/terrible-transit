@@ -918,3 +918,16 @@ hud.st.door.word.opening = opening
 hud.st.door.word.open = open
 hud.st.door.word.closing = closing
 hud.st.door.word.jammed = JAMMED
+hud.free.next = Следующая остановка: {0} м
+hud.free.map_help = Держите [[drive.brake]] стоя: задний ход\n[[drive.back_to_road]]: вернуться на дорогу
+hud.free.returned = Вы снова на дороге.
+hud.free.auto_returned = Автобус застрял или съехал с дороги и был возвращён на неё.
+hud.free.last_stop = Это конечная. Остановка здесь завершит смену, а пропущенными будут считаться остановки: {0}.
+controls.action.drive_back_to_road = Вернуться на дорогу
+# DR-0014 playable English build
+menu.title.depot = Депо
+level.drive = Свободная езда
+level.drive.note = Катайтесь по городу в своём темпе. Без таймера и ограничений.
+level.info.best = Лучший результат: {0} · сердитых пассажиров: {1} · звёзды: {2} из 5
+level.info.tried = Попытка была, уровень не пройден
+hud.start.hint = Езда: [[drive.throttle]] вперёд, [[drive.left]] и [[drive.right]] руль\nЗадний ход: остановитесь и держите [[drive.brake]]\nДвери: на остановке открываются сами\nВстать из-за руля: [[station.seat]]\nВернуться на дорогу: [[drive.back_to_road]]\nМеню: Esc\nВсе клавиши: [[hud.help]]

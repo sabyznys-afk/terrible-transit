@@ -104,7 +104,7 @@ def dep_done(t, tasks): return max((tasks[d]["done"] for d in t["deps"] if d in 
 
 LEVEL_ACCEPT = {   # DR-0009
     "E01": "20 levels tabled and tested; playtest pass aims: about 90-70 % (L1-5), 5 % or less (L16-20)",
-    "E05": "Levels unlock in order, free mode after 20; rank and garage gates as in DR-0009",
+    "E05": "All 20 levels open from the start (owner 2026-12-18, DR-0014), each with its best result, plus free drive; rank and garage gates as in DR-0009",
     "E10": "Playtested level pass rates near the DR-0009 aims",
 }
 def build():
@@ -118,6 +118,7 @@ def build():
     for tid, accept in LEVEL_ACCEPT.items():
         tasks[tid]["accept"] = accept
         tasks[tid]["reasons"].append("L1: acceptance rewritten for the level design (DR-0009)")
+        if tid == "E05": tasks[tid]["reasons"].append("L2: all levels open from the start (DR-0014)")
     # R2: split J07
     old = tasks["J07"]["deps"]
     tasks["J07"]["deps"] = [d for d in old if d not in ("A14", "E10")]

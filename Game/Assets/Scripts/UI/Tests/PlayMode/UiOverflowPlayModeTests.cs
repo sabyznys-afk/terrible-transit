@@ -141,6 +141,12 @@ namespace TerribleTransit.UI.PlayModeTests
             game.Menu.Reshape(); yield return null;
             flow.ShowFromSession(Screen.Levels); yield return null; yield return null;
             yield return CheckPage(language + "/levels", Screen.Levels);
+            // DR-0014: every level open, one with a best result, and the free drive row
+            game.AllLevelsOpen = true; game.Progress.ReadBest("1;15:3599:99:5"); game.Menu.Reshape(); yield return null;
+            flow.ShowFromSession(Screen.Levels); yield return null; yield return null;
+            yield return CheckPage(language + "/levels open", Screen.Levels);
+            game.AllLevelsOpen = false; game.Menu.Reshape(); yield return null;
+            flow.ShowFromSession(Screen.Levels); yield return null; yield return null;
             Assert.IsTrue(flow.Navigator.SetFocus("level.contracts").IsOk);
             yield return MenuDrive.Press(MenuDrive.PadSubmit);
             yield return null;
@@ -184,6 +190,7 @@ namespace TerribleTransit.UI.PlayModeTests
                 if (mode == "contract") Assert.IsTrue(game.SelectContract(0)); else Assert.IsTrue(game.SelectLevel(LevelTable.Count));
                 game.SpawnBus(new Idle());
                 flow.ShowFromSession(Screen.InShift);
+                game.ShowStartHint();                                                   // DR-0014: checked with the other HUD canvases
                 foreach (var station in ShiftHud.Order)
                 {
                     game.TakeStationFor(game.Me, station);

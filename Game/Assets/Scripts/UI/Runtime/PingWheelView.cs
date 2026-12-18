@@ -12,7 +12,7 @@ namespace TerribleTransit.UI.Runtime
     {
         public Canvas Canvas { get; private set; }
         public PingWheelModel Model { get; private set; }
-        RectTransform _root; GameObject _wheel; Func<string, string> _t; int _shown = -2;
+        RectTransform _root; GameObject _wheel; Func<string, string> _t; int _shown = int.MinValue;      // never equal to a state, so the first Refresh hides a closed wheel
         readonly Text[] _labels = new Text[PingWheelModel.Sectors]; readonly Image[] _marks = new Image[PingWheelModel.Sectors];
 
         public static PingWheelView Create(PingWheelModel model, Func<string, string> translate, Transform parent = null, bool overlay = true)

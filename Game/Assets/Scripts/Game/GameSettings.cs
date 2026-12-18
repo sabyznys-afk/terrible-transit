@@ -8,7 +8,7 @@ namespace TerribleTransit.Game
         public static readonly float[] UiScales = { 1f, 1.1f, 1.2f };
         const string Prefix = "tt.";
 
-        public string Language = "";          // "" = follow the system
+        public string Language = "";          // "" = English, whatever the system's language is (owner rule, DR-0014)
         public string PlayerName = "";
         public string HostAddress = "127.0.0.1";
         public int UiScale;                   // index into UiScales
@@ -42,7 +42,7 @@ namespace TerribleTransit.Game
         }
 
         public string Name => string.IsNullOrWhiteSpace(PlayerName) ? "Player" : PlayerName.Trim();
-        public string EffectiveLanguage => Language != "" ? Language : Application.systemLanguage == SystemLanguage.Czech ? "cs" : "en";
+        public string EffectiveLanguage => Language != "" ? Language : "en";
 
         public static GameSettings Load() => new GameSettings
         {

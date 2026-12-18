@@ -60,7 +60,7 @@ namespace TerribleTransit.Game
                 .Set(FactId.CrewSize, Net != null && Net.Session != null ? Mathf.Clamp(Net.Session.Players.Count, 1, 8) : 1)
                 .Set(FactId.CashBalance, Economy.Get(Currency.Cash)).Set(FactId.Rank, Economy.Rank)
                 .Set(FactId.StageReached, EffectiveStage);
-            if (LevelsOn || level) b.Set(FactId.LevelsPassed, Progress.HighestPassed).Set(FactId.FreeModeUnlocked, Progress.FreeModeUnlocked ? 1 : 0);
+            if (LevelsOn || level) b.Set(FactId.LevelsPassed, Progress.PassedCount).Set(FactId.FreeModeUnlocked, Progress.FreeModeUnlocked ? 1 : 0);
             Achievements.Consume(b);
         }
 

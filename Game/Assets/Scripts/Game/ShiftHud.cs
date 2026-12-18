@@ -25,7 +25,8 @@ namespace TerribleTransit.Game
         Text _summaryTitle;
         Image _plate, _plateGlyph, _ring, _ringBack;
         GameObject _alertPanel, _summaryPanel, _helpPanel, _ringRoot;
-        const float AlertWidth = 640f;
+        const float AlertWidth = 640f, AlertMaxHeight = 210f;          // the tallest alert box still ends above the middle of the windscreen
+        const float Margin = 64f, RouteWidth = 380f, CrewWidth = 264f, PanelGap = 12f;
         RectTransform _alertRect;
         readonly Text[] _crewState = new Text[8], _crewName = new Text[8]; readonly Image[] _crewMark = new Image[8], _crewRow = new Image[8];
         // cards behind the driver HUD lines (that view lives in the Stations assembly and draws bare text)
@@ -84,8 +85,8 @@ namespace TerribleTransit.Game
 
         void Build(RectTransform root)
         {
-            const float mx = 64f, my = 40f;          // 5 % safe margin at the 1280x800 reference
-            var route = Box(root, "Route", new Vector2(0, 1), new Vector2(mx, -my), new Vector2(380, 112), true);
+            const float mx = Margin, my = 40f;          // 5 % safe margin at the 1280x800 reference
+            var route = Box(root, "Route", new Vector2(0, 1), new Vector2(mx, -my), new Vector2(RouteWidth, 112), true);
             var pin = UiStyle.Glyph(route, 5, new Vector2(14, -12), 30f, UiTokens.Accent).rectTransform;
             pin.anchorMin = pin.anchorMax = pin.pivot = new Vector2(0, 1); pin.anchoredPosition = new Vector2(14, -14);
             _route = Line(route, 52, -10, 316, 30, 22, UiTokens.Text); _route.resizeTextMinSize = 14;       // the longest translations (ru) need it
@@ -94,7 +95,7 @@ namespace TerribleTransit.Game
             _routeBox = route;
             _level = Line(route, 14, -106, 352, 24, 17, UiTokens.Text); _limits = Line(route, 14, -132, 352, 24, 17, UiTokens.TextMuted);
 
-            var crew = Box(root, "Crew", new Vector2(1, 1), new Vector2(-mx, -my), new Vector2(264, 8 * 25 + 16), true);
+            var crew = Box(root, "Crew", new Vector2(1, 1), new Vector2(-mx, -my), new Vector2(CrewWidth, 8 * 25 + 16), true);
             for (int i = 0; i < 8; i++)
             {
                 var row = UiStyle.Card(crew, "Row" + i, new Vector2(0, 1), new Vector2(5, -7 - i * 25), new Vector2(254, 24), 0xFFFFFFFF, UiStyle.RadiusSmall);
@@ -121,8 +122,8 @@ namespace TerribleTransit.Game
             _ringBack = Fill(rr, Donut(), new Color(1f, 1f, 1f, 0.15f));
             _ring = Fill(rr, Donut(), Tok(Good)); _ring.type = Image.Type.Filled; _ring.fillMethod = Image.FillMethod.Radial360; _ring.fillOrigin = (int)Image.Origin360.Top;
 
-            _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, my + 112), new Vector2(430, 210)).gameObject;
-            _help = Line((RectTransform)_helpPanel.transform, 12, -8, 406, 196, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
+            _helpPanel = Box(root, "Help", new Vector2(1, 0), new Vector2(-mx, 176), new Vector2(360, 200)).gameObject;
+            _help = Line((RectTransform)_helpPanel.transform, 12, -7, 336, 186, 15, UiTokens.TextMuted); _help.alignment = TextAnchor.UpperRight;
 
             // results card: an accent header with the title, the tally below
             var summary = Box(root, "Summary", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(640, 500), false, UiStyle.RadiusLarge);
@@ -144,7 +145,7 @@ namespace TerribleTransit.Game
             Canvas.sortingOrder = -10;           // this canvas is drawn first, so these cards lie behind the HUD's own text
             var root = (RectTransform)Canvas.transform;
             _speedCard = UiStyle.Card(root, "SpeedCard", new Vector2(0, 0), new Vector2(18, 18), new Vector2(320, 120), Panel, UiStyle.RadiusMedium);
-            _warnCard = UiStyle.Card(root, "WarnCard", new Vector2(0.5f, 1), new Vector2(0, -92), new Vector2(380, 52), Panel, UiStyle.RadiusMedium);
+            _warnCard = UiStyle.Card(root, "WarnCard", new Vector2(1, 0), new Vector2(-18, 18), new Vector2(296, 64), Panel, UiStyle.RadiusMedium);
             _speedCard.SetAsFirstSibling(); _warnCard.SetAsFirstSibling(); _warnCard.gameObject.SetActive(false);
         }
 
@@ -155,13 +156,15 @@ namespace TerribleTransit.Game
             _speedCard.gameObject.SetActive(_driverHud.gameObject.activeSelf);       // only while driving
             int lines = 0; for (int i = 4; i < 7 && i < e.Count; i++) if (e[i].Text.gameObject.activeSelf && !e[i].Current.IsEmpty) lines++;
             _warnCard.gameObject.SetActive(lines > 0 && _driverHud.gameObject.activeSelf);
-            if (lines > 0) _warnCard.sizeDelta = new Vector2(380, 12 + 44 * lines);
+            if (lines > 0) _warnCard.sizeDelta = new Vector2(296, 12 + DriverHudView.CompactWarningStep * lines);
         }
 
         /// <summary>After a language change; everything else is rewritten by the next Render.</summary>
         public void Relabel() { for (int i = 0; i < 8; i++) _crewName[i].text = _loc.T("hud.role." + Keys[i]); }
 
         public void ToggleHelp() => _helpPanel.SetActive(!_helpPanel.activeSelf);
+        public void ShowHelp(bool on) => _helpPanel.SetActive(on);
+        public bool HelpShown => _helpPanel.activeSelf;
 
         /// <summary>Redraw. you: the station you man or null. names: player names by id (empty offline).</summary>
         public void Render(ShiftView v, PlayerId me, StationId? you, IReadOnlyDictionary<ulong, string> names, int capacity, float doorOpen, string help)
@@ -194,7 +197,7 @@ namespace TerribleTransit.Game
             bool level = LevelLine.Length > 0;
             _level.gameObject.SetActive(level); _limits.gameObject.SetActive(level);
             Set(_level, LevelLine); Set(_limits, LevelLimits);
-            _routeBox.sizeDelta = new Vector2(380, level ? 164 : 112);
+            _routeBox.sizeDelta = new Vector2(RouteWidth, level ? 164 : 112);
             ((RectTransform)_boardPanel.transform).anchoredPosition = new Vector2(64f, level ? -216f : -164f);
             var shadow = _routeBox.parent.Find("RouteShadow") as RectTransform;
             if (shadow != null) shadow.sizeDelta = _routeBox.sizeDelta + new Vector2(28f, 28f);
@@ -203,17 +206,18 @@ namespace TerribleTransit.Game
             if (alerts.Count > 0)
             {
                 Set(_alerts, "▲ " + string.Join("\n▲ ", alerts));
+                // between the route panel and the crew list, never over either of them
+                float canvas = ((RectTransform)Canvas.transform).rect.width;
+                float left = Margin + RouteWidth + PanelGap, right = canvas - Margin - CrewWidth - PanelGap, width = Mathf.Min(AlertWidth, right - left);
                 // wide enough for the longest orders on one line; whatever still wraps gets the height for its lines at the full size
-                var r = _alerts.rectTransform; r.sizeDelta = new Vector2(AlertWidth - 24f, 26 * alerts.Count);
-                var generation = _alerts.GetGenerationSettings(new Vector2(AlertWidth - 24f, 0f));
+                var r = _alerts.rectTransform; r.sizeDelta = new Vector2(width - 24f, 26 * alerts.Count);
+                var generation = _alerts.GetGenerationSettings(new Vector2(width - 24f, 0f));
                 generation.resizeTextForBestFit = false; generation.fontSize = 19;
                 float wanted = _alerts.cachedTextGeneratorForLayout.GetPreferredHeight(_alerts.text, generation) / _alerts.pixelsPerUnit;
-                float height = Mathf.Max(26f * alerts.Count, Mathf.Ceil(wanted) + 2f);
-                r.sizeDelta = new Vector2(AlertWidth - 24f, height);
-                _alertRect.sizeDelta = new Vector2(AlertWidth, 14f + height - 2f * alerts.Count);
-                // on a narrow canvas (large interface size) the top row is full: the alerts drop under it
-                bool wide = ((RectTransform)Canvas.transform).rect.width >= 1224f;
-                _alertRect.anchoredPosition = new Vector2(0f, wide ? -40f : -160f);
+                float height = Mathf.Min(Mathf.Max(26f * alerts.Count, Mathf.Ceil(wanted) + 2f), AlertMaxHeight - 14f);       // beyond that the text shrinks
+                r.sizeDelta = new Vector2(width - 24f, height);
+                _alertRect.sizeDelta = new Vector2(width, Mathf.Min(AlertMaxHeight, height + 14f));
+                _alertRect.anchoredPosition = new Vector2((left + right - canvas) * 0.5f, -40f);
             }
             SyncDriverCards();
 

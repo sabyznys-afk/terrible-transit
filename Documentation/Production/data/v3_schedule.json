@@ -1036,7 +1036,7 @@
    "start": 5,
    "done": 12,
    "output": "Progression module",
-   "accept": "Levels unlock in order, free mode after 20; rank and garage gates as in DR-0009",
+   "accept": "All 20 levels open from the start (owner 2026-12-18, DR-0014), each with its best result, plus free drive; rank and garage gates as in DR-0009",
    "verify": "Table-driven tests",
    "integ": "Implements IEconomyService/ISaveService; golden save fixtures updated",
    "start_txt": "D5 Mon 14 Dec",
@@ -1046,7 +1046,8 @@
    "kind": "auto",
    "new": false,
    "reasons": [
-    "L1: acceptance rewritten for the level design (DR-0009)"
+    "L1: acceptance rewritten for the level design (DR-0009)",
+    "L2: all levels open from the start (DR-0014)"
    ],
    "feature": null,
    "float": 16
