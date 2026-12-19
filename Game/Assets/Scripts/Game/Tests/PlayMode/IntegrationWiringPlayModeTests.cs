@@ -265,6 +265,7 @@ namespace TerribleTransit.Game.PlayModeTests
         [UnityTest] public IEnumerator Vfx_Tell_Spawns_For_A_Running_Event_And_Goes_With_It()
         {
             yield return Load();
+            _game.VfxPrefabs = new GameObject[0];
             Assert.IsFalse(_game.VfxTells, "no prefabs, no tells");
             var fake = new GameObject("vfx_evt_fog_bank_tell"); new GameObject("anchor.bus_front").transform.SetParent(fake.transform);
             _game.VfxPrefabs = new[] { fake };
@@ -285,6 +286,21 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.DoesNotThrow(() => _game.Runner.ForceStart("fog_bank"));
             Assert.AreEqual(0, _game.ActiveTellEffects);
             UnityEngine.Object.Destroy(fake);
+        }
+
+        [UnityTest] public IEnumerator Vfx_Every_Event_Spawns_Its_Built_Tell_And_Removes_It_When_The_Event_Ends()
+        {
+            yield return Load();                                      // the prefabs come from the Demo scene itself, as in a build
+            Assert.IsTrue(_game.VfxTells, "the scene carries the tell prefabs");
+            _game.Runner.AbortAll();
+            foreach (var spec in TerribleTransit.Events.EventCatalog.All())
+            {
+                Assert.IsNotNull(_game.Runner.ForceStart(spec.Id), spec.Id);
+                Assert.AreEqual(spec.TellVfxId, _game.LastTellEffect);
+                Assert.AreEqual(1, _game.ActiveTellEffects, spec.Id + " spawned no tell");
+                _game.Runner.AbortAll();
+                Assert.AreEqual(0, _game.ActiveTellEffects, spec.Id + " left its tell behind");
+            }
         }
 
         // ------------------------------------------------------------ audio candidates

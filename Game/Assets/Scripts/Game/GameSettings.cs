@@ -13,6 +13,10 @@ namespace TerribleTransit.Game
         public string HostAddress = "127.0.0.1";
         public int UiScale;                   // index into UiScales
         public bool SteadyCamera;             // the camera does not lag behind the bus
+        /// <summary>F05: the pad's two sticks trade places. Off by default (PlayerPrefs "tt.swapSticks").</summary>
+        public bool SwapSticks;
+        /// <summary>F05: looking up and down is turned round (mouse and pad). Off by default (PlayerPrefs "tt.invertLook").</summary>
+        public bool InvertLook;
         public const string CameraFirst = "first", CameraThird = "third";
         /// <summary>Setting camera.mode: "first" (default, through your own eyes) or "third" (the chase view behind the bus).</summary>
         public string CameraMode = CameraFirst;
@@ -55,6 +59,8 @@ namespace TerribleTransit.Game
             VSync = PlayerPrefs.GetInt(Prefix + "vsync", 1) == 1,
             Fullscreen = PlayerPrefs.GetInt(Prefix + "fullscreen", 1) == 1,
             Captions = PlayerPrefs.GetInt(Prefix + "captions", 0) == 1,
+            SwapSticks = PlayerPrefs.GetInt(Prefix + "swapSticks", 0) == 1,
+            InvertLook = PlayerPrefs.GetInt(Prefix + "invertLook", 0) == 1,
             MusicCandidates = PlayerPrefs.GetInt(Prefix + "musicCandidates", 0) == 1,
             SoundCandidates = PlayerPrefs.GetInt(Prefix + "soundCandidates", 0) == 1,
             Bindings = KeyBindings.Parse(PlayerPrefs.GetString(Prefix + "bindings", "")),
@@ -63,12 +69,18 @@ namespace TerribleTransit.Game
         GameSettings WithVolumes()
         {
             KeyBindings.Active = Bindings;
+            ApplyControls();
             for (int i = 0; i < Volumes.Length; i++) Volumes[i] = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "volume" + i, Volumes[i]), 0, VolumeSteps);
             return this;
         }
 
+        /// <summary>Hands the stick settings to the code that reads the pad.</summary>
+        public void ApplyControls() { PlayerAxes.SwapSticks = SwapSticks; PlayerAxes.InvertLook = InvertLook; }
+
         public void Save()
         {
+            PlayerPrefs.SetInt(Prefix + "swapSticks", SwapSticks ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "invertLook", InvertLook ? 1 : 0);
             PlayerPrefs.SetString(Prefix + "language", Language);
             PlayerPrefs.SetString(Prefix + "name", PlayerName);
             PlayerPrefs.SetString(Prefix + "address", HostAddress);

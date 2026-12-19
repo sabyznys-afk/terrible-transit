@@ -126,6 +126,8 @@ namespace TerribleTransit.Game
                 MenuFlow.A("camera", "menu.settings.steady_camera", () => Change(() => s.SteadyCamera = !s.SteadyCamera)),
                 MenuFlow.A("cameramode", "menu.settings.camera_mode", () => Change(() => { s.CameraMode = s.ThirdPerson ? GameSettings.CameraFirst : GameSettings.CameraThird; _game.ApplyCameraSetting(); })),
                 MenuFlow.A("captions", "menu.settings.captions", () => Change(() => s.Captions = !s.Captions)),
+                MenuFlow.A("swapsticks", "menu.settings.swap_sticks", () => Change(() => { s.SwapSticks = !s.SwapSticks; s.ApplyControls(); })),
+                MenuFlow.A("invertlook", "menu.settings.invert_look", () => Change(() => { s.InvertLook = !s.InvertLook; s.ApplyControls(); })),
                 MenuFlow.Bk("back", "menu.common.back"));
             // F05 Controls: one row per bindable action (Confirm, then press the new key), reset to defaults, back
             var binds = new List<MenuFlow.Item>();
@@ -1023,6 +1025,8 @@ namespace TerribleTransit.Game
                 case "camera": return label + ": " + OnOff(s.SteadyCamera);
                 case "cameramode": return label + ": " + T(s.ThirdPerson ? "menu.settings.camera_third" : "menu.settings.camera_first");
                 case "captions": return label + ": " + OnOff(s.Captions);
+                case "swapsticks": return label + ": " + OnOff(s.SwapSticks);
+                case "invertlook": return label + ": " + OnOff(s.InvertLook);
                 case "musiccand": return label + ": " + OnOff(s.MusicCandidates);
                 case "soundcand": return label + ": " + OnOff(s.SoundCandidates);
                 case string x when x.StartsWith("slot."): return label + ": " + CosmeticName(_game.Loadout?.Worn((TerribleTransit.Cosmetics.CosmeticSlot)int.Parse(x.Substring(5))));

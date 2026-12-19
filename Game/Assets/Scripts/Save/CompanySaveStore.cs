@@ -94,19 +94,20 @@ namespace TerribleTransit.Save
             return SaveStatus.Saved;
         }
 
-        // File.Move(source, target, overwrite) is .NET Core 3.0+ and not in Unity's netstandard 2.1 surface, so it is looked up at run time
-        // (present under .NET 8, which the process-kill test uses). Without it the fallback is File.Replace, which is atomic in
-        // content but on Windows has a short gap with no target file; that gap is what the kill test found. Open item for a Unity run.
-        static readonly System.Reflection.MethodInfo MoveOverwrite = typeof(File).GetMethod("Move", new[] { typeof(string), typeof(string), typeof(bool) });
+        // One replacing rename. On Windows (the shipped platform) MoveFileExW is called directly, so the game under Unity and the
+        // process-kill test under .NET 8 run the same call: Unity's runtime has no File.Move(source, target, overwrite), and
+        // File.Replace has a gap with no target file. Elsewhere rename(2) replaces in one step (File.Replace uses it there).
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+        static extern bool MoveFileExW(string existing, string replacement, int flags);
+        const int ReplaceExisting = 0x1, WriteThrough = 0x8;
+
         static void MoveOver(string source, string target)
         {
-            if (MoveOverwrite != null)
+            if (Environment.OSVersion.Platform == PlatformID.Win32NT)
             {
-                // Invoke wraps a failure in TargetInvocationException; unwrap so callers see the same IOException as a direct call.
-                try { MoveOverwrite.Invoke(null, new object[] { source, target, true }); }
-                catch (System.Reflection.TargetInvocationException e) when (e.InnerException != null)
-                { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw(); }
-                return;
+                if (MoveFileExW(Path.GetFullPath(source), Path.GetFullPath(target), ReplaceExisting | WriteThrough)) return;
+                int error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+                throw new IOException("could not move " + Path.GetFileName(source) + " over " + Path.GetFileName(target) + " (Windows error " + error + ")");
             }
             if (File.Exists(target)) File.Replace(source, target, null); else File.Move(source, target);
         }

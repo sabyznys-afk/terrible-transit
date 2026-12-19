@@ -302,6 +302,8 @@ hud.map.title = MAPA TRASY
 hud.map.node = Zastávka {0}: {1} m
 # --- W7-access-i18n-validate (F05 controls and captions)
 menu.settings.captions = Titulky
+menu.settings.swap_sticks = Prohodit páčky ovladače
+menu.settings.invert_look = Obrátit pohled nahoru a dolů
 controls.action.station_action = Akce stanoviště
 controls.action.station_second = Druhá akce / zamítnout
 controls.action.station_seat = Převzít nebo opustit stanoviště
@@ -322,7 +324,7 @@ controls.none = žádná
 controls.press_key = Stiskni novou klávesu pro: {0}\nEsc zruší.
 controls.conflict = {0} už používá: {1}
 controls.reserved = {0} je vyhrazena pro menu a chůzi
-controls.hint = Vyber akci a stiskni novou klávesu. Tlačítko gamepadu jde do místa pro gamepad. Esc, Enter, šipky a páčky zůstávají.
+controls.hint = Vyber akci a stiskni novou klávesu. Tlačítko ovladače nebo směrový kříž dolů se uloží do pole ovladače. Esc, Enter, šipky a páčky se nemění. Prohození páček najdeš v Přístupnosti.
 caption.door_open = [dveře se se syčením otevírají]
 caption.door_close = [dveře se zavírají]
 caption.fare = [cinkají mince]

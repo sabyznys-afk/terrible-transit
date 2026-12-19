@@ -40,11 +40,23 @@ namespace TerribleTransit.Stations
         {
             DegradedInput = degraded;
             if (bus == null) { SpeedKph = 0; HasNextStop = false; SpeedState = SpeedState.Ok; return; }
-            float kph = Safe(bus.SpeedKph), limKph = Safe(speedLimitMps) * 3.6f;
+            SetSpeed(bus.SpeedKph, bus.HandlingProfileId, speedLimitMps);
+            var d = DistanceToNextStop(bus, route); HasNextStop = d.HasValue; NextStopMeters = d.HasValue ? (int)Math.Round(d.Value) : 0;
+        }
+
+        /// <summary>A client's HUD: only the speed is the host's; the next stop is on the shift panels.</summary>
+        public void UpdateSeen(float speedKph, string profileId, float speedLimitMps)
+        {
+            DegradedInput = false; HasNextStop = false; NextStopMeters = 0;
+            SetSpeed(speedKph, profileId, speedLimitMps);
+        }
+
+        void SetSpeed(float speedKph, string profileId, float speedLimitMps)
+        {
+            float kph = Safe(speedKph), limKph = Safe(speedLimitMps) * 3.6f;
             SpeedKph = (int)Math.Round(kph); SpeedLimitKph = (int)Math.Round(limKph);
             SpeedState = limKph <= 0f ? SpeedState.Ok : kph > limKph + OverLimitToleranceKph ? SpeedState.Over : kph >= limKph * NearLimitFraction ? SpeedState.Near : SpeedState.Ok;
-            ProfileKey = string.IsNullOrEmpty(bus.HandlingProfileId) ? "hud.driver.profile.unknown" : "hud.driver.profile." + bus.HandlingProfileId;
-            var d = DistanceToNextStop(bus, route); HasNextStop = d.HasValue; NextStopMeters = d.HasValue ? (int)Math.Round(d.Value) : 0;
+            ProfileKey = string.IsNullOrEmpty(profileId) ? "hud.driver.profile.unknown" : "hud.driver.profile." + profileId;
         }
 
         static float Safe(float v) => float.IsNaN(v) || float.IsInfinity(v) || v < 0f ? 0f : v;

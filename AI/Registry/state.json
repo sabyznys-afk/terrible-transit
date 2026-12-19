@@ -137,6 +137,7 @@
  },
  "C10": {
   "agent": "claude-code",
+  "evidence": "2026-12-19: A network client at the wheel now gets the driver HUD from the host speed (no wire change); driver-at-every-crew-size test passes under .NET. Missing: station PlayMode run, manual play solo and at each crew size, two-instance network check; a client HUD has no degraded-driving warning. Unity EditMode and PlayMode tests have not run on this change.",
   "status": "in_progress"
  },
  "C11": {
@@ -233,22 +234,22 @@
  },
  "E04a": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Events in the 36-event director pass the 2..8 matrix in EditMode; in the game only offline shifts use it and there are no VFX hooks.",
+  "evidence": "2026-12-19: Events pass the 2-8 matrix under .NET (events-dotnet 819/819); tell prefabs are now assigned in Demo.unity and vfx-coverage checks it. Missing: the PlayMode tell test has not run, network shifts do not use the event director (needs a wire change), active and end effects are not hooked. Unity EditMode and PlayMode tests have not run on this change.",
   "status": "in_progress"
  },
  "E04b": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Events in the 36-event director pass the 2..8 matrix in EditMode; in the game only offline shifts use it and there are no VFX hooks.",
+  "evidence": "2026-12-19: Events pass the 2-8 matrix under .NET (events-dotnet 819/819); tell prefabs are now assigned in Demo.unity and vfx-coverage checks it. Missing: the PlayMode tell test has not run, network shifts do not use the event director (needs a wire change), active and end effects are not hooked. Unity EditMode and PlayMode tests have not run on this change.",
   "status": "in_progress"
  },
  "E04c": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Events in the 36-event director pass the 2..8 matrix in EditMode; in the game only offline shifts use it and there are no VFX hooks.",
+  "evidence": "2026-12-19: Events pass the 2-8 matrix under .NET (events-dotnet 819/819); tell prefabs are now assigned in Demo.unity and vfx-coverage checks it. Missing: the PlayMode tell test has not run, network shifts do not use the event director (needs a wire change), active and end effects are not hooked. Unity EditMode and PlayMode tests have not run on this change.",
   "status": "in_progress"
  },
  "E04d": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Events in the 36-event director pass the 2..8 matrix in EditMode; in the game only offline shifts use it and there are no VFX hooks.",
+  "evidence": "2026-12-19: Events pass the 2-8 matrix under .NET (events-dotnet 819/819); tell prefabs are now assigned in Demo.unity and vfx-coverage checks it. Missing: the PlayMode tell test has not run, network shifts do not use the event director (needs a wire change), active and end effects are not hooked. Unity EditMode and PlayMode tests have not run on this change.",
   "status": "in_progress"
  },
  "E05": {
@@ -258,8 +259,8 @@
  },
  "E06": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: CompanySaveStore v1 (atomic write, crc32, 3 backups, mirror interface) with 200 simulated kills and bit-flip tests passing. Kills are simulated in-process, not real process kills; the game still stores the company in PlayerPrefs.",
-  "status": "in_progress"
+  "evidence": "2026-12-19: run_all save-dotnet 25/25 passed, including the S-10 test that kills a real writer process 200 times (requires at least 20 kills inside a write, no corrupt primary or backup). The game keeps the company in the save file (CompanyStorage) and takes over the old PlayerPrefs company once. Observed under .NET 8 on Windows only, not under Unity Mono; power loss is not simulated. Unity EditMode and PlayMode tests have not run on this change.",
+  "status": "done"
  },
  "E07": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -298,7 +299,7 @@
  },
  "F05": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Rebinding and captions wired into the game and tested; the checklist is not 100 percent (driving axes, menu keys and station numbers cannot be rebound).",
+  "evidence": "2026-12-19: Added D-pad down as the pad back-to-road button, stick swap and look inversion, menu keys cannot be emptied; lint, table parity and UiHud tests pass. Missing: checklist is not 100 percent (manual pad, comfort, translation, colour, flashing and Steam Deck checks not done), menu fit test not run, D-pad axis never read from hardware. Unity EditMode and PlayMode tests have not run on this change.",
   "status": "in_progress"
  },
  "F06": {
@@ -387,8 +388,9 @@
   "status": "todo"
  },
  "H05": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19: Automated BS.1770 loudness and true-peak check passes on 285 candidate files against PROVISIONAL targets (run_all). Missing: no final mix; the sounds the game plays by default (in-memory PlaceholderSounds clips) and the in-game sum are not measured; nobody has listened; H02 and H04 are not done. Unity EditMode and PlayMode tests have not run on this change.",
+  "status": "in_progress"
  },
  "I01": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -429,8 +431,8 @@
  },
  "J02": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: golden save fixtures and harness exist, used only by the save tests so far (acceptance wants 5+ lanes).",
-  "status": "in_progress"
+  "evidence": "2026-12-19: harness-users PASS: 9 lanes use TestSupport (required 5), with new golden-file tests for Levels and Events and fixture tests for Cosmetics passing under .NET. The Game and Crew lane tests were compiled, not run. Merge-queue and flaky-test quarantine rules were not checked. Unity EditMode and PlayMode tests have not run on this change.",
+  "status": "done"
  },
  "J03": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -445,8 +447,9 @@
   "status": "todo"
  },
  "J06": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19: NoSoftlockBotTests: 1000 bot shifts on the real shift, level, recovery and free-driving logic all end (recovery-dotnet 24/24). Missing: networked chaos (several clients, drops, host migration; needs J03); free driving without a level stays open while a seated driver keeps the seat (DR-0014), bots leave their seats at 600 s; the MonoBehaviour wiring is mirrored by the test rig, not driven. Unity EditMode and PlayMode tests have not run on this change.",
+  "status": "in_progress"
  },
  "J07": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -471,7 +474,7 @@
  },
  "J11": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: validate_content.py in run_all (0 new, 106 baseline issues: 94 rule card keys missing from the tables). No CI job.",
+  "evidence": "2026-12-19: content-validate --strict in run_all passes with an empty baseline; RouteE_Quarry baked chunks added (baked outside Unity). Missing: 72 event active/end VFX ids have no catalogue effect, no vfxids/soundids lists so those checks are inactive, many audio ids have no emitter, merge-queue requirement not checked. Unity EditMode and PlayMode tests have not run on this change.",
   "status": "in_progress"
  },
  "J12": {

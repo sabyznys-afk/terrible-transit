@@ -46,6 +46,16 @@ namespace TerribleTransit.Stations
 
         public void SetProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); Profile = p; Bus.ApplyProfile(p); Drive = new DriveTrain(p.Transmission ?? new TransmissionSpec()); Bus.CoastDecelMps2 = CoastDecelMps2; }
 
+        /// <summary>
+        /// Free driving: somebody sits at the wheel of a bus that could go and touches neither pedal. That is looking around, not
+        /// being stuck, so the recovery watchdog's clock stands (see DemoGame.StandingByChoice). A bus that cannot go is not excused.
+        /// </summary>
+        public bool StandsByChoice(bool driverManned, bool brokenDown, DoorLogic door) =>
+            Bus.FreeRoaming && PlayerSteering && driverManned
+            && !brokenDown
+            && door.State == DoorState.Closed && !door.Stuck && Bus.SpeedKph < 1f
+            && LastOutput.TargetSpeedMps < 0.1f && !(Bus.ReverseInput > 0f);
+
         /// <summary>stationEfficiency: StationCore.Efficiency (1.0 manned, 0.6 unmanned).</summary>
         public void Tick(float dt, DriverCommand cmd, float speedLimitMps, float stationEfficiency)
         {

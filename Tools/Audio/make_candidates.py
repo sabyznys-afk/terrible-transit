@@ -14,6 +14,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 ROOT = HERE.parents[1]
 import synth_core as sc  # noqa: E402
+import loudness  # noqa: E402
 from recipes_sfx import REGISTRY  # noqa: E402
 import recipes_loops  # noqa: E402,F401  (registers loops)
 import recipes_bark  # noqa: E402
@@ -62,7 +63,27 @@ def render(id_, cls, fn):
         x = sc.make_loop(x, 0.25)
     else:
         x = sc.fade(sc.trim_lead(x), 2.0, 12.0)
-    return sc.finish(x, TARGET_RMS[cls], PEAK_CEILING)
+    return to_target(sc.finish(x, TARGET_RMS[cls], PEAK_CEILING), cls)
+
+
+def to_target(x, cls):
+    """H05: a sound outside the loudness window of AUDIO.md is re-levelled to the target (soft-limited under the peak ceiling);
+    a sound already inside it is returned unchanged."""
+    target = loudness.TARGETS_LUFS[cls]
+    now = loudness.integrated_lufs(x, sc.SR)
+    y = x
+    if abs(now - target) > loudness.TOLERANCE_LU:
+        gain = 10 ** ((target - now) / 20.0)
+        for _ in range(12):
+            y = sc.soft_limit([v * gain for v in x], 10 ** (PEAK_CEILING / 20.0))
+            now = loudness.integrated_lufs(y, sc.SR)
+            if abs(now - target) <= 0.5:
+                break
+            gain *= 10 ** ((target - now) / 20.0)
+    over = loudness.true_peak_dbtp(y) - (loudness.TRUE_PEAK_MAX_DBTP - 0.1)     # 0.1 dB spare for 16-bit rounding
+    if over > 0:
+        y = [v * 10 ** (-over / 20.0) for v in y]
+    return y
 
 
 def check_metrics(m, cls):
@@ -120,7 +141,7 @@ def build(root, only=None, write=True):
             if arch not in recipes_bark.ARCH:
                 continue
             outs = [(f"bark_{arch}_v{v}.wav", recipes_bark.bark(arch, v), "bark", v) for v in range(1, recipes_bark.VARIANTS + 1)]
-            outs = [(fn, sc.finish(sc.fade(sc.trim_lead(x), 3.0, 25.0), TARGET_RMS["bark"], PEAK_CEILING), cls, v) for fn, x, cls, v in outs]
+            outs = [(fn, to_target(sc.finish(sc.fade(sc.trim_lead(x), 3.0, 25.0), TARGET_RMS["bark"], PEAK_CEILING), cls), cls, v) for fn, x, cls, v in outs]
         else:
             if id_ not in REGISTRY:
                 continue
@@ -154,7 +175,7 @@ def write_support(root, entries, files):
     for e in entries:
         old[e["id"]] = e
     doc = {"schema": 1, "task": "H02/H04", "status": STATUS,
-           "note": "Every file is a procedural CANDIDATE. approved is false everywhere; nobody has listened to any of them. Loudness is RMS of the audible part in dBFS (not LUFS). Targets are PROVISIONAL.",
+           "note": "Every file is a procedural CANDIDATE. approved is false everywhere; nobody has listened to any of them. rms_dbfs is RMS of the audible part (not LUFS); integrated loudness and true peak are checked by Tools/Audio/check_loudness.py against Documentation/AUDIO.md. Targets are PROVISIONAL.",
            "generator": GENERATOR, "licence": LICENCE, "targets_rms_dbfs": TARGET_RMS, "peak_ceiling_dbfs": PEAK_CEILING,
            "entries": [old[k] for k in sorted(old)]}
     mpath.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")

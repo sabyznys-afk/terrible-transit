@@ -285,6 +285,9 @@ namespace TerribleTransit.Game
             NewRoam();
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, Me, Cockpit.Station, Bus);
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
+            // C10: a network client has no simulated bus and no operator of its own, so its driver HUD reads the host's view
+            presenter.UseReplicated = () => Replica;
+            presenter.ReplicatedSpeedKph = () => Station == StationId.Driver ? View.SpeedKph : (float?)null;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
             Bags = new LooseBags(CrewWorld); if (!Replica) SpawnBags(); _landings = 0; _bagSeen = false;
@@ -405,8 +408,6 @@ namespace TerribleTransit.Game
         public void Restart() => SpawnBus(PlayerControls());
 
         public const float RestartConfirmSeconds = 3f, PadLookDegPerSec = 110f;
-        static bool _padAxesMissing;
-        static float PadAxis(string name) { if (_padAxesMissing) return 0f; try { return Input.GetAxisRaw(name); } catch (System.ArgumentException) { _padAxesMissing = true; return 0f; } }
         float _restartAsk = -100f;
         /// <summary>The R key throws the whole shift away, so the first press only asks; a second press within a few seconds does it.</summary>
         public bool ConfirmRestart(float now)
@@ -922,13 +923,13 @@ namespace TerribleTransit.Game
                 if (FirstPerson)
                 {
                     // the right stick looks around (axes are in ProjectSettings/InputManager.asset); never throws if a build lacks them
-                    float px = PadAxis("Look Pad X"), py = PadAxis("Look Pad Y");
+                    float px = PlayerAxes.Stick("Look Pad X"), py = PlayerAxes.Stick("Look Pad Y") * PlayerAxes.LookYSign;
                     _lookYaw += px * PadLookDegPerSec * Time.unscaledDeltaTime; _lookPitch = Mathf.Clamp(_lookPitch - py * PadLookDegPerSec * 0.7f * Time.unscaledDeltaTime, -PitchLimit, PitchLimit);
                 }
                 if (FirstPerson && (WantsCursorLock || Input.GetMouseButton(1)))        // the cursor is captured while playing: the mouse looks without a button
                 {
                     _lookYaw += Input.GetAxis("Mouse X") * 4f;
-                    _lookPitch = Mathf.Clamp(_lookPitch - Input.GetAxis("Mouse Y") * 3f, -PitchLimit, PitchLimit);
+                    _lookPitch = Mathf.Clamp(_lookPitch - Input.GetAxis("Mouse Y") * 3f * PlayerAxes.LookYSign, -PitchLimit, PitchLimit);
                 }
                 if (FirstPerson) ClampLook();
                 if (keys.Down(KeyBindings.StationSecond)) StationSecondAction();

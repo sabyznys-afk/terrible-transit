@@ -218,7 +218,12 @@ def finish(x, target_rms_db, peak_ceiling_db=-1.0, loop=False):
     g = 10 ** (target_rms_db / 20.0) / max(rms(loud), 1e-9)
     ceil = 10 ** (peak_ceiling_db / 20.0)
     y = [v * g for v in x]
-    pk = max(abs(v) for v in y)
+    return soft_limit(y, ceil)
+
+
+def soft_limit(y, ceil):
+    """Pull samples over ceil (linear) under it with a gentle tanh shoulder that starts at 70 % of the ceiling."""
+    pk = max((abs(v) for v in y), default=0.0)
     if pk > ceil:
         knee = ceil * 0.7
         y = [v if abs(v) <= knee else math.copysign(knee + (ceil - knee) * math.tanh((abs(v) - knee) / (ceil - knee)), v) for v in y]

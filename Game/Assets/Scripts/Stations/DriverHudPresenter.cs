@@ -8,14 +8,26 @@ namespace TerribleTransit.Stations
     {
         public DriverHudModel Model { get; } = new DriverHudModel();
         public DriverHudView View; public BusDriveBehaviour Bus; public DriverStation Station; public PlayerId LocalPlayer; public IDriverAudioHooks Audio;
+        /// <summary>True on a network client, where the bus is drawn and not simulated and the station's operator is not set here.</summary>
+        public System.Func<bool> UseReplicated;
+        /// <summary>On a client: the host's bus speed while the local player drives, null while they do not.</summary>
+        public System.Func<float?> ReplicatedSpeedKph;
         SpeedState _lastSpeed; bool _lastDegraded;
 
-        void Update()
+        void Update() => Refresh();
+
+        /// <summary>One frame of the HUD (also called by tests).</summary>
+        public void Refresh()
         {
-            bool show = Station != null && !LocalPlayer.IsNone && Station.Operator == LocalPlayer && Bus != null && Bus.Controller != null;
+            bool replica = UseReplicated != null && UseReplicated();
+            float? seen = replica ? ReplicatedSpeedKph?.Invoke() : null;
+            bool drives = replica ? seen.HasValue : Station != null && !LocalPlayer.IsNone && Station.Operator == LocalPlayer;
+            bool show = drives && Bus != null && Bus.Controller != null;
             if (View != null) View.gameObject.SetActive(show);
             if (!show) return;
-            Model.Update(Bus.Controller.Bus, Bus.Route, Bus.SpeedLimitMps, Bus.Controller.Degraded);
+            // the client is not told whether the host fell back to Clunky Auto, so it shows no such warning
+            if (replica) Model.UpdateSeen(seen.Value, Bus.Controller.Bus.HandlingProfileId, Bus.SpeedLimitMps);
+            else Model.Update(Bus.Controller.Bus, Bus.Route, Bus.SpeedLimitMps, Bus.Controller.Degraded);
             if (Model.SpeedState != _lastSpeed) { _lastSpeed = Model.SpeedState; Audio?.OnSpeedWarning(_lastSpeed == SpeedState.Over); }
             if (Model.DegradedInput != _lastDegraded) { _lastDegraded = Model.DegradedInput; Audio?.OnDegraded(_lastDegraded); }
             if (View != null) View.Render(Model);

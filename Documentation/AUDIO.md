@@ -26,7 +26,21 @@ Concept prompts for real music are in [AUDIO_SIGNATURE_MUSIC_CONCEPTS.md](AUDIO_
 - Engine pitch and volume follow the speed (placeholder curve). Radio and karaoke follow the entertainer's setting. Menus have no engine or music; the sound pauses while a menu is open over a shift.
 - Footsteps: own steps flat, other people's steps placed on the bus.
 
+## Loudness targets (H05)
+Checked by `Tools/Audio/check_loudness.py` (in `run_all.py`) on the candidate files: integrated loudness per ITU-R BS.1770-4 (mono, gated) and true peak (4x oversampled). The targets are **PROVISIONAL** (chosen from the synthesis levels, not by ear).
+
+| Class | Integrated loudness | Tolerance | True peak max |
+|---|---|---|---|
+| `sfx` | -18 LUFS | ± 2 LU | -1 dBTP |
+| `ui` | -22 LUFS | ± 2 LU | -1 dBTP |
+| `stinger` | -17 LUFS | ± 2 LU | -1 dBTP |
+| `loop` | -25 LUFS | ± 2 LU | -1 dBTP |
+| `bark` | -20 LUFS | ± 2 LU | -1 dBTP |
+| `music_mix` | -21.5 LUFS | ± 2 LU | -1 dBTP |
+
+`music_mix` is the sum of the four stems of a theme; a single stem is held to the true-peak limit only. A sound shorter than one 400 ms block has no integrated loudness in the standard, so the whole file is measured as one block. On a checkout without LFS content the files are reported as not measured (their sha256 is still checked). Not covered: the run-time placeholder clips of `PlaceholderSounds.cs` (made in memory, no file), the in-game mix of several sounds at once, and listening.
+
 ## Not done
 - Real recordings and a soundtrack; a menu or lobby tune; voice and voice chat; acceleration and braking sounds beyond the pitch; hatch, wheel and mechanical sounds; passenger reactions beyond one "angry" sound.
-- Tuning by ear, a loudness check, mixing, and a real AudioMixer asset with exposed parameters.
+- Tuning by ear, mixing (the in-game sum of sounds is not measured), and a real AudioMixer asset with exposed parameters.
 - Audio in the two-computer test.

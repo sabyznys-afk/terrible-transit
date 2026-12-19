@@ -1,15 +1,2 @@
 # J11 validate_content.py baseline: issues that existed when the validator was added (2026-12-16). Reported as KNOWN, do not fail run_all.
 # Remove lines as they are fixed (the validator prints a note when an entry no longer occurs). Never add new lines to hide a new issue.
-# - routes: Stage3/RouteE_Quarry has source chunks but no baked chunks yet (work in progress by another package; RouteBaker runs in Unity).
-routes: chunk s3e_c00 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c01 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c02 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c03 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c04 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c05 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c06 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c07 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c08 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c09 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c10 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk
-routes: chunk s3e_c11 (Game/Assets/Routes/Stage3/RouteE_Quarry) has no baked chunk

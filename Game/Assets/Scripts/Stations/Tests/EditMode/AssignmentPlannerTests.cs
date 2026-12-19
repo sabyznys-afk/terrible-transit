@@ -54,6 +54,20 @@ namespace TerribleTransit.Stations.Tests
             for (int n = 1; n <= 8; n++) CollectionAssert.Contains(StationMatrix.Groups(n).SelectMany(g => g).ToList(), StationId.Driver, "the driver is always staffed");
         }
 
+        // C10: at every crew size somebody has the wheel as their main station, whatever station the others ask for
+        [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)] [TestCase(5)] [TestCase(6)] [TestCase(7)] [TestCase(8)]
+        public void Plan_SomebodyAlwaysDrivesAsTheirMainStation(int n)
+        {
+            foreach (var asked in StationMatrix.BusOrder)
+            {
+                var a = new AssignmentPlanner();
+                Assert.IsTrue(a.SetCrew(Crew(n), new Dictionary<PlayerId, StationId> { { P(n), asked } }).IsOk);
+                var driver = a.OperatorOf(StationId.Driver);
+                Assert.IsFalse(driver.IsNone, n + " players, last one asks for " + asked);
+                Assert.AreEqual(StationId.Driver, a.StationsOf(driver)[0], n + " players, last one asks for " + asked);
+            }
+        }
+
         [Test] public void Matrix_OutsideRange_Throws()
         {
             Assert.Throws<System.ArgumentOutOfRangeException>(() => StationMatrix.Groups(0));

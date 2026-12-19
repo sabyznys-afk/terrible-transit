@@ -211,6 +211,35 @@ namespace TerribleTransit.Cosmetics.Tests
         }
 
         // ---- persistence: through the profile save (C07 verify "Save test") --------------------------------
+        static string SaveFixtureDir([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
+            System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "..", "..", "..", "Save", "Tests", "EditMode", "Fixtures");
+
+        [Test] public void Golden_Company_Save_Takes_A_Loadout_Without_Losing_Its_Other_Fields()
+        {
+            using (var dir = TempDirFixture.Create("cosmetics_golden"))
+            {
+                var store = new CompanySaveStore(dir.Path);
+                System.IO.File.WriteAllBytes(store.PrimaryPath, new GoldenFile(SaveFixtureDir()).Bytes("company_v1_unknown_fields.ttsave"));
+                Assert.AreEqual(CompanySaveStore.LoadStatus.Loaded, store.Load(out var doc));
+                string company = doc.Get("company"), skin = doc.Get("future.depot_skin"), counter = doc.Get("future_counter");
+                Assert.IsNotNull(company); Assert.IsNotNull(skin); Assert.IsNotNull(counter);
+                Assert.IsNull(doc.Get(CosmeticLoadout.SaveKey), "the old fixture has no loadout yet");
+
+                var empty = CosmeticLoadout.Parse(Cat, doc.Get(CosmeticLoadout.SaveKey), out var before);
+                Assert.AreEqual(LoadoutParseStatus.Empty, before);
+                var mine = CosmeticLoadout.Parse(Cat, "1;future_slot=new_thing", out _);
+                doc.Set(CosmeticLoadout.SaveKey, mine.Write());
+                Assert.AreEqual(CompanySaveStore.SaveStatus.Saved, store.Save(doc));
+
+                Assert.AreEqual(CompanySaveStore.LoadStatus.Loaded, new CompanySaveStore(dir.Path).Load(out var again));
+                Assert.AreEqual(company, again.Get("company"));
+                Assert.AreEqual(skin, again.Get("future.depot_skin"));
+                Assert.AreEqual(counter, again.Get("future_counter"));
+                Assert.IsTrue(mine.SameAs(CosmeticLoadout.Parse(Cat, again.Get(CosmeticLoadout.SaveKey), out _)));
+                Assert.IsFalse(mine.SameAs(empty));
+            }
+        }
+
 
         [Test] public void Loadout_survives_the_save_document_bytes()
         {

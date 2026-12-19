@@ -1,7 +1,7 @@
 {
   "name": "TerribleTransit.Levels.EditModeTests",
   "rootNamespace": "TerribleTransit.Levels.EditModeTests",
-  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Levels", "TerribleTransit.Meta", "TerribleTransit.Routes", "TerribleTransit.Sim", "TerribleTransit.Stations", "TerribleTransit.Passengers", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Levels", "TerribleTransit.Meta", "TerribleTransit.Routes", "TerribleTransit.Sim", "TerribleTransit.Stations", "TerribleTransit.Passengers", "TerribleTransit.TestSupport", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
   "includePlatforms": [ "Editor" ], "excludePlatforms": [],
   "allowUnsafeCode": false, "overrideReferences": true, "precompiledReferences": [ "nunit.framework.dll" ],
   "autoReferenced": false, "defineConstraints": [ "UNITY_INCLUDE_TESTS" ], "versionDefines": [], "noEngineReferences": false

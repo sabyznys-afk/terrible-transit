@@ -63,6 +63,24 @@ namespace TerribleTransit.Stations.PlayModeTests
             Assert.IsTrue(cockpit.Interact(P2).IsOk, "seat is free again");
         }
 
+        [UnityTest] public IEnumerator A_Client_Who_Drives_Sees_The_Hud_Without_Being_The_Local_Operator()
+        {
+            var go = new GameObject("replica"); _objs.Add(go);
+            var bus = go.AddComponent<BusDriveBehaviour>(); bus.Init(Route(), HandlingProfiles.City);
+            bus.enabled = false;                                   // a client does not simulate
+            var view = DriverHudView.Create(Loc(), go.transform);
+            var station = go.AddComponent<DriverStation>(); station.Init(new StationRegistry());
+            var hud = go.AddComponent<DriverHudPresenter>(); hud.View = view; hud.Bus = bus; hud.Station = station; hud.LocalPlayer = new PlayerId(2);
+            float? speed = null;
+            hud.UseReplicated = () => true; hud.ReplicatedSpeedKph = () => speed;
+            yield return null;
+            Assert.IsFalse(view.gameObject.activeSelf, "not driving: hidden");
+            speed = 42f; yield return null;
+            Assert.IsTrue(view.gameObject.activeSelf); Assert.AreEqual(42, hud.Model.SpeedKph);
+            hud.UseReplicated = () => false; yield return null;
+            Assert.IsFalse(view.gameObject.activeSelf, "offline again: only the operator sees it");
+        }
+
         [UnityTest] public IEnumerator Driver_Hud_Texts_Are_Localised_Populated_And_Fit_The_1280x800_Canvas()
         {
             var loc = Loc(); var view = DriverHudView.Create(loc, null, false); _objs.Add(view.gameObject);

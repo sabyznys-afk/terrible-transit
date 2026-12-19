@@ -12,7 +12,7 @@
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Recovery/**/*.cs" />
-    <Compile Include="../../Game/Assets/Scripts/Levels/LevelTable.cs;../../Game/Assets/Scripts/Levels/LevelRules.cs;../../Game/Assets/Scripts/Levels/LevelRun.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Levels/LevelTable.cs;../../Game/Assets/Scripts/Levels/LevelRules.cs;../../Game/Assets/Scripts/Levels/LevelRun.cs;../../Game/Assets/Scripts/Levels/FreeContracts.cs;../../Game/Assets/Scripts/Levels/LevelProgress.cs;../../Game/Assets/Scripts/Meta/ContractTiers.cs" />
     <Compile Include="../../Game/Assets/Scripts/Events/*.cs;../../Game/Assets/Scripts/Passengers/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/BusDamage.cs;../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs;../../Game/Assets/Scripts/Stations/NavigatorMap.cs;../../Game/Assets/Scripts/Stations/MechanicLogicBusDamage.cs;../../Game/Assets/Scripts/Stations/DrivingController.cs" />

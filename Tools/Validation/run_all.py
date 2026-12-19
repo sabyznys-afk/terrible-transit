@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """Run every check that needs no Unity. Exit 1 if any fails. Honest output: lists skipped checks."""
-import subprocess, sys, pathlib, shutil
+import subprocess, sys, pathlib, shutil, os, signal
 R = pathlib.Path(__file__).resolve().parents[2]; V = R/"Tools/Validation"; res = []
-def run(name, cmd, cwd=R):
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True); res.append((name, p.returncode == 0, (p.stdout + p.stderr).strip().splitlines()[-1:] or [""])); return p.returncode == 0
+def run(name, cmd, cwd=R, limit=None):
+    """limit: seconds; past it the whole process tree (dotnet, test host, save writer) is killed and the check fails."""
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=os.name != "nt")
+    try: out, err = p.communicate(timeout=limit)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt": subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+        else: os.killpg(p.pid, signal.SIGKILL)
+        p.communicate(); res.append((name, False, ["TIMEOUT after %d s" % limit])); return False
+    res.append((name, p.returncode == 0, (out + err).strip().splitlines()[-1:] or [""])); return p.returncode == 0
 run("schedule", [sys.executable, str(V/"schedule_v3.py"), "--check"])
 run("skills", [sys.executable, str(V/"validate_skills.py")])
 run("plan-consistency", [sys.executable, str(V/"check_plan.py")])
@@ -16,7 +23,7 @@ run("economy-gate-selftest", [sys.executable, str(R/"Tools/Simulation/economy_ga
 run("economy-gate", [sys.executable, str(R/"Tools/Simulation/economy_sim.py"), "--gate", "--seed", "1"])  # E01, balance data DR-0007 (provisional)
 run("throughput-calibration-selftest", [sys.executable, str(V/"calibrate_throughput.py"), "--self-test"])
 run("content-validate-selftest", [sys.executable, str(V/"validate_content.py"), "--self-test"])  # J11
-run("content-validate", [sys.executable, str(V/"validate_content.py")])  # J11: new issues fail; known ones are in content_baseline.txt
+run("content-validate", [sys.executable, str(V/"validate_content.py"), "--strict"])  # J11: the baseline is empty, every issue fails
 if shutil.which("dotnet"): run("contracts-dotnet", ["dotnet", "test", str(R/"Tests/Contracts.DotNet/Contracts.Tests.csproj"), "--nologo", "-v", "q"])
 else: res.append(("contracts-dotnet", None, ["SKIPPED: dotnet not installed"]))
 if shutil.which("dotnet"): run("free-contracts-dotnet", ["dotnet", "test", str(R/"Tests/Levels.DotNet/Levels.Tests.csproj"), "--nologo", "-v", "q"])  # K06 property tests
@@ -27,7 +34,7 @@ if shutil.which("dotnet"):  # E01: the 20 levels through the campaign simulator;
     run("level-balance-gate-selftest", ["dotnet", "run", "-c", "Release", "--no-build", "--project", str(R/"Tests/Balance.DotNet/Balance.csproj"), "--", "--self-test"])
 else: res.append(("level-balance-sim", None, ["SKIPPED: dotnet not installed"]))
 # E09: stuck-shift and 1000-shift chaos tests on the real shift logic
-if shutil.which("dotnet"): run("recovery-dotnet", ["dotnet", "test", str(R/"Tests/Recovery.DotNet/Recovery.Tests.csproj"), "--nologo", "-v", "q"])
+if shutil.which("dotnet"): run("recovery-dotnet", ["dotnet", "test", str(R/"Tests/Recovery.DotNet/Recovery.Tests.csproj"), "--nologo", "-v", "q"], limit=900)  # E09, J06 (1000 bot shifts, ~10 s)
 else: res.append(("recovery-dotnet", None, ["SKIPPED: dotnet not installed"]))
 # E02/E03/E05: economy property tests (1e6 shifts) and meta gate tables
 for n, proj in (("economy-dotnet", "Tests/Economy.DotNet"), ("meta-dotnet", "Tests/Meta.DotNet"), ("events-dotnet", "Tests/Events.DotNet")):
@@ -41,17 +48,18 @@ for n, a in (("save-fixtures-selftest", ["check_save_fixtures.py", "--self-test"
              ("b08-soak-report-selftest", ["check_b08_soak_report.py", "--self-test"]),  # B08 (the report itself needs Unity: exit 2 = not run, not a pass)
              ("audio-coverage-selftest", ["audio_coverage.py", "--self-test"]), ("audio-coverage", ["audio_coverage.py", "--check-catalogue"]),
              ("station-hud-selftest", ["check_station_hud.py", "--self-test"]), ("station-hud", ["check_station_hud.py"]),  # F03 (static legibility only; needs the visual review)
-             ("vfx-coverage-selftest", ["vfx_coverage.py", "--self-test"]), ("vfx-coverage", ["vfx_coverage.py", "--require-strings"]),  # G08/G02 (data only; prefabs need Unity)
+             ("vfx-coverage-selftest", ["vfx_coverage.py", "--self-test"]), ("vfx-coverage", ["vfx_coverage.py", "--require-strings", "--require-prefabs"]),  # G08/G02/E04 (data and committed prefabs; their looks need Unity)
              ("cosmetics-selftest", ["check_cosmetics.py", "--self-test"]), ("cosmetics-validate", ["check_cosmetics.py"])):  # G09  # H02/H04
     run(n, [sys.executable, str(V/a[0])] + a[1:])
 for n, a in (("audio-catalogue-selftest", ["build_catalogue.py", "--self-test"]), ("audio-catalogue-fresh", ["build_catalogue.py", "--check"]),
              ("music-stems-selftest", ["make_music.py", "--self-test"]), ("music-stems-verify", ["make_music.py", "--verify"]),
-             ("audio-synth-selftest", ["make_candidates.py", "--self-test"]), ("audio-candidates-verify", ["make_candidates.py", "--verify"])):
+             ("audio-synth-selftest", ["make_candidates.py", "--self-test"]), ("audio-candidates-verify", ["make_candidates.py", "--verify"]),
+             ("audio-loudness-selftest", ["check_loudness.py", "--self-test"]), ("audio-loudness", ["check_loudness.py"])):  # H05
     run(n, [sys.executable, str(R/"Tools/Audio"/a[0])] + a[1:])
 for n, proj in (("save-dotnet", "Tests/Save.DotNet/Save.Tests.csproj"), ("achievements-dotnet", "Tests/Achievements.DotNet/Achievements.Tests.csproj"), ("audio-dotnet", "Tests/Audio.DotNet/Audio.Tests.csproj"),
              ("stations-assignment-dotnet", "Tests/Stations.DotNet/Stations.Assignment.Tests.csproj"), ("ui-hud-dotnet", "Tests/UiHud.DotNet/UiHud.Tests.csproj"), ("tutorial-dotnet", "Tests/Tutorial.DotNet/Tutorial.Tests.csproj"),
              ("cosmetics-dotnet", "Tests/Cosmetics.DotNet/Cosmetics.Tests.csproj"), ("music-dotnet", "Tests/Music.DotNet/Music.Tests.csproj")):  # E06 (200 process kills, ~20 s), E08, H02
-    if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"])
+    if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"], limit=900)
     else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")
 sys.exit(0 if all(ok is not False for _, ok, _ in res) else 1)

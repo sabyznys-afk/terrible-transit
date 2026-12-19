@@ -67,6 +67,59 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.AreEqual(KeyCode.Tab, back.Primary(KeyBindings.Help));
         }
 
+        [Test] public void The_Pad_Has_A_Back_To_The_Road_Button_No_Other_Action_Uses()
+        {
+            var b = KeyBindings.Defaults();
+            Assert.AreEqual(KeyCode.L, b.Primary(KeyBindings.BackToRoad), "the keyboard key is unchanged");
+            Assert.AreEqual(GameKeys.PadDown, b.Secondary(KeyBindings.BackToRoad));
+            Assert.AreEqual("L / D-pad Down", b.Label(KeyBindings.BackToRoad));
+            foreach (var action in KeyBindings.Actions)
+                if (action != KeyBindings.BackToRoad) Assert.IsTrue(b.Primary(action) != GameKeys.PadDown && b.Secondary(action) != GameKeys.PadDown, action);
+        }
+
+        // saved map, expected keyboard key, expected pad key
+        [TestCase("drive.back_to_road=F1,None", KeyCode.F1, GameKeys.PadDown)]                              // saved before the pad had the button
+        [TestCase("station.pa=JoystickButton19,None", KeyCode.L, KeyCode.None)]                             // the player gave the button away
+        [TestCase("drive.back_to_road=L,JoystickButton4;crew.climb=C,None", KeyCode.L, KeyCode.JoystickButton4)]
+        public void A_Saved_Map_Keeps_Or_Gains_The_Back_To_The_Road_Button(string saved, KeyCode key, KeyCode pad)
+        {
+            var b = KeyBindings.Parse(saved);
+            Assert.AreEqual(key, b.Primary(KeyBindings.BackToRoad)); Assert.AreEqual(pad, b.Secondary(KeyBindings.BackToRoad));
+            Assert.IsEmpty(b.Conflicts());
+        }
+
+        [TestCase(KeyBindings.MenuOpen)] [TestCase(KeyBindings.MenuUp)] [TestCase(KeyBindings.MenuDown)]
+        [TestCase(KeyBindings.MenuConfirm)] [TestCase(KeyBindings.MenuBack)]
+        public void A_Menu_Key_Can_Be_Moved_But_Never_Emptied(string action)
+        {
+            var b = KeyBindings.Defaults();
+            Assert.AreEqual(KeyBindings.BindResult.Reserved, b.TryBind(action, false, KeyCode.None, out _));
+            Assert.AreEqual(KeyBindings.DefaultOf(action).Primary, b.Primary(action), "a refused bind changes nothing");
+            Assert.AreEqual(KeyBindings.BindResult.Ok, b.TryBind(action, false, KeyCode.F1, out _));
+            Assert.AreEqual(KeyCode.F1, b.Primary(action));
+            Assert.AreEqual(KeyBindings.DefaultOf(action).Primary, KeyBindings.Parse(action + "=None,None").Primary(action), "nor by a hand-edited save");
+        }
+
+        [TestCase("Stick X", false, "Stick X")] [TestCase("Stick Y", false, "Stick Y")] [TestCase("Look Pad X", false, "Look Pad X")]
+        [TestCase("Stick X", true, "Look Pad X")] [TestCase("Stick Y", true, "Look Pad Y")]
+        [TestCase("Look Pad X", true, "Stick X")] [TestCase("Look Pad Y", true, "Stick Y")]
+        public void The_Sticks_Can_Trade_Places(string axis, bool swap, string read) => Assert.AreEqual(read, PlayerAxes.AxisName(axis, swap));
+
+        [Test] public void Stick_Settings_Are_Off_By_Default_And_Reach_The_Reader()
+        {
+            var s = new GameSettings();
+            Assert.IsFalse(s.SwapSticks); Assert.IsFalse(s.InvertLook);
+            bool swap = PlayerAxes.SwapSticks, invert = PlayerAxes.InvertLook;
+            try
+            {
+                s.SwapSticks = s.InvertLook = true; s.ApplyControls();
+                Assert.IsTrue(PlayerAxes.SwapSticks); Assert.AreEqual(-1f, PlayerAxes.LookYSign);
+                new GameSettings().ApplyControls();
+                Assert.IsFalse(PlayerAxes.SwapSticks); Assert.AreEqual(1f, PlayerAxes.LookYSign);
+            }
+            finally { PlayerAxes.SwapSticks = swap; PlayerAxes.InvertLook = invert; }
+        }
+
         [Test] public void Key_Help_Names_The_Bound_Keys()
         {
             var b = KeyBindings.Defaults();

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using NUnit.Framework;
 using TerribleTransit.Save;
+using TerribleTransit.TestSupport;
 
 namespace TerribleTransit.Game.EditModeTests
 {
@@ -9,12 +10,35 @@ namespace TerribleTransit.Game.EditModeTests
     public class CompanyStorageTests
     {
         const string Old = "1|1|2|345|3,4";
-        string _dir;
+        TempDirFixture _temp; string _dir;
 
-        [SetUp] public void SetUp() => _dir = Path.Combine(Path.GetTempPath(), "tt-company-" + Guid.NewGuid().ToString("N"));
-        [TearDown] public void TearDown() { if (Directory.Exists(_dir)) Directory.Delete(_dir, true); }
+        // the save folder itself must not exist yet: a first run has none
+        [SetUp] public void SetUp() { _temp = TempDirFixture.Create("tt-company-"); _dir = _temp.Sub("Company"); }
+        [TearDown] public void TearDown() => _temp.Dispose();
 
         CompanyStorage Make(string legacy) => new CompanyStorage(new CompanySaveStore(_dir), () => legacy);
+
+        [Test] public void GoldenSaveFiles_LoadThroughTheGamesStorage_AndTheirFieldsSurviveABooking()
+        {
+            var golden = new GoldenFile(Path.Combine(UnityEngine.Application.dataPath, "Scripts", "Save", "Tests", "EditMode", "Fixtures"));
+            foreach (var name in new[] { "company_v1.ttsave", "company_v1_unknown_fields.ttsave" })
+            {
+                Directory.CreateDirectory(_dir);
+                var store = new CompanySaveStore(_dir);
+                File.WriteAllBytes(store.PrimaryPath, golden.Bytes(name));
+                store.Load(out var before);
+                var storage = Make(Old);
+                var company = storage.Load();
+                Assert.AreEqual(before.Get(CompanyStorage.Field), company.Write(), name);        // the file wins over the old key
+                Assert.IsFalse(storage.ReadOnly, name); Assert.IsFalse(storage.Migrated, name);
+                company.Record(4, 100);
+                Assert.IsTrue(storage.Save(company), name);
+                store.Load(out var after);
+                Assert.AreEqual(company.Write(), after.Get(CompanyStorage.Field), name);
+                Assert.AreEqual(before.Get("future_counter"), after.Get("future_counter"), name);
+                Directory.Delete(_dir, true);
+            }
+        }
 
         [Test] public void OldCompany_IsMovedToTheFile_Once()
         {

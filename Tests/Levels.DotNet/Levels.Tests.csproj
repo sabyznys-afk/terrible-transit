@@ -12,7 +12,7 @@
     <Compile Include="../../Game/Assets/Scripts/Meta/ContractTiers.cs" />
     <Compile Include="../../Game/Assets/Scripts/Levels/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Levels/Tests/EditMode/FreeContractTests.cs" />
-    <Compile Include="../../Game/Assets/Scripts/Levels/Tests/EditMode/AllOpenTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Levels/Tests/EditMode/AllOpenTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/LevelGoldenTests.cs;../../Game/Assets/Scripts/TestSupport/*.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />

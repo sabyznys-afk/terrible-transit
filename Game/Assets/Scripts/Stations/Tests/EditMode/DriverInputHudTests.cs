@@ -127,6 +127,17 @@ namespace TerribleTransit.Stations.Tests
             b.Kph = 99f; m.Update(b, null, float.NaN, false); Assert.AreEqual(SpeedState.Ok, m.SpeedState, "NaN limit means no limit");
         }
 
+        // host's speed (km/h), limit (m/s), expected shown speed, expected state
+        [TestCase(0f, 10f, 0, SpeedState.Ok)] [TestCase(33f, 10f, 33, SpeedState.Near)] [TestCase(45f, 10f, 45, SpeedState.Over)]
+        [TestCase(float.NaN, 10f, 0, SpeedState.Ok)] [TestCase(45f, 0f, 45, SpeedState.Ok)]
+        public void A_Clients_Hud_Reads_The_Hosts_Speed(float kph, float limit, int shown, SpeedState state)
+        {
+            var m = new DriverHudModel(); m.Update(new Bus { Kph = 1f }, null, 20f, true);
+            m.UpdateSeen(kph, "city", limit);
+            Assert.AreEqual(shown, m.SpeedKph); Assert.AreEqual(state, m.SpeedState); Assert.AreEqual("hud.driver.profile.city", m.ProfileKey);
+            Assert.IsTrue(m.DegradedLine.IsEmpty, "the client is not told about Clunky Auto"); Assert.IsFalse(m.HasNextStop);
+        }
+
         [Test] public void Hud_Lines_Are_Keys_Only_Profile_And_Degraded()
         {
             var m = new DriverHudModel(); m.Update(new Bus { Kph = 10f, Profile = "highway" }, null, 20f, true);

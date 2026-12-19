@@ -15,11 +15,31 @@ namespace TerribleTransit.Game
 
         static readonly HashSet<KeyCode> Holding = new HashSet<KeyCode>();
 
+        /// <summary>
+        /// D-pad down as a key. The legacy input manager reports an XInput D-pad as an axis, not as buttons, so it is read from
+        /// the "Pad DPad Y" axis and stands in for a pad button number that no common pad has.
+        /// </summary>
+        public const KeyCode PadDown = KeyCode.JoystickButton19;
+
+        static int _dpadFrame = -1;
+        static bool _dpadNow, _dpadWas, _dpadMissing;
+
+        static void SampleDpad()
+        {
+            if (_dpadFrame == Time.frameCount) return;
+            _dpadFrame = Time.frameCount; _dpadWas = _dpadNow;
+            if (_dpadMissing) return;
+            try { _dpadNow = Input.GetAxisRaw("Pad DPad Y") < -0.5f; } catch (ArgumentException) { _dpadMissing = true; }
+        }
+
+        static bool DpadHeld(KeyCode key) { if (key != PadDown) return false; SampleDpad(); return _dpadNow; }
+        static bool DpadDown(KeyCode key) => DpadHeld(key) && !_dpadWas;
+
         /// <summary>Key went down this frame (real keyboard or a test's <see cref="Press"/>).</summary>
-        public static bool Down(KeyCode key) => Input.GetKeyDown(key) || IsInjected(key);
+        public static bool Down(KeyCode key) => Input.GetKeyDown(key) || IsInjected(key) || DpadDown(key);
 
         /// <summary>Key is held this frame (real keyboard or a test's <see cref="Press"/>).</summary>
-        public static bool Held(KeyCode key) => Input.GetKey(key) || IsInjected(key) || Holding.Contains(key);
+        public static bool Held(KeyCode key) => Input.GetKey(key) || IsInjected(key) || Holding.Contains(key) || DpadHeld(key);
 
         /// <summary>For tests: the key reads as pressed in the next frame's Update calls, and only in that frame.</summary>
         public static void Press(KeyCode key) => Injected[key] = Time.frameCount + 1;
@@ -114,7 +134,7 @@ namespace TerribleTransit.Game
             { ShiftUp, new Pair(KeyCode.X, KeyCode.None) },
             { ShiftDown, new Pair(KeyCode.Z, KeyCode.None) },
             { Clutch, new Pair(KeyCode.LeftShift, KeyCode.None) },
-            { BackToRoad, new Pair(KeyCode.L, KeyCode.None) },
+            { BackToRoad, new Pair(KeyCode.L, GameKeys.PadDown) },
             { Throttle, new Pair(KeyCode.W, KeyCode.UpArrow) },
             { Brake, new Pair(KeyCode.S, KeyCode.DownArrow) },
             { SteerLeft, new Pair(KeyCode.A, KeyCode.LeftArrow) },
@@ -202,6 +222,9 @@ namespace TerribleTransit.Game
         {
             conflictWith = null;
             if (action == null || !DefaultMap.ContainsKey(action)) return BindResult.UnknownAction;
+            // the menu's own keys (open, up, down, confirm, back) can be moved but never emptied
+            if (key == KeyCode.None && (IsMenuKey(action) || action == MenuOpen) && (secondary ? Get(action).Primary : Get(action).Secondary) == KeyCode.None)
+                return BindResult.Reserved;
             if (IsReserved(key) || IsMenuKey(action) && (key == KeyCode.JoystickButton0 || key == KeyCode.JoystickButton1)) return BindResult.Reserved;
             conflictWith = UsedBy(key, action);
             if (conflictWith != null) return IsCore(conflictWith) ? BindResult.Reserved : BindResult.Conflict;
@@ -304,6 +327,13 @@ namespace TerribleTransit.Game
             var home = b.Get(BackToRoad);
             if (home.Primary == DefaultOf(BackToRoad).Primary && b.UsedBy(home.Primary, BackToRoad) != null)
             { home.Primary = KeyCode.None; b._map[BackToRoad] = home; }
+            // the pad's button for it: an action the player put on that button keeps it; otherwise a map saved before it existed gets it
+            bool given = b.UsedBy(GameKeys.PadDown, BackToRoad) != null;
+            if (given && home.Secondary == GameKeys.PadDown) { home.Secondary = KeyCode.None; b._map[BackToRoad] = home; }
+            else if (!given && home.Secondary == KeyCode.None) { home.Secondary = GameKeys.PadDown; b._map[BackToRoad] = home; }
+            // a hand-edited save cannot leave a menu key empty either
+            foreach (var a in new[] { MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack })
+                if (b.Primary(a) == KeyCode.None && b.Secondary(a) == KeyCode.None) b._map[a] = DefaultOf(a);
             if (b.Conflicts().Count > 0) b.ResetToDefaults();
             return b;
         }
@@ -321,6 +351,7 @@ namespace TerribleTransit.Game
         public static string KeyName(KeyCode k)
         {
             if (k == KeyCode.None) return "";
+            if (k == GameKeys.PadDown) return "D-pad Down";
             string s = k.ToString();
             if (s.StartsWith("JoystickButton", StringComparison.Ordinal)) return "Pad " + s.Substring(14);
             if (s.StartsWith("Alpha", StringComparison.Ordinal)) return s.Substring(5);

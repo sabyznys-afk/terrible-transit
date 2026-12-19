@@ -27,6 +27,7 @@ EVENTS = "Game/Assets/Scripts/Events/EventCatalog.cs"
 CATALOGUE = "Documentation/VFX_CATALOGUE.json"
 SHADERS = "Game/Assets/Art/Toon/Shaders"
 PREFABS = "Game/Assets/Art/Vfx/Prefabs"
+SCENE = "Game/Assets/Scenes/Demo.unity"
 STRINGS = "Game/Assets/UI/Localization/Tables/en.txt"
 SHAPES = {"disc", "spiked", "ring", "streak", "square", "exclaim", "drop", "heart", "bolt", "note"}
 BLENDS = {"alpha", "add"}
@@ -177,6 +178,16 @@ def report(root, ids, cat, flags, errs, notes):
     built = [e for e in effects if (prefab_dir / (e["id"].replace(".", "_") + ".prefab")).exists()]
     notes.append("prefabs generated: %d of %d effects (run Tools/Build/build_vfx.ps1 in an editor-capable checkout)" % (len(built), len(effects)))
     if flags["require_prefabs"] and len(built) != len(effects): errs.append("%d prefabs missing" % (len(effects) - len(built)))
+    scene = pathlib.Path(root) / SCENE
+    if flags["require_prefabs"] and scene.exists():       # E04: a player build uses the committed scene, so it has to list every tell prefab
+        text = scene.read_text(encoding="utf-8", errors="replace")
+        for e in effects:
+            meta = prefab_dir / (e["id"].replace(".", "_") + ".prefab.meta")
+            if e.get("category") != "event_tell" or not meta.exists():
+                continue
+            guid = re.search(r"guid: (\w+)", meta.read_text(encoding="utf-8"))
+            if not guid or guid.group(1) not in text:
+                errs.append("%s: its prefab is not assigned in %s" % (e["id"], SCENE))
     words = sorted({e["wordKey"] for e in effects if e.get("wordKey")})
     try:
         table = read(root, STRINGS)

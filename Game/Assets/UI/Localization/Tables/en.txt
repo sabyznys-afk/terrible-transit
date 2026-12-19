@@ -302,6 +302,8 @@ hud.map.title = ROUTE MAP
 hud.map.node = Stop {0}: {1} m
 # --- W7-access-i18n-validate (F05 controls and captions)
 menu.settings.captions = Captions
+menu.settings.swap_sticks = Swap the pad sticks
+menu.settings.invert_look = Invert look up and down
 controls.action.station_action = Station action
 controls.action.station_second = Second action / reject
 controls.action.station_seat = Take or leave a station
@@ -322,7 +324,7 @@ controls.none = none
 controls.press_key = Press the new key for: {0}\nEsc cancels.
 controls.conflict = {0} is already used by: {1}
 controls.reserved = {0} is kept for menus and walking
-controls.hint = Choose an action, then press its new key. A pad button goes to the pad slot. Esc, Enter, the arrows and the sticks stay as they are.
+controls.hint = Choose an action, then press its new key. A pad button or the D-pad down goes to the pad slot. Esc, Enter, the arrows and the sticks stay as they are. To swap the sticks, open Accessibility.
 caption.door_open = [doors hiss open]
 caption.door_close = [doors close]
 caption.fare = [coins clink]

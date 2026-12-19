@@ -10,11 +10,33 @@ namespace TerribleTransit.Game
     /// </summary>
     public static class PlayerAxes
     {
+        /// <summary>F05: the pad's sticks trade places (move and steer on the right, look on the left). GameSettings sets it.</summary>
+        public static bool SwapSticks;
+        /// <summary>F05: looking up and down is turned round, for the mouse and the pad. GameSettings sets it.</summary>
+        public static bool InvertLook;
+        /// <summary>What a vertical look reading is multiplied by.</summary>
+        public static float LookYSign => InvertLook ? -1f : 1f;
+
+        /// <summary>The Input Manager axis to read for <paramref name="axis"/> when the sticks are swapped or not.</summary>
+        public static string AxisName(string axis, bool swap)
+        {
+            if (!swap) return axis;
+            switch (axis)
+            {
+                case "Stick X": return "Look Pad X";
+                case "Stick Y": return "Look Pad Y";
+                case "Look Pad X": return "Stick X";
+                case "Look Pad Y": return "Stick Y";
+                default: return axis;
+            }
+        }
+
         static bool _missing;
+        /// <summary>A stick axis as the player arranged the sticks; 0 in a build that lacks the axes.</summary>
         public static float Stick(string axis)
         {
             if (_missing) return 0f;
-            try { return Input.GetAxisRaw(axis); } catch (System.ArgumentException) { _missing = true; return 0f; }
+            try { return Input.GetAxisRaw(AxisName(axis, SwapSticks)); } catch (System.ArgumentException) { _missing = true; return 0f; }
         }
 
         static float Pair(KeyBindings keys, string plus, string minus, string stick) =>
