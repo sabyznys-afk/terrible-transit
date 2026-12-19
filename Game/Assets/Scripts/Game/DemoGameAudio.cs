@@ -24,6 +24,33 @@ namespace TerribleTransit.Game
             if (Audio == null) return;
             Audio.SoundCandidates = SoundCandidates;
             if (Audio.PassengerAt == null) Audio.PassengerAt = id => Crowd != null && Crowd.Of(id) is PassengerCrowd.Rider r && r.Root != null ? r.Root.position : (Vector3?)null;
+            SyncMusic();
+        }
+
+        // H03: Update stops early in the depot, so the music (the garage theme) is ticked from here; on the road TickCandidateAudio runs later in Update.
+        void SyncMusic()
+        {
+            if (_candidateMusic != null)
+            {
+                bool results = ShowingResults();
+                MusicTheme? theme = null;
+                if (results) theme = MusicTheme.Results;
+                else if (!InDepot && ActiveLevel <= 0 && Lines != null && ShiftRoute < Lines.Count && Lines[ShiftRoute].Road != 0) theme = CandidateAudio.ThemeOfRoute(Lines[ShiftRoute].Id);
+                _candidateMusic.ThemeOverride = theme;
+                // the host's chaos comes from DemoGame.ComputeChaos; a client has no event plan, only the broken systems and angry riders it is shown
+                _candidateMusic.ChaosFloor = Replica && !InDepot && View != null ? MusicScore.Chaos(0, View.Broken, View.Angry, View.Aboard) : 0f;
+                _candidateMusic.KeepPlaying = results && Menu != null && Menu.Flow != null && Menu.Flow.Current == TerribleTransit.UI.Screen.Results;
+            }
+            if (Bus != null && InDepot) TickCandidateAudio(Time.deltaTime);
+            Audio.ScoreSounding = MusicCandidates && _candidateMusic != null && _candidateMusic.Sounding;
+        }
+
+        bool ShowingResults()
+        {
+            if (InDepot) return false;
+            if (Menu != null && Menu.Flow != null && Menu.Flow.Current == TerribleTransit.UI.Screen.Results) return true;
+            if (IsNetClient) return _netLevel > 0 ? _netFinishedSince >= 0f && Time.unscaledTime - _netFinishedSince >= ClientResultDelay : View != null && View.Finished;
+            return LevelOver || Run == null && Shift != null && Shift.Finished;
         }
 
         void TickActionAudio()

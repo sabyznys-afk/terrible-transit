@@ -14,6 +14,9 @@
     <Compile Include="../../Game/Assets/Audio/Scripts/GameMixer.cs" />
     <Compile Include="../../Game/Assets/Audio/Scripts/ActionCues.cs" />
     <Compile Include="../../Game/Assets/Audio/Scripts/Tests/EditMode/ActionCueTests.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/MusicDirector.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/MusicScore.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/Tests/EditMode/MusicScoreTests.cs" />
     <Compile Include="UnityShim.cs" />
   </ItemGroup>
   <ItemGroup>

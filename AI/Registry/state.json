@@ -88,8 +88,8 @@
  },
  "B04": {
   "agent": "claude-code",
-  "evidence": "2026-12-19 (review): The game now uses CheckedBodyBudget (DemoShift.Bodies): the passenger simulation promotes through it and tumbling ragdolls, the only dynamic bodies the scripts create, count in it and release on teardown. Headless 1 simulated hour soak of the shift logic never exceeds 60 dynamic roots; ragdoll traffic there is modelled, not PhysX. Missing: SkeletonRagdoll acquire/release has only been compiled; no PlayMode or player soak; benchmark gate not run. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run. 2026-12-19: full PlayMode 345/345 with the budget wired into ragdolls; the 1 h soak itself is headless and models ragdoll traffic.",
-  "status": "in_progress"
+  "evidence": "2026-12-19: PlayMode soak passed: 3600 simulated s, 11 shifts, 7929 real ragdolls, most dynamic roots 54, 3250 refused by a full budget, 20499 checks, no violation (cap reached with stand-in claims). Editor only, no player-build soak. EditMode 1951/1952 (1 skipped), PlayMode 352/352, run_all green.",
+  "status": "done"
  },
  "B05": {
   "agent": "claude-code",
@@ -384,8 +384,8 @@
  },
  "H03": {
   "agent": "claude-code",
-  "evidence": "Concept prompts only (df8c694, 24de030, 38059a6): owner rejected concept B Toybox Transit. Two owner-generated tracks exist outside the repo, licence unknown, NOT in the repo, not used by the game. Nobody has listened in game; all game audio remains placeholder.",
-  "status": "in_progress"
+  "evidence": "2026-12-19: 5 themes x 4 candidate layers follow the chaos level; automated layer-trigger tests passed in Unity and .NET; garage, results and region themes wired. Limits: stems are unapproved candidates, the switch is off by default, player builds contain no music, nobody has listened. EditMode 1951/1952 (1 skipped), PlayMode 352/352, run_all green.",
+  "status": "done"
  },
  "H04": {
   "agent": "claude-code",
@@ -480,7 +480,7 @@
  },
  "J11": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: content-validate --strict in run_all passes with an empty baseline; RouteE_Quarry baked chunks added (baked outside Unity). Missing: 72 event active/end VFX ids have no catalogue effect, no vfxids/soundids lists so those checks are inactive, many audio ids have no emitter, merge-queue requirement not checked. Unity EditMode and PlayMode tests have not run on this change.",
+  "evidence": "2026-12-19: content validator --strict passes with an empty baseline, now including VFX, sound and achievement id checks; tests and run_all green. Missing: 4 sound ids no code can play, 6 dormant sound ids, 10 catalogue effects no game code shows (all declared in the id lists), spawn asset ids unchecked, merge-queue requirement not checked.",
   "status": "in_progress"
  },
  "J12": {
@@ -531,7 +531,7 @@
  },
  "K08": {
   "agent": "claude-code",
-  "evidence": "2026-12-19 (review): Demo mode (off by default; -demo or TT_DEMO build): five shifts over both Stage 1 routes, solo, own save folder; clean-run estimate 50-65 minutes for crews 2-8 (DemoPlanTests under .NET). Missing: no playthrough bot or human run, no demo build made, menus not looked at, Unity not run. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run.",
+  "evidence": "2026-12-19: PlayMode bot passed all five demo shifts with road events on: 55.2 simulated minutes of shift time (no menus or retries). Missing: no demo build packaged, no human run, Steam demo app (I04).",
   "status": "in_progress"
  },
  "L01": {

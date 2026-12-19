@@ -123,7 +123,7 @@ namespace TerribleTransit.Game
         public static MusicTheme ThemeOfRoute(string folder)
         {
             string f = (folder ?? "").ToLowerInvariant();
-            if (f.Contains("hill") || f.Contains("ridge")) return MusicTheme.RegionHills;
+            if (f.Contains("hill") || f.Contains("ridge") || f.Contains("quarry")) return MusicTheme.RegionHills;
             if (f.Contains("harbo") || f.Contains("intercity") || f.Contains("coast")) return MusicTheme.RegionHighway;
             return MusicTheme.RegionUrban;
         }
@@ -155,6 +155,19 @@ namespace TerribleTransit.Game
         readonly Dictionary<MusicTheme, AudioSource[]> _sources = new Dictionary<MusicTheme, AudioSource[]>();
         readonly List<MusicTheme> _scratch = new List<MusicTheme>();
         public MusicDirector Director { get; private set; }
+        // H03: what the game knows beyond the arguments of Tick, set every frame by DemoGame.SyncActionAudio
+        /// <summary>Asked for instead of the theme given to <see cref="Tick"/> (the results, a free-drive line outside the city); null: no override.</summary>
+        public MusicTheme? ThemeOverride;
+        /// <summary>The chaos is at least this (a joined player reads it from the replicated view).</summary>
+        public float ChaosFloor;
+        /// <summary>The menu on screen is one the music belongs to (the results page): it plays on, on real time.</summary>
+        public bool KeepPlaying;
+        /// <summary>The theme and the chaos level last given to the director.</summary>
+        public MusicTheme Requested { get; private set; }
+        public float Chaos { get; private set; }
+        /// <summary>Stems are up and not paused.</summary>
+        public bool Sounding => _sources.Count > 0 && !_paused;
+        bool _paused;
         /// <summary>The theme that is, or is about to be, heard; Silent when off.</summary>
         public MusicTheme Playing => Director == null ? MusicTheme.Silent : Director.Current;
         public int ActiveSources { get { int n = 0; foreach (var set in _sources.Values) foreach (var s in set) if (s != null && s.isPlaying) n++; return n; } }
@@ -185,9 +198,12 @@ namespace TerribleTransit.Game
         public void Tick(bool on, float dt, float chaos01, MusicTheme theme, float volume01, bool paused)
         {
             if (!on || Director == null) { StopAll(); return; }
+            if (KeepPlaying) { paused = false; dt = Time.unscaledDeltaTime; }      // the world (and its delta time) stands still behind a menu
+            _paused = paused;
+            Requested = ThemeOverride ?? theme; Chaos = Mathf.Max(chaos01, ChaosFloor);
             Director.UserVolume = volume01;
-            Director.RequestTheme(theme);
-            if (!paused) Director.Update(dt, chaos01);
+            Director.RequestTheme(Requested);
+            if (!paused) Director.Update(dt, Chaos);
             var mix = Director.Mix();
             _scratch.Clear();
             if (mix.Current != MusicTheme.Silent) _scratch.Add(mix.Current);

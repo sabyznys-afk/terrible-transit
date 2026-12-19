@@ -126,6 +126,8 @@ namespace TerribleTransit.Game
         /// <summary>Whether the quiet menu/depot bed is requested now, and its smoothed level 0..1 (for tests).</summary>
         public bool BedWanted { get; private set; }
         public float BedLevel => _bedLevel;
+        /// <summary>H03: the adaptive music candidates are being heard: the placeholder menu/depot bed makes way for them.</summary>
+        public bool ScoreSounding { get; set; }
 
         public void Apply(GameSettings s) { for (int i = 0; i < s.Volumes.Length && i <= (int)AudioBusId.VoiceChat; i++) SetVolume((AudioBusId)i, GameSettings.Volume01(s.Volumes[i])); }
 
@@ -351,7 +353,7 @@ namespace TerribleTransit.Game
             _music.volume = 0.8f * BusGain(AudioBusId.Music);
 
             // the bed under the title, menus and depot: fades in and out on real time (the world is frozen behind a menu)
-            BedWanted = v == null;
+            BedWanted = v == null && !ScoreSounding;
             _bedLevel = Mathf.MoveTowards(_bedLevel, BedWanted ? 1f : 0f, Time.unscaledDeltaTime * 1.5f);
             Drive(_bed, _bedLevel > 0.001f, 0.5f * _bedLevel * BusGain(AudioBusId.Music), 1f);
         }
