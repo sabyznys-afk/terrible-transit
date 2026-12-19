@@ -2,6 +2,14 @@
 
 Status: **IN PROGRESS. The sound layer works; every sound is a generated PLACEHOLDER. There is no soundtrack, no recorded sound and no voice.** Nobody has listened to it.
 
+## Action sounds, barks and ducking (H01, H02, H04; 2026-12-19)
+- With **Settings > sound candidates** on (off by default), the candidate file of a catalogue action plays when the action happens; 16 passenger bark sets (3 variants each) play on boarding, turning agitated and being hit, at most one per 1.5 s. Off, the sound is what it was.
+- What the view shows (host and client alike) is read by `ActionCues.cs`; the rest is played where it happens. Event Director, escalation, bus-damage, recovery and supervisor stamp sounds are host/offline only, because nothing about them is sent to clients. A client also hears the one-star sound when a level is failed (it is not told of the failure).
+- `Tools/Audio/check_emitters.py` (in `run_all.py`) checks that every action id has a clip and code that plays it. **229 of 233 do.** No such action exists for 4 (detour, ramp out, ramp in, safety door close); 6 of the 229 have code the game cannot reach (manual gear up and down, bus destroyed, avoiding a blown fuse, a flat tyre or a rush hour), so 223 can be heard. It is a static check: it does not show that each was heard in a run.
+- The mixer is `GameMixer.cs` (groups, master, -12 dB voice ducking of music, effects and ambience; 12 voices). Ducking is measured on a rendered test scene in `ActionCueTests.cs`. **There is no voice chat**: `GameAudio.VoiceSpeaking` is what it has to set; nothing sets it today. No Unity AudioMixer asset.
+- Candidate files are read from the project folder. A player build does not contain them, so there the switch changes nothing.
+- Nobody has listened to any of it.
+
 ## What exists
 | Part | Where | State |
 |---|---|---|

@@ -321,7 +321,7 @@ namespace TerribleTransit.Game
             SaveCompany();
             StopDirector();
             if (passed && Link != null && _runContract == null && Run.Rules.Spec.Number < LevelTable.Count) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby offers the next one
-            Audio.Play(passed ? GameSound.StopChime : GameSound.Bump);
+            Audio.Play(passed ? GameSound.StopChime : GameSound.Bump, passed ? "sfx.level.pass" : TerribleTransit.Audio.AudioActionIds.LevelFail(Run.Reason.ToString()));
             Menu?.Reshape();
         }
 

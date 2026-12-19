@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using TerribleTransit.Audio;
 using TerribleTransit.Contracts;
 using TerribleTransit.Economy;
 using TerribleTransit.Events;
@@ -56,6 +57,9 @@ namespace TerribleTransit.Game
         {
             if (!_legChange) { _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); }        // a further leg is the same shift
             _directorDone = false; _seenBroken = 0;
+            if (!_legChange) _startPending = true;
+            _seenGear = -1;
+            Audio?.NewShift();
             NewRecovery();
             ShiftHud.EventLines.Clear(); ShiftHud.Extra = "";
             float length = 0f; for (int c = 0; c < _route.ChunkCount; c++) length += _route.GetChunk(c).Value.LengthMeters;
@@ -69,9 +73,11 @@ namespace TerribleTransit.Game
             Runner = new EventRunner(Director, specs, _eventWorld);
             Runner.Told += OnEventTold;
             Runner.Activated += SpawnActive;
+            Runner.Activated += e => Audio?.PlayAction(AudioActionIds.EventActive(e.Spec.Id));
             Runner.Ended += OnEventEnded;
             _nextPeeve = 0f;
             if (ArchetypeCards) shift.Sim.Escalated += OnEscalated;
+            shift.Sim.Escalated += OnEscalatedSound;
         }
 
         /// <summary>Host and offline, every physics step: events, breakdowns and what they do to the driving.</summary>
@@ -99,15 +105,16 @@ namespace TerribleTransit.Game
             byte now = Shift.BrokenMask;
             if (now == _seenBroken) return;
             for (int i = 0; i < ShiftHud.SystemKeys.Length; i++)
-                if ((now & (1 << i)) != 0 && (_seenBroken & (1 << i)) == 0) Tell("game.break." + ShiftHud.SystemKeys[i], GameSound.RoadHit);
+                if ((now & (1 << i)) != 0 && (_seenBroken & (1 << i)) == 0) Tell("game.break." + ShiftHud.SystemKeys[i], GameSound.RoadHit, AudioActionIds.BusFail(((BusSystem)i).ToString()));
             if ((_seenBroken & ~now) != 0) Tell("game.break.fixed", GameSound.StopChime);
             _seenBroken = now;
         }
 
         // a notice, a sound and a caption
-        void Tell(string key, GameSound sound)
+        void Tell(string key, GameSound sound, string actionId = null)
         {
-            Announce(key, sound);
+            Announce(key);
+            Audio.Play(sound, actionId);
             Captions?.Captions.Push(key, Time.unscaledTimeAsDouble, null);
         }
 
@@ -141,7 +148,7 @@ namespace TerribleTransit.Game
             ShiftHud.EventLines.Clear();
         }
 
-        void OnEventTold(RunningEvent e) { Tell(e.Spec.TellKey, GameSound.RoadWarn); SpawnTell(e); }
+        void OnEventTold(RunningEvent e) { Tell(e.Spec.TellKey, GameSound.RoadWarn, AudioActionIds.EventTell(e.Spec.Id)); SpawnTell(e); }
 
         void OnEventEnded(RunningEvent e)
         {
@@ -149,7 +156,7 @@ namespace TerribleTransit.Game
             if (e.Result != EventResult.Resolved && e.Result != EventResult.Failed) return;
             bool won = e.Result == EventResult.Resolved;
             Notice = string.Format(_loc.T(won ? EventSpec.ResolvedKey : EventSpec.FailedKey), _loc.T(e.Spec.NameKey)); _noticeFor = NoticeSeconds;
-            Audio.Play(won ? GameSound.StopChime : GameSound.Bump);
+            Audio.Play(won ? GameSound.StopChime : GameSound.Bump, AudioActionIds.EventResult(won));
             if (won) _bonus.Add(e.Spec.Id, BonusPerEvent);
             else if (e.Spec.FailJoltMps2 > 0f)
             {

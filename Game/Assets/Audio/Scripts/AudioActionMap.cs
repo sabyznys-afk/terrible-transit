@@ -36,6 +36,17 @@ namespace TerribleTransit.Audio
         public static string Recovery(string stepEnumName) => "sfx.recovery." + Snake(stepEnumName);
         public static string Sky(string skyEnumName) => "loop.sky." + Snake(skyEnumName);
         public static string Bark(string archetypeId) => "bark." + archetypeId;
+        public static string UiNav(string actionEnumName) => "sfx.ui.nav." + Snake(actionEnumName);
+        public static string BusFail(string systemEnumName) => "sfx.bus.fail." + Snake(systemEnumName);
+
+        /// <summary>The Candidates folder an id's file lives in (the catalogue's group).</summary>
+        public static string Folder(string actionId)
+        {
+            if (actionId.StartsWith("bark.", StringComparison.Ordinal)) return "bark";
+            if (actionId.StartsWith("loop.sky.", StringComparison.Ordinal)) return "level";
+            var parts = actionId.Split('.');
+            return parts.Length < 2 ? "" : parts[1] == "evt" ? "event" : parts[1];
+        }
 
         /// <summary>File name (no extension) a generated sound is saved under: the id with dots turned into underscores.</summary>
         public static string FileStem(string actionId) => actionId.Replace('.', '_');

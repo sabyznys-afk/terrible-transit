@@ -54,7 +54,7 @@ for n, a in (("save-fixtures-selftest", ["check_save_fixtures.py", "--self-test"
 for n, a in (("audio-catalogue-selftest", ["build_catalogue.py", "--self-test"]), ("audio-catalogue-fresh", ["build_catalogue.py", "--check"]),
              ("music-stems-selftest", ["make_music.py", "--self-test"]), ("music-stems-verify", ["make_music.py", "--verify"]),
              ("audio-synth-selftest", ["make_candidates.py", "--self-test"]), ("audio-candidates-verify", ["make_candidates.py", "--verify"]),
-             ("audio-loudness-selftest", ["check_loudness.py", "--self-test"]), ("audio-loudness", ["check_loudness.py"])):  # H05
+             ("audio-loudness-selftest", ["check_loudness.py", "--self-test"]), ("audio-loudness", ["check_loudness.py"]), ("audio-emitters-selftest", ["check_emitters.py", "--self-test"]), ("audio-emitters", ["check_emitters.py"])):  # H05
     run(n, [sys.executable, str(R/"Tools/Audio"/a[0])] + a[1:])
 for n, proj in (("save-dotnet", "Tests/Save.DotNet/Save.Tests.csproj"), ("achievements-dotnet", "Tests/Achievements.DotNet/Achievements.Tests.csproj"), ("audio-dotnet", "Tests/Audio.DotNet/Audio.Tests.csproj"),
              ("stations-assignment-dotnet", "Tests/Stations.DotNet/Stations.Assignment.Tests.csproj"), ("ui-hud-dotnet", "Tests/UiHud.DotNet/UiHud.Tests.csproj"), ("tutorial-dotnet", "Tests/Tutorial.DotNet/Tutorial.Tests.csproj"),

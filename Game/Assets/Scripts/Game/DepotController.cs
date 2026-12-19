@@ -328,7 +328,7 @@ namespace TerribleTransit.Game
                             {
                                 // only the host buys; a client is told so by Choose
                                 string refused = State.IsHost(Me) ? Game.TryTakeBus(at) : null;
-                                if (refused != null) { Screen.Say(refused); return false; }
+                                if (refused != null) { Screen.Say(refused); Game.Audio?.PlayAction("sfx.ui.menu.denied"); return false; }
                                 return Choose(() => State.SelectBus(Me, at));
                             }
                         });

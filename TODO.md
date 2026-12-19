@@ -4,6 +4,7 @@ Updated 2026-12-17. Source of truth for task status: `AI/Registry/state.json` (4
 
 ## Next, in order
 
+- [x] **Unit 9 (2026-12-19):** 45 of 133 tasks done (H04 archetype barks closed). Added without closing: action sounds wired to code (229 of 233 ids, 6 dormant), mixer ducking checked headless (H01), H02/H01 still open. Candidate audio stays off by default and is not in the player build. EditMode 1949/1950 (1 skipped), PlayMode 346/347 in the full run; the one network timing failure passed on rerun (network class 6/6).
 - [x] **Unit 8 (2026-12-19):** 44 of 133 tasks done (J09 save versions, T004 calibration table closed). Added without closing: event start/end effects, body budget in the game, station HUD layout fixes with tests, achievements wiring, benchmark regression gate, demo mode. EditMode 1943/1944 (1 skipped), PlayMode 345/345.
 - [x] **Unit 7 (2026-12-19):** 42 of 133 tasks done (E06 kill-tested saves, J02 shared fixtures closed). Added without closing: more rebinding and gamepad back-to-road, 1000-shift no-softlock bot, content validator with an empty baseline, candidate loudness check, event start tells. PLAYABLE updated to `7ca976b`.
 - [x] **Playable English build (2026-12-18, DR-0014):** English by default; Play opens a level page with all 20 levels open and a best result per level; free driving anywhere in the city with collisions, reverse, L for back to the road, minimap and arrow. Automated tests and a silent walkthrough of the build only; nobody has played it by hand.

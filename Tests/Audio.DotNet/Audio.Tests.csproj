@@ -10,6 +10,10 @@
     <!-- H02/H04: the engine-free action-id code and the very same EditMode test file Unity runs; UnityShim.cs only supplies Application.dataPath -->
     <Compile Include="../../Game/Assets/Audio/Scripts/AudioActionMap.cs" />
     <Compile Include="../../Game/Assets/Audio/Scripts/Tests/EditMode/AudioActionMapTests.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/AudioArchitecture.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/GameMixer.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/ActionCues.cs" />
+    <Compile Include="../../Game/Assets/Audio/Scripts/Tests/EditMode/ActionCueTests.cs" />
     <Compile Include="UnityShim.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -1,0 +1,62 @@
+using TerribleTransit.Audio;
+using TerribleTransit.Contracts;
+using TerribleTransit.Levels;
+using TerribleTransit.Passengers;
+using TerribleTransit.Sim;
+using TerribleTransit.Stations;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// H02/H04: the action sounds the replicated view cannot tell (see <see cref="ActionCueReader"/> for the ones it can): the driver's
+    /// gearbox and speed, the start of a shift, the level's sky bed, and the passengers' escalations. All of it is candidate audio:
+    /// nothing here is heard while the Settings switch is off.
+    /// </summary>
+    public sealed partial class DemoGame
+    {
+        bool _startPending; int _seenGear = -1; SpeedState _seenSpeed;
+        int _skyOf = -1; string _skyName;      // the sky id is built when the sky changes, not every frame
+
+        /// <summary>Every frame, before anything else in Update: the switch reaches the sound layer also at the title and in the depot.</summary>
+        void SyncActionAudio()
+        {
+            if (Audio == null) return;
+            Audio.SoundCandidates = SoundCandidates;
+            if (Audio.PassengerAt == null) Audio.PassengerAt = id => Crowd != null && Crowd.Of(id) is PassengerCrowd.Rider r && r.Root != null ? r.Root.position : (Vector3?)null;
+        }
+
+        void TickActionAudio()
+        {
+            if (Audio == null || Bus == null) return;
+            Audio.ShiftFailed = Run != null && Run.Status == LevelStatus.Failed;
+            // switch off (the default): nothing is worked out, and switching it on later does not replay old moments
+            if (!SoundCandidates) { _startPending = false; _seenGear = -1; _seenSpeed = SpeedState.Ok; Audio.SetSky(null); return; }
+            int level = ActiveLevel;
+            LevelSky? sky = level > 0 ? LevelTable.Get(level).Sky : Run != null ? Run.Rules.Spec.Sky : (LevelSky?)null;
+            if (sky.HasValue && (int)sky.Value != _skyOf) { _skyOf = (int)sky.Value; _skyName = AudioActionIds.Sky(sky.Value.ToString()); }
+            Audio.SetSky(sky.HasValue ? _skyName : null);
+            if (_startPending && (Menu == null || Menu.OnShiftScreen && !Menu.Open)) { _startPending = false; Audio.PlayAction("sfx.level.start"); }
+
+            var drive = Bus.Controller != null ? Bus.Controller.Drive : null;
+            int gear = drive != null && drive.IsManual && Station == StationId.Driver ? drive.Gear : -1;
+            if (gear >= 0 && _seenGear >= 0 && gear != _seenGear) Audio.PlayAction(gear > _seenGear ? "sfx.station.driver.shift_up" : "sfx.station.driver.shift_down");
+            _seenGear = gear;
+
+            var presenter = Bus.GetComponent<DriverHudPresenter>();
+            var speed = presenter != null && Station == StationId.Driver ? presenter.Model.SpeedState : SpeedState.Ok;
+            if (speed != _seenSpeed && speed == SpeedState.Over) Audio.PlayAction("sfx.station.driver.speed_over");
+            else if (speed != _seenSpeed && speed == SpeedState.Near && _seenSpeed == SpeedState.Ok) Audio.PlayAction("sfx.station.driver.speed_near");
+            _seenSpeed = speed;
+        }
+
+        void OnEscalatedSound(int id, EscalationAction action)
+        {
+            var at = Audio != null ? Audio.PassengerAt?.Invoke(id) : null;
+            if (action == EscalationAction.Complain) Audio?.PlayAction("sfx.passenger.complain", at);
+            else if (action == EscalationAction.BlockDoor) Audio?.PlayAction("sfx.passenger.block_door", at);
+            else if (action == EscalationAction.LeaveEarly) Audio?.PlayAction("sfx.passenger.leave_early", at);
+            else if (action == EscalationAction.CallSupervisor) Audio?.PlayAction("sfx.passenger.call_supervisor", at);
+        }
+    }
+}

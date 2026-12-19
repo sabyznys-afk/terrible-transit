@@ -374,6 +374,7 @@ namespace TerribleTransit.Game
         {
             string refused = _game.TryTakeBus(bus);
             _shopSays = refused ?? "";
+            if (refused != null) UiSound("sfx.ui.menu.denied");
             if (refused == null) Choose(bus, ChosenRoute); else _dirty = true;
         }
 
@@ -632,6 +633,7 @@ namespace TerribleTransit.Game
         void OnScreen(Screen from, Screen to)
         {
             _dirty = true; _shopSays = "";
+            UiSound(TerribleTransit.Audio.AudioActionIds.Screen(to.ToString()));
             if (to == Screen.InShift && from != Screen.InShift) _closedFrame = Time.frameCount;     // the key that started is not a game key
             if (from == Screen.Join && to != Screen.Join && (_keypad || _naming)) { _naming = false; ShapeJoin(false); }
             if (from == Screen.Settings && to != Screen.Settings && _naming) ShapeSettings(false);
@@ -654,8 +656,24 @@ namespace TerribleTransit.Game
 
         void Change(Action change)
         {
+            int on = SwitchesOn(), loud = VolumeSum();
             change(); _game.Settings.Save(); ApplySettings(); _dirty = true;
+            if (_game.Audio != null) _game.Audio.SoundCandidates = _game.SoundCandidates;
+            if (VolumeSum() != loud) UiSound("sfx.ui.setting.volume_step");
+            else if (SwitchesOn() != on) UiSound(SwitchesOn() > on ? "sfx.ui.setting.toggle_on" : "sfx.ui.setting.toggle_off");
         }
+
+        int VolumeSum() => _game.Settings.Volumes.Sum();
+        int SwitchesOn()
+        {
+            var s = _game.Settings; int n = 0;
+            foreach (bool b in new[] { s.Captions, s.SteadyCamera, s.SwapSticks, s.InvertLook, s.Fullscreen, s.VSync, s.MusicCandidates, s.SoundCandidates }) if (b) n++;
+            return n;
+        }
+
+        // H02: while a menu step is being handled, its most specific sound is remembered and replaces the click; otherwise it plays at once
+        bool _handling; string _uiSound;
+        void UiSound(string actionId) { if (_handling) _uiSound = actionId; else _game.Audio?.PlayAction(actionId); }
 
         // ------------------------------------------------------------ F05 key rebinding
         string _listening, _bindStatus = ""; int _listenFrame = -1;
@@ -736,9 +754,13 @@ namespace TerribleTransit.Game
         {
             if (!Open || _listening != null) return;      // F05: a listening Controls row takes the next key itself
             if (action == UiAction.Back && _game.InDepot && Flow.Current == Screen.Lobby) { _depotMenu = false; _dirty = true; return; }      // Back from the crew board returns to the yard; Leave still leaves
-            if (action == UiAction.Back && Flow.Current == Screen.InShift) { Paused = false; _closedFrame = Time.frameCount; _dirty = true; return; }   // Back resumes; it never leaves
-            Flow.Handle(action);
-            if (action != UiAction.Back || Flow.Current != Screen.InShift) _game.Audio?.Play(GameSound.UiClick);
+            if (action == UiAction.Back && Flow.Current == Screen.InShift) { Paused = false; _closedFrame = Time.frameCount; _dirty = true; UiSound(TerribleTransit.Audio.AudioActionIds.UiNav(action.ToString())); return; }   // Back resumes; it never leaves
+            _handling = true; _uiSound = null;
+            try { Flow.Handle(action); }
+            finally { _handling = false; }
+            string sound = _uiSound ?? TerribleTransit.Audio.AudioActionIds.UiNav(action.ToString());
+            if (action != UiAction.Back || Flow.Current != Screen.InShift) _game.Audio?.Play(GameSound.UiClick, sound);
+            else _game.Audio?.PlayAction(sound);
             _dirty = true;
             if (Flow.QuitRequested) Application.Quit();
         }

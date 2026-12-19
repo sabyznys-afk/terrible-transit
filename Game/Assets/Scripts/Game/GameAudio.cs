@@ -28,7 +28,12 @@ namespace TerribleTransit.Game
         AudioSource _engine, _ambience, _music, _bed;
         float _bedLevel; bool _loggedShift;
         static bool _loggedStart;
-        readonly float[] _volume = { 1f, 1f, 1f, 1f, 1f, 1f };      // by AudioBusId, 0..1
+        readonly GameMixer _mixer = new GameMixer();
+        /// <summary>H01: somebody is talking (voice chat, when it exists): music, effects and ambience are turned down.</summary>
+        public bool VoiceSpeaking;
+        public float DuckDb => _mixer.DuckDb;
+        public float DuckGain(AudioBusId bus) => _mixer.Volume(bus) > 0f && _mixer.Volume(AudioBusId.Master) > 0f ? _mixer.Gain(bus) / (_mixer.Volume(AudioBusId.Master) * _mixer.Volume(bus)) : 1f;
+        AudioBusId[] _voiceBus; bool _ducked;
 
         /// <summary>The sound is paused (a menu is open over the shift).</summary>
         public bool Paused;
@@ -69,7 +74,7 @@ namespace TerribleTransit.Game
             else { AudioListener.volume = 1f; AudioListener.pause = false; }      // a normal launch is never muted by the game
             foreach (var s in PlaceholderSounds.AllSounds()) _clips[s] = PlaceholderSounds.Clip(s);
             foreach (var l in PlaceholderSounds.AllLoops()) _loops[l] = PlaceholderSounds.Clip(l);
-            _pool = new AudioSource[Voices]; _voiceIds = new int[Voices];
+            _pool = new AudioSource[Voices]; _voiceIds = new int[Voices]; _voiceBus = new AudioBusId[Voices];
             for (int i = 0; i < Voices; i++) _pool[i] = Source("voice" + i, false);
             _engine = Source("engine", true); _engine.clip = _loops[GameLoop.Engine];
             _ambience = Source("ambience", true); _ambience.clip = _loops[GameLoop.Ambience];
@@ -98,8 +103,8 @@ namespace TerribleTransit.Game
             var cfg = AudioSettings.GetConfiguration();
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             return "[audio] " + where + " automated=" + AutomatedRun + " listeners=" + AudioListenerCount() + " listenerVolume=" + AudioListener.volume.ToString("0.00", inv)
-                + " listenerPause=" + AudioListener.pause + " mixer=gain-table master=" + _volume[0].ToString("0.00", inv) + " music=" + _volume[1].ToString("0.00", inv)
-                + " sfx=" + _volume[2].ToString("0.00", inv) + " ambience=" + _volume[3].ToString("0.00", inv) + " ui=" + _volume[4].ToString("0.00", inv)
+                + " listenerPause=" + AudioListener.pause + " mixer=gain-table master=" + Volume(AudioBusId.Master).ToString("0.00", inv) + " music=" + Volume(AudioBusId.Music).ToString("0.00", inv)
+                + " sfx=" + Volume(AudioBusId.Sfx).ToString("0.00", inv) + " ambience=" + Volume(AudioBusId.Ambience).ToString("0.00", inv) + " ui=" + Volume(AudioBusId.Ui).ToString("0.00", inv)
                 + " config=" + cfg.sampleRate + "Hz/" + cfg.speakerMode + "/dsp" + cfg.dspBufferSize + "/voices" + cfg.numRealVoices + "+" + cfg.numVirtualVoices
                 + " output=" + AudioSettings.outputSampleRate + "Hz/" + AudioSettings.driverCapabilities + " clips=" + _clips.Count + "+" + _loops.Count;
         }
@@ -113,16 +118,16 @@ namespace TerribleTransit.Game
 
         // ------------------------------------------------------------ mixer
         /// <summary>Set one bus, 0..1.</summary>
-        public void SetVolume(AudioBusId bus, float volume01) => _volume[(int)bus] = float.IsNaN(volume01) ? 0f : Mathf.Clamp01(volume01);
-        public float Volume(AudioBusId bus) => _volume[(int)bus];
-        /// <summary>What a source on this bus plays at: its own bus times the master.</summary>
-        public float BusGain(AudioBusId bus) => bus == AudioBusId.Master ? _volume[0] : _volume[0] * _volume[(int)bus];
+        public void SetVolume(AudioBusId bus, float volume01) => _mixer.SetVolume(bus, volume01);
+        public float Volume(AudioBusId bus) => _mixer.Volume(bus);
+        /// <summary>What a source on this bus plays at: its own bus times the master, less any voice ducking.</summary>
+        public float BusGain(AudioBusId bus) => _mixer.Gain(bus);
 
         /// <summary>Whether the quiet menu/depot bed is requested now, and its smoothed level 0..1 (for tests).</summary>
         public bool BedWanted { get; private set; }
         public float BedLevel => _bedLevel;
 
-        public void Apply(GameSettings s) { for (int i = 0; i < _volume.Length; i++) _volume[i] = GameSettings.Volume01(s.Volumes[i]); }
+        public void Apply(GameSettings s) { for (int i = 0; i < s.Volumes.Length && i <= (int)AudioBusId.VoiceChat; i++) SetVolume((AudioBusId)i, GameSettings.Volume01(s.Volumes[i])); }
 
         // ------------------------------------------------------------ one-shots
         // A07: the generated sound candidates, only when switched on (Settings: off by default). A sound without a candidate file keeps its placeholder.
@@ -147,24 +152,122 @@ namespace TerribleTransit.Game
         public event System.Action<GameSound> Sounded;
 
         /// <summary>Play an event sound; at a world position it is heard from there, otherwise it is flat. False when the voice limit refused it.</summary>
-        public bool Play(GameSound sound, Vector3? at = null)
+        public bool Play(GameSound sound, Vector3? at = null) => Play(sound, null, at);
+
+        /// <summary>H02: as above, but with the candidates on an action id with a file of its own is heard instead of the general sound (the caption stays the general one).</summary>
+        public bool Play(GameSound sound, string actionId, Vector3? at = null)
         {
             Sounded?.Invoke(sound);
             var bus = sound == GameSound.UiClick ? AudioBusId.Ui : AudioBusId.Sfx;
+            var candidate = SoundCandidates ? (actionId != null ? ActionClip(actionId, 0) : null) ?? CandidateFor(sound) : null;
+            var clip = candidate != null ? candidate : _clips[sound];
+            if (!StartVoice(clip, bus, Priority[(int)sound], at)) return false;
+            if (candidate != null) CandidatePlays++;
+            _played[sound] = Played(sound) + 1;
+            return true;
+        }
+
+        bool StartVoice(AudioClip clip, AudioBusId bus, int priority, Vector3? at)
+        {
             int id = _nextVoice++;
-            if (!_limiter.TryStart(id, Priority[(int)sound], out int evicted)) return false;
+            if (!_limiter.TryStart(id, priority, out int evicted)) return false;
             if (evicted >= 0) for (int i = 0; i < Voices; i++) if (_voiceIds[i] == evicted) { _pool[i].Stop(); _voiceIds[i] = 0; }
             int slot = -1;
             for (int i = 0; i < Voices && slot < 0; i++) if (_voiceIds[i] == 0) slot = i;
             for (int i = 0; i < Voices && slot < 0; i++) if (!_pool[i].isPlaying) { _limiter.Stop(_voiceIds[i]); slot = i; }
             if (slot < 0) { _limiter.Stop(id); return false; }
-            var s = _pool[slot]; _voiceIds[slot] = id;
-            var candidate = SoundCandidates ? CandidateFor(sound) : null;
-            if (candidate != null) CandidatePlays++;
-            s.clip = candidate != null ? candidate : _clips[sound]; s.volume = BusGain(bus); s.pitch = 1f;
+            var s = _pool[slot]; _voiceIds[slot] = id; _voiceBus[slot] = bus;
+            s.clip = clip; s.volume = BusGain(bus); s.pitch = 1f;
             if (at.HasValue) { s.transform.position = at.Value; s.spatialBlend = 1f; } else s.spatialBlend = 0f;
-            s.Play(); _played[sound] = Played(sound) + 1;
+            s.Play();
             return true;
+        }
+
+        // ------------------------------------------------------------ H02/H04: sounds by action id (candidates only: nothing while the switch is off)
+        public const float ActionRepeatSeconds = 0.12f, PassengerRepeatSeconds = 1f, ThresholdRepeatSeconds = 5f;
+        // a speed or a temperature held at its limit crosses it again and again
+        public static float RepeatSeconds(string id) =>
+            id.StartsWith("sfx.station.driver.speed_") || id == "sfx.station.mechanic.fault_overheat" ? ThresholdRepeatSeconds
+            : id.StartsWith("sfx.passenger.") ? PassengerRepeatSeconds : ActionRepeatSeconds;
+        readonly Dictionary<string, AudioClip> _actionClips = new Dictionary<string, AudioClip>();
+        readonly Dictionary<string, float> _actionAt = new Dictionary<string, float>();
+        readonly Dictionary<int, int> _utterances = new Dictionary<int, int>();
+        readonly ActionCueReader _actionReader = new ActionCueReader();
+        readonly List<ActionCue> _actionCues = new List<ActionCue>();
+        readonly List<GameSound> _replaced = new List<GameSound>();      // general sounds an action sound stood in for this read
+        readonly CueSnapshot _snapshot = new CueSnapshot();
+        AudioSource _sky; string _skyId;
+        /// <summary>Where a passenger is heard from (by passenger id); null or no answer: flat.</summary>
+        public System.Func<int, Vector3?> PassengerAt;
+        /// <summary>Host: the attempt was failed, so the result screen's one star makes no star sound.</summary>
+        public bool ShiftFailed;
+        /// <summary>Every action id a clip was started for, in order of first use, with the number of times (for tests and debugging).</summary>
+        public readonly Dictionary<string, int> ActionsPlayed = new Dictionary<string, int>();
+
+        static int ActionPriority(string id) =>
+            id.StartsWith("bark.") || id.StartsWith("sfx.passenger.") ? 2 : id.StartsWith("sfx.station.") ? 4 : id.StartsWith("sfx.ui.") ? 7 : 6;
+
+        AudioClip ActionClip(string actionId, int variant)
+        {
+            string stem = actionId.StartsWith("bark.") ? AudioActionIds.BarkFileStem(actionId.Substring(5), variant) : AudioActionIds.FileStem(actionId);
+            if (!_actionClips.TryGetValue(stem, out var clip)) _actionClips[stem] = clip = CandidateAudio.Load(AudioActionIds.Folder(actionId) + "/" + stem + ".wav");
+            return clip;
+        }
+
+        /// <summary>Play the sound of a catalogue action. False while the candidates are off, without a file, just played, or over the voice limit.</summary>
+        public bool PlayAction(string actionId, Vector3? at = null, int variant = 1)
+        {
+            if (!SoundCandidates || actionId == null) return false;
+            float now = Time.unscaledTime;
+            if (_actionAt.TryGetValue(actionId, out float last) && now - last < RepeatSeconds(actionId)) return false;
+            var clip = ActionClip(actionId, variant);
+            var bus = actionId.StartsWith("sfx.ui.") ? AudioBusId.Ui : AudioBusId.Sfx;
+            if (clip == null || !StartVoice(clip, bus, ActionPriority(actionId), at)) return false;
+            _actionAt[actionId] = now; CandidatePlays++;
+            ActionsPlayed.TryGetValue(actionId, out int n); ActionsPlayed[actionId] = n + 1;
+            return true;
+        }
+
+        /// <summary>The ambience bed of the level's sky (null: none). Heard in a shift only, with the candidates on.</summary>
+        public void SetSky(string actionId) => _skyId = actionId;
+
+        void DriveSky(bool on)
+        {
+            var clip = on && SoundCandidates && _skyId != null ? ActionClip(_skyId, 1) : null;
+            if (_sky == null) { if (clip == null) return; _sky = Source("sky", true); }
+            if (clip != null && _sky.clip != clip) { _sky.Stop(); _sky.clip = clip; }
+            Drive(_sky, clip != null, 0.6f * BusGain(AudioBusId.Ambience), 1f);
+        }
+
+        /// <summary>A new shift starts: what differs from the old one is not an action of anybody.</summary>
+        public void NewShift() => _actionReader.Reset();
+
+        // the general sound is not played, but it still counts as asked for: the captions listen to that
+        void Replace(GameSound sound) { if (_events.Remove(sound)) _replaced.Add(sound); }
+
+        void ReadActions(ShiftView v, float dt)
+        {
+            _replaced.Clear();
+            if (!SoundCandidates) { _actionReader.Reset(); return; }
+            _snapshot.Failed = ShiftFailed; CandidateAudio.Fill(_snapshot, v);
+            _actionCues.Clear(); _actionReader.Read(_snapshot, dt, _actionCues);
+            foreach (var cue in _actionCues)
+            {
+                int variant = 1;
+                if (cue.Id.StartsWith("bark."))
+                {
+                    _utterances.TryGetValue(cue.Passenger, out int u); _utterances[cue.Passenger] = u + 1;
+                    variant = BarkNameMap.PickVariant(cue.Passenger, u);
+                }
+                Vector3? at = cue.Passenger >= 0 ? PassengerAt?.Invoke(cue.Passenger) : null;
+                // where an action has a sound of its own, the general sound of the same moment is left out
+                if (PlayAction(cue.Id, at, variant))
+                {
+                    if (cue.Id.StartsWith("sfx.road.") && cue.Id.EndsWith(".warn")) Replace(GameSound.RoadWarn);
+                    else if (cue.Id.StartsWith("sfx.road.") && cue.Id.EndsWith(".hit")) Replace(GameSound.RoadHit);
+                    else if (cue.Id == "sfx.station.mechanic.fault_fuse") Replace(GameSound.Fuse);
+                }
+            }
         }
 
         // a voice whose clip has ended is free again
@@ -180,11 +283,18 @@ namespace TerribleTransit.Game
         {
             if (AutomatedRun && AudioListener.volume != 0f) AudioListener.volume = 0f;
             Release();
+            _mixer.Update(VoiceSpeaking, Time.unscaledDeltaTime);
+            bool ducked = _mixer.DuckDb < -0.01f;
+            if (ducked || _ducked) for (int i = 0; i < Voices; i++) if (_voiceIds[i] != 0) _pool[i].volume = BusGain(_voiceBus[i]);
+            _ducked = ducked;
             if (inShift && !_loggedShift) { _loggedShift = true; Debug.Log(StateLine("shift")); }
-            if (!inShift) { _cues.Reset(); _steps.Reset(); _hasLastMps = false; Loops(null, 0f, dt); return; }
+            if (!inShift) { _cues.Reset(); _steps.Reset(); _actionReader.Reset(); _hasLastMps = false; DriveSky(false); Loops(null, 0f, dt); return; }
 
             _events.Clear(); _cues.Read(v, _events);
+            ReadActions(v, dt);
             foreach (var e in _events) Play(e);
+            foreach (var e in _replaced) { Sounded?.Invoke(e); _played[e] = Played(e) + 1; }
+            DriveSky(!Paused);
 
             _stepping.Clear(); _steps.Read(v, dt, _stepping);
             foreach (var who in _stepping)

@@ -78,7 +78,7 @@ namespace TerribleTransit.Game
                 Shift.Tick(dt, _stopDistances[_stopDistances.Count - 1] + 10f * DemoShift.DockDistanceM, 0f, null);
             }
             Notice = string.Format(_loc.T(RecoveryKey(order)), order.Fine); _noticeFor = RecoveryNoticeSeconds;
-            Audio.Play(order.Fine > 0 ? GameSound.Bump : GameSound.StopChime);
+            Audio.Play(order.Fine > 0 ? GameSound.Bump : GameSound.StopChime, TerribleTransit.Audio.AudioActionIds.Recovery(order.Step.ToString()));
         }
 
         /// <summary>The message of an order.</summary>

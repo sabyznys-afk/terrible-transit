@@ -374,12 +374,13 @@
  },
  "H01": {
   "agent": "claude-code",
-  "evidence": "Placeholder procedural sound layer in game (9253e63), automated-tested without an audio device. Never listened to; no recorded sounds, no AudioMixer asset, no music.",
+  "evidence": "2026-12-19, reviewed: GameMixer (groups, master, -12 dB voice ducking) wired into GameAudio and the candidate music; 12-voice limiter. A numeric render of a test scene measures -12 dB and recovery (audio-dotnet 12/12, run_all.py green, 53 assemblies compile with Roslyn). Missing for acceptance: there is no voice chat and nothing sets VoiceSpeaking; the render measures mixer gains, not Unity output; no AudioMixer asset; no IAudioService implementation. Unity tests not run, nothing listened to.",
   "status": "in_progress"
  },
  "H02": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19, reviewed: with the candidate switch on, 229 of 233 action ids have a clip and code that plays it (check_emitters.py in run_all.py, static). Missing: 4 actions do not exist in the game (detour, ramp out, ramp in, safety close); 6 more have code the game cannot reach (manual gear up/down, bus destroyed, blown fuse / flat tyre / rush hour avoided); a player build does not contain the clips; host-only sounds are not heard by clients; PlayMode ActionSoundTests not run; nobody has listened.",
+  "status": "in_progress"
  },
  "H03": {
   "agent": "claude-code",
@@ -387,8 +388,9 @@
   "status": "in_progress"
  },
  "H04": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19, reviewed: one bark set (3 variants) for each of the 16 archetypes, registered by action id; run_all.py green (candidates verify, loudness, emitters, audio-dotnet 12/12 covering triggers, spacing and file presence). Candidate synthesized audio behind the Settings switch (off by default); nobody has listened or approved; in-engine playback not run (Unity not run); a player build does not contain the clips.",
+  "status": "done"
  },
  "H05": {
   "agent": "claude-code",

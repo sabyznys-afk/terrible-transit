@@ -164,7 +164,7 @@ namespace TerribleTransit.Game
             if (on && _candidateMusic == null) _candidateMusic = CandidateMusic.Create(transform);
             if (_candidateMusic == null) return;
             ChaosLevel = ComputeChaos(); MusicThemeNow = ThemeNow();
-            _candidateMusic.Tick(on, dt, ChaosLevel, MusicThemeNow, Settings != null ? GameSettings.Volume01(Settings.Volumes[(int)AudioBusId.Music]) : 1f, Menu != null && Menu.Open);
+            _candidateMusic.Tick(on, dt, ChaosLevel, MusicThemeNow, (Settings != null ? GameSettings.Volume01(Settings.Volumes[(int)AudioBusId.Music]) : 1f) * (Audio != null ? Audio.DuckGain(AudioBusId.Music) : 1f), Menu != null && Menu.Open);
         }
 
         public bool SoundCandidates { get; set; }

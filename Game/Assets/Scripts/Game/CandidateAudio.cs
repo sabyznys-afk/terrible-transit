@@ -82,6 +82,24 @@ namespace TerribleTransit.Game
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return null; }
         }
 
+        // names once: Enum.ToString every frame would allocate
+        static readonly string[] RoadKinds = Enum.GetNames(typeof(ShiftEventKind));
+        static string RoadKind(byte kind) => kind < RoadKinds.Length ? RoadKinds[kind] : null;
+
+        /// <summary>H02: what the action cues need from the view a screen shows (the same on the host and on a client).</summary>
+        public static void Fill(CueSnapshot s, ShiftView v)
+        {
+            s.Dispute = v.Dispute; s.FuseBlown = v.FuseBlown; s.Overheating = v.Overheating; s.DoorJammed = v.Door == TerribleTransit.Stations.DoorState.Jammed;
+            s.Promoted = v.Promoted; s.Heat = v.Heat; s.Fuel = v.Fuel; s.Tyres = v.Tyres; s.Music = (int)v.Music; s.Delivered = v.Delivered; s.Fares = v.Fares; s.Missed = v.Missed;
+            s.FareQueue = v.FareQueue; s.DisputesLost = v.DisputesLost; s.RoofItems = v.RoofItems; s.Unstrapped = v.Unstrapped; s.RoofLost = v.RoofLost;
+            s.Stamps = v.Stamps; s.Stars = v.Stars; s.NextStop = v.NextStop; s.BagKnocks = v.BagKnocks; s.LastKnockId = v.LastKnockId;
+            s.RoadWarnings = v.RoadWarnings; s.RoadHits = v.RoadHits; s.RoadAvoids = v.RoadAvoids;
+            s.LastWarnKind = RoadKind(v.LastWarnKind); s.LastHitKind = RoadKind(v.LastHitKind);
+            int crewed = 0; for (int i = 0; i < v.Operators.Length; i++) if (v.Operators[i] != 0) crewed |= 1 << i; s.CrewedStations = crewed;
+            s.Passengers.Clear();
+            foreach (var p in v.Passengers) s.Passengers.Add(new CuePassenger { Id = p.Id, Archetype = ShiftView.ArchetypeName(p.Archetype), State = (int)p.State, Aboard = p.Stop < 0 });
+        }
+
         // ------------------------------------------------------------ music
         public static readonly string[] MusicLayers = { "base", "rhythm", "tension", "chaos" };
 

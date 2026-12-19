@@ -755,7 +755,12 @@ namespace TerribleTransit.Game
         void SayBagChangesFromView()
         {
             var mine = Bags.Carrying(Me.Value); bool has = mine != null;
-            if (_bagSeen && has != _hadBag) BagSay(has ? "hud.bag_grabbed" : Bags.All.Any(b => b.Airborne) ? "hud.bag_thrown" : "hud.bag_dropped");
+            if (_bagSeen && has != _hadBag)
+            {
+                bool flew = !has && Bags.All.Any(b => b.Airborne);
+                BagSay(has ? "hud.bag_grabbed" : flew ? "hud.bag_thrown" : "hud.bag_dropped");
+                Audio?.PlayAction(has ? "sfx.station.crew.grab" : flew ? "sfx.station.crew.throw" : "sfx.station.crew.drop");
+            }
             _hadBag = has; _bagSeen = true;
         }
 
@@ -800,8 +805,12 @@ namespace TerribleTransit.Game
         {
             if (!BagHands(who, out var me, out float yaw)) { if (who == Me) BagSay("hud.bag_station"); return; }
             string say;
-            if (Bags.Carrying(who.Value) != null) { Bags.Drop(who.Value, me, yaw, Doors); say = "hud.bag_dropped"; }
-            else say = Bags.Grab(who.Value, me) ? "hud.bag_grabbed" : "hud.bag_none";
+            if (Bags.Carrying(who.Value) != null) { Bags.Drop(who.Value, me, yaw, Doors); say = "hud.bag_dropped"; if (who == Me) Audio?.PlayAction("sfx.station.crew.drop"); }
+            else
+            {
+                bool got = Bags.Grab(who.Value, me); say = got ? "hud.bag_grabbed" : "hud.bag_none";
+                if (who == Me) Audio?.PlayAction(got ? "sfx.station.crew.grab" : "sfx.station.crew.denied");
+            }
             if (who == Me) BagSay(say);
         }
 
@@ -810,6 +819,7 @@ namespace TerribleTransit.Game
         {
             if (!BagHands(who, out var me, out float yaw)) { if (who == Me) BagSay("hud.bag_station"); return; }
             bool thrown = Bags.Throw(who.Value, me, yaw); if (thrown) View.BagThrows++;
+            if (who == Me) Audio?.PlayAction(thrown ? "sfx.station.crew.throw" : "sfx.station.crew.denied");
             if (who == Me) BagSay(thrown ? "hud.bag_thrown" : "hud.bag_empty");
         }
 
@@ -822,9 +832,10 @@ namespace TerribleTransit.Game
         public void StationAction()
         {
             TutorialNotify(TerribleTransit.Tutorial.TutorialEvent.Acknowledged);
-            if (Replica) { Link.Send(CrewCommand.Action); return; }
+            if (Replica) { Link.Send(CrewCommand.Action); Audio?.PlayAction("sfx.station.crew.interact"); return; }
             var r = StationActionFor(Me);
             if (r.HasValue && r.Value.IsOk) NotifyAction(ActionStationOf(Me));
+            if (r.HasValue) Audio?.PlayAction(r.Value.IsOk ? "sfx.station.crew.interact" : "sfx.station.crew.denied");
             if (r.HasValue && !r.Value.IsOk && Station.HasValue)       // tell the player why nothing happened
             {
                 Notice = _loc.T("hud.fail." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, Station.Value)]); _noticeFor = NoticeSeconds;
@@ -834,7 +845,7 @@ namespace TerribleTransit.Game
         /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
         public void StationSecondAction() { if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me); }
 
-        public void StationSecondActionFor(PlayerId player) { if (ActionStationOf(player) == StationId.Supervisor) Shift.Rule(false); }
+        public void StationSecondActionFor(PlayerId player) { if (ActionStationOf(player) == StationId.Supervisor && Shift.Rule(false).IsOk) Audio?.PlayAction("sfx.station.supervisor.stamp_overrule"); }
 
         /// <summary>What the manned station's button did, or null when the player has no button.</summary>
         public Result? StationActionFor(PlayerId player)
@@ -845,7 +856,12 @@ namespace TerribleTransit.Game
             if (station == StationId.Mechanic) return Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
             if (station == StationId.Entertainer) return Shift.EntertainerAction();
             if (station == StationId.RoofOperator) return Roster.TryGet(player, out var s) && CrewWorld.CanUseRoofWork(s) ? Shift.StrapLuggage() : Result.Fail(ErrorCode.InvalidState, "not at the rack");
-            if (station == StationId.Supervisor) return Shift.Rule(true);
+            if (station == StationId.Supervisor)
+            {
+                var ruled = Shift.Rule(true);
+                if (ruled.IsOk) Audio?.PlayAction("sfx.station.supervisor.stamp_uphold");
+                return ruled;
+            }
             return null;
         }
 
@@ -871,7 +887,12 @@ namespace TerribleTransit.Game
             var station = ActionStationOf(player);
             if (station == StationId.Entertainer && button == ExtraButton.Pa) return Shift.PaAction();
             if (station == StationId.Entertainer && button == ExtraButton.Genre) return Shift.GenreAction();
-            if (station == StationId.Supervisor && button == ExtraButton.Rest) return Shift.RestCallAction();
+            if (station == StationId.Supervisor && button == ExtraButton.Rest)
+            {
+                var rested = Shift.RestCallAction();
+                if (rested.IsOk) Audio?.PlayAction("sfx.station.supervisor.rest_call");
+                return rested;
+            }
             return null;
         }
 
@@ -920,6 +941,7 @@ namespace TerribleTransit.Game
         {
             UpdateCursor();
             UpdateCaptions();
+            SyncActionAudio();
             if (Bus == null || InDepot) return;
             if (_advanceLeg) AdvanceLeg();
             var keys = KeyBindings.Active;       // F05: every action below follows the player's key map
@@ -956,7 +978,7 @@ namespace TerribleTransit.Game
 
             Follow(Time.deltaTime);
             TickStartHint(Time.deltaTime);
-            UpdatePing(); TickTutorial(Time.deltaTime); TickCandidateAudio(Time.deltaTime);
+            UpdatePing(); TickTutorial(Time.deltaTime); TickCandidateAudio(Time.deltaTime); TickActionAudio();
             _hudTimer -= Time.unscaledDeltaTime;                 // text ten times a second: building strings every frame is waste
             if (_hudTimer > 0f) return;
             _hudTimer = 0.1f;
