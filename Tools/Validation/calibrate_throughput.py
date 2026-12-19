@@ -62,11 +62,13 @@ def render(rows, day, today, commits_ok, unknown):
          "**Assumed** = the plan (v3_schedule.json `done` day) and that registry 'done' is honest; neither is independently checked here.", "",
          "Rule from T004 verify: a lane whose measured done count is below 50 percent of its planned-done-by-today count is **flagged**. "
          "The flag is a signal only; this script reschedules nothing. A lane with nothing planned by today has no ratio.", "",
-         "| Lane | Tasks | Planned done by today (assumed) | Done (measured) | In progress (measured) | Commits (measured) | Done / planned | Flag <50% |",
-         "|---|---|---|---|---|---|---|---|"]
+         "**Not measured:** no reference task was run per lane and no start or finish time per task is recorded in the repository. "
+         "Tasks/day is therefore the registry done count divided by the elapsed days, not a timed calibration, and no revised schedule is derived from it.", "",
+         "| Lane | Tasks | Planned done by today (assumed) | Done (measured) | Tasks/day (measured) | In progress (measured) | Commits (measured) | Done / planned | Flag <50% |",
+         "|---|---|---|---|---|---|---|---|---|"]
     for lane, r in rows.items():
         ratio = "n/a" if r["ratio"] is None else f"{100 * r['ratio']:.0f}%"
-        L.append(f"| {lane} | {r['total']} | {r['planned']} | {r['done']} | {r['in_progress']} | {r['commits']} | {ratio} | {'FLAG' if r['flag'] else ''} |")
+        L.append(f"| {lane} | {r['total']} | {r['planned']} | {r['done']} | {r['done'] / max(day, 1):.2f} | {r['in_progress']} | {r['commits']} | {ratio} | {'FLAG' if r['flag'] else ''} |")
     tp = sum(r["planned"] for r in rows.values()); td = sum(r["done"] for r in rows.values())
     L += ["", f"Totals: planned done by today {tp}, done {td}, flagged lanes {sum(1 for r in rows.values() if r['flag'])} of {len(rows)}.",
           f"Elapsed days: {day}. Measured completions per elapsed day: {td / max(day, 1):.2f} (all lanes).", ""]
@@ -85,6 +87,7 @@ def self_test():
     assert rows["C"]["flag"] and rows["C"]["ratio"] == 0, rows["C"]
     md = render(rows, 5, dt.date(2026, 12, 14), True, [])
     assert "FLAG" in md and "measured" in md and "Assumed" in md
+    assert "| A | 2 | 2 | 1 | 0.20 | 0 | 3 | 50% |" in md, md      # 1 done in 5 days
     assert TASK_RE.match("F02: thing").group(1) == "F02" and not TASK_RE.match("Merge branch")
     print("PASS  calibrate_throughput self-test")
     return 0

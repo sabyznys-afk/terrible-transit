@@ -53,6 +53,53 @@ namespace TerribleTransit.Save.Tests
             }
         }
 
+        // J09: one row per golden file: how a current build must take it. A new format version adds rows, never edits them.
+        static readonly object[] GoldenTable =
+        {
+            new object[] { "company_v1.ttsave", CompanySaveStore.LoadStatus.Loaded, 1 },
+            new object[] { "company_v1_unknown_fields.ttsave", CompanySaveStore.LoadStatus.Loaded, 3 },
+            new object[] { "company_v1_all_fields.ttsave", CompanySaveStore.LoadStatus.Loaded, 10 },
+            new object[] { "company_v99_future.ttsave", CompanySaveStore.LoadStatus.FutureVersion, 1 },
+        };
+
+        [TestCaseSource(nameof(GoldenTable))]
+        public void Golden_Table(string name, CompanySaveStore.LoadStatus status, int fields)
+        {
+            var s = new CompanySaveStore(_dir);
+            var bytes = Fixture(name);
+            File.WriteAllBytes(s.PrimaryPath, bytes);
+            Assert.AreEqual(status, s.Load(out var d), name);
+            Assert.AreEqual(fields, d.Fields.Count, name);
+            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(s.PrimaryPath), name + ": loading must not write");
+            var saved = s.Save(d.Version == SaveFormat.CurrentVersion ? d : new SaveDocument(SaveFormat.CurrentVersion));
+            if (status == CompanySaveStore.LoadStatus.FutureVersion) Assert.AreEqual(CompanySaveStore.SaveStatus.RefusedFutureVersion, saved, name);
+            else Assert.AreEqual(CompanySaveStore.SaveStatus.Saved, saved, name);
+            AssertEx.BytesEqual(bytes, File.ReadAllBytes(s.PrimaryPath), name);
+        }
+
+        [Test] public void Every_Golden_File_Is_In_The_Table()
+        {
+            var listed = new List<string>();
+            foreach (object[] row in GoldenTable) listed.Add((string)row[0]);
+            var files = new List<string>();
+            foreach (var path in Directory.GetFiles(FixtureDir, "*.ttsave")) files.Add(Path.GetFileName(path));
+            CollectionAssert.AreEquivalent(listed, files);
+        }
+
+        [Test] public void Newer_File_With_Lines_This_Build_Cannot_Read_Is_Not_Overwritten()
+        {
+            var body = System.Text.Encoding.UTF8.GetBytes("TTSAVE 2\nDepot-Skin=red\n");
+            var text = "TTSAVE 2\nDepot-Skin=red\ncrc32=" + Crc32.Compute(body, 0, body.Length).ToString("X8") + "\n";
+            var bytes = System.Text.Encoding.UTF8.GetBytes(text);
+            var s = new CompanySaveStore(_dir);
+            File.WriteAllBytes(s.PrimaryPath, bytes);
+            Assert.AreEqual(CompanySaveStore.LoadStatus.FutureVersion, s.Load(out var d));
+            Assert.AreEqual(2, d.Version);
+            var mine = new SaveDocument(SaveFormat.CurrentVersion); mine.Set("company", "x");
+            Assert.AreEqual(CompanySaveStore.SaveStatus.RefusedFutureVersion, s.Save(mine));
+            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(s.PrimaryPath));
+        }
+
         [Test] public void Unknown_Fields_Are_Kept_Through_Load_And_Save()
         {
             var s = new CompanySaveStore(_dir);

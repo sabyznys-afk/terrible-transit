@@ -17,7 +17,7 @@ namespace TerribleTransit.UI
         /// <summary>Areas other layers already use (ShiftHud route, crew list, alerts, station box; caption strip). Station plates, the board and the wheel must stay out.</summary>
         public static readonly IReadOnlyList<HudRect> KeepOut = new[]
         {
-            new HudRect(64, 40, 380, 112), new HudRect(952, 40, 264, 216), new HudRect(320, 40, 640, 40), new HudRect(360, 656, 560, 104), new HudRect(190, 510, 900, 140),
+            new HudRect(64, 40, 380, 164), new HudRect(952, 40, 264, 216), new HudRect(320, 40, 640, 40), new HudRect(360, 656, 560, 104), new HudRect(190, 510, 900, 140),
         };
 
         public static bool IsStation(string panelId) => panelId != NeedsBoardId && panelId != PingWheelId;
@@ -59,61 +59,61 @@ namespace TerribleTransit.UI
                 new HudElementSpec("driver.near", "hud.driver.near_limit", 4, UiTokens.Accent, new HudRect(360, 80, 560, 40), "warn"),
                 new HudElementSpec("driver.degraded", "hud.driver.degraded", 4, UiTokens.Danger, new HudRect(360, 124, 560, 40)),
             }),
-            new HudPanelSpec("navigator", new HudRect(64, 168, 336, 196), false, new[]
+            new HudPanelSpec("navigator", new HudRect(64, 208, 336, 196), false, new[]
             {
-                new HudElementSpec("navigator.title", "hud.role.navigator", 3, UiTokens.Accent, new HudRect(80, 184, 304, 28)),
-                new HudElementSpec("navigator.primary", "hud.st.navigator.dist", 4, UiTokens.Text, new HudRect(80, 216, 304, 36)),
-                new HudElementSpec("navigator.secondary", "hud.st.navigator.name", 2, UiTokens.TextMuted, new HudRect(80, 256, 304, 24)),
-                new HudElementSpec("navigator.warn", "hud.st.navigator.warn", 4, UiTokens.Danger, new HudRect(80, 284, 304, 36)),
-                new HudElementSpec("navigator.hint", "hud.navigator", 1, UiTokens.TextMuted, new HudRect(80, 324, 304, 22)),
+                new HudElementSpec("navigator.title", "hud.role.navigator", 3, UiTokens.Accent, new HudRect(80, 224, 304, 28)),
+                new HudElementSpec("navigator.primary", "hud.st.navigator.dist", 4, UiTokens.Text, new HudRect(80, 256, 304, 36)),
+                new HudElementSpec("navigator.secondary", "hud.st.navigator.name", 2, UiTokens.TextMuted, new HudRect(80, 296, 304, 24)),
+                new HudElementSpec("navigator.warn", "hud.st.navigator.warn", 4, UiTokens.Danger, new HudRect(80, 324, 304, 36)),
+                new HudElementSpec("navigator.hint", "hud.navigator", 1, UiTokens.TextMuted, new HudRect(80, 364, 304, 22)),
             }),
-            new HudPanelSpec("conductor", new HudRect(64, 168, 336, 196), false, new[]
+            new HudPanelSpec("conductor", new HudRect(64, 208, 336, 196), false, new[]
             {
-                new HudElementSpec("conductor.title", "hud.role.conductor", 3, UiTokens.Accent, new HudRect(80, 184, 304, 28)),
-                new HudElementSpec("conductor.primary", "hud.st.conductor.fares", 4, UiTokens.Text, new HudRect(80, 216, 304, 36)),
-                new HudElementSpec("conductor.secondary", "hud.st.conductor.till", 2, UiTokens.TextMuted, new HudRect(80, 256, 304, 24)),
-                new HudElementSpec("conductor.warn", "hud.st.conductor.warn", 4, UiTokens.Danger, new HudRect(80, 284, 304, 36)),
-                new HudElementSpec("conductor.hint", "hud.st.conductor.hint", 1, UiTokens.TextMuted, new HudRect(80, 324, 304, 22)),
+                new HudElementSpec("conductor.title", "hud.role.conductor", 3, UiTokens.Accent, new HudRect(80, 224, 304, 28)),
+                new HudElementSpec("conductor.primary", "hud.st.conductor.fares", 4, UiTokens.Text, new HudRect(80, 256, 304, 36)),
+                new HudElementSpec("conductor.secondary", "hud.st.conductor.till", 2, UiTokens.TextMuted, new HudRect(80, 296, 304, 24)),
+                new HudElementSpec("conductor.warn", "hud.st.conductor.warn", 4, UiTokens.Danger, new HudRect(80, 324, 304, 36)),
+                new HudElementSpec("conductor.hint", "hud.st.conductor.hint", 1, UiTokens.TextMuted, new HudRect(80, 364, 304, 22)),
             }),
-            new HudPanelSpec("door", new HudRect(64, 168, 336, 196), false, new[]
+            new HudPanelSpec("door", new HudRect(64, 208, 336, 196), false, new[]
             {
-                new HudElementSpec("door.title", "hud.role.door", 3, UiTokens.Accent, new HudRect(80, 184, 304, 28)),
-                new HudElementSpec("door.primary", "hud.st.door.state", 4, UiTokens.Text, new HudRect(80, 216, 304, 36)),
-                new HudElementSpec("door.secondary", "hud.st.door.queue", 2, UiTokens.TextMuted, new HudRect(80, 256, 304, 24)),
-                new HudElementSpec("door.warn", "hud.st.door.warn", 4, UiTokens.Danger, new HudRect(80, 284, 304, 36)),
-                new HudElementSpec("door.hint", "hud.st.door.hint", 1, UiTokens.TextMuted, new HudRect(80, 324, 304, 22)),
+                new HudElementSpec("door.title", "hud.role.door", 3, UiTokens.Accent, new HudRect(80, 224, 304, 28)),
+                new HudElementSpec("door.primary", "hud.st.door.state", 4, UiTokens.Text, new HudRect(80, 256, 304, 36)),
+                new HudElementSpec("door.secondary", "hud.st.door.queue", 2, UiTokens.TextMuted, new HudRect(80, 296, 304, 24)),
+                new HudElementSpec("door.warn", "hud.st.door.warn", 4, UiTokens.Danger, new HudRect(80, 324, 304, 36)),
+                new HudElementSpec("door.hint", "hud.st.door.hint", 1, UiTokens.TextMuted, new HudRect(80, 364, 304, 22)),
             }),
-            new HudPanelSpec("mechanic", new HudRect(64, 168, 336, 196), false, new[]
+            new HudPanelSpec("mechanic", new HudRect(64, 208, 336, 196), false, new[]
             {
-                new HudElementSpec("mechanic.title", "hud.role.mechanic", 3, UiTokens.Accent, new HudRect(80, 184, 304, 28)),
-                new HudElementSpec("mechanic.primary", "hud.st.mechanic.damage", 4, UiTokens.Text, new HudRect(80, 216, 304, 36)),
-                new HudElementSpec("mechanic.secondary", "hud.st.mechanic.heat", 2, UiTokens.TextMuted, new HudRect(80, 256, 304, 24)),
-                new HudElementSpec("mechanic.warn", "hud.st.mechanic.warn", 4, UiTokens.Danger, new HudRect(80, 284, 304, 36)),
-                new HudElementSpec("mechanic.hint", "hud.st.mechanic.hint", 1, UiTokens.TextMuted, new HudRect(80, 324, 304, 22)),
+                new HudElementSpec("mechanic.title", "hud.role.mechanic", 3, UiTokens.Accent, new HudRect(80, 224, 304, 28)),
+                new HudElementSpec("mechanic.primary", "hud.st.mechanic.damage", 4, UiTokens.Text, new HudRect(80, 256, 304, 36)),
+                new HudElementSpec("mechanic.secondary", "hud.st.mechanic.heat", 2, UiTokens.TextMuted, new HudRect(80, 296, 304, 24)),
+                new HudElementSpec("mechanic.warn", "hud.st.mechanic.warn", 4, UiTokens.Danger, new HudRect(80, 324, 304, 36)),
+                new HudElementSpec("mechanic.hint", "hud.st.mechanic.hint", 1, UiTokens.TextMuted, new HudRect(80, 364, 304, 22)),
             }),
-            new HudPanelSpec("roof", new HudRect(64, 168, 336, 196), false, new[]
+            new HudPanelSpec("roof", new HudRect(64, 208, 336, 196), false, new[]
             {
-                new HudElementSpec("roof.title", "hud.role.roof", 3, UiTokens.Accent, new HudRect(80, 184, 304, 28)),
-                new HudElementSpec("roof.primary", "hud.st.roof.loose", 4, UiTokens.Text, new HudRect(80, 216, 304, 36)),
-                new HudElementSpec("roof.secondary", "hud.st.roof.cases", 2, UiTokens.TextMuted, new HudRect(80, 256, 304, 24)),
-                new HudElementSpec("roof.warn", "hud.st.roof.warn", 4, UiTokens.Danger, new HudRect(80, 284, 304, 36)),
-                new HudElementSpec("roof.hint", "hud.st.roof.hint", 1, UiTokens.TextMuted, new HudRect(80, 324, 304, 22)),
+                new HudElementSpec("roof.title", "hud.role.roof", 3, UiTokens.Accent, new HudRect(80, 224, 304, 28)),
+                new HudElementSpec("roof.primary", "hud.st.roof.loose", 4, UiTokens.Text, new HudRect(80, 256, 304, 36)),
+                new HudElementSpec("roof.secondary", "hud.st.roof.cases", 2, UiTokens.TextMuted, new HudRect(80, 296, 304, 24)),
+                new HudElementSpec("roof.warn", "hud.st.roof.warn", 4, UiTokens.Danger, new HudRect(80, 324, 304, 36)),
+                new HudElementSpec("roof.hint", "hud.st.roof.hint", 1, UiTokens.TextMuted, new HudRect(80, 364, 304, 22)),
             }),
-            new HudPanelSpec("entertainer", new HudRect(64, 168, 336, 196), false, new[]
+            new HudPanelSpec("entertainer", new HudRect(64, 208, 336, 196), false, new[]
             {
-                new HudElementSpec("entertainer.title", "hud.role.entertainer", 3, UiTokens.Accent, new HudRect(80, 184, 304, 28)),
-                new HudElementSpec("entertainer.primary", "hud.st.entertainer.volume", 4, UiTokens.Text, new HudRect(80, 216, 304, 36)),
-                new HudElementSpec("entertainer.secondary", "hud.st.entertainer.mood", 2, UiTokens.TextMuted, new HudRect(80, 256, 304, 24)),
-                new HudElementSpec("entertainer.warn", "hud.st.entertainer.warn", 4, UiTokens.Danger, new HudRect(80, 284, 304, 36)),
-                new HudElementSpec("entertainer.hint", "hud.st.entertainer.hint", 1, UiTokens.TextMuted, new HudRect(80, 324, 304, 22)),
+                new HudElementSpec("entertainer.title", "hud.role.entertainer", 3, UiTokens.Accent, new HudRect(80, 224, 304, 28)),
+                new HudElementSpec("entertainer.primary", "hud.st.entertainer.volume", 4, UiTokens.Text, new HudRect(80, 256, 304, 36)),
+                new HudElementSpec("entertainer.secondary", "hud.st.entertainer.mood", 2, UiTokens.TextMuted, new HudRect(80, 296, 304, 24)),
+                new HudElementSpec("entertainer.warn", "hud.st.entertainer.warn", 4, UiTokens.Danger, new HudRect(80, 324, 304, 36)),
+                new HudElementSpec("entertainer.hint", "hud.st.entertainer.hint", 1, UiTokens.TextMuted, new HudRect(80, 364, 304, 22)),
             }),
-            new HudPanelSpec("supervisor", new HudRect(64, 168, 336, 196), false, new[]
+            new HudPanelSpec("supervisor", new HudRect(64, 208, 336, 196), false, new[]
             {
-                new HudElementSpec("supervisor.title", "hud.role.supervisor", 3, UiTokens.Accent, new HudRect(80, 184, 304, 28)),
-                new HudElementSpec("supervisor.primary", "hud.st.supervisor.complaints", 4, UiTokens.Text, new HudRect(80, 216, 304, 36)),
-                new HudElementSpec("supervisor.secondary", "hud.st.supervisor.rule", 2, UiTokens.TextMuted, new HudRect(80, 256, 304, 24)),
-                new HudElementSpec("supervisor.warn", "hud.st.supervisor.warn", 4, UiTokens.Danger, new HudRect(80, 284, 304, 36)),
-                new HudElementSpec("supervisor.hint", "hud.supervisor", 1, UiTokens.TextMuted, new HudRect(80, 324, 304, 22)),
+                new HudElementSpec("supervisor.title", "hud.role.supervisor", 3, UiTokens.Accent, new HudRect(80, 224, 304, 28)),
+                new HudElementSpec("supervisor.primary", "hud.st.supervisor.complaints", 4, UiTokens.Text, new HudRect(80, 256, 304, 36)),
+                new HudElementSpec("supervisor.secondary", "hud.st.supervisor.rule", 2, UiTokens.TextMuted, new HudRect(80, 296, 304, 24)),
+                new HudElementSpec("supervisor.warn", "hud.st.supervisor.warn", 4, UiTokens.Danger, new HudRect(80, 324, 304, 36)),
+                new HudElementSpec("supervisor.hint", "hud.supervisor", 1, UiTokens.TextMuted, new HudRect(80, 364, 304, 22)),
             }),
             new HudPanelSpec("needs", new HudRect(880, 272, 336, 236), false, new[]
             {

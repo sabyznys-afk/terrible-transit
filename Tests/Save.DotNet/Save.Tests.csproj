@@ -15,6 +15,11 @@
     <Compile Include="../../Game/Assets/Scripts/Save/CompanySaveStore.cs;../../Game/Assets/Scripts/Save/SaveFormat.cs" />
     <Compile Include="../../Game/Assets/Scripts/Save/Tests/EditMode/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
+    <!-- CompanyFieldsTests: the parsers of the fields inside a company save -->
+    <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Levels/*.cs;../../Game/Assets/Scripts/Economy/*.cs;../../Game/Assets/Scripts/Meta/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Achievements/*.cs;../../Game/Assets/Scripts/Cosmetics/*.cs;../../Game/Assets/Scripts/Tutorial/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/Progression.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />

@@ -88,7 +88,7 @@
  },
  "B04": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: CheckedBodyBudget wrapper + seeded soak (never above 60 dynamic roots) pass; the wrapper is not used by game code, only by tests.",
+  "evidence": "2026-12-19 (review): The game now uses CheckedBodyBudget (DemoShift.Bodies): the passenger simulation promotes through it and tumbling ragdolls, the only dynamic bodies the scripts create, count in it and release on teardown. Headless 1 simulated hour soak of the shift logic never exceeds 60 dynamic roots; ragdoll traffic there is modelled, not PhysX. Missing: SkeletonRagdoll acquire/release has only been compiled; no PlayMode or player soak; benchmark gate not run. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run. 2026-12-19: full PlayMode 345/345 with the budget wired into ragdolls; the 1 h soak itself is headless and models ragdoll traffic.",
   "status": "in_progress"
  },
  "B05": {
@@ -124,8 +124,9 @@
   "status": "done"
  },
  "C05": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19 (review): Assignment/swap/Hot-Seat code and tests for crews 1-8 exist (stations-assignment-dotnet 53/53). Missing: the \"Master 5.3\" matrix does not exist in the repo (the verified one is the agent-derived DR-0013 matrix, owner approval needed), PlayMode smoke not run, a client can ask for a swap only in a Hot-Seat window (wire change). Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run.",
+  "status": "in_progress"
  },
  "C06": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -234,22 +235,22 @@
  },
  "E04a": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: Events pass the 2-8 matrix under .NET (events-dotnet 819/819); tell prefabs are now assigned in Demo.unity and vfx-coverage checks it. Missing: the PlayMode tell test has not run, network shifts do not use the event director (needs a wire change), active and end effects are not hooked. Unity EditMode and PlayMode tests have not run on this change.",
+  "evidence": "2026-12-19 (review): Every event has an active and a success-end effect (failure uses mood_down or hit_big), existing code-made prefabs, assigned in Demo.unity, behind DemoGame.VfxPhases (off by default, -vfxPhases); tells as before; the 2-8 player matrix passes under .NET (events-dotnet 821/821). Missing: network shifts do not use the event director (needs a wire change), so events cannot be started in multiplayer; Unity EditMode and PlayMode tests (tell test) have not run; nobody has seen the effects play. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run.",
   "status": "in_progress"
  },
  "E04b": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: Events pass the 2-8 matrix under .NET (events-dotnet 819/819); tell prefabs are now assigned in Demo.unity and vfx-coverage checks it. Missing: the PlayMode tell test has not run, network shifts do not use the event director (needs a wire change), active and end effects are not hooked. Unity EditMode and PlayMode tests have not run on this change.",
+  "evidence": "2026-12-19 (review): Every event has an active and a success-end effect (failure uses mood_down or hit_big), existing code-made prefabs, assigned in Demo.unity, behind DemoGame.VfxPhases (off by default, -vfxPhases); tells as before; the 2-8 player matrix passes under .NET (events-dotnet 821/821). Missing: network shifts do not use the event director (needs a wire change), so events cannot be started in multiplayer; Unity EditMode and PlayMode tests (tell test) have not run; nobody has seen the effects play. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run.",
   "status": "in_progress"
  },
  "E04c": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: Events pass the 2-8 matrix under .NET (events-dotnet 819/819); tell prefabs are now assigned in Demo.unity and vfx-coverage checks it. Missing: the PlayMode tell test has not run, network shifts do not use the event director (needs a wire change), active and end effects are not hooked. Unity EditMode and PlayMode tests have not run on this change.",
+  "evidence": "2026-12-19 (review): Every event has an active and a success-end effect (failure uses mood_down or hit_big), existing code-made prefabs, assigned in Demo.unity, behind DemoGame.VfxPhases (off by default, -vfxPhases); tells as before; the 2-8 player matrix passes under .NET (events-dotnet 821/821). Missing: network shifts do not use the event director (needs a wire change), so events cannot be started in multiplayer; Unity EditMode and PlayMode tests (tell test) have not run; nobody has seen the effects play. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run.",
   "status": "in_progress"
  },
  "E04d": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: Events pass the 2-8 matrix under .NET (events-dotnet 819/819); tell prefabs are now assigned in Demo.unity and vfx-coverage checks it. Missing: the PlayMode tell test has not run, network shifts do not use the event director (needs a wire change), active and end effects are not hooked. Unity EditMode and PlayMode tests have not run on this change.",
+  "evidence": "2026-12-19 (review): Every event has an active and a success-end effect (failure uses mood_down or hit_big), existing code-made prefabs, assigned in Demo.unity, behind DemoGame.VfxPhases (off by default, -vfxPhases); tells as before; the 2-8 player matrix passes under .NET (events-dotnet 821/821). Missing: network shifts do not use the event director (needs a wire change), so events cannot be started in multiplayer; Unity EditMode and PlayMode tests (tell test) have not run; nobody has seen the effects play. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run.",
   "status": "in_progress"
  },
  "E05": {
@@ -267,8 +268,9 @@
   "status": "todo"
  },
  "E08": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19 (review): All 50 trigger exactly once against the mock platform (achievements-dotnet 26/26). The game reports the earlier facts as before; four new ones are behind DemoGame.ExtraAchievementFacts (off). Missing: many achievements still have no fact source in the game (list in DR-0011), list and thresholds unconfirmed, no Steam wrapper (I02), PlayMode wiring test has not run. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run. 2026-12-19: PlayMode wiring test passed in the full run (345/345).",
+  "status": "in_progress"
  },
  "E09": {
   "agent": "claude-code",
@@ -290,8 +292,9 @@
   "status": "done"
  },
  "F03": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19 (review): Station plates, side board, map and Needs Board overlaps fixed from reading the code; the board keeps best fit so long languages shrink. StationHudLayoutPlayModeTests added. Missing: those tests and the changed UiOverflow test have never run, nothing seen on screen at 1280x800, human review outstanding, free-roam key help is still 13 px. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run. 2026-12-19: full PlayMode 345/345 including the station HUD layout tests at 1280x800 (14 px minimum); no human review yet.",
+  "status": "in_progress"
  },
  "F04": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -443,8 +446,9 @@
   "status": "todo"
  },
  "J05": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19 (review): perf_gate.py self-test passes, including an intentionally regressed report that exits 1 through the command line; the nightly steps moved into the job that builds the player. Missing: no nightly flight has run, so no build has been seen failing; needs the self-hosted runner; baseline PROVISIONAL; 10 percent threshold awaits owner approval.",
+  "status": "in_progress"
  },
  "J06": {
   "agent": "claude-code",
@@ -465,8 +469,8 @@
  },
  "J09": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: golden fixture v1, future-version-never-overwritten and unknown-field tests pass; only one format version exists, no nightly job.",
-  "status": "in_progress"
+  "evidence": "2026-12-19 (review): Only format v1 is released. All four golden fixtures, including the new one with every company field, load as the table says, loading never writes, and the future-version file is byte-identical after a save attempt; also an intact newer file with unreadable lines is no longer treated as corrupt (save-dotnet 35/35, save-fixtures OK, run by validate on PR and merge queue). Caveats: migration of an older version is tested with a synthetic chain only; no Cloud save path exists (E07), so no Cloud kill tests; Unity EditMode and the nightly job not observed.",
+  "status": "done"
  },
  "J10": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -524,8 +528,9 @@
   "status": "done"
  },
  "K08": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19 (review): Demo mode (off by default; -demo or TT_DEMO build): five shifts over both Stage 1 routes, solo, own save folder; clean-run estimate 50-65 minutes for crews 2-8 (DemoPlanTests under .NET). Missing: no playthrough bot or human run, no demo build made, menus not looked at, Unity not run. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run.",
+  "status": "in_progress"
  },
  "L01": {
   "agent": "claude-code",
@@ -578,8 +583,9 @@
   "status": "done"
  },
  "T004": {
-  "evidence": "2026-12-16: calibrate_throughput.py + Documentation/AGENT_THROUGHPUT_CALIBRATION.md (12 of 19 lanes flagged, flag only). Not in the board.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-19 (review): Calibration table with a measured tasks/day column is in Documentation/V3_EXECUTION_BOARD.md (calibrate_throughput self-test passes). Caveats: tasks/day is registry done count over elapsed days, no reference task was timed per lane; flagged lanes call for a revised schedule, none was made.",
+  "status": "done"
  },
  "T005": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",

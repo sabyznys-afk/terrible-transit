@@ -167,6 +167,8 @@ namespace TerribleTransit.Game
             // the yard is skipped on the way to a level, so it has an entry of its own
             if (_game.DirectStart && _game.Depot != null && _game.Depot.Enabled) items.Add(MenuFlow.A("depot", "menu.title.depot", () => { StartAlone(); _game.Depot.EnterSolo(); }));
             items.Add(MenuFlow.I("quit", "menu.title.quit", Screen.Quit));
+            // K08: the demo is played alone (a demo and a full game would drive different shifts)
+            if (_game.DemoMode) items.RemoveAll(i => i.Id == "host" || i.Id == "join");
             Flow.Define(Screen.Title, items.ToArray());
         }
 
@@ -192,8 +194,8 @@ namespace TerribleTransit.Game
         {
             _contracts = false;
             var items = new List<MenuFlow.Item>();
-            for (int n = 1; n <= LevelTable.Count; n++) { int at = n; items.Add(MenuFlow.A("level." + n, "level.button", () => PickLevel(at))); }
-            items.Add(MenuFlow.A("level.free", _game.AllLevelsOpen ? "level.drive" : "level.free", () => PickLevel(0)));
+            for (int n = 1; n <= _game.LevelCount; n++) { int at = n; items.Add(MenuFlow.A("level." + n, "level.button", () => PickLevel(at))); }
+            if (!_game.DemoMode) items.Add(MenuFlow.A("level.free", _game.AllLevelsOpen ? "level.drive" : "level.free", () => PickLevel(0)));
             if (_game.ContractsOpen) items.Add(MenuFlow.A("level.contracts", "contract.board", ShapeContracts));
             items.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.Levels, items.ToArray());
@@ -315,11 +317,11 @@ namespace TerribleTransit.Game
             string focused = Flow.Navigator.FocusedId ?? "";
             if (focused.StartsWith("contract.")) return ContractBody(int.Parse(focused.Substring(9)));
             if (focused == "level.contracts") return T("contract.board.note");
-            string progress = string.Format(T("level.info.progress"), _game.Progress.PassedCount, LevelTable.Count, _game.Progress.Cash);
+            string progress = string.Format(T("level.info.progress"), _game.Progress.PassedCount, _game.LevelCount, _game.Progress.Cash);
             if (focused == "level.free") return T(_game.AllLevelsOpen ? "level.drive.note" : "level.free.note") + "\n\n" + progress;
             if (!focused.StartsWith("level.")) return progress;
             int n = int.Parse(focused.Substring(6));
-            var rules = LevelRules.For(n, _game.Net.Session?.PlayerCount ?? 1);
+            var rules = _game.RulesFor(n, _game.Net.Session?.PlayerCount ?? 1);
             var route = string.Join(" + ", rules.Legs.Select(l => T(_game.Lines[_game.LineOf(l)].NameKey)));
             var lines = new List<string>
             {
@@ -468,7 +470,7 @@ namespace TerribleTransit.Game
             var run = _game.Run;
             bool passed = run != null && run.Status == LevelStatus.Passed;
             bool contract = _game.ActiveContract != null;
-            int next = passed && !contract && run.Rules.Spec.Number < LevelTable.Count ? run.Rules.Spec.Number + 1 : 0;
+            int next = passed && !contract && run.Rules.Spec.Number < _game.LevelCount ? run.Rules.Spec.Number + 1 : 0;
             var items = new List<MenuFlow.Item>();
             if (contract)
             {
@@ -480,7 +482,7 @@ namespace TerribleTransit.Game
                 return;
             }
             // with every level open, the next one is on offer after a failure too, behind "try again"
-            int onward = _game.AllLevelsOpen && run != null && run.Rules.Spec.Number < LevelTable.Count ? run.Rules.Spec.Number + 1 : next;
+            int onward = _game.AllLevelsOpen && run != null && run.Rules.Spec.Number < _game.LevelCount ? run.Rules.Spec.Number + 1 : next;
             var again = MenuFlow.A("again", run == null ? "menu.results.again" : passed ? "menu.results.replay" : "menu.results.retry", PlayOn);
             if (!passed) items.Add(again);
             if (onward > 0) items.Add(MenuFlow.A("next", "menu.results.next", () => { _game.SelectLevel(onward); PlayOn(); }));
@@ -939,10 +941,10 @@ namespace TerribleTransit.Game
                 if (levels)
                 {
                     // the levels stand in a grid, counted down the columns, so that Down walks them in order; free mode and Back below
-                    bool number = i < LevelTable.Count;
+                    bool number = i < _game.LevelCount;
                     high = number ? 66f : 56f;
                     at = number ? new Vector2(40 + i / LevelColumnRows * 96, -_top - i % LevelColumnRows * high)
-                        : new Vector2(40, -_top - LevelColumnRows * 66f - 8f - (i - LevelTable.Count) * high);
+                        : new Vector2(40, -_top - LevelColumnRows * 66f - 8f - (i - _game.LevelCount) * high);
                     cell = new Vector2(number ? 90f : _rowW, high - 8f);
                 }
                 else if (names)

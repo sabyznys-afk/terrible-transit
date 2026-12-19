@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TerribleTransit.Contracts;
 using TerribleTransit.Stations;
 using UnityEngine;
 
@@ -39,6 +40,10 @@ namespace TerribleTransit.Game
             (HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, 0.055f, 4f, 70f, 5f),
         };
 
+        /// <summary>B04: a tumbling figure is one dynamic root. Kind LooseObject, so it never takes one of the simulation's 12 active passengers.</summary>
+        public IBodyBudget Budget;
+        public int RootId;
+        IBodyBudget _held;
         public Phase Current { get; private set; } = Phase.Animated;
         /// <summary>Seconds in the current phase.</summary>
         public float Elapsed { get; private set; }
@@ -66,6 +71,11 @@ namespace TerribleTransit.Game
             {
                 var bone = _animator.GetBoneTransform(s.id); if (bone == null) { _parts.Clear(); return false; }
                 _parts.Add(new Part { Id = s.id, Child = s.child, Bone = bone, Radius = s.radius, Mass = s.mass, Swing = s.swing, Twist = s.twist });
+            }
+            if (Budget != null)
+            {
+                if (!Budget.TryAcquire(BodyKind.LooseObject, RootId, 0, out _)) { _parts.Clear(); return false; }      // full: the caller plays the animated fall
+                _held = Budget;
             }
             _cull = _animator.cullingMode; _animator.enabled = false;
             transform.SetParent(world, true);
@@ -150,6 +160,7 @@ namespace TerribleTransit.Game
 
         void TearDown()
         {
+            if (_held != null) { _held.Release(RootId); _held = null; }
             foreach (var p in _parts) { if (p.Joint != null) DestroyImmediate(p.Joint); }       // joints first: a body cannot go while a joint still points at it
             foreach (var p in _parts) { if (p.Body != null) DestroyImmediate(p.Body); }
             foreach (var p in _parts) { if (p.Col != null) DestroyImmediate(p.Col); }

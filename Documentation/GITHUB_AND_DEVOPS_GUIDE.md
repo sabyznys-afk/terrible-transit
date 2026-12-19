@@ -14,7 +14,7 @@ Trunk-based. `main` protected: PR required, linear history, required checks, mer
 | validate (`run_all.py`) | GitHub-hosted | schedule, plan consistency, skills, contracts tests |
 | secret-scan | GitHub-hosted | patterns; GitHub secret scanning/push protection should also be on |
 | unity compile + editmode | self-hosted | proves Unity compiles; unverified until runner exists |
-| nightly: playmode, fuzz, scenarios, soak, perf | self-hosted | J-lane; `unity.yml` job `playmode-and-build` runs playmode + Windows player build at 02:00 UTC and on manual dispatch (not on PRs, not a required check) |
+| nightly: playmode, fuzz, scenarios, soak, perf | self-hosted | J-lane; `unity.yml` job `playmode-and-build` runs playmode + Windows player build + the perf budget gate (`perf_gate.py`, J05) at 02:00 UTC and on manual dispatch (not on PRs, not a required check) |
 
 ## 4. Unity licensing and runner decision
 If a Unity licence is needed for CI (it is for batchmode), the build must run where the owner has an active activation, hence the self-hosted runner on the owner PC (OD-07). GameCI hosted runners would require a licence secret in GitHub; that is an owner decision and is not the default. Security: private repo, fork PRs do not run on the runner, workflow files changed by a PR run the base version for secrets-bearing jobs, runner runs under a non-admin account.

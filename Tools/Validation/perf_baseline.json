@@ -1,6 +1,6 @@
 {
   "status": "PROVISIONAL",
-  "note": "Transcribed by hand from Reports/perf_demo.md (measured 2026-12-11). ONE machine, one run per build, other programs were running, so it is a regression tripwire and not a performance claim. The raw report.json files were not kept; the next nightly run on the owner's runner should replace this file with its own measurement (python Tools/Validation/perf_gate.py --run --update-baseline, reviewed by the owner). 'Awaiting owner approval' of the 10 percent threshold.",
+  "note": "Transcribed by hand from Reports/perf_demo.md (measured 2026-12-11). ONE machine, one run per build, other programs were running, so it is a regression tripwire and not a performance claim. The raw report.json files were not kept; the next nightly run on the owner's runner should replace this file with its own measurement (python Tools/Validation/perf_gate.py --run writes Reports/perf_flight_release.json; copy its values here by hand, reviewed by the owner). 'Awaiting owner approval' of the 10 percent threshold.",
   "thresholdPercent": 10,
   "measured": "2026-12-11",
   "machine": {

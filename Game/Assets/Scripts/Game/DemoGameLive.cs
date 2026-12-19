@@ -68,6 +68,7 @@ namespace TerribleTransit.Game
                 id => !OperatorOf(id).IsNone, (n, rng) => shift.AddCrowdAt(shift.NextStop, n, rng));
             Runner = new EventRunner(Director, specs, _eventWorld);
             Runner.Told += OnEventTold;
+            Runner.Activated += SpawnActive;
             Runner.Ended += OnEventEnded;
             _nextPeeve = 0f;
             if (ArchetypeCards) shift.Sim.Escalated += OnEscalated;
@@ -144,7 +145,7 @@ namespace TerribleTransit.Game
 
         void OnEventEnded(RunningEvent e)
         {
-            EndTell(e);
+            EndTell(e); EndPhaseEffects(e);
             if (e.Result != EventResult.Resolved && e.Result != EventResult.Failed) return;
             bool won = e.Result == EventResult.Resolved;
             Notice = string.Format(_loc.T(won ? EventSpec.ResolvedKey : EventSpec.FailedKey), _loc.T(e.Spec.NameKey)); _noticeFor = NoticeSeconds;

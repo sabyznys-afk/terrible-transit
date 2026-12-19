@@ -110,14 +110,17 @@ namespace TerribleTransit.Game
             if (want.HasValue && ViewFor(want.Value) == null) want = null;          // the driver's panel is the driver HUD itself
             StationHudShown = want;
             foreach (var pair in _stationViews) if (pair.Value != null) pair.Value.Canvas.enabled = want == pair.Key;
-            ShiftHud.DropBoard(want.HasValue && (want == StationId.Entertainer || want == StationId.Supervisor || want == StationId.Navigator) ? 214f : 0f);
+            ShiftHud.DockBoard(want.HasValue && (want == StationId.Entertainer || want == StationId.Supervisor || want == StationId.Navigator));
+            if (RoamHud != null) RoamHud.Lowered = want.HasValue;          // a player with a plate is not driving: the speed card is gone, the map can go down
             if (want.HasValue) { var v = _stationViews[want.Value]; FeedStationHud(want.Value, v.Model); v.Render(); }
 
+            // one card at a time in the right column: the tutorial strip, the key help and the start hint all stand where the board does
+            bool covered = _tutorialHud != null && _tutorialHud.Canvas.enabled || TidyHud && (ShiftHud.HelpShown || StartHintShown);
             bool needs = live && !Replica;
             if (needs && NeedsBoardHud == null) { NeedsBoardHud = NeedsBoardView.Create(_loc.T, transform); ApplyScaleToHudCanvas(NeedsBoardHud.Canvas); }
             if (NeedsBoardHud != null)
             {
-                NeedsBoardHud.Canvas.enabled = needs;
+                NeedsBoardHud.Canvas.enabled = needs && !covered;           // still fed while covered, so it is current when it returns
                 if (needs)
                 {
                     _needItems.Clear(); _myStations.Clear();

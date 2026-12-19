@@ -55,6 +55,9 @@ namespace TerribleTransit.Game
             }
         }
 
+        /// <summary>The map sits small at the bottom edge, to leave the left column to a station HUD and the side board.</summary>
+        public bool Lowered { get; set; }
+
         public void Show(bool on) { if (Canvas != null && Canvas.enabled != on) Canvas.enabled = on; }
 
         void Build()
@@ -184,7 +187,8 @@ namespace TerribleTransit.Game
         public void Render(DemoShift shift, ShiftView view, Transform bus, Camera camera)
         {
             // a narrow canvas (large interface size): a smaller map
-            float size = _root.rect.width >= 1200f ? MapSize : SmallMapSize;
+            float size = !Lowered && _root.rect.width >= 1200f ? MapSize : SmallMapSize;
+            _box.anchoredPosition = new Vector2(64f, Lowered ? 40f : MapBottom);
             _map.sizeDelta = new Vector2(size, size); _box.sizeDelta = new Vector2(size + 8f, size + 8f);
             string keys = _loc.T("hud.free.map_help");
             if (_keys.text != keys) { _keys.font = UiFonts.Current; _distance.font = UiFonts.Current; _keys.text = keys; }

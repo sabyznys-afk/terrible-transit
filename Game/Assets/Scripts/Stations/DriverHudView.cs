@@ -61,8 +61,8 @@ namespace TerribleTransit.Stations
         {
             int[] f = UiTokens.FontSizes; int[] sp = UiTokens.Spacing;
             // bottom-left: speed (big) and limit
-            Add(root, new Vector2(0, 0), new Vector2(sp[6], sp[6] + 40), new Vector2(360, 56), f[5], UiTokens.Text, TextAnchor.LowerLeft, m => m.SpeedLine);
-            Add(root, new Vector2(0, 0), new Vector2(sp[6], sp[6]), new Vector2(360, 32), f[3], UiTokens.TextMuted, TextAnchor.LowerLeft, m => m.LimitLine);
+            Add(root, new Vector2(0, 0), new Vector2(sp[6], sp[6] + 40), new Vector2(320, 56), f[5], UiTokens.Text, TextAnchor.LowerLeft, m => m.SpeedLine);
+            Add(root, new Vector2(0, 0), new Vector2(sp[6], sp[6]), new Vector2(320, 32), f[3], UiTokens.TextMuted, TextAnchor.LowerLeft, m => m.LimitLine);
             // top-left: handling profile; top-right: next stop
             Add(root, new Vector2(0, 1), new Vector2(sp[6], -sp[6]), new Vector2(420, 32), f[3], UiTokens.TextMuted, TextAnchor.UpperLeft, m => m.ProfileLine);
             Add(root, new Vector2(1, 1), new Vector2(-sp[6], -sp[6]), new Vector2(420, 32), f[3], UiTokens.Accent, TextAnchor.UpperRight, m => m.NextStopLine);

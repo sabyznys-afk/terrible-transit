@@ -1,0 +1,12 @@
+TTSAVE 1
+company=1|1|3|450|2,3,4
+economy=11250.5 340 234 5level:golden-1	rep:golden-1
+garage=10bus.city bus.minibus
+levels=1|5|2340|2,1,1,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+levelbest=1;1:301:2:4;2:322:0:5;3:340:1:4;4:351:4:3;5:366:3:3
+achievements=1|first_shift,shifts_10
+achstats=1|12
+tutorial.progress=v1;Completed;-;1
+cosmetics=1;hat=hat.beanie
+contracts=12345678901234567 6
+crc32=8D752AF8

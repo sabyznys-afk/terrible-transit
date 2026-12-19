@@ -41,7 +41,12 @@ namespace TerribleTransit.Build
             game.BusStopPrefab = Prefab(ArtDir + "/Prefabs/Benchmarks/BM_BusStop.prefab");
             // A07: the generated VFX tell prefabs (candidates). Absent until Tools/Build/build_vfx.ps1 has run: the game then plays without them, silently.
             game.VfxPrefabs = Directory.Exists("Assets/Art/Vfx/Prefabs")
-                ? Directory.GetFiles("Assets/Art/Vfx/Prefabs", "vfx_evt_*_tell.prefab").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<GameObject>(p.Replace('\\', '/'))).Where(p => p != null).ToArray()
+                ? Directory.GetFiles("Assets/Art/Vfx/Prefabs", "vfx_evt_*_tell.prefab")
+                    .Concat(TerribleTransit.Events.EventCatalog.All().SelectMany(s => new[] { TerribleTransit.Events.EventEffects.Active(s.Id),
+                            TerribleTransit.Events.EventEffects.End(s, TerribleTransit.Events.EventResult.Resolved) })
+                        .Concat(new[] { TerribleTransit.Events.EventEffects.FailedEffect, TerribleTransit.Events.EventEffects.FailedJoltEffect })
+                        .Distinct().Select(id => "Assets/Art/Vfx/Prefabs/" + id.Replace('.', '_') + ".prefab"))
+                    .OrderBy(p => p, System.StringComparer.Ordinal).Select(p => AssetDatabase.LoadAssetAtPath<GameObject>(p.Replace('\\', '/'))).Where(p => p != null).ToArray()
                 : new GameObject[0];
             game.ToyboxSkyMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/Weather/TT_Sky.mat");
             // referenced by the scene so a player build keeps the rain shader and the post-processing variants
@@ -89,11 +94,14 @@ namespace TerribleTransit.Build
         /// <summary>A development player: only it exposes the rendering counters the performance report needs.</summary>
         public static void BuildWindows64Development() => Player("Build/Dev/TerribleTransit.exe", BuildOptions.Development);
 
-        static void Player(string path, BuildOptions options)
+        /// <summary>K08: the public demo player (the TT_DEMO define turns the demo on without the -demo switch).</summary>
+        public static void BuildWindows64Demo() => Player("Build/Demo/TerribleTransit.exe", BuildOptions.None, "TT_DEMO");
+
+        static void Player(string path, BuildOptions options, params string[] defines)
         {
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath }, locationPathName = path, target = BuildTarget.StandaloneWindows64, options = options
+                scenes = new[] { ScenePath }, locationPathName = path, target = BuildTarget.StandaloneWindows64, options = options, extraScriptingDefines = defines
             });
             Debug.Log($"Build result: {report.summary.result}, errors {report.summary.totalErrors}, size {report.summary.totalSize} bytes");
             if (report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);

@@ -19,6 +19,9 @@ namespace TerribleTransit.Game
         public int Falls { get; private set; }
         public float Lateral;
         public RagdollWorld Physics;
+        /// <summary>B04: where tumbling figures are counted; null counts nothing.</summary>
+        public TerribleTransit.Contracts.IBodyBudget Bodies;
+        public const int RagdollRootIdBase = 3000000;
         public int Tumbles { get; private set; }
         public int TumblingNow { get { int n = 0; foreach (var r in _riders.Values) if (r.Tumble != null && r.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll) n++; return n; } }
         Transform _bus, _world; bool _doorOpen; float _viewLurch;
@@ -337,6 +340,7 @@ namespace TerribleTransit.Game
         SkeletonRagdoll Ragdoll(Rider r)
         {
             if (r.Tumble == null) { r.Tumble = r.Root.GetComponent<SkeletonRagdoll>(); if (r.Tumble == null) r.Tumble = r.Root.gameObject.AddComponent<SkeletonRagdoll>(); }
+            r.Tumble.Budget = Bodies; r.Tumble.RootId = RagdollRootIdBase + r.Id;
             return r.Tumble;
         }
 

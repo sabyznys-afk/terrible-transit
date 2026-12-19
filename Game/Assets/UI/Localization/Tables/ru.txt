@@ -580,6 +580,7 @@ level.result.time = Время: {0} из {1}
 level.result.driven = Проехано: {0} %
 level.result.unlocked = Открыт уровень {0}
 level.result.free = Пройдены все 20 уровней. Свободная игра открыта!
+level.result.demo_done = Это была последняя смена демоверсии. Спасибо, что ехали с нами!
 level.fail.busdestroyed = Автобус уничтожен
 level.fail.toomanyangry = Слишком много злых пассажиров
 level.fail.toomanymissedstops = Слишком много пропусков

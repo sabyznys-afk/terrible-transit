@@ -27,6 +27,20 @@ namespace TerribleTransit.Game
         const string LevelsField = "levels", LevelBestField = "levelbest";
         bool _bestUnreadable, _allLevelsOpen;
 
+        bool _demo;
+        /// <summary>K08: the public demo (<see cref="DemoPlan"/>): five shifts of Stage 1, alone, with a company folder of its own. Off by default.</summary>
+        public bool DemoMode
+        {
+            get => _demo;
+            set { _demo = value; if (value) SelectedLevel = Mathf.Clamp(SelectedLevel, 1, LevelCount); Menu?.Reshape(); }
+        }
+        /// <summary>Levels on offer.</summary>
+        public int LevelCount => DemoMode ? DemoPlan.Shifts : LevelTable.Count;
+        /// <summary>The routes of this level, in driving order.</summary>
+        public IReadOnlyList<LegFacts> LegsOf(int level) => DemoMode ? DemoPlan.Legs : LevelTable.Get(level).Legs;
+        /// <summary>The limits of this level for this crew.</summary>
+        public LevelRules RulesFor(int level, int crew) => LevelRules.For(level, crew, DemoMode ? DemoPlan.Legs : null);
+
         /// <summary>DR-0014: all 20 levels and free drive are open from the start. On for a played game; automated runs keep the locked campaign.</summary>
         public bool AllLevelsOpen
         {
@@ -51,7 +65,7 @@ namespace TerribleTransit.Game
             {
                 if (_levelsOn == value) return;
                 _levelsOn = value;
-                if (value) SelectedLevel = Progress.HighestUnlocked;
+                if (value) SelectedLevel = Math.Min(LevelCount, Progress.HighestUnlocked);
                 Menu?.Reshape();
             }
         }
@@ -124,6 +138,7 @@ namespace TerribleTransit.Game
         /// <summary>Choose what the next shift plays: an open level, or 0 for free mode once every level is passed. False when locked.</summary>
         public bool SelectLevel(int level)
         {
+            if (DemoMode && (level < 1 || level > LevelCount)) return false;
             if (level == 0 ? !Progress.FreeModeUnlocked && !AllLevelsOpen : !Progress.CanPlay(level)) return false;
             SelectedLevel = level; SelectedContract = null;
             return true;
@@ -143,7 +158,7 @@ namespace TerribleTransit.Game
         public ShiftStartParams WithLevel(ShiftStartParams p)
         {
             p.Stage = 0;
-            if (LevelsOn && SelectedLevel > 0) { p.Stage = SelectedLevel; p.RouteIndex = LineOf(LevelTable.Get(SelectedLevel).Legs[0]); }
+            if (LevelsOn && SelectedLevel > 0) { p.Stage = SelectedLevel; p.RouteIndex = LineOf(LegsOf(SelectedLevel)[0]); }
             return p;
         }
 
@@ -159,7 +174,7 @@ namespace TerribleTransit.Game
                 _netDistance = 0f; _netFinishedSince = -1f; if (IsNetClient) _netLeg = 0;
                 if (!IsNetClient && LevelsOn && SelectedLevel > 0)
                 {
-                    Run = new LevelRun(LevelRules.For(SelectedLevel, Net?.Session?.PlayerCount ?? 1));
+                    Run = new LevelRun(RulesFor(SelectedLevel, Net?.Session?.PlayerCount ?? 1));
                     _plannedFaults = Run.Rules.PlanBreakdowns(LevelSeed);
                 }
                 else if (SelectedContract != null && SelectedLevel == 0 && ContractsOpen)
@@ -171,7 +186,7 @@ namespace TerribleTransit.Game
             }
             if (ShiftHud != null) ShiftHud.LevelLine = ShiftHud.LevelLimits = ShiftHud.LevelAlert = ShiftHud.LevelTitle = ShiftHud.LevelResult = "";
             int level = ActiveLevel;
-            if (level > 0) ApplySelection(ShiftBus, LineOf(LevelTable.Get(level).Legs[Mathf.Min(ActiveLeg, LevelTable.Get(level).Legs.Count - 1)]));
+            if (level > 0) ApplySelection(ShiftBus, LineOf(LegsOf(level)[Mathf.Min(ActiveLeg, LegsOf(level).Count - 1)]));
             else if (Run != null) ApplySelection(ShiftBus, LineOf(Run.Rules.Legs[Mathf.Min(Run.Leg, Run.Rules.Legs.Count - 1)]));
         }
 
@@ -265,7 +280,7 @@ namespace TerribleTransit.Game
         {
             if (!IsNetClient || _netLevel == 0) return;
             float distance = View.BusDistance;
-            var legs = LevelTable.Get(_netLevel).Legs;
+            var legs = LegsOf(_netLevel);
             if (_netDistance - distance > NewLegDropM && _netLeg < legs.Count - 1)
             {
                 _netLeg++;
@@ -345,7 +360,7 @@ namespace TerribleTransit.Game
             if (IsNetClient)
             {
                 if (level == 0) return;
-                var legs = LevelTable.Get(level).Legs;
+                var legs = LegsOf(level);
                 hud.LevelLine = string.Format(_loc.T("level.hud.client"), level, _netLeg + 1, legs.Count);
                 hud.LevelLimits = _loc.T("level.hud.client_clock");
                 if (!View.Finished) _netFinishedSince = -1f; else if (_netFinishedSince < 0f) _netFinishedSince = Time.unscaledTime;
@@ -387,8 +402,9 @@ namespace TerribleTransit.Game
                 foreach (var goal in contract.Goals)
                     lines.Add(string.Format(_loc.T(goal.Met(Run) ? "contract.goal.met" : "contract.goal.unmet"), GoalText(goal), goal.Bonus));
             lines.Add(string.Format(_loc.T("game.result.cash"), ShiftCash));
-            if (Payout.Unlocked) lines.Add(string.Format(_loc.T("level.result.unlocked"), rules.Spec.Number + 1));
+            if (Payout.Unlocked && rules.Spec.Number < LevelCount) lines.Add(string.Format(_loc.T("level.result.unlocked"), rules.Spec.Number + 1));
             if (Payout.FreeModeJustUnlocked) lines.Add(_loc.T("level.result.free"));
+            if (DemoMode && passed && Progress.PassedCount >= LevelCount) lines.Add(_loc.T("level.result.demo_done"));
             if (hud.Extra.Length > 0) lines.Add(hud.Extra);
             if (Link != null) lines.Add(_loc.T("level.result.menu"));       // alone the results page opens by itself
             hud.LevelTitle = contract != null ? _loc.T(passed ? "contract.result.passed" : "contract.result.failed")
@@ -410,7 +426,7 @@ namespace TerribleTransit.Game
             string best = Storage.Get(LevelBestField);
             if (best != null) _bestUnreadable = !Progress.ReadBest(best);
             Progress.AllOpen = AllLevelsOpen;
-            SelectedLevel = Progress.HighestUnlocked;
+            SelectedLevel = Math.Min(LevelCount, Progress.HighestUnlocked);
         }
     }
 }

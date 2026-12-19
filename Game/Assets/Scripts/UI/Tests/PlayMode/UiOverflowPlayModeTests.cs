@@ -197,6 +197,11 @@ namespace TerribleTransit.UI.PlayModeTests
                     yield return Settle();
                     Check(language + "/" + mode + "/" + station, game.ShiftHud.Canvas);
                     foreach (var hud in game.HudCanvases()) Check(language + "/" + mode + "/" + station + "/" + hud.name, hud);
+                    var board = game.NeedsBoardHud;
+                    if (board != null && !board.Canvas.enabled)       // the tutorial strip stands in its place: its texts must fit all the same
+                    {
+                        board.Canvas.enabled = true; Check(language + "/" + mode + "/" + station + "/covered needs board", board.Canvas); board.Canvas.enabled = false;
+                    }
                     if (station == ShiftHud.Order[0] && game.PingModel != null)
                     {
                         game.PingModel.Open(); game.PingModel.Aim(1f, 0f); game.PingHud.Refresh(); Canvas.ForceUpdateCanvases();

@@ -16,6 +16,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -107,10 +108,18 @@ def self_test():
     dev = base["builds"]["development"]
     expect("development build uses its own baseline", {**good, "developmentBuild": True, **{k: v for k, v in dev.items() if v is not None}}, 0)
     expect("development gc regression fails", {**good, "developmentBuild": True, **{k: v for k, v in dev.items() if v is not None}, "gcBytesPerFrame": int(dev["gcBytesPerFrame"] * 1.2)}, 1)
+    # the intentional regression through the command line the nightly job uses: the exit code is what fails the build
+    with tempfile.TemporaryDirectory() as t:
+        for name, report, want in (("good", good, 0), ("regressed", {**good, "triangles": int(rel["triangles"] * 1.11)}, 1)):
+            path = pathlib.Path(t) / (name + ".json")
+            path.write_text(json.dumps(report), encoding="utf-8")
+            got = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), str(path)], capture_output=True, text=True).returncode
+            if got != want:
+                fails.append(f"command line, {name} report: exit {got}, wanted {want}")
     if fails:
         print("perf_gate self-test FAILED:\n  " + "\n  ".join(fails))
         return 1
-    print("perf_gate self-test ok (15 cases: pass, boundary, fail, skip, missing, invalid, incomparable)")
+    print("perf_gate self-test ok (15 cases: pass, boundary, fail, skip, missing, invalid, incomparable; 2 command-line exit codes)")
     return 0
 
 

@@ -143,7 +143,13 @@ namespace TerribleTransit.Save
             }
             catch (IOException) { return false; }
             catch (UnauthorizedAccessException) { return false; }
-            return SaveFormat.TryParse(bytes, out doc) == SaveFormat.ParseResult.Ok;
+            var result = SaveFormat.TryParse(bytes, out doc);
+            if (result == SaveFormat.ParseResult.Ok) return true;
+            // An intact file of a newer format whose lines this build cannot read (the checksum is right, a line is not):
+            // only its version is reported, so it is never taken for a damaged file and written over.
+            if (result != SaveFormat.ParseResult.BadLine || !SaveFormat.TryPeekVersion(bytes, out int version) || version <= SaveFormat.CurrentVersion) return false;
+            doc = new SaveDocument(version);
+            return true;
         }
     }
 }

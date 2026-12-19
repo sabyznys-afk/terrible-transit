@@ -83,6 +83,21 @@ namespace TerribleTransit.Save
             return all;
         }
 
+        /// <summary>
+        /// The version number of the header line alone, without reading the rest. It lets a build recognise a newer file whose
+        /// fields it cannot parse, so that such a file is not taken for a damaged one and overwritten.
+        /// </summary>
+        public static bool TryPeekVersion(byte[] bytes, out int version)
+        {
+            version = 0;
+            if (bytes == null) return false;
+            int end = Array.IndexOf(bytes, (byte)'\n');
+            if (end <= Magic.Length + 1) return false;
+            var header = Encoding.UTF8.GetString(bytes, 0, end).TrimEnd('\r');
+            return header.StartsWith(Magic + " ", StringComparison.Ordinal) &&
+                   int.TryParse(header.Substring(Magic.Length + 1), NumberStyles.None, CultureInfo.InvariantCulture, out version);
+        }
+
         public static ParseResult TryParse(byte[] bytes, out SaveDocument doc)
         {
             doc = null;

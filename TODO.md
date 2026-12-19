@@ -4,6 +4,8 @@ Updated 2026-12-17. Source of truth for task status: `AI/Registry/state.json` (4
 
 ## Next, in order
 
+- [x] **Unit 8 (2026-12-19):** 44 of 133 tasks done (J09 save versions, T004 calibration table closed). Added without closing: event start/end effects, body budget in the game, station HUD layout fixes with tests, achievements wiring, benchmark regression gate, demo mode. EditMode 1943/1944 (1 skipped), PlayMode 345/345.
+- [x] **Unit 7 (2026-12-19):** 42 of 133 tasks done (E06 kill-tested saves, J02 shared fixtures closed). Added without closing: more rebinding and gamepad back-to-road, 1000-shift no-softlock bot, content validator with an empty baseline, candidate loudness check, event start tells. PLAYABLE updated to `7ca976b`.
 - [x] **Playable English build (2026-12-18, DR-0014):** English by default; Play opens a level page with all 20 levels open and a best result per level; free driving anywhere in the city with collisions, reverse, L for back to the road, minimap and arrow. Automated tests and a silent walkthrough of the build only; nobody has played it by hand.
 - [ ] **Open from it:** level time limits still assume the route; trees, lamps, benches, fences and stop shelters are not solid; a gamepad has no back-to-road button; network clients have no minimap.
 - [x] **Ragdoll on `main`:** 12 of 12 PhysX tests pass since the bone spin is capped at 7 rad/s (joint overshoot 42 to 5.7 degrees; the foot no longer sinks). PR 2 is superseded, still open.

@@ -50,7 +50,9 @@ namespace TerribleTransit.Sim
             if (InvariantHolds(_inner)) return;
             InvariantViolations++;
             InvariantViolated?.Invoke(op, roots);
+#if UNITY_5_3_OR_NEWER
             UnityEngine.Debug.Assert(false, "BodyBudget invariant broken after " + op + ": dynamic roots " + roots);
+#endif
         }
     }
 }

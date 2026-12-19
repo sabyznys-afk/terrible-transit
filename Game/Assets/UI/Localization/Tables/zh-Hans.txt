@@ -580,6 +580,7 @@ level.result.time = 用时：{0}/{1}
 level.result.driven = 已行驶：{0} %
 level.result.unlocked = 第 {0} 关已开放
 level.result.free = 20 关全部通过。自由模式已开放！
+level.result.demo_done = 试玩版的最后一班到此结束。感谢乘坐！
 level.fail.busdestroyed = 车辆已损毁
 level.fail.toomanyangry = 愤怒乘客太多
 level.fail.toomanymissedstops = 错过车站太多

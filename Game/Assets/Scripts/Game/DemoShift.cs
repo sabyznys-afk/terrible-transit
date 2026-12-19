@@ -84,6 +84,8 @@ namespace TerribleTransit.Game
         public float Throttle01;
 
         public PassengerSimulation Sim { get; }
+        /// <summary>B04: the shift's one body budget, checked after every change. The simulation promotes through it and the crowd's ragdolls count in it.</summary>
+        public TerribleTransit.Sim.CheckedBodyBudget Bodies { get; } = new TerribleTransit.Sim.CheckedBodyBudget();
         public DoorLogic Door { get; } = new DoorLogic();
         public ConductorLogic Conductor { get; } = new ConductorLogic();
         public int StopCount => _stops.Length;
@@ -114,7 +116,7 @@ namespace TerribleTransit.Game
             Array.Sort(_stops);
             _done = new bool[_stops.Length]; _waiting = new List<PassengerAgent>[_stops.Length];
             _rng = new DeterministicRng(seed);
-            Sim = new PassengerSimulation(new TerribleTransit.Contracts.Reference.BodyBudget(), seed);
+            Sim = new PassengerSimulation(Bodies, seed);
             Sim.SetLayout(Seats, PrioritySeats, Capacity);
             Sim.Escalated += (id, act) =>
             {

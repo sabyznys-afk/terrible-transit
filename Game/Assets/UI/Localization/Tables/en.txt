@@ -586,6 +586,7 @@ level.result.time = Time: {0} of {1}
 level.result.driven = Driven: {0} %
 level.result.unlocked = Level {0} is now open
 level.result.free = All 20 levels passed. Free mode is open!
+level.result.demo_done = That was the last shift of the demo. Thank you for riding with us!
 level.fail.busdestroyed = The bus was destroyed
 level.fail.toomanyangry = Too many angry passengers
 level.fail.toomanymissedstops = Too many missed stops

@@ -20,6 +20,12 @@ namespace TerribleTransit.Game
         bool _achievementsUnreadable, _achievementStatsUnreadable;
         int _shiftsCompleted;
 
+        /// <summary>
+        /// Also report the facts added after the first integration (chaos stamps, buses owned, bus damage, attempts at one level).
+        /// Off by default: nobody has seen the achievements they unlock fire in play. The other facts are always reported.
+        /// </summary>
+        public bool ExtraAchievementFacts { get; set; }
+
         /// <summary>Unlock state of the 50 achievements; created with the wallet.</summary>
         public AchievementService Achievements { get; private set; }
 
@@ -61,8 +67,29 @@ namespace TerribleTransit.Game
                 .Set(FactId.CashBalance, Economy.Get(Currency.Cash)).Set(FactId.Rank, Economy.Rank)
                 .Set(FactId.StageReached, EffectiveStage);
             if (LevelsOn || level) b.Set(FactId.LevelsPassed, Progress.PassedCount).Set(FactId.FreeModeUnlocked, Progress.FreeModeUnlocked ? 1 : 0);
+            if (ExtraAchievementFacts)
+            {
+                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned());
+                if (BreakdownsOn) b.Set(FactId.BusDamagePercent, DamagePercent());
+                if (level) b.Set(FactId.LevelAttemptsSingle, MostAttempts());
+            }
             Achievements.Consume(b);
         }
+
+        int BusesOwned()
+        {
+            int n = 0; foreach (var item in TerribleTransit.Meta.Garage.Buses) if (Shop.Owns(item.Id)) n++;
+            return n;
+        }
+
+        // the mean wear of the bus systems, the figure the mechanic's plate shows
+        int DamagePercent()
+        {
+            float wear = 0f; for (int i = 0; i < TerribleTransit.Sim.BusDamage.SystemCount; i++) wear += Shift.Damage.Wear((TerribleTransit.Sim.BusSystem)i);
+            return Mathf.RoundToInt(Mathf.Clamp01(wear / TerribleTransit.Sim.BusDamage.SystemCount / TerribleTransit.Sim.BusDamage.WearMax) * 100f);
+        }
+
+        int MostAttempts() { int n = 0; foreach (int a in Progress.Attempts) n = Mathf.Max(n, a); return n; }
 
         void AddAchievementFields(System.Collections.Generic.Dictionary<string, string> more)
         {

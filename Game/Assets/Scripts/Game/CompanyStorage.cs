@@ -35,6 +35,10 @@ namespace TerribleTransit.Game
         public static CompanyStorage ForPlayer() =>
             new CompanyStorage(new CompanySaveStore(CompanySaveStore.DefaultDirectory), () => PlayerPrefs.GetString(DemoGame.CompanyKey, ""));
 
+        /// <summary>K08: the demo keeps its company in a folder of its own and takes over nothing, so the player's company is never read or written.</summary>
+        public static CompanyStorage ForDemo() =>
+            new CompanyStorage(new CompanySaveStore(Path.Combine(Application.persistentDataPath, "DemoCompany")), () => "");
+
         public Company Load()
         {
             ReadOnly = false; Migrated = false; _doc = null;

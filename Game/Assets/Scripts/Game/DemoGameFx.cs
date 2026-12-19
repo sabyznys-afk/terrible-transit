@@ -25,10 +25,13 @@ namespace TerribleTransit.Game
         public string LastTellEffect { get; private set; }
 
         /// <summary>The tell prefab of an event id, or null: vfx.evt.&lt;id&gt;.tell is built as vfx_evt_&lt;id&gt;_tell.prefab.</summary>
-        GameObject TellPrefab(string eventId)
+        GameObject TellPrefab(string eventId) => EffectPrefab("vfx.evt." + eventId + ".tell");
+
+        /// <summary>The prefab the builder made for a catalogue effect id (dots become underscores), or null.</summary>
+        GameObject EffectPrefab(string effectId)
         {
-            if (VfxPrefabs == null) return null;
-            string name = "vfx_evt_" + eventId + "_tell";
+            if (VfxPrefabs == null || effectId == null) return null;
+            string name = effectId.Replace('.', '_');
             foreach (var p in VfxPrefabs) if (p != null && p.name == name) return p;
             return null;
         }
@@ -77,7 +80,53 @@ namespace TerribleTransit.Game
             if (go != null) Destroy(go);
         }
 
-        void ClearTells() { foreach (var go in _tells.Values) if (go != null) Destroy(go); _tells.Clear(); }
+        void ClearTells()
+        {
+            foreach (var go in _tells.Values) if (go != null) Destroy(go);
+            foreach (var go in _actives.Values) if (go != null) Destroy(go);
+            _tells.Clear(); _actives.Clear();
+        }
+
+        // ------------------------------------------------------------ E04 active and end effects
+        /// <summary>Also show an effect while an event is active and when it ends. Off unless asked for (-vfxPhases): nobody has seen these play.</summary>
+        public bool VfxPhases { get; set; }
+        public const string VfxPhasesArg = "-vfxPhases";
+        public const float EndEffectSeconds = 3f;
+        readonly Dictionary<int, GameObject> _actives = new Dictionary<int, GameObject>();
+        public int ActivePhaseEffects => _actives.Count;
+        /// <summary>The last end effect id that was spawned (for tests).</summary>
+        public string LastEndEffect { get; private set; }
+
+        /// <summary>An effect on the bus, where the event's warning was (the effect's own place when the event has no tell prefab).</summary>
+        GameObject SpawnPhase(string effectId, string eventId)
+        {
+            var prefab = EffectPrefab(effectId);
+            if (BusVisual == null || prefab == null) return null;
+            var tell = TellPrefab(eventId);
+            var go = Instantiate(prefab, BusVisual);
+            go.transform.localPosition = AnchorOffset(AnchorOf(tell != null ? tell : prefab));
+            go.transform.localRotation = Quaternion.identity;
+            return go;
+        }
+
+        void SpawnActive(RunningEvent e)
+        {
+            if (!VfxPhases || e == null || _actives.ContainsKey(e.InstanceId)) return;
+            var go = SpawnPhase(EventEffects.Active(e.Spec.Id), e.Spec.Id);
+            if (go != null) _actives[e.InstanceId] = go;
+        }
+
+        void EndPhaseEffects(RunningEvent e)
+        {
+            if (e == null) return;
+            if (_actives.TryGetValue(e.InstanceId, out var active)) { _actives.Remove(e.InstanceId); if (active != null) Destroy(active); }
+            if (!VfxPhases) return;
+            string id = EventEffects.End(e.Spec, e.Result);
+            var go = SpawnPhase(id, e.Spec.Id);
+            if (go == null) return;
+            LastEndEffect = id;
+            Destroy(go, EndEffectSeconds);
+        }
 
         // ------------------------------------------------------------ music
         public bool MusicCandidates { get; set; }
@@ -102,7 +151,7 @@ namespace TerribleTransit.Game
             if (InDepot) return MusicTheme.Garage;
             if (LevelOver) return MusicTheme.Results;
             int level = ActiveLevel; if (level <= 0) return MusicTheme.RegionUrban;
-            var legs = LevelTable.Get(level).Legs;
+            var legs = LegsOf(level);
             int leg = IsNetClient ? _netLeg : 0;
             return leg >= 0 && leg < legs.Count ? CandidateAudio.ThemeOfRoute(legs[leg].Folder) : MusicTheme.RegionUrban;
         }

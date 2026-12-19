@@ -580,6 +580,7 @@ level.result.time = Temps : {0} sur {1}
 level.result.driven = Parcouru : {0} %
 level.result.unlocked = Le niveau {0} est ouvert
 level.result.free = Les 20 niveaux sont réussis. Le mode libre est ouvert !
+level.result.demo_done = C'était le dernier service de la démo. Merci d'avoir voyagé avec nous !
 level.fail.busdestroyed = Le bus est détruit
 level.fail.toomanyangry = Trop de passagers fâchés
 level.fail.toomanymissedstops = Trop d'arrêts manqués

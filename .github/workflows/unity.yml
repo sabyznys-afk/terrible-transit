@@ -32,21 +32,11 @@ jobs:
         with: { lfs: true }
       - run: powershell -File Tools/Build/run_unity.ps1 -Mode playmode
       - run: powershell -File Tools/Build/run_unity.ps1 -Mode build
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: unity-nightly-reports, path: Reports/ }
-  perf-flight:
-    # J05: nightly benchmark flight + budget gate (>10 percent regression fails). Needs a display on the owner's machine; never on pull_request.
-    # Baseline Tools/Validation/perf_baseline.json is PROVISIONAL and from one machine; frame times are skipped on other hardware.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    needs: playmode-and-build
-    runs-on: [self-hosted, windows, unity]
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with: { lfs: true }
+      # J05: nightly benchmark flight + budget gate (>10 percent regression fails). Same job as the build on purpose: a later
+      # job's checkout would clean the untracked Game/Build away. Needs a display on the owner's machine; never on pull_request.
+      # Baseline Tools/Validation/perf_baseline.json is PROVISIONAL and from one machine; frame times are skipped on other hardware.
       - run: python Tools/Validation/perf_gate.py --self-test
       - run: python Tools/Validation/perf_gate.py --run
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: perf-flight, path: Reports/perf_flight_*.json }
+        with: { name: unity-nightly-reports, path: Reports/ }

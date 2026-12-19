@@ -190,6 +190,7 @@ namespace TerribleTransit.Game
             Settings = GameSettings.Load();
             FirstPerson = !Settings.ThirdPerson;          // first person is the default for every station; camera.mode 'third' or V gives the chase view
             var smoke = SmokeRun.RequestedFolder();
+            DemoMode = TerribleTransit.Levels.DemoPlan.Requested(System.Environment.GetCommandLineArgs());      // K08, off by default
             KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => IsAutomatedArg(a) && a != "-ttWeather")
                 // a scene added on top of another one is a test run (also in the editor's test runner): no real save there
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
@@ -197,12 +198,13 @@ namespace TerribleTransit.Game
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
             FreeRoam = KeepProgress;                      // a played game drives anywhere; automated runs ask for it
             CrewPlanning = StationHuds = TutorialOn = ProfilePages = KeepProgress;
+            VfxPhases = System.Environment.GetCommandLineArgs().Contains(VfxPhasesArg);
             MusicCandidates = Settings.MusicCandidates; SoundCandidates = Settings.SoundCandidates;      // A07: the crew planner, the station HUDs, the tutorial and the profile pages are part of a played game, not of the automated runs
             _levelsOn = KeepProgress;                     // levels are how a player plays; automated runs ask for them
             AllLevelsOpen = DirectStart = KeepProgress;
             TidyHud = KeepProgress;
             // the smoke run keeps its company beside its pictures: the player's own save is never touched
-            if (KeepProgress) { Storage = smoke != null ? SmokeRun.Storage(smoke) : CompanyStorage.ForPlayer(); LoadCompany(); }
+            if (KeepProgress) { Storage = smoke != null ? SmokeRun.Storage(smoke) : DemoMode ? CompanyStorage.ForDemo() : CompanyStorage.ForPlayer(); LoadCompany(); }
             _loc = new LocalizationService("en") { Expand = KeyText.Expand };      // key help names the keys bound now
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
             if (StringsMore != null)
@@ -303,6 +305,7 @@ namespace TerribleTransit.Game
             if (Weather != null) Weather.Shelters = new[] { dry };
             Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial);
             Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual));
+            if (Shift != null) Crowd.Bodies = Shift.Bodies;      // B04: tumbling figures count against the same 60 dynamic roots
             if (RagdollPassengers) { Crowd.Physics = new RagdollWorld(CrewWorld.Layout, _world.transform); Crowd.Physics.Snap(Bus.transform.position, Bus.transform.rotation); }
             _hands = new FirstPersonHands(BusArt, RoadMaterial);
             _lookYaw = 0f; _lookPitch = FirstPersonPitch; ApplyLens();
@@ -882,7 +885,12 @@ namespace TerribleTransit.Game
             var station = Station;
             if (station == StationId.Entertainer) return _loc.T("game.help.entertainer_extra");
             if (station == StationId.Supervisor)
-                return _loc.T("game.help.supervisor_extra") + "\n" + ShiftHud.NeedsBoardText(_loc, Shift.CrewFatigue(), Shift.Supervisor.RestCooldown <= 0f, Shift.NeedsBoard());
+            {
+                // beside a station plate the passengers are on the Needs Board already and the card is shorter: the four most tired only
+                bool docked = StationHudShown == StationId.Supervisor;
+                var fatigue = Shift.CrewFatigue(); if (docked && fatigue.Count > 4) fatigue.RemoveRange(4, fatigue.Count - 4);
+                return _loc.T("game.help.supervisor_extra") + "\n" + ShiftHud.NeedsBoardText(_loc, fatigue, Shift.Supervisor.RestCooldown <= 0f, docked ? null : Shift.NeedsBoard());
+            }
             if (station == StationId.Navigator)
             {
                 // C11 map as text: the next few stops with the distance to each

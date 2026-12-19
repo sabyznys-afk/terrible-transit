@@ -23,7 +23,12 @@ for lane in sorted(by):
     L.append("")
 extra = D/"Production/addendum_bus_layout_board.md"
 if extra.exists(): L += extra.read_text(encoding="utf-8").rstrip().split("\n")
-open(D/"V3_EXECUTION_BOARD.md","w").write("\n".join(L))
+# T004: the throughput calibration table, as last written by calibrate_throughput.py (a dated snapshot)
+calibration = D/"AGENT_THROUGHPUT_CALIBRATION.md"
+if calibration.exists():
+    text = calibration.read_text(encoding="utf-8").rstrip().split("\n")
+    L += ["", "## Agent throughput calibration (T004)", ""] + text[1:]
+open(D/"V3_EXECUTION_BOARD.md","w",encoding="utf-8").write("\n".join(L))
 
 # ---------- verification matrix
 ev = ["implemented","integrated","automated tests passed","human verified","RC ready","public release approved"]

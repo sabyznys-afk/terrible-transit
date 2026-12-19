@@ -119,7 +119,7 @@ namespace TerribleTransit.Game
         public void LevelChosen()
         {
             if (!Active) return;
-            if (Game.SelectedLevel > 0) State.SelectRoute(Me, Game.LineOf(TerribleTransit.Levels.LevelTable.Get(Game.SelectedLevel).Legs[0]));
+            if (Game.SelectedLevel > 0) State.SelectRoute(Me, Game.LineOf(Game.LegsOf(Game.SelectedLevel)[0]));
             else if (Game.ContractsOpen && Game.SelectedContract != null) State.SelectRoute(Me, Game.LineOf(Game.SelectedContract.Rules.Legs[0]));
             _shownVersion = -1;
         }

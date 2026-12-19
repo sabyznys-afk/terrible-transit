@@ -586,6 +586,7 @@ level.result.time = Čas: {0} z {1}
 level.result.driven = Ujeto: {0} %
 level.result.unlocked = Úroveň {0} je odemčená
 level.result.free = Všech 20 úrovní splněno. Volný režim je otevřený!
+level.result.demo_done = To byla poslední směna dema. Děkujeme, že jste jeli s námi!
 level.fail.busdestroyed = Autobus byl zničen
 level.fail.toomanyangry = Příliš mnoho naštvaných cestujících
 level.fail.toomanymissedstops = Příliš mnoho minutých zastávek

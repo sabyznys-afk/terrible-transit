@@ -29,6 +29,7 @@ SHADERS = "Game/Assets/Art/Toon/Shaders"
 PREFABS = "Game/Assets/Art/Vfx/Prefabs"
 SCENE = "Game/Assets/Scenes/Demo.unity"
 STRINGS = "Game/Assets/UI/Localization/Tables/en.txt"
+VFXIDS = "Game/Assets/Art/Vfx/events.vfxids.txt"
 SHAPES = {"disc", "spiked", "ring", "streak", "square", "exclaim", "drop", "heart", "bolt", "note"}
 BLENDS = {"alpha", "add"}
 CURVES = {"flat", "grow", "shrink", "pop"}
@@ -188,6 +189,7 @@ def report(root, ids, cat, flags, errs, notes):
             guid = re.search(r"guid: (\w+)", meta.read_text(encoding="utf-8"))
             if not guid or guid.group(1) not in text:
                 errs.append("%s: its prefab is not assigned in %s" % (e["id"], SCENE))
+    check_phases(root, ids, have, flags, errs)
     words = sorted({e["wordKey"] for e in effects if e.get("wordKey")})
     try:
         table = read(root, STRINGS)
@@ -197,9 +199,31 @@ def report(root, ids, cat, flags, errs, notes):
     notes.append("localisation keys needed by the catalogue: %d, missing from en.txt: %d %s" % (len(words), len(lacking), lacking))
     if flags["require_strings"] and lacking: errs.append("missing localisation keys: %s" % lacking)
     has_active, has_end = flags["spec"]
-    if has_active or has_end:
+    if (has_active or has_end) and not (pathlib.Path(root) / VFXIDS).exists():
         extra = [i for i in ids if "vfx.evt.%s.active" % i not in have or "vfx.evt.%s.end" % i not in have]
         notes.append("EventSpec also names an ActiveVfxId and EndVfxId per event: %d events have neither covered (only tells are in scope of G08 accept)" % len(extra))
+
+
+def check_phases(root, ids, have, flags, errs):
+    """E04: events.vfxids.txt names, for every tell/active/end id, a catalogue effect (and with --require-prefabs one the scene carries)."""
+    path = pathlib.Path(root) / VFXIDS
+    if not path.exists():
+        return
+    rows = dict(l.split()[:2] for l in path.read_text(encoding="utf-8").splitlines() if len(l.split()) >= 2 and not l.startswith("#"))
+    scene = pathlib.Path(root) / SCENE
+    text = scene.read_text(encoding="utf-8", errors="replace") if flags["require_prefabs"] and scene.exists() else None
+    for i in ids:
+        for phase in ("tell", "active", "end"):
+            key = "vfx.evt.%s.%s" % (i, phase)
+            target = rows.get(key)
+            if target not in have:
+                errs.append("%s: %s maps it to %r, which is not in the catalogue" % (key, VFXIDS, target))
+                continue
+            meta = pathlib.Path(root) / PREFABS / (target.replace(".", "_") + ".prefab.meta")
+            if text is not None and meta.exists():
+                guid = re.search(r"guid: (\w+)", meta.read_text(encoding="utf-8"))
+                if not guid or guid.group(1) not in text:
+                    errs.append("%s: prefab of %s is not assigned in %s" % (key, target, SCENE))
 
 
 def run(root, flags, quiet=False):
@@ -303,6 +327,8 @@ def self_test():
     case("new event without tell", lambda t, c: (t / EVENTS).write_text(FIXTURE_EVENTS.replace("Count = 2", "Count = 3") + 'Add(l, "new_one", X);\n', encoding="utf-8"), "new_one")
     case("property outside cbuffer", lambda t, c: (t / SHADERS / "TTComicFx.shader").write_text(FIXTURE_SHADER.replace("half _Soft;", ""), encoding="utf-8"), "_Soft")
     case("shader name mismatch", lambda t, c: c.update(shaderName="Other/Shader"), "shaderName")
+    case("phase maps to unknown effect", lambda t, c: ((t / VFXIDS).parent.mkdir(parents=True, exist_ok=True),
+                                                      (t / VFXIDS).write_text("vfx.evt.fog_bank.active vfx.nothing.here\n", encoding="utf-8")), "not in the catalogue")
     case("not candidate", lambda t, c: c.update(status="approved"), "CANDIDATE")
     print("self-test: " + ("PASS" if not bad else "FAIL (%d)" % bad))
     return 1 if bad else 0

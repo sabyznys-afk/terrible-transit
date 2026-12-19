@@ -59,14 +59,21 @@ namespace TerribleTransit.Game
         Text _level, _limits; RectTransform _routeBox;
         Text _board; GameObject _boardPanel;
         public string BoardText => _boardPanel != null && _boardPanel.activeSelf ? _board.text : "";
-        Vector2? _boardRest;
-        /// <summary>A07: moves the side board down while a station HUD plate occupies its place (0 puts it back).</summary>
-        public void DropBoard(float dy)
+        /// <summary>Where the side board goes while a station HUD plate has its place: under the plate, above the lowered map (1280x800 units from the top left).</summary>
+        public const float DockedBoardTop = 412f, DockedBoardWidth = 352f, DockedBoardHeight = 180f;
+        bool _boardDocked, _boardLevel;
+        /// <summary>A07: moves the side board under the station HUD plate (false puts it back). Render keeps it there.</summary>
+        public void DockBoard(bool underPlate) { if (_boardDocked == underPlate) return; _boardDocked = underPlate; PlaceBoard(); }
+
+        void PlaceBoard()
         {
             if (_boardPanel == null) return;
             var rt = (RectTransform)_boardPanel.transform;
-            if (!_boardRest.HasValue) _boardRest = rt.anchoredPosition;
-            rt.anchoredPosition = _boardRest.Value + new Vector2(0f, -dy);
+            float width = _boardDocked ? DockedBoardWidth : 380f, height = _boardDocked ? DockedBoardHeight : 230f;
+            rt.anchoredPosition = new Vector2(Margin, _boardDocked ? -DockedBoardTop : _boardLevel ? -216f : -164f);
+            rt.sizeDelta = new Vector2(width, height);
+            _board.rectTransform.sizeDelta = new Vector2(width - 24f, height - 16f);
+            _board.resizeTextMinSize = _boardDocked ? 14 : 12;          // best fit stays on: longer languages shrink instead of being cut
         }
 
         public string CrewText(StationId id) => _crewState[System.Array.IndexOf(Order, id)].text;
@@ -198,7 +205,7 @@ namespace TerribleTransit.Game
             _level.gameObject.SetActive(level); _limits.gameObject.SetActive(level);
             Set(_level, LevelLine); Set(_limits, LevelLimits);
             _routeBox.sizeDelta = new Vector2(RouteWidth, level ? 164 : 112);
-            ((RectTransform)_boardPanel.transform).anchoredPosition = new Vector2(64f, level ? -216f : -164f);
+            _boardLevel = level; PlaceBoard();
             var shadow = _routeBox.parent.Find("RouteShadow") as RectTransform;
             if (shadow != null) shadow.sizeDelta = _routeBox.sizeDelta + new Vector2(28f, 28f);
             if (Notice.Length > 0) alerts.Add(Notice);
