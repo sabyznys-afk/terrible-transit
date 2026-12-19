@@ -491,6 +491,7 @@ namespace TerribleTransit.Game
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
             TickPlanner();
+            TrackStations(Time.fixedDeltaTime);
             TickShiftSystems(Time.fixedDeltaTime, speed, b);
             StepCrew(Time.fixedDeltaTime, speed);
             if (Run != null) StepLevel(Time.fixedDeltaTime);
@@ -889,8 +890,9 @@ namespace TerribleTransit.Game
             if (station == StationId.Entertainer && button == ExtraButton.Genre) return Shift.GenreAction();
             if (station == StationId.Supervisor && button == ExtraButton.Rest)
             {
+                var tired = Shift.CrewFatigue(); var helped = tired.Count > 0 ? Shift.CrewAt(tired[0].Key) : PlayerId.None;
                 var rested = Shift.RestCallAction();
-                if (rested.IsOk) Audio?.PlayAction("sfx.station.supervisor.rest_call");
+                if (rested.IsOk) { Audio?.PlayAction("sfx.station.supervisor.rest_call"); TrackAssist(player, helped); }
                 return rested;
             }
             return null;
@@ -1090,6 +1092,8 @@ namespace TerribleTransit.Game
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
             Crowd.Lateral = LateralAccel; Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             View.Tumbles = Crowd.Tumbles;
+            TickVfxMoments();
+            if (Replica) ReportRejoinedFinish();
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);

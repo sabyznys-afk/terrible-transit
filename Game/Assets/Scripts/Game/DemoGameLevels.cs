@@ -263,6 +263,7 @@ namespace TerribleTransit.Game
         {
             var operators = ShiftHud.Order.Select(OperatorOf).ToArray();
             var crew = View.Crew.Select(c => c.Player).ToArray();
+            TrackDelivered();
             _legChange = true; SpawnBus(LocalInput); _legChange = false;
             Net?.Link?.ForgetDrivers();
             _restoringCrew = true;                 // the same crew at the same stations: the planner must not shuffle them
@@ -317,7 +318,7 @@ namespace TerribleTransit.Game
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = false;
             BookLevelWallet(passed);
-            if (passed) ReportAchievementFacts(stats, true);
+            if (passed) ReportAchievementFacts(stats, true); else TrackFailedShift();
             SaveCompany();
             StopDirector();
             if (passed && Link != null && _runContract == null && Run.Rules.Spec.Number < LevelTable.Count) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby offers the next one

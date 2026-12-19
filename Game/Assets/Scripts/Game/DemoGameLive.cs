@@ -58,7 +58,7 @@ namespace TerribleTransit.Game
             if (!_legChange) { _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); }        // a further leg is the same shift
             _directorDone = false; _seenBroken = 0;
             if (!_legChange) _startPending = true;
-            _seenGear = -1;
+            NewAchievementShift();
             Audio?.NewShift();
             NewRecovery();
             ShiftHud.EventLines.Clear(); ShiftHud.Extra = "";
@@ -148,11 +148,11 @@ namespace TerribleTransit.Game
             ShiftHud.EventLines.Clear();
         }
 
-        void OnEventTold(RunningEvent e) { Tell(e.Spec.TellKey, GameSound.RoadWarn, AudioActionIds.EventTell(e.Spec.Id)); SpawnTell(e); }
+        void OnEventTold(RunningEvent e) { TrackEventTold(e.Spec.Id); Tell(e.Spec.TellKey, GameSound.RoadWarn, AudioActionIds.EventTell(e.Spec.Id)); SpawnTell(e); }
 
         void OnEventEnded(RunningEvent e)
         {
-            EndTell(e); EndPhaseEffects(e);
+            EndTell(e); EndPhaseEffects(e); TrackEventEnded(e.Result);
             if (e.Result != EventResult.Resolved && e.Result != EventResult.Failed) return;
             bool won = e.Result == EventResult.Resolved;
             Notice = string.Format(_loc.T(won ? EventSpec.ResolvedKey : EventSpec.FailedKey), _loc.T(e.Spec.NameKey)); _noticeFor = NoticeSeconds;

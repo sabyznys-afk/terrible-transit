@@ -4,6 +4,7 @@ Updated 2026-12-17. Source of truth for task status: `AI/Registry/state.json` (4
 
 ## Next, in order
 
+- [x] **Unit 11 (2026-12-19):** 47 of 133 tasks done (none newly closed). Added: every catalogue sound has a trigger, 10 more effects (behind -vfxPhases), more achievement sources (behind -achievementFacts), network rejoin achievement fix, headless chunk authoring, perf gate hole closed, environment report. EditMode 1969/1970 (1 skipped), PlayMode 355/355.
 - [x] **Unit 10 (2026-12-19):** 47 of 133 tasks done (B04 ragdoll soak, H03 adaptive music closed). Added without closing: stricter content validator (J11), bot that passes the five demo shifts in 55.2 simulated minutes (K08). EditMode 1951/1952 (1 skipped), PlayMode 352/352.
 - [x] **Unit 9 (2026-12-19):** 45 of 133 tasks done (H04 archetype barks closed). Added without closing: action sounds wired to code (229 of 233 ids, 6 dormant), mixer ducking checked headless (H01), H02/H01 still open. Candidate audio stays off by default and is not in the player build. EditMode 1949/1950 (1 skipped), PlayMode 346/347 in the full run; the one network timing failure passed on rerun (network class 6/6).
 - [x] **Unit 8 (2026-12-19):** 44 of 133 tasks done (J09 save versions, T004 calibration table closed). Added without closing: event start/end effects, body budget in the game, station HUD layout fixes with tests, achievements wiring, benchmark regression gate, demo mode. EditMode 1943/1944 (1 skipped), PlayMode 345/345.

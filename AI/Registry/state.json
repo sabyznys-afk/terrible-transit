@@ -269,7 +269,7 @@
  },
  "E08": {
   "agent": "claude-code",
-  "evidence": "2026-12-19 (review): All 50 trigger exactly once against the mock platform (achievements-dotnet 26/26). The game reports the earlier facts as before; four new ones are behind DemoGame.ExtraAchievementFacts (off). Missing: many achievements still have no fact source in the game (list in DR-0011), list and thresholds unconfirmed, no Steam wrapper (I02), PlayMode wiring test has not run. Compile of all 53 assemblies with Roslyn: 0 failed. run_all.py green, also in a clean clone without LFS files. Unity was not run. 2026-12-19: PlayMode wiring test passed in the full run (345/345).",
+  "evidence": "2026-12-19: fact sources added for 14 more achievement facts behind -achievementFacts (off by default), new save field 'achcareer'; fixed the network rejoin achievements that could never fire. Missing: vip_first, vip_25, first_upgrade, upgrades_10 have no source (no VIPs or upgrades in the game); rejoin path not tried over a real network; no Steam wrapper (I02); list unconfirmed. 2026-12-19 full run: EditMode 1969/1970 (1 skipped), PlayMode 355/355, run_all green.",
   "status": "in_progress"
  },
  "E09": {
@@ -449,7 +449,7 @@
  },
  "J05": {
   "agent": "claude-code",
-  "evidence": "2026-12-19 (review): perf_gate.py self-test passes, including an intentionally regressed report that exits 1 through the command line; the nightly steps moved into the job that builds the player. Missing: no nightly flight has run, so no build has been seen failing; needs the self-hosted runner; baseline PROVISIONAL; 10 percent threshold awaits owner approval.",
+  "evidence": "2026-12-19: perf gate self-test fails an intentionally regressed report; a missing release build no longer passes the flight check. Missing: no real nightly flight or failing build seen (needs a runner), provisional baseline, merge queue not configured. 2026-12-19 full run: EditMode 1969/1970 (1 skipped), PlayMode 355/355, run_all green.",
   "status": "in_progress"
  },
  "J06": {
@@ -480,7 +480,7 @@
  },
  "J11": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: content validator --strict passes with an empty baseline, now including VFX, sound and achievement id checks; tests and run_all green. Missing: 4 sound ids no code can play, 6 dormant sound ids, 10 catalogue effects no game code shows (all declared in the id lists), spawn asset ids unchecked, merge-queue requirement not checked.",
+  "evidence": "2026-12-19: all 224 catalogue sound ids have a clip and code that plays them (9 ids without a game action removed with reasons); the 10 unshown effects have game moments behind -vfxPhases (off by default); validator --strict clean with an empty baseline. Missing: effects not seen by anyone, spawn asset ids unchecked, merge-queue requirement not checked. 2026-12-19 full run: EditMode 1969/1970 (1 skipped), PlayMode 355/355, run_all green.",
   "status": "in_progress"
  },
  "J12": {
@@ -501,7 +501,7 @@
  },
  "K01": {
   "agent": "claude-code",
-  "evidence": "2026-12-16: Bake and generator timings recorded; authoring a chunk in under 5 minutes was never timed with a person.",
+  "evidence": "2026-12-19: Tools/Routes/author_chunk.py bakes and validates chunks headless without Unity; 3 samples match committed files. Missing: a timed person authoring a chunk in under 5 minutes. 2026-12-19 full run: EditMode 1969/1970 (1 skipped), PlayMode 355/355, run_all green.",
   "status": "in_progress"
  },
  "K02": {
@@ -590,7 +590,7 @@
   "status": "done"
  },
  "T005": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-19: verify_env.ps1 passes with UNITY_EXE set; scrubbed output in Reports/t005_verify_env.md. Missing: UNITY_EXE not set permanently, no self-hosted runner, compile not observed on a runner. 2026-12-19 full run: EditMode 1969/1970 (1 skipped), PlayMode 355/355, run_all green.",
+  "status": "in_progress"
  }
 }

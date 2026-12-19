@@ -33,3 +33,25 @@ Recovery and crew 5: back_on_the_bus, survived_the_drop, recoveries_10, full_cre
 ## Flag (2026-12-19)
 The facts listed under Integration are reported as before, so achievements keep unlocking in a played game. Four further facts (ChaosStamps, BusesOwned, BusDamagePercent as mean system wear and only with breakdowns on, LevelAttemptsSingle) are behind `DemoGame.ExtraAchievementFacts`, **off by default**, until they have been seen in play.
 Still without a source, so these cannot fire in the game: StarStreak, SecondsToSpare, EventsSurvived, LifetimeFares, ChaosBonusCapHit, UpgradesBought (the garage sells only buses), StationTypesUsed, EventTypesSeen, EventsTotal, PassengerTypesDelivered, VipDelivered, LevelFirstTryPasses, RecoveriesTotal, RejoinedMidShift, ShiftFinishedAfterRecovery, CrewAssists.
+
+## Fact sources (J11/E08 work, 2026-12-19; PROVISIONAL)
+Added behind `DemoGame.ExtraAchievementFacts` (**still off by default**; the command-line switch `-achievementFacts` turns it on). None has been seen in play; the Unity tests for this wiring have not run. This replaces the "without a source" list above.
+
+| Fact | Source in the game | Reading chosen (owner to confirm) |
+|---|---|---|
+| StarStreak | booked shifts and judged levels | 4 stars or more in a row; a failed level or contract ends it |
+| SecondsToSpare | the level or contract clock at a pass | plain shifts have no clock, so never there |
+| EventsSurvived, EventsTotal | Event Director events that ended | won or lost both count as lived through; aborted ones do not; road hazards are not events |
+| EventTypesSeen | Event Director warnings | distinct event ids |
+| LifetimeFares | cash of every judged shift, level or contract | without the chaos bonus |
+| ChaosBonusCapHit | the shift's `ChaosBonus` at booking | at the 35 % cap on a fare above zero |
+| StationTypesUsed | stations this player mans | at least 3 s of shift time each |
+| PassengerTypesDelivered | archetypes that reached their stop or the terminus | career total |
+| LevelFirstTryPasses | campaign: passed with one recorded attempt | levels, not contracts |
+| RejoinedMidShift, RecoveriesTotal | a client's successful rejoin with its token | a "recovery" is a dropped connection, as the texts say |
+| ShiftFinishedAfterRecovery | the shift a client rejoined reaches a result | the client reports the host's stars, so star-only achievements (five_stars) can unlock there too |
+| CrewAssists | the supervisor's rest call that relieves somebody else | the only action that is plainly a help to another crew member |
+
+The totals are kept in a new save field `achcareer` (one line, `AchievementCareer`); they count from the first time the switch is on. A line this build cannot read is left as it is. No save-format version or wire change.
+
+**Still without a source, so these cannot fire: VipDelivered (`vip_first`, `vip_25`; no passenger is a VIP) and UpgradesBought (`first_upgrade`, `upgrades_10`; the garage sells only buses).** Adding either would be new gameplay.

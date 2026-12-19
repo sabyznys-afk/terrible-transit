@@ -68,7 +68,8 @@ def check(root, report=False):
             print(f"{rel}\t{cls}\t{'' if lufs is None else round(lufs, 2)}\t{tp:.2f}")
         return w
 
-    for e in json.loads((root / SFX_MANIFEST).read_text(encoding="utf-8"))["entries"]:
+    sfx = json.loads((root / SFX_MANIFEST).read_text(encoding="utf-8"))
+    for e in sfx["entries"] + sfx.get("retired", []):     # retired clips have no action any more but are still on disk
         for f in e["files"]:
             one(f["file"], e["class"], True)
     themes = {}

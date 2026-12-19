@@ -169,19 +169,21 @@ def build(root, only=None, write=True):
 def write_support(root, entries, files):
     # manifest (merge so an --only run keeps the rest)
     mpath = root / MANIFEST
-    old = {}
+    old, retired = {}, []
     if mpath.exists():
-        old = {e["id"]: e for e in json.loads(mpath.read_text(encoding="utf-8"))["entries"]}
+        was = json.loads(mpath.read_text(encoding="utf-8"))
+        old = {e["id"]: e for e in was["entries"]}
+        retired = was.get("retired", [])     # clips of ids taken out of the catalogue: still on disk, so still listed
     for e in entries:
         old[e["id"]] = e
     doc = {"schema": 1, "task": "H02/H04", "status": STATUS,
            "note": "Every file is a procedural CANDIDATE. approved is false everywhere; nobody has listened to any of them. rms_dbfs is RMS of the audible part (not LUFS); integrated loudness and true peak are checked by Tools/Audio/check_loudness.py against Documentation/AUDIO.md. Targets are PROVISIONAL.",
            "generator": GENERATOR, "licence": LICENCE, "targets_rms_dbfs": TARGET_RMS, "peak_ceiling_dbfs": PEAK_CEILING,
-           "entries": [old[k] for k in sorted(old)]}
+           "entries": [old[k] for k in sorted(old)], "retired": retired}
     mpath.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
     # provenance log: one row per file
     rows = []
-    for e in doc["entries"]:
+    for e in sorted(doc["entries"] + retired, key=lambda e: e["id"]):
         for f in e["files"]:
             rows.append([f["file"], e["id"], e["class"], "procedural synthesis", GENERATOR, "seed tt-h02/" + e["id"] if e["group"] != "bark" else f"seed bark/{e['id'].split('.',1)[1]}/{f['variant']}",
                          LICENCE, STATUS, f["sha256"], "not listened to"])
@@ -212,7 +214,7 @@ def verify(root):
     doc = json.loads((root / MANIFEST).read_text(encoding="utf-8"))
     problems = 0
     nfiles = 0
-    for e in doc["entries"]:
+    for e in doc["entries"] + doc.get("retired", []):
         for f in e["files"]:
             nfiles += 1
             p = root / f["file"]

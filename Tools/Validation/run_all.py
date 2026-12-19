@@ -51,6 +51,9 @@ for n, a in (("save-fixtures-selftest", ["check_save_fixtures.py", "--self-test"
              ("vfx-coverage-selftest", ["vfx_coverage.py", "--self-test"]), ("vfx-coverage", ["vfx_coverage.py", "--require-strings", "--require-prefabs"]),  # G08/G02/E04 (data and committed prefabs; their looks need Unity)
              ("cosmetics-selftest", ["check_cosmetics.py", "--self-test"]), ("cosmetics-validate", ["check_cosmetics.py"])):  # G09  # H02/H04
     run(n, [sys.executable, str(V/a[0])] + a[1:])
+run("chunk-authoring-selftest", [sys.executable, str(R/"Tools/Routes/author_chunk.py"), "--self-test"])  # K01
+if shutil.which("dotnet"): run("chunk-samples-headless", [sys.executable, str(R/"Tools/Routes/author_chunk.py"), "verify-samples"], limit=900)  # K01: 3 sample chunks, no Unity
+else: res.append(("chunk-samples-headless", None, ["SKIPPED: dotnet not installed"]))
 for n, a in (("audio-catalogue-selftest", ["build_catalogue.py", "--self-test"]), ("audio-catalogue-fresh", ["build_catalogue.py", "--check"]),
              ("music-stems-selftest", ["make_music.py", "--self-test"]), ("music-stems-verify", ["make_music.py", "--verify"]),
              ("audio-synth-selftest", ["make_candidates.py", "--self-test"]), ("audio-candidates-verify", ["make_candidates.py", "--verify"]),

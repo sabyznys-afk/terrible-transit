@@ -123,6 +123,8 @@ namespace TerribleTransit.Net
             return JoinInternal(ticket, token.Value);
         }
         public RejoinToken? MyRejoinToken => _myToken;
+        /// <summary>Client: what the host was doing when it let us in. A new session passes through Lobby even into a running shift.</summary>
+        public SessionState HostStateAtJoin { get; private set; }
         public void SetBuildId(string id) { if (State == SessionState.None) BuildId = id; }
 
         public Result Leave(LeaveReason reason)
@@ -332,7 +334,7 @@ namespace TerribleTransit.Net
                 case NetMessageKind.HelloAck:
                 {
                     ulong id = r.U64(); int max = r.U8(); var st = (SessionState)r.U8(); if (!r.Ok || id == 0) { ProtocolViolation?.Invoke(ErrorCode.Malformed, "ack"); return; }
-                    _local = new PlayerId(id); _opts.MaxPlayers = max; _pendingRejoin = null;
+                    _local = new PlayerId(id); _opts.MaxPlayers = max; _pendingRejoin = null; HostStateAtJoin = st;
                     string secret = r.AtEnd ? "" : r.Str();
                     _myToken = r.Ok && secret.Length > 0 ? new RejoinToken(secret, _nowMs(), _nowMs() + RejoinToken.RejoinWindowSeconds * 1000L, _local) : (RejoinToken?)null;
                     if (State == SessionState.Reconnecting) { var target = st == SessionState.Loading || st == SessionState.InShift || st == SessionState.Results ? st : SessionState.Lobby; SetState(target); } else SetState(SessionState.Lobby);

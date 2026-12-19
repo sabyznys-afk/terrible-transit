@@ -73,7 +73,8 @@ namespace TerribleTransit.Game
         public bool Join(string address, int port, string name = "Player") => Connect(address, port, name, null);
 
         /// <summary>Back into the session we lost, as the same player.</summary>
-        public bool Rejoin() => CanRejoin && Connect(_back.Value.Address, _back.Value.Port, _back.Value.Name, _back.Value.Token);
+        public bool Rejoin() => CanRejoin && (_rejoining = Connect(_back.Value.Address, _back.Value.Port, _back.Value.Name, _back.Value.Token));
+        bool _rejoining;       // the connection being made is a return to a lost seat
 
         /// <summary>Only for automated checks: throw away this fraction of our outgoing packets from now on.</summary>
         public void SimulateLink(float loss) { if (_transport != null) _transport.SimulatedLoss = loss; }
@@ -112,6 +113,13 @@ namespace TerribleTransit.Game
                 if (now == SessionState.Lobby && !session.IsHost) { _message = ""; _back = null; if (_automated) session.SetReady(true); }
                 if (now == SessionState.Lobby) Game.Depot?.EnterSession(session);       // the lobby is the depot (a no-op in automated runs)
                 if (now == SessionState.InShift) Begin();
+                // after Begin, which builds the new shift; only a client can have lost its link
+                // the Lobby passed through on the way into a running shift is not yet the return: InShift follows
+                if (_rejoining && !session.IsHost && (now == SessionState.InShift || now == SessionState.Results
+                    || now == SessionState.Lobby && session.HostStateAtJoin != SessionState.InShift))
+                {
+                    _rejoining = false; Game.NoteRejoined(now == SessionState.InShift);
+                }
                 if (session.IsHost && (now == SessionState.Results || now == SessionState.Lobby)) Game.AbandonLevel();      // the host ended the shift early
                 if (now == SessionState.HostLost)
                 {
@@ -145,7 +153,7 @@ namespace TerribleTransit.Game
             if (Session.IsHost) Game.AssignStations(Lobby.Picks);
         }
 
-        public void Leave() { _back = null; Close(false); }
+        public void Leave() { _back = null; _rejoining = false; Close(false); }
 
         void Close(bool dropped)
         {

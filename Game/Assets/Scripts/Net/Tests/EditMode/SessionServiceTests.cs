@@ -140,6 +140,17 @@ namespace TerribleTransit.Net.Tests
             Assert.AreEqual(SessionState.InShift, s.State); Assert.AreEqual(pid, s.LocalPlayer); Assert.AreEqual(9, s.LastShift.ShiftSeed);
         }
 
+        [Test] public void A_Rejoin_Into_A_Shift_Passes_The_Lobby_And_Says_The_Host_Was_In_Shift()
+        {
+            var r = new Rig(2); foreach (var c in r.Clients) c.SetReady(true); r.Pump(); r.Host.SetReady(true); r.Host.StartShift(new ShiftStartParams { ShiftSeed = 9 }); r.Pump();
+            var token = r.Clients[0].MyRejoinToken.Value; r.Ts[1].SimulateCrash(); r.Pump(400);
+            var s = r.NewSvc("back"); var seen = new List<SessionState>(); var atLobby = SessionState.None;
+            s.StateChanged += (was, now) => { seen.Add(now); if (now == SessionState.Lobby) atLobby = s.HostStateAtJoin; };
+            Assert.IsTrue(s.Rejoin(r.Host.HostAddress.ToString(), token).IsOk); r.Pump();
+            CollectionAssert.AreEqual(new[] { SessionState.Lobby, SessionState.Loading, SessionState.InShift }, seen);
+            Assert.AreEqual(SessionState.InShift, atLobby, "known already while passing the lobby");
+        }
+
         [Test] public void Late_Wrong_And_Used_Tokens_Are_Refused()
         {
             var (r, token, pid) = Crashed();

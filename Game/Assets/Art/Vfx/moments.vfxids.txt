@@ -1,0 +1,11 @@
+# J11: the effects Scripts/Game/VfxMoments.cs shows (validate_content.py keeps the two equal). Shown with -vfxPhases only.
+vfx.moment.hit_small vfx.dmg.hit_small
+vfx.moment.fuse_blow vfx.dmg.fuse_blow
+vfx.moment.tyre_burst vfx.dmg.tyre_burst
+vfx.moment.steam_vent vfx.dmg.steam_vent
+vfx.moment.luggage_thump vfx.dmg.luggage_thump
+vfx.moment.door_slam vfx.dmg.door_slam
+vfx.moment.pow vfx.comic.pow
+vfx.moment.bonk vfx.comic.bonk
+vfx.moment.zap vfx.comic.zap
+vfx.moment.splat vfx.comic.splat

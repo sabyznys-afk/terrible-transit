@@ -92,6 +92,9 @@ namespace TerribleTransit.Game
         public float StopDistance(int i) => _stops[i];
         public IReadOnlyList<PassengerAgent> Waiting(int stop) => _waiting[stop];
         public int Delivered { get; private set; }
+        /// <summary>The archetypes of the passengers who got where they were going on this shift or leg.</summary>
+        public IReadOnlyCollection<string> DeliveredTypes => _deliveredTypes;
+        readonly HashSet<string> _deliveredTypes = new HashSet<string>(StringComparer.Ordinal);
         public int LeftAngry { get; private set; }
         public int Fares => Conductor.Collected;
         public int Missed { get; private set; }
@@ -446,10 +449,13 @@ namespace TerribleTransit.Game
             {
                 if (StopSpots != null) EndShift();        // free driving: the last stop ends the shift, whatever is left is missed
                 var all = new List<int>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) all.Add(a.Id);
+                foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) _deliveredTypes.Add(a.ArchetypeId);
                 foreach (var id in all) Sim.Alight(id);
                 Delivered += all.Count; return;
             }
+            var aboard = new List<PassengerAgent>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) aboard.Add(a);
             Delivered += Sim.ArriveAtStop(stop, _world, bus);
+            foreach (var a in aboard) if (a.State == PassengerState.Alighted) _deliveredTypes.Add(a.ArchetypeId);
 
             var queue = new List<PassengerAgent>(_waiting[stop]);
             var flow = new BoardingFlow(Seats, Fare);

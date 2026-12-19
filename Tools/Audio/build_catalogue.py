@@ -43,20 +43,14 @@ def enum_members(root, rel, name):
 
 # (group, id suffix, trigger text, source file under Game/Assets/Scripts, proof symbol in that file, kind)
 HAND_TABLE = [
-    ("station.driver", "shift_up", "Driver shifts a manual gearbox up", "Stations/StationLogic.cs", "ShiftUp", "oneshot"),
-    ("station.driver", "shift_down", "Driver shifts a manual gearbox down", "Stations/StationLogic.cs", "ShiftDown", "oneshot"),
     ("station.driver", "speed_near", "Driver HUD enters the near-limit state", "Stations/DriverHudModel.cs", "Near", "oneshot"),
     ("station.driver", "speed_over", "Driver HUD enters the over-limit state", "Stations/DriverHudModel.cs", "Over", "oneshot"),
     ("station.navigator", "callout", "Navigator call-out for an event ahead", "Stations/StationLogic.cs", "CallOut", "oneshot"),
-    ("station.navigator", "detour_choose", "Navigator picks a detour", "Stations/StationLogic.cs", "DetourOption", "oneshot"),
     ("station.conductor", "ticket_serve", "Conductor serves the next ticket", "Stations/StationLogic.cs", "ServeNext", "oneshot"),
     ("station.conductor", "dispute_open", "A fare dispute opens", "Stations/StationLogic.cs", "DisputeState", "oneshot"),
     ("station.conductor", "dispute_resolve", "Conductor resolves a dispute", "Stations/StationLogic.cs", "Resolve", "oneshot"),
     ("station.conductor", "dispute_escalate", "A dispute escalates unresolved", "Stations/StationLogic.cs", "Escalated", "oneshot"),
     ("station.door", "jammed", "Door jams", "Stations/StationLogic.cs", "Jammed", "oneshot"),
-    ("station.door", "ramp_out", "Ramp deployed", "Stations/StationLogic.cs", "SetRamp", "oneshot"),
-    ("station.door", "ramp_in", "Ramp retracted", "Stations/StationLogic.cs", "RampDeployed", "oneshot"),
-    ("station.door", "safety_close", "Door closes itself because the bus moves", "Stations/StationLogic.cs", "SafetyClose", "oneshot"),
     ("station.mechanic", "cool", "Mechanic cools the engine", "Stations/StationLogic.cs", "Cool", "oneshot"),
     ("station.mechanic", "refuel", "Mechanic refuels", "Stations/StationLogic.cs", "Refuel", "oneshot"),
     ("station.mechanic", "replace_tyre", "Mechanic replaces a tyre", "Stations/StationLogic.cs", "ReplaceTyre", "oneshot"),
@@ -110,6 +104,8 @@ def build(root=ROOT):
     rows = []
 
     def add(id_, group, trigger, source, kind="oneshot", **extra):
+        if id_ in check_emitters.REMOVED:      # no game action can make it; the reason is in check_emitters.py
+            return
         r = {"id": id_, "group": group, "kind": kind, "trigger": trigger, "source": source, "wired_in_game": False}
         r.update(extra)
         rows.append(r)

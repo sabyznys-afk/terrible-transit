@@ -131,5 +131,24 @@ namespace TerribleTransit.Game.PlayModeTests
             Drive(shift, events, 0f, 2700f, 9f);
             Assert.AreEqual(events.All.Count, events.HappenedCount); Assert.That(order, Is.Ordered); Assert.IsTrue(events.All.All(e => e.Phase == ShiftEventPhase.Happened && e.Outcome != ShiftEventOutcome.None));
         }
+
+        /// <summary>J11: the one way a rush hour is avoided - its stop was served before the bus got to the event (free driving serves stops in any order).</summary>
+        [Test] public void A_Rush_Hour_At_A_Stop_Already_Served_Is_Avoided()
+        {
+            var stops = new List<float> { 0f, 200f, 400f, 600f, 800f };
+            for (ulong seed = 1; seed < 200; seed++)
+            {
+                var events = new ShiftEvents(seed, stops, 1f);
+                ShiftEvent rush = null; foreach (var e in events.All) if (e.Kind == ShiftEventKind.RushHour) { rush = e; break; }
+                if (rush == null) continue;
+                var shift = new DemoShift(stops, seed);
+                for (int i = 0; i < 100 && !shift.Served(rush.Stop); i++) shift.Tick(0.1f, stops[rush.Stop], 0f, null);
+                Assert.IsTrue(shift.Served(rush.Stop));
+                events.Tick(rush.At, 0f, shift, false);
+                Assert.AreEqual(ShiftEventOutcome.Avoided, rush.Outcome);
+                return;
+            }
+            Assert.Fail("no seed planned a rush hour");
+        }
     }
 }

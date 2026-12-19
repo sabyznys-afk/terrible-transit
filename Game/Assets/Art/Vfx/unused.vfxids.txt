@@ -1,11 +1,2 @@
-# J11: catalogue effects (not event tells) that no game code shows today. Each is an open gap; delete the line once something shows it.
-vfx.dmg.hit_small unused no code shows it on a small hit
-vfx.dmg.fuse_blow unused no code shows it when a fuse blows
-vfx.dmg.tyre_burst unused no code shows it when a tyre bursts
-vfx.dmg.steam_vent unused no code shows it when the radiator vents
-vfx.dmg.luggage_thump unused no code shows it for loose luggage
-vfx.dmg.door_slam unused no code shows it for a door
-vfx.comic.pow unused no code shows it
-vfx.comic.bonk unused no code shows it
-vfx.comic.zap unused no code shows it
-vfx.comic.splat unused no code shows it
+# J11: catalogue effects (not event tells) that no game code shows. Each is an open gap: `<effect id> unused <reason>`. None at present:
+# the damage and comic moments are in Scripts/Game/VfxMoments.cs and moments.vfxids.txt.

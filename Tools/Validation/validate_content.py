@@ -175,6 +175,7 @@ ACH_CATALOG = "Game/Assets/Scripts/Achievements/AchievementCatalog.cs"
 VFX_CATALOGUE = "Documentation/VFX_CATALOGUE.json"
 AUDIO_CATALOGUE = "Documentation/AUDIO_ACTION_CATALOGUE.json"
 EFFECTS = "Game/Assets/Scripts/Events/EventEffects.cs"
+MOMENTS = "Game/Assets/Scripts/Game/VfxMoments.cs"
 MARKS = ("no_emitter", "dormant")
 
 
@@ -272,6 +273,15 @@ def effect_table(root):
     return table, failed
 
 
+def moment_effects(root):
+    """The effect ids VfxMoments.cs builds (family constant + tail)."""
+    p = root / MOMENTS
+    if not p.exists(): return set()
+    text = "\n".join(l.split("//")[0] for l in read(p).split("\n"))
+    consts = dict(re.findall(r'\b(\w+)\s*=\s*"(vfx\.[a-z0-9_.]*\.)"', text))
+    return {consts[a] + b for a, b in re.findall(r'=\s*(\w+)\s*\+\s*"([a-z0-9_]+)"', text) if a in consts}
+
+
 def check_vfx(root, issues):
     p = root / VFX_CATALOGUE
     if not p.exists(): return
@@ -300,6 +310,8 @@ def check_vfx(root, issues):
         for i in sorted(set(table) - set(ids or [])): issues.append(f"vfx: EventEffects.cs lists unknown event {i}")
         for e in failed:
             if e not in effects: issues.append(f"vfx: EventEffects.cs failed-event effect {e} is not in the VFX catalogue")
+    listed = {t for k, t in mapping.items() if k.startswith("vfx.moment.")}
+    for e in sorted(listed ^ moment_effects(root)): issues.append(f"vfx: moment effect {e} is in only one of VfxMoments.cs and the vfx id list")
     used = set(mapping.values()) | set(failed) | {e for pair in table.values() for e in pair}
     for e, category in sorted(effects.items()):
         if category != "event_tell" and e not in used and e not in unused: issues.append(f"vfx: orphan effect {e} (nothing shows it and it is not listed as unused)")
@@ -481,6 +493,8 @@ def self_test_lists():
         w(VFX_CATALOGUE, json.dumps({"effects": [{"id": i, "category": c} for i, c in effects]}))
         w("Game/Assets/V/events.vfxids.txt", "vfx.evt.fog.tell vfx.evt.fog.tell\nvfx.evt.fog.active vfx.comic.%s\nvfx.evt.fog.end vfx.comic.b\n" % ("nothing" if broken else "a"))
         w("Game/Assets/V/unused.vfxids.txt", "vfx.comic.spare unused nothing shows it yet\n" + ("vfx.comic.a unused stale\n" if broken else ""))
+        w(MOMENTS, 'class M { const string Comic = "vfx.comic."; public const string Hit = Comic + "b"; }\n')
+        w("Game/Assets/V/moments.vfxids.txt", "vfx.moment.b vfx.comic.b\n" + ("vfx.moment.sad vfx.comic.sad\n" if broken else ""))
         actions = ["sfx.evt.fog.tell", "sfx.evt.fog.active", "bark.zed", "sfx.x.silent"] + (["sfx.x.unlisted"] if broken else [])
         w(AUDIO_CATALOGUE, json.dumps({"actions": [{"id": i} for i in actions]}))
         w("Game/Assets/Scripts/Passengers/Cards/a.rulecards.txt", "card: z\narchetype: zed\n" + ("card: y\narchetype: yan\n" if broken else ""))
@@ -502,7 +516,7 @@ def self_test_lists():
     with tempfile.TemporaryDirectory() as t:
         got = "\n".join(build(t, True))
         for e in ("vfx.evt.fog.active maps to vfx.comic.nothing", "event fog active/end effects differ", "orphan effect vfx.comic.lonely",
-                  "vfx.comic.a is listed as unused", "catalogue id sfx.x.unlisted missing", "orphan id sfx.x.ghost", "sfx.x.silent is marked no_emitter but",
+                  "vfx.comic.a is listed as unused", "moment effect vfx.comic.sad is in only one", "catalogue id sfx.x.unlisted missing", "orphan id sfx.x.ghost", "sfx.x.silent is marked no_emitter but",
                   "archetype yan has no bark.yan", "ExpectedCount is 2 but 1 rows", "ach.one.name missing in en"):
             assert e in got, "self-test expected: " + e + "\n--- got:\n" + got
     return True

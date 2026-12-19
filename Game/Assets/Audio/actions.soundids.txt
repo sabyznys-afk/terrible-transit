@@ -2,6 +2,7 @@
 # `id` = game code plays it. `id no_emitter reason` = nothing can play it (the action does not exist in the game).
 # `id dormant reason` = the code exists but the game cannot reach it. Both are open gaps, not finished content.
 # The marks must equal NO_EMITTER / DORMANT in Tools/Audio/check_emitters.py.
+# Ids that no game action can make are not in the catalogue at all: REMOVED in that file says why.
 bark.brad
 bark.carl
 bark.cathy
@@ -128,7 +129,6 @@ sfx.game.ui_click
 sfx.game.warning
 sfx.level.fail.abandoned
 sfx.level.fail.broken_down_too_long
-sfx.level.fail.bus_destroyed dormant the game always reports the bus as healthy (BusHealth01 = 1)
 sfx.level.fail.time_up
 sfx.level.fail.too_many_angry
 sfx.level.fail.too_many_missed_stops
@@ -153,10 +153,8 @@ sfx.recovery.rest_stop
 sfx.recovery.tow_and_fine
 sfx.recovery.tow_to_depot
 sfx.recovery.walk_of_shame
-sfx.road.blown_fuse.avoid dormant a blown fuse always lands: it has no avoided outcome
 sfx.road.blown_fuse.hit
 sfx.road.blown_fuse.warn
-sfx.road.flat_tyre.avoid dormant a flat tyre always lands: it has no avoided outcome
 sfx.road.flat_tyre.hit
 sfx.road.flat_tyre.warn
 sfx.road.low_bridge.avoid
@@ -165,7 +163,7 @@ sfx.road.low_bridge.warn
 sfx.road.pothole.avoid
 sfx.road.pothole.hit
 sfx.road.pothole.warn
-sfx.road.rush_hour.avoid dormant the crowd always arrives: its stop is still ahead, so it is never empty handed
+sfx.road.rush_hour.avoid
 sfx.road.rush_hour.hit
 sfx.road.rush_hour.warn
 sfx.station.conductor.dispute_escalate
@@ -179,11 +177,6 @@ sfx.station.crew.interact
 sfx.station.crew.take_station
 sfx.station.crew.throw
 sfx.station.door.jammed
-sfx.station.door.ramp_in no_emitter the ramp is never out, so it is never retracted
-sfx.station.door.ramp_out no_emitter nothing deploys the ramp (SetRamp(true) has no caller)
-sfx.station.door.safety_close no_emitter nothing calls DoorLogic.SafetyClose
-sfx.station.driver.shift_down dormant no bus has a manual gearbox
-sfx.station.driver.shift_up dormant no bus has a manual gearbox
 sfx.station.driver.speed_near
 sfx.station.driver.speed_over
 sfx.station.entertainer.mode_karaoke
@@ -198,7 +191,6 @@ sfx.station.mechanic.refuel
 sfx.station.mechanic.replace_fuse
 sfx.station.mechanic.replace_tyre
 sfx.station.navigator.callout
-sfx.station.navigator.detour_choose no_emitter nothing calls NavigatorLogic.Choose: there are no detours in the game
 sfx.station.roof.item_lost
 sfx.station.roof.load
 sfx.station.roof.strap

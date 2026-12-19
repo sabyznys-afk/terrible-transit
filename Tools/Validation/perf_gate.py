@@ -12,6 +12,8 @@ HONESTY: the committed baseline is ONE machine and ONE run (PROVISIONAL). Frame 
 CPU/GPU they are SKIPPED (printed), never silently passed; the counters (SetPass, triangles, memory, GC) are still compared.
 """
 import argparse
+import contextlib
+import io
 import json
 import pathlib
 import subprocess
@@ -116,30 +118,50 @@ def self_test():
             got = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), str(path)], capture_output=True, text=True).returncode
             if got != want:
                 fails.append(f"command line, {name} report: exit {got}, wanted {want}")
+        # the whole nightly flight with a stand-in for the player
+        out = pathlib.Path(t)
+        exe, absent = out / "player.exe", out / "absent.exe"
+        exe.write_bytes(b"")
+        devgood = {**good, "developmentBuild": True, **{k: v for k, v in dev.items() if v is not None}}
+        for name, builds, report, want in (
+                ("good release", [("release", exe), ("development", absent)], good, 0),
+                ("regressed release", [("release", exe)], {**good, "triangles": int(rel["triangles"] * 1.11)}, 1),
+                ("no report from the player", [("release", exe)], None, 2),
+                ("release build missing", [("release", absent), ("development", exe)], devgood, 2),
+                ("no build at all", [("release", absent), ("development", absent)], good, 2)):
+            with contextlib.redirect_stdout(io.StringIO()):
+                got = flight(builds, lambda _exe, r=report: r, out)
+            if got != want:
+                fails.append(f"flight, {name}: status {got}, wanted {want}")
     if fails:
         print("perf_gate self-test FAILED:\n  " + "\n  ".join(fails))
         return 1
-    print("perf_gate self-test ok (15 cases: pass, boundary, fail, skip, missing, invalid, incomparable; 2 command-line exit codes)")
+    print("perf_gate self-test ok (15 cases: pass, boundary, fail, skip, missing, invalid, incomparable; 2 command-line exit codes, 5 nightly-flight cases)")
     return 0
 
 
-def flight(extra_exes=None):
-    """Run the built player(s) as perf_report does and gate each. Needs a build and a display; run on the self-hosted runner only."""
-    sys.path.insert(0, str(HERE))
-    import perf_report
+def flight(builds=None, run=None, out_dir=None):
+    """Run the built player(s) as perf_report does and gate each. Needs a build and a display; run on the self-hosted runner only.
+    The release build is required; the development build is measured when present. The arguments exist for the self-test."""
+    if builds is None or run is None:
+        sys.path.insert(0, str(HERE))
+        import perf_report
+        builds, run = builds or perf_report.BUILDS, run or perf_report.run
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
     status, ran = 0, 0
-    for name, exe in perf_report.BUILDS:
+    for name, exe in builds:
         if not exe.exists():
-            print(f"{name}: {exe} not built, skipped")
+            required = name == "release"
+            print(f"{name}: {exe} not built, {'nothing to gate (not a pass)' if required else 'skipped'}")
+            status = max(status, 2 if required else 0)
             continue
-        report = perf_report.run(exe)
+        report = run(exe)
         ran += 1
         if not report:
             print(f"{name}: no report written")
             status = max(status, 2)
             continue
-        out = ROOT / "Reports" / f"perf_flight_{name}.json"
+        out = (out_dir or ROOT / "Reports") / f"perf_flight_{name}.json"
         out.write_text(json.dumps(report, indent=1), encoding="utf-8")
         print(f"== {name} ==")
         status = max(status, gate(report, baseline))

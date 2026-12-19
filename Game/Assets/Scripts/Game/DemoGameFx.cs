@@ -85,6 +85,29 @@ namespace TerribleTransit.Game
             foreach (var go in _tells.Values) if (go != null) Destroy(go);
             foreach (var go in _actives.Values) if (go != null) Destroy(go);
             _tells.Clear(); _actives.Clear();
+            _moments.Reset();
+        }
+
+        // ------------------------------------------------------------ J11 damage and comic moments
+        readonly VfxMoments _moments = new VfxMoments();
+        /// <summary>The last moment effect that was spawned (for tests).</summary>
+        public string LastMomentEffect { get; private set; }
+
+        /// <summary>Every frame: one-shot effects for what just happened. Behind <see cref="VfxPhases"/> like the other unseen effects.</summary>
+        void TickVfxMoments()
+        {
+            if (!VfxPhases || BusVisual == null) { _moments.Reset(); return; }
+            int airborne = 0; foreach (var bag in Bags.All) if (bag.Airborne) airborne++;
+            foreach (var id in _moments.Read(View, airborne))
+            {
+                var prefab = EffectPrefab(id);
+                if (prefab == null) continue;
+                var go = Instantiate(prefab, BusVisual);
+                go.transform.localPosition = AnchorOffset(AnchorOf(prefab));
+                go.transform.localRotation = Quaternion.identity;
+                LastMomentEffect = id;
+                Destroy(go, EndEffectSeconds);
+            }
         }
 
         // ------------------------------------------------------------ E04 active and end effects

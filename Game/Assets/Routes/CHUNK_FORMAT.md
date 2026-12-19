@@ -39,11 +39,13 @@ Collision, navigation, spawn tables and dressing hooks are checked by `SpawnVali
 Headless bake of `Assets/Routes/Samples/*.yaml` into `Samples/baked/`:
 `Tools\Build\run_unity.ps1 -Mode bake-routes` (runs `RouteTool.BakeSamples` headless; exit code 5 if fewer or more than 3 `*.chunk.yaml` files were written in that run). Any other editor method: `Tools\Build\run_unity.ps1 -Mode execute -ExecuteMethod <Namespace.Class.Method>`.
 
+Without Unity (.NET 8 SDK; the same C# parser, baker and validator): `python Tools/Routes/author_chunk.py new|bake|verify-samples`. `verify-samples` bakes the 3 samples headless and compares them with `Samples/baked/` (part of `run_all.py`).
+
 ## Route index (K01/K03)
 `RouteIndex.All` is the one list of route folders (relative to `Assets/Routes`) loaded into a `RouteSource` via `RouteIndex.Load(routesRoot, folder)`. EditMode test `RouteIndexTests` fails if a `Stage*/<route>` folder with chunk YAML exists on disk but is not indexed (or the reverse).
 
 ## Timed authoring (K01 target: one chunk from YAML in < 5 min)
-**Partly measured (2026-12-16); the human part is not.** No stopwatch session with a person writing a chunk has been recorded; writing the 6-8 line author form is estimated at 1-2 min. Also not measured: the Unity headless bake (`-Mode bake-routes`), including Unity start-up.
+**Partly measured (2026-12-16); the human part is not.** To measure it, a person runs `python Tools/Routes/author_chunk.py session <empty folder> --id t_c00` and writes a chunk while it times. No stopwatch session with a person writing a chunk has been recorded; writing the 6-8 line author form is estimated at 1-2 min. Also not measured: the Unity headless bake (`-Mode bake-routes`), including Unity start-up.
 Measured outside Unity, on one dev machine:
 - `python Tools/Routes/author_stage4_route.py` (20 chunks + 20 spawn tables): 2.3 s to 10.6 s wall over three runs.
 - The C# `RouteBaker.BakeDirectory` on the 3 `Samples/` chunks under .NET 8 (not Unity): 12-20 ms per run, excluding build and process start-up; 3 files written to a scratch folder.

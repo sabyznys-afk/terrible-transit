@@ -51,7 +51,7 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return new WaitForSeconds(0.2f);
         }
 
-        [UnityTest] public IEnumerator A_Booked_Shift_Unlocks_Once_And_The_Unlock_Is_Saved()
+        IEnumerator LoadGame()
         {
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
@@ -63,7 +63,11 @@ namespace TerribleTransit.Game.PlayModeTests
             _game.Depot.Enabled = false;
             Assert.IsFalse(_game.ExtraAchievementFacts);
             _game.Storage = new CompanyStorage(new CompanySaveStore(_folder), () => ""); _game.KeepProgress = true; _game.LoadCompany();
+        }
 
+        [UnityTest] public IEnumerator A_Booked_Shift_Unlocks_Once_And_The_Unlock_Is_Saved()
+        {
+            yield return LoadGame();
             int fired = 0; _game.Achievements.Unlocked += d => { if (d.Id == "first_shift") fired++; };
             yield return FinishShift();
             Assert.IsTrue(_game.Achievements.IsUnlocked("first_shift"));
@@ -72,6 +76,53 @@ namespace TerribleTransit.Game.PlayModeTests
 
             _game.LoadCompany();
             Assert.IsTrue(_game.Achievements.IsUnlocked("first_shift"), "the unlock is in the save");
+        }
+
+        [UnityTest] public IEnumerator Stations_Really_Manned_And_Rejoins_Unlock_Once_And_Survive_A_Reload()
+        {
+            yield return LoadGame();
+            var fired = new System.Collections.Generic.Dictionary<string, int>();
+            System.Action<TerribleTransit.Achievements.AchievementDefinition> count = d => fired[d.Id] = fired.TryGetValue(d.Id, out int n) ? n + 1 : 1;
+            _game.Achievements.Unlocked += count;
+            _game.NoteRejoined(true);
+            Assert.AreEqual(0, fired.Count, "nothing while the later facts are off");
+            _game.ExtraAchievementFacts = true;
+
+            _game.SpawnBus(new Idle()); _game.WalkControls = () => default(CrewInput);
+            foreach (var station in new[] { StationId.Driver, StationId.Conductor, StationId.Mechanic })
+            {
+                _game.TakeStationFor(DemoGame.LocalPlayer, station);
+                yield return new WaitForSeconds(DemoGame.StationUseSeconds + 0.5f);
+            }
+            _game.Shift.EndShift();
+            yield return new WaitForSeconds(0.2f);
+            for (int i = 0; i < 12; i++) _game.NoteRejoined(true);
+            _game.LoadCompany();
+            _game.Achievements.Unlocked += count;          // loading builds a new service: a second unlock must be seen too
+            _game.NoteRejoined(true);
+            yield return FinishShift();
+
+            foreach (var id in new[] { "stations_3", "back_on_the_bus", "recoveries_10" })
+                Assert.AreEqual(1, fired.TryGetValue(id, out int n) ? n : 0, id);
+        }
+
+        [UnityTest] public IEnumerator A_Blown_Fuse_Shows_Its_Effect_Only_When_Asked_For()
+        {
+            yield return LoadGame();
+            var prefab = new GameObject("vfx_dmg_fuse_blow");
+            _game.VfxPrefabs = new[] { prefab };
+            _game.SpawnBus(new Idle()); _game.WalkControls = () => default(CrewInput);
+            yield return new WaitForSeconds(0.2f);
+            _game.Shift.Mechanic.Fault(MechanicFault.Fuse);
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsNull(_game.LastMomentEffect, "off by default");
+
+            _game.Shift.Mechanic.ReplaceFuse();
+            _game.VfxPhases = true;
+            yield return new WaitForSeconds(0.2f);
+            _game.Shift.Mechanic.Fault(MechanicFault.Fuse);
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreEqual(VfxMoments.FuseBlows, _game.LastMomentEffect);
         }
     }
 }
