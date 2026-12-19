@@ -199,6 +199,74 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.Greater(found.GetComponent<MeshFilter>().sharedMesh.vertexCount, 0);
         }
 
+        [UnityTest] public IEnumerator Each_Of_The_60_Items_Is_Shown_When_Worn_Saved_And_Gone_When_Taken_Off()
+        {
+            yield return Load(); UseSave();
+            var all = new UnlockProgress { Rank = 10, LevelsCompleted = 40 };
+            foreach (var a in TerribleTransit.Achievements.AchievementCatalog.All) all.GrantAchievement(a.Id);
+            yield return null;
+            Assert.AreEqual(60, _game.CosmeticCatalog.Items.Count);
+            foreach (var item in _game.CosmeticCatalog.Items)
+            {
+                Assert.AreEqual(EquipResult.Ok, _game.Loadout.Equip(item.Id, all), item.Id);
+                _game.SaveCompany();
+                var saved = CosmeticLoadout.Parse(_game.CosmeticCatalog, _game.Storage.Get("cosmetics"), out _);
+                Assert.AreEqual(item.Id, saved.Worn(item.Slot)?.Id, "saved");
+                yield return null;
+                Assert.IsNotNull(Worn(item), item.Id + " is not shown");
+                Assert.IsTrue(_game.Loadout.Unequip(item.Id));
+                _game.SaveCompany();
+                Assert.IsNull(CosmeticLoadout.Parse(_game.CosmeticCatalog, _game.Storage.Get("cosmetics"), out _).Raw(item.Slot), "unequip is saved");
+                yield return null;
+                Assert.IsNull(Worn(item), item.Id + " is still shown");
+            }
+        }
+
+        Transform Worn(CosmeticItem item)
+        {
+            string name = item.Slot + "." + item.Id;
+            bool onBus = item.Slot == CosmeticSlot.BusDecal || item.Slot == CosmeticSlot.BusOrnament;
+            var root = onBus ? _game.BusVisual : _game.Figures.Of(_game.Me).Root;
+            return root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
+        }
+
+        [UnityTest] public IEnumerator The_Emote_Key_Plays_The_Wheel_In_Turn_And_The_Wheel_Is_Saved()
+        {
+            yield return Load(); UseSave();
+            _game.Menu.Flow.ShowFromSession(TerribleTransit.UI.Screen.InShift); yield return null; yield return null;
+            var first = _game.CycleEmote(0); var second = _game.CycleEmote(1);
+            Assert.IsNotNull(first); Assert.IsNotNull(second); Assert.AreNotEqual(first.Id, second.Id);
+            _game.Storage = new CompanyStorage(new CompanySaveStore(_folder), () => ""); _game.LoadCompany();
+            Assert.AreEqual(first.Id, _game.Loadout.WheelEmote(0)?.Id); Assert.AreEqual(second.Id, _game.Loadout.WheelEmote(1)?.Id);
+
+            var figure = _game.Figures.Of(_game.Me).Figure.transform;
+            GameKeys.Press(KeyBindings.Active.Primary(KeyBindings.Emote)); yield return null; yield return null;
+            Assert.AreEqual(first.Id, _game.PlayingEmote?.Id);
+            // the movement passes through rest now and then: look over several frames, not at one instant whose place depends on the frame rate
+            bool moved = false;
+            for (int i = 0; i < 30 && !moved && _game.PlayingEmote != null; i++)
+            {
+                moved = figure.localPosition.magnitude > 0.005f || Quaternion.Angle(figure.localRotation, Quaternion.identity) > 0.5f;
+                if (!moved) yield return null;
+            }
+            Assert.IsTrue(moved, "the figure moves");
+            GameKeys.Press(KeyBindings.Active.Primary(KeyBindings.Emote)); yield return null; yield return null;
+            Assert.AreEqual(second.Id, _game.PlayingEmote?.Id, "pressed again: the next one");
+            yield return new WaitForSeconds((float)second.Seconds + 0.3f);
+            Assert.IsNull(_game.PlayingEmote);
+            Assert.AreEqual(Vector3.zero, figure.localPosition);
+            Assert.Less(Quaternion.Angle(figure.localRotation, Quaternion.identity), 0.01f);
+        }
+
+        [UnityTest] public IEnumerator A_Save_Without_Cosmetics_Loads_And_The_Emote_Key_Still_Has_Emotes()
+        {
+            yield return Load();
+            new CompanySaveStore(_folder).Save(new SaveDocument(SaveFormat.CurrentVersion));
+            UseSave();
+            for (int s = 0; s < CosmeticCatalog.SlotCount; s++) Assert.IsNull(_game.Loadout.Worn((CosmeticSlot)s));
+            Assert.Greater(_game.ReadyEmotes().Count, 0);
+        }
+
         [UnityTest] public IEnumerator Loading_An_Active_Tutorial_Does_Not_Wipe_The_Saved_Hat()
         {
             yield return Load(); UseSave();

@@ -81,6 +81,17 @@ namespace TerribleTransit.UI.PlayModeTests
             Assert.IsFalse(game.Storage.Get("cosmetics").Contains("hat="), "unequip is saved");
         }
 
+        [UnityTest] public IEnumerator A_Wheel_Row_Puts_An_Emote_On_The_Wheel_And_It_Is_Saved()
+        {
+            yield return LoadWithPages();
+            var game = _d.Game;
+            yield return _d.Pick("cosmetics", MenuDrive.PadSubmit);
+            yield return _d.Pick("wheel.0", MenuDrive.PadSubmit);
+            var emote = game.Loadout.WheelEmote(0);
+            Assert.IsNotNull(emote);
+            StringAssert.Contains(emote.Id, game.Storage.Get("cosmetics"));
+        }
+
         [UnityTest] public IEnumerator The_Tutorial_Page_Starts_The_Tutorial_And_Replay_Skip_Work()
         {
             yield return LoadWithPages();

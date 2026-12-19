@@ -535,6 +535,11 @@ namespace TerribleTransit.Game
                 var slot = (TerribleTransit.Cosmetics.CosmeticSlot)i;
                 slots.Add(MenuFlow.A("slot." + i, TerribleTransit.Cosmetics.CosmeticKeys.SlotKey(slot), () => { _game.CycleCosmetic(slot); _dirty = true; }));
             }
+            for (int i = 0; i < TerribleTransit.Cosmetics.CosmeticCatalog.WheelSize; i++)
+            {
+                int place = i;
+                slots.Add(MenuFlow.A("wheel." + i, "menu.cosmetics.wheel", () => { _game.CycleEmote(place); _dirty = true; }));
+            }
             slots.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.Cosmetics, slots.ToArray());
         }
@@ -544,6 +549,7 @@ namespace TerribleTransit.Game
         string CosmeticsBody()
         {
             string focused = Flow.Navigator.FocusedId ?? "slot.0";
+            if (focused.StartsWith("wheel.")) return EmoteBody(int.Parse(focused.Substring(6)));
             var lines = new List<string> { T("menu.cosmetics.help"), "" };
             if (!focused.StartsWith("slot.")) return string.Join("\n", lines);
             var slot = (TerribleTransit.Cosmetics.CosmeticSlot)int.Parse(focused.Substring(5));
@@ -553,11 +559,24 @@ namespace TerribleTransit.Game
                 string rarity = T(TerribleTransit.Cosmetics.CosmeticKeys.RarityKey(item.Rarity)), name = T(item.NameKey);
                 if (worn != null && worn.Id == item.Id) lines.Add(string.Format(T("menu.cosmetics.item_worn"), name, rarity));
                 else if (_game.IsUnlocked(item)) lines.Add(string.Format(T("menu.cosmetics.item_open"), name, rarity));
-                else
-                {
-                    string how = string.Format(T(item.Unlock.HintKey), item.Unlock.Kind == TerribleTransit.Cosmetics.UnlockKind.Achievement ? T("ach." + item.Unlock.AchievementId + ".name") : item.Unlock.Amount.ToString());
-                    lines.Add(string.Format(T("menu.cosmetics.item_locked"), name, rarity, how));
-                }
+                else lines.Add(string.Format(T("menu.cosmetics.item_locked"), name, rarity, HowToGet(item.Unlock)));
+            }
+            return string.Join("\n", lines);
+        }
+
+        string HowToGet(TerribleTransit.Cosmetics.UnlockRule rule) =>
+            string.Format(T(rule.HintKey), rule.Kind == TerribleTransit.Cosmetics.UnlockKind.Achievement ? T("ach." + rule.AchievementId + ".name") : rule.Amount.ToString());
+
+        string EmoteBody(int place)
+        {
+            var lines = new List<string> { T("menu.cosmetics.wheel_help"), "" };
+            var here = _game.Loadout?.WheelEmote(place);
+            foreach (var emote in _game.CosmeticCatalog.Emotes)
+            {
+                string rarity = T(TerribleTransit.Cosmetics.CosmeticKeys.RarityKey(emote.Rarity)), name = T(emote.NameKey);
+                if (here != null && here.Id == emote.Id) lines.Add(string.Format(T("menu.cosmetics.emote_on"), name, rarity));
+                else if (_game.IsUnlocked(emote)) lines.Add(string.Format(T("menu.cosmetics.item_open"), name, rarity));
+                else lines.Add(string.Format(T("menu.cosmetics.item_locked"), name, rarity, HowToGet(emote.Unlock)));
             }
             return string.Join("\n", lines);
         }
@@ -1054,6 +1073,10 @@ namespace TerribleTransit.Game
                 case "musiccand": return label + ": " + OnOff(s.MusicCandidates);
                 case "soundcand": return label + ": " + OnOff(s.SoundCandidates);
                 case string x when x.StartsWith("slot."): return label + ": " + CosmeticName(_game.Loadout?.Worn((TerribleTransit.Cosmetics.CosmeticSlot)int.Parse(x.Substring(5))));
+                case string x when x.StartsWith("wheel."):
+                    int place = int.Parse(x.Substring(6));
+                    var emote = _game.Loadout?.WheelEmote(place);
+                    return string.Format(label, place + 1) + ": " + (emote == null ? T("menu.cosmetics.none") : T(emote.NameKey));
                 case "tutorial.start": return _game.Tutorial != null && _game.Tutorial.State != TerribleTransit.Tutorial.TutorialState.NotStarted ? T(TerribleTransit.Tutorial.TutorialKeys.Replay) : label;
                 case string b when b.StartsWith("bind.") && b != "bind.reset": return BindCaption(BindName(b.Substring(5)), b.Substring(5));
                 case "ready":

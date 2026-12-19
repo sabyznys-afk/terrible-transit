@@ -133,8 +133,8 @@
   "status": "todo"
  },
  "C07": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-19: wardrobe, emote wheel (key U) and 8 code-made emotes persist in the company save; save tests passed in Unity. Limits: not seen by a person, no default pad button, other players see neither items nor emotes (network stage), no IStation (not a station). EditMode 1971/1972 (1 skipped), PlayMode 359/359, run_all green.",
+  "status": "done"
  },
  "C10": {
   "agent": "claude-code",
@@ -349,12 +349,12 @@
   "status": "todo"
  },
  "G08": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-19: event-VFX coverage script passes (36 events, 36 tell effects) and the PlayMode event tell test passed. Limits: look not approved by anyone; damage and comic moment effects stay behind -vfxPhases. EditMode 1971/1972 (1 skipped), PlayMode 359/359, run_all green.",
+  "status": "done"
  },
  "G09": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-19: each of 60 items equips, saves and unequips in a PlayMode test; cosmetic validator passes. Limits: all art is a candidate awaiting owner approval, placement unseen and untuned. EditMode 1971/1972 (1 skipped), PlayMode 359/359, run_all green.",
+  "status": "done"
  },
  "G10": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",

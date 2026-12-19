@@ -974,6 +974,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.Genre)) StationExtraAction(ExtraButton.Genre);
                 if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
                 if (keys.Down(KeyBindings.Help)) ShiftHud.ToggleHelp();
+                if (keys.Down(KeyBindings.Emote)) PlayEmote();
                 if (keys.Down(KeyBindings.BackToRoad)) ReturnToRoad();
                 if (keys.Down(KeyBindings.Restart) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();
             }
@@ -1097,7 +1098,8 @@ namespace TerribleTransit.Game
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);
-            ApplyWornHat();
+            ApplyWornCosmetics();
+            TickEmote(Time.deltaTime);
             Crowd.Inspect(FirstPerson ? Camera : null, _loc.T);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
             _roofLost = View.RoofLost;

@@ -68,8 +68,15 @@ namespace TerribleTransit.Game
         {
             CosmeticUnlocks = new UnlockProgress { Rank = Economy != null ? Economy.Rank : 1, LevelsCompleted = Progress != null ? Progress.PassedCount : 0 };
             if (Achievements != null)
-                foreach (var item in CosmeticCatalog.Items)
-                    if (item.Unlock.Kind == UnlockKind.Achievement && Achievements.IsUnlocked(item.Unlock.AchievementId)) CosmeticUnlocks.GrantAchievement(item.Unlock.AchievementId);
+            {
+                foreach (var item in CosmeticCatalog.Items) Grant(item.Unlock);
+                foreach (var emote in CosmeticCatalog.Emotes) Grant(emote.Unlock);
+            }
+        }
+
+        void Grant(UnlockRule rule)
+        {
+            if (rule.Kind == UnlockKind.Achievement && Achievements.IsUnlocked(rule.AchievementId)) CosmeticUnlocks.GrantAchievement(rule.AchievementId);
         }
 
         public bool IsUnlocked(CosmeticItem item) { RefreshCosmeticUnlocks(); return item.Unlock.IsMetBy(CosmeticUnlocks); }
@@ -92,30 +99,6 @@ namespace TerribleTransit.Game
             }
             SaveCompany();
             return Loadout.Worn(slot);
-        }
-
-        string _hatShown; CrewFigures.Body _hatBody; GameObject _hat; Material _hatMaterial;
-
-        /// <summary>Puts the worn hat on this player's own crew figure (a candidate model of flat coloured triangles). Other items of the loadout are not drawn yet.</summary>
-        void ApplyWornHat()
-        {
-            if (Figures == null || Loadout == null) return;
-            var body = Figures.Of(Me);
-            string want = Loadout.Worn(CosmeticSlot.Hat)?.Id;
-            if (body == _hatBody && want == _hatShown) return;
-            if (_hat != null) Destroy(_hat);
-            _hat = null; _hatBody = body; _hatShown = want;
-            if (body == null || body.Root == null || want == null) return;
-            var model = CosmeticModels.Build(want);
-            if (model == null || model.TriangleCount == 0) return;
-            Transform head = null;
-            if (body.Figure.Animator != null && body.Figure.Animator.isHuman) head = body.Figure.Animator.GetBoneTransform(HumanBodyBones.Head);
-            _hat = new GameObject("Hat." + want, typeof(MeshFilter), typeof(MeshRenderer));
-            _hat.transform.SetParent(head != null ? head : body.Root, false);
-            _hat.transform.localPosition = head != null ? new Vector3(0f, 0.1f, 0f) : new Vector3(0f, 1.6f, 0f);
-            _hat.GetComponent<MeshFilter>().sharedMesh = ToMesh(model);
-            if (_hatMaterial == null) { var shader = Shader.Find("Sprites/Default"); _hatMaterial = shader != null ? new Material(shader) : RoadMaterial; }
-            _hat.GetComponent<MeshRenderer>().sharedMaterial = _hatMaterial;
         }
 
         public static Mesh ToMesh(LowPolyMesh m)
