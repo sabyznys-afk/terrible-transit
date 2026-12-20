@@ -299,10 +299,10 @@ namespace TerribleTransit.Game
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
 
             BusArt = new DemoBusArt(BodyPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
-            if (MiniBody) { BusArt.WheelbaseM = _profile.WheelbaseM; BusArt.RadiusM = 0.4f; }     // its own axles and tyres
+            if (OwnBody != null) { BusArt.WheelbaseM = _profile.WheelbaseM; BusArt.RadiusM = OwnWheelRadius; }     // its own axles and tyres
             // the cabin stays dry in the rain: a unit box from just above the ground to under the roof
             var dry = new GameObject("DryCabin").transform; dry.SetParent(BusVisual, false);
-            dry.localPosition = new Vector3(0f, 1.475f, 0f); dry.localScale = new Vector3(CrewWorld.Layout.halfWidth * 2f + 0.09f, 2.75f, CrewWorld.Layout.halfLength * 2f);
+            dry.localPosition = new Vector3(0f, 1.475f + FloorLift * 0.5f, 0f); dry.localScale = new Vector3(CrewWorld.Layout.halfWidth * 2f + 0.09f, 2.75f + FloorLift, CrewWorld.Layout.halfLength * 2f);
             if (Weather != null) Weather.Shelters = new[] { dry };
             Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial, CrewPrefabs);
             Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual), BusPrioritySeats);

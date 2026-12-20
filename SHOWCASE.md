@@ -12,6 +12,8 @@ A physics-comedy co-op bus game for 2 to 8 players (Unity 6000.4.0f1). Everyone 
 
 > **2026-12-20:** the minibus is now its own bus: 8.2 m, eight stations, 10 riders, quicker and sharper than the city bus. Choose it in the depot. A candidate, awaiting approval; level targets are not yet balanced for it.
 
+> **2026-12-20:** every bus in the depot now has its own body: city bus, minibus, party bus (dance floor, mostly standing), regional coach (16 seats) and highway coach (26 seats), each with its own size and handling. All are candidates awaiting approval.
+
 ## Play the demo
 
 Stop within 12 m of a bus stop: the doors open, people get off and board one at a time, and their fares are collected. The bus cannot move until the doors are closed. Drive past and the stop counts as missed. Speeding or hard manoeuvres upset passengers (they turn red), and some walk out. The roof is taken off the bus so you can see inside, and put back when you stand on it or look from your own eyes.

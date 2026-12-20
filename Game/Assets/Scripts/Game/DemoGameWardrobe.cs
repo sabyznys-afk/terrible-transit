@@ -61,9 +61,9 @@ namespace TerribleTransit.Game
             {
                 // the bus art is 3.03 m wide and 3.1 m high; the decal is below the windows, one on each side
                 case CosmeticSlot.BusDecal:
-                    float side = MiniBody ? CrewWorld.Layout.halfWidth + 0.35f : 1.53f;
-                    Make(new Vector3(side, 1f, 0f), 0f); Make(new Vector3(-side, 1f, 0f), 180f); break;
-                case CosmeticSlot.BusOrnament: Make(new Vector3(0f, 3.1f, MiniBody ? CrewWorld.Layout.halfLength - 2.11f : 5f), 0f); break;
+                    float side = OwnBody != null ? CrewWorld.Layout.halfWidth + 0.35f : 1.53f;
+                    Make(new Vector3(side, 1f + FloorLift, 0f), 0f); Make(new Vector3(-side, 1f + FloorLift, 0f), 180f); break;
+                case CosmeticSlot.BusOrnament: Make(new Vector3(0f, 3.1f + FloorLift, OwnBody != null ? CrewWorld.Layout.halfLength - 2.11f : 5f), 0f); break;
                 case CosmeticSlot.Hat: Follow(Make, body, HumanBodyBones.Head, new Vector3(0f, 0.1f, 0f), 1.6f); break;
                 case CosmeticSlot.Face: Follow(Make, body, HumanBodyBones.Head, new Vector3(0f, 0.04f, 0.13f), 1.54f); break;
                 case CosmeticSlot.Body: Follow(Make, body, HumanBodyBones.Spine, new Vector3(0f, 0.12f, 0f), 1.15f); break;

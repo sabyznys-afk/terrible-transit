@@ -1,0 +1,41 @@
+{
+ "asset": "TT_HighwayCoach",
+ "stage": "benchmark candidate, not production: owner approval of the asset is pending",
+ "file": "TT_HighwayCoach.fbx",
+ "sha256": "5112e795e8511d924900331d8b0445d2d8ef0f73af54fe48c700e21c6967763a",
+ "files": [
+  {
+   "file": "TT_HighwayCoach.fbx",
+   "bytes": 2827996,
+   "sha256": "5112e795e8511d924900331d8b0445d2d8ef0f73af54fe48c700e21c6967763a"
+  },
+  {
+   "file": "TT_HighwayCoach_textures/TT_HighwayCoach_tt_palette.png",
+   "bytes": 10306,
+   "sha256": "05d295493ca28a49273dfdc01bbee150853caf19657198c98814f345f5e5331c"
+  }
+ ],
+ "units": "metres",
+ "layout": "Game/Assets/Layout/highway_coach_layout.json (positions are generated from it)",
+ "bounds_m_zup": {
+  "size": [
+   3.05,
+   13.367,
+   4.735
+  ]
+ },
+ "triangles": {
+  "LOD0": 47816,
+  "LOD1": 25782,
+  "LOD2": 7721
+ },
+ "parts": 114,
+ "colliders": 69,
+ "materials": [
+  "tt_palette",
+  "tt_palette_glow",
+  "tt_glass"
+ ],
+ "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
+ "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (Blender; colliders by Sculta and Hullyeah). Own stroke lettering. No external models, textures, engine fonts or AI generation."
+}

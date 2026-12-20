@@ -100,7 +100,7 @@ namespace TerribleTransit.Game.PlayModeTests
             depot.Screen.Close();
             Pick(game, DepotSpotKind.BusBay, 1); Assert.AreEqual(1, depot.State.Bus);
             StringAssert.DoesNotContain("*", depot.Screen.Items[1].Label, "the minibus is a real bus");
-            StringAssert.Contains("*", depot.Screen.Items[2].Label, "a placeholder is marked in the list");
+            foreach (var item in depot.Screen.Items) StringAssert.DoesNotContain("*", item.Label, "every bus has its own body");
             depot.Screen.Close();
 
             // the dispatcher starts the shift with what was chosen
@@ -115,7 +115,9 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsTrue(game.BusVisual.gameObject.activeInHierarchy); Assert.IsTrue(game.ShiftHud.Canvas.enabled);
 
             // the chosen bus is the one on the road: its layout, its model and what fits aboard
-            Assert.IsTrue(game.MiniBody, "the demo scene holds the minibus model and layout");
+            Assert.AreEqual(BusType.Minibus, game.OwnBody.Type, "the demo scene holds the minibus model and layout");
+            foreach (var bus in DepotCatalog.Buses)
+                if (!bus.Placeholder && bus.Type != BusType.CityBus) Assert.IsNotNull(game.BodyOf(bus.Type), bus.Id + " has its model and layout in the demo scene");
             Assert.AreEqual(3.96f, game.CrewWorld.Layout.halfLength, 0.001f);
             Assert.AreEqual(8, BusSeats.Read(game.BusVisual).Seats.Count);
             Assert.AreEqual(10, game.Shift.MaxAboard);

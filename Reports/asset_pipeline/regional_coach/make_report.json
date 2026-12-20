@@ -1,0 +1,42 @@
+{
+ "triangles": {
+  "LOD0": 41322,
+  "LOD1": 21480,
+  "LOD2": 6893
+ },
+ "colliders": 57,
+ "parts": 100,
+ "colours": 43,
+ "largest_parts_LOD0": {
+  "body_window_band": 2028,
+  "dashboard": 1856,
+  "interior_lining": 1584,
+  "grab_rails": 1514,
+  "entertainer_console": 1438,
+  "mechanic_panel": 1386,
+  "body_upper": 1063,
+  "driver_seat": 1025,
+  "control_Driver": 838,
+  "roof_luggage_rack": 780,
+  "supervisor_desk": 764,
+  "floor": 722,
+  "mirror_left": 706,
+  "mirror_right": 706,
+  "ceiling_lights": 638,
+  "roof_hvac_rear": 628,
+  "body_lower": 586,
+  "wheel_arch_trims": 584,
+  "body_skirt": 552,
+  "door_front_leaf_a": 530,
+  "door_front_leaf_b": 530,
+  "door_middle_leaf_a": 530,
+  "door_middle_leaf_b": 530,
+  "door_pedestal": 492,
+  "control_Navigator": 480
+ },
+ "seat_triangles": [
+  298,
+  218,
+  36
+ ]
+}

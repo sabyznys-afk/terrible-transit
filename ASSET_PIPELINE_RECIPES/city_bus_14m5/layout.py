@@ -1,6 +1,6 @@
 """The one source of every position that matters to play: Game/Assets/Layout/<bus>_layout.json.
 
-The recipe builds two buses.  TT_BUS selects one ("city" by default, "minibus"); positions that the layout file does not
+The recipe builds five buses.  TT_BUS selects one ("city" by default, "minibus", "regional", "highway", "party"); positions that the layout file does not
 carry (axles, windows, trim) are in BUSES below.  The city values are the literal numbers the model was first built with,
 so its output does not change.
 """
@@ -63,10 +63,122 @@ MINIBUS = dict(
     plate_driver=(-0.98, 3.49), plate_navigator_x=-0.90, plate_wall=1.10, plate_bracket=(1.106, 1.117),
 )
 
-BUSES = {"city": CITY, "minibus": MINIBUS}
+# The coaches.  Their floor is higher than the city bus's ("lift", read from the layout): everything from the floor up is
+# modelled at city heights and raised at the end (make.py), and a skirt with the luggage hold fills the gap underneath.
+def coach_windows(right, left):
+    return {"right": right, "left": left}
+
+
+REGIONAL = dict(
+    CITY,
+    asset="TT_RegionalCoach", folder="RegionalCoach", layout="regional_coach_layout.json", reports="regional_coach",
+    sculta="collision_regional.sculta",
+    axles={"f": 3.10, "r": -2.90},                      # wheelbase 6.0 m, the regional handling profile's
+    windows=coach_windows(
+        [(-5.0, -3.25), (-3.17, -1.45), (-1.37, -0.95), (0.35, 2.15), (2.23, 3.75)],
+        [(-5.0, -3.35), (-3.27, -1.62), (-1.54, 0.11), (0.19, 1.84), (1.92, 3.55), (3.63, 4.9)]),
+    window_y=(1.27, 2.40), hopper=False,
+    windscreen=(1.08, 1.10, 2.45), rear_window=(0.82, 1.99, 2.45),
+    mask_front=1.2, mask_rear=1.0, band_z=(-5.2, 5.1), pan=(1.80, 10.4), pan_x=1.05, pan_z=5.2, rear_glass=1.66,
+    side_sign_z=2.9,
+    skirt_z=5.1, drip=10.2, ribs=((-1.0, 2.2), (4.3, 4.95)), vents=(), aerial=(-0.72, 4.7),
+    hatches=(), marker_z=(-4.9, -1.4, 1.6), filler_z=-4.3,
+    joints=(-3.6, -1.8, 0.0, 1.8, 3.6), manholes=(-3.2, 1.6, -4.4),
+    split_front_box=9.0, rail_z=(-4.2, 3.3), rail_posts=(-3.0, -0.95, 1.9),
+    lamp_rows=(6, -4.9, 4.6), duct=(2.10, 1.20, -0.45),
+    plate_driver=(-1.02, 4.89), plate_navigator_x=-0.94,
+    sign=("24", "REGION"),
+    bays=((-1.95, 2.15),),                              # luggage hold doors between the axles, z from .. to
+    stripes="pinstripe",
+    paint={"teal": "plum", "teal_dark": "plum_dark", "off_white": "cream", "amber": "tan"},
+    seats={"seat_fabric": "plum", "seat_fabric_light": "tan", "teal": "plum_dark"},
+    seat_back=0.10,
+    rubbing_strip=False,                                # the livery runs where the city bus has its strip
+)
+
+HIGHWAY = dict(
+    REGIONAL,
+    asset="TT_HighwayCoach", folder="HighwayCoach", layout="highway_coach_layout.json", reports="highway_coach",
+    sculta="collision_highway.sculta",
+    axles={"f": 3.90, "m": -3.10, "r": -4.35},          # wheelbase 7.0 m to the drive axle, then a tag axle
+    windows=coach_windows(
+        [(-6.0, -4.05), (-3.97, -2.02), (-1.94, -1.45), (-0.15, 1.75), (1.83, 3.73), (3.81, 4.75)],
+        [(-6.0, -4.1), (-4.02, -2.12), (-2.04, -0.14), (-0.06, 1.84), (1.92, 3.82), (3.9, 5.9)]),
+    window_y=(1.33, 2.43),
+    rear_window=(0.70, 2.14, 2.45), rear_glass=1.42,
+    mask_front=1.2, mask_rear=0.9, band_z=(-6.2, 6.1), pan=(1.80, 12.4), pan_z=6.2,
+    side_sign_z=3.9,
+    skirt_z=6.1, drip=12.2, ribs=((-0.8, 2.6), (5.0, 5.9)), aerial=(-0.72, 5.6),
+    marker_z=(-5.9, -1.4, 2.0), filler_z=-5.2,
+    joints=(-4.5, -2.7, -0.9, 0.9, 2.7, 4.5), manholes=(-3.9, 1.6, -5.3),
+    rail_z=(-5.2, 4.3), rail_posts=(-3.9, -1.55, 1.9),
+    lamp_rows=(7, -5.9, 5.6),
+    plate_driver=(-1.02, 5.89),
+    sign=("90", "AIRPORT"),
+    bays=((-2.55, -0.35), (-0.25, 1.95), (2.05, 3.35)),
+    stripes="swoosh",
+    paint={"teal": "navy", "teal_dark": "ink", "off_white": "metal", "amber": "red"},
+    seats={"seat_fabric": "navy", "seat_fabric_light": "red", "teal": "slate_dark"},
+    seat_back=0.14,
+)
+
+# The party bus: an 11.5 m low-floor body, few seats and a dance floor (model_party.py), violet and pink, with its own palette cells.
+PARTY = dict(
+    CITY,
+    asset="TT_PartyBus", folder="PartyBus", layout="party_bus_layout.json", reports="party_bus", sculta="collision_party.sculta",
+    axles={"f": 3.25, "r": -2.75},                      # wheelbase 6.0 m, the party handling profile's
+    windows=coach_windows(
+        [(-5.4, -3.9), (-3.8, -2.3), (-2.2, -0.7), (-0.6, 0.15), (1.65, 2.75), (2.85, 3.95)],
+        [(-5.4, -3.9), (-3.8, -2.3), (-2.2, -0.7), (-0.6, 0.9), (1.0, 2.5), (2.6, 4.4)]),
+    hopper=False,
+    windscreen=(1.08, 1.10, 2.45), rear_window=(0.82, 1.99, 2.45),
+    wheel_x=1.065, well_x=0.875,
+    mask_front=1.2, mask_rear=1.0, band_z=(-5.45, 5.35), pan=(1.80, 10.9), pan_x=1.05, pan_z=5.45, rear_glass=1.66,
+    side_sign_z=3.3,
+    skirt_z=5.35, drip=10.7, ribs=((-1.0, 2.2), (4.5, 5.2)), vents=(), aerial=(-0.72, 5.0),
+    hatches=(), marker_z=(-5.2, -1.2, 1.9), filler_z=-4.3,
+    bag_step=0.45, bag_length=0.65,
+    joints=(-4.0, -2.4, 3.0), manholes=(-3.6, 3.6),
+    split_front_box=9.0, rail_z=(-4.5, 3.2), rail_posts=(-3.4, 2.0),
+    lamp_rows=(6, -5.2, 4.6), duct=(2.10, 1.20, -0.45), lamp_colours=("party_pink", "party_cyan"),
+    plate_driver=(-1.02, 5.14), plate_navigator_x=-0.94,
+    sign=("77", "PARTY"),
+    rubbing_strip=False,
+    party=dict(dance=(-2.1, 2.25), ball=(2.40, 0.5)),    # dance floor z from .. to; the mirror ball's height and z
+    palette={"party_violet": "#5B2D91", "party_night": "#261C48", "party_pink": "#F0358F", "party_cyan": "#22C7DD",
+             "party_lime": "#9BD633", "party_lilac": "#9A86C4"},
+    paint={"teal": "party_night", "teal_dark": "ink", "teal_light": "party_lilac", "off_white": "party_violet", "amber": "party_pink"},
+    paint_also=("roof_hvac_rear", "roof_pod_front"),
+    inside={"off_white": "party_lilac", "cream": "party_lilac", "panel": "party_violet", "panel_dark": "party_night", "amber": "party_pink", "floor": "party_night", "runner": "party_violet",
+            "runner_dark": "party_night", "yellow": "party_pink", "teal": "party_violet", "teal_dark": "party_night"},
+    seats={"seat_fabric": "party_pink", "seat_fabric_light": "party_cyan", "teal": "party_violet", "slate": "party_night"},
+    seat_back=0.08,
+)
+
+BUSES = {"city": CITY, "minibus": MINIBUS, "regional": REGIONAL, "highway": HIGHWAY, "party": PARTY}
 V = BUSES[os.environ.get("TT_BUS") or "city"]
 LAYOUT_FILE = REPO / "Game/Assets/Layout" / V["layout"]
-D = json.loads(LAYOUT_FILE.read_text(encoding="utf-8"))
+REAL = json.loads(LAYOUT_FILE.read_text(encoding="utf-8"))        # the layout as the game plays it
+
+
+def lowered(layout, lift):
+    """The layout with the floor at the city bus's height: the frame the upper body is modelled in."""
+    if not lift:
+        return layout
+    out = json.loads(json.dumps(layout))
+    for key in ("floorY", "ceilingY", "roofY"):
+        out[key] = round(out[key] - lift, 4)
+    for part in out["solids"] + out["roofSolids"]:
+        part["y"] = round(part["y"] - lift, 4)
+    for station in out["stations"]:
+        station["y"] = round(station["y"] - lift, 4)
+        station["cy"] = round(station["cy"] - lift, 4)
+    out["roofWork"]["cy"] = round(out["roofWork"]["cy"] - lift, 4)
+    return out
+
+
+LIFT = round(REAL["floorY"] - 0.38, 4)
+D = lowered(REAL, LIFT)
 
 HALF_L, HALF_W, BELLY, ROOF = D["bodyLength"] / 2, D["bodyWidth"] / 2, 0.28, D["roofY"]
 IN_W, IN_L, FLOOR, CEIL = D["halfWidth"], D["halfLength"], D["floorY"], D["ceilingY"]
@@ -78,7 +190,7 @@ HATCH = D["hatch"]
 
 # window openings along z (unity), per side; y 1.25 .. 2.35
 WINDOWS = V["windows"]
-WINDOW_Y = (1.25, 2.35)
+WINDOW_Y = V.get("window_y", (1.25, 2.35))
 WINDSCREEN = V["windscreen"]
 REAR_WINDOW = V["rear_window"]
 ARCH_R = WHEEL_R + 0.07

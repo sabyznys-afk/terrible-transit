@@ -4,7 +4,10 @@ The colliders are the shapes the layout tests walk around; they are unchanged fr
 The visible geometry is modelled in Blender (make.py and the model_*.py files).
 Sculta frame: Z up, front -Y, doors -X.  Unity (x, y, z) -> Sculta (-x, -z, y).
 """
-from layout import (AXLES, CEIL, D, FLOOR, HALF_W, HERE, IN_L, IN_W, ROOF, V, WHEEL_R)
+from layout import AXLES, HALF_W, HERE, IN_L, IN_W, LIFT, V, WHEEL_R
+from layout import REAL as D                                  # colliders are at the heights the game plays at
+
+FLOOR, CEIL, ROOF = D["floorY"], D["ceilingY"], D["roofY"]
 
 
 def n(v):
@@ -34,6 +37,9 @@ def collision():
     def add(name, expr):
         L.append(f"col_{name} = {expr}")
 
+    if LIFT:                                                 # the skirt under the raised floor
+        add("skirt_left", span(-IN_W - t, -IN_W, 0.38, FLOOR, -IN_L, IN_L))
+        add("skirt_right", span(IN_W, IN_W + t, 0.38, FLOOR, -IN_L, min(d["z"] - d["width"] / 2 for d in D["doors"])))
     add("floor", span(-IN_W, IN_W, FLOOR - 0.10, FLOOR, -IN_L, IN_L))
     h = D["hatch"]
     x0, x1, z0, z1 = h["x"] - h["size"] / 2, h["x"] + h["size"] / 2, h["z"] - h["size"] / 2, h["z"] + h["size"] / 2
@@ -50,8 +56,8 @@ def collision():
         edge = b
     add("wall_right_end", span(IN_W, IN_W + t, FLOOR, CEIL, edge, IN_L))
     add("wall_rear", span(-IN_W, IN_W, FLOOR, CEIL, -IN_L - t, -IN_L))
-    add("wall_front_low", span(-IN_W, IN_W, FLOOR, 1.08, IN_L, IN_L + t))
-    add("wall_front_header", span(-IN_W, IN_W, 2.45, CEIL, IN_L, IN_L + t))
+    add("wall_front_low", span(-IN_W, IN_W, FLOOR, 1.08 + LIFT, IN_L, IN_L + t))
+    add("wall_front_header", span(-IN_W, IN_W, 2.45 + LIFT, CEIL, IN_L, IN_L + t))
     for s in D["solids"]:
         add(s["id"], box(s["x"], s["y"], s["z"], s["w"], s["h"], s["l"]))
     for i, p in enumerate(D["seats"]):

@@ -9,6 +9,8 @@ import math
 from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon
 
+from layout import V
+
 # ------------------------------------------------------------------ palette (sRGB as authored; the project is Gamma)
 ROLE_COLOURS = {"Driver": "#F5F1E6", "Navigator": "#F2872B", "Conductor": "#F5C518", "DoorOperator": "#46B35A",
                 "Mechanic": "#1FA7A0", "RoofOperator": "#4C7CF0", "Entertainer": "#A45BD6", "Supervisor": "#EC6FB0"}
@@ -29,6 +31,7 @@ PALETTE = {
 }
 for _k, _v in ROLE_COLOURS.items():
     PALETTE["role_" + _k] = _v
+PALETTE.update(V.get("palette", {}))               # a bus's own colours go last, so the others keep their cells
 COLOURS = list(PALETTE)
 GRID, CELL = 8, 64                                # 8 x 8 cells of 64 px: a 512 px atlas
 assert len(COLOURS) <= GRID * GRID
@@ -468,6 +471,8 @@ GLYPHS = {
     "H": ["00 06", "40 46", "03 43"], "A": ["00 04 26 44 40", "02.4 42.4"], "R": ["00 06 36 45 44 33 03", "23 40"],
     "B": ["00 06 36 45 44 33 03", "33 42 41 30 00"], "O": ["10 30 41 45 36 16 05 01 10"], "U": ["06 01 10 30 41 46"],
     "T": ["06 46", "26 20"], "-": ["13 33"],
+    "E": ["46 06 00 40", "03 33"], "G": ["45 36 16 05 01 10 30 41 43 23"], "I": ["06 46", "26 20", "00 40"],
+    "N": ["00 06 40 46"], "P": ["00 06 36 45 44 33 03"], "Y": ["06 23 46", "23 20"],
 }
 
 

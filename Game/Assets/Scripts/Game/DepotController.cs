@@ -158,7 +158,7 @@ namespace TerribleTransit.Game
             _builtLanguage = _loc.Language;
             World = DepotHall.Plan(DepotCatalog.Buses);
             _root = new GameObject("DepotYard").transform; _root.SetParent(transform, false);
-            Hall = new DepotHall { MiniPrefab = Game.MiniBusPrefab };
+            Hall = new DepotHall { OwnModel = type => Game.BodyOf(type)?.Prefab };
             Hall.Build(_root, DepotCatalog.Buses, Game.RoadMaterial, Game.BusPrefab, T);
             _routeText = Hall.RouteText; _busText = Hall.BusText; _dispatchText = Hall.DispatchText; _crewText = Hall.CrewText;
             UiFonts.Apply(_root);

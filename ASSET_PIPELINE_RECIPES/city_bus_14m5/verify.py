@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-from layout import LAYOUT_FILE, V  # noqa: E402
+from layout import LAYOUT_FILE, LIFT, V  # noqa: E402
 
 REPORTS = REPO / "Reports/asset_pipeline" / V["reports"]
 FBX = REPO / "Game/Assets/Art/WN" / V["folder"] / (V["asset"] + ".fbx")
@@ -165,6 +165,7 @@ def inside():
         name = "station_plate_" + s["id"]
         eye = to_blender(s["x"], s["y"] + s["eye"], s["z"])
         centre, normal = model_stations.plate_pose(s["id"])
+        centre = centre + Vector((0, LIFT, 0))
         low, high = boxes[name]
         heights[s["id"]] = round(centre.y, 3)
         if not low.z - 0.001 <= centre.y <= high.z + 0.001:

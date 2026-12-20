@@ -25,16 +25,21 @@ import layout
 import optimise
 import model_cabin
 import model_outside
+import model_party
 import model_shell
 import model_stations
 import verify
-from layout import AXLES, D, FLOOR, HALF_W, ROOF, V, WHEEL_R
+from layout import AXLES, D, FLOOR, HALF_W, LIFT, ROOF, V, WHEEL_R
 sys.path.append(str(Path(__file__).resolve().parents[1] / "benchmarks" / "common"))
 import surfaces  # noqa: E402
 
 # parts whose shading is painted by a function of position instead of ray casts (big flat grids)
 PAINTED = {"body_lower", "body_stripe", "body_upper", "body_window_band", "interior_lining", "floor", "glass_side_left",
-           "glass_side_right", "glass_windscreen", "glass_rear"}
+           "glass_side_right", "glass_windscreen", "glass_rear", "body_skirt"}
+# parts that stay at road height on a bus with a raised floor
+ON_THE_ROAD = ("wheel_", "bumper_", "number_plate_", "front_grille", "rear_engine_grille", "headlight_", "tail_light_", "body_skirt")
+# the parts a bus's "inside" colours repaint
+INSIDE_PAINTED = ("interior_lining", "floor", "wheel_housings", "grab_rails", "ceiling_lights")
 AO_REACH, AO_STRENGTH = 0.20, 0.46
 
 
@@ -53,6 +58,8 @@ def part_names():
     names += [f"wheel_{a}{s}_{p}" for a in AXLES for s in "lr" for p in ("tyre", "rim")]
     names += [f"roof_bag_{i}" for i in range(1, 6)]
     names += [f"station_plate_{s['id']}" for s in D["stations"]]
+    if LIFT:
+        names.append("body_skirt")
     return names
 
 
@@ -91,7 +98,38 @@ def model(level):
     model_outside.build(parts)
     model_cabin.build(parts, seat)
     model_stations.build(parts)
+    if V.get("party"):
+        model_party.build(parts)
+    if V.get("paint"):
+        dress(parts, seat)
+    if LIFT:
+        raise_body(parts)
     return parts, seat
+
+
+def dress(parts, seat):
+    """A bus with its own colours: livery, paint outside (and inside, if it says so) and its seats."""
+    if V.get("stripes"):
+        model_outside.livery(parts)
+    extra = V["seat_back"]                                   # a high-backed seat: everything above the shoulders is drawn out
+    for v in seat.verts:
+        if v.y > 0.80:
+            v.y += extra * min(1.0, (v.y - 0.80) / 0.20)
+    seat.colour = [V["seats"].get(c, c) for c in seat.colour]
+    for name, part in parts.items():
+        outer = name.startswith(("body_", "door_", "mirror_", "roof_hatch", "bumper_", "destination_", "route_") + V.get("paint_also", ()))
+        paint = V["paint"] if outer and name != "door_pedestal" else V.get("inside", {}) if name in INSIDE_PAINTED else {}
+        part.colour = [paint.get(c, c) if k == "toy" else c for c, k in zip(part.colour, part.kind)]
+
+
+def raise_body(parts):
+    """A coach: lift everything above the road gear by LIFT, then add the skirt under it."""
+    for name, part in parts.items():
+        if not name.startswith(ON_THE_ROAD):
+            for v in part.verts:
+                v.y += LIFT
+            part.origin.y += LIFT
+    model_outside.coach(parts)
 
 
 # ------------------------------------------------------------------ shading
@@ -273,7 +311,7 @@ def build_level(level, mats):
     placed = []
     for i, p in enumerate(D["seats"]):                      # seats occlude the floor, walls and housings around them
         twin = kit.Part("seat_copy")
-        twin.verts = [v + Vector((p["x"], FLOOR, p["z"])) for v in seat.verts]
+        twin.verts = [v + Vector((p["x"], FLOOR + LIFT, p["z"])) for v in seat.verts]
         twin.faces, twin.kind = seat.faces, seat.kind
         placed.append(twin)
     tree = tree_of(list(parts.values()) + placed) if level == 0 else None
@@ -287,7 +325,7 @@ def build_level(level, mats):
         suffix = "" if level == 0 else f"_LOD{level}"
         out[name] = (mesh_of(name + suffix, part, normals, shade, mats), Vector(kit.to_blender(part.origin)))
     for i, p in enumerate(D["seats"]):
-        out[f"seat_p_{i}"] = (seat_mesh, Vector(kit.to_blender((p["x"], FLOOR, p["z"]))))
+        out[f"seat_p_{i}"] = (seat_mesh, Vector(kit.to_blender((p["x"], FLOOR + LIFT, p["z"]))))
     return out
 
 

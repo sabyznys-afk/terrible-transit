@@ -5,7 +5,7 @@ using TerribleTransit.Contracts;
 
 namespace TerribleTransit.Game
 {
-    /// <summary>A bus the crew can take out of the depot. The 14.5 m city bus and the 8.2 m minibus have their own body and eight-station layout.</summary>
+    /// <summary>A bus the crew can take out of the depot. Every bus has its own body and eight-station layout.</summary>
     public sealed class DepotBus
     {
         public string Id, NameKey, NoteKey;
@@ -49,7 +49,10 @@ namespace TerribleTransit.Game
         {
             new DepotBus { Id = "city", NameKey = "depot.bus.city", NoteKey = "depot.bus.city.note", Type = BusType.CityBus },
             new DepotBus { Id = "mini", NameKey = "depot.bus.mini", NoteKey = "depot.bus.mini.note", Type = BusType.Minibus, BodyScaleZ = 8.2f / 12.4f },
-            new DepotBus { Id = "party", NameKey = "depot.bus.party", NoteKey = "depot.bus.party.note", Type = BusType.PartyBus, Placeholder = true, BodyScaleZ = 0.9f },
+            new DepotBus { Id = "party", NameKey = "depot.bus.party", NoteKey = "depot.bus.party.note", Type = BusType.PartyBus, BodyScaleZ = 11.5f / 12.4f },
+            // appended: a bus's index goes over the wire and must not move
+            new DepotBus { Id = "regional", NameKey = "depot.bus.regional", NoteKey = "depot.bus.regional.note", Type = BusType.RegionalCoach, BodyScaleZ = 11f / 12.4f },
+            new DepotBus { Id = "highway", NameKey = "depot.bus.highway", NoteKey = "depot.bus.highway.note", Type = BusType.HighwayCoach, BodyScaleZ = 13f / 12.4f },
         };
 
         /// <summary>The three lines over a route of <paramref name="stopsPerChunk"/>.Length chunks. Counts and lengths come from the chunks.</summary>

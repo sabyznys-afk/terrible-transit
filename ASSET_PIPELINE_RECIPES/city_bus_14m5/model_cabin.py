@@ -188,7 +188,8 @@ def ceiling(parts):
             if sx > 0 and hz0 < z + length / 2 and z - length / 2 < hz1:
                 continue
             part.box((0.34, 0.026, length + 0.05), (x, CEIL - 0.010, z), "metal", r=0.012)
-            part.box((0.27, 0.022, length - 0.02), (x, CEIL - 0.022, z), "lamp", r=0, kind="glow")
+            colours = V.get("lamp_colours", ("lamp",))
+            part.box((0.27, 0.022, length - 0.02), (x, CEIL - 0.022, z), colours[(i + (sx > 0)) % len(colours)], r=0, kind="glow")
     if State.lod == 2:
         return
     # ribs across the ceiling between the lamps, and a middle duct with vents and speakers

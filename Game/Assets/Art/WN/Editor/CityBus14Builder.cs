@@ -9,14 +9,23 @@ using Object = UnityEngine.Object;
 
 namespace TerribleTransit.WN.Editor
 {
-    /// <summary>Imports the buses (the 14.5 m city bus and the minibus) and writes their prefabs: three materials, convex colliders, LODs and gameplay anchors.</summary>
+    /// <summary>Imports the buses (the 14.5 m city bus and every bus with its own body) and writes their prefabs: three materials, convex colliders, LODs and gameplay anchors.</summary>
     public static class CityBus14Builder
     {
         public const string Folder = "Assets/Art/WN/CityBus14";
         public const string Fbx = Folder + "/TT_CityBus14.fbx";
         public const string Prefab = "Assets/Art/WN/Prefabs/TT_CityBus14.prefab";
-        public const string MiniFolder = "Assets/Art/WN/Minibus";
-        public const string MiniPrefab = "Assets/Art/WN/Prefabs/TT_Minibus.prefab";
+
+        /// <summary>The buses with their own body: their BusType's name, their recipe's asset name and folder, and their layout file.</summary>
+        public static readonly (string type, string name, string layout)[] Bodies =
+        {
+            ("Minibus", "Minibus", "minibus_layout"),
+            ("RegionalCoach", "RegionalCoach", "regional_coach_layout"),
+            ("HighwayCoach", "HighwayCoach", "highway_coach_layout"),
+            ("PartyBus", "PartyBus", "party_bus_layout"),
+        };
+        public static string PrefabOf(string name) => "Assets/Art/WN/Prefabs/TT_" + name + ".prefab";
+        public static string LayoutPath(string layout) => "Assets/Layout/" + layout + ".json";
 
         // dropped entirely at the farthest level: nobody can see inside from there
         static readonly string[] Interior = { "seat_", "grab_", "control_", "station_plate_", "interior_lining", "dashboard", "driver_", "steering_column",
@@ -33,7 +42,7 @@ namespace TerribleTransit.WN.Editor
         public static void Build()
         {
             Build(Folder, "TT_CityBus14", Prefab, "Assets/Layout/city_bus_layout.json");
-            Build(MiniFolder, "TT_Minibus", MiniPrefab, "Assets/Layout/minibus_layout.json");
+            foreach (var bus in Bodies) Build("Assets/Art/WN/" + bus.name, "TT_" + bus.name, PrefabOf(bus.name), LayoutPath(bus.layout));
         }
 
         static void Build(string folder, string asset, string prefab, string layout)

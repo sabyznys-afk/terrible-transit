@@ -22,7 +22,11 @@ This is the flow of Peak's airport: arrive together, wander, choose, go.
 `DepotCatalog.Buses`:
 
 1. **City bus 14.5 m** — the real bus, eight stations, the approved layout (DR-0004).
-2. **Minibus** and 3. **Party bus** — **placeholders**. They have no model or interior of their own. They use the city-bus body and layout and differ only in *handling* (the existing `HandlingProfiles` for `BusType.Minibus` / `PartyBus`: acceleration, braking, top speed, lurch, steering). In the bay the minibus model is shortened as a hint. When real buses exist, add an entry and a layout; nothing else changes.
+2. **Minibus** - own 8.2 m body and layout.
+3. **Party bus** - own 11.5 m low-floor body and layout: 10 seats, 19 marked standing places on a lit dance floor, mirror balls inside and on the roof.
+4. **Regional coach** (11 m, floor 0.80 m, 16 seats) and 5. **Highway coach** (13 m, floor 1.16 m, 26 seats, tag axle) - own bodies and layouts, with luggage-hold skirts.
+
+New buses are appended to the list, because the index goes over the wire. An own body is an entry in `DemoGame.Bodies` (built by `BuildScript` from the prefabs of `CityBus14Builder.Bodies`).
 
 ## Route choice (what is real and what is not)
 
@@ -73,9 +77,9 @@ New: `DepotState.cs` (model, catalog, wire), `DepotWorld.cs` (walkable yard, pur
 
 The open yard is replaced by one garage hall, built in code by `DepotHall.cs` (static boxes merged per colour by `DepotHallMesh.cs`).
 
-- **Layout (from the code, not measured in game):** 60 x 30 m, 9 m to the roof, at x -130..-70, z -70..-40 (inside the city's Vozovna zone; the city is hidden while inside). Four roller doors in the north wall, one per bay; four bays with parked buses (the catalogue in order, repeated; the minibus and party bus reuse the city bus model scaled in length, a block stands in without a prefab). Carrier desk with the route and bus screens and a localised sign (`depot.hall.desk`) by the south wall, dispatch window to its east, crew board on the west wall. Pillars, trusses, skylight strips, strip lights, tool racks, barrels, crates, cable reels and tyres; painted bay lines and a dashed lane.
+- **Layout (from the code, not measured in game):** 60 x 30 m, 9 m to the roof, at x -130..-70, z -70..-40 (inside the city's Vozovna zone; the city is hidden while inside). Five roller doors in the north wall, one per bay; five bays with parked buses (the catalogue in order; each shows its own body; without one the city bus model stands in scaled in length, and a block without a prefab). Carrier desk with the route and bus screens and a localised sign (`depot.hall.desk`) by the south wall, dispatch window to its east, crew board on the west wall. Pillars, trusses, skylight strips, strip lights, tool racks, barrels, crates, cable reels and tyres; painted bay lines and a dashed lane.
 - **Walking:** `DepotHall.Plan` gives the `DepotWorld` (walls plus AABB obstacles for the desk, the dispatch window, every parked bus, pillars and clutter). Host and clients build the same plan from the same catalogue. Doors are closed: nobody walks out.
-- **Light:** at most 6 real-time point lights (`MaxLights`), 5 used, no shadows. While inside, the weather's sun light, the rain particles, the clouds and the city are switched off and the far plane is 160 m; on leaving (shift start, exit, or the controller destroyed) exactly the previous states are restored. This is local to each screen, nothing goes over the network.
+- **Light:** at most 6 real-time point lights (`MaxLights`), 6 used (five bays and the desk), no shadows. While inside, the weather's sun light, the rain particles, the clouds and the city are switched off and the far plane is 160 m; on leaving (shift start, exit, or the controller destroyed) exactly the previous states are restored. This is local to each screen, nothing goes over the network.
 - **Camera:** first person (the default) puts the camera at the walker's eye (floor + 1.62 m), mouse look with the cursor locked while walking and free while a list or the menu is open, pitch clamp +-70, walking relative to the look yaw, near 0.08, FOV 75, your own figure and name tag hidden. Third person is a short chase (6 m back, 3.4 m up) pulled in before walls and obstacles and kept under the roof. `FreeCamera` still lets the screenshots place the camera.
 - **Draw calls (assumed from the code, not profiled):** about 20 merged hall meshes plus 4 parked bus models plus text signs.
 - **Screenshots:** `depot_arrival`, `depot_first_person` (new), `depot_third_person` (new), `depot_overview` (now an inside corner view), then the lists as before.
@@ -85,7 +89,7 @@ Not done: no collision for the camera against parked buses in first person beyon
 ## Prototype limits (honest list)
 
 - **Not verified by a human**, not with two computers (only two game instances over loopback in one process, and the automated net check), **not with a gamepad** (pad buttons are wired the same way as the existing menu but untested).
-- Placeholder buses (shared body and layout), placeholder art everywhere, no depot sound, no animation beyond the passenger rig's walk/idle, no jump or interaction with the parked buses.
+- The bus bodies are candidates the owner has not approved, placeholder art elsewhere, no depot sound, no animation beyond the passenger rig's walk/idle, no jump or interaction with the parked buses.
 - One road line only (see above); lines 2 and 3 are cuts of it.
 - After a shift there is no return to the depot in a network session (the session goes on to results as before; `ReturnToLobby` would re-enter the depot automatically but is not wired to a button). Alone, the pause menu has "Back to the depot".
 - A client that joins while the host is already in a shift is refused as before.

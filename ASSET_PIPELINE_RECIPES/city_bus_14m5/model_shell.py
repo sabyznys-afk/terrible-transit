@@ -6,7 +6,7 @@ from mathutils.geometry import delaunay_2d_cdt
 
 import kit
 from kit import State, T, rounded_rect
-from layout import (ARCH_R, AXLES, BELLY, CEIL, D, FLOOR, HALF_L, HALF_W, HATCH, IN_L, IN_W, REAR_WINDOW, ROOF,
+from layout import (ARCH_R, AXLES, BELLY, CEIL, D, FLOOR, HALF_L, HALF_W, HATCH, IN_L, IN_W, LIFT, REAR_WINDOW, ROOF,
                     V, WHEEL_R, WINDOW_Y, WINDOWS, WINDSCREEN)
 
 DOOR_TOP = FLOOR + D["doorHeight"]
@@ -129,7 +129,7 @@ def arch_floor(outline, s):
         for axle in AXLES.values():
             d = abs(z - axle)
             if d < ARCH_R:
-                y = max(y, WHEEL_R + math.sqrt(ARCH_R * ARCH_R - d * d))
+                y = max(y, WHEEL_R + math.sqrt(ARCH_R * ARCH_R - d * d) - LIFT)     # the body rises by LIFT later
     return y
 
 
@@ -451,10 +451,11 @@ def window_frames(parts):
         for z0, z1 in WINDOWS[side]:
             surround(band, side, z0, z1, *WINDOW_Y, [(0.045, -0.004, "metal"), (0.036, 0.030, "metal"), (0.008, 0.030, "rubber"), (0.002, -0.004, None)], 0.09,
                      steps=2)        # at every level: a one-step corner would cut inside the square corner of the hole
-            if State.lod < 2:                  # the bar of the hopper window: depth on a long row of panes
-                sx = 1 if side == "right" else -1
-                band.box((0.034, 0.034, z1 - z0 - 0.01), (sx * (HALF_W - 0.026), 2.07, (z0 + z1) / 2), "metal", r=0)
-                band.box((0.022, 0.034, 0.16), (sx * (HALF_W - 0.008), 2.035, (z0 + z1) / 2), "rubber", r=0)
+            if State.lod < 2:
+                if V.get("hopper", True):      # the bar of the hopper window: depth on a long row of panes
+                    sx = 1 if side == "right" else -1
+                    band.box((0.034, 0.034, z1 - z0 - 0.01), (sx * (HALF_W - 0.026), 2.07, (z0 + z1) / 2), "metal", r=0)
+                    band.box((0.022, 0.034, 0.16), (sx * (HALF_W - 0.008), 2.035, (z0 + z1) / 2), "rubber", r=0)
                 frame(lining, INNER, side, z0, z1, *WINDOW_Y, "slate", 0.014, 0.0, grow=0.035, shrink=0.032, radius=0.14, inward=True)
     half, y0, y1 = WINDSCREEN
     # corner radius 0.12: the rounded loop still covers the square corners of the hole (0.12 * sqrt 2 < 0.12 + 0.058)

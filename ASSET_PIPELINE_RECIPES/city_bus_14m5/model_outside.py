@@ -5,7 +5,7 @@ from mathutils import Matrix, Vector
 
 import kit
 from kit import RX, RY, RZ, State, T, circle, lettering, rounded_rect, text_width
-from layout import ARCH_R, AXLES, BELLY, D, FLOOR, HALF_L, HALF_W, HATCH, ROOF, V, WHEEL_R
+from layout import ARCH_R, AXLES, BELLY, D, FLOOR, HALF_L, HALF_W, HATCH, LIFT, ROOF, V, WHEEL_R
 from model_shell import OUTER, DOOR_TOP
 
 F, R = HALF_L, -HALF_L
@@ -99,23 +99,24 @@ def lamps(parts):
 def signs(parts):
     front = parts["destination_sign_front"]
     wide, inner, number_x = V["sign_front"]
+    number, place = V.get("sign", ("11", "HARBOUR"))
     front.box((wide, 0.245, 0.065), (0, 2.592, F - 0.040), "off_white", r=0.022, seg=2)
     front.box((inner, 0.19, 0.012), (0, 2.592, F - 0.007), "ink", r=0.004)
     front.box((0.26, 0.15, 0.008), (number_x, 2.592, F + 0.002), "sign", r=0.004, kind="glow")
     # viewed from ahead, the reader's right is the driver side (-x)
-    lettering(front, "11", 0.11, 0.022, lambda u, v, d: (number_x - u, 2.592 + v, F + 0.006 + d), 0.004, "ink", kind="toy")
-    lettering(front, "HARBOUR", 0.125, 0.021, lambda u, v, d: (-0.13 - u, 2.592 + v, F - 0.0012 + d), 0.006, "sign")
+    lettering(front, number, 0.11, 0.022, lambda u, v, d: (number_x - u, 2.592 + v, F + 0.006 + d), 0.004, "ink", kind="toy")
+    lettering(front, place, 0.125, 0.021, lambda u, v, d: (-0.13 - u, 2.592 + v, F - 0.0012 + d), 0.006, "sign")
 
     rear = parts["route_number_rear"]
     rear.box((0.44, 0.19, 0.06), (0, 2.625, R - 0.000), "off_white", r=0.02, seg=2)
     rear.box((0.36, 0.15, 0.012), (0, 2.625, R - 0.030), "ink", r=0.004)
-    lettering(rear, "11", 0.11, 0.022, lambda u, v, d: (u, 2.625 + v, R - 0.0355 - d), 0.005, "sign")
+    lettering(rear, number, 0.11, 0.022, lambda u, v, d: (u, 2.625 + v, R - 0.0355 - d), 0.005, "sign")
 
     side = parts["body_upper"]
     side.box((0.02, 0.17, 0.92), (HALF_W + 0.007, 2.585, V["side_sign_z"]), "off_white", r=0.008)
     side.box((0.008, 0.13, 0.84), (HALF_W + 0.017, 2.585, V["side_sign_z"]), "ink", r=0.003)
     if State.lod < 2:
-        lettering(side, "11 HARBOUR", 0.082, 0.014, lambda u, v, d: (HALF_W + 0.0212 + d, 2.585 + v, V["side_sign_z"] + u), 0.003, "sign")
+        lettering(side, f"{number} {place}", 0.082, 0.014, lambda u, v, d: (HALF_W + 0.0212 + d, 2.585 + v, V["side_sign_z"] + u), 0.003, "sign")
 
 
 def mirrors(parts):
@@ -191,7 +192,7 @@ def body_details(parts):
     if State.lod == 2:
         return
     # rubbing strip along the skirt, between doors and wheels
-    for sx in (-1, 1):
+    for sx in (-1, 1) if V.get("rubbing_strip", True) else ():
         gaps = [(z - 0.55, z + 0.55) for z in AXLES.values()]
         if sx > 0:
             gaps += [(d["z"] - d["width"] / 2 - 0.02, d["z"] + d["width"] / 2 + 0.02) for d in D["doors"]]
@@ -398,6 +399,112 @@ def roof(parts):
             pod.box((0.12, 0.035, 0.09), (x, yb - 0.018, za + 0.10), "lamp_amber", r=0.012, kind="glow")
         pod.box((0.10, 0.012, 1.0), (-0.72, yb - 0.002, s["z"] - 0.1), "teal", r=0.005)
         pod.box((0.10, 0.012, 1.0), (0.72, yb - 0.002, s["z"] - 0.1), "teal", r=0.005)
+
+
+def arch_y(z):
+    """The top of the wheel arch over z, or the bottom edge of the body."""
+    return max([BELLY] + [WHEEL_R + math.sqrt(ARCH_R ** 2 - (z - a) ** 2) for a in AXLES.values() if abs(z - a) < ARCH_R])
+
+
+def coach(parts):
+    """What only a coach has, all in road coordinates: the skirt round the luggage hold, the hold doors, the livery on its
+    sides, the steps in the door wells and the lower panel of each door leaf."""
+    skirt = parts["body_skirt"]
+    paint = V["paint"]
+    top = BELLY + LIFT                                       # where the raised upper body starts
+    doors = [(d["z"] - d["width"] / 2, d["z"] + d["width"] / 2) for d in D["doors"]]
+    corner = 5 if State.lod == 0 else 3 if State.lod == 1 else 2
+    values = list(OUTER.breaks(corner))
+    for a, b in doors:
+        values += [OUTER.s("right", a), OUTER.s("right", b)]
+    steps = 10 if State.lod == 0 else 6 if State.lod == 1 else 4
+    for z in AXLES.values():
+        for k in range(steps + 1):
+            c = z - ARCH_R * math.cos(math.pi * k / steps)
+            values += [OUTER.s("right", c), OUTER.s("left", c)]
+    values = sorted(values)
+    values = [values[0]] + [b for a, b in zip(values, values[1:]) if b - a > 0.004]
+    for s0, s1 in zip(values, values[1:]):
+        (p0, n0), (p1, _), (pm, n) = OUTER.point(s0), OUTER.point(s1), OUTER.point((s0 + s1) / 2)
+        if n[0] > 0.99 and any(a < pm[1] < b for a, b in doors):
+            continue
+        low0, low1 = (arch_y(p[1]) if abs(n[0]) > 0.99 else BELLY for p in (p0, p1))
+        if min(low0, low1) >= top - 1e-4:
+            continue
+        verts = [(p0[0], min(low0, top), p0[1]), (p1[0], min(low1, top), p1[1]), (p1[0], top, p1[1]), (p0[0], top, p0[1])]
+        skirt.add(verts, [[0, 1, 2, 3]], paint["teal"], solid=False, hint=lambda c, n=n: (n[0], 0, n[1]),
+                  ao=lambda p: 0.80 + 0.20 * min(1.0, max(0.0, (p.y - BELLY) / 0.45)))
+    skirt.box((V["pan"][0], 0.06, V["pan"][1] - 0.3), (0, 0.31, 0), "rubber", r=0)
+
+    # step wells and the lower half of the door leaves
+    floor = FLOOR + LIFT
+    rises = max(2, round(LIFT / 0.22))
+    for door, (a, b) in zip(D["doors"], doors):
+        for k in range(rises):
+            y = BELLY + 0.04 + (floor - BELLY - 0.04) * k / rises
+            deep = 0.50 * (rises - k) / rises
+            skirt.box((deep, 0.04, door["width"] - 0.04), (HALF_W - 0.07 - 0.5 + deep / 2, y, door["z"]), "metal_dark", r=0.008)
+            if State.lod < 2:
+                skirt.box((0.05, 0.02, door["width"] - 0.06), (HALF_W - 0.07 - 0.5 + deep, y + 0.028, door["z"]), "yellow", r=0.004)
+        for z in (a + 0.012, b - 0.012):
+            skirt.box((0.55, floor - BELLY, 0.024), (HALF_W - 0.34, (floor + BELLY) / 2, z), "slate_dark", r=0)
+        half = door["width"] / 2
+        for leaf, direction in (("a", 1), ("b", -1)):
+            part = parts[f"door_{door['id']}_leaf_{leaf}"]
+            zc = door["z"] + direction * half / 2
+            h = floor + 0.02 - (BELLY + 0.03)
+            part.box((0.036, h, half - 0.008), (HALF_W - 0.040, BELLY + 0.03 + h / 2, zc), paint["teal"], r=0.012)
+            if State.lod < 2:
+                part.box((0.016, h - 0.16, half - 0.16), (HALF_W - 0.020, BELLY + 0.03 + h / 2, zc), "glass", r=0, kind="glass")
+
+    if State.lod == 2:
+        return
+    # luggage hold doors: a proud frame, two hinges and a handle
+    y0, y1 = BELLY + 0.07, min(top - 0.04, BELLY + 0.86)
+    for sx in (-1, 1):
+        for z0, z1 in V["bays"]:
+            if sx > 0 and any(a < z1 and z0 < b for a, b in doors):
+                continue
+            x = sx * (HALF_W + 0.001)
+            skirt.ring(rounded_rect(z0, z1, y0, y1, 0.07, 2), rounded_rect(z0 + 0.03, z1 - 0.03, y0 + 0.03, y1 - 0.03, 0.05, 2),
+                       0.0, 0.012, "metal", chamfer=0.004, mapping=lambda p, d, x=x, s=sx: (x + s * d, p[1], p[0]))
+            skirt.box((0.024, 0.04, 0.22), (x + sx * 0.008, y1 - 0.11, (z0 + z1) / 2), "rubber", r=0.008)
+    door_z0, door_z1 = -V["skirt_z"], V["skirt_z"]
+    for sx in (-1, 1):
+        gaps = sorted([(z - ARCH_R - 0.08, z + ARCH_R + 0.08) for z in AXLES.values()] +
+                      ([(a - 0.03, b + 0.03) for a, b in doors] if sx > 0 else []))
+        start = door_z0
+        for a, b in gaps + [(door_z1, 99.0)]:
+            if a - start > 0.15:                         # a bright rail along the foot of the skirt
+                skirt.box((0.018, 0.045, a - start), (sx * (HALF_W + 0.003), BELLY + 0.035, (a + start) / 2), "metal", r=0.006)
+            start = max(start, b)
+
+
+def livery(parts):
+    """Coach graphics on the side walls (modelled at city heights, so they rise with the body)."""
+    part = parts["body_lower"]
+    if State.lod == 2:
+        return
+    doors = [(d["z"] - d["width"] / 2 - 0.03, d["z"] + d["width"] / 2 + 0.03) for d in D["doors"]]
+    end = HALF_L - 0.45
+    n = 24
+    for sx in (-1, 1):
+        for i in range(n):
+            z0, z1 = -end + 2 * end * i / n, -end + 2 * end * (i + 1) / n
+            if sx > 0 and any(a < z1 and z0 < b for a, b in doors):
+                continue
+            if V["stripes"] == "swoosh":                     # two ribbons sweeping up towards the tail
+                def height(z, base, rise):
+                    t = (end - z) / (2 * end)
+                    return base + rise * t ** 3
+                bands = [(height(z0, 0.50, 0.55), height(z1, 0.50, 0.55), 0.13, "red"),
+                         (height(z0, 0.70, 0.46), height(z1, 0.70, 0.46), 0.05, "off_white")]
+            else:
+                bands = [(0.80, 0.80, 0.045, "tan"), (0.89, 0.89, 0.022, "off_white")]
+            for a, b, wide, colour in bands:
+                x = sx * (HALF_W + 0.006)
+                part.add([(x, a, z0), (x, b, z1), (x, b + wide, z1), (x, a + wide, z0)], [[0, 1, 2, 3]], colour,
+                         solid=False, hint=lambda c, s=sx: (s, 0, 0))
 
 
 def build(parts):

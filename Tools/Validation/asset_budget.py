@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-BUSES = ("CityBus14", "Minibus")
+BUSES = ("CityBus14", "Minibus", "RegionalCoach", "HighwayCoach", "PartyBus")
 TRIANGLES = {"LOD0": 60000, "LOD1": 30000, "LOD2": 12000}
 MATERIALS, BYTES = 12, 8 * 1024 * 1024
 

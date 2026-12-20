@@ -44,7 +44,7 @@ namespace TerribleTransit.Game
                 if (RoamHud != null) { Destroy(RoamHud.gameObject); RoamHud = null; }
             }
             var bus = Bus.Controller.Bus;
-            bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, MiniBody ? CrewWorld.Layout.halfWidth + 0.095f : BusHalfWidthM);
+            bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, OwnBody != null ? CrewWorld.Layout.halfWidth + 0.095f : BusHalfWidthM);
             Bus.SyncPose();
 
             var spots = new Float3[_stopDistances.Count];

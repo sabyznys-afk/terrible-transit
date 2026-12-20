@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using TerribleTransit.Contracts;
+
+using TerribleTransit.Sim;
 
 namespace TerribleTransit.Game.EditModeTests
 {
@@ -13,12 +16,15 @@ namespace TerribleTransit.Game.EditModeTests
 
         static DepotState Make() => new DepotState(DepotCatalog.Buses, DepotCatalog.Routes(Stops));
 
-        [Test] public void Catalog_Offers_The_City_Bus_And_Labelled_Placeholders()
+        [Test] public void Catalog_Offers_Every_Bus_With_Its_Own_Body_And_No_Placeholders()
         {
             var buses = DepotCatalog.Buses;
             Assert.AreEqual(BusType.CityBus, buses[0].Type); Assert.IsFalse(buses[0].Placeholder, "the city bus is the real one");
             Assert.AreEqual(BusType.Minibus, buses[1].Type); Assert.IsFalse(buses[1].Placeholder, "the minibus has its own body");
-            Assert.IsTrue(buses.Skip(2).All(b => b.Placeholder), "every other bus says it is a placeholder");
+            Assert.AreEqual(BusType.PartyBus, buses[2].Type); Assert.IsFalse(buses[2].Placeholder, "the party bus has its own body");
+            Assert.AreEqual(BusType.RegionalCoach, buses[3].Type); Assert.AreEqual(BusType.HighwayCoach, buses[4].Type);
+            Assert.IsFalse(buses[3].Placeholder || buses[4].Placeholder, "the coaches have their own bodies");
+            Assert.AreEqual(5, buses.Count);
             Assert.AreEqual(buses.Count, buses.Select(b => b.Type).Distinct().Count());
         }
 
@@ -87,6 +93,57 @@ namespace TerribleTransit.Game.EditModeTests
             var s = Make(); s.Add(Host, true); s.Add(Mate, false); s.SetReady(Mate, true);
             s.Remove(Host); Assert.AreEqual(StartCheck.NoHost, s.Check); Assert.IsFalse(s.CanStart);
         }
+
+        [Test] public void Every_Bus_Has_Its_Own_Bay_And_Nothing_Overlaps()
+        {
+            var buses = DepotCatalog.Buses;
+            Assert.GreaterOrEqual(DepotHall.BayX.Length, buses.Count, "a bay for every bus");
+            var north = DepotHall.MinZ + DepotHall.Depth;
+            for (int b = 0; b < buses.Count; b++)
+            {
+                Assert.AreEqual(b, DepotHall.BusInBay(b, buses.Count));
+                var at = DepotHall.BayBus(b, buses[b]);
+                Assert.Less(at.z + at.length * 0.5f, north, buses[b].Id + " is inside the hall");
+                Assert.Greater(at.z - at.length * 0.5f, DepotHall.MinZ + 10f, buses[b].Id + " leaves the walkway free");
+                Assert.Less(Math.Abs(at.x - DepotHall.CentreX) + DepotHall.BusWidth * 0.5f, DepotHall.Width * 0.5f);
+                if (b > 0) Assert.Greater(at.x - DepotHall.BayBus(b - 1, buses[b - 1]).x, DepotHall.BusWidth + 2f, "room to walk between " + buses[b - 1].Id + " and " + buses[b].Id);
+            }
+        }
+
+        [Test] public void Each_Own_Body_Fits_Its_Handling_Wheelbase_And_Its_Bay()
+        {
+            var files = new[] { (BusType.CityBus, "city_bus"), (BusType.Minibus, "minibus"), (BusType.RegionalCoach, "regional_coach"), (BusType.HighwayCoach, "highway_coach"), (BusType.PartyBus, "party_bus") };
+            foreach (var (type, name) in files)
+            {
+                var layout = BusLayout.Parse(System.IO.File.ReadAllText("Assets/Layout/" + name + "_layout.json"));
+                Assert.Greater(2f * layout.halfLength, HandlingProfiles.For(type).WheelbaseM + 3.5f, name + ": overhangs beyond the axles");
+                Assert.AreEqual(8, layout.stations.Length, name);
+                if (type != BusType.CityBus) Assert.AreEqual(2f * layout.halfLength + 0.28f, DepotCatalog.Buses[DepotCatalog.BusIndexOf(type)].BodyScaleZ * DepotHall.BusLength, 0.01f, name + ": its footprint in the bay");
+            }
+        }
+
+        [Test] public void The_Party_Bus_Is_Mostly_Standing_Room_On_A_Dance_Floor()
+        {
+            var party = BusLayout.Parse(System.IO.File.ReadAllText("Assets/Layout/party_bus_layout.json"));
+            Assert.Greater(party.standing.Length, party.seats.Length * 3 / 2, "more dancers than seats");
+            float r = party.passengerRadius;
+            for (int i = 0; i < party.standing.Length; i++)
+            {
+                var a = party.standing[i];
+                Assert.LessOrEqual(Math.Abs(a.x) + r, party.halfWidth, "spot " + i);
+                Assert.LessOrEqual(Math.Abs(a.z) + r, party.halfLength, "spot " + i);
+                for (int j = i + 1; j < party.standing.Length; j++)
+                    Assert.GreaterOrEqual(Distance(a.x - party.standing[j].x, a.z - party.standing[j].z), 2f * r, "spots " + i + " and " + j);
+                foreach (var s in party.stations) Assert.GreaterOrEqual(Distance(a.x - s.x, a.z - s.z), r + party.crewRadius, "spot " + i + " on " + s.id);
+                foreach (var s in party.solids)
+                    Assert.GreaterOrEqual(Distance(Math.Max(0f, Math.Abs(a.x - s.x) - s.w / 2f), Math.Max(0f, Math.Abs(a.z - s.z) - s.l / 2f)), r - 0.001f, "spot " + i + " in " + s.id);
+                foreach (var p in party.seats)
+                    Assert.GreaterOrEqual(Distance(Math.Max(0f, Math.Abs(a.x - p.x) - party.seatWidth / 2f), Math.Max(0f, Math.Abs(a.z - p.z) - party.seatLength / 2f)), r - 0.001f, "spot " + i + " in a seat");
+                foreach (var d in party.doors) Assert.IsFalse(a.x > 0.4f && Math.Abs(a.z - d.z) < d.width / 2f + r, "spot " + i + " in the " + d.id + " doorway");
+            }
+        }
+
+        static float Distance(float x, float z) => (float)Math.Sqrt(x * x + z * z);
 
         [Test] public void Players_Are_Unique_And_Limited_To_Eight()
         {

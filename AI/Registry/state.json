@@ -337,6 +337,7 @@
  },
  "G05": {
   "agent": "claude-code",
+  "evidence": "2026-12-20: city bus asset passes the budget linter Tools/Validation/asset_budget.py. Missing: owner visual approval.",
   "status": "in_progress"
  },
  "G06": {
@@ -357,16 +358,16 @@
   "status": "done"
  },
  "G10": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-20: Regional coach: own layout, model, collision, prefab, depot entry. EditMode 2007/2008 (1 skipped); PlayMode full run 350/359, the 9 failures were outdated expectations (party bus placeholder, Garage screenshots with two new buses) and the two affected classes then passed 51/51; run_all green. Looked at on screenshots by the agent. Missing: owner visual approval, damage state meshes, level balance per capacity, not playtested.",
+  "status": "in_progress"
  },
  "G11": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-20: Highway coach: own layout, model, collision, prefab, depot entry. EditMode 2007/2008 (1 skipped); PlayMode full run 350/359, the 9 failures were outdated expectations (party bus placeholder, Garage screenshots with two new buses) and the two affected classes then passed 51/51; run_all green. Looked at on screenshots by the agent. Missing: owner visual approval, damage state meshes, level balance per capacity, not playtested.",
+  "status": "in_progress"
  },
  "G12": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-20: Party bus: own layout, model, collision, prefab; no longer a placeholder. EditMode 2007/2008 (1 skipped); PlayMode full run 350/359, the 9 failures were outdated expectations (party bus placeholder, Garage screenshots with two new buses) and the two affected classes then passed 51/51; run_all green. Looked at on screenshots by the agent. Missing: owner visual approval, damage state meshes, level balance per capacity, not playtested.",
+  "status": "in_progress"
  },
  "G13": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",

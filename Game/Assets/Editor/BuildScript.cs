@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using TerribleTransit.Contracts;
 using TerribleTransit.Game;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -31,12 +32,18 @@ namespace TerribleTransit.Build
             game.RoadMaterial = Mat("Road", new Color(0.16f, 0.16f, 0.18f));
             game.GroundMaterial = Mat("Ground", new Color(0.30f, 0.42f, 0.26f));
             game.BusPrefab = Prefab(ArtDir + "/Prefabs/TT_CityBus14.prefab");
-            game.MiniBusPrefab = Prefab(ArtDir + "/Prefabs/TT_Minibus.prefab");
             game.PassengerPrefabs = new[] { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen", "ron", "tina", "ian", "sid" }.Select(n => Prefab(ArtDir + "/Prefabs/Passengers/" + n + ".prefab")).ToArray();
             game.CrewPrefabs = new[] { "driver", "navigator", "conductor", "door", "mechanic", "roof", "entertainer", "supervisor" }.Select(n => Prefab(ArtDir + "/Prefabs/Crew/crew_" + n + ".prefab")).ToArray();
             game.StreetModules = Directory.GetFiles(ArtDir + "/Prefabs/Street", "*.prefab").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => Prefab(p.Replace('\\', '/'))).ToArray();
             game.BusLayoutData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Layout/city_bus_layout.json") ?? throw new System.Exception("demo scene: missing bus layout data");
-            game.MiniBusLayoutData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Layout/minibus_layout.json") ?? throw new System.Exception("demo scene: missing minibus layout data");
+            // the buses with their own body; their prefabs come from "Terrible Transit/Build the bus prefabs" (CityBus14Builder)
+            game.Bodies = new[] { (BusType.Minibus, "Minibus", "minibus"), (BusType.RegionalCoach, "RegionalCoach", "regional_coach"), (BusType.HighwayCoach, "HighwayCoach", "highway_coach"), (BusType.PartyBus, "PartyBus", "party_bus") }
+                .Select(b => new BusBody
+                {
+                    Type = b.Item1,
+                    Prefab = Prefab(ArtDir + "/Prefabs/TT_" + b.Item2 + ".prefab"),
+                    Layout = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Layout/" + b.Item3 + "_layout.json") ?? throw new System.Exception("demo scene: missing " + b.Item3 + " layout data"),
+                }).ToArray();
             game.StreetLayout = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtDir + "/Street/layout.json");
             game.TownPrefabs = Directory.GetFiles(ArtDir + "/Prefabs/Town", "*.prefab")
                 .Concat(new[] { ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse.prefab", ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse_Books.prefab", ArtDir + "/Prefabs/Benchmarks/BM_ShopHouse_Flowers.prefab" })

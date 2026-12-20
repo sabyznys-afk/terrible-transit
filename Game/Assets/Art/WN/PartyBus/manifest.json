@@ -1,0 +1,41 @@
+{
+ "asset": "TT_PartyBus",
+ "stage": "benchmark candidate, not production: owner approval of the asset is pending",
+ "file": "TT_PartyBus.fbx",
+ "sha256": "4202cb00ed18a298f907e3d17cf14ad73208529ed37c86db1edf13bd348490f7",
+ "files": [
+  {
+   "file": "TT_PartyBus.fbx",
+   "bytes": 2775756,
+   "sha256": "4202cb00ed18a298f907e3d17cf14ad73208529ed37c86db1edf13bd348490f7"
+  },
+  {
+   "file": "TT_PartyBus_textures/TT_PartyBus_tt_palette.png",
+   "bytes": 10973,
+   "sha256": "ba7855fb92350cd0a3881e0ac0bc879089d4fab9affdb80836a6ea401904443f"
+  }
+ ],
+ "units": "metres",
+ "layout": "Game/Assets/Layout/party_bus_layout.json (positions are generated from it)",
+ "bounds_m_zup": {
+  "size": [
+   3.05,
+   11.867,
+   3.955
+  ]
+ },
+ "triangles": {
+  "LOD0": 44747,
+  "LOD1": 22170,
+  "LOD2": 7563
+ },
+ "parts": 93,
+ "colliders": 52,
+ "materials": [
+  "tt_palette",
+  "tt_palette_glow",
+  "tt_glass"
+ ],
+ "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
+ "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (Blender; colliders by Sculta and Hullyeah). Own stroke lettering. No external models, textures, engine fonts or AI generation."
+}

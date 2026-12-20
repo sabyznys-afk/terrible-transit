@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// The depot as one indoor garage hall (G08): 60 x 30 m, 9 m to the roof, roller doors in the north wall, parked buses in four
+    /// The depot as one indoor garage hall (G08): 60 x 30 m, 9 m to the roof, roller doors in the north wall, parked buses in five
     /// bays, the carrier desk (route and bus screens) and the dispatch window by the south wall, the crew board on the west wall.
     /// Plan() is the walkable layout (pure, shared by host and clients); Build() makes the scene from it; SetIndoor() turns the
     /// outdoors off while the player is inside and back on after. Positions are world metres. See Documentation/DEPOT.md.
@@ -18,7 +18,7 @@ namespace TerribleTransit.Game
         public const float CentreX = -100f, MinZ = -70f;
         public const int MaxLights = 6;
         public const float BayZ = 20f, BusLength = 12.4f, BusWidth = 2.6f, DoorWidth = 6f, DoorHeight = 6.5f, IndoorFarPlane = 160f;
-        public static readonly float[] BayX = { -18f, -6f, 6f, 18f };
+        public static readonly float[] BayX = { -20f, -10f, 0f, 10f, 20f };   // one bay for every bus of the catalogue
 
         public Transform Root { get; private set; }
         /// <summary>The inside of the hall, floor to roof.</summary>
@@ -83,7 +83,7 @@ namespace TerribleTransit.Game
         }
 
         static readonly float[] Pillars = { -24f, -12f, 0f, 12f, 24f };
-        static readonly float[] DoorPillars = { -12f, 0f, 12f };
+        static readonly float[] DoorPillars = { -15f, -5f, 5f, 15f };          // between the roller doors
 
         // ------------------------------------------------------------ the scene
         static readonly Color Concrete = new Color(0.55f, 0.56f, 0.57f), WallPaint = new Color(0.84f, 0.81f, 0.74f), Dado = new Color(0.24f, 0.44f, 0.38f),
@@ -93,8 +93,8 @@ namespace TerribleTransit.Game
             Red = new Color(0.76f, 0.20f, 0.15f), Blue = new Color(0.18f, 0.36f, 0.66f), Crate = new Color(0.71f, 0.53f, 0.31f),
             Strip = new Color(1f, 0.97f, 0.86f), Rubber = new Color(0.12f, 0.12f, 0.13f), BusPaint = new Color(0.93f, 0.55f, 0.16f), Glass = new Color(0.16f, 0.22f, 0.27f);
 
-        /// <summary>The minibus's own model (set before Build); without it the city model stands in.</summary>
-        public GameObject MiniPrefab;
+        /// <summary>A bus type's own model (set before Build); without one the city model stands in.</summary>
+        public Func<TerribleTransit.Contracts.BusType, GameObject> OwnModel;
 
         /// <summary>Builds the hall under the parent from the plan's numbers. The bus prefab may be null (a block stands in).</summary>
         public void Build(Transform parent, IReadOnlyList<DepotBus> buses, Material material, GameObject busPrefab, Func<string, string> t, float cx = CentreX, float z0 = MinZ)
@@ -119,7 +119,7 @@ namespace TerribleTransit.Game
             m.Box(new Vector3(cx - Width * 0.5f + 0.03f, f + 0.6f, zc), new Vector3(0.06f, 1.2f, Depth), Dado);
             m.Box(new Vector3(cx + Width * 0.5f - 0.03f, f + 0.6f, zc), new Vector3(0.06f, 1.2f, Depth), Dado);
 
-            // north wall with four roller doors, one behind each bay
+            // north wall with a roller door, one behind each bay
             float zn = z0 + Depth + Wall * 0.5f, left = -Width * 0.5f - Wall;
             foreach (float bx in BayX)
             {
@@ -219,8 +219,9 @@ namespace TerribleTransit.Game
                 var at = BayBus(b, bus, cx, z0);
                 _busOfBay.Add(index);
                 _buses.Add(new Bounds(new Vector3(at.x, f + 1.65f, at.z), new Vector3(BusWidth, 3.2f, at.length)));
-                bool own = MiniPrefab != null && bus != null && bus.Type == TerribleTransit.Contracts.BusType.Minibus;
-                var body = own ? MiniPrefab : busPrefab;
+                var model3d = bus != null ? OwnModel?.Invoke(bus.Type) : null;
+                bool own = model3d != null;
+                var body = own ? model3d : busPrefab;
                 if (body != null)
                 {
                     var model = RouteScenery.Spawn(body, new Vector3(at.x, f, at.z), Quaternion.identity, Root);

@@ -1,6 +1,6 @@
-"""Rebuild a bus (the 14.5 m city bus, or the minibus): layout JSON -> colliders (Sculta, Hullyeah) + model (Blender, make.py) -> FBX + manifest.
+"""Rebuild a bus (the 14.5 m city bus, the minibus, a coach or the party bus): layout JSON -> colliders (Sculta, Hullyeah) + model (Blender, make.py) -> FBX + manifest.
 
-python ASSET_PIPELINE_RECIPES/city_bus_14m5/build.py [city|minibus]
+python ASSET_PIPELINE_RECIPES/city_bus_14m5/build.py [city|minibus|regional|highway|party]
 """
 import hashlib
 import json
