@@ -381,12 +381,15 @@ namespace TerribleTransit.Game
         {
             if (!_figures.TryGetValue(id, out var f) || f.Root == null) _figures[id] = f = MakeFigure(id, x, z, yaw);
             var target = new Vector3(x, DepotHall.Floor, z);
-            bool hidden = mine && Game.FirstPerson && !FreeCamera;       // your own body and name are not in your eyes
-            if (f.Root.gameObject.activeSelf == hidden) f.Root.gameObject.SetActive(!hidden);
-            if (hidden) { f.Root.position = new Vector3(x, DepotHall.Floor, z); return; }
+            bool ownEyes = mine && Game.FirstPerson && !FreeCamera;      // your own head and name are not in your eyes
+            f.Root.gameObject.GetComponentInChildren<FigureRig>(true).HeadHidden = ownEyes;
+            f.Body.transform.localPosition = ownEyes ? new Vector3(0f, 0f, -FigureRig.EyesBack) : Vector3.zero;
+            if (f.Tag.gameObject.activeSelf == ownEyes) f.Tag.gameObject.SetActive(!ownEyes);
             f.Root.position = mine || (target - f.Root.position).sqrMagnitude > 25f ? target : Vector3.Lerp(f.Root.position, target, 1f - Mathf.Exp(-14f * dt));
-            f.Root.rotation = Quaternion.Slerp(f.Root.rotation, Quaternion.Euler(0f, yaw, 0f), 1f - Mathf.Exp(-14f * dt));
+            f.Root.rotation = ownEyes ? Quaternion.Euler(0f, yaw, 0f) : Quaternion.Slerp(f.Root.rotation, Quaternion.Euler(0f, yaw, 0f), 1f - Mathf.Exp(-14f * dt));
             f.Body.Tick(dt); f.Body.Set(moving ? PassengerPose.walk : PassengerPose.idle);
+            // the hall is crossed at a jog: the walk clip plays faster, capped before it looks frantic
+            if (f.Body.Animator != null) f.Body.Animator.speed = moving ? Mathf.Min(2f, DepotWorld.WalkSpeed / FigureRig.WalkClipSpeed) : 1f;
             if (cam != null) f.Tag.transform.rotation = cam.transform.rotation;
             string name = NameOf(id); if (f.Tag.text != name) f.Tag.text = name;
         }
@@ -395,9 +398,10 @@ namespace TerribleTransit.Game
         {
             var root = new GameObject("Crew" + id).transform; root.SetParent(transform, false);
             root.position = new Vector3(x, DepotHall.Floor, z); root.rotation = Quaternion.Euler(0f, yaw, 0f);
-            var prefabs = Game.PassengerPrefabs; var model = prefabs[(int)(id % (ulong)prefabs.Length)];
+            var prefabs = Game.PassengerPrefabs; var model = CrewFigures.ModelOf(Game.CrewPrefabs, id);
+            if (model == null) model = prefabs[(int)(id % (ulong)prefabs.Length)];
             var body = RouteScenery.Spawn(model, root.position, root.rotation, root).GetComponent<PassengerFigure>();
-            body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity; body.Dress((int)(id % 4));
+            body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity; body.Dress((int)(id % 4)); body.gameObject.AddComponent<FigureRig>();
             var tag = new GameObject("Name").AddComponent<TextMesh>(); tag.transform.SetParent(root, false); tag.transform.localPosition = new Vector3(0f, 2.1f, 0f);
             tag.anchor = TextAnchor.MiddleCenter; tag.alignment = TextAlignment.Center; tag.fontSize = 48; tag.characterSize = 0.05f; tag.fontStyle = FontStyle.Bold;
             uint c = ShiftHud.RoleColours[(int)(id % (ulong)ShiftHud.RoleColours.Length)];

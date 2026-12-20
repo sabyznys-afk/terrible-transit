@@ -240,13 +240,14 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(first.Id, _game.Loadout.WheelEmote(0)?.Id); Assert.AreEqual(second.Id, _game.Loadout.WheelEmote(1)?.Id);
 
             var figure = _game.Figures.Of(_game.Me).Figure.transform;
+            var rest = figure.localPosition;      // in first person the own figure does not stand on its root
             GameKeys.Press(KeyBindings.Active.Primary(KeyBindings.Emote)); yield return null; yield return null;
             Assert.AreEqual(first.Id, _game.PlayingEmote?.Id);
             // the movement passes through rest now and then: look over several frames, not at one instant whose place depends on the frame rate
             bool moved = false;
             for (int i = 0; i < 30 && !moved && _game.PlayingEmote != null; i++)
             {
-                moved = figure.localPosition.magnitude > 0.005f || Quaternion.Angle(figure.localRotation, Quaternion.identity) > 0.5f;
+                moved = Vector3.Distance(figure.localPosition, rest) > 0.005f || Quaternion.Angle(figure.localRotation, Quaternion.identity) > 0.5f;
                 if (!moved) yield return null;
             }
             Assert.IsTrue(moved, "the figure moves");
@@ -254,7 +255,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(second.Id, _game.PlayingEmote?.Id, "pressed again: the next one");
             yield return new WaitForSeconds((float)second.Seconds + 0.3f);
             Assert.IsNull(_game.PlayingEmote);
-            Assert.AreEqual(Vector3.zero, figure.localPosition);
+            Assert.Less(Vector3.Distance(figure.localPosition, rest), 1e-4f, "back at rest");
             Assert.Less(Quaternion.Angle(figure.localRotation, Quaternion.identity), 0.01f);
         }
 

@@ -328,8 +328,8 @@
   "status": "todo"
  },
  "G03": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-20: crew figures use the 8 crew models (candidates) in bus and depot; own body visible in first person (head, neck and chest cut away), driver hands on the turning wheel, walk clip speed matched to walking speed. Checked on screenshots by the agent; EditMode 1971/1972 (1 skipped), PlayMode 359/359, run_all green. Missing: owner visual approval, 15 animation clips exist (the plan gives no count for the core set), no standalone rig validation script (the prefab builder rejects an invalid humanoid), retarget library.",
+  "status": "in_progress"
  },
  "G04": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using NUnit.Framework;
 using TerribleTransit.Contracts;
@@ -96,14 +97,26 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.That(layout.crewEye, Is.InRange(1.55f, 1.75f), "head height of a walker");
         }
 
-        [UnityTest] public IEnumerator Your_Own_Body_Is_Hidden_In_First_Person_And_Back_In_Third()
+        [UnityTest] public IEnumerator Your_Own_Body_Shows_Without_Its_Head_In_First_Person_And_Whole_In_Third()
         {
             yield return Load();
             var body = _game.Figures.Of(_game.Me);
-            Assert.IsFalse(body.Figure.gameObject.activeSelf, "own figure hidden");
+            Assert.IsTrue(body.Figure.gameObject.activeSelf, "own body visible");
+            Assert.IsNotNull(body.Rig.Head, "a humanoid rig");
+            Assert.AreEqual(0f, body.Rig.Head.localScale.magnitude, 1e-4f, "no own head in the eyes");
             Assert.IsFalse(body.Tag.gameObject.activeSelf, "own number tag hidden");
+            // the driver's hands hold the wheel
+            Assert.IsTrue(body.Rig.LeftGrip.HasValue && body.Rig.RightGrip.HasValue, "the driver has grips");
+            Assert.Less(Vector3.Distance(body.Rig.LeftHand.position, body.Rig.LeftGrip.Value), 0.1f, "left hand at the rim");
+            Assert.Less(Vector3.Distance(body.Rig.RightHand.position, body.Rig.RightGrip.Value), 0.1f, "right hand at the rim");
+            // and the upper body is cut out of the own mesh, the arms and legs stay
+            var skins = body.Figure.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            Assert.IsTrue(skins.Any(r => r.sharedMesh.name.EndsWith("_own")), "own-eyes meshes");
+            Assert.IsTrue(skins.Where(r => r.sharedMesh.name.EndsWith("_own")).Any(r => r.sharedMesh.triangles.Length > 0), "something is left to see");
             _game.SetFirstPerson(false); yield return null; yield return null;
-            Assert.IsTrue(body.Figure.gameObject.activeSelf, "visible from the chase camera");
+            Assert.AreEqual(1f, body.Rig.Head.localScale.y, 1e-4f, "the head is back from the chase camera");
+            Assert.IsFalse(body.Figure.GetComponentsInChildren<SkinnedMeshRenderer>(true).Any(r => r.sharedMesh.name.EndsWith("_own")), "the whole body is back");
+            Assert.IsTrue(body.Tag.gameObject.activeSelf);
         }
 
         [UnityTest] public IEnumerator The_Roof_And_Ceiling_Stay_On_In_First_Person()

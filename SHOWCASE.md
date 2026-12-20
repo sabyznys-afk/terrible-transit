@@ -45,6 +45,10 @@ Every player has a body in the bus, in the colour and number of their station. W
 
 ![First-person view from inside the bus](docs/img/crew/first_person.png)
 
+> **2026-12-20:** the crew have their own character models (candidates, awaiting approval) in the bus and the depot. From your own eyes you see your arms, legs and, at the wheel, your hands turning it.
+
+![The driver's hands on the steering wheel](docs/img/crew/driver_hands.png)
+
 ## Newer in the demo (2026-12-12)
 
 Implemented and checked by automated tests only; nobody has played or listened to these by hand, and the values are not tuned.

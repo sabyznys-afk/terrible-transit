@@ -34,6 +34,8 @@ namespace TerribleTransit.Game
                     _wornObjects[s].Clear(); _wornShown[s] = want; _wornOn[s] = on;
                     if (want != null && on != null) Dress(slot, want, on, body, _wornObjects[s]);
                 }
+                if (!onBus)                                                       // head and chest are cut away in your own eyes
+                    foreach (var o in _wornObjects[s]) if (o != null) o.GetComponent<MeshRenderer>().enabled = body == null || body.Rig == null || !body.Rig.HeadHidden;
                 if (slot == CosmeticSlot.BusOrnament && BusArt != null)        // no roof in the cutaway view, so nothing stands on it
                     foreach (var o in _wornObjects[s]) if (o != null && o.activeSelf == BusArt.Cutaway) o.SetActive(!BusArt.Cutaway);
             }
@@ -159,15 +161,16 @@ namespace TerribleTransit.Game
                 _emoteBubble.text = _loc.T(_emote.NameKey);
             }
             EmoteMotion.Sample(_emote.Id, _emoteTime, (float)_emote.Seconds, out var offset, out var euler);
-            body.Figure.transform.localPosition = offset; body.Figure.transform.localRotation = Quaternion.Euler(euler);
-            _emoteBubble.gameObject.SetActive(body.Figure.gameObject.activeSelf);
+            body.Figure.transform.localPosition += offset; body.Figure.transform.localRotation = Quaternion.Euler(euler);      // on top of where the crew figures put it this frame
+            body.Rig.LeftGrip = body.Rig.RightGrip = null;      // a driver lets go of the wheel to gesture
+            _emoteBubble.gameObject.SetActive(body.Tag.gameObject.activeSelf);
             if (Camera != null) _emoteBubble.transform.rotation = Camera.transform.rotation;
         }
 
         /// <summary>Puts the figure back at rest and takes the name away.</summary>
         void StopEmote()
         {
-            if (_emoteBody != null && _emoteBody.Figure != null) { _emoteBody.Figure.transform.localPosition = Vector3.zero; _emoteBody.Figure.transform.localRotation = Quaternion.identity; }
+            if (_emoteBody != null && _emoteBody.Figure != null) _emoteBody.Figure.transform.localRotation = Quaternion.identity;      // the position is set anew every frame
             if (_emoteBubble != null) Destroy(_emoteBubble.gameObject);
             _emoteBody = null; _emoteBubble = null;
         }

@@ -339,7 +339,7 @@ namespace TerribleTransit.Game.PlayModeTests
             _game.SetFirstPerson(true); yield return null; yield return null;
             var body = _game.Figures.Of(_game.Me);
             Assert.Less(Vector3.Distance(_game.Camera.transform.position, body.Root.position + _game.BusVisual.up * _game.CrewWorld.Layout.crewEye), 0.05f, "camera at the eyes");
-            Assert.IsFalse(body.Figure.gameObject.activeSelf, "own figure hidden");
+            Assert.IsTrue(body.Rig.HeadHidden, "own head hidden"); Assert.IsTrue(body.Figure.gameObject.activeSelf, "own body visible");
             Picture("first_person");
             _game.SetFirstPerson(false); yield return null; yield return null;
             Assert.IsTrue(body.Figure.gameObject.activeSelf);

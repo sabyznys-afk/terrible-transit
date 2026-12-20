@@ -29,7 +29,7 @@ namespace TerribleTransit.Game
         public RouteSet[] ExtraRoutes;
         [System.Serializable] public sealed class RouteSet { public string Folder; public TextAsset[] Chunks; }
         public Material RoadMaterial, GroundMaterial;
-        public GameObject BusPrefab; public GameObject[] PassengerPrefabs, StreetModules, TownPrefabs; public GameObject BusStopPrefab; public TextAsset StreetLayout;
+        public GameObject BusPrefab; public GameObject[] CrewPrefabs, PassengerPrefabs, StreetModules, TownPrefabs; public GameObject BusStopPrefab; public TextAsset StreetLayout;
         public Material ToyboxSkyMaterial;
         public Material ToyboxRainMaterial, ToyboxSplashMaterial;
         public ScriptableObject ToyboxGradeProfile;     // a VolumeProfile (this assembly does not reference the render pipeline)
@@ -303,11 +303,12 @@ namespace TerribleTransit.Game
             var dry = new GameObject("DryCabin").transform; dry.SetParent(BusVisual, false);
             dry.localPosition = new Vector3(0f, 1.475f, 0f); dry.localScale = new Vector3(2.45f, 2.75f, CrewWorld.Layout.halfLength * 2f);
             if (Weather != null) Weather.Shelters = new[] { dry };
-            Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial);
+            Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial, CrewPrefabs);
             Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual));
             if (Shift != null) Crowd.Bodies = Shift.Bodies;      // B04: tumbling figures count against the same 60 dynamic roots
             if (RagdollPassengers) { Crowd.Physics = new RagdollWorld(CrewWorld.Layout, _world.transform); Crowd.Physics.Snap(Bus.transform.position, Bus.transform.rotation); }
             _hands = new FirstPersonHands(BusArt, RoadMaterial);
+            _hands.ShowBlocks(CrewPrefabs == null || CrewPrefabs.Length == 0);
             _lookYaw = 0f; _lookPitch = FirstPersonPitch; ApplyLens();
             _curPos = _prevPos = Bus.transform.position; _curRot = _prevRot = Bus.transform.rotation;
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
@@ -1097,6 +1098,7 @@ namespace TerribleTransit.Game
             if (Replica) ReportRejoinedFinish();
             if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
+            Figures.LeftGrip = BusVisual.TransformPoint(_hands.Grip(0)); Figures.RightGrip = BusVisual.TransformPoint(_hands.Grip(1));
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);
             ApplyWornCosmetics();
             TickEmote(Time.deltaTime);

@@ -62,6 +62,23 @@ namespace TerribleTransit.Game
         /// <summary>Hub of the wheel in bus-local metres.</summary>
         Vector3 Hub() => _art.SteeringWheel != null ? _bus.InverseTransformPoint(_art.SteeringWheel.position) : FallbackHub;
 
+        /// <summary>The block hands stand in only when there is no body with hands of its own.</summary>
+        public void ShowBlocks(bool on)
+        {
+            for (int i = 0; i < 2; i++) { _hand[i].GetComponent<Renderer>().enabled = on; _arm[i].GetComponent<Renderer>().enabled = on; }
+        }
+
+        /// <summary>The crew figures hold the rim lower than the block hands did: their arms are too short for ten-to-two.</summary>
+        public const float BodyGripDeg = 92f, ArtRimRadius = 0.25f;      // the art's wheel is 0.5 m across
+        /// <summary>Where a figure's hand (0 left, 1 right) holds the rim for the wheel's current turn, bus-local.</summary>
+        public Vector3 Grip(int i)
+        {
+            float theta = ((i == 0 ? -1f : 1f) * BodyGripDeg + _art.WheelTurn) * Mathf.Deg2Rad;
+            var up = new Vector3(0f, Mathf.Cos(Tilt), Mathf.Sin(Tilt));
+            var towardDriver = new Vector3(0f, Mathf.Sin(Tilt), -Mathf.Cos(Tilt));           // on the rim, not sunk into the wheel's disc
+            return Hub() + (Mathf.Sin(theta) * Vector3.right + Mathf.Cos(theta) * up) * ArtRimRadius + towardDriver * 0.04f;
+        }
+
         /// <summary>Show or hide, and place the hands for the wheel's current turn. Call after the bus art has been posed this frame.</summary>
         public void Tick(bool show)
         {

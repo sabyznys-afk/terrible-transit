@@ -7,25 +7,33 @@ namespace TerribleTransit.Game
 {
     /// <summary>
     /// Draws the crew from the ShiftView: a figure in the colour of their station, with the station number over the head and a
-    /// ring on the floor (bigger for yourself), so colour is never the only cue. Presentation only. The figure is the passenger
-    /// rig, which is a placeholder until crew models exist.
+    /// ring on the floor (bigger for yourself), so colour is never the only cue. Presentation only. Each player keeps one of the
+    /// crew models (candidates) wherever they walk; without crew models the passenger rig stands in, tinted in the station colour.
+    /// In first person your own figure stays, without its head.
     /// </summary>
     public sealed class CrewFigures
     {
         public sealed class Body
         {
             public Transform Root; public PassengerFigure Figure; public TextMesh Tag; public Transform Ring;
-            public StationId? Station; internal Renderer RingRenderer;
+            public FigureRig Rig; public StationId? Station; internal Renderer RingRenderer;
         }
 
         static readonly Color Nobody = new Color(0.55f, 0.55f, 0.58f);
 
         readonly Dictionary<ulong, Body> _bodies = new Dictionary<ulong, Body>();
         readonly List<ulong> _gone = new List<ulong>();
-        readonly GameObject _model; readonly CrewWorld _world; readonly Material _ringMaterial;
+        readonly GameObject _model; readonly GameObject[] _crew; readonly CrewWorld _world; readonly Material _ringMaterial;
         readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
 
-        public CrewFigures(GameObject model, CrewWorld world, Material ringMaterial) { _model = model; _world = world; _ringMaterial = ringMaterial; }
+        public CrewFigures(GameObject model, CrewWorld world, Material ringMaterial, GameObject[] crew = null) { _model = model; _crew = crew; _world = world; _ringMaterial = ringMaterial; }
+
+        /// <summary>The crew model a player keeps in the bus and in the depot, or null without crew models.</summary>
+        public static GameObject ModelOf(GameObject[] crew, ulong player) =>
+            crew != null && crew.Length > 0 ? crew[(int)((player + (ulong)crew.Length - 1) % (ulong)crew.Length)] : null;
+
+        /// <summary>The driver's hands: world positions on the wheel, or null. Set before <see cref="Tick"/>.</summary>
+        public Vector3? LeftGrip, RightGrip;
 
         public Body Of(PlayerId player) => _bodies.TryGetValue(player.Value, out var b) ? b : null;
         public int Count => _bodies.Count;
@@ -52,8 +60,14 @@ namespace TerribleTransit.Game
                 b.Figure.Set(s.Moving ? PassengerPose.walk : station == StationId.Driver ? PassengerPose.sit_idle : station.HasValue ? PassengerPose.idle_hold_rail : PassengerPose.idle);
                 bool mine = s.Player == me.Value;
                 b.Ring.localScale = mine ? new Vector3(0.62f, 0.012f, 0.62f) : new Vector3(0.44f, 0.01f, 0.44f);
-                bool shown = !(mine && hideMine);
-                if (b.Figure.gameObject.activeSelf != shown) { b.Figure.gameObject.SetActive(shown); b.Tag.gameObject.SetActive(shown); }
+                bool ownEyes = mine && hideMine;
+                if (b.Tag.gameObject.activeSelf == ownEyes) b.Tag.gameObject.SetActive(!ownEyes);
+                b.Rig.HeadHidden = ownEyes;
+                bool wheel = station == StationId.Driver && !s.Moving;
+                b.Figure.transform.localPosition = !ownEyes ? Vector3.zero
+                    : wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack);
+                if (b.Figure.Animator != null) b.Figure.Animator.speed = s.Moving ? _world.Tuning.WalkSpeed / FigureRig.WalkClipSpeed : 1f;
+                b.Rig.LeftGrip = wheel ? LeftGrip : null; b.Rig.RightGrip = wheel ? RightGrip : null;
                 if (camera != null) b.Tag.transform.rotation = camera.transform.rotation;
             }
             _gone.Clear();
@@ -64,7 +78,8 @@ namespace TerribleTransit.Game
         Body Make(in CrewSight s, Transform bus)
         {
             var root = new GameObject("Crew" + s.Player).transform; root.SetParent(bus, false);
-            var figure = RouteScenery.Spawn(_model, Vector3.zero, Quaternion.identity, root).GetComponent<PassengerFigure>();
+            var own = ModelOf(_crew, s.Player);
+            var figure = RouteScenery.Spawn(own != null ? own : _model, Vector3.zero, Quaternion.identity, root).GetComponent<PassengerFigure>();
             figure.transform.localPosition = Vector3.zero; figure.transform.localRotation = Quaternion.identity;
             figure.Dress((int)(s.Player % 4));
 
@@ -79,7 +94,8 @@ namespace TerribleTransit.Game
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); tag.font = font; tag.GetComponent<MeshRenderer>().sharedMaterial = font.material;
 
             root.localPosition = new Vector3(s.X, Height(s), s.Z); root.localRotation = Quaternion.Euler(0f, s.Yaw, 0f);
-            return new Body { Root = root, Figure = figure, Tag = tag, Ring = ring.transform, RingRenderer = renderer };
+            var rig = figure.gameObject.AddComponent<FigureRig>();
+            return new Body { Root = root, Figure = figure, Rig = rig, Tag = tag, Ring = ring.transform, RingRenderer = renderer };
         }
 
         float Height(in CrewSight s) => _world.FeetY(new CrewState { Level = s.Level, X = s.X, Z = s.Z });
@@ -99,7 +115,7 @@ namespace TerribleTransit.Game
             b.Station = station;
             var colour = ColourOf(station);
             _block.Clear(); _block.SetColor("_BaseColor", colour);
-            if (b.Figure.Body != null) foreach (var r in b.Figure.Body) if (r != null) r.SetPropertyBlock(_block);
+            if ((_crew == null || _crew.Length == 0) && b.Figure.Body != null) foreach (var r in b.Figure.Body) if (r != null) r.SetPropertyBlock(_block);
             b.RingRenderer.SetPropertyBlock(_block);
             b.Tag.text = NumberOf(station); b.Tag.color = colour;
         }

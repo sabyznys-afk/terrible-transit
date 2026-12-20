@@ -253,7 +253,9 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(DemoGame.FirstPersonNear, cam.nearClipPlane, 1e-4f); Assert.AreEqual(DemoGame.FirstPersonFov, cam.fieldOfView, 1e-3f);
             Assert.LessOrEqual(Mathf.Abs(depot.LookPitch), DemoGame.PitchLimit);
             var own = depot.transform.Find("Crew" + depot.Me);
-            Assert.IsTrue(own == null || !own.gameObject.activeSelf, "your own figure and name tag are not in your eyes");
+            Assert.IsNotNull(own, "your own body is in the hall");
+            Assert.IsTrue(own.GetComponentInChildren<FigureRig>().HeadHidden, "your own head is not in your eyes");
+            Assert.IsFalse(own.Find("Name").gameObject.activeSelf, "nor your name tag");
 
             // standing at the desk faces it; walking forward then goes towards the desk (south), not north
             depot.StandAt(DepotSpotKind.RouteBoard); yield return null;

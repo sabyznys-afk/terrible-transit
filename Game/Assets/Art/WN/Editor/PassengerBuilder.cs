@@ -109,6 +109,7 @@ namespace TerribleTransit.WN.Editor
                 i.optimizeGameObjects = false;
                 i.importAnimation = animations;
                 i.importBlendShapes = true;
+                i.isReadable = path.StartsWith(CrewFolder);        // FigureRig cuts an own-eyes copy of the crew meshes
             });
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             if (!animations) DescribeSkeleton(path, importer); else SetUpClips(importer);
