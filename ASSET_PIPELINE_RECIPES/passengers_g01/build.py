@@ -1,4 +1,4 @@
-"""Rebuild the eight G01 passengers: make.py in Blender, then a manifest with checksums.
+"""Rebuild the twelve G01 passengers: make.py in Blender, then a manifest with checksums.
 
 python ASSET_PIPELINE_RECIPES/passengers_g01/build.py
 """

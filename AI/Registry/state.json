@@ -345,8 +345,8 @@
   "status": "in_progress"
  },
  "G07": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-20: all 12 launch archetypes have their own model (ron, tina, ian, sid added; candidates). Silhouette and animation-import tests in PassengerArchetypeModelTests (measured closest: brad-chad 0.196 true size, carl-karen 0.146 equal height). EditMode 1976/1977 (1 skipped), PlayMode 359/359, run_all green. Missing: owner visual approval; per-archetype animations (all 12 share the 15 retargeted clips); Rhonda is still a code-built companion.",
+  "status": "in_progress"
  },
  "G08": {
   "evidence": "2026-12-19: event-VFX coverage script passes (36 events, 36 tell effects) and the PlayMode event tell test passed. Limits: look not approved by anyone; damage and comic moment effects stay behind -vfxPhases. EditMode 1971/1972 (1 skipped), PlayMode 359/359, run_all green.",

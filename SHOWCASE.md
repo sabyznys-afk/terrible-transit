@@ -70,7 +70,7 @@ On branch `agent/G/G01-visual-renaissance`, not yet owner-approved. [Validation 
 
 ## About the art
 
-The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving. The street is still the earlier test kit (windows added to the end walls; backs are blank). Nothing is accepted as production art: four benchmark assets wait for the owner's approval. Frame time was measured on one fast PC only. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md), [pipeline validation](Documentation/ASSET_PIPELINE_VALIDATION.md).
+The 14.5 m bus (24 seats, eight stations) and eight passengers in the Toybox Transit style walk, sit and react to the driving (twelve passengers since 2026-12-20). The street is still the earlier test kit (windows added to the end walls; backs are blank). Nothing is accepted as production art: four benchmark assets wait for the owner's approval. Frame time was measured on one fast PC only. Details: [art tracker](Documentation/ART_PRODUCTION_TRACKER.md), [pipeline validation](Documentation/ASSET_PIPELINE_VALIDATION.md).
 
 ### Art benchmarks (awaiting approval)
 
@@ -143,5 +143,7 @@ Each graph states whether its numbers are **measured**, **simulated** or a **mod
 - 16 passenger types you can tell apart (placeholder art, not approved):
 
 ![Passenger line-up](docs/img/passengers/lineup.png)
+
+> **2026-12-20:** the 12 launch passengers now each have their own model (Ron, Tina, Ian and Sid were added). Candidates, awaiting approval. The picture shows all 16 passenger types; Rita, Pete, Frank and Cathy still reuse a model.
 
 - Bus breakdowns the mechanic repairs, road events in solo shifts, key rebinding, sound captions, 8 menu languages.

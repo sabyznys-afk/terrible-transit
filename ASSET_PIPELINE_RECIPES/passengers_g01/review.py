@@ -21,7 +21,7 @@ import toybox  # noqa: E402
 args = sys.argv[sys.argv.index("--") + 1:]
 KIND, FOLDER, ANIMS, OUT = args[0], Path(args[1]).resolve(), Path(args[2]).resolve(), Path(args[3]).resolve()
 SETS = args[4:] or ["front", "quarter", "back", "side", "faces", "sit", "sleep", "walk", "fall", "close", "far"]
-NAMES = {"passengers": ["carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen"],
+NAMES = {"passengers": ["carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen", "ron", "tina", "ian", "sid"],
          "crew": ["crew_driver", "crew_navigator", "crew_conductor", "crew_door", "crew_mechanic", "crew_roof",
                   "crew_entertainer", "crew_supervisor"]}[KIND]
 PREFIX = "passenger_palette_" if KIND == "passengers" else "crew_palette_"

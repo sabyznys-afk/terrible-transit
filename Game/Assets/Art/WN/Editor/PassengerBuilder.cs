@@ -9,14 +9,14 @@ using Object = UnityEngine.Object;
 
 namespace TerribleTransit.WN.Editor
 {
-    /// <summary>Imports the eight G01 passengers as humanoids, builds one shared animator controller and one prefab each.</summary>
+    /// <summary>Imports the twelve G01 passengers as humanoids, builds one shared animator controller and one prefab each.</summary>
     public static class PassengerBuilder
     {
         public const string Folder = "Assets/Art/WN/Passengers";
         public const string Prefabs = "Assets/Art/WN/Prefabs/Passengers";
         public const string CrewFolder = "Assets/Art/WN/Crew";
         public const string CrewPrefabs = "Assets/Art/WN/Prefabs/Crew";
-        public static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" };
+        public static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen", "ron", "tina", "ian", "sid" };
         public static readonly string[] CrewNames = { "crew_driver", "crew_navigator", "crew_conductor", "crew_door", "crew_mechanic", "crew_roof", "crew_entertainer", "crew_supervisor" };
         static readonly string[] Loops = { "idle", "idle_hold_rail", "walk", "sit_idle", "sleep", "angry_idle" };
 

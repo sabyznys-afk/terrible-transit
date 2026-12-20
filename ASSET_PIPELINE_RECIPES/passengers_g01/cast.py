@@ -1,4 +1,4 @@
-"""The seven parametric passengers: bodies, clothes, hair and accessories (gertrude.py models the eighth).
+"""The eleven parametric passengers: bodies, clothes, hair and accessories (gertrude.py models the twelfth).
 
 Each entry of CAST is a spec for people.build().  Widths are half widths in metres on a 1.75 m body:
 torso = (hips, waist, chest, shoulders), depth = (hip front, belly front, chest front, back).
@@ -390,6 +390,186 @@ def karen_head(kit, c, head, lod):
     hoops(kit, c, head, lod)
 
 
+# ------------------------------------------------------------------ ron, half of the inseparable pair
+def ron_clothes(kit, T, spec, c, j, lod):
+    h, u = spec["h"], T.u
+    segs = (16, 10, 8)[lod]
+    p.band(kit, T, 0.462 * h, 0.500 * h, c["trim"], 0.016, segs)          # the ribbed hem of a chunky jumper
+    p.collar(kit, T, spec, c, lod, c["trim"], "band")
+    if lod < 2:
+        for z in (0.615, 0.655):          # knitted stripes
+            p.band(kit, T, z * h, (z + 0.018) * h, c["accent"], 0.008, segs)
+
+
+def bobble_hat(kit, c, group, head, lod):
+    segs = (16, 10, 7)[lod]
+    profile = [(1.10, 0.42), (1.22, 0.48), (1.22, 0.66), (1.10, 0.74), (1.02, 1.02), (0.74, 1.30), (0.32, 1.44)]
+    if lod:
+        profile = [profile[i] for i in (0, 2, 4, 6)]
+    rings = [[head.c + Vector((head.rx * k * math.sin(TAU * i / segs), -head.ry * k * math.cos(TAU * i / segs), head.rz * v)) for i in range(segs)]
+             for k, v in profile]
+    kit.loft(group, rings, lambda b: c["accent"] if b >= (3 if lod == 0 else 1) else c["white"], "Head",
+             start=head.c + Vector((0, 0, head.rz * 0.5)), end=head.c + Vector((0, 0, head.rz * 1.48)))
+    r = 0.56 * head.rx
+    kit.ellipsoid(group, head.c + Vector((0, 0, head.rz * 1.46 + r * 0.8)), (r, r, r), (10, 7, 6)[lod], (6, 4, 3)[lod], c["white"], "Head")
+
+
+def ron_hat_a(kit, c, group, head, lod):
+    p.cap_hair(kit, c, group, head, lod)
+    bobble_hat(kit, c, group, head, lod)
+
+
+def ron_hat_b(kit, c, group, head, lod):
+    p.cap_hair(kit, c, group, head, lod, "long")
+    bobble_hat(kit, c, group, head, lod)
+
+
+def ron_head(kit, c, head, lod):
+    p.moustache(kit, c, head, lod, 1.1, 0.012)
+
+
+# ------------------------------------------------------------------ tina, the tourist
+def tina_clothes(kit, T, spec, c, j, lod):
+    h, u = spec["h"], T.u
+    p.collar(kit, T, spec, c, lod, c["white"], "band")
+    p.band(kit, T, 0.462 * h, 0.480 * h, c["strap"], 0.010, (16, 10, 8)[lod])
+    if lod < 2:
+        for k in (-1, 1):          # rucksack straps
+            p.ribbon(kit, T, [(k * 0.085 * u, 0.560 * h), (k * 0.096 * u, 0.660 * h), (k * 0.090 * u, 0.745 * h)], 0.030 * u, c["strap"], lift=0.016)
+
+
+def sun_hat(kit, c, group, head, lod):
+    """A very wide straw hat: the widest thing about her."""
+    segs = (18, 12, 8)[lod]
+
+    def ring(rx, ry, z):
+        return [head.c + Vector((rx * math.sin(TAU * i / segs), 0.015 - ry * math.cos(TAU * i / segs), z)) for i in range(segs)]
+
+    brim = head.rx * 2.55
+    z = head.rz * 0.56
+    profile = [(brim * 0.55, z - 0.012), (brim, z - 0.050), (brim, z - 0.026), (head.rx * 1.30, z + 0.026), (head.rx * 1.22, z + 0.070),
+               (head.rx * 1.08, head.rz * 1.14), (head.rx * 0.70, head.rz * 1.30)]
+    if lod == 2:
+        profile = [profile[i] for i in (0, 1, 3, 5, 6)]
+    rings = [ring(r, r * 0.95, height) for r, height in profile]
+    kit.loft(group, rings, lambda b: c["accent"] if b == (2 if lod == 2 else 3) else c["straw"], "Head", start=head.c + Vector((0, 0.015, z - 0.010)),
+             end=head.c + Vector((0, 0.015, head.rz * 1.36)))
+
+
+def tina_hat_a(kit, c, group, head, lod):
+    p.cap_hair(kit, c, group, head, lod, "long", 1.10)
+    sun_hat(kit, c, group, head, lod)
+
+
+def tina_hat_b(kit, c, group, head, lod):
+    p.cap_hair(kit, c, group, head, lod, "short", 1.10)
+    sun_hat(kit, c, group, head, lod)
+
+
+def rucksack(kit, T, spec, c, j, lod):
+    """Taller than her back and deeper than her front; on her lap when she sits."""
+    h, u = spec["h"], T.u
+    back = spec["depth"][3] * u
+    centre = Vector((0, back + 0.132, 0.655 * h))
+    for offset, size, colour in ((Vector(), (0.38, 0.26, 0.46), c["accent"]), (Vector((0, 0.135, -0.090)), (0.27, 0.075, 0.20), c["strap"]))[:1 if lod == 2 else 2]:
+        lap = {name: (seat, seat.joint + Vector((0.0, -0.23 * u - offset.y * 0.6, 0.19 * u + offset.z * 0.6)), 0.0, 0.0) for name, (seat, _) in kit.seats.items()}
+        p.rounded_box(kit, "prop", centre + offset, size, colour, "Chest", lod=lod, alt_centres=lap)
+    top = centre + Vector((0, 0.0, 0.285))          # a rolled mat across the top
+    path = [top + Vector((x, 0, 0)) for x in (-0.25, 0.0, 0.25)]
+    alt = {name: (seat, [seat.joint + Vector((v.x, -0.23 * u, 0.19 * u + 0.285)) for v in path]) for name, (seat, _) in kit.seats.items()}
+    kit.tube("prop", path, 0.075, (10, 6, 5)[lod], c["mat"], "Chest", alt=alt)
+
+
+def tina_prop(kit, T, spec, c, j, head, lod):
+    rucksack(kit, T, spec, c, j, lod)
+
+
+# ------------------------------------------------------------------ ian, the small bookish one
+def ian_clothes(kit, T, spec, c, j, lod):
+    h, u = spec["h"], T.u
+    if lod < 2:
+        p.vee(kit, T, spec, c["shirt"], 0.645 * h, 0.060, lift=0.010)
+        p.collar(kit, T, spec, c, lod, c["shirt"], "points", gap=18, depth=0.035)
+    p.band(kit, T, 0.462 * h, 0.492 * h, c["trim"], 0.010, (16, 10, 8)[lod])
+
+
+def ian_mop(kit, c, group, head, lod):
+    """A great round mop of curls, far too big for him."""
+    p.shell(kit, c, group, head, lod, "short", 1.12)
+    p.ball_hair(kit, c, group, head, lod, [(0, 0, 1.40)] + p.curl_spots(((30, 6, 1.42), (58, 9, 1.46), (86, 8, 1.42), (112, 6, 1.24))), 0.064)
+
+
+def ian_mop_b(kit, c, group, head, lod):
+    p.shell(kit, c, group, head, lod, "short", 1.12)
+    p.ball_hair(kit, c, group, head, lod, [(0, 0, 1.44)] + p.curl_spots(((34, 7, 1.40), (60, 9, 1.42), (90, 9, 1.46), (114, 5, 1.22))), 0.062)
+
+
+# ------------------------------------------------------------------ sid, the shady one
+def coat_skirt(kit, T, spec, c, lod, z_low, flare_x, flare_y):
+    """A long coat from the belt to below the knees, carried by the thighs."""
+    h, u = spec["h"], T.u
+    n = (20, 12, 8)[lod]
+    z_top = 0.490 * h
+    top = [T.point(z_top, TAU * i / n - math.pi / 2, 0.008) for i in range(n)]
+    low = [Vector((flare_x * u * math.cos(TAU * i / n - math.pi / 2), flare_y * u * math.sin(TAU * i / n - math.pi / 2), z_low * h)) for i in range(n)]
+    steps = (0.0, 0.3, 0.65, 1.0) if lod < 2 else (0.0, 1.0)
+    rings = [[a.lerp(b, t) for a, b in zip(top, low)] for t in steps]
+    verts = [v for r in rings for v in r]
+    faces = [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for r in range(len(rings) - 1) for i in range(n)]
+    weights = []
+    for t in steps:
+        for i in range(n):
+            share = 0.85 * min(1.0, t * 1.3)
+            left = max(0.0, min(1.0, 0.5 + rings[steps.index(t)][i].x / (0.20 * u)))
+            weights.append({"Hips": 1.0 - share, "UpperLegL": share * left, "UpperLegR": share * (1.0 - left)} if share else "Hips")
+    colours = [c["trim"] if r == len(rings) - 2 and lod < 2 else c["top"] for r in range(len(rings) - 1) for _ in range(n)]
+    kit.add("body", verts, faces, colours, weights, outward=T.outward)
+
+
+def sid_clothes(kit, T, spec, c, j, lod):
+    h, u = spec["h"], T.u
+    coat_skirt(kit, T, spec, c, lod, 0.245, 0.335, 0.225)
+    p.band(kit, T, 0.488 * h, 0.512 * h, c["accent"], 0.014, (16, 10, 8)[lod])
+    if lod < 2:
+        lapels(kit, T, spec, c["trim"], lod, z_low=0.600)
+        p.buttons(kit, T, 0.040 * u, [0.590 * h, 0.545 * h], 0.018 * u, c["button"], lod, lift=0.016)
+    # the collar, turned up to the ears and open at the front
+    n = (14, 9, 7)[lod]
+    cy = -spec["stoop"]
+    angles = [math.radians(-55 + 290 * i / n) for i in range(n + 1)]          # -90 degrees is the front
+    rows = [[Vector((r * u * math.cos(a), cy + r * 0.92 * u * math.sin(a), z * h + lift * max(0.0, math.sin(a)) * h)) for a in angles]
+            for r, z, lift in ((0.125, 0.745, 0.0), (0.175, 0.812, 0.030))]
+    verts = rows[0] + rows[1]
+    faces = [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)]
+    for way in (1.0, -1.0):          # both sides: it is seen from inside too
+        kit.add("body", verts, faces, c["trim"], "Chest", outward=lambda q, way=way: Vector((q.x, q.y - cy, 0.0)) * way)
+
+
+def trilby(kit, c, group, head, lod):
+    segs = (16, 10, 8)[lod]
+    z = head.rz * 0.58
+
+    def ring(rx, ry, height, droop=0.0):
+        return [head.c + Vector((rx * math.sin(TAU * i / segs), -ry * math.cos(TAU * i / segs), height - droop * math.cos(TAU * i / segs))) for i in range(segs)]
+
+    brim = head.rx * 1.85
+    profile = [(brim * 0.6, z - 0.012, 0.0), (brim, z - 0.012, 0.028), (brim, z + 0.008, 0.028), (head.rx * 1.18, z + 0.024, 0.0),
+               (head.rx * 1.14, z + 0.062, 0.0), (head.rx * 0.98, head.rz * 1.36, 0.0), (head.rx * 0.60, head.rz * 1.42, 0.0)]
+    rings = [ring(r, r, height, droop) for r, height, droop in profile]
+    kit.loft(group, rings, lambda b: c["accent"] if b == 3 else c["felt"], "Head", start=head.c + Vector((0, 0, z - 0.010)),
+             end=head.c + Vector((0, 0, head.rz * 1.30)))
+
+
+def sid_hat_a(kit, c, group, head, lod):
+    p.cap_hair(kit, c, group, head, lod)
+    trilby(kit, c, group, head, lod)
+
+
+def sid_hat_b(kit, c, group, head, lod):
+    p.cap_hair(kit, c, group, head, lod, "long")
+    trilby(kit, c, group, head, lod)
+
+
 # ------------------------------------------------------------------ the specs
 def P(rgb, family="fabric"):
     return (rgb, family)
@@ -441,4 +621,21 @@ CAST = {
                   clothes=karen_clothes, hair_a=p.hair_bob, hair_b=p.hair_spiky, prop=karen_prop, head_extra=karen_head, brow=0.85, eye=1.04,
                   colours={"shirt": P((0.97, 0.96, 0.94)), "shoe": P((0.45, 0.20, 0.40), "plastic"), "bag": P((0.45, 0.20, 0.42), "plastic"),
                            "bagdark": P((0.30, 0.12, 0.30), "plastic")}),
+    "ron": dict(torso=(0.262, 0.318, 0.275, 0.255), depth=(0.185, 0.295, 0.205, 0.160), square=0.90, arm=0.072, leg=0.096, hem=0.462, neck=0.084,
+                head=(1.02, 0.93), nose=(0.040, 0.038, 0.032), out=0.095, shoe_size=1.14, clothes=ron_clothes, hair_a=ron_hat_a, hair_b=ron_hat_b,
+                head_extra=ron_head, brow=1.3, eye=0.9, hands={"L": (0.14, -0.30, 0.22), "R": (-0.14, -0.30, 0.22)},
+                colours={"white": P((0.95, 0.93, 0.86)), "shoe": P((0.30, 0.18, 0.10), "plastic"), "facehair": P((0.34, 0.20, 0.11), "hair")}),
+    "tina": dict(torso=(0.165, 0.140, 0.154, 0.170), depth=(0.118, 0.108, 0.128, 0.106), square=0.86, arm=0.052, leg=0.070, hem=0.462, neck=0.048,
+                 head=(0.95, 0.90), nose=(0.022, 0.024, 0.022), sleeves="short", shoes="boot", shoe_size=1.12, lashes=True, out=0.022,
+                 clothes=tina_clothes, hair_a=tina_hat_a, hair_b=tina_hat_b, prop=tina_prop, brow=0.85, eye=1.06,
+                 colours={"straw": P((0.97, 0.84, 0.48), "matte"), "strap": P((0.45, 0.27, 0.14), "plastic"), "mat": P((0.20, 0.45, 0.82)),
+                          "shoe": P((0.45, 0.27, 0.14), "plastic")}),
+    "ian": dict(torso=(0.140, 0.128, 0.142, 0.160), depth=(0.108, 0.100, 0.112, 0.100), square=0.90, arm=0.050, leg=0.066, hem=0.470, neck=0.046,
+                head=(1.02, 0.94), nose=(0.022, 0.024, 0.022), shoe_size=1.10, clothes=ian_clothes, hair_a=ian_mop, hair_b=ian_mop_b, brow=0.8, eye=1.12,
+                hands={"L": (0.05, -0.24, 0.20), "R": (-0.05, -0.24, 0.20)},
+                colours={"shirt": P((0.95, 0.93, 0.86)), "shoe": P((0.36, 0.20, 0.11), "plastic")}),
+    "sid": dict(torso=(0.170, 0.162, 0.198, 0.232), depth=(0.122, 0.116, 0.140, 0.120), square=0.72, arm=0.064, leg=0.072, hem=0.488, neck=0.062,
+                head=(0.90, 0.88), nose=(0.026, 0.034, 0.038), out=0.060, shoe_size=1.08, clothes=sid_clothes, hair_a=sid_hat_a, hair_b=sid_hat_b,
+                brow=1.3, eye=0.8,
+                colours={"felt": P((0.16, 0.13, 0.11)), "button": P((0.10, 0.08, 0.07), "plastic"), "shoe": P((0.10, 0.08, 0.08), "plastic")}),
 }

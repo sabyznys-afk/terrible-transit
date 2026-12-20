@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// The stereotype of each of the 16 archetypes, by the simulation's archetype id: which of the eight passenger models it wears, how big it is,
+    /// The stereotype of each of the 16 archetypes, by the simulation's archetype id: which of the twelve passenger models it wears, how big it is,
     /// and clothes and signature props made of code-built meshes. PLACEHOLDER art, not owner-approved. Every size is PROVISIONAL, set from the body
     /// widths in ASSET_PIPELINE_RECIPES/passengers_g01 and not yet checked by eye. Presentation only.
     /// Meshes are built once per archetype and shared; all costumes use one material with a small colour strip as its palette.
@@ -27,10 +27,10 @@ namespace TerribleTransit.Game
             new Look { Id = "sally", Model = "sally" },
             new Look { Id = "chad", Model = "chad" },
             new Look { Id = "karen", Model = "karen" },
-            new Look { Id = "ron_and_rhonda", Model = "stan", Scale = 0.95f },
-            new Look { Id = "tina", Model = "sally", Scale = 0.95f },
-            new Look { Id = "ian", Model = "carl", Scale = 0.86f, Head = 1.14f },
-            new Look { Id = "sid", Model = "zed" },
+            new Look { Id = "ron_and_rhonda", Model = "ron" },
+            new Look { Id = "tina", Model = "tina" },
+            new Look { Id = "ian", Model = "ian" },
+            new Look { Id = "sid", Model = "sid" },
             new Look { Id = "rita", Model = "karen", Wheelchair = true },
             new Look { Id = "pete", Model = "carl", Scale = 1.03f },
             new Look { Id = "frank", Model = "carl", Scale = 0.94f },
@@ -223,6 +223,10 @@ namespace TerribleTransit.Game
                     case "sally": H = 1.68f; Width = 0.19f; Front = 0.13f; Back = 0.11f; break;
                     case "chad": H = 1.90f; Width = 0.27f; Front = 0.15f; Back = 0.13f; break;
                     case "karen": H = 1.70f; Width = 0.19f; Front = 0.15f; Back = 0.11f; break;
+                    case "ron": H = 1.74f; Width = 0.30f; Front = 0.21f; Back = 0.16f; break;
+                    case "tina": H = 1.54f; Width = 0.17f; Front = 0.10f; Back = 0.10f; break;
+                    case "ian": H = 1.40f; Width = 0.14f; Front = 0.08f; Back = 0.09f; break;
+                    case "sid": H = 1.86f; Width = 0.23f; Front = 0.14f; Back = 0.12f; break;
                     default: H = 1.76f; Width = 0.22f; Front = 0.14f; Back = 0.13f; break;
                 }
             }
@@ -333,7 +337,7 @@ namespace TerribleTransit.Game
             public void Skirt(Ink ink, float hem) => Shell(ink,
                 new Vector4(Y(hem), Width + 0.05f, Front + 0.05f, Back + 0.05f), new Vector4(Y(0.55f), Width * 0.82f + 0.02f, Front + 0.02f, Back + 0.02f));
 
-            public void Scarf(Ink ink) { Hoop(new Vector3(0f, Y(0.765f), 0f), 0.085f * H / 1.75f, 0.035f, Quaternion.identity, ink); Box(new Vector3(0.05f, Y(0.69f), Front + 0.015f), new Vector3(0.07f, Y(0.13f), 0.035f), ink); }
+            public void Scarf(Ink ink) { Hoop(new Vector3(0f, Y(0.765f), 0f), 0.105f * H / 1.75f, 0.035f, Quaternion.identity, ink); Box(new Vector3(0.05f, Y(0.695f), Front - 0.032f), new Vector3(0.07f, Y(0.137f), 0.035f), ink, Quaternion.Euler(-29f, 0f, 0f)); }          // the tail leans back to follow the chest
 
             /// <summary>A hat: a crown on the top of the head, with a brim when it has one.</summary>
             public void Hat(Ink crown, float crownRadius, float height, float brim, Ink band)
@@ -418,35 +422,28 @@ namespace TerribleTransit.Game
                     m.On("lHand", "huge_handbag").Box(bag, new Vector3(0.24f, 0.15f, 0.36f), Ink.Red);
                     m.Hoop(m.Held("lHand", 0.04f), 0.08f, 0.012f, Quaternion.identity, Ink.Black, 8);
                     break;
-                case "ron_and_rhonda":  // the inseparable pair in matching knitwear
-                    m.On("chest", "matching_jumper").Top(Ink.Green);
+                case "ron_and_rhonda":  // the inseparable pair in matching knitwear: Ron's jumper and bobble hat are in his model
                     m.On("chest", "matching_scarf").Scarf(Ink.Red);
-                    m.On("head", "bobble_hat").Hat(Ink.Red, r * 0.95f, 0.11f, 0f, Ink.White);
-                    m.Ball(head + new Vector3(0f, r * 0.62f + 0.15f, 0f), Vector3.one * 0.065f, Ink.White);
-                    Rhonda(m, w + 0.24f);
+                    Rhonda(m, w + 0.36f);          // clear of his arms, which hang out round the belly
                     break;
-                case "tina":            // the tourist
-                    m.On("head", "sun_hat").Hat(Ink.Cream, r * 0.9f, 0.10f, r * 2.1f, Ink.Teal);
+                case "tina":            // the tourist: sun hat and rucksack are in her model
                     m.On("chest", "camera").Box(new Vector3(0f, m.Y(0.64f), m.Front + 0.05f), new Vector3(0.16f, 0.11f, 0.07f), Ink.Black);
                     m.Rod(new Vector3(0f, m.Y(0.64f), m.Front + 0.07f), new Vector3(0f, m.Y(0.64f), m.Front + 0.14f), 0.035f, 0.04f, Ink.Silver);
                     for (int k = -1; k <= 1; k += 2) m.Rod(new Vector3(k * 0.07f, m.Y(0.66f), m.Front + 0.03f), new Vector3(k * 0.08f, m.Y(0.75f), m.Front * 0.5f), 0.008f, 0.008f, Ink.Black, 4);
-                    m.On("chest", "rucksack").Ball(new Vector3(0f, m.Y(0.66f), -(m.Back + 0.13f)), new Vector3(0.19f, 0.27f, 0.15f), Ink.Orange, 10);
                     var map = m.Held("rHand", 0.10f);
                     m.On("rHand", "open_map").Box(map, new Vector3(0.26f, 0.012f, 0.36f), Ink.Cream);
                     m.Box(map + new Vector3(0f, 0.009f, 0f), new Vector3(0.05f, 0.006f, 0.32f), Ink.Blue);
                     break;
                 case "ian":             // the small bookish one
-                    m.On("chest", "tank_jumper").Top(Ink.Teal);
                     m.On("head", "round_glasses").Specs(Ink.Black, 0.052f, -0.01f);
                     m.On("chest", "hugged_book").Box(new Vector3(0.01f, m.Y(0.635f), m.Front + 0.06f), new Vector3(0.24f, 0.30f, 0.06f), Ink.Orange);
                     m.Box(new Vector3(0.015f, m.Y(0.635f), m.Front + 0.058f), new Vector3(0.245f, 0.27f, 0.04f), Ink.White);
                     break;
-                case "sid":             // the shady one
-                    m.On("chest", "trench_coat").Top(Ink.Charcoal, 0.53f, 0.03f);
-                    m.On("hips", "trench_coat").Skirt(Ink.Charcoal, 0.27f);
-                    m.On("chest", "turned_up_collar").Hoop(new Vector3(0f, m.Y(0.772f), -0.01f), 0.11f, 0.045f, Quaternion.Euler(-18f, 0f, 0f), Ink.Black);
-                    m.On("head", "trilby").Hat(Ink.Black, r * 0.88f, 0.11f, r * 1.65f, Ink.Brown);
+                case "sid":             // the shady one: long coat, turned-up collar and trilby are in his model
                     m.On("head", "dark_glasses").Box(head + new Vector3(0f, 0.005f, r * 1.05f), new Vector3(r * 1.6f, 0.05f, 0.02f), Ink.Black);
+                    var parcel = m.Held("lHand", 0.13f);
+                    m.On("lHand", "brown_parcel").Box(parcel, new Vector3(0.16f, 0.12f, 0.26f), Ink.Tan);
+                    m.Box(parcel, new Vector3(0.17f, 0.13f, 0.02f), Ink.Brown);
                     break;
                 case "rita":            // in her wheelchair
                     Wheelchair(m);

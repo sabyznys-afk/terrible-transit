@@ -31,7 +31,7 @@ namespace TerribleTransit.Build
             game.RoadMaterial = Mat("Road", new Color(0.16f, 0.16f, 0.18f));
             game.GroundMaterial = Mat("Ground", new Color(0.30f, 0.42f, 0.26f));
             game.BusPrefab = Prefab(ArtDir + "/Prefabs/TT_CityBus14.prefab");
-            game.PassengerPrefabs = new[] { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" }.Select(n => Prefab(ArtDir + "/Prefabs/Passengers/" + n + ".prefab")).ToArray();
+            game.PassengerPrefabs = new[] { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen", "ron", "tina", "ian", "sid" }.Select(n => Prefab(ArtDir + "/Prefabs/Passengers/" + n + ".prefab")).ToArray();
             game.CrewPrefabs = new[] { "driver", "navigator", "conductor", "door", "mechanic", "roof", "entertainer", "supervisor" }.Select(n => Prefab(ArtDir + "/Prefabs/Crew/crew_" + n + ".prefab")).ToArray();
             game.StreetModules = Directory.GetFiles(ArtDir + "/Prefabs/Street", "*.prefab").OrderBy(p => p, System.StringComparer.Ordinal).Select(p => Prefab(p.Replace('\\', '/'))).ToArray();
             game.BusLayoutData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Layout/city_bus_layout.json") ?? throw new System.Exception("demo scene: missing bus layout data");

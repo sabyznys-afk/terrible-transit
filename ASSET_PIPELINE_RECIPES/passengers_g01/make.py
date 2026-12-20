@@ -1,4 +1,4 @@
-"""Eight G01 passenger archetypes: mesh, humanoid skeleton, blended toy-figure skinning, palettes and clips.
+"""Twelve G01 passenger archetypes: mesh, humanoid skeleton, blended toy-figure skinning, palettes and clips.
 
 blender --background --factory-startup --python make.py -- OUT_DIR REPORT.json
 Z up, facing -Y, metres.  Everything is made here; no external models, textures or motion data.
@@ -40,6 +40,11 @@ ARCHETYPES = {
     "sally":    dict(h=1.68, w=0.98, belly=1.00, hips=1.05, stoop=0.07, skin=1, top=(0.48, 0.84, 0.70), alt=(0.62, 0.66, 0.90), legs=(0.36, 0.43, 0.54), hair=(0.20, 0.11, 0.08), accent=(0.95, 0.80, 0.45)),
     "chad":     dict(h=1.90, w=1.22, belly=0.90, hips=0.90, stoop=-0.03, skin=0, top=(0.45, 0.72, 0.95), alt=(0.95, 0.72, 0.68), legs=(0.84, 0.72, 0.50), hair=(0.95, 0.76, 0.30), accent=(0.35, 0.22, 0.12)),
     "karen":    dict(h=1.70, w=0.95, belly=0.95, hips=1.16, stoop=-0.02, skin=0, top=(0.86, 0.16, 0.54), alt=(0.30, 0.55, 0.30), legs=(0.94, 0.93, 0.90), hair=(0.90, 0.66, 0.30), accent=(0.45, 0.20, 0.40)),
+    # appended after the first eight: their palette cells and geometry must not move
+    "ron":      dict(h=1.74, w=1.25, belly=1.70, hips=1.35, stoop=0.00, skin=4, top=(0.20, 0.60, 0.33), alt=(0.16, 0.48, 0.42), legs=(0.30, 0.24, 0.40), hair=(0.34, 0.20, 0.11), accent=(0.83, 0.18, 0.17)),
+    "tina":     dict(h=1.54, w=0.90, belly=0.95, hips=1.08, stoop=0.00, skin=1, top=(0.98, 0.42, 0.36), alt=(0.25, 0.72, 0.75), legs=(0.66, 0.58, 0.36), hair=(0.12, 0.08, 0.07), accent=(0.95, 0.52, 0.10)),
+    "ian":      dict(h=1.40, w=0.84, belly=0.90, hips=0.95, stoop=0.04, skin=0, top=(0.08, 0.57, 0.56), alt=(0.55, 0.62, 0.20), legs=(0.32, 0.30, 0.28), hair=(0.62, 0.30, 0.10), accent=(0.95, 0.80, 0.25)),
+    "sid":      dict(h=1.86, w=1.04, belly=0.90, hips=0.95, stoop=0.03, skin=3, top=(0.25, 0.24, 0.24), alt=(0.42, 0.33, 0.22), legs=(0.14, 0.13, 0.15), hair=(0.09, 0.08, 0.08), accent=(0.45, 0.27, 0.14)),
 }
 UPSET = (0.85, 0.10, 0.08)
 SHADE = {"trim": 0.70, "hat": 0.82}
@@ -398,7 +403,7 @@ def everybody():
 
 
 def grounded_clips():
-    """The shared clips, keyed on every frame with the hips put where the lowest of the sixteen figures just touches the floor."""
+    """The shared clips, keyed on every frame with the hips put where the lowest of all the figures just touches the floor."""
     soles = [Sole(name, a) for name, a in everybody().items()]
     source = clips(ARCHETYPES[REF]["h"])
     out = {}
@@ -530,7 +535,7 @@ def main():
     report = {"characters": {}}
     for name, a in ARCHETYPES.items():
         report["characters"][name] = character(name, a, OUT)
-    # one animation file on an average skeleton; Unity's Humanoid retargets it to the sixteen bodies
+    # one animation file on an average skeleton; Unity's Humanoid retargets it to the other bodies
     material = fresh()
     j, body = figure(REF, ARCHETYPES[REF])
     arm = armature("Armature", j)

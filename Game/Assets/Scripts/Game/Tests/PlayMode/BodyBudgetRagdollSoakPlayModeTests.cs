@@ -25,7 +25,7 @@ namespace TerribleTransit.Game.PlayModeTests
         const float StopSpacing = 300f, Cycle = 40f, Dwell = 20f;
         const int StandInCarry = BodyBudgetLimits.CarryProxy, StandInLoose = BodyBudgetLimits.LooseObject - 1, StandInIdBase = 5000000;
         static readonly float[] Stops = Enumerable.Range(1, 9).Select(i => i * StopSpacing).ToArray();
-        static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" };
+        static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen", "ron", "tina", "ian", "sid" };
 
         Scene _scene; float _capture, _scale;
 

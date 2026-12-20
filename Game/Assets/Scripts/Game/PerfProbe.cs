@@ -50,7 +50,7 @@ namespace TerribleTransit.Game
             Game.SpawnBus(new Cruise());
             _day = DayRequested();
             if (_day && Game.Weather != null && Game.DayMinutes > 0f) Game.Weather.StartDay(Game.DayMinutes * 60f, 0.36f);
-            var names = Game.PassengerPrefabs.Select(p => p.GetComponent<PassengerFigure>().Archetype).ToArray();
+            var names = Game.PassengerPrefabs.Select(p => p.GetComponent<PassengerFigure>().Archetype).Select(n => n == "ron" ? "ron_and_rhonda" : n).ToArray();          // the pair's model is named after him
             for (int i = 0; i < 40; i++) Game.Shift.Sim.Add(new PassengerAgent(900 + i, names[i % names.Length], new RuleCardData { CardId = "perf" + i, ArchetypeId = names[i % names.Length] }));
             var anchors = Game.BusVisual.Find("Anchors");
             int n = 0;

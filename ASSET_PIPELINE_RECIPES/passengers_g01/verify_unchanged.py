@@ -14,7 +14,7 @@ from mathutils import Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
 BEFORE, AFTER, REPORT, CHANGED = Path(args[0]).resolve(), Path(args[1]).resolve(), Path(args[2]).resolve(), set(args[3:])
-NAMES = ["carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen", "passenger_anims"]
+NAMES = ["carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen", "ron", "tina", "ian", "sid", "passenger_anims"]
 
 
 def stats(path):
@@ -62,6 +62,7 @@ def cell_pixels(path):
                                  for v in px[(y * size + (i % 8) * cell) * 4:(y * size + (i % 8 + 1) * cell) * 4]]).encode()).hexdigest()[:8] for i in range(64)]
 
 
+NAMES = [n for n in NAMES if (BEFORE / f"{n}.fbx").is_file()]          # a figure added since BEFORE has nothing to compare with
 result, failed = {}, []
 for name in NAMES:
     before, after = stats(BEFORE / f"{name}.fbx"), stats(AFTER / f"{name}.fbx")

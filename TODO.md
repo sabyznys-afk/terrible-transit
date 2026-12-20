@@ -4,6 +4,7 @@ Updated 2026-12-17. Source of truth for task status: `AI/Registry/state.json` (4
 
 ## Next, in order
 
+- [x] **G07 passengers (2026-12-20):** 50 of 133 tasks done (G07 stays open: owner approval, per-archetype animations). Added: own models for Ron, Tina, Ian and Sid, silhouette and animation-import tests. EditMode 1976/1977 (1 skipped), PlayMode 359/359.
 - [x] **G03 characters (2026-12-20):** 50 of 133 tasks done (G03 stays open: owner approval, standalone rig validation script). Added: crew models in bus and depot, own body in first person, driver hands on the wheel. EditMode 1971/1972 (1 skipped), PlayMode 359/359.
 - [x] **Unit 12 (2026-12-19):** 50 of 133 tasks done (C07 emotes, G09 cosmetics, G08 event effects closed; art unapproved, not seen by a person). EditMode 1971/1972 (1 skipped), PlayMode 359/359.
 - [x] **Unit 11 (2026-12-19):** 47 of 133 tasks done (none newly closed). Added: every catalogue sound has a trigger, 10 more effects (behind -vfxPhases), more achievement sources (behind -achievementFacts), network rejoin achievement fix, headless chunk authoring, perf gate hole closed, environment report. EditMode 1969/1970 (1 skipped), PlayMode 355/355.
