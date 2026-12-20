@@ -99,7 +99,8 @@ namespace TerribleTransit.Game.PlayModeTests
             StringAssert.Contains("Express", depot.Screen.Items[2].Label); Assert.IsTrue(depot.Screen.Items[2].Chosen);
             depot.Screen.Close();
             Pick(game, DepotSpotKind.BusBay, 1); Assert.AreEqual(1, depot.State.Bus);
-            StringAssert.Contains("*", depot.Screen.Items[1].Label, "a placeholder is marked in the list");
+            StringAssert.DoesNotContain("*", depot.Screen.Items[1].Label, "the minibus is a real bus");
+            StringAssert.Contains("*", depot.Screen.Items[2].Label, "a placeholder is marked in the list");
             depot.Screen.Close();
 
             // the dispatcher starts the shift with what was chosen
@@ -112,6 +113,12 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(1800f, game.Route.TotalLengthMeters, 1f);
             yield return new WaitForSecondsRealtime(0.3f);
             Assert.IsTrue(game.BusVisual.gameObject.activeInHierarchy); Assert.IsTrue(game.ShiftHud.Canvas.enabled);
+
+            // the chosen bus is the one on the road: its layout, its model and what fits aboard
+            Assert.IsTrue(game.MiniBody, "the demo scene holds the minibus model and layout");
+            Assert.AreEqual(3.96f, game.CrewWorld.Layout.halfLength, 0.001f);
+            Assert.AreEqual(8, BusSeats.Read(game.BusVisual).Seats.Count);
+            Assert.AreEqual(10, game.Shift.MaxAboard);
         }
 
         [UnityTest] public IEnumerator Solo_Short_Line_Is_Half_The_Road_And_The_Pause_Menu_Returns_To_The_Depot()

@@ -17,7 +17,8 @@ namespace TerribleTransit.Game.EditModeTests
         {
             var buses = DepotCatalog.Buses;
             Assert.AreEqual(BusType.CityBus, buses[0].Type); Assert.IsFalse(buses[0].Placeholder, "the city bus is the real one");
-            Assert.IsTrue(buses.Skip(1).All(b => b.Placeholder), "every other bus says it is a placeholder");
+            Assert.AreEqual(BusType.Minibus, buses[1].Type); Assert.IsFalse(buses[1].Placeholder, "the minibus has its own body");
+            Assert.IsTrue(buses.Skip(2).All(b => b.Placeholder), "every other bus says it is a placeholder");
             Assert.AreEqual(buses.Count, buses.Select(b => b.Type).Distinct().Count());
         }
 

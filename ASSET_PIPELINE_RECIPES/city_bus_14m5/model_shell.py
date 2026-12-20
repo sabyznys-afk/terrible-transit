@@ -7,7 +7,7 @@ from mathutils.geometry import delaunay_2d_cdt
 import kit
 from kit import State, T, rounded_rect
 from layout import (ARCH_R, AXLES, BELLY, CEIL, D, FLOOR, HALF_L, HALF_W, HATCH, IN_L, IN_W, REAR_WINDOW, ROOF,
-                    WHEEL_R, WINDOW_Y, WINDOWS, WINDSCREEN)
+                    V, WHEEL_R, WINDOW_Y, WINDOWS, WINDSCREEN)
 
 DOOR_TOP = FLOOR + D["doorHeight"]
 RIM = 0.20                       # radius of the rounded roof edge
@@ -202,9 +202,9 @@ def hatch_rect():
 def shell(parts):
     lower, stripe, upper, band = (parts[n] for n in ("body_lower", "body_stripe", "body_upper", "body_window_band"))
     corner = 5 if State.lod == 0 else 3 if State.lod == 1 else 2
-    extra = [OUTER.s("front", c) for c in (-1.2, 1.2)] + [OUTER.s("rear", c) for c in (-1.02, 1.02)]
+    extra = [OUTER.s("front", c) for c in (-V["mask_front"], V["mask_front"])] + [OUTER.s("rear", c) for c in (-V["mask_rear"], V["mask_rear"])]
     for side in ("right", "left"):
-        extra += [OUTER.s(side, c) for c in (-7.1, 6.4)]
+        extra += [OUTER.s(side, c) for c in V["band_z"]]
     s_values = breakpoints(OUTER, extra, corner)
     arches = []
     for z in AXLES.values():
@@ -216,8 +216,8 @@ def shell(parts):
     y_values = [BELLY, FLOOR, 0.98, 1.10, 1.16, WINDOW_Y[0], 1.90, REAR_WINDOW[1], WINDOW_Y[1], 2.44, 2.45, DOOR_TOP, 2.52, ROOF - RIM]
     holes = [(lo, hi, y0, y1) for wall, c0, c1, y0, y1, _ in openings() for lo, hi in s_spans(OUTER, wall, c0, c1)]
 
-    front_mask = OUTER.s("front", 1.2)
-    rear_off = OUTER.s("rear", -1.02) - OUTER.rear_mid
+    front_mask = OUTER.s("front", V["mask_front"])
+    rear_off = OUTER.s("rear", -V["mask_rear"]) - OUTER.rear_mid
 
     def paint(s, y):
         (x, z), n = OUTER.point(s)
@@ -226,7 +226,7 @@ def shell(parts):
             black = 1.10 < y < ROOF - RIM
         elif abs(s - OUTER.rear_mid) <= rear_off:
             black = 1.90 < y < 2.52
-        elif abs(n[0]) > 0.3 and -7.1 <= z <= 6.4:
+        elif abs(n[0]) > 0.3 and V["band_z"][0] <= z <= V["band_z"][1]:
             black = 1.16 < y < 2.44
         shade = None
         if y < 0.98:
@@ -282,13 +282,12 @@ def shell(parts):
             reveal(part, wall, c0, c1, lo, hi, "teal_dark", bottom=False, top=hi == y1)
 
     # floor pan under the bus, open over the wheels
-    lower.box((1.8, 0.06, 14.0), (0, 0.31, 0), "rubber", r=0)
-    edges = [-7.0] + [v for z in (AXLES["r"], AXLES["m"], AXLES["f"]) for v in (z - ARCH_R, z + ARCH_R)] + [7.0]
-    spans = [(-7.0, AXLES["r"] - ARCH_R), (AXLES["m"] + ARCH_R, AXLES["f"] - ARCH_R), (AXLES["f"] + ARCH_R, 7.0)]
-    del edges
+    lower.box((V["pan"][0], 0.06, V["pan"][1]), (0, 0.31, 0), "rubber", r=0)
+    ends = [-V["pan_z"]] + [v for z in sorted(AXLES.values()) for v in (z - ARCH_R, z + ARCH_R)] + [V["pan_z"]]
+    spans = [(a, b) for a, b in zip(ends[::2], ends[1::2]) if b - a > 0.4]      # no stub of pan between twin rear axles
     for z0, z1 in spans:
         for sx in (-1, 1):
-            lower.box((0.34, 0.06, z1 - z0), (sx * 1.06, 0.31, (z0 + z1) / 2), "rubber", r=0)
+            lower.box((0.34, 0.06, z1 - z0), (sx * V["pan_x"], 0.31, (z0 + z1) / 2), "rubber", r=0)
 
 
 def _matching(s):
@@ -434,7 +433,7 @@ def glazing(parts):
         for z0, z1 in WINDOWS[side]:
             glass.box((0.012, WINDOW_Y[1] - WINDOW_Y[0] + 0.04, z1 - z0 + 0.04), (sign * (HALF_W - 0.045), 1.80, (z0 + z1) / 2),
                       "glass", r=0, kind="glass")
-    parts["glass_rear"].box((1.82, 0.48, 0.012), (0, 2.22, -HALF_L + 0.05), "glass", r=0, kind="glass")
+    parts["glass_rear"].box((V["rear_glass"], 0.48, 0.012), (0, 2.22, -HALF_L + 0.05), "glass", r=0, kind="glass")
     wind = parts["glass_windscreen"]
     half, y0, y1 = WINDSCREEN
     n = 14 if State.lod == 0 else 6
@@ -582,9 +581,10 @@ def doors(parts):
                 band.box((0.05, 0.08, 0.07), (IN_W - 0.11, DOOR_TOP + 0.04, z + dz), "metal_dark", r=0.014)
     mid = D["doors"][1]
     ramp = parts["ramp_middle"]
-    ramp.box((0.44, 0.03, 1.10), (0.92, FLOOR - 0.02, mid["z"]), "slate", r=0.008)
-    ramp.box((0.04, 0.014, 1.10), (1.14, FLOOR - 0.005, mid["z"]), "yellow", r=0.004)
+    centre, lip, ribs, heel, wide, count = V["ramp"]
+    ramp.box((0.44, 0.03, wide), (centre, FLOOR - 0.02, mid["z"]), "slate", r=0.008)
+    ramp.box((0.04, 0.014, wide), (lip, FLOOR - 0.005, mid["z"]), "yellow", r=0.004)
     if State.lod == 0:
-        for i in range(9):
-            ramp.box((0.34, 0.008, 0.035), (0.90, FLOOR - 0.002, mid["z"] - 0.46 + i * 0.115), "metal", r=0.003)
-        ramp.box((0.035, 0.014, 1.10), (0.7175, FLOOR - 0.006, mid["z"]), "yellow", r=0.004)
+        for i in range(count):
+            ramp.box((0.34, 0.008, 0.035), (ribs, FLOOR - 0.002, mid["z"] - (count - 1) * 0.0575 + i * 0.115), "metal", r=0.003)
+        ramp.box((0.035, 0.014, wide), (heel, FLOOR - 0.006, mid["z"]), "yellow", r=0.004)

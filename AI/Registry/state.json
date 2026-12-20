@@ -332,8 +332,8 @@
   "status": "in_progress"
  },
  "G04": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-20: the minibus has its own layout, model, collision and prefab, and the game drives it when chosen (10 aboard). Budget linter Tools/Validation/asset_budget.py. EditMode 1983/1984 (1 skipped), PlayMode 359/359, run_all green; looked at on screenshots by the agent. Missing: owner visual approval, damage state meshes, level balance for 10 aboard is untested, number plate still TT-14.",
+  "status": "in_progress"
  },
  "G05": {
   "agent": "claude-code",

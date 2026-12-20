@@ -5,14 +5,14 @@ using TerribleTransit.Contracts;
 
 namespace TerribleTransit.Game
 {
-    /// <summary>A bus the crew can take out of the depot. Only the 14.5 m city bus has a real body and the eight-station layout (DR-0004).</summary>
+    /// <summary>A bus the crew can take out of the depot. The 14.5 m city bus and the 8.2 m minibus have their own body and eight-station layout.</summary>
     public sealed class DepotBus
     {
         public string Id, NameKey, NoteKey;
         public BusType Type;
         /// <summary>No art and no layout of its own yet: it drives with its own handling but looks and seats like the city bus.</summary>
         public bool Placeholder;
-        /// <summary>Length of the model in the bay, relative to the city bus (a hint only; the interior is not scaled).</summary>
+        /// <summary>Length of the bus's footprint in the bay, relative to DepotHall.BusLength; a placeholder's model is scaled by it.</summary>
         public float BodyScaleZ = 1f;
     }
 
@@ -48,7 +48,7 @@ namespace TerribleTransit.Game
         public static IReadOnlyList<DepotBus> Buses { get; } = new[]
         {
             new DepotBus { Id = "city", NameKey = "depot.bus.city", NoteKey = "depot.bus.city.note", Type = BusType.CityBus },
-            new DepotBus { Id = "mini", NameKey = "depot.bus.mini", NoteKey = "depot.bus.mini.note", Type = BusType.Minibus, Placeholder = true, BodyScaleZ = 0.62f },
+            new DepotBus { Id = "mini", NameKey = "depot.bus.mini", NoteKey = "depot.bus.mini.note", Type = BusType.Minibus, BodyScaleZ = 8.2f / 12.4f },
             new DepotBus { Id = "party", NameKey = "depot.bus.party", NoteKey = "depot.bus.party.note", Type = BusType.PartyBus, Placeholder = true, BodyScaleZ = 0.9f },
         };
 

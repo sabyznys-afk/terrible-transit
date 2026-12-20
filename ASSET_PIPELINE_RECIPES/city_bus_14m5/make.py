@@ -28,7 +28,7 @@ import model_outside
 import model_shell
 import model_stations
 import verify
-from layout import AXLES, D, FLOOR, HALF_W, ROOF, WHEEL_R
+from layout import AXLES, D, FLOOR, HALF_W, ROOF, V, WHEEL_R
 sys.path.append(str(Path(__file__).resolve().parents[1] / "benchmarks" / "common"))
 import surfaces  # noqa: E402
 
@@ -64,15 +64,15 @@ def origins():
         for leaf, direction in (("a", 1), ("b", -1)):
             out[f"door_{door['id']}_leaf_{leaf}"] = (x, FLOOR, door["z"] + direction * half)
     del top
-    out["ramp_middle"] = (1.17, FLOOR, D["doors"][1]["z"])
+    out["ramp_middle"] = (D["halfWidth"] - 0.01 if V["asset"] != "TT_CityBus14" else 1.17, FLOOR, D["doors"][1]["z"])
     for axle, z in AXLES.items():
         for side, sx in (("l", -1), ("r", 1)):
             for p in ("tyre", "rim"):
-                out[f"wheel_{axle}{side}_{p}"] = (sx * 1.09, WHEEL_R, z)
+                out[f"wheel_{axle}{side}_{p}"] = (sx * V["wheel_x"], WHEEL_R, z)
     rack = next(s for s in D["roofSolids"] if s["kind"] == "rack")
     base = rack["y"] - rack["h"] / 2 + 0.05
     for i in range(5):
-        out[f"roof_bag_{i + 1}"] = (rack["x"], base, rack["z"] - rack["l"] / 2 + 0.34 + i * 0.58)
+        out[f"roof_bag_{i + 1}"] = (rack["x"], base, rack["z"] - rack["l"] / 2 + 0.34 + i * V["bag_step"])
     h = D["hatch"]
     out["roof_hatch_lid"] = (h["x"], D["roofY"] + 0.05, h["z"] - h["size"] / 2 - 0.03)
     return out
@@ -331,12 +331,13 @@ def select(objects):
 def main(ucx_path, out_dir, report_dir):
     out_dir, report_dir = Path(out_dir).resolve(), Path(report_dir).resolve()
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    textures = out_dir / "TT_CityBus14_textures"
+    asset = V["asset"]
+    textures = out_dir / f"{asset}_textures"
     textures.mkdir(parents=True, exist_ok=True)
     size = kit.GRID * kit.CELL
     atlas = bpy.data.images.new("tt_palette", size, size, alpha=False)
     atlas.pixels = kit.atlas_pixels()
-    atlas.filepath_raw = str(textures / "TT_CityBus14_tt_palette.png")
+    atlas.filepath_raw = str(textures / f"{asset}_tt_palette.png")
     atlas.file_format = "PNG"
     atlas.save()
     mats = materials(atlas)
@@ -362,12 +363,12 @@ def main(ucx_path, out_dir, report_dir):
 
     everything = [o for group in visible for o in group] + hulls
     select(everything)
-    bpy.ops.export_scene.fbx(filepath=str(out_dir / "TT_CityBus14.fbx"), use_selection=True, object_types={"ARMATURE", "MESH", "EMPTY"},
+    bpy.ops.export_scene.fbx(filepath=str(out_dir / f"{asset}.fbx"), use_selection=True, object_types={"ARMATURE", "MESH", "EMPTY"},
                              apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", bake_space_transform=False,
                              add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE", path_mode="STRIP")
     for level in range(3):
         select(visible[level])
-        bpy.ops.export_scene.gltf(filepath=str(report_dir / f"TT_CityBus14_LOD{level}.glb"), export_format="GLB", use_selection=True)
+        bpy.ops.export_scene.gltf(filepath=str(report_dir / f"{asset}_LOD{level}.glb"), export_format="GLB", use_selection=True)
 
     per_part = {o.name: triangles(o.data) for o in visible[0]}
     report = {"triangles": {f"LOD{i}": sum(triangles(o.data) for o in visible[i]) for i in range(3)},

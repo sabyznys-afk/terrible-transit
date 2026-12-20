@@ -1,0 +1,8096 @@
+{
+ "nodes": [
+  {
+   "name": "UCX_conductor_counter_01",
+   "tris": 12,
+   "mesh": "UCX_col_conductor_counter_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.36,
+    1.1,
+    0.76
+   ],
+   "min": [
+    -1.13,
+    -1.6,
+    0.38
+   ],
+   "max": [
+    -0.77,
+    -0.5,
+    1.14
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_dashboard_driver_01",
+   "tris": 12,
+   "mesh": "UCX_col_dashboard_driver_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.99,
+    0.46,
+    0.76
+   ],
+   "min": [
+    0.11,
+    -3.89,
+    0.38
+   ],
+   "max": [
+    1.1,
+    -3.43,
+    1.14
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_dashboard_kerb_01",
+   "tris": 12,
+   "mesh": "UCX_col_dashboard_kerb_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.02,
+    0.18,
+    0.7
+   ],
+   "min": [
+    -0.99,
+    -3.93,
+    0.38
+   ],
+   "max": [
+    0.03,
+    -3.75,
+    1.08
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_door_front_leaf_a_01",
+   "tris": 12,
+   "mesh": "UCX_col_door_front_leaf_a_01",
+   "parent": "door_front_leaf_a",
+   "origin": [
+    -1.185,
+    -3.55,
+    0.38
+   ],
+   "size": [
+    0.045,
+    0.544,
+    2.06
+   ],
+   "min": [
+    -1.2075,
+    -3.547,
+    0.4
+   ],
+   "max": [
+    -1.1625,
+    -3.003,
+    2.46
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_door_front_leaf_b_01",
+   "tris": 12,
+   "mesh": "UCX_col_door_front_leaf_b_01",
+   "parent": "door_front_leaf_b",
+   "origin": [
+    -1.185,
+    -2.45,
+    0.38
+   ],
+   "size": [
+    0.045,
+    0.544,
+    2.06
+   ],
+   "min": [
+    -1.2075,
+    -2.997,
+    0.4
+   ],
+   "max": [
+    -1.1625,
+    -2.453,
+    2.46
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_door_middle_leaf_a_01",
+   "tris": 12,
+   "mesh": "UCX_col_door_middle_leaf_a_01",
+   "parent": "door_middle_leaf_a",
+   "origin": [
+    -1.185,
+    -0.35,
+    0.38
+   ],
+   "size": [
+    0.045,
+    0.494,
+    2.06
+   ],
+   "min": [
+    -1.2075,
+    -0.347,
+    0.4
+   ],
+   "max": [
+    -1.1625,
+    0.147,
+    2.46
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_door_middle_leaf_b_01",
+   "tris": 12,
+   "mesh": "UCX_col_door_middle_leaf_b_01",
+   "parent": "door_middle_leaf_b",
+   "origin": [
+    -1.185,
+    0.65,
+    0.38
+   ],
+   "size": [
+    0.045,
+    0.494,
+    2.06
+   ],
+   "min": [
+    -1.2075,
+    0.153,
+    0.4
+   ],
+   "max": [
+    -1.1625,
+    0.647,
+    2.46
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_door_pedestal_01",
+   "tris": 12,
+   "mesh": "UCX_col_door_pedestal_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.35,
+    0.45,
+    1.0
+   ],
+   "min": [
+    -1.13,
+    0.825,
+    0.38
+   ],
+   "max": [
+    -0.78,
+    1.275,
+    1.38
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_driver_partition_01",
+   "tris": 12,
+   "mesh": "UCX_col_driver_partition_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.64,
+    0.04,
+    1.15
+   ],
+   "min": [
+    0.49,
+    -2.24,
+    0.38
+   ],
+   "max": [
+    1.13,
+    -2.2,
+    1.53
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_entertainer_console_01",
+   "tris": 12,
+   "mesh": "UCX_col_entertainer_console_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.35,
+    1.1,
+    1.0
+   ],
+   "min": [
+    0.78,
+    -0.4,
+    0.38
+   ],
+   "max": [
+    1.13,
+    0.7,
+    1.38
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_floor_01",
+   "tris": 12,
+   "mesh": "UCX_col_floor_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    7.92,
+    0.1
+   ],
+   "min": [
+    -1.13,
+    -3.96,
+    0.28
+   ],
+   "max": [
+    1.13,
+    3.96,
+    0.38
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_guard_back_01",
+   "tris": 12,
+   "mesh": "UCX_col_guard_back_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.15,
+    0.04,
+    0.04
+   ],
+   "min": [
+    -0.75,
+    3.2,
+    3.89
+   ],
+   "max": [
+    0.4,
+    3.24,
+    3.93
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_guard_left_01",
+   "tris": 12,
+   "mesh": "UCX_col_guard_left_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.04,
+    1.85,
+    0.04
+   ],
+   "min": [
+    0.4,
+    1.35,
+    3.89
+   ],
+   "max": [
+    0.44,
+    3.2,
+    3.93
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_guard_right_01",
+   "tris": 12,
+   "mesh": "UCX_col_guard_right_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.04,
+    1.85,
+    0.04
+   ],
+   "min": [
+    -0.79,
+    1.35,
+    3.89
+   ],
+   "max": [
+    -0.75,
+    3.2,
+    3.93
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_header_front_01",
+   "tris": 12,
+   "mesh": "UCX_col_header_front_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.08,
+    1.1,
+    0.21
+   ],
+   "min": [
+    -1.21,
+    -3.55,
+    2.48
+   ],
+   "max": [
+    -1.13,
+    -2.45,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_header_middle_01",
+   "tris": 12,
+   "mesh": "UCX_col_header_middle_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.08,
+    1.0,
+    0.21
+   ],
+   "min": [
+    -1.21,
+    -0.35,
+    2.48
+   ],
+   "max": [
+    -1.13,
+    0.65,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_hvac_rear_01",
+   "tris": 12,
+   "mesh": "UCX_col_hvac_rear_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.6,
+    1.1,
+    0.2
+   ],
+   "min": [
+    -0.8,
+    -0.75,
+    2.93
+   ],
+   "max": [
+    0.8,
+    0.35,
+    3.13
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_luggage_rack_01",
+   "tris": 12,
+   "mesh": "UCX_col_luggage_rack_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.55,
+    2.4,
+    0.3
+   ],
+   "min": [
+    0.5,
+    1.25,
+    2.93
+   ],
+   "max": [
+    1.05,
+    3.65,
+    3.23
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_mechanic_panel_01",
+   "tris": 12,
+   "mesh": "UCX_col_mechanic_panel_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.0,
+    0.25,
+    1.52
+   ],
+   "min": [
+    -1.0,
+    3.71,
+    0.38
+   ],
+   "max": [
+    1.0,
+    3.96,
+    1.9
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_navigator_desk_01",
+   "tris": 12,
+   "mesh": "UCX_col_navigator_desk_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.64,
+    0.13,
+    0.1
+   ],
+   "min": [
+    0.49,
+    -2.2,
+    1.18
+   ],
+   "max": [
+    1.13,
+    -2.07,
+    1.28
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_pod_front_01",
+   "tris": 12,
+   "mesh": "UCX_col_pod_front_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.6,
+    1.2,
+    0.13
+   ],
+   "min": [
+    -0.8,
+    -3.0,
+    2.93
+   ],
+   "max": [
+    0.8,
+    -1.8,
+    3.06
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_rack_rail_01",
+   "tris": 12,
+   "mesh": "UCX_col_rack_rail_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.08,
+    2.4,
+    0.08
+   ],
+   "min": [
+    0.4,
+    1.25,
+    3.62
+   ],
+   "max": [
+    0.48,
+    3.65,
+    3.7
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_roof_back_01",
+   "tris": 12,
+   "mesh": "UCX_col_roof_back_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    1.86,
+    0.24
+   ],
+   "min": [
+    -1.13,
+    2.1,
+    2.69
+   ],
+   "max": [
+    1.13,
+    3.96,
+    2.93
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_roof_front_01",
+   "tris": 12,
+   "mesh": "UCX_col_roof_front_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    5.36,
+    0.24
+   ],
+   "min": [
+    -1.13,
+    -3.96,
+    2.69
+   ],
+   "max": [
+    1.13,
+    1.4,
+    2.93
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_roof_ladder_01",
+   "tris": 12,
+   "mesh": "UCX_col_roof_ladder_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.12,
+    0.5,
+    2.31
+   ],
+   "min": [
+    -1.13,
+    1.5,
+    0.38
+   ],
+   "max": [
+    -1.01,
+    2.0,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_roof_left_01",
+   "tris": 12,
+   "mesh": "UCX_col_roof_left_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.18,
+    0.7,
+    0.24
+   ],
+   "min": [
+    -0.05,
+    1.4,
+    2.69
+   ],
+   "max": [
+    1.13,
+    2.1,
+    2.93
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_roof_right_01",
+   "tris": 12,
+   "mesh": "UCX_col_roof_right_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.38,
+    0.7,
+    0.24
+   ],
+   "min": [
+    -1.13,
+    1.4,
+    2.69
+   ],
+   "max": [
+    -0.75,
+    2.1,
+    2.93
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_seat_00_01",
+   "tris": 12,
+   "mesh": "UCX_col_seat_00_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.5,
+    1.1
+   ],
+   "min": [
+    0.685,
+    -1.5,
+    0.38
+   ],
+   "max": [
+    1.125,
+    -1.0,
+    1.48
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_seat_01_01",
+   "tris": 12,
+   "mesh": "UCX_col_seat_01_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.5,
+    1.1
+   ],
+   "min": [
+    -1.125,
+    -2.25,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    -1.75,
+    1.48
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_seat_02_01",
+   "tris": 12,
+   "mesh": "UCX_col_seat_02_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.5,
+    1.1
+   ],
+   "min": [
+    0.685,
+    -0.95,
+    0.38
+   ],
+   "max": [
+    1.125,
+    -0.45,
+    1.48
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_seat_03_01",
+   "tris": 12,
+   "mesh": "UCX_col_seat_03_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.5,
+    1.1
+   ],
+   "min": [
+    0.685,
+    1.6,
+    0.38
+   ],
+   "max": [
+    1.125,
+    2.1,
+    1.48
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_seat_04_01",
+   "tris": 12,
+   "mesh": "UCX_col_seat_04_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.5,
+    1.1
+   ],
+   "min": [
+    -1.125,
+    2.1,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    2.6,
+    1.48
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_seat_05_01",
+   "tris": 12,
+   "mesh": "UCX_col_seat_05_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.5,
+    1.1
+   ],
+   "min": [
+    -1.125,
+    2.65,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    3.15,
+    1.48
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_seat_06_01",
+   "tris": 12,
+   "mesh": "UCX_col_seat_06_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.5,
+    1.1
+   ],
+   "min": [
+    0.685,
+    3.2,
+    0.38
+   ],
+   "max": [
+    1.125,
+    3.7,
+    1.48
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_seat_07_01",
+   "tris": 12,
+   "mesh": "UCX_col_seat_07_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.5,
+    1.1
+   ],
+   "min": [
+    -1.125,
+    3.2,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    3.7,
+    1.48
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_supervisor_desk_01",
+   "tris": 12,
+   "mesh": "UCX_col_supervisor_desk_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.35,
+    1.05,
+    0.78
+   ],
+   "min": [
+    0.78,
+    2.125,
+    0.38
+   ],
+   "max": [
+    1.13,
+    3.175,
+    1.16
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wall_front_header_01",
+   "tris": 12,
+   "mesh": "UCX_col_wall_front_header_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    0.08,
+    0.24
+   ],
+   "min": [
+    -1.13,
+    -4.04,
+    2.45
+   ],
+   "max": [
+    1.13,
+    -3.96,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wall_front_low_01",
+   "tris": 12,
+   "mesh": "UCX_col_wall_front_low_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    0.08,
+    0.7
+   ],
+   "min": [
+    -1.13,
+    -4.04,
+    0.38
+   ],
+   "max": [
+    1.13,
+    -3.96,
+    1.08
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wall_left_01",
+   "tris": 12,
+   "mesh": "UCX_col_wall_left_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.08,
+    7.92,
+    2.31
+   ],
+   "min": [
+    1.13,
+    -3.96,
+    0.38
+   ],
+   "max": [
+    1.21,
+    3.96,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wall_rear_01",
+   "tris": 12,
+   "mesh": "UCX_col_wall_rear_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    0.08,
+    2.31
+   ],
+   "min": [
+    -1.13,
+    3.96,
+    0.38
+   ],
+   "max": [
+    1.13,
+    4.04,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wall_right_0_01",
+   "tris": 12,
+   "mesh": "UCX_col_wall_right_0_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.08,
+    3.31,
+    2.31
+   ],
+   "min": [
+    -1.21,
+    0.65,
+    0.38
+   ],
+   "max": [
+    -1.13,
+    3.96,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wall_right_1_01",
+   "tris": 12,
+   "mesh": "UCX_col_wall_right_1_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.08,
+    2.1,
+    2.31
+   ],
+   "min": [
+    -1.21,
+    -2.45,
+    0.38
+   ],
+   "max": [
+    -1.13,
+    -0.35,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wall_right_end_01",
+   "tris": 12,
+   "mesh": "UCX_col_wall_right_end_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.08,
+    0.41,
+    2.31
+   ],
+   "min": [
+    -1.21,
+    -3.96,
+    0.38
+   ],
+   "max": [
+    -1.13,
+    -3.55,
+    2.69
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wheel_fl_tyre_01",
+   "tris": 52,
+   "mesh": "UCX_col_wheel_fl_tyre_01",
+   "parent": "wheel_fl_tyre",
+   "origin": [
+    1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "min": [
+    0.89,
+    -1.45,
+    -0.0
+   ],
+   "max": [
+    1.19,
+    -0.65,
+    0.8
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wheel_fr_tyre_01",
+   "tris": 52,
+   "mesh": "UCX_col_wheel_fr_tyre_01",
+   "parent": "wheel_fr_tyre",
+   "origin": [
+    -1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "min": [
+    -1.19,
+    -1.45,
+    -0.0
+   ],
+   "max": [
+    -0.89,
+    -0.65,
+    0.8
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wheel_rl_tyre_01",
+   "tris": 56,
+   "mesh": "UCX_col_wheel_rl_tyre_01",
+   "parent": "wheel_rl_tyre",
+   "origin": [
+    1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "min": [
+    0.89,
+    2.15,
+    -0.0
+   ],
+   "max": [
+    1.19,
+    2.95,
+    0.8
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wheel_rr_tyre_01",
+   "tris": 56,
+   "mesh": "UCX_col_wheel_rr_tyre_01",
+   "parent": "wheel_rr_tyre",
+   "origin": [
+    -1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "min": [
+    -1.19,
+    2.15,
+    -0.0
+   ],
+   "max": [
+    -0.89,
+    2.95,
+    0.8
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wheelbox_front_left_01",
+   "tris": 12,
+   "mesh": "UCX_col_wheelbox_front_left_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.36,
+    1.1,
+    0.76
+   ],
+   "min": [
+    0.77,
+    -1.6,
+    0.38
+   ],
+   "max": [
+    1.13,
+    -0.5,
+    1.14
+   ],
+   "materials": []
+  },
+  {
+   "name": "UCX_wheelbox_rear1_right_01",
+   "tris": 12,
+   "mesh": "UCX_col_wheelbox_rear1_right_01",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.36,
+    0.9,
+    0.48
+   ],
+   "min": [
+    -1.13,
+    2.1,
+    0.38
+   ],
+   "max": [
+    -0.77,
+    3.0,
+    0.86
+   ],
+   "materials": []
+  },
+  {
+   "name": "body_lower",
+   "tris": 1033,
+   "mesh": "body_lower",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.477,
+    8.2,
+    0.966
+   ],
+   "min": [
+    -1.236,
+    -4.1,
+    0.28
+   ],
+   "max": [
+    1.241,
+    4.1,
+    1.246
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "body_lower_LOD1",
+   "tris": 409,
+   "mesh": "body_lower_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.47,
+    8.2,
+    0.966
+   ],
+   "min": [
+    -1.235,
+    -4.1,
+    0.28
+   ],
+   "max": [
+    1.235,
+    4.1,
+    1.246
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "body_lower_LOD2",
+   "tris": 409,
+   "mesh": "body_lower_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.47,
+    8.2,
+    0.966
+   ],
+   "min": [
+    -1.235,
+    -4.1,
+    0.28
+   ],
+   "max": [
+    1.235,
+    4.1,
+    1.246
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "body_stripe",
+   "tris": 72,
+   "mesh": "body_stripe",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.45,
+    8.2,
+    0.12
+   ],
+   "min": [
+    -1.225,
+    -4.1,
+    0.98
+   ],
+   "max": [
+    1.225,
+    4.1,
+    1.1
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "body_stripe_LOD1",
+   "tris": 60,
+   "mesh": "body_stripe_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.45,
+    8.2,
+    0.12
+   ],
+   "min": [
+    -1.225,
+    -4.1,
+    0.98
+   ],
+   "max": [
+    1.225,
+    4.1,
+    1.1
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "body_stripe_LOD2",
+   "tris": 60,
+   "mesh": "body_stripe_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.45,
+    8.2,
+    0.12
+   ],
+   "min": [
+    -1.225,
+    -4.1,
+    0.98
+   ],
+   "max": [
+    1.225,
+    4.1,
+    1.1
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "body_upper",
+   "tris": 1181,
+   "mesh": "body_upper",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.4862,
+    8.2,
+    2.222
+   ],
+   "min": [
+    -1.2492,
+    -4.1,
+    1.1
+   ],
+   "max": [
+    1.237,
+    4.1,
+    3.322
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "body_upper_LOD1",
+   "tris": 652,
+   "mesh": "body_upper_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.4862,
+    8.2,
+    2.222
+   ],
+   "min": [
+    -1.2492,
+    -4.1,
+    1.1
+   ],
+   "max": [
+    1.237,
+    4.1,
+    3.322
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "body_upper_LOD2",
+   "tris": 503,
+   "mesh": "body_upper_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.471,
+    8.2,
+    1.83
+   ],
+   "min": [
+    -1.246,
+    -4.1,
+    1.1
+   ],
+   "max": [
+    1.225,
+    4.1,
+    2.93
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "body_window_band",
+   "tris": 2284,
+   "mesh": "body_window_band",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.51,
+    8.254,
+    1.688
+   ],
+   "min": [
+    -1.255,
+    -4.136,
+    1.042
+   ],
+   "max": [
+    1.255,
+    4.118,
+    2.73
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "body_window_band_LOD1",
+   "tris": 1853,
+   "mesh": "body_window_band_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.51,
+    8.254,
+    1.688
+   ],
+   "min": [
+    -1.255,
+    -4.136,
+    1.042
+   ],
+   "max": [
+    1.255,
+    4.118,
+    2.73
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "body_window_band_LOD2",
+   "tris": 1494,
+   "mesh": "body_window_band_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.51,
+    8.254,
+    1.688
+   ],
+   "min": [
+    -1.255,
+    -4.136,
+    1.042
+   ],
+   "max": [
+    1.255,
+    4.118,
+    2.73
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "bumper_front",
+   "tris": 256,
+   "mesh": "bumper_front",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.3328,
+    0.1995,
+    0.355
+   ],
+   "min": [
+    -1.1664,
+    -4.177,
+    0.3
+   ],
+   "max": [
+    1.1664,
+    -3.9775,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "bumper_front_LOD1",
+   "tris": 92,
+   "mesh": "bumper_front_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.3217,
+    0.1885,
+    0.355
+   ],
+   "min": [
+    -1.1608,
+    -4.166,
+    0.3
+   ],
+   "max": [
+    1.1608,
+    -3.9775,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "bumper_front_LOD2",
+   "tris": 92,
+   "mesh": "bumper_front_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.3217,
+    0.1885,
+    0.355
+   ],
+   "min": [
+    -1.1608,
+    -4.166,
+    0.3
+   ],
+   "max": [
+    1.1608,
+    -3.9775,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "bumper_rear",
+   "tris": 256,
+   "mesh": "bumper_rear",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.3328,
+    0.1995,
+    0.355
+   ],
+   "min": [
+    -1.1664,
+    3.9775,
+    0.3
+   ],
+   "max": [
+    1.1664,
+    4.177,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "bumper_rear_LOD1",
+   "tris": 92,
+   "mesh": "bumper_rear_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.3217,
+    0.1885,
+    0.355
+   ],
+   "min": [
+    -1.1608,
+    3.9775,
+    0.3
+   ],
+   "max": [
+    1.1608,
+    4.166,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "bumper_rear_LOD2",
+   "tris": 92,
+   "mesh": "bumper_rear_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.3217,
+    0.1885,
+    0.355
+   ],
+   "min": [
+    -1.1608,
+    3.9775,
+    0.3
+   ],
+   "max": [
+    1.1608,
+    4.166,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "ceiling_lights",
+   "tris": 334,
+   "mesh": "ceiling_lights",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.05,
+    6.87,
+    0.036
+   ],
+   "min": [
+    -1.0,
+    -3.335,
+    2.657
+   ],
+   "max": [
+    1.05,
+    3.535,
+    2.693
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "ceiling_lights_LOD1",
+   "tris": 228,
+   "mesh": "ceiling_lights_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.05,
+    6.87,
+    0.036
+   ],
+   "min": [
+    -1.0,
+    -3.335,
+    2.657
+   ],
+   "max": [
+    1.05,
+    3.535,
+    2.693
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "control_Conductor",
+   "tris": 394,
+   "mesh": "control_Conductor",
+   "parent": null,
+   "origin": [
+    -0.84,
+    -0.8,
+    1.14
+   ],
+   "size": [
+    0.2128,
+    0.1544,
+    0.2767
+   ],
+   "min": [
+    -0.902,
+    -0.8772,
+    1.1353
+   ],
+   "max": [
+    -0.6892,
+    -0.7228,
+    1.412
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Conductor_LOD1",
+   "tris": 146,
+   "mesh": "control_Conductor_LOD1",
+   "parent": null,
+   "origin": [
+    -0.84,
+    -0.8,
+    1.14
+   ],
+   "size": [
+    0.1926,
+    0.1285,
+    0.278
+   ],
+   "min": [
+    -0.902,
+    -0.8642,
+    1.134
+   ],
+   "max": [
+    -0.7094,
+    -0.7358,
+    1.412
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_DoorOperator",
+   "tris": 452,
+   "mesh": "control_DoorOperator",
+   "parent": null,
+   "origin": [
+    -0.87,
+    1.05,
+    1.38
+   ],
+   "size": [
+    0.1801,
+    0.3625,
+    0.362
+   ],
+   "min": [
+    -0.912,
+    0.8687,
+    1.38
+   ],
+   "max": [
+    -0.7319,
+    1.2313,
+    1.742
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_DoorOperator_LOD1",
+   "tris": 164,
+   "mesh": "control_DoorOperator_LOD1",
+   "parent": null,
+   "origin": [
+    -0.87,
+    1.05,
+    1.38
+   ],
+   "size": [
+    0.1614,
+    0.3386,
+    0.362
+   ],
+   "min": [
+    -0.912,
+    0.8807,
+    1.38
+   ],
+   "max": [
+    -0.7506,
+    1.2193,
+    1.742
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Driver",
+   "tris": 838,
+   "mesh": "control_Driver",
+   "parent": null,
+   "origin": [
+    0.625,
+    -3.24,
+    1.2
+   ],
+   "size": [
+    0.642,
+    0.5145,
+    0.4178
+   ],
+   "min": [
+    0.304,
+    -3.4973,
+    0.9911
+   ],
+   "max": [
+    0.946,
+    -2.9827,
+    1.4089
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Driver_LOD1",
+   "tris": 324,
+   "mesh": "control_Driver_LOD1",
+   "parent": null,
+   "origin": [
+    0.625,
+    -3.24,
+    1.2
+   ],
+   "size": [
+    0.6327,
+    0.5022,
+    0.3975
+   ],
+   "min": [
+    0.304,
+    -3.4911,
+    1.0038
+   ],
+   "max": [
+    0.9367,
+    -2.9889,
+    1.4013
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Entertainer",
+   "tris": 277,
+   "mesh": "control_Entertainer",
+   "parent": null,
+   "origin": [
+    0.83,
+    0.15,
+    1.38
+   ],
+   "size": [
+    0.2077,
+    0.1346,
+    0.2765
+   ],
+   "min": [
+    0.6823,
+    0.0827,
+    1.38
+   ],
+   "max": [
+    0.89,
+    0.2173,
+    1.6565
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Entertainer_LOD1",
+   "tris": 103,
+   "mesh": "control_Entertainer_LOD1",
+   "parent": null,
+   "origin": [
+    0.83,
+    0.15,
+    1.38
+   ],
+   "size": [
+    0.1985,
+    0.12,
+    0.2765
+   ],
+   "min": [
+    0.6915,
+    0.09,
+    1.38
+   ],
+   "max": [
+    0.89,
+    0.21,
+    1.6565
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Mechanic",
+   "tris": 340,
+   "mesh": "control_Mechanic",
+   "parent": null,
+   "origin": [
+    0.0,
+    3.71,
+    1.4
+   ],
+   "size": [
+    0.43,
+    0.098,
+    0.4235
+   ],
+   "min": [
+    -0.215,
+    3.622,
+    1.1883
+   ],
+   "max": [
+    0.215,
+    3.72,
+    1.6117
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Mechanic_LOD1",
+   "tris": 119,
+   "mesh": "control_Mechanic_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    3.71,
+    1.4
+   ],
+   "size": [
+    0.417,
+    0.098,
+    0.4235
+   ],
+   "min": [
+    -0.215,
+    3.622,
+    1.1883
+   ],
+   "max": [
+    0.202,
+    3.72,
+    1.6117
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Navigator",
+   "tris": 480,
+   "mesh": "control_Navigator",
+   "parent": null,
+   "origin": [
+    0.505,
+    -2.12,
+    1.28
+   ],
+   "size": [
+    0.15,
+    0.1833,
+    0.2511
+   ],
+   "min": [
+    0.43,
+    -2.172,
+    1.28
+   ],
+   "max": [
+    0.58,
+    -1.9887,
+    1.5311
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "control_Navigator_LOD1",
+   "tris": 154,
+   "mesh": "control_Navigator_LOD1",
+   "parent": null,
+   "origin": [
+    0.505,
+    -2.12,
+    1.28
+   ],
+   "size": [
+    0.15,
+    0.1724,
+    0.253
+   ],
+   "min": [
+    0.43,
+    -2.172,
+    1.28
+   ],
+   "max": [
+    0.58,
+    -1.9996,
+    1.533
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "control_RoofOperator",
+   "tris": 444,
+   "mesh": "control_RoofOperator",
+   "parent": null,
+   "origin": [
+    -1.01,
+    1.75,
+    1.4
+   ],
+   "size": [
+    0.3015,
+    0.585,
+    0.313
+   ],
+   "min": [
+    -1.1125,
+    1.4575,
+    1.197
+   ],
+   "max": [
+    -0.811,
+    2.0425,
+    1.51
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_RoofOperator_LOD1",
+   "tris": 165,
+   "mesh": "control_RoofOperator_LOD1",
+   "parent": null,
+   "origin": [
+    -1.01,
+    1.75,
+    1.4
+   ],
+   "size": [
+    0.3015,
+    0.585,
+    0.313
+   ],
+   "min": [
+    -1.1125,
+    1.4575,
+    1.197
+   ],
+   "max": [
+    -0.811,
+    2.0425,
+    1.51
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Supervisor",
+   "tris": 232,
+   "mesh": "control_Supervisor",
+   "parent": null,
+   "origin": [
+    0.83,
+    2.65,
+    1.16
+   ],
+   "size": [
+    0.1372,
+    0.15,
+    0.261
+   ],
+   "min": [
+    0.76,
+    2.575,
+    1.172
+   ],
+   "max": [
+    0.8972,
+    2.725,
+    1.433
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "control_Supervisor_LOD1",
+   "tris": 89,
+   "mesh": "control_Supervisor_LOD1",
+   "parent": null,
+   "origin": [
+    0.83,
+    2.65,
+    1.16
+   ],
+   "size": [
+    0.13,
+    0.15,
+    0.261
+   ],
+   "min": [
+    0.765,
+    2.575,
+    1.172
+   ],
+   "max": [
+    0.895,
+    2.725,
+    1.433
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "dashboard",
+   "tris": 1858,
+   "mesh": "dashboard",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.095,
+    0.594,
+    0.9441
+   ],
+   "min": [
+    -0.995,
+    -3.93,
+    0.38
+   ],
+   "max": [
+    1.1,
+    -3.336,
+    1.3241
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "dashboard_LOD1",
+   "tris": 684,
+   "mesh": "dashboard_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.095,
+    0.5901,
+    0.9478
+   ],
+   "min": [
+    -0.995,
+    -3.93,
+    0.38
+   ],
+   "max": [
+    1.1,
+    -3.3399,
+    1.3278
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "destination_sign_front",
+   "tris": 166,
+   "mesh": "destination_sign_front",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.72,
+    0.0825,
+    0.245
+   ],
+   "min": [
+    -0.86,
+    -4.11,
+    2.4695
+   ],
+   "max": [
+    0.86,
+    -4.0275,
+    2.7145
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "destination_sign_front_LOD1",
+   "tris": 166,
+   "mesh": "destination_sign_front_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.72,
+    0.0825,
+    0.245
+   ],
+   "min": [
+    -0.86,
+    -4.11,
+    2.4695
+   ],
+   "max": [
+    0.86,
+    -4.0275,
+    2.7145
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "destination_sign_front_LOD2",
+   "tris": 134,
+   "mesh": "destination_sign_front_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.72,
+    0.0825,
+    0.245
+   ],
+   "min": [
+    -0.86,
+    -4.11,
+    2.4695
+   ],
+   "max": [
+    0.86,
+    -4.0275,
+    2.7145
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "door_front_leaf_a",
+   "tris": 476,
+   "mesh": "door_front_leaf_a",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -3.55,
+    0.38
+   ],
+   "size": [
+    0.124,
+    0.547,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -3.548,
+    0.4
+   ],
+   "max": [
+    -1.104,
+    -3.001,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_front_leaf_a_LOD1",
+   "tris": 337,
+   "mesh": "door_front_leaf_a_LOD1",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -3.55,
+    0.38
+   ],
+   "size": [
+    0.1171,
+    0.547,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -3.548,
+    0.4
+   ],
+   "max": [
+    -1.1109,
+    -3.001,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_front_leaf_a_LOD2",
+   "tris": 212,
+   "mesh": "door_front_leaf_a_LOD2",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -3.55,
+    0.38
+   ],
+   "size": [
+    0.1158,
+    0.544,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -3.547,
+    0.4
+   ],
+   "max": [
+    -1.1122,
+    -3.003,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_front_leaf_b",
+   "tris": 476,
+   "mesh": "door_front_leaf_b",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -2.45,
+    0.38
+   ],
+   "size": [
+    0.124,
+    0.547,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -2.999,
+    0.4
+   ],
+   "max": [
+    -1.104,
+    -2.452,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_front_leaf_b_LOD1",
+   "tris": 337,
+   "mesh": "door_front_leaf_b_LOD1",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -2.45,
+    0.38
+   ],
+   "size": [
+    0.1171,
+    0.547,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -2.999,
+    0.4
+   ],
+   "max": [
+    -1.1109,
+    -2.452,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_front_leaf_b_LOD2",
+   "tris": 212,
+   "mesh": "door_front_leaf_b_LOD2",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -2.45,
+    0.38
+   ],
+   "size": [
+    0.1158,
+    0.544,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -2.997,
+    0.4
+   ],
+   "max": [
+    -1.1122,
+    -2.453,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_middle_leaf_a",
+   "tris": 476,
+   "mesh": "door_middle_leaf_a",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -0.35,
+    0.38
+   ],
+   "size": [
+    0.124,
+    0.497,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -0.348,
+    0.4
+   ],
+   "max": [
+    -1.104,
+    0.149,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_middle_leaf_a_LOD1",
+   "tris": 337,
+   "mesh": "door_middle_leaf_a_LOD1",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -0.35,
+    0.38
+   ],
+   "size": [
+    0.1171,
+    0.497,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -0.348,
+    0.4
+   ],
+   "max": [
+    -1.1109,
+    0.149,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_middle_leaf_a_LOD2",
+   "tris": 212,
+   "mesh": "door_middle_leaf_a_LOD2",
+   "parent": null,
+   "origin": [
+    -1.185,
+    -0.35,
+    0.38
+   ],
+   "size": [
+    0.1158,
+    0.494,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    -0.347,
+    0.4
+   ],
+   "max": [
+    -1.1122,
+    0.147,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_middle_leaf_b",
+   "tris": 476,
+   "mesh": "door_middle_leaf_b",
+   "parent": null,
+   "origin": [
+    -1.185,
+    0.65,
+    0.38
+   ],
+   "size": [
+    0.124,
+    0.497,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    0.151,
+    0.4
+   ],
+   "max": [
+    -1.104,
+    0.648,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_middle_leaf_b_LOD1",
+   "tris": 337,
+   "mesh": "door_middle_leaf_b_LOD1",
+   "parent": null,
+   "origin": [
+    -1.185,
+    0.65,
+    0.38
+   ],
+   "size": [
+    0.1171,
+    0.497,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    0.151,
+    0.4
+   ],
+   "max": [
+    -1.1109,
+    0.648,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_middle_leaf_b_LOD2",
+   "tris": 212,
+   "mesh": "door_middle_leaf_b_LOD2",
+   "parent": null,
+   "origin": [
+    -1.185,
+    0.65,
+    0.38
+   ],
+   "size": [
+    0.1158,
+    0.494,
+    2.06
+   ],
+   "min": [
+    -1.228,
+    0.153,
+    0.4
+   ],
+   "max": [
+    -1.1122,
+    0.647,
+    2.46
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "door_pedestal",
+   "tris": 492,
+   "mesh": "door_pedestal",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.373,
+    0.45,
+    1.0045
+   ],
+   "min": [
+    -1.13,
+    0.825,
+    0.38
+   ],
+   "max": [
+    -0.757,
+    1.275,
+    1.3845
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "door_pedestal_LOD1",
+   "tris": 218,
+   "mesh": "door_pedestal_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.373,
+    0.45,
+    1.0045
+   ],
+   "min": [
+    -1.13,
+    0.825,
+    0.38
+   ],
+   "max": [
+    -0.757,
+    1.275,
+    1.3845
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "door_sill_marks",
+   "tris": 54,
+   "mesh": "door_sill_marks",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05,
+    4.32,
+    0.0082
+   ],
+   "min": [
+    -1.105,
+    -3.67,
+    0.378
+   ],
+   "max": [
+    -1.055,
+    0.65,
+    0.3862
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "door_sill_marks_LOD1",
+   "tris": 24,
+   "mesh": "door_sill_marks_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05,
+    4.2,
+    0.008
+   ],
+   "min": [
+    -1.105,
+    -3.55,
+    0.378
+   ],
+   "max": [
+    -1.055,
+    0.65,
+    0.386
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "driver_partition",
+   "tris": 416,
+   "mesh": "driver_partition",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.688,
+    0.09,
+    1.78
+   ],
+   "min": [
+    0.445,
+    -2.265,
+    0.38
+   ],
+   "max": [
+    1.133,
+    -2.175,
+    2.16
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "driver_partition_LOD1",
+   "tris": 280,
+   "mesh": "driver_partition_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.688,
+    0.0856,
+    1.78
+   ],
+   "min": [
+    0.445,
+    -2.2628,
+    0.38
+   ],
+   "max": [
+    1.133,
+    -2.1772,
+    2.16
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "driver_pedals",
+   "tris": 210,
+   "mesh": "driver_pedals",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.62,
+    0.3,
+    0.1592
+   ],
+   "min": [
+    0.295,
+    -3.64,
+    0.38
+   ],
+   "max": [
+    0.915,
+    -3.34,
+    0.5392
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "driver_pedals_LOD1",
+   "tris": 60,
+   "mesh": "driver_pedals_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.62,
+    0.3,
+    0.1654
+   ],
+   "min": [
+    0.295,
+    -3.64,
+    0.38
+   ],
+   "max": [
+    0.915,
+    -3.34,
+    0.5454
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "driver_seat",
+   "tris": 1025,
+   "mesh": "driver_seat",
+   "parent": null,
+   "origin": [
+    0.625,
+    -2.7,
+    0.38
+   ],
+   "size": [
+    0.592,
+    0.6429,
+    1.2586
+   ],
+   "min": [
+    0.352,
+    -2.945,
+    0.38
+   ],
+   "max": [
+    0.944,
+    -2.3021,
+    1.6386
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "driver_seat_LOD1",
+   "tris": 391,
+   "mesh": "driver_seat_LOD1",
+   "parent": null,
+   "origin": [
+    0.625,
+    -2.7,
+    0.38
+   ],
+   "size": [
+    0.5882,
+    0.6478,
+    1.2635
+   ],
+   "min": [
+    0.3558,
+    -2.945,
+    0.38
+   ],
+   "max": [
+    0.944,
+    -2.2972,
+    1.6435
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "entertainer_console",
+   "tris": 1438,
+   "mesh": "entertainer_console",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.404,
+    1.1,
+    1.03
+   ],
+   "min": [
+    0.726,
+    -0.4,
+    0.38
+   ],
+   "max": [
+    1.13,
+    0.7,
+    1.41
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "entertainer_console_LOD1",
+   "tris": 616,
+   "mesh": "entertainer_console_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.3976,
+    1.1,
+    1.03
+   ],
+   "min": [
+    0.7324,
+    -0.4,
+    0.38
+   ],
+   "max": [
+    1.13,
+    0.7,
+    1.41
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "fare_box",
+   "tris": 422,
+   "mesh": "fare_box",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.355,
+    0.695,
+    0.256
+   ],
+   "min": [
+    -1.105,
+    -1.155,
+    1.14
+   ],
+   "max": [
+    -0.75,
+    -0.46,
+    1.396
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "fare_box_LOD1",
+   "tris": 142,
+   "mesh": "fare_box_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.355,
+    0.695,
+    0.256
+   ],
+   "min": [
+    -1.105,
+    -1.155,
+    1.14
+   ],
+   "max": [
+    -0.75,
+    -0.46,
+    1.396
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "floor",
+   "tris": 662,
+   "mesh": "floor",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.34,
+    7.92,
+    0.0465
+   ],
+   "min": [
+    -1.21,
+    -3.96,
+    0.34
+   ],
+   "max": [
+    1.13,
+    3.96,
+    0.3865
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "floor_LOD1",
+   "tris": 166,
+   "mesh": "floor_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.34,
+    7.92,
+    0.04
+   ],
+   "min": [
+    -1.21,
+    -3.96,
+    0.34
+   ],
+   "max": [
+    1.13,
+    3.96,
+    0.38
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "front_grille",
+   "tris": 96,
+   "mesh": "front_grille",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.9,
+    0.0445,
+    0.18
+   ],
+   "min": [
+    -0.45,
+    -4.1335,
+    0.75
+   ],
+   "max": [
+    0.45,
+    -4.089,
+    0.93
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "front_grille_LOD1",
+   "tris": 80,
+   "mesh": "front_grille_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.9,
+    0.0445,
+    0.18
+   ],
+   "min": [
+    -0.45,
+    -4.1335,
+    0.75
+   ],
+   "max": [
+    0.45,
+    -4.089,
+    0.93
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "front_grille_LOD2",
+   "tris": 12,
+   "mesh": "front_grille_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.9,
+    0.03,
+    0.18
+   ],
+   "min": [
+    -0.45,
+    -4.119,
+    0.75
+   ],
+   "max": [
+    0.45,
+    -4.089,
+    0.93
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "glass_rear",
+   "tris": 12,
+   "mesh": "glass_rear",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.62,
+    0.012,
+    0.48
+   ],
+   "min": [
+    -0.81,
+    4.044,
+    1.98
+   ],
+   "max": [
+    0.81,
+    4.056,
+    2.46
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_rear_LOD1",
+   "tris": 12,
+   "mesh": "glass_rear_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.62,
+    0.012,
+    0.48
+   ],
+   "min": [
+    -0.81,
+    4.044,
+    1.98
+   ],
+   "max": [
+    0.81,
+    4.056,
+    2.46
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_rear_LOD2",
+   "tris": 12,
+   "mesh": "glass_rear_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.62,
+    0.012,
+    0.48
+   ],
+   "min": [
+    -0.81,
+    4.044,
+    1.98
+   ],
+   "max": [
+    0.81,
+    4.056,
+    2.46
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_side_left",
+   "tris": 72,
+   "mesh": "glass_side_left",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.012,
+    7.19,
+    1.14
+   ],
+   "min": [
+    1.174,
+    -3.47,
+    1.23
+   ],
+   "max": [
+    1.186,
+    3.72,
+    2.37
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_side_left_LOD1",
+   "tris": 72,
+   "mesh": "glass_side_left_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.012,
+    7.19,
+    1.14
+   ],
+   "min": [
+    1.174,
+    -3.47,
+    1.23
+   ],
+   "max": [
+    1.186,
+    3.72,
+    2.37
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_side_left_LOD2",
+   "tris": 72,
+   "mesh": "glass_side_left_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.012,
+    7.19,
+    1.14
+   ],
+   "min": [
+    1.174,
+    -3.47,
+    1.23
+   ],
+   "max": [
+    1.186,
+    3.72,
+    2.37
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_side_right",
+   "tris": 60,
+   "mesh": "glass_side_right",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.012,
+    6.09,
+    1.14
+   ],
+   "min": [
+    -1.186,
+    -2.37,
+    1.23
+   ],
+   "max": [
+    -1.174,
+    3.72,
+    2.37
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_side_right_LOD1",
+   "tris": 60,
+   "mesh": "glass_side_right_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.012,
+    6.09,
+    1.14
+   ],
+   "min": [
+    -1.186,
+    -2.37,
+    1.23
+   ],
+   "max": [
+    -1.174,
+    3.72,
+    2.37
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_side_right_LOD2",
+   "tris": 60,
+   "mesh": "glass_side_right_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.012,
+    6.09,
+    1.14
+   ],
+   "min": [
+    -1.186,
+    -2.37,
+    1.23
+   ],
+   "max": [
+    -1.174,
+    3.72,
+    2.37
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_windscreen",
+   "tris": 20,
+   "mesh": "glass_windscreen",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.0548,
+    0.0552,
+    1.37
+   ],
+   "min": [
+    -1.0274,
+    -4.056,
+    1.09
+   ],
+   "max": [
+    1.0274,
+    -4.0008,
+    2.46
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_windscreen_LOD1",
+   "tris": 12,
+   "mesh": "glass_windscreen_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.0548,
+    0.0552,
+    1.37
+   ],
+   "min": [
+    -1.0274,
+    -4.056,
+    1.09
+   ],
+   "max": [
+    1.0274,
+    -4.0008,
+    2.46
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "glass_windscreen_LOD2",
+   "tris": 12,
+   "mesh": "glass_windscreen_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.0548,
+    0.0552,
+    1.37
+   ],
+   "min": [
+    -1.0274,
+    -4.056,
+    1.09
+   ],
+   "max": [
+    1.0274,
+    -4.0008,
+    2.46
+   ],
+   "materials": [
+    "tt_glass"
+   ]
+  },
+  {
+   "name": "grab_rails",
+   "tris": 1188,
+   "mesh": "grab_rails",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.613,
+    6.643,
+    2.31
+   ],
+   "min": [
+    -1.118,
+    -3.648,
+    0.38
+   ],
+   "max": [
+    0.495,
+    2.995,
+    2.69
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "grab_rails_LOD1",
+   "tris": 695,
+   "mesh": "grab_rails_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.6044,
+    6.6384,
+    2.31
+   ],
+   "min": [
+    -1.118,
+    -3.6457,
+    0.38
+   ],
+   "max": [
+    0.4864,
+    2.9928,
+    2.69
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "headlight_left",
+   "tris": 358,
+   "mesh": "headlight_left",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.464,
+    0.074,
+    0.266
+   ],
+   "min": [
+    0.498,
+    -4.149,
+    0.707
+   ],
+   "max": [
+    0.962,
+    -4.075,
+    0.973
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "headlight_left_LOD1",
+   "tris": 190,
+   "mesh": "headlight_left_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.464,
+    0.074,
+    0.266
+   ],
+   "min": [
+    0.498,
+    -4.149,
+    0.707
+   ],
+   "max": [
+    0.962,
+    -4.075,
+    0.973
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "headlight_left_LOD2",
+   "tris": 100,
+   "mesh": "headlight_left_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.42,
+    0.074,
+    0.22
+   ],
+   "min": [
+    0.52,
+    -4.149,
+    0.73
+   ],
+   "max": [
+    0.94,
+    -4.075,
+    0.95
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "headlight_right",
+   "tris": 358,
+   "mesh": "headlight_right",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.464,
+    0.074,
+    0.266
+   ],
+   "min": [
+    -0.962,
+    -4.149,
+    0.707
+   ],
+   "max": [
+    -0.498,
+    -4.075,
+    0.973
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "headlight_right_LOD1",
+   "tris": 190,
+   "mesh": "headlight_right_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.464,
+    0.074,
+    0.266
+   ],
+   "min": [
+    -0.962,
+    -4.149,
+    0.707
+   ],
+   "max": [
+    -0.498,
+    -4.075,
+    0.973
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "headlight_right_LOD2",
+   "tris": 100,
+   "mesh": "headlight_right_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.42,
+    0.074,
+    0.22
+   ],
+   "min": [
+    -0.94,
+    -4.149,
+    0.73
+   ],
+   "max": [
+    -0.52,
+    -4.075,
+    0.95
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "interior_lining",
+   "tris": 1584,
+   "mesh": "interior_lining",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.267,
+    7.92,
+    2.55
+   ],
+   "min": [
+    -1.1335,
+    -3.96,
+    0.38
+   ],
+   "max": [
+    1.1335,
+    3.96,
+    2.93
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "interior_lining_LOD1",
+   "tris": 1084,
+   "mesh": "interior_lining_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    7.92,
+    2.55
+   ],
+   "min": [
+    -1.13,
+    -3.96,
+    0.38
+   ],
+   "max": [
+    1.13,
+    3.96,
+    2.93
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "mechanic_panel",
+   "tris": 1386,
+   "mesh": "mechanic_panel",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.0,
+    0.3174,
+    1.525
+   ],
+   "min": [
+    -1.0,
+    3.6426,
+    0.38
+   ],
+   "max": [
+    1.0,
+    3.96,
+    1.905
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "mechanic_panel_LOD1",
+   "tris": 613,
+   "mesh": "mechanic_panel_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.0,
+    0.3174,
+    1.525
+   ],
+   "min": [
+    -1.0,
+    3.6426,
+    0.38
+   ],
+   "max": [
+    1.0,
+    3.96,
+    1.905
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "mirror_left",
+   "tris": 706,
+   "mesh": "mirror_left",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.3609,
+    0.631,
+    1.0
+   ],
+   "min": [
+    1.1141,
+    -4.376,
+    1.675
+   ],
+   "max": [
+    1.475,
+    -3.745,
+    2.675
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "mirror_left_LOD1",
+   "tris": 232,
+   "mesh": "mirror_left_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.3609,
+    0.6283,
+    0.9881
+   ],
+   "min": [
+    1.1141,
+    -4.376,
+    1.6787
+   ],
+   "max": [
+    1.475,
+    -3.7477,
+    2.6668
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "mirror_left_LOD2",
+   "tris": 112,
+   "mesh": "mirror_left_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.3609,
+    0.6283,
+    0.7968
+   ],
+   "min": [
+    1.1141,
+    -4.376,
+    1.87
+   ],
+   "max": [
+    1.475,
+    -3.7477,
+    2.6668
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "mirror_right",
+   "tris": 706,
+   "mesh": "mirror_right",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.3609,
+    0.631,
+    1.0
+   ],
+   "min": [
+    -1.475,
+    -4.376,
+    1.675
+   ],
+   "max": [
+    -1.1141,
+    -3.745,
+    2.675
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "mirror_right_LOD1",
+   "tris": 232,
+   "mesh": "mirror_right_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.3609,
+    0.6283,
+    0.9881
+   ],
+   "min": [
+    -1.475,
+    -4.376,
+    1.6787
+   ],
+   "max": [
+    -1.1141,
+    -3.7477,
+    2.6668
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "mirror_right_LOD2",
+   "tris": 112,
+   "mesh": "mirror_right_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.3609,
+    0.6283,
+    0.7968
+   ],
+   "min": [
+    -1.475,
+    -4.376,
+    1.87
+   ],
+   "max": [
+    -1.1141,
+    -3.7477,
+    2.6668
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "navigator_desk",
+   "tris": 364,
+   "mesh": "navigator_desk",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.668,
+    0.13,
+    0.2222
+   ],
+   "min": [
+    0.49,
+    -2.2,
+    1.08
+   ],
+   "max": [
+    1.158,
+    -2.07,
+    1.3022
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "navigator_desk_LOD1",
+   "tris": 124,
+   "mesh": "navigator_desk_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.6627,
+    0.13,
+    0.2246
+   ],
+   "min": [
+    0.49,
+    -2.2,
+    1.08
+   ],
+   "max": [
+    1.1527,
+    -2.07,
+    1.3046
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "number_plate_front",
+   "tris": 32,
+   "mesh": "number_plate_front",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.52,
+    0.014,
+    0.12
+   ],
+   "min": [
+    -0.26,
+    -4.191,
+    0.44
+   ],
+   "max": [
+    0.26,
+    -4.177,
+    0.56
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "number_plate_front_LOD1",
+   "tris": 12,
+   "mesh": "number_plate_front_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.52,
+    0.012,
+    0.12
+   ],
+   "min": [
+    -0.26,
+    -4.189,
+    0.44
+   ],
+   "max": [
+    0.26,
+    -4.177,
+    0.56
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "number_plate_front_LOD2",
+   "tris": 12,
+   "mesh": "number_plate_front_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.52,
+    0.012,
+    0.12
+   ],
+   "min": [
+    -0.26,
+    -4.189,
+    0.44
+   ],
+   "max": [
+    0.26,
+    -4.177,
+    0.56
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "number_plate_rear",
+   "tris": 32,
+   "mesh": "number_plate_rear",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.52,
+    0.014,
+    0.12
+   ],
+   "min": [
+    -0.26,
+    4.177,
+    0.44
+   ],
+   "max": [
+    0.26,
+    4.191,
+    0.56
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "number_plate_rear_LOD1",
+   "tris": 12,
+   "mesh": "number_plate_rear_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.52,
+    0.012,
+    0.12
+   ],
+   "min": [
+    -0.26,
+    4.177,
+    0.44
+   ],
+   "max": [
+    0.26,
+    4.189,
+    0.56
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "number_plate_rear_LOD2",
+   "tris": 12,
+   "mesh": "number_plate_rear_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.52,
+    0.012,
+    0.12
+   ],
+   "min": [
+    -0.26,
+    4.177,
+    0.44
+   ],
+   "max": [
+    0.26,
+    4.189,
+    0.56
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "ramp_middle",
+   "tris": 118,
+   "mesh": "ramp_middle",
+   "parent": null,
+   "origin": [
+    -1.12,
+    0.15,
+    0.38
+   ],
+   "size": [
+    0.46,
+    0.8,
+    0.037
+   ],
+   "min": [
+    -1.11,
+    -0.25,
+    0.345
+   ],
+   "max": [
+    -0.65,
+    0.55,
+    0.382
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "ramp_middle_LOD1",
+   "tris": 22,
+   "mesh": "ramp_middle_LOD1",
+   "parent": null,
+   "origin": [
+    -1.12,
+    0.15,
+    0.38
+   ],
+   "size": [
+    0.46,
+    0.8,
+    0.037
+   ],
+   "min": [
+    -1.11,
+    -0.25,
+    0.345
+   ],
+   "max": [
+    -0.65,
+    0.55,
+    0.382
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "ramp_middle_LOD2",
+   "tris": 22,
+   "mesh": "ramp_middle_LOD1",
+   "parent": null,
+   "origin": [
+    -1.12,
+    0.15,
+    0.38
+   ],
+   "size": [
+    0.46,
+    0.8,
+    0.037
+   ],
+   "min": [
+    -1.11,
+    -0.25,
+    0.345
+   ],
+   "max": [
+    -0.65,
+    0.55,
+    0.382
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "rear_engine_grille",
+   "tris": 136,
+   "mesh": "rear_engine_grille",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.3,
+    0.0315,
+    0.4
+   ],
+   "min": [
+    -0.65,
+    4.094,
+    0.78
+   ],
+   "max": [
+    0.65,
+    4.1255,
+    1.18
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "rear_engine_grille_LOD1",
+   "tris": 72,
+   "mesh": "rear_engine_grille_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.3,
+    0.0315,
+    0.4
+   ],
+   "min": [
+    -0.65,
+    4.094,
+    0.78
+   ],
+   "max": [
+    0.65,
+    4.1255,
+    1.18
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "rear_engine_grille_LOD2",
+   "tris": 72,
+   "mesh": "rear_engine_grille_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.3,
+    0.0315,
+    0.4
+   ],
+   "min": [
+    -0.65,
+    4.094,
+    0.78
+   ],
+   "max": [
+    0.65,
+    4.1255,
+    1.18
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_access_ladder",
+   "tris": 336,
+   "mesh": "roof_access_ladder",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.106,
+    0.592,
+    2.329
+   ],
+   "min": [
+    -1.13,
+    1.454,
+    0.38
+   ],
+   "max": [
+    -1.024,
+    2.046,
+    2.709
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_access_ladder_LOD1",
+   "tris": 208,
+   "mesh": "roof_access_ladder_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0972,
+    0.5875,
+    2.324
+   ],
+   "min": [
+    -1.13,
+    1.4563,
+    0.38
+   ],
+   "max": [
+    -1.0328,
+    2.0437,
+    2.704
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_1",
+   "tris": 208,
+   "mesh": "roof_bag_1",
+   "parent": null,
+   "origin": [
+    0.775,
+    3.31,
+    2.98
+   ],
+   "size": [
+    0.5295,
+    0.3575,
+    0.357
+   ],
+   "min": [
+    0.5015,
+    3.1312,
+    2.974
+   ],
+   "max": [
+    1.031,
+    3.4887,
+    3.331
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_1_LOD1",
+   "tris": 12,
+   "mesh": "roof_bag_1_LOD1",
+   "parent": null,
+   "origin": [
+    0.775,
+    3.31,
+    2.98
+   ],
+   "size": [
+    0.5,
+    0.3575,
+    0.3
+   ],
+   "min": [
+    0.525,
+    3.1312,
+    2.98
+   ],
+   "max": [
+    1.025,
+    3.4887,
+    3.28
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_1_LOD2",
+   "tris": 12,
+   "mesh": "roof_bag_1_LOD2",
+   "parent": null,
+   "origin": [
+    0.775,
+    3.31,
+    2.98
+   ],
+   "size": [
+    0.5,
+    0.3575,
+    0.3
+   ],
+   "min": [
+    0.525,
+    3.1312,
+    2.98
+   ],
+   "max": [
+    1.025,
+    3.4887,
+    3.28
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_2",
+   "tris": 208,
+   "mesh": "roof_bag_2",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.88,
+    2.98
+   ],
+   "size": [
+    0.4895,
+    0.26,
+    0.437
+   ],
+   "min": [
+    0.5215,
+    2.75,
+    2.974
+   ],
+   "max": [
+    1.011,
+    3.01,
+    3.411
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_2_LOD1",
+   "tris": 12,
+   "mesh": "roof_bag_2_LOD1",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.88,
+    2.98
+   ],
+   "size": [
+    0.46,
+    0.26,
+    0.38
+   ],
+   "min": [
+    0.545,
+    2.75,
+    2.98
+   ],
+   "max": [
+    1.005,
+    3.01,
+    3.36
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_2_LOD2",
+   "tris": 12,
+   "mesh": "roof_bag_2_LOD2",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.88,
+    2.98
+   ],
+   "size": [
+    0.46,
+    0.26,
+    0.38
+   ],
+   "min": [
+    0.545,
+    2.75,
+    2.98
+   ],
+   "max": [
+    1.005,
+    3.01,
+    3.36
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_3",
+   "tris": 208,
+   "mesh": "roof_bag_3",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.45,
+    2.98
+   ],
+   "size": [
+    0.5495,
+    0.403,
+    0.297
+   ],
+   "min": [
+    0.4915,
+    2.2485,
+    2.974
+   ],
+   "max": [
+    1.041,
+    2.6515,
+    3.271
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_3_LOD1",
+   "tris": 12,
+   "mesh": "roof_bag_3_LOD1",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.45,
+    2.98
+   ],
+   "size": [
+    0.52,
+    0.403,
+    0.24
+   ],
+   "min": [
+    0.515,
+    2.2485,
+    2.98
+   ],
+   "max": [
+    1.035,
+    2.6515,
+    3.22
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_3_LOD2",
+   "tris": 12,
+   "mesh": "roof_bag_3_LOD2",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.45,
+    2.98
+   ],
+   "size": [
+    0.52,
+    0.403,
+    0.24
+   ],
+   "min": [
+    0.515,
+    2.2485,
+    2.98
+   ],
+   "max": [
+    1.035,
+    2.6515,
+    3.22
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_4",
+   "tris": 208,
+   "mesh": "roof_bag_4",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.02,
+    2.98
+   ],
+   "size": [
+    0.4695,
+    0.2925,
+    0.397
+   ],
+   "min": [
+    0.5315,
+    1.8737,
+    2.974
+   ],
+   "max": [
+    1.001,
+    2.1662,
+    3.371
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_4_LOD1",
+   "tris": 12,
+   "mesh": "roof_bag_4_LOD1",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.02,
+    2.98
+   ],
+   "size": [
+    0.44,
+    0.2925,
+    0.34
+   ],
+   "min": [
+    0.555,
+    1.8737,
+    2.98
+   ],
+   "max": [
+    0.995,
+    2.1662,
+    3.32
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_4_LOD2",
+   "tris": 12,
+   "mesh": "roof_bag_4_LOD2",
+   "parent": null,
+   "origin": [
+    0.775,
+    2.02,
+    2.98
+   ],
+   "size": [
+    0.44,
+    0.2925,
+    0.34
+   ],
+   "min": [
+    0.555,
+    1.8737,
+    2.98
+   ],
+   "max": [
+    0.995,
+    2.1662,
+    3.32
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_5",
+   "tris": 208,
+   "mesh": "roof_bag_5",
+   "parent": null,
+   "origin": [
+    0.775,
+    1.59,
+    2.98
+   ],
+   "size": [
+    0.5095,
+    0.325,
+    0.337
+   ],
+   "min": [
+    0.5115,
+    1.4275,
+    2.974
+   ],
+   "max": [
+    1.021,
+    1.7525,
+    3.311
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_5_LOD1",
+   "tris": 12,
+   "mesh": "roof_bag_5_LOD1",
+   "parent": null,
+   "origin": [
+    0.775,
+    1.59,
+    2.98
+   ],
+   "size": [
+    0.48,
+    0.325,
+    0.28
+   ],
+   "min": [
+    0.535,
+    1.4275,
+    2.98
+   ],
+   "max": [
+    1.015,
+    1.7525,
+    3.26
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_bag_5_LOD2",
+   "tris": 12,
+   "mesh": "roof_bag_5_LOD2",
+   "parent": null,
+   "origin": [
+    0.775,
+    1.59,
+    2.98
+   ],
+   "size": [
+    0.48,
+    0.325,
+    0.28
+   ],
+   "min": [
+    0.535,
+    1.4275,
+    2.98
+   ],
+   "max": [
+    1.015,
+    1.7525,
+    3.26
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_guard_rails",
+   "tris": 452,
+   "mesh": "roof_guard_rails",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.32,
+    1.95,
+    1.025
+   ],
+   "min": [
+    -0.835,
+    1.285,
+    2.93
+   ],
+   "max": [
+    0.485,
+    3.235,
+    3.955
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_guard_rails_LOD1",
+   "tris": 188,
+   "mesh": "roof_guard_rails_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.3076,
+    1.9308,
+    1.025
+   ],
+   "min": [
+    -0.835,
+    1.2882,
+    2.93
+   ],
+   "max": [
+    0.4726,
+    3.2189,
+    3.955
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_guard_rails_LOD2",
+   "tris": 188,
+   "mesh": "roof_guard_rails_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.3076,
+    1.9308,
+    1.025
+   ],
+   "min": [
+    -0.835,
+    1.2882,
+    2.93
+   ],
+   "max": [
+    0.4726,
+    3.2189,
+    3.955
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hatch_lid",
+   "tris": 412,
+   "mesh": "roof_hatch_lid",
+   "parent": null,
+   "origin": [
+    -0.4,
+    2.13,
+    2.98
+   ],
+   "size": [
+    0.76,
+    0.7771,
+    0.097
+   ],
+   "min": [
+    -0.78,
+    1.37,
+    2.963
+   ],
+   "max": [
+    -0.02,
+    2.1471,
+    3.06
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hatch_lid_LOD1",
+   "tris": 180,
+   "mesh": "roof_hatch_lid_LOD1",
+   "parent": null,
+   "origin": [
+    -0.4,
+    2.13,
+    2.98
+   ],
+   "size": [
+    0.76,
+    0.7789,
+    0.0969
+   ],
+   "min": [
+    -0.78,
+    1.37,
+    2.963
+   ],
+   "max": [
+    -0.02,
+    2.1489,
+    3.0599
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hatch_lid_LOD2",
+   "tris": 180,
+   "mesh": "roof_hatch_lid_LOD2",
+   "parent": null,
+   "origin": [
+    -0.4,
+    2.13,
+    2.98
+   ],
+   "size": [
+    0.76,
+    0.7789,
+    0.0969
+   ],
+   "min": [
+    -0.78,
+    1.37,
+    2.963
+   ],
+   "max": [
+    -0.02,
+    2.1489,
+    3.0599
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hatch_rim",
+   "tris": 128,
+   "mesh": "roof_hatch_rim",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.04
+   ],
+   "min": [
+    -0.8,
+    1.35,
+    2.93
+   ],
+   "max": [
+    -0.0,
+    2.15,
+    2.97
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hatch_rim_LOD1",
+   "tris": 96,
+   "mesh": "roof_hatch_rim_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.04
+   ],
+   "min": [
+    -0.8,
+    1.35,
+    2.93
+   ],
+   "max": [
+    -0.0,
+    2.15,
+    2.97
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hatch_rim_LOD2",
+   "tris": 96,
+   "mesh": "roof_hatch_rim_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.04
+   ],
+   "min": [
+    -0.8,
+    1.35,
+    2.93
+   ],
+   "max": [
+    -0.0,
+    2.15,
+    2.97
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hvac_rear",
+   "tris": 628,
+   "mesh": "roof_hvac_rear",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.614,
+    1.1,
+    0.232
+   ],
+   "min": [
+    -0.807,
+    -0.75,
+    2.92
+   ],
+   "max": [
+    0.807,
+    0.35,
+    3.152
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hvac_rear_LOD1",
+   "tris": 378,
+   "mesh": "roof_hvac_rear_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.614,
+    1.1,
+    0.232
+   ],
+   "min": [
+    -0.807,
+    -0.75,
+    2.92
+   ],
+   "max": [
+    0.807,
+    0.35,
+    3.152
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_hvac_rear_LOD2",
+   "tris": 24,
+   "mesh": "roof_hvac_rear_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.6,
+    1.1,
+    0.21
+   ],
+   "min": [
+    -0.8,
+    -0.75,
+    2.92
+   ],
+   "max": [
+    0.8,
+    0.35,
+    3.13
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_luggage_rack",
+   "tris": 782,
+   "mesh": "roof_luggage_rack",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.634,
+    2.444,
+    0.267
+   ],
+   "min": [
+    0.458,
+    1.228,
+    2.94
+   ],
+   "max": [
+    1.092,
+    3.672,
+    3.207
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_luggage_rack_LOD1",
+   "tris": 422,
+   "mesh": "roof_luggage_rack_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.6158,
+    2.4292,
+    0.267
+   ],
+   "min": [
+    0.4636,
+    1.2354,
+    2.94
+   ],
+   "max": [
+    1.0794,
+    3.6646,
+    3.207
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_luggage_rack_LOD2",
+   "tris": 422,
+   "mesh": "roof_luggage_rack_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.6158,
+    2.4292,
+    0.267
+   ],
+   "min": [
+    0.4636,
+    1.2354,
+    2.94
+   ],
+   "max": [
+    1.0794,
+    3.6646,
+    3.207
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_pod_front",
+   "tris": 160,
+   "mesh": "roof_pod_front",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.6,
+    1.2,
+    0.144
+   ],
+   "min": [
+    -0.8,
+    -3.0,
+    2.92
+   ],
+   "max": [
+    0.8,
+    -1.8,
+    3.064
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "roof_pod_front_LOD1",
+   "tris": 132,
+   "mesh": "roof_pod_front_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.6,
+    1.2,
+    0.144
+   ],
+   "min": [
+    -0.8,
+    -3.0,
+    2.92
+   ],
+   "max": [
+    0.8,
+    -1.8,
+    3.064
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "roof_pod_front_LOD2",
+   "tris": 24,
+   "mesh": "roof_pod_front_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.6,
+    1.2,
+    0.14
+   ],
+   "min": [
+    -0.8,
+    -3.0,
+    2.92
+   ],
+   "max": [
+    0.8,
+    -1.8,
+    3.06
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_rack_rail",
+   "tris": 216,
+   "mesh": "roof_rack_rail",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.08,
+    2.46,
+    0.77
+   ],
+   "min": [
+    0.4,
+    1.22,
+    2.93
+   ],
+   "max": [
+    0.48,
+    3.68,
+    3.7
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_rack_rail_LOD1",
+   "tris": 136,
+   "mesh": "roof_rack_rail_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0724,
+    2.4561,
+    0.77
+   ],
+   "min": [
+    0.4,
+    1.222,
+    2.93
+   ],
+   "max": [
+    0.4724,
+    3.678,
+    3.7
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "roof_rack_rail_LOD2",
+   "tris": 136,
+   "mesh": "roof_rack_rail_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0724,
+    2.4561,
+    0.77
+   ],
+   "min": [
+    0.4,
+    1.222,
+    2.93
+   ],
+   "max": [
+    0.4724,
+    3.678,
+    3.7
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "route_number_rear",
+   "tris": 64,
+   "mesh": "route_number_rear",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.0705,
+    0.19
+   ],
+   "min": [
+    -0.22,
+    4.07,
+    2.53
+   ],
+   "max": [
+    0.22,
+    4.1405,
+    2.72
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "route_number_rear_LOD1",
+   "tris": 32,
+   "mesh": "route_number_rear_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.0705,
+    0.19
+   ],
+   "min": [
+    -0.22,
+    4.07,
+    2.53
+   ],
+   "max": [
+    0.22,
+    4.1405,
+    2.72
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "route_number_rear_LOD2",
+   "tris": 32,
+   "mesh": "route_number_rear_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.44,
+    0.0705,
+    0.19
+   ],
+   "min": [
+    -0.22,
+    4.07,
+    2.53
+   ],
+   "max": [
+    0.22,
+    4.1405,
+    2.72
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "seat_p_0",
+   "tris": 298,
+   "mesh": "passenger_seat",
+   "parent": null,
+   "origin": [
+    0.905,
+    -1.25,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5162,
+    1.1247
+   ],
+   "min": [
+    0.685,
+    -1.4702,
+    0.38
+   ],
+   "max": [
+    1.125,
+    -0.9539,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_0_LOD1",
+   "tris": 218,
+   "mesh": "passenger_seat_LOD1",
+   "parent": null,
+   "origin": [
+    0.905,
+    -1.25,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5187,
+    1.1247
+   ],
+   "min": [
+    0.685,
+    -1.4702,
+    0.38
+   ],
+   "max": [
+    1.125,
+    -0.9514,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_1",
+   "tris": 298,
+   "mesh": "passenger_seat",
+   "parent": null,
+   "origin": [
+    -0.905,
+    -2.0,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5162,
+    1.1247
+   ],
+   "min": [
+    -1.125,
+    -2.2202,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    -1.7039,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_1_LOD1",
+   "tris": 218,
+   "mesh": "passenger_seat_LOD1",
+   "parent": null,
+   "origin": [
+    -0.905,
+    -2.0,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5187,
+    1.1247
+   ],
+   "min": [
+    -1.125,
+    -2.2202,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    -1.7014,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_2",
+   "tris": 298,
+   "mesh": "passenger_seat",
+   "parent": null,
+   "origin": [
+    0.905,
+    -0.7,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5162,
+    1.1247
+   ],
+   "min": [
+    0.685,
+    -0.9202,
+    0.38
+   ],
+   "max": [
+    1.125,
+    -0.4039,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_2_LOD1",
+   "tris": 218,
+   "mesh": "passenger_seat_LOD1",
+   "parent": null,
+   "origin": [
+    0.905,
+    -0.7,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5187,
+    1.1247
+   ],
+   "min": [
+    0.685,
+    -0.9202,
+    0.38
+   ],
+   "max": [
+    1.125,
+    -0.4014,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_3",
+   "tris": 298,
+   "mesh": "passenger_seat",
+   "parent": null,
+   "origin": [
+    0.905,
+    1.85,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5162,
+    1.1247
+   ],
+   "min": [
+    0.685,
+    1.6298,
+    0.38
+   ],
+   "max": [
+    1.125,
+    2.1461,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_3_LOD1",
+   "tris": 218,
+   "mesh": "passenger_seat_LOD1",
+   "parent": null,
+   "origin": [
+    0.905,
+    1.85,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5187,
+    1.1247
+   ],
+   "min": [
+    0.685,
+    1.6298,
+    0.38
+   ],
+   "max": [
+    1.125,
+    2.1486,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_4",
+   "tris": 298,
+   "mesh": "passenger_seat",
+   "parent": null,
+   "origin": [
+    -0.905,
+    2.35,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5162,
+    1.1247
+   ],
+   "min": [
+    -1.125,
+    2.1298,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    2.6461,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_4_LOD1",
+   "tris": 218,
+   "mesh": "passenger_seat_LOD1",
+   "parent": null,
+   "origin": [
+    -0.905,
+    2.35,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5187,
+    1.1247
+   ],
+   "min": [
+    -1.125,
+    2.1298,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    2.6486,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_5",
+   "tris": 298,
+   "mesh": "passenger_seat",
+   "parent": null,
+   "origin": [
+    -0.905,
+    2.9,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5162,
+    1.1247
+   ],
+   "min": [
+    -1.125,
+    2.6798,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    3.1961,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_5_LOD1",
+   "tris": 218,
+   "mesh": "passenger_seat_LOD1",
+   "parent": null,
+   "origin": [
+    -0.905,
+    2.9,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5187,
+    1.1247
+   ],
+   "min": [
+    -1.125,
+    2.6798,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    3.1986,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_6",
+   "tris": 298,
+   "mesh": "passenger_seat",
+   "parent": null,
+   "origin": [
+    0.905,
+    3.45,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5162,
+    1.1247
+   ],
+   "min": [
+    0.685,
+    3.2298,
+    0.38
+   ],
+   "max": [
+    1.125,
+    3.7461,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_6_LOD1",
+   "tris": 218,
+   "mesh": "passenger_seat_LOD1",
+   "parent": null,
+   "origin": [
+    0.905,
+    3.45,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5187,
+    1.1247
+   ],
+   "min": [
+    0.685,
+    3.2298,
+    0.38
+   ],
+   "max": [
+    1.125,
+    3.7486,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_7",
+   "tris": 298,
+   "mesh": "passenger_seat",
+   "parent": null,
+   "origin": [
+    -0.905,
+    3.45,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5162,
+    1.1247
+   ],
+   "min": [
+    -1.125,
+    3.2298,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    3.7461,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "seat_p_7_LOD1",
+   "tris": 218,
+   "mesh": "passenger_seat_LOD1",
+   "parent": null,
+   "origin": [
+    -0.905,
+    3.45,
+    0.38
+   ],
+   "size": [
+    0.44,
+    0.5187,
+    1.1247
+   ],
+   "min": [
+    -1.125,
+    3.2298,
+    0.38
+   ],
+   "max": [
+    -0.685,
+    3.7486,
+    1.5047
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Conductor",
+   "tris": 182,
+   "mesh": "station_plate_Conductor",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05,
+    0.39,
+    0.429
+   ],
+   "min": [
+    -1.134,
+    -0.995,
+    2.015
+   ],
+   "max": [
+    -1.084,
+    -0.605,
+    2.444
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Conductor_LOD1",
+   "tris": 94,
+   "mesh": "station_plate_Conductor_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.026,
+    0.39,
+    0.25
+   ],
+   "min": [
+    -1.11,
+    -0.995,
+    2.015
+   ],
+   "max": [
+    -1.084,
+    -0.605,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_DoorOperator",
+   "tris": 152,
+   "mesh": "station_plate_DoorOperator",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05,
+    0.39,
+    0.429
+   ],
+   "min": [
+    -1.134,
+    0.855,
+    2.015
+   ],
+   "max": [
+    -1.084,
+    1.245,
+    2.444
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_DoorOperator_LOD1",
+   "tris": 64,
+   "mesh": "station_plate_DoorOperator_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.026,
+    0.39,
+    0.25
+   ],
+   "min": [
+    -1.11,
+    0.855,
+    2.015
+   ],
+   "max": [
+    -1.084,
+    1.245,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Driver",
+   "tris": 176,
+   "mesh": "station_plate_Driver",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.2862,
+    0.2945,
+    0.25
+   ],
+   "min": [
+    0.8462,
+    -3.6372,
+    2.015
+   ],
+   "max": [
+    1.1324,
+    -3.3428,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Driver_LOD1",
+   "tris": 92,
+   "mesh": "station_plate_Driver_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.2677,
+    0.2945,
+    0.25
+   ],
+   "min": [
+    0.8462,
+    -3.6372,
+    2.015
+   ],
+   "max": [
+    1.1138,
+    -3.3428,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Entertainer",
+   "tris": 164,
+   "mesh": "station_plate_Entertainer",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05,
+    0.39,
+    0.429
+   ],
+   "min": [
+    1.084,
+    -0.045,
+    2.015
+   ],
+   "max": [
+    1.134,
+    0.345,
+    2.444
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Entertainer_LOD1",
+   "tris": 76,
+   "mesh": "station_plate_Entertainer_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.026,
+    0.39,
+    0.25
+   ],
+   "min": [
+    1.084,
+    -0.045,
+    2.015
+   ],
+   "max": [
+    1.11,
+    0.345,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Mechanic",
+   "tris": 198,
+   "mesh": "station_plate_Mechanic",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.39,
+    0.034,
+    0.395
+   ],
+   "min": [
+    -0.195,
+    3.904,
+    2.015
+   ],
+   "max": [
+    0.195,
+    3.938,
+    2.41
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Mechanic_LOD1",
+   "tris": 110,
+   "mesh": "station_plate_Mechanic_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.39,
+    0.026,
+    0.25
+   ],
+   "min": [
+    -0.195,
+    3.904,
+    2.015
+   ],
+   "max": [
+    0.195,
+    3.93,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Navigator",
+   "tris": 134,
+   "mesh": "station_plate_Navigator",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.39,
+    0.026,
+    0.25
+   ],
+   "min": [
+    0.705,
+    -2.194,
+    2.015
+   ],
+   "max": [
+    1.095,
+    -2.168,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Navigator_LOD1",
+   "tris": 70,
+   "mesh": "station_plate_Navigator_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.39,
+    0.026,
+    0.25
+   ],
+   "min": [
+    0.705,
+    -2.194,
+    2.015
+   ],
+   "max": [
+    1.095,
+    -2.168,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_RoofOperator",
+   "tris": 167,
+   "mesh": "station_plate_RoofOperator",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05,
+    0.39,
+    0.429
+   ],
+   "min": [
+    -1.134,
+    2.055,
+    2.015
+   ],
+   "max": [
+    -1.084,
+    2.445,
+    2.444
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_RoofOperator_LOD1",
+   "tris": 79,
+   "mesh": "station_plate_RoofOperator_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.026,
+    0.39,
+    0.25
+   ],
+   "min": [
+    -1.11,
+    2.055,
+    2.015
+   ],
+   "max": [
+    -1.084,
+    2.445,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Supervisor",
+   "tris": 182,
+   "mesh": "station_plate_Supervisor",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05,
+    0.39,
+    0.429
+   ],
+   "min": [
+    1.084,
+    2.455,
+    2.015
+   ],
+   "max": [
+    1.134,
+    2.845,
+    2.444
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "station_plate_Supervisor_LOD1",
+   "tris": 94,
+   "mesh": "station_plate_Supervisor_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.026,
+    0.39,
+    0.25
+   ],
+   "min": [
+    1.084,
+    2.455,
+    2.015
+   ],
+   "max": [
+    1.11,
+    2.845,
+    2.265
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "steering_column",
+   "tris": 200,
+   "mesh": "steering_column",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.476,
+    0.3705,
+    0.3943
+   ],
+   "min": [
+    0.387,
+    -3.5891,
+    0.8158
+   ],
+   "max": [
+    0.863,
+    -3.2186,
+    1.2101
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "steering_column_LOD1",
+   "tris": 92,
+   "mesh": "steering_column_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.4595,
+    0.3641,
+    0.3858
+   ],
+   "min": [
+    0.3921,
+    -3.5891,
+    0.8243
+   ],
+   "max": [
+    0.8516,
+    -3.2249,
+    1.2101
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "supervisor_desk",
+   "tris": 764,
+   "mesh": "supervisor_desk",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.4088,
+    1.0523,
+    1.07
+   ],
+   "min": [
+    0.7232,
+    2.125,
+    0.38
+   ],
+   "max": [
+    1.132,
+    3.1773,
+    1.45
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "supervisor_desk_LOD1",
+   "tris": 316,
+   "mesh": "supervisor_desk_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.4088,
+    1.0523,
+    1.07
+   ],
+   "min": [
+    0.7232,
+    2.125,
+    0.38
+   ],
+   "max": [
+    1.132,
+    3.1773,
+    1.45
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "tail_light_left",
+   "tris": 240,
+   "mesh": "tail_light_left",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.22,
+    0.075,
+    0.65
+   ],
+   "min": [
+    0.766,
+    4.075,
+    0.725
+   ],
+   "max": [
+    0.986,
+    4.15,
+    1.375
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "tail_light_left_LOD1",
+   "tris": 120,
+   "mesh": "tail_light_left_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.22,
+    0.071,
+    0.65
+   ],
+   "min": [
+    0.766,
+    4.075,
+    0.725
+   ],
+   "max": [
+    0.986,
+    4.146,
+    1.375
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "tail_light_left_LOD2",
+   "tris": 48,
+   "mesh": "tail_light_left_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.19,
+    0.071,
+    0.62
+   ],
+   "min": [
+    0.781,
+    4.075,
+    0.74
+   ],
+   "max": [
+    0.971,
+    4.146,
+    1.36
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "tail_light_right",
+   "tris": 240,
+   "mesh": "tail_light_right",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.22,
+    0.075,
+    0.65
+   ],
+   "min": [
+    -0.986,
+    4.075,
+    0.725
+   ],
+   "max": [
+    -0.766,
+    4.15,
+    1.375
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "tail_light_right_LOD1",
+   "tris": 120,
+   "mesh": "tail_light_right_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.22,
+    0.071,
+    0.65
+   ],
+   "min": [
+    -0.986,
+    4.075,
+    0.725
+   ],
+   "max": [
+    -0.766,
+    4.146,
+    1.375
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "tail_light_right_LOD2",
+   "tris": 48,
+   "mesh": "tail_light_right_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.19,
+    0.071,
+    0.62
+   ],
+   "min": [
+    -0.971,
+    4.075,
+    0.74
+   ],
+   "max": [
+    -0.781,
+    4.146,
+    1.36
+   ],
+   "materials": [
+    "tt_palette",
+    "tt_palette_glow"
+   ]
+  },
+  {
+   "name": "wheel_arch_trims",
+   "tris": 584,
+   "mesh": "wheel_arch_trims",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.466,
+    4.6608,
+    0.7019
+   ],
+   "min": [
+    -1.233,
+    -1.5804,
+    0.218
+   ],
+   "max": [
+    1.233,
+    3.0804,
+    0.9199
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_arch_trims_LOD1",
+   "tris": 464,
+   "mesh": "wheel_arch_trims_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.466,
+    4.6429,
+    0.6941
+   ],
+   "min": [
+    -1.233,
+    -1.5715,
+    0.218
+   ],
+   "max": [
+    1.233,
+    3.0715,
+    0.9121
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_arch_trims_LOD2",
+   "tris": 464,
+   "mesh": "wheel_arch_trims_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.466,
+    4.6429,
+    0.6941
+   ],
+   "min": [
+    -1.233,
+    -1.5715,
+    0.218
+   ],
+   "max": [
+    1.233,
+    3.0715,
+    0.9121
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fl_rim",
+   "tris": 452,
+   "mesh": "wheel_fl_rim",
+   "parent": null,
+   "origin": [
+    1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.5148,
+    0.528
+   ],
+   "min": [
+    0.94,
+    -1.3074,
+    0.136
+   ],
+   "max": [
+    1.196,
+    -0.7926,
+    0.664
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fl_rim_LOD1",
+   "tris": 122,
+   "mesh": "wheel_fl_rim_LOD1",
+   "parent": null,
+   "origin": [
+    1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.528,
+    0.528
+   ],
+   "min": [
+    0.94,
+    -1.314,
+    0.136
+   ],
+   "max": [
+    1.196,
+    -0.786,
+    0.664
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fl_rim_LOD2",
+   "tris": 66,
+   "mesh": "wheel_fl_rim_LOD2",
+   "parent": null,
+   "origin": [
+    1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.5022,
+    0.4776
+   ],
+   "min": [
+    0.94,
+    -1.3011,
+    0.136
+   ],
+   "max": [
+    1.196,
+    -0.7989,
+    0.6136
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fl_tyre",
+   "tris": 356,
+   "mesh": "wheel_fl_tyre",
+   "parent": null,
+   "origin": [
+    1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "min": [
+    0.89,
+    -1.45,
+    -0.0
+   ],
+   "max": [
+    1.19,
+    -0.65,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fl_tyre_LOD1",
+   "tris": 168,
+   "mesh": "wheel_fl_tyre_LOD1",
+   "parent": null,
+   "origin": [
+    1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.7799,
+    0.8
+   ],
+   "min": [
+    0.89,
+    -1.44,
+    -0.0
+   ],
+   "max": [
+    1.19,
+    -0.66,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fl_tyre_LOD2",
+   "tris": 72,
+   "mesh": "wheel_fl_tyre_LOD2",
+   "parent": null,
+   "origin": [
+    1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.6928,
+    0.8
+   ],
+   "min": [
+    0.89,
+    -1.3964,
+    -0.0
+   ],
+   "max": [
+    1.19,
+    -0.7036,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fr_rim",
+   "tris": 452,
+   "mesh": "wheel_fr_rim",
+   "parent": null,
+   "origin": [
+    -1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.5148,
+    0.528
+   ],
+   "min": [
+    -1.196,
+    -1.3074,
+    0.136
+   ],
+   "max": [
+    -0.94,
+    -0.7926,
+    0.664
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fr_rim_LOD1",
+   "tris": 122,
+   "mesh": "wheel_fr_rim_LOD1",
+   "parent": null,
+   "origin": [
+    -1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.528,
+    0.528
+   ],
+   "min": [
+    -1.196,
+    -1.314,
+    0.136
+   ],
+   "max": [
+    -0.94,
+    -0.786,
+    0.664
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fr_rim_LOD2",
+   "tris": 66,
+   "mesh": "wheel_fr_rim_LOD2",
+   "parent": null,
+   "origin": [
+    -1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.5022,
+    0.4776
+   ],
+   "min": [
+    -1.196,
+    -1.3011,
+    0.136
+   ],
+   "max": [
+    -0.94,
+    -0.7989,
+    0.6136
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fr_tyre",
+   "tris": 356,
+   "mesh": "wheel_fr_tyre",
+   "parent": null,
+   "origin": [
+    -1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "min": [
+    -1.19,
+    -1.45,
+    -0.0
+   ],
+   "max": [
+    -0.89,
+    -0.65,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fr_tyre_LOD1",
+   "tris": 168,
+   "mesh": "wheel_fr_tyre_LOD1",
+   "parent": null,
+   "origin": [
+    -1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.7799,
+    0.8
+   ],
+   "min": [
+    -1.19,
+    -1.44,
+    -0.0
+   ],
+   "max": [
+    -0.89,
+    -0.66,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_fr_tyre_LOD2",
+   "tris": 72,
+   "mesh": "wheel_fr_tyre_LOD2",
+   "parent": null,
+   "origin": [
+    -1.04,
+    -1.05,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.6928,
+    0.8
+   ],
+   "min": [
+    -1.19,
+    -1.3964,
+    -0.0
+   ],
+   "max": [
+    -0.89,
+    -0.7036,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_housings",
+   "tris": 516,
+   "mesh": "wheel_housings",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    4.6,
+    0.78
+   ],
+   "min": [
+    -1.13,
+    -1.6,
+    0.36
+   ],
+   "max": [
+    1.13,
+    3.0,
+    1.14
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_housings_LOD1",
+   "tris": 168,
+   "mesh": "wheel_housings_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.26,
+    4.6,
+    0.78
+   ],
+   "min": [
+    -1.13,
+    -1.6,
+    0.36
+   ],
+   "max": [
+    1.13,
+    3.0,
+    1.14
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rl_rim",
+   "tris": 452,
+   "mesh": "wheel_rl_rim",
+   "parent": null,
+   "origin": [
+    1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.5148,
+    0.528
+   ],
+   "min": [
+    0.94,
+    2.2926,
+    0.136
+   ],
+   "max": [
+    1.196,
+    2.8074,
+    0.664
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rl_rim_LOD1",
+   "tris": 122,
+   "mesh": "wheel_rl_rim_LOD1",
+   "parent": null,
+   "origin": [
+    1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.528,
+    0.528
+   ],
+   "min": [
+    0.94,
+    2.286,
+    0.136
+   ],
+   "max": [
+    1.196,
+    2.814,
+    0.664
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rl_rim_LOD2",
+   "tris": 66,
+   "mesh": "wheel_rl_rim_LOD2",
+   "parent": null,
+   "origin": [
+    1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.5022,
+    0.4776
+   ],
+   "min": [
+    0.94,
+    2.2989,
+    0.136
+   ],
+   "max": [
+    1.196,
+    2.8011,
+    0.6136
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rl_tyre",
+   "tris": 356,
+   "mesh": "wheel_rl_tyre",
+   "parent": null,
+   "origin": [
+    1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "min": [
+    0.89,
+    2.15,
+    -0.0
+   ],
+   "max": [
+    1.19,
+    2.95,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rl_tyre_LOD1",
+   "tris": 168,
+   "mesh": "wheel_rl_tyre_LOD1",
+   "parent": null,
+   "origin": [
+    1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.7799,
+    0.8
+   ],
+   "min": [
+    0.89,
+    2.16,
+    -0.0
+   ],
+   "max": [
+    1.19,
+    2.94,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rl_tyre_LOD2",
+   "tris": 72,
+   "mesh": "wheel_rl_tyre_LOD2",
+   "parent": null,
+   "origin": [
+    1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.6928,
+    0.8
+   ],
+   "min": [
+    0.89,
+    2.2036,
+    -0.0
+   ],
+   "max": [
+    1.19,
+    2.8964,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rr_rim",
+   "tris": 452,
+   "mesh": "wheel_rr_rim",
+   "parent": null,
+   "origin": [
+    -1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.5148,
+    0.528
+   ],
+   "min": [
+    -1.196,
+    2.2926,
+    0.136
+   ],
+   "max": [
+    -0.94,
+    2.8074,
+    0.664
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rr_rim_LOD1",
+   "tris": 122,
+   "mesh": "wheel_rr_rim_LOD1",
+   "parent": null,
+   "origin": [
+    -1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.528,
+    0.528
+   ],
+   "min": [
+    -1.196,
+    2.286,
+    0.136
+   ],
+   "max": [
+    -0.94,
+    2.814,
+    0.664
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rr_rim_LOD2",
+   "tris": 66,
+   "mesh": "wheel_rr_rim_LOD2",
+   "parent": null,
+   "origin": [
+    -1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.256,
+    0.5022,
+    0.4776
+   ],
+   "min": [
+    -1.196,
+    2.2989,
+    0.136
+   ],
+   "max": [
+    -0.94,
+    2.8011,
+    0.6136
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rr_tyre",
+   "tris": 356,
+   "mesh": "wheel_rr_tyre",
+   "parent": null,
+   "origin": [
+    -1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "min": [
+    -1.19,
+    2.15,
+    -0.0
+   ],
+   "max": [
+    -0.89,
+    2.95,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rr_tyre_LOD1",
+   "tris": 168,
+   "mesh": "wheel_rr_tyre_LOD1",
+   "parent": null,
+   "origin": [
+    -1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.7799,
+    0.8
+   ],
+   "min": [
+    -1.19,
+    2.16,
+    -0.0
+   ],
+   "max": [
+    -0.89,
+    2.94,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "wheel_rr_tyre_LOD2",
+   "tris": 72,
+   "mesh": "wheel_rr_tyre_LOD2",
+   "parent": null,
+   "origin": [
+    -1.04,
+    2.55,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.6928,
+    0.8
+   ],
+   "min": [
+    -1.19,
+    2.2036,
+    -0.0
+   ],
+   "max": [
+    -0.89,
+    2.8964,
+    0.8
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "windscreen_wipers",
+   "tris": 144,
+   "mesh": "windscreen_wipers",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.56,
+    0.0548,
+    0.063
+   ],
+   "min": [
+    -0.77,
+    -4.1473,
+    0.959
+   ],
+   "max": [
+    0.79,
+    -4.0925,
+    1.022
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "windscreen_wipers_LOD1",
+   "tris": 104,
+   "mesh": "windscreen_wipers_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.56,
+    0.0565,
+    0.0655
+   ],
+   "min": [
+    -0.77,
+    -4.149,
+    0.9565
+   ],
+   "max": [
+    0.79,
+    -4.0925,
+    1.022
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "windscreen_wipers_LOD2",
+   "tris": 104,
+   "mesh": "windscreen_wipers_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.56,
+    0.0565,
+    0.0655
+   ],
+   "min": [
+    -0.77,
+    -4.149,
+    0.9565
+   ],
+   "max": [
+    0.79,
+    -4.0925,
+    1.022
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  }
+ ]
+}

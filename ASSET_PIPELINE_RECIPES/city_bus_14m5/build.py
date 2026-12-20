@@ -1,6 +1,6 @@
-"""Rebuild the 14.5 m city bus: layout JSON -> colliders (Sculta, Hullyeah) + model (Blender, make.py) -> FBX + manifest.
+"""Rebuild a bus (the 14.5 m city bus, or the minibus): layout JSON -> colliders (Sculta, Hullyeah) + model (Blender, make.py) -> FBX + manifest.
 
-python ASSET_PIPELINE_RECIPES/city_bus_14m5/build.py
+python ASSET_PIPELINE_RECIPES/city_bus_14m5/build.py [city|minibus]
 """
 import hashlib
 import json
@@ -15,13 +15,19 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(REPO / "Tools" / "AssetPipeline"))
 import wn_env  # noqa: E402
 
-OUT = REPO / "Game/Assets/Art/WN/CityBus14"
-REPORTS = REPO / "Reports/asset_pipeline/city_bus_14m5"
+if __name__ == "__main__":
+    os.environ["TT_BUS"] = sys.argv[1] if len(sys.argv) > 1 else "city"      # before layout.py reads it; subprocesses inherit it
+sys.path.insert(0, str(HERE))
+from layout import V  # noqa: E402
+
+OUT = REPO / "Game/Assets/Art/WN" / V["folder"]
+REPORTS = REPO / "Reports/asset_pipeline" / V["reports"]
 TMP = REPORTS / "work"          # intermediates stay inside the repository tree
 
 
 def run(command):
     env = wn_env.env()
+    env["TT_BUS"] = os.environ.get("TT_BUS", "city")
     env.update(TEMP=str(TMP), TMP=str(TMP))
     done = subprocess.run([str(c) for c in command], cwd=REPO, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if done.returncode:
@@ -34,12 +40,12 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
     run([sys.executable, HERE / "gen.py"])
     sculta, hullyeah = wn_env.binary("sculta"), wn_env.binary("hullyeah")
-    run([sculta, "eval", "--scene", "--strict", "--out", TMP / "collision.glb", HERE / "collision.sculta"])
+    run([sculta, "eval", "--scene", "--strict", "--out", TMP / "collision.glb", HERE / V["sculta"]])
     run([hullyeah, "eval", "-e", f'a = load("{(TMP / "collision.glb").as_posix()}") | weld(preserve_parts=true) | decompose(per_part=true, max_hulls=1, max_verts=32)\nassert watertight', "--glb", TMP / "ucx.glb"])
 
     blender = [wn_env.blender(), "--background", "--factory-startup", "--python-exit-code", "1", "--python"]
     run(blender + [HERE / "make.py", "--", TMP / "ucx.glb", OUT, REPORTS])
-    fbx = OUT / "TT_CityBus14.fbx"
+    fbx = OUT / (V["asset"] + ".fbx")
     run([sys.executable, REPO / "Tools" / "AssetPipeline" / "scrub_local_paths.py", fbx])      # before the checksums are written
     run(blender + [HERE.parent / "bus" / "combine.py", "--", "--verify", fbx, REPORTS / "fbx_verify.json"])
 
@@ -50,12 +56,12 @@ def main():
     parts = [x for x in visible if level(x) == 0]
     low = [min(x["min"][i] for x in parts) for i in range(3)]
     high = [max(x["max"][i] for x in parts) for i in range(3)]
-    files = [fbx, OUT / "TT_CityBus14_textures" / "TT_CityBus14_tt_palette.png"]
+    files = [fbx, OUT / (V["asset"] + "_textures") / (V["asset"] + "_tt_palette.png")]
     manifest = {
-        "asset": "TT_CityBus14", "stage": "benchmark candidate, not production: owner approval of the asset is pending",
+        "asset": V["asset"], "stage": "benchmark candidate, not production: owner approval of the asset is pending",
         "file": fbx.name, "sha256": hashlib.sha256(fbx.read_bytes()).hexdigest(),
         "files": [{"file": f.relative_to(OUT).as_posix(), "bytes": f.stat().st_size, "sha256": hashlib.sha256(f.read_bytes()).hexdigest()} for f in files],
-        "units": "metres", "layout": "Game/Assets/Layout/city_bus_layout.json (positions are generated from it)",
+        "units": "metres", "layout": f"Game/Assets/Layout/{V['layout']} (positions are generated from it)",
         "bounds_m_zup": {"size": [round(b - a, 4) for a, b in zip(low, high)]},
         "triangles": totals, "parts": len(parts), "colliders": len([x for x in nodes if x["name"].startswith("UCX_")]),
         "materials": ["tt_palette", "tt_palette_glow", "tt_glass"],

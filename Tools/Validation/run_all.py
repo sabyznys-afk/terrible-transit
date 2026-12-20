@@ -64,5 +64,6 @@ for n, proj in (("save-dotnet", "Tests/Save.DotNet/Save.Tests.csproj"), ("achiev
              ("cosmetics-dotnet", "Tests/Cosmetics.DotNet/Cosmetics.Tests.csproj"), ("music-dotnet", "Tests/Music.DotNet/Music.Tests.csproj")):  # E06 (200 process kills, ~20 s), E08, H02
     if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"], limit=900)
     else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
+run("asset-budget", [sys.executable, str(V/"asset_budget.py")])  # G04: bus triangle, material and size budgets
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")
 sys.exit(0 if all(ok is not False for _, ok, _ in res) else 1)

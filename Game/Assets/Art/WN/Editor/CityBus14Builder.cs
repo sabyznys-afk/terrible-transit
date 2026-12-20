@@ -9,13 +9,14 @@ using Object = UnityEngine.Object;
 
 namespace TerribleTransit.WN.Editor
 {
-    /// <summary>Imports the 14.5 m city bus and writes its prefab: three materials, convex colliders, LODs and gameplay anchors.</summary>
+    /// <summary>Imports the buses (the 14.5 m city bus and the minibus) and writes their prefabs: three materials, convex colliders, LODs and gameplay anchors.</summary>
     public static class CityBus14Builder
     {
         public const string Folder = "Assets/Art/WN/CityBus14";
         public const string Fbx = Folder + "/TT_CityBus14.fbx";
         public const string Prefab = "Assets/Art/WN/Prefabs/TT_CityBus14.prefab";
-        const string Palette = Folder + "/TT_CityBus14_textures/TT_CityBus14_tt_palette.png";
+        public const string MiniFolder = "Assets/Art/WN/Minibus";
+        public const string MiniPrefab = "Assets/Art/WN/Prefabs/TT_Minibus.prefab";
 
         // dropped entirely at the farthest level: nobody can see inside from there
         static readonly string[] Interior = { "seat_", "grab_", "control_", "station_plate_", "interior_lining", "dashboard", "driver_", "steering_column",
@@ -28,24 +29,31 @@ namespace TerribleTransit.WN.Editor
         /// <summary>True for parts hidden in roof-off views.  The ladder is inside the cabin and stays, despite its "roof_" prefix.</summary>
         public static bool HiddenWithRoof(string name) => !name.StartsWith("roof_access_ladder") && OnTheRoof.Any(name.StartsWith);
 
-        [MenuItem("Terrible Transit/Build the 14.5 m city bus prefab")]
+        [MenuItem("Terrible Transit/Build the bus prefabs")]
         public static void Build()
         {
-            var texture = (TextureImporter)AssetImporter.GetAtPath(Palette);
-            if (texture == null) throw new InvalidOperationException("palette texture missing: " + Palette);
+            Build(Folder, "TT_CityBus14", Prefab, "Assets/Layout/city_bus_layout.json");
+            Build(MiniFolder, "TT_Minibus", MiniPrefab, "Assets/Layout/minibus_layout.json");
+        }
+
+        static void Build(string folder, string asset, string prefab, string layout)
+        {
+            string fbx = folder + "/" + asset + ".fbx", palette = folder + "/" + asset + "_textures/" + asset + "_tt_palette.png";
+            var texture = (TextureImporter)AssetImporter.GetAtPath(palette);
+            if (texture == null) throw new InvalidOperationException("palette texture missing: " + palette);
             texture.mipmapEnabled = false; texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
             texture.textureCompression = TextureImporterCompression.Uncompressed; texture.sRGBTexture = true; texture.maxTextureSize = 512;
             texture.SaveAndReimport();
-            var map = AssetDatabase.LoadAssetAtPath<Texture2D>(Palette);
+            var map = AssetDatabase.LoadAssetAtPath<Texture2D>(palette);
 
-            WNProofBuilder.ConfigureModel(Fbx);
-            WNProofBuilder.RemapMaterials(Fbx, Folder + "/Materials", m =>
+            WNProofBuilder.ConfigureModel(fbx);
+            WNProofBuilder.RemapMaterials(fbx, folder + "/Materials", m =>
             {
                 if (m.name.StartsWith("tt_glass")) return new WNProofBuilder.MatSpec { Toybox = true, Srgb = new Color(0.55f, 0.72f, 0.80f, 0.22f), Transparent = true };
                 bool glow = m.name.Contains("glow");
                 return new WNProofBuilder.MatSpec { Toybox = true, Srgb = Color.white, BaseMap = map, Emission = glow ? Color.white * 0.6f : Color.black };
             });
-            var glowing = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Materials/tt_palette_glow.mat");
+            var glowing = AssetDatabase.LoadAssetAtPath<Material>(folder + "/Materials/tt_palette_glow.mat");
             if (glowing != null)
             {
                 // without the keyword the emission colour and map are ignored: lamps, signs and screens stay unlit
@@ -56,14 +64,14 @@ namespace TerribleTransit.WN.Editor
                 EditorUtility.SetDirty(glowing);
             }
 
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Fbx));
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
             int colliders = WNProofBuilder.AddUcxColliders(instance);
             var counts = AddLods(instance);
-            AddAnchors(instance, JObject.Parse(File.ReadAllText("Assets/Layout/city_bus_layout.json")));
-            PrefabUtility.SaveAsPrefabAsset(instance, Prefab);
+            AddAnchors(instance, JObject.Parse(File.ReadAllText(layout)));
+            PrefabUtility.SaveAsPrefabAsset(instance, prefab);
             Object.DestroyImmediate(instance);
             AssetDatabase.SaveAssets();
-            Debug.Log($"City bus 14.5 prefab: {colliders} colliders, triangles LOD0 {counts[0]} LOD1 {counts[1]} LOD2 {counts[2]}");
+            Debug.Log($"{asset} prefab: {colliders} colliders, triangles LOD0 {counts[0]} LOD1 {counts[1]} LOD2 {counts[2]}");
         }
 
         static int[] AddLods(GameObject root)

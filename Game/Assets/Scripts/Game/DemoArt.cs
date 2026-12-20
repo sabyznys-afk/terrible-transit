@@ -23,6 +23,8 @@ namespace TerribleTransit.Game
         public const float Wheelbase = 7.4f, MaxSteer = 32f;
         /// <summary>Tyre radius used to turn the wheels with the ground speed (assumed, not read from the model).</summary>
         public const float WheelRadius = 0.5f;
+        /// <summary>This bus's own axle distance and tyre radius; the constants above are the city bus's.</summary>
+        public float WheelbaseM = Wheelbase, RadiusM = WheelRadius;
         public int WheelCount => _wheels.Count;
         readonly List<Wheel> _steeringWheel = new List<Wheel>();
         float _wheelDeg;
@@ -55,7 +57,7 @@ namespace TerribleTransit.Game
         static readonly Color Case = new Color32(0x05, 0x75, 0x7F, 255), Loose = new Color32(0xD8, 0x5A, 0x30, 255), Strap = new Color32(0xFA, 0xA6, 0x14, 255);
 
         /// <summary>One case per piece of luggage on the rack: strapped ones carry an amber belt, loose ones are red and askew.</summary>
-        public void SetLuggage(int items, int unstrapped, float rackZ, float deckY, Material material)
+        public void SetLuggage(int items, int unstrapped, float rackZ, float deckY, Material material, float x = -0.78f, float step = 0.55f)
         {
             if (_luggage == null)
             {
@@ -65,7 +67,7 @@ namespace TerribleTransit.Game
             while (_bags.Count < shown)
             {
                 int i = _bags.Count;
-                var bag = Box(_luggage, new Vector3(-0.78f, deckY + 0.34f + (i / 5) * 0.34f, rackZ - 1.1f + (i % 5) * 0.55f), new Vector3(0.5f, 0.3f, 0.42f), material);
+                var bag = Box(_luggage, new Vector3(x, deckY + 0.34f + (i / 5) * 0.34f, rackZ - 1.1f + (i % 5) * step), new Vector3(0.5f, 0.3f, Mathf.Min(0.42f, step - 0.04f)), material);
                 var belt = Box(bag.transform, Vector3.zero, new Vector3(1.04f, 1.06f, 0.18f), material);
                 _bags.Add(bag); _straps.Add(belt);
             }
@@ -144,7 +146,7 @@ namespace TerribleTransit.Game
         /// <summary>Roll the wheels about their axles (the bus's lateral axis) with the ground speed.</summary>
         public void Roll(float speedMps, float dt)
         {
-            _rolled = Mathf.Repeat(_rolled + speedMps / WheelRadius * dt, Mathf.PI * 2f);
+            _rolled = Mathf.Repeat(_rolled + speedMps / RadiusM * dt, Mathf.PI * 2f);
             foreach (var w in _wheels)
             {
                 var steer = _steered.Contains(w) ? Quaternion.Euler(0f, _steerDeg, 0f) : Quaternion.identity;
@@ -158,7 +160,7 @@ namespace TerribleTransit.Game
         /// </summary>
         public void Alive(float speedMps, float yawRate, float longAccel, float night, float dt)
         {
-            float target = speedMps > 0.5f ? Mathf.Clamp(Mathf.Atan(Wheelbase * yawRate / speedMps) * Mathf.Rad2Deg, -MaxSteer, MaxSteer) : 0f;
+            float target = speedMps > 0.5f ? Mathf.Clamp(Mathf.Atan(WheelbaseM * yawRate / speedMps) * Mathf.Rad2Deg, -MaxSteer, MaxSteer) : 0f;
             _steerDeg = Mathf.MoveTowards(_steerDeg, target, 140f * dt);
             _wheelDeg = Mathf.MoveTowards(_wheelDeg, Mathf.Clamp(_steerDeg * SteerRatio, -MaxWheelDeg, MaxWheelDeg), 900f * dt);
             foreach (var w in _steeringWheel) w.Part.rotation = Root.rotation * Quaternion.AngleAxis(_wheelDeg, WheelAxis) * w.Rest;

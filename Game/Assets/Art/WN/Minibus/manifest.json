@@ -1,0 +1,41 @@
+{
+ "asset": "TT_Minibus",
+ "stage": "benchmark candidate, not production: owner approval of the asset is pending",
+ "file": "TT_Minibus.fbx",
+ "sha256": "933cbdcb87fa67ca01bd208fc72aef45042108dd5e1eb1af9eb0aedf963fdf7c",
+ "files": [
+  {
+   "file": "TT_Minibus.fbx",
+   "bytes": 2480588,
+   "sha256": "933cbdcb87fa67ca01bd208fc72aef45042108dd5e1eb1af9eb0aedf963fdf7c"
+  },
+  {
+   "file": "TT_Minibus_textures/TT_Minibus_tt_palette.png",
+   "bytes": 10306,
+   "sha256": "05d295493ca28a49273dfdc01bbee150853caf19657198c98814f345f5e5331c"
+  }
+ ],
+ "units": "metres",
+ "layout": "Game/Assets/Layout/minibus_layout.json (positions are generated from it)",
+ "bounds_m_zup": {
+  "size": [
+   2.95,
+   8.567,
+   3.955
+  ]
+ },
+ "triangles": {
+  "LOD0": 38625,
+  "LOD1": 19258,
+  "LOD2": 6720
+ },
+ "parts": 91,
+ "colliders": 49,
+ "materials": [
+  "tt_palette",
+  "tt_palette_glow",
+  "tt_glass"
+ ],
+ "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
+ "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (Blender; colliders by Sculta and Hullyeah). Own stroke lettering. No external models, textures, engine fonts or AI generation."
+}

@@ -6,7 +6,7 @@ from mathutils.geometry import tessellate_polygon
 
 import kit
 from kit import RX, RY, RZ, State, T, circle, lettering, rounded_rect
-from layout import CEIL, D, FLOOR, IN_W, SOLIDS, STATIONS
+from layout import CEIL, D, FLOOR, IN_W, SOLIDS, STATIONS, V
 
 ROLE = {name: "role_" + name for name in kit.ROLE_COLOURS}
 
@@ -196,9 +196,9 @@ def driver(parts):
     part.ring(rounded_rect(px0 + 0.035, px1 - 0.035, FLOOR + 0.14, ph - 0.085, 0.06, 2),
               rounded_rect(px0 + 0.06, px1 - 0.06, FLOOR + 0.165, ph - 0.11, 0.045, 2), 0.014, 0.022, "teal_dark",
               chamfer=0.003, mapping=lambda p, d: (p[0], p[1], pz - d))
-    part.box((0.66, 0.55, 0.012), (pv["x"], 1.84, pz), "glass", r=0, kind="glass")
-    part.ring(rounded_rect(pv["x"] - 0.355, pv["x"] + 0.355, 1.545, 2.135, 0.07, 3),
-              rounded_rect(pv["x"] - 0.315, pv["x"] + 0.315, 1.585, 2.095, 0.05, 3), -0.018, 0.018, "metal", chamfer=0.008,
+    part.box((pv["w"] - 0.08, 0.55, 0.012), (pv["x"], 1.84, pz), "glass", r=0, kind="glass")
+    part.ring(rounded_rect(px0 + 0.015, px1 - 0.015, 1.545, 2.135, 0.07, 3),
+              rounded_rect(px0 + 0.055, px1 - 0.055, 1.585, 2.095, 0.05, 3), -0.018, 0.018, "metal", chamfer=0.008,
               mapping=lambda p, d: (p[0], p[1], pz + d))
     for sx in (-0.22, 0.22):
         part.cyl(0.018, 0.05, (pv["x"] + sx, 1.54, pz), "metal", sides=8)
@@ -606,10 +606,10 @@ def plate_pose(name):
     if name == "Mechanic":
         return Vector((0.0, PLATE_Y, -D["halfLength"] + 0.04)), Vector((0, 0, 1))
     if name == "Driver":                                     # on the front corner pillar, turned to the driver
-        return Vector((-1.030, PLATE_Y, 6.64)), Vector((0.74, 0, -0.67)).normalized()
+        return Vector((V["plate_driver"][0], PLATE_Y, V["plate_driver"][1])), Vector((0.74, 0, -0.67)).normalized()
     if name == "Navigator":                                  # on the partition screen, above the map desk
-        return Vector((-0.95, PLATE_Y, pv["z"] - 0.036)), Vector((0, 0, -1))
-    wall = 1.150 if st["x"] > 0 else -1.150
+        return Vector((V["plate_navigator_x"], PLATE_Y, pv["z"] - 0.036)), Vector((0, 0, -1))
+    wall = V["plate_wall"] if st["x"] > 0 else -V["plate_wall"]
     z = st["z"] - (0.50 if name == "RoofOperator" else 0.0)  # beside the ladder, not behind it
     return Vector((wall, PLATE_Y, z)), Vector((-1 if wall > 0 else 1, 0, 0))
 
@@ -659,8 +659,8 @@ def plates(parts):
             part.tube([tuple(centre - normal * 0.006), (-IN_W, PLATE_Y, centre.z - 0.02)], 0.017, "metal", sides=6)
         else:                                                # hung from a bracket in front of the window
             sx = 1 if centre.x > 0 else -1
-            part.box((0.014, 0.19, 0.028), (sx * 1.156, PLATE_Y + 0.205, centre.z), "metal", r=0)
-            part.box((0.034, 0.028, 0.05), (sx * 1.167, PLATE_Y + 0.29, centre.z), "metal", r=0.006)
+            part.box((0.014, 0.19, 0.028), (sx * V["plate_bracket"][0], PLATE_Y + 0.205, centre.z), "metal", r=0)
+            part.box((0.034, 0.028, 0.05), (sx * V["plate_bracket"][1], PLATE_Y + 0.29, centre.z), "metal", r=0.006)
 
 
 def build(parts):

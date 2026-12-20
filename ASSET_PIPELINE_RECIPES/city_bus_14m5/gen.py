@@ -1,10 +1,10 @@
-"""Writes collision.sculta from Game/Assets/Layout/city_bus_layout.json.
+"""Writes collision.sculta from the bus's layout file (layout.py: TT_BUS).
 
 The colliders are the shapes the layout tests walk around; they are unchanged from the first 14.5 m model.
 The visible geometry is modelled in Blender (make.py and the model_*.py files).
 Sculta frame: Z up, front -Y, doors -X.  Unity (x, y, z) -> Sculta (-x, -z, y).
 """
-from layout import (AXLES, CEIL, D, FLOOR, HALF_W, HERE, IN_L, IN_W, ROOF, WHEEL_R)
+from layout import (AXLES, CEIL, D, FLOOR, HALF_W, HERE, IN_L, IN_W, ROOF, V, WHEEL_R)
 
 
 def n(v):
@@ -62,7 +62,7 @@ def collision():
             add(f"door_{d['id']}_leaf_{leaf}", box(HALF_W - 0.040, FLOOR + D["doorHeight"] / 2, d["z"] + direction * half / 2, 0.045, D["doorHeight"] - 0.04, half - 0.006))
     for axle, z in AXLES.items():
         for side, sx in (("l", -1), ("r", 1)):
-            add(f"wheel_{axle}{side}_tyre", cyl(sx * 1.09, WHEEL_R, z, WHEEL_R, 0.30, "x", 16))
+            add(f"wheel_{axle}{side}_tyre", cyl(sx * V["wheel_x"], WHEEL_R, z, WHEEL_R, 0.30, "x", 16))
     w = D["roofWalk"]
     top = ROOF + w["rail"]
     add("guard_left", span(w["x0"] - 0.04, w["x0"], top - 0.04, top, w["z0"], w["z1"]))
@@ -74,8 +74,8 @@ def collision():
 
 
 def main():
-    (HERE / "collision.sculta").write_text("\n".join(collision()) + "\n", encoding="utf-8", newline="\n")
-    print("wrote collision.sculta")
+    (HERE / V["sculta"]).write_text("\n".join(collision()) + "\n", encoding="utf-8", newline="\n")
+    print("wrote " + V["sculta"])
 
 
 if __name__ == "__main__":

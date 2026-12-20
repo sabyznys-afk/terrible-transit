@@ -217,8 +217,7 @@ namespace TerribleTransit.Game
             _loc.Language = Settings.EffectiveLanguage;
             UiFonts.Use(Settings.EffectiveLanguage);
 
-            CrewWorld = new CrewWorld(CrewLayoutJson.Parse(BusLayoutData.text));
-            _own = new OwnWalk(CrewWorld);
+            UseBusBody();
             FindStops();
             // the painted words of the city follow the language: English, except for a player who chose Czech
             if (KeepProgress) TerribleTransit.CityGen.CityText.English = Settings.EffectiveLanguage != "cs";
@@ -263,6 +262,7 @@ namespace TerribleTransit.Game
             if (!_legChange) AbandonLevel();             // throwing a running level away is a failed attempt
             if (_world != null) DestroyImmediate(_world);
             PrepareLevel();
+            UseBusBody();
             _restartAsk = -100f;
             _world = new GameObject("BusWorld");
             LocalInput = input;
@@ -271,7 +271,7 @@ namespace TerribleTransit.Game
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, _profile); Bus.SpeedLimitMps = SpeedLimitMps;
             Bus.Controller.Bus.AssistLevel = LaneAssist;   // keyboard players cannot hold a curved road with the wheel alone; the player's own steering input overrides it
             var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false;
-            Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f));
+            Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f * LengthScale));
             DoorStation = sim.AddComponent<DoorOperatorStation>(); DoorStation.Init(registry);
             ConductorStation = sim.AddComponent<ConductorStation>(); ConductorStation.Init(registry);
             MechanicStation = sim.AddComponent<MechanicStation>(); MechanicStation.Init(registry);
@@ -298,13 +298,14 @@ namespace TerribleTransit.Game
             _replicaPose.Reset();                                                    // a restart, new shift or rejoin starts a fresh pose buffer
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
 
-            BusArt = new DemoBusArt(BusPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
+            BusArt = new DemoBusArt(BodyPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
+            if (MiniBody) { BusArt.WheelbaseM = _profile.WheelbaseM; BusArt.RadiusM = 0.4f; }     // its own axles and tyres
             // the cabin stays dry in the rain: a unit box from just above the ground to under the roof
             var dry = new GameObject("DryCabin").transform; dry.SetParent(BusVisual, false);
-            dry.localPosition = new Vector3(0f, 1.475f, 0f); dry.localScale = new Vector3(2.45f, 2.75f, CrewWorld.Layout.halfLength * 2f);
+            dry.localPosition = new Vector3(0f, 1.475f, 0f); dry.localScale = new Vector3(CrewWorld.Layout.halfWidth * 2f + 0.09f, 2.75f, CrewWorld.Layout.halfLength * 2f);
             if (Weather != null) Weather.Shelters = new[] { dry };
             Figures = new CrewFigures(PassengerPrefabs[0], CrewWorld, RoadMaterial, CrewPrefabs);
-            Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual));
+            Crowd = new PassengerCrowd(PassengerPrefabs, BusSeats.Read(BusVisual), BusPrioritySeats);
             if (Shift != null) Crowd.Bodies = Shift.Bodies;      // B04: tumbling figures count against the same 60 dynamic roots
             if (RagdollPassengers) { Crowd.Physics = new RagdollWorld(CrewWorld.Layout, _world.transform); Crowd.Physics.Snap(Bus.transform.position, Bus.transform.rotation); }
             _hands = new FirstPersonHands(BusArt, RoadMaterial);
@@ -992,7 +993,7 @@ namespace TerribleTransit.Game
             WriteEventLines();
             WriteLevelHud();
             ShiftHud.Networked = Link != null; ShiftHud.Notice =Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
-            ShiftHud.Render(View, Me, Station, _names, DemoShift.Capacity, BusArt.Open, Help());
+            ShiftHud.Render(View, Me, Station, _names, BusCapacity, BusArt.Open, Help());
             UpdateStationHuds();
         }
 
@@ -1110,7 +1111,7 @@ namespace TerribleTransit.Game
             Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
             bool cutaway = !eyes && !OnRoof;          // first person keeps the roof and ceiling on: the bus reads as an interior
             if (cutaway != BusArt.Cutaway) BusArt.SetCutaway(cutaway);
-            BusArt.SetLuggage(View.RoofItems, View.Unstrapped, CrewWorld.Layout.roofWork.z - 0.5f, CrewWorld.Layout.roofY, RoadMaterial);
+            ShowLuggage();
             _hands?.Tick(eyes && Station == StationId.Driver);
             ApplyLens();
             if (!OnTitle) PlaceCamera(false);
@@ -1173,9 +1174,10 @@ namespace TerribleTransit.Game
                 t.rotation = BusVisual.rotation * Quaternion.Euler(_lookPitch, _lookYaw, 0f);
                 return;
             }
-            var want = BusVisual.position + BusVisual.rotation * new Vector3(0f, 7f, -15f);
+            float back = Mathf.Lerp(1f, LengthScale, 0.7f);             // a shorter bus is followed from closer
+            var want = BusVisual.position + BusVisual.rotation * new Vector3(0f, 7f, -15f) * back;
             t.position = snap || Settings.SteadyCamera ? want : Vector3.Lerp(t.position, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
-            t.LookAt(BusVisual.position + BusVisual.rotation * new Vector3(0f, 0f, 3f));   // keeps the bus above the station panel
+            t.LookAt(BusVisual.position + BusVisual.rotation * new Vector3(0f, 0f, 3f * back));   // keeps the bus above the station panel
         }
     }
 }

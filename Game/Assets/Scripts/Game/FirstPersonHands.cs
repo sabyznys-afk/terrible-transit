@@ -60,7 +60,14 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Hub of the wheel in bus-local metres.</summary>
-        Vector3 Hub() => _art.SteeringWheel != null ? _bus.InverseTransformPoint(_art.SteeringWheel.position) : FallbackHub;
+        Vector3 Hub() => _art.SteeringWheel != null ? _bus.InverseTransformPoint(_art.SteeringWheel.position) : ControlAnchor();
+
+        /// <summary>The driver's control as the bus model marks it, so that each body has its own wheel.</summary>
+        Vector3 ControlAnchor()
+        {
+            var anchor = _bus.Find("Anchors/Control_Driver");
+            return anchor != null ? _bus.InverseTransformPoint(anchor.position) : FallbackHub;
+        }
 
         /// <summary>The block hands stand in only when there is no body with hands of its own.</summary>
         public void ShowBlocks(bool on)

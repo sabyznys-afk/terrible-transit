@@ -5,7 +5,7 @@ from mathutils import Matrix, Vector
 
 import kit
 from kit import RX, RY, RZ, State, T, circle, lettering, rounded_rect, text_width
-from layout import ARCH_R, AXLES, BELLY, D, FLOOR, HALF_L, HALF_W, HATCH, ROOF, WHEEL_R
+from layout import ARCH_R, AXLES, BELLY, D, FLOOR, HALF_L, HALF_W, HATCH, ROOF, V, WHEEL_R
 from model_shell import OUTER, DOOR_TOP
 
 F, R = HALF_L, -HALF_L
@@ -36,7 +36,7 @@ def bumpers(parts):
         mid = 0.0 if wall == "front" else OUTER.rear_mid
         # walk from one corner to the other through the middle of the end wall
         n = 5 if State.lod == 0 else 3
-        corner = OUTER.r * math.asin(min(1.0, (1.165 - OUTER.a) / OUTER.r))
+        corner = OUTER.r * math.asin(min(1.0, (V["bumper_corner"] - OUTER.a) / OUTER.r))
         offsets = [-(OUTER.a + corner * k / n) for k in range(n, 0, -1)] + [-OUTER.a, 0.0, OUTER.a] + [OUTER.a + corner * k / n for k in range(1, n + 1)]
         values = [mid + o for o in offsets]
         section = [(-0.03, 0.31), (0.035, 0.30), (0.066, 0.35), (0.066, 0.60), (0.035, 0.655), (-0.03, 0.645)]
@@ -74,7 +74,7 @@ def grilles(parts):
 
 
 def lamps(parts):
-    for side, x in (("left", -0.78), ("right", 0.78)):
+    for side, x in (("left", -V["lamp_x"]), ("right", V["lamp_x"])):
         head = parts[f"headlight_{side}"]
         outboard = 1 if x > 0 else -1
         head.box((0.42, 0.22, 0.05), (x, 0.84, F - 0.000), "off_white", r=0.02, seg=2)
@@ -98,11 +98,12 @@ def lamps(parts):
 
 def signs(parts):
     front = parts["destination_sign_front"]
-    front.box((1.90, 0.245, 0.065), (0, 2.592, F - 0.040), "off_white", r=0.022, seg=2)
-    front.box((1.82, 0.19, 0.012), (0, 2.592, F - 0.007), "ink", r=0.004)
-    front.box((0.26, 0.15, 0.008), (0.74, 2.592, F + 0.002), "sign", r=0.004, kind="glow")
+    wide, inner, number_x = V["sign_front"]
+    front.box((wide, 0.245, 0.065), (0, 2.592, F - 0.040), "off_white", r=0.022, seg=2)
+    front.box((inner, 0.19, 0.012), (0, 2.592, F - 0.007), "ink", r=0.004)
+    front.box((0.26, 0.15, 0.008), (number_x, 2.592, F + 0.002), "sign", r=0.004, kind="glow")
     # viewed from ahead, the reader's right is the driver side (-x)
-    lettering(front, "11", 0.11, 0.022, lambda u, v, d: (0.74 - u, 2.592 + v, F + 0.006 + d), 0.004, "ink", kind="toy")
+    lettering(front, "11", 0.11, 0.022, lambda u, v, d: (number_x - u, 2.592 + v, F + 0.006 + d), 0.004, "ink", kind="toy")
     lettering(front, "HARBOUR", 0.125, 0.021, lambda u, v, d: (-0.13 - u, 2.592 + v, F - 0.0012 + d), 0.006, "sign")
 
     rear = parts["route_number_rear"]
@@ -111,19 +112,20 @@ def signs(parts):
     lettering(rear, "11", 0.11, 0.022, lambda u, v, d: (u, 2.625 + v, R - 0.0355 - d), 0.005, "sign")
 
     side = parts["body_upper"]
-    side.box((0.02, 0.17, 0.92), (HALF_W + 0.007, 2.585, 4.55), "off_white", r=0.008)
-    side.box((0.008, 0.13, 0.84), (HALF_W + 0.017, 2.585, 4.55), "ink", r=0.003)
+    side.box((0.02, 0.17, 0.92), (HALF_W + 0.007, 2.585, V["side_sign_z"]), "off_white", r=0.008)
+    side.box((0.008, 0.13, 0.84), (HALF_W + 0.017, 2.585, V["side_sign_z"]), "ink", r=0.003)
     if State.lod < 2:
-        lettering(side, "11 HARBOUR", 0.082, 0.014, lambda u, v, d: (HALF_W + 0.0212 + d, 2.585 + v, 4.55 + u), 0.003, "sign")
+        lettering(side, "11 HARBOUR", 0.082, 0.014, lambda u, v, d: (HALF_W + 0.0212 + d, 2.585 + v, V["side_sign_z"] + u), 0.003, "sign")
 
 
 def mirrors(parts):
     for name, s in (("mirror_left", -1), ("mirror_right", 1)):
         part = parts[name]
-        part.tube([(s * 1.19, 2.62, F - 0.30), (s * 1.40, 2.638, F + 0.06), (s * 1.43, 2.46, F + 0.19), (s * 1.43, 2.34, F + 0.20)],
+        root, elbow, tip, foot = V["mirror_x"]
+        part.tube([(s * root, 2.62, F - 0.30), (s * elbow, 2.638, F + 0.06), (s * tip, 2.46, F + 0.19), (s * tip, 2.34, F + 0.20)],
                   0.030, "rubber", sides=8, fillet=0.09)
-        part.cyl(0.055, 0.04, (s * 1.205, 2.62, F - 0.30), "rubber", axis="x", sides=10)
-        cx, cy, cz = s * 1.43, 2.12, F + 0.20
+        part.cyl(0.055, 0.04, (s * foot, 2.62, F - 0.30), "rubber", axis="x", sides=10)
+        cx, cy, cz = s * tip, 2.12, F + 0.20
         outline = rounded_rect(cx - 0.095, cx + 0.095, cy - 0.25, cy + 0.25, 0.085, 4 if State.lod == 0 else 1)
         part.prism(outline, cz - 0.07, cz + 0.07, "teal", plane="xy", chamfer=0.035)
         part.prism(rounded_rect(cx - 0.072, cx + 0.072, cy - 0.205, cy + 0.205, 0.065, 4 if State.lod == 0 else 1),
@@ -170,7 +172,7 @@ def arches(parts):
             trim.add(verts, faces, "slate_dark")
             # wheel well: a dark half drum inside the body and the ring that closes the gap to the opening
             inner = WHEEL_R + 0.012
-            x_in, x_out = sx * 0.90, sx * (HALF_W - 0.012)
+            x_in, x_out = sx * V["well_x"], sx * (HALF_W - 0.012)
             arc = [(WHEEL_R + inner * math.sin(math.pi * i / n), z + inner * math.cos(math.pi * i / n)) for i in range(n + 1)]
             arc = [(BELLY, z + inner)] + arc + [(BELLY, z - inner)]
             for (y0, z0), (y1, z1) in zip(arc, arc[1:]):
@@ -194,44 +196,44 @@ def body_details(parts):
         if sx > 0:
             gaps += [(d["z"] - d["width"] / 2 - 0.02, d["z"] + d["width"] / 2 + 0.02) for d in D["doors"]]
         gaps.sort()
-        start = -6.85
-        for a, b in gaps + [(6.85, 9.0)]:
+        start = -V["skirt_z"]
+        for a, b in gaps + [(V["skirt_z"], 9.0)]:
             if a - start > 0.15:
                 lower.box((0.016, 0.055, a - start), (sx * (HALF_W + 0.002), 0.55, (a + start) / 2), "rubber", r=0.006)
             start = max(start, b)
     if State.lod == 0:
         # service hatches: a proud frame, a handle and marker lamps
-        for sx, z0, z1 in ((-1, -2.9, -1.75), (-1, -1.6, -0.45), (-1, 0.0, 1.0), (-1, 2.1, 3.5), (1, -2.9, -1.75), (1, -0.95, 0.35),
-                           (1, 2.45, 3.55), (-1, 5.3, 6.4)):
+        for sx, z0, z1 in V["hatches"]:
             x = sx * (HALF_W + 0.001)
             n = 2
             lower.ring(rounded_rect(z0, z1, 0.60, 0.90, 0.05, n), rounded_rect(z0 + 0.016, z1 - 0.016, 0.616, 0.884, 0.035, n),
                        0.0, 0.005, "teal_dark", chamfer=0, mapping=lambda p, d, x=x, s=sx: (x + s * d, p[1], p[0]))
             lower.box((0.012, 0.03, 0.13), (x + sx * 0.004, 0.84, (z0 + z1) / 2), "metal", r=0.004)
         for sx in (-1, 1):
-            for z in (-6.55, -3.0, -0.9, 3.0, 5.35):
+            for z in V["marker_z"]:
                 lower.box((0.012, 0.055, 0.11), (sx * (HALF_W + 0.004), 0.68, z), "lamp_amber", r=0.005, kind="glow")
-        lower.cyl(0.07, 0.012, (-HALF_W - 0.004, 0.76, -2.35), "metal", axis="x", sides=14)
-        lower.cyl(0.02, 0.008, (-HALF_W - 0.012, 0.76, -2.35), "metal_dark", axis="x", sides=8)
+        lower.cyl(0.07, 0.012, (-HALF_W - 0.004, 0.76, V["filler_z"]), "metal", axis="x", sides=14)
+        lower.cyl(0.02, 0.008, (-HALF_W - 0.012, 0.76, V["filler_z"]), "metal_dark", axis="x", sides=8)
     # drip rail under the roof edge and ribs on the roof
     for sx in (-1, 1):
-        upper.box((0.02, 0.028, 13.7), (sx * (HALF_W + 0.002), 2.705, 0), "metal", r=0.008)
-    for x in (-1.0, 1.0):
-        for z0, z1 in ((-1.7, 2.8), (4.65, 6.75)):
+        upper.box((0.02, 0.028, V["drip"]), (sx * (HALF_W + 0.002), 2.705, 0), "metal", r=0.008)
+    for x in (-V["rib_x"], V["rib_x"]):
+        for z0, z1 in V["ribs"]:
             upper.box((0.07, 0.022, z1 - z0), (x, ROOF + 0.006, (z0 + z1) / 2), "off_white", r=0.009)
     # marker lamps at the four corners of the roof edge, two roof vents and a radio aerial
     for sx in (-1, 1):
         for z, colour in ((HALF_L - 0.42, "lamp_amber"), (-HALF_L + 0.42, "lamp_tail")):
             upper.box((0.075, 0.045, 0.17), (sx * (HALF_W - 0.075), ROOF - 0.022, z), "metal", r=0.016)
             upper.box((0.055, 0.04, 0.12), (sx * (HALF_W - 0.060), ROOF + 0.002, z), colour, r=0.018, kind="glow")
-    for z in (1.55, 5.75):
+    for z in V["vents"]:
         upper.prism(rounded_rect(-0.42, 0.42, z - 0.30, z + 0.30, 0.12, 2), ROOF - 0.01, ROOF + 0.05, "off_white", plane="xz",
                     chamfer=0.022, low_edge=False, caps=(False, True))
         for k in range(3):
             upper.box((0.52, 0.016, 0.05), (0, ROOF + 0.05, z - 0.13 + k * 0.13), "slate", r=0)
-    upper.cyl(0.07, 0.05, (-0.72, ROOF + 0.02, 6.35), "slate_dark", sides=10)
-    upper.tube([(-0.72, ROOF + 0.03, 6.35), (-0.72, ROOF + 0.36, 6.20)], 0.016, "rubber", sides=5)
-    upper.ball(0.032, (-0.72, ROOF + 0.36, 6.20), "amber", sides=8, rings=4)
+    ax, az = V["aerial"]
+    upper.cyl(0.07, 0.05, (ax, ROOF + 0.02, az), "slate_dark", sides=10)
+    upper.tube([(ax, ROOF + 0.03, az), (ax, ROOF + 0.36, az - 0.15)], 0.016, "rubber", sides=5)
+    upper.ball(0.032, (ax, ROOF + 0.36, az - 0.15), "amber", sides=8, rings=4)
 
     # door tracks and steps
     for door in D["doors"]:
@@ -244,7 +246,8 @@ def wheels(parts):
     hub = 24 if State.lod == 1 else 14
     for axle, z in AXLES.items():
         for side, sx in (("l", -1), ("r", 1)):
-            centre = (sx * 1.09, WHEEL_R, z)
+            hub_x = V["wheel_x"]
+            centre = (sx * hub_x, WHEEL_R, z)
             tyre = parts[f"wheel_{axle}{side}_tyre"]
             profile = [(0.255, -0.13), (0.345, -0.15), (0.40, -0.11), (0.40, -0.035), (0.384, 0.0), (0.40, 0.035), (0.40, 0.11),
                        (0.345, 0.15), (0.255, 0.13)]          # the bore is filled by the rim, so it has no faces
@@ -254,7 +257,7 @@ def wheels(parts):
             if State.lod == 0:
                 for i in range(18):                             # a flat painted ring, not a solid torus
                     a, b = math.pi * i / 9, math.pi * (i + 1) / 9
-                    tyre.add([(sx * (1.09 + 0.1497), WHEEL_R + rr * math.sin(t), z + rr * math.cos(t))
+                    tyre.add([(sx * (hub_x + 0.1497), WHEEL_R + rr * math.sin(t), z + rr * math.cos(t))
                               for rr, t in ((0.318, a), (0.345, a), (0.345, b), (0.318, b))], [[0, 1, 2, 3]], "off_white",
                              solid=False, hint=lambda c, s=sx: (s, 0, 0))
             rim = parts[f"wheel_{axle}{side}_rim"]
@@ -270,13 +273,13 @@ def wheels(parts):
             if State.lod == 0:
                 for i in range(6):                              # hand holes, flat on the dish
                     a = math.pi * i / 3 + math.pi / 2
-                    rim.add([(sx * (1.09 + 0.108 + max(0.0, rr - 0.17) * 0.35), WHEEL_R + rr * math.sin(a + da), z + rr * math.cos(a + da))
+                    rim.add([(sx * (hub_x + 0.108 + max(0.0, rr - 0.17) * 0.35), WHEEL_R + rr * math.sin(a + da), z + rr * math.cos(a + da))
                              for rr, da in ((0.140, 0.0), (0.160, -0.20), (0.196, -0.17), (0.210, 0.0), (0.196, 0.17), (0.160, 0.20))],
                             [[0, 1, 2, 3, 4, 5]], "slate_dark", solid=False, hint=lambda c, s=sx: (s, 0, 0))
                 for i in range(8):                              # wheel nuts round the cap
                     a = math.pi * i / 4
                     rim.lathe([(0.020, 0.0), (0.013, sx * 0.024), (0, sx * 0.026)],
-                              (sx * (1.09 + 0.116), WHEEL_R + 0.090 * math.sin(a), z + 0.090 * math.cos(a)), "metal_dark", axis="x", sides=5)
+                              (sx * (hub_x + 0.116), WHEEL_R + 0.090 * math.sin(a), z + 0.090 * math.cos(a)), "metal_dark", axis="x", sides=5)
 
 
 # ------------------------------------------------------------------ roof
@@ -352,7 +355,8 @@ def roof(parts):
     bags = (("amber", "teal_dark", 0.50, 0.30, 0.55), ("plum", "tan", 0.46, 0.38, 0.40), ("navy", "amber", 0.52, 0.24, 0.62),
             ("tan", "wood_dark", 0.44, 0.34, 0.45), ("teal", "off_white", 0.48, 0.28, 0.50))
     for i, (colour, strap, w, ht, l) in enumerate(bags):
-        z = rack_s["z"] - rack_s["l"] / 2 + 0.34 + i * 0.58
+        z = rack_s["z"] - rack_s["l"] / 2 + 0.34 + i * V["bag_step"]
+        l *= V["bag_length"]
         bag = parts[f"roof_bag_{i + 1}"]
         x = rack_s["x"]
         bag.box((w, ht, l), (x, base + ht / 2, z), colour, r=0.07)

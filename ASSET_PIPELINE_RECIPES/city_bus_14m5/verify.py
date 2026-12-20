@@ -10,8 +10,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-REPORTS = REPO / "Reports/asset_pipeline/city_bus_14m5"
-FBX = REPO / "Game/Assets/Art/WN/CityBus14/TT_CityBus14.fbx"
+sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True
+from layout import LAYOUT_FILE, V  # noqa: E402
+
+REPORTS = REPO / "Reports/asset_pipeline" / V["reports"]
+FBX = REPO / "Game/Assets/Art/WN" / V["folder"] / (V["asset"] + ".fbx")
 
 # the parts CityBus14Builder.cs drops at the farthest level
 INTERIOR = ("seat_", "grab_", "control_", "station_plate_", "interior_lining", "dashboard", "driver_", "steering_column",
@@ -38,9 +42,11 @@ def inside():
     sys.dont_write_bytecode = True
     import model_stations
 
-    layout = json.loads((REPO / "Game/Assets/Layout/city_bus_layout.json").read_text(encoding="utf-8"))
+    layout = json.loads(LAYOUT_FILE.read_text(encoding="utf-8"))
     new = {n["name"]: n for n in json.loads((REPORTS / "fbx_verify.json").read_text(encoding="utf-8"))["nodes"]}
-    old = {n["name"]: n for n in json.loads((REPORTS / "baseline/fbx_verify.json").read_text(encoding="utf-8"))["nodes"]}
+    # a bus without an earlier model of its own is compared with itself: only the absolute checks mean anything there
+    baseline = REPORTS / "baseline/fbx_verify.json"
+    old = {n["name"]: n for n in json.loads(baseline.read_text(encoding="utf-8"))["nodes"]} if baseline.exists() else dict(new)
     lod = lambda n: 1 if n.endswith("_LOD1") else 2 if n.endswith("_LOD2") else 0
     base = lambda n: n.rsplit("_LOD", 1)[0]
     visible = lambda nodes, level: [n for k, n in nodes.items() if not k.startswith("UCX_") and lod(k) == level]
@@ -189,10 +195,10 @@ def inside():
             pivot = Vector(new[name]["origin"])
             offset = abs((low.y + high.y) / 2 - pivot.y)
             hinges[name] = round(offset, 3)
-            if abs(offset - d["width"] / 4) > 0.08 or -pivot.x <= 1.1:
+            if abs(offset - d["width"] / 4) > 0.08 or -pivot.x <= layout["halfWidth"] - 0.08:
                 failures.append(name + " hinge")
     axles = {}
-    for axle in "fmr":
+    for axle in V["axles"]:
         for side in "lr":
             name = f"wheel_{axle}{side}_tyre"
             low, high = boxes[name]

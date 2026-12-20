@@ -22,7 +22,7 @@ namespace TerribleTransit.Game
         /// <summary>Real metres driven (free driving), else the metres along the route.</summary>
         public float DrivenMetres => Roaming ? Bus.Controller.Bus.OdometerM : BusDistance;
 
-        /// <summary>The bus's half length is the drawn body's; its half width is a city bus's.</summary>
+        /// <summary>The bus's half length is the drawn body's; this is the city bus's half width.</summary>
         public const float BusHalfWidthM = 1.275f, TerminusWarnM = 40f;
         GameObject _roamStreet;
         float _progress;
@@ -44,7 +44,7 @@ namespace TerribleTransit.Game
                 if (RoamHud != null) { Destroy(RoamHud.gameObject); RoamHud = null; }
             }
             var bus = Bus.Controller.Bus;
-            bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, BusHalfWidthM);
+            bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, MiniBody ? CrewWorld.Layout.halfWidth + 0.095f : BusHalfWidthM);
             Bus.SyncPose();
 
             var spots = new Float3[_stopDistances.Count];

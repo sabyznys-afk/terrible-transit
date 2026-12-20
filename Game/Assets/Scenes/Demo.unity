@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &1897675602
+--- !u!1 &938831077
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1897675604}
-  - component: {fileID: 1897675603}
+  - component: {fileID: 938831079}
+  - component: {fileID: 938831078}
   m_Layer: 0
   m_Name: DemoGame
   m_TagString: Untagged
@@ -136,13 +136,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1897675603
+--- !u!114 &938831078
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1897675602}
+  m_GameObject: {fileID: 938831077}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e46695a19b2f68d47ba7ca40a5092193, type: 3}
@@ -416,6 +416,8 @@ MonoBehaviour:
   SpeedLimitMps: 13.9
   RoadEvents: 1
   RagdollPassengers: 1
+  MiniBusPrefab: {fileID: 731755121435553614, guid: 56a23131e09b90d44b94fbe5abcac2d1, type: 3}
+  MiniBusLayoutData: {fileID: 4900000, guid: f6e74bb6f319fe14fa61d4f6a0873997, type: 3}
   VfxPrefabs:
   - {fileID: 5263671618921727027, guid: 7480d6fd957086d4d9df942d23bd00b6, type: 3}
   - {fileID: 1869331094136864201, guid: 6894eb7ab0376ff4bb02bbe267910336, type: 3}
@@ -466,13 +468,13 @@ MonoBehaviour:
   - {fileID: 270660213587731279, guid: c0c29dc9f2ba36d41b7ce4009ca4a0a7, type: 3}
   - {fileID: 7042630872048394253, guid: 476ba256c9ddb3746af2cb293d8de296, type: 3}
   - {fileID: 2593169185780913398, guid: 726657b16b5a7d440b7018330a27bb0d, type: 3}
---- !u!4 &1897675604
+--- !u!4 &938831079
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1897675602}
+  m_GameObject: {fileID: 938831077}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -485,4 +487,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1897675604}
+  - {fileID: 938831079}

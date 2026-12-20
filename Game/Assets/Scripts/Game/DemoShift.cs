@@ -23,6 +23,10 @@ namespace TerribleTransit.Game
         public const int Seats = 24, PrioritySeats = 4, Capacity = 26, Fare = 2, MinWaiting = 2, MaxWaiting = 6;   // seats and capacity: the approved layout (DR-0004)
 
         readonly float[] _stops; readonly bool[] _done;
+        readonly int _priority;
+        /// <summary>Seats and riders allowed aboard the bus of this shift.</summary>
+        public int SeatCount { get; }
+        public int MaxAboard { get; }
         readonly List<PassengerAgent>[] _waiting;
         readonly List<PassengerAgent> _pending = new List<PassengerAgent>();   // admitted at the door, not through it yet
         readonly Dictionary<string, float> _world = new Dictionary<string, float> { { "bus.noise", 40f }, { "bus.ramp_deployed", 1f } };
@@ -111,8 +115,10 @@ namespace TerribleTransit.Game
         public int Aboard { get { int n = 0; foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) n++; return n; } }
         public int Angry { get { int n = 0; foreach (var a in Sim.Agents) if (a.State == PassengerState.Agitated) n++; return n; } }
 
-        public DemoShift(IReadOnlyList<float> stopDistances, ulong seed = 1, bool archetypeCards = false, int minWaiting = MinWaiting, int maxWaiting = MaxWaiting)
+        public DemoShift(IReadOnlyList<float> stopDistances, ulong seed = 1, bool archetypeCards = false, int minWaiting = MinWaiting, int maxWaiting = MaxWaiting,
+            int seats = Seats, int capacity = Capacity, int prioritySeats = PrioritySeats)
         {
+            SeatCount = seats; MaxAboard = capacity; _priority = prioritySeats;
             _archetypeCards = archetypeCards;
             if (stopDistances == null || stopDistances.Count == 0) throw new ArgumentException("a shift needs stops", nameof(stopDistances));
             _stops = new float[stopDistances.Count]; for (int i = 0; i < _stops.Length; i++) _stops[i] = stopDistances[i];
@@ -120,7 +126,7 @@ namespace TerribleTransit.Game
             _done = new bool[_stops.Length]; _waiting = new List<PassengerAgent>[_stops.Length];
             _rng = new DeterministicRng(seed);
             Sim = new PassengerSimulation(Bodies, seed);
-            Sim.SetLayout(Seats, PrioritySeats, Capacity);
+            Sim.SetLayout(seats, prioritySeats, capacity);
             Sim.Escalated += (id, act) =>
             {
                 if (act == EscalationAction.LeaveEarly) LeftAngry++;
@@ -458,8 +464,8 @@ namespace TerribleTransit.Game
             foreach (var a in aboard) if (a.State == PassengerState.Alighted) _deliveredTypes.Add(a.ArchetypeId);
 
             var queue = new List<PassengerAgent>(_waiting[stop]);
-            var flow = new BoardingFlow(Seats, Fare);
-            var run = flow.RunQueue(queue, Math.Max(0, Capacity - Aboard), AutoEfficiency, AutoEfficiency, true, PrioritySeats, _rng);
+            var flow = new BoardingFlow(SeatCount, Fare);
+            var run = flow.RunQueue(queue, Math.Max(0, MaxAboard - Aboard), AutoEfficiency, AutoEfficiency, true, _priority, _rng);
             if (!run.IsOk || run.Value.Boarded == 0) return;
             _waiting[stop].Clear();
             foreach (var a in queue) if (a.BoardIndex >= 0) _pending.Add(a); else _waiting[stop].Add(a);

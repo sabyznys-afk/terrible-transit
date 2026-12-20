@@ -61,7 +61,7 @@ namespace TerribleTransit.Game
             var prefab = TellPrefab(e.Spec.Id);
             if (prefab == null) return;                                          // silent fallback: no prefab, no effect
             var go = Instantiate(prefab, BusVisual);
-            go.transform.localPosition = AnchorOffset(AnchorOf(prefab));
+            go.transform.localPosition = OnThisBus(AnchorOffset(AnchorOf(prefab)));
             go.transform.localRotation = Quaternion.identity;
             _tells[e.InstanceId] = go;
         }
@@ -103,7 +103,7 @@ namespace TerribleTransit.Game
                 var prefab = EffectPrefab(id);
                 if (prefab == null) continue;
                 var go = Instantiate(prefab, BusVisual);
-                go.transform.localPosition = AnchorOffset(AnchorOf(prefab));
+                go.transform.localPosition = OnThisBus(AnchorOffset(AnchorOf(prefab)));
                 go.transform.localRotation = Quaternion.identity;
                 LastMomentEffect = id;
                 Destroy(go, EndEffectSeconds);
@@ -127,7 +127,7 @@ namespace TerribleTransit.Game
             if (BusVisual == null || prefab == null) return null;
             var tell = TellPrefab(eventId);
             var go = Instantiate(prefab, BusVisual);
-            go.transform.localPosition = AnchorOffset(AnchorOf(tell != null ? tell : prefab));
+            go.transform.localPosition = OnThisBus(AnchorOffset(AnchorOf(tell != null ? tell : prefab)));
             go.transform.localRotation = Quaternion.identity;
             return go;
         }

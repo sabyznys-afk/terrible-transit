@@ -192,8 +192,8 @@ namespace TerribleTransit.Game
 
         DemoShift NewShift()
         {
-            if (Run == null) return new DemoShift(_stopDistances, archetypeCards: ArchetypeCards);
-            return new DemoShift(_stopDistances, AttemptSeed, ArchetypeCards, Run.Rules.MinWaiting, Run.Rules.MaxWaiting) { AutoCools = true };
+            if (Run == null) return new DemoShift(_stopDistances, archetypeCards: ArchetypeCards, seats: BusSeatCount, capacity: BusCapacity, prioritySeats: BusPrioritySeats);
+            return new DemoShift(_stopDistances, AttemptSeed, ArchetypeCards, Run.Rules.MinWaiting, Run.Rules.MaxWaiting, BusSeatCount, BusCapacity, BusPrioritySeats) { AutoCools = true };
         }
 
         void ApplyLevelWeather()

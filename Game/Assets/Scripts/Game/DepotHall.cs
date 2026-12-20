@@ -93,6 +93,9 @@ namespace TerribleTransit.Game
             Red = new Color(0.76f, 0.20f, 0.15f), Blue = new Color(0.18f, 0.36f, 0.66f), Crate = new Color(0.71f, 0.53f, 0.31f),
             Strip = new Color(1f, 0.97f, 0.86f), Rubber = new Color(0.12f, 0.12f, 0.13f), BusPaint = new Color(0.93f, 0.55f, 0.16f), Glass = new Color(0.16f, 0.22f, 0.27f);
 
+        /// <summary>The minibus's own model (set before Build); without it the city model stands in.</summary>
+        public GameObject MiniPrefab;
+
         /// <summary>Builds the hall under the parent from the plan's numbers. The bus prefab may be null (a block stands in).</summary>
         public void Build(Transform parent, IReadOnlyList<DepotBus> buses, Material material, GameObject busPrefab, Func<string, string> t, float cx = CentreX, float z0 = MinZ)
         {
@@ -216,11 +219,13 @@ namespace TerribleTransit.Game
                 var at = BayBus(b, bus, cx, z0);
                 _busOfBay.Add(index);
                 _buses.Add(new Bounds(new Vector3(at.x, f + 1.65f, at.z), new Vector3(BusWidth, 3.2f, at.length)));
-                if (busPrefab != null)
+                bool own = MiniPrefab != null && bus != null && bus.Type == TerribleTransit.Contracts.BusType.Minibus;
+                var body = own ? MiniPrefab : busPrefab;
+                if (body != null)
                 {
-                    var model = RouteScenery.Spawn(busPrefab, new Vector3(at.x, f, at.z), Quaternion.identity, Root);
+                    var model = RouteScenery.Spawn(body, new Vector3(at.x, f, at.z), Quaternion.identity, Root);
                     model.name = "ParkedBus" + b;
-                    model.transform.localScale = new Vector3(1f, 1f, bus != null ? bus.BodyScaleZ : 1f);
+                    model.transform.localScale = new Vector3(1f, 1f, bus != null && !own ? bus.BodyScaleZ : 1f);
                 }
                 else
                 {

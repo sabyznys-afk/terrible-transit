@@ -3,7 +3,7 @@ import math
 
 import kit
 from kit import RX, State, T, circle, rounded_rect
-from layout import (CEIL, D, FLOOR, HALF_W, HATCH, IN_L, IN_W, SOLIDS)
+from layout import (CEIL, D, FLOOR, HALF_W, HATCH, IN_L, IN_W, SOLIDS, V)
 
 
 def breaks(lo, hi, step, extra=()):
@@ -18,8 +18,9 @@ def breaks(lo, hi, step, extra=()):
 def floor(parts):
     part = parts["floor"]
     y = FLOOR
-    xs = [-IN_W, -1.07, -0.46, -0.43, -0.40, -0.245, -0.215, -0.017, 0.017, 0.215, 0.245, 0.40, 0.43, 0.46, 1.07, IN_W]
-    joints = [-5.4 + 1.8 * k for k in range(7)]
+    edge = V["floor_edge"]
+    xs = [-IN_W, -edge, -0.46, -0.43, -0.40, -0.245, -0.215, -0.017, 0.017, 0.215, 0.245, 0.40, 0.43, 0.46, edge, IN_W]
+    joints = V["joints"]
     zs = breaks(-IN_L, IN_L, 1.8 if State.lod == 0 else 3.0, [z for j in joints for z in (j - 0.014, j + 0.014)])
     if State.lod == 2:
         xs, zs = [-IN_W, -0.43, 0.43, IN_W], [-IN_L, IN_L]
@@ -46,9 +47,9 @@ def floor(parts):
             part.add([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [[0, 1, 2, 3]], colour, solid=False,
                      hint=lambda c: (0, 1, 0), ao=shade)
     for door in D["doors"]:
-        part.box((0.09, 0.04, door["width"]), (1.215, FLOOR - 0.02, door["z"]), "metal_dark", r=0.008)
+        part.box((0.09, 0.04, door["width"]), (V["sill_x"][0], FLOOR - 0.02, door["z"]), "metal_dark", r=0.008)
     if State.lod == 0:
-        for z in (-2.45, 3.25, -6.0):
+        for z in V["manholes"]:
             part.cyl(0.20, 0.006, (0, FLOOR + 0.001, z), "metal_dark", sides=14, bevel=0)
             part.cyl(0.165, 0.004, (0, FLOOR + 0.003, z), "runner", sides=14, bevel=0)
             for k in range(4):
@@ -57,10 +58,10 @@ def floor(parts):
 
     sills = parts["door_sill_marks"]
     for door in D["doors"]:
-        sills.box((0.05, 0.008, door["width"]), (1.13, FLOOR + 0.002, door["z"]), "yellow", r=0.003)
+        sills.box((0.05, 0.008, door["width"]), (V["sill_x"][1], FLOOR + 0.002, door["z"]), "yellow", r=0.003)
         if State.lod == 0:
             for i in range(8):
-                x, z = 1.13, door["z"] - door["width"] / 2 + 0.1 + i * 0.158
+                x, z = V["sill_x"][1], door["z"] - door["width"] / 2 + 0.1 + i * 0.158
                 sills.add([(x - 0.025, FLOOR + 0.0062, z - 0.014), (x + 0.025, FLOOR + 0.0062, z - 0.014), (x + 0.025, FLOOR + 0.0062, z + 0.014),
                            (x - 0.025, FLOOR + 0.0062, z + 0.014)], [[0, 1, 2, 3]], "rubber", solid=False, hint=lambda c: (0, 1, 0))
 
@@ -90,8 +91,10 @@ def housings(parts):
         aisle = 1 if v["x"] < 0 else -1
         if name == "wheelbox_front_left":
             # the two seats here sit on the box, so only its front end stays high (a parcel shelf)
-            house(x0, x1, z0, 4.50, 0.81, aisle=aisle)
-            house(x0, x1, 4.50, z1, v["y"] + v["h"] / 2, cap="wood", aisle=aisle)
+            split = min(V["split_front_box"], z1)
+            house(x0, x1, z0, split, 0.81, aisle=aisle)
+            if split < z1:
+                house(x0, x1, split, z1, v["y"] + v["h"] / 2, cap="wood", aisle=aisle)
         elif name == "conductor_counter":
             house(x0, x1, z0, z1, v["y"] + v["h"] / 2, cap="wood", side="teal_dark", aisle=aisle)
         else:
@@ -136,33 +139,34 @@ def seat_prototype(part):
 def rails(parts):
     part = parts["grab_rails"]
     y, r = 2.22, 0.023
-    z0, z1 = -6.1, 5.3
+    z0, z1 = V["rail_z"]
+    posts, rx = V["rail_posts"], V["rail_x"]
     for sx in (-1, 1):
-        x = sx * 0.46
+        x = sx * rx
         part.tube([(x, CEIL, z0), (x, y, z0), (x, y, z1), (x, CEIL, z1)], r, "yellow", sides=8, fillet=0.16, fillet_steps=3)
-        for z in (-3.3, -1.0, 1.9, 3.5):
+        for z in posts:
             if sx > 0 and abs(z - HATCH["z"]) < 0.5:
                 continue
             part.cyl(0.018, CEIL - y, (x, (y + CEIL) / 2, z), "yellow", sides=8, bevel=0)
-        for z in (z0, -3.3, -1.0, 1.9, 3.5, z1):
+        for z in (z0, *posts, z1):
             if State.lod < 2:
                 part.cyl(0.045, 0.02, (x, CEIL - 0.01, z), "metal", sides=8, bevel=0)
     for door in D["doors"]:
         for dz in (-door["width"] / 2 - 0.05, door["width"] / 2 + 0.05):
             z = door["z"] + dz
-            part.cyl(0.024, CEIL - FLOOR, (1.12, (FLOOR + CEIL) / 2, z), "yellow", sides=8, bevel=0)
+            part.cyl(0.024, CEIL - FLOOR, (V["pole_x"], (FLOOR + CEIL) / 2, z), "yellow", sides=8, bevel=0)
             if State.lod < 2:
-                part.cyl(0.048, 0.018, (1.12, FLOOR + 0.009, z), "metal", sides=8, bevel=0)
-                part.cyl(0.048, 0.018, (1.12, CEIL - 0.009, z), "metal", sides=8, bevel=0)
+                part.cyl(0.048, 0.018, (V["pole_x"], FLOOR + 0.009, z), "metal", sides=8, bevel=0)
+                part.cyl(0.048, 0.018, (V["pole_x"], CEIL - 0.009, z), "metal", sides=8, bevel=0)
     if State.lod == 2:
         return
     # hanging straps, clear of every station
     for sx in (-1, 1):
-        x = sx * 0.46
+        x = sx * rx
         z = z0 + 0.55
         while z < z1 - 0.4:
             busy = any(abs(s["x"] - x) < 0.55 and abs(s["z"] - z) < 0.55 for s in D["stations"])
-            busy = busy or any(abs(z - q) < 0.14 for q in (-3.3, -1.0, 1.9, 3.5))
+            busy = busy or any(abs(z - q) < 0.14 for q in posts)
             if not busy:
                 part.box((0.062, 0.062, 0.05), (x, y, z), "rubber", r=0)
                 part.box((0.012, 0.13, 0.032), (x, y - 0.085, z), "slate_dark", r=0)
@@ -172,11 +176,12 @@ def rails(parts):
 
 def ceiling(parts):
     part = parts["ceiling_lights"]
-    n, z_from, z_to = 8, -6.5, 6.1
+    n, z_from, z_to = V["lamp_rows"]
+    wide, narrow, shift = V["duct"]
     step = (z_to - z_from) / n
     x0, x1, hz0, hz1 = HATCH["x"] - 0.45, HATCH["x"] + 0.45, HATCH["z"] - 0.45, HATCH["z"] + 0.45
     for sx in (-1, 1):
-        x = sx * 0.70
+        x = sx * V["lamp_strip_x"]
         for i in range(n):
             z = z_from + step * (i + 0.5)
             length = step - 0.14
@@ -190,9 +195,9 @@ def ceiling(parts):
     for i in range(n + 1):
         z = z_from + step * i
         if hz0 - 0.1 < z < hz1 + 0.1:
-            part.box((1.30, 0.016, 0.07), (-0.39, CEIL - 0.006, z), "off_white", r=0.007)
+            part.box((narrow, 0.016, 0.07), (shift, CEIL - 0.006, z), "off_white", r=0.007)
         else:
-            part.box((2.10, 0.016, 0.07), (0, CEIL - 0.006, z), "off_white", r=0.007)
+            part.box((wide, 0.016, 0.07), (0, CEIL - 0.006, z), "off_white", r=0.007)
     for i in range(n):
         z = z_from + step * (i + 0.5)
         x = -0.02
