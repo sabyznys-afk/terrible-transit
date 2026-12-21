@@ -2,12 +2,12 @@
  "asset": "TT_Minibus",
  "stage": "benchmark candidate, not production: owner approval of the asset is pending",
  "file": "TT_Minibus.fbx",
- "sha256": "933cbdcb87fa67ca01bd208fc72aef45042108dd5e1eb1af9eb0aedf963fdf7c",
+ "sha256": "c15c00b6165d2a9d8facd74984f91a4fb1e13ce9f78c11696ffaa353ab23cadd",
  "files": [
   {
    "file": "TT_Minibus.fbx",
-   "bytes": 2480588,
-   "sha256": "933cbdcb87fa67ca01bd208fc72aef45042108dd5e1eb1af9eb0aedf963fdf7c"
+   "bytes": 2736924,
+   "sha256": "c15c00b6165d2a9d8facd74984f91a4fb1e13ce9f78c11696ffaa353ab23cadd"
   },
   {
    "file": "TT_Minibus_textures/TT_Minibus_tt_palette.png",
@@ -25,17 +25,24 @@
   ]
  },
  "triangles": {
-  "LOD0": 38625,
-  "LOD1": 19258,
-  "LOD2": 6720
+  "LOD0": 43849,
+  "LOD1": 21486,
+  "LOD2": 8948
  },
- "parts": 91,
+ "parts": 96,
  "colliders": 49,
  "materials": [
   "tt_palette",
   "tt_palette_glow",
   "tt_glass"
  ],
+ "number_plate": "TT-07",
+ "damage_states": "hidden by default, shown by BusDamageView from the bus's health: damage_light, damage_heavy (+ damage_heavy_bumper_rear replaces bumper_rear), damage_wrecked (+ damage_wrecked_bumper_front replaces bumper_front); each state adds to the one before. The counts in triangles include them.",
+ "damage_triangles": {
+  "LOD0": 5204,
+  "LOD1": 2228,
+  "LOD2": 2228
+ },
  "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
  "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (Blender; colliders by Sculta and Hullyeah). Own stroke lettering. No external models, textures, engine fonts or AI generation."
 }

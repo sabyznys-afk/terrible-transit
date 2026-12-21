@@ -8,3 +8,7 @@ town/**/*.glb
 town/**/*.png
 crew/**/*.glb
 crew/**/*.png
+minibus/*.glb
+regional_coach/*.glb
+highway_coach/*.glb
+party_bus/*.glb

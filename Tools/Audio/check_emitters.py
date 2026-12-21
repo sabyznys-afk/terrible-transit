@@ -30,7 +30,7 @@ REMOVED = {
     "sfx.station.driver.shift_down": ("no bus has a manual gearbox", r"Mode\s*=\s*TransmissionMode\.Manual\s*[,;}]"),
     "sfx.road.blown_fuse.avoid": ("a blown fuse always lands: it has no avoided outcome", r"BlownFuse:[^\n]*Avoided"),
     "sfx.road.flat_tyre.avoid": ("a flat tyre always lands: it has no avoided outcome", r"FlatTyre:[^\n]*Avoided"),
-    "sfx.level.fail.bus_destroyed": ("the game always reports the bus as healthy (BusHealth01 = 1)", r"BusHealth01\s*=(?![=\s]*1f\b)"),
+    "sfx.level.fail.bus_destroyed": ("the game always reports the bus as healthy (BusHealth01 = 1)", r"BusHealth01\s*=(?!>)(?![=\s]*1f\b)"),
 }
 FAMILIES = (
     (r"sfx\.evt\.[a-z_]+\.tell$", [r"AudioActionIds\.EventTell\("]),

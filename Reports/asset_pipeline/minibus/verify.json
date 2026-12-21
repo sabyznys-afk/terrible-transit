@@ -62,10 +62,10 @@
   "wheel_rr_tyre": 0.0
  },
  "triangles": {
-  "LOD0": 38625,
-  "LOD1": 19258,
-  "LOD2_all_nodes": 6720,
-  "LOD2_as_unity_shows_it": 6720
+  "LOD0": 43849,
+  "LOD1": 21486,
+  "LOD2_all_nodes": 8948,
+  "LOD2_as_unity_shows_it": 8948
  },
  "lod_names": {
   "LOD1": [
@@ -84,6 +84,11 @@
    "control_Navigator_LOD1",
    "control_RoofOperator_LOD1",
    "control_Supervisor_LOD1",
+   "damage_heavy_LOD1",
+   "damage_heavy_bumper_rear_LOD1",
+   "damage_light_LOD1",
+   "damage_wrecked_LOD1",
+   "damage_wrecked_bumper_front_LOD1",
    "dashboard_LOD1",
    "destination_sign_front_LOD1",
    "door_front_leaf_a_LOD1",
@@ -168,6 +173,11 @@
    "body_window_band_LOD2",
    "bumper_front_LOD2",
    "bumper_rear_LOD2",
+   "damage_heavy_LOD2",
+   "damage_heavy_bumper_rear_LOD2",
+   "damage_light_LOD2",
+   "damage_wrecked_LOD2",
+   "damage_wrecked_bumper_front_LOD2",
    "destination_sign_front_LOD2",
    "door_front_leaf_a_LOD2",
    "door_front_leaf_b_LOD2",

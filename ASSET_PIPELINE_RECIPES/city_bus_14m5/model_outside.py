@@ -52,7 +52,7 @@ def plates(parts):
         part = parts[name]
         part.box((0.52, 0.12, 0.012), (0, 0.50, z + facing * 0.004), "paper", r=0.004)
         if State.lod == 0:
-            lettering(part, "TT-14", 0.075, 0.013, lambda u, v, d, z=z, f=facing: (-f * u, 0.50 + v, z + f * (0.0095 + d)), 0.0025, "ink", kind="toy")
+            lettering(part, V["plate"], 0.075, 0.013, lambda u, v, d, z=z, f=facing: (-f * u, 0.50 + v, z + f * (0.0095 + d)), 0.0025, "ink", kind="toy")
 
 
 def grilles(parts):

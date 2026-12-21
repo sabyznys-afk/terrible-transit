@@ -1,14 +1,16 @@
 {
  "triangles": {
-  "LOD0": 48761,
-  "LOD1": 25761,
-  "LOD2": 7791
+  "LOD0": 55737,
+  "LOD1": 28729,
+  "LOD2": 10759
  },
  "colliders": 70,
- "parts": 111,
+ "parts": 116,
  "colours": 43,
  "largest_parts_LOD0": {
+  "damage_wrecked": 3832,
   "body_window_band": 2730,
+  "damage_heavy": 2112,
   "interior_lining": 1996,
   "grab_rails": 1882,
   "dashboard": 1858,
@@ -27,12 +29,10 @@
   "mirror_left": 706,
   "mirror_right": 706,
   "roof_hvac_rear": 620,
+  "damage_light": 528,
   "door_pedestal": 496,
   "control_Navigator": 480,
-  "door_front_leaf_a": 476,
-  "door_front_leaf_b": 476,
-  "door_middle_leaf_a": 476,
-  "door_middle_leaf_b": 476
+  "door_front_leaf_a": 476
  },
  "seat_triangles": [
   298,

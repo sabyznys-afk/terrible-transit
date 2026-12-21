@@ -13,12 +13,15 @@ namespace TerribleTransit.Crew
         public sealed class Hatch { public float x, z, size; }
         public sealed class Walk { public float x0, x1, z0, z1; }
         public sealed class Work { public float x, z; }
+        /// <summary>Optional stairs in every door zone: from the ground at the outer wall face, <see cref="run"/> metres inward up to the floor in <see cref="risers"/> risers. Null = flat (city bus, minibus, party bus).</summary>
+        public sealed class StepWell { public float run; public int risers; }
 
         public float halfWidth, halfLength, floorY, roofY, crewRadius, crewHeight, crewEye, zoneRadius, seatWidth, seatLength;
         public Door[] doors;
         public Hatch hatch;
         public Walk roofWalk;
         public Work roofWork;
+        public StepWell stepWell;
         public Solid[] solids, roofSolids;
         public Station[] stations;
         public Spot[] seats;

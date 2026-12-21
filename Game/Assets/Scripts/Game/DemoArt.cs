@@ -141,7 +141,11 @@ namespace TerribleTransit.Game
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))
                     _leaves.Add(new Leaf { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Swing = t.name.Contains("_leaf_a") ? 90f : -90f });
+            Damage = new BusDamageView(Root);
         }
+
+        /// <summary>The damage models of this bus (hidden until its health drops); fed from the game's bus health every frame.</summary>
+        public BusDamageView Damage { get; }
 
         /// <summary>Roll the wheels about their axles (the bus's lateral axis) with the ground speed.</summary>
         public void Roll(float speedMps, float dt)

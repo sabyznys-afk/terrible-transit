@@ -13,6 +13,11 @@ namespace TerribleTransit.Levels.Simulation
         /// <summary>Every level must be passable: at least this pass rate for the skilled crew, at every crew size.</summary>
         public const float SkilledFloor = 2f;
 
+        /// <summary>A bus other than the city bus: its mean pass rate (average crew) may sit this far (percentage points) from the city bus's, per level.</summary>
+        public const float BusSlack = 12f;
+        /// <summary>A bus other than the city bus: the pass-weighted mean stars of a group of five levels may be this far below the city bus's.</summary>
+        public const float BusStarsSlack = 0.5f;
+
         public static (float Min, float Max) For(int level)
         {
             if (level <= 5) return (65f, 95f);

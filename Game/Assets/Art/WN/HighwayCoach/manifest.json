@@ -2,12 +2,12 @@
  "asset": "TT_HighwayCoach",
  "stage": "benchmark candidate, not production: owner approval of the asset is pending",
  "file": "TT_HighwayCoach.fbx",
- "sha256": "5112e795e8511d924900331d8b0445d2d8ef0f73af54fe48c700e21c6967763a",
+ "sha256": "c55af1aead58d4e44ddefd08ddeb997045c127149013411597b796379fcec21b",
  "files": [
   {
    "file": "TT_HighwayCoach.fbx",
-   "bytes": 2827996,
-   "sha256": "5112e795e8511d924900331d8b0445d2d8ef0f73af54fe48c700e21c6967763a"
+   "bytes": 3120428,
+   "sha256": "c55af1aead58d4e44ddefd08ddeb997045c127149013411597b796379fcec21b"
   },
   {
    "file": "TT_HighwayCoach_textures/TT_HighwayCoach_tt_palette.png",
@@ -25,17 +25,24 @@
   ]
  },
  "triangles": {
-  "LOD0": 47816,
-  "LOD1": 25782,
-  "LOD2": 7721
+  "LOD0": 53736,
+  "LOD1": 28390,
+  "LOD2": 10329
  },
- "parts": 114,
+ "parts": 119,
  "colliders": 69,
  "materials": [
   "tt_palette",
   "tt_palette_glow",
   "tt_glass"
  ],
+ "number_plate": "TT-90",
+ "damage_states": "hidden by default, shown by BusDamageView from the bus's health: damage_light, damage_heavy (+ damage_heavy_bumper_rear replaces bumper_rear), damage_wrecked (+ damage_wrecked_bumper_front replaces bumper_front); each state adds to the one before. The counts in triangles include them.",
+ "damage_triangles": {
+  "LOD0": 5872,
+  "LOD1": 2608,
+  "LOD2": 2608
+ },
  "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
  "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (Blender; colliders by Sculta and Hullyeah). Own stroke lettering. No external models, textures, engine fonts or AI generation."
 }

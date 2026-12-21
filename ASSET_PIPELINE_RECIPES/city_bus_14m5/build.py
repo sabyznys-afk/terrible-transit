@@ -57,6 +57,7 @@ def main():
     low = [min(x["min"][i] for x in parts) for i in range(3)]
     high = [max(x["max"][i] for x in parts) for i in range(3)]
     files = [fbx, OUT / (V["asset"] + "_textures") / (V["asset"] + "_tt_palette.png")]
+    damaged = {f"LOD{i}": sum(x["tris"] for x in visible if level(x) == i and x["name"].startswith("damage_")) for i in range(3)}
     manifest = {
         "asset": V["asset"], "stage": "benchmark candidate, not production: owner approval of the asset is pending",
         "file": fbx.name, "sha256": hashlib.sha256(fbx.read_bytes()).hexdigest(),
@@ -65,6 +66,10 @@ def main():
         "bounds_m_zup": {"size": [round(b - a, 4) for a, b in zip(low, high)]},
         "triangles": totals, "parts": len(parts), "colliders": len([x for x in nodes if x["name"].startswith("UCX_")]),
         "materials": ["tt_palette", "tt_palette_glow", "tt_glass"],
+        "number_plate": V["plate"],
+        "damage_states": "hidden by default, shown by BusDamageView from the bus's health: damage_light, damage_heavy (+ damage_heavy_bumper_rear replaces bumper_rear), "
+                         "damage_wrecked (+ damage_wrecked_bumper_front replaces bumper_front); each state adds to the one before. The counts in triangles include them.",
+        "damage_triangles": damaged,
         "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
         "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (Blender; colliders by Sculta and Hullyeah). "
                       "Own stroke lettering. No external models, textures, engine fonts or AI generation.",

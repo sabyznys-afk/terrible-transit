@@ -12,6 +12,8 @@ namespace TerribleTransit.Levels.Simulation
     public struct AttemptResult
     {
         public bool Passed; public LevelFailReason Reason; public float ElapsedSec; public int Angry, Missed;
+        /// <summary>What the finished shift is judged on for stars (Progression), summed over the legs; Stars is 0 for a failed attempt.</summary>
+        public int Delivered, Stars; public float Quality;
     }
 
     /// <summary>
@@ -40,7 +42,12 @@ namespace TerribleTransit.Levels.Simulation
 
         public static AttemptResult Run(int level, int crew, Cohort cohort, int attempt) => Run(LevelRules.For(level, crew), cohort, attempt);
 
-        public static AttemptResult Run(LevelRules rules, Cohort cohort, int attempt)
+        /// <summary>The same attempt in another bus: the level's numbers come from <see cref="LevelRules.For(int, int, BusLoad, System.Collections.Generic.IReadOnlyList{LegFacts})"/>, the passengers meet that bus's seats.</summary>
+        public static AttemptResult Run(int level, int crew, Cohort cohort, int attempt, BusLoad load) => Run(LevelRules.For(level, crew, load), cohort, attempt, load);
+
+        public static AttemptResult Run(LevelRules rules, Cohort cohort, int attempt) => Run(rules, cohort, attempt, BusLoad.City);
+
+        public static AttemptResult Run(LevelRules rules, Cohort cohort, int attempt, BusLoad load)
         {
             int level = rules.Spec.Number, crew = rules.Crew;
             var skill = SkillModel.For(cohort);
@@ -52,8 +59,14 @@ namespace TerribleTransit.Levels.Simulation
             var manned = Stations(crew, skill, luck);
             var faults = rules.PlanBreakdowns(seed);
             var faultsDone = new bool[faults.Count];
-            while (run.Status == LevelStatus.Running) DriveLeg(run, skill, form, manned, luck, seed + (ulong)run.Leg * 31UL, faults, faultsDone);
-            return new AttemptResult { Passed = run.Status == LevelStatus.Passed, Reason = run.Reason, ElapsedSec = run.ElapsedSec, Angry = run.Angry, Missed = run.MissedStops };
+            var stats = new ShiftStats();
+            while (run.Status == LevelStatus.Running) DriveLeg(run, skill, form, manned, luck, seed + (ulong)run.Leg * 31UL, faults, faultsDone, load, ref stats);
+            bool passed = run.Status == LevelStatus.Passed;
+            return new AttemptResult
+            {
+                Passed = passed, Reason = run.Reason, ElapsedSec = run.ElapsedSec, Angry = run.Angry, Missed = run.MissedStops,
+                Delivered = stats.Delivered, Quality = Progression.Quality(stats), Stars = passed ? Progression.Stars(stats) : 0
+            };
         }
 
         static HashSet<StationId> Stations(int crew, SkillModel skill, DeterministicRng luck)
@@ -69,7 +82,7 @@ namespace TerribleTransit.Levels.Simulation
         }
 
         static void DriveLeg(LevelRun run, SkillModel s, float form, HashSet<StationId> manned, DeterministicRng luck, ulong seed,
-                             List<PlannedBreakdown> faults, bool[] faultsDone)
+                             List<PlannedBreakdown> faults, bool[] faultsDone, BusLoad load, ref ShiftStats stats)
         {
             var rules = run.Rules;
             int legIndex = run.Leg;
@@ -77,7 +90,7 @@ namespace TerribleTransit.Levels.Simulation
             var stops = new float[leg.Stops];
             for (int i = 0; i < stops.Length; i++) stops[i] = FirstStopM + i * (leg.LengthM - FirstStopM - EndMarginM) / Math.Max(1, stops.Length - 1);
 
-            var shift = new DemoShift(stops, seed, true, rules.MinWaiting, rules.MaxWaiting) { AutoCools = true };
+            var shift = new DemoShift(stops, seed, true, rules.MinWaiting, rules.MaxWaiting, load.Seats, load.Capacity, load.PrioritySeats) { AutoCools = true };
             bool door = manned.Contains(StationId.DoorOperator), conductor = manned.Contains(StationId.Conductor), mechanic = manned.Contains(StationId.Mechanic),
                  entertainer = manned.Contains(StationId.Entertainer), supervisor = manned.Contains(StationId.Supervisor), roof = manned.Contains(StationId.RoofOperator);
             shift.MechanicManned = mechanic; shift.EntertainerManned = entertainer; shift.SupervisorManned = supervisor; shift.RoofManned = roof;
@@ -197,6 +210,10 @@ namespace TerribleTransit.Levels.Simulation
                 idle = v > 0.01f ? 0f : idle + Dt;
                 if (idle > rules.TimeLimitSec + 1f) throw new InvalidOperationException("the simulated bus stood for the whole level");
             }
+            // what the game's Stats() reports for the leg: whoever is still aboard did not get where they were going
+            stats.Stops += shift.StopCount; stats.Missed += shift.Missed; stats.Delivered += shift.Delivered;
+            stats.LeftAngry += shift.LeftAngry + shift.Aboard;
+            stats.Mistakes += shift.DisputesLost + shift.Roof.Lost + shift.Supervisor.Overruled;
         }
     }
 }

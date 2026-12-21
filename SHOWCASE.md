@@ -151,3 +151,5 @@ Each graph states whether its numbers are **measured**, **simulated** or a **mod
 > **2026-12-20:** the 12 launch passengers now each have their own model (Ron, Tina, Ian and Sid were added). Candidates, awaiting approval. The picture shows all 16 passenger types; Rita, Pete, Frank and Cathy still reuse a model.
 
 - Bus breakdowns the mechanic repairs, road events in solo shifts, key rebinding, sound captions, 8 menu languages.
+
+> **2026-12-21:** every bus now has its own number plate and three damage states (light, heavy, wrecked) that follow the wear; crew walk up real steps on the tall coaches; and the smaller buses get smaller crowds and limits so levels stay fair. Candidates, not yet seen in play.

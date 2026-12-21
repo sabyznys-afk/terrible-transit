@@ -4,6 +4,7 @@ Updated 2026-12-17. Source of truth for task status: `AI/Registry/state.json` (4
 
 ## Next, in order
 
+- [x] **Bus gaps (2026-12-21):** crew climbs steps on the tall coaches (layout `stepWell`), every bus has its own number plate (TT-14, TT-07, TT-24, TT-90, TT-77) and three damage states (light, heavy, wrecked) driven by bus wear, and level limits scale with bus capacity (`BusLoad`, DR-0009). EditMode 2078/2079 (1 skipped), PlayMode 359/359. Open: damage thresholds and look need owner approval; BusDestroyed still never fails a level; clients estimate damage from road hits.
 - [x] **Buses G10-G12 (2026-12-20):** 50 of 133 tasks done (the bus tasks stay open: owner approval, damage meshes, balance). All five depot buses have their own body, layout and handling. EditMode 2007/2008 (1 skipped); PlayMode 350/359 then 51/51 for the two classes fixed.
 - [ ] **G12 party bus (2026-12-20):** own layout, generated model, collision and depot body; no placeholder bus is left. To do in Unity: "Build the bus prefabs", "Create demo scene", then EditMode and PlayMode. Owner approval of the look is pending.
 - [ ] **G10 + G11 coaches (2026-12-20):** regional and highway coach have their own layouts, generated models, collision, depot bays and names. To do in Unity: "Build the bus prefabs", "Create demo scene", then EditMode and PlayMode. Owner approval of the looks is pending.

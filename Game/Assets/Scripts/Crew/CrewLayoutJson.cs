@@ -26,6 +26,12 @@ namespace TerribleTransit.Crew
             var h = Obj(Get(root, "hatch")); l.hatch = new CrewLayout.Hatch { x = Num(h, "x"), z = Num(h, "z"), size = Num(h, "size") };
             var w = Obj(Get(root, "roofWalk")); l.roofWalk = new CrewLayout.Walk { x0 = Num(w, "x0"), x1 = Num(w, "x1"), z0 = Num(w, "z0"), z1 = Num(w, "z1") };
             var k = Obj(Get(root, "roofWork")); l.roofWork = new CrewLayout.Work { x = Num(k, "x"), z = Num(k, "z") };
+            if (root.TryGetValue("stepWell", out var sw) && sw is Dictionary<string, object> swo)
+            {
+                float run = Num(swo, "run"); int risers = (int)Num(swo, "risers");
+                if (!(run > 0f) || risers < 1) throw new FormatException("layout: bad stepWell");
+                l.stepWell = new CrewLayout.StepWell { run = run, risers = risers };
+            }
             return l;
         }
 

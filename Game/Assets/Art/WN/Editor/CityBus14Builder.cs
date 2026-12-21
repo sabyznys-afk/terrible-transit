@@ -76,6 +76,8 @@ namespace TerribleTransit.WN.Editor
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
             int colliders = WNProofBuilder.AddUcxColliders(instance);
             var counts = AddLods(instance);
+            foreach (var t in instance.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("damage_")) t.gameObject.SetActive(false);       // the damage models wait until BusDamageView shows them
             AddAnchors(instance, JObject.Parse(File.ReadAllText(layout)));
             PrefabUtility.SaveAsPrefabAsset(instance, prefab);
             Object.DestroyImmediate(instance);

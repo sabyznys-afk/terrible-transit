@@ -127,7 +127,49 @@ namespace TerribleTransit.Crew
         // ---- queries ----
 
         /// <summary>Height of the feet in bus-local y: cabin floor, roof deck, or the ground (0) outside.</summary>
-        public float FeetY(in CrewState s) => s.Level == CrewLevel.Roof ? Layout.roofY : IsOutside(s) ? 0f : Layout.floorY;
+        public float FeetY(in CrewState s)
+        {
+            if (s.Level == CrewLevel.Roof) return Layout.roofY;
+            if (IsOutside(s)) return 0f;
+            return Layout.stepWell == null ? Layout.floorY : CabinFeetY(s.X, s.Z);   // no step well: exactly the old flat answer
+        }
+
+        /// <summary>
+        /// Feet height in the cabin of a bus with a step well: the floor, lowered into stairs inside each door zone. The stairs run from the
+        /// ground at the outer wall face (x = halfWidth + WallThickness/2) inward over StepWell.run, and fade out sideways over one crew radius
+        /// beyond the door width. Continuous in x and z; outside the bus the feet are on the ground (0).
+        /// </summary>
+        public float CabinFeetY(float x, float z)
+        {
+            var well = Layout.stepWell;
+            if (well == null) return Layout.floorY;
+            float outer = Layout.halfWidth + Tuning.WallThickness / 2f;
+            if (x >= outer) return 0f;
+            float along = Clamp((outer - x) / well.run, 0f, 1f);
+            if (along >= 1f) return Layout.floorY;
+            float near = float.MaxValue;
+            for (int i = 0; i < Layout.doors.Length; i++)
+                near = Math.Min(near, Math.Abs(z - Layout.doors[i].z) - Layout.doors[i].width / 2f);
+            float inZone = 1f - Clamp(near / Math.Max(Radius, Tolerance), 0f, 1f);
+            if (inZone <= 0f) return Layout.floorY;
+            float stairs = StairFraction(along, well.risers);
+            return Layout.floorY * (1f + (stairs - 1f) * inZone);
+        }
+
+        /// <summary>
+        /// Height fraction (0 ground .. 1 floor) at fraction u (0 outer edge .. 1 inner edge) of a stair with the given number of risers:
+        /// each step is a flat tread followed by a short rise, so it is continuous and non-decreasing and ends exactly at 1.
+        /// </summary>
+        public static float StairFraction(float u, int risers)
+        {
+            if (risers < 1) return 1f;
+            u = Clamp(u, 0f, 1f);
+            if (u >= 1f) return 1f;
+            float scaled = u * risers, step = MathF.Floor(scaled), within = scaled - step;
+            const float flat = 0.4f;    // share of each step that is level tread
+            float rise = within <= flat ? 0f : (within - flat) / (1f - flat);
+            return (step + rise) / risers;
+        }
 
         public bool IsOutside(in CrewState s) => s.Level == CrewLevel.Cabin && s.X > Layout.halfWidth + Tuning.WallThickness / 2f;
 

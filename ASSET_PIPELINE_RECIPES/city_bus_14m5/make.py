@@ -24,6 +24,7 @@ import kit
 import layout
 import optimise
 import model_cabin
+import model_damage
 import model_outside
 import model_party
 import model_shell
@@ -37,7 +38,8 @@ import surfaces  # noqa: E402
 PAINTED = {"body_lower", "body_stripe", "body_upper", "body_window_band", "interior_lining", "floor", "glass_side_left",
            "glass_side_right", "glass_windscreen", "glass_rear", "body_skirt"}
 # parts that stay at road height on a bus with a raised floor
-ON_THE_ROAD = ("wheel_", "bumper_", "number_plate_", "front_grille", "rear_engine_grille", "headlight_", "tail_light_", "body_skirt")
+ON_THE_ROAD = ("wheel_", "bumper_", "number_plate_", "front_grille", "rear_engine_grille", "headlight_", "tail_light_", "body_skirt",
+               "damage_heavy_bumper", "damage_wrecked_bumper")
 # the parts a bus's "inside" colours repaint
 INSIDE_PAINTED = ("interior_lining", "floor", "wheel_housings", "grab_rails", "ceiling_lights")
 AO_REACH, AO_STRENGTH = 0.20, 0.46
@@ -60,7 +62,7 @@ def part_names():
     names += [f"station_plate_{s['id']}" for s in D["stations"]]
     if LIFT:
         names.append("body_skirt")
-    return names
+    return names + list(model_damage.NAMES)
 
 
 def origins():
@@ -100,6 +102,7 @@ def model(level):
     model_stations.build(parts)
     if V.get("party"):
         model_party.build(parts)
+    model_damage.build(parts)
     if V.get("paint"):
         dress(parts, seat)
     if LIFT:
@@ -291,6 +294,11 @@ def link(name, mesh, location):
     return obj
 
 
+def undamaged(parts):
+    """The parts that are on screen all the time: the hidden damage parts neither shade nor hide the others."""
+    return {n: p for n, p in parts.items() if not n.startswith("damage_")}
+
+
 def build_level(level, mats):
     """{part name: (mesh, location)} for one level of detail; seats share one mesh."""
     parts, seat = model(level)
@@ -299,7 +307,7 @@ def build_level(level, mats):
         for part in parts.values():
             optimise.merge_flat(part)
         merged -= sum(p.triangles() for p in parts.values())
-        culled = optimise.cull_hidden(parts)
+        culled = optimise.cull_hidden(undamaged(parts))
         optimise.merge_flat(seat)
         optimise.cull_alone(seat)
         print(f"TT_OPT LOD{level}: merged away {merged}, culled {culled}, seat {seat.triangles()}")
@@ -314,7 +322,7 @@ def build_level(level, mats):
         twin.verts = [v + Vector((p["x"], FLOOR + LIFT, p["z"])) for v in seat.verts]
         twin.faces, twin.kind = seat.faces, seat.kind
         placed.append(twin)
-    tree = tree_of(list(parts.values()) + placed) if level == 0 else None
+    tree = tree_of(list(undamaged(parts).values()) + placed) if level == 0 else None
 
     out = {}
     for name, part in parts.items():

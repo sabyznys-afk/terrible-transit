@@ -31,6 +31,10 @@
   }
  ],
  "doorHeight": 2.1,
+ "stepWell": {
+  "run": 0.6,
+  "risers": 5
+ },
  "hatch": {
   "x": 0.4,
   "z": -2.6,

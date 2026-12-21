@@ -30,6 +30,8 @@ namespace TerribleTransit.Levels
         public const int CrowdWalkOutsPerLeg = 5;
         /// <summary>The same floor for a free mode contract (K06), which has no crew factor.</summary>
         public const int FreeWalkOutsPerLeg = 8;
+        /// <summary>The per-leg walk-out floor of another bus is the city bus's times its size ratio to this power (1 = in plain proportion).</summary>
+        public const float WalkOutSizeExponent = 1.25f;
 
         // Crew scaling, index 0 = two players. The table itself is the four-player game.
         static readonly float[] Waiting = { 0.83f, 0.92f, 1f, 1f, 1.05f, 1.10f, 1.17f };
@@ -43,11 +45,17 @@ namespace TerribleTransit.Levels
         public LevelSpec Spec { get; private set; }
         public IReadOnlyList<LegFacts> Legs { get; private set; }
         public int Crew { get; private set; }
+        /// <summary>The bus these limits were scaled for (the city bus when none was named).</summary>
+        public BusLoad Bus { get; private set; }
         public int MinWaiting { get; private set; }
         public int MaxWaiting { get; private set; }
         public float ExpectedBoarders { get; private set; }
         /// <summary>This many may leave angry; one more fails the level.</summary>
         public int MaxAngry { get; private set; }
+        /// <summary>The walk-outs no crew can stop, in the whole level, for this bus: MaxAngry is never below it.</summary>
+        public int WalkOutFloor { get; private set; }
+        /// <summary>What to multiply this bus's waiting passengers by to count the boarding time the clock allows (1 for the city bus and bigger).</summary>
+        public float ClockBoardingScale { get; private set; } = 1f;
         /// <summary>This many stops may be missed; one more fails the level.</summary>
         public int MaxMissedStops { get; private set; }
         public float CleanRunSec { get; private set; }
@@ -64,25 +72,47 @@ namespace TerribleTransit.Levels
             return ForSpec(LevelTable.Get(level), crewSize, legs, perLeg);
         }
 
+        /// <summary>The level for a bus other than the city bus: the same table, scaled by what the bus holds (<see cref="BusLoad"/>).</summary>
+        public static LevelRules For(int level, int crewSize, BusLoad bus, IReadOnlyList<LegFacts> legs = null)
+        {
+            float perLeg = CrowdWalkOutsPerLeg * WalkOuts[Math.Max(MinCrew, Math.Min(MaxCrew, crewSize)) - MinCrew];
+            return ForSpec(LevelTable.Get(level), crewSize, legs, perLeg, bus);
+        }
+
         /// <summary>The crew scaling for any row, a table level or a generated contract.</summary>
-        internal static LevelRules ForSpec(LevelSpec spec, int crewSize, IReadOnlyList<LegFacts> legs = null, float walkOutsPerLeg = FreeWalkOutsPerLeg)
+        internal static LevelRules ForSpec(LevelSpec spec, int crewSize, IReadOnlyList<LegFacts> legs = null, float walkOutsPerLeg = FreeWalkOutsPerLeg, BusLoad? bus = null)
         {
             if (legs == null) legs = spec.Legs;
             if (legs.Count == 0) throw new ArgumentException("a level needs a route", nameof(legs));
             int crew = Math.Max(MinCrew, Math.Min(MaxCrew, crewSize)), i = crew - MinCrew;
 
-            var r = new LevelRules { Spec = spec, Legs = legs, Crew = crew };
-            r.MinWaiting = Math.Max(1, Round(spec.MinWaiting * Waiting[i]));
-            r.MaxWaiting = Math.Max(r.MinWaiting, Round(spec.MaxWaiting * Waiting[i]));
+            // the bus: the table is the city bus's (26 aboard); another bus meets people and walk-outs in proportion to what it holds
+            float load = bus.HasValue && !bus.Value.IsReference ? bus.Value.Factor : 1f;
+            var r = new LevelRules { Spec = spec, Legs = legs, Crew = crew, Bus = bus ?? BusLoad.City };
+            r.MinWaiting = Math.Max(1, Round(spec.MinWaiting * Waiting[i] * load));
+            r.MaxWaiting = Math.Max(r.MinWaiting, Round(spec.MaxWaiting * Waiting[i] * load));
             float perStop = (r.MinWaiting + r.MaxWaiting) * 0.5f, clean = 0f, boarders = 0f;
+            // The clock: boarding is a small part of a stop (doors, braking and pulling away are the rest) and the estimate counts
+            // every waiting passenger as a boarder, which a full bus never takes. Measured with the campaign simulator, a minibus
+            // saves about 0.7 s per rider it does not carry, not the 1.2 s the estimate gives: so the boarding term of a smaller
+            // bus shrinks by half of its size ratio only. The city bus's clock is untouched.
+            float timePerStop = load >= 1f ? perStop : Math.Max(1, Round(spec.MinWaiting * Waiting[i]) + Round(spec.MaxWaiting * Waiting[i])) * 0.5f * (0.5f + 0.5f * load);
             foreach (var leg in legs)
             {
                 float here = perStop * Math.Max(0, leg.Stops - 1);
-                boarders += here; clean += CleanLegSec(leg, here);
+                boarders += here; clean += CleanLegSec(leg, timePerStop * Math.Max(0, leg.Stops - 1));
             }
             r.ExpectedBoarders = boarders; r.CleanRunSec = clean;
+            if (load < 1f) r.ClockBoardingScale = (0.5f + 0.5f * load) / load;
             r.TimeLimitSec = (float)Math.Ceiling(clean * spec.TimeSlack * Time[i] / 5f) * 5f;
-            r.MaxAngry = Math.Max(Round(legs.Count * walkOutsPerLeg), (int)(boarders * spec.MaxAngryShare * Angry[i]));
+            // The limit on angry leavers. The share of the boarders already follows the scaled crowd; truncating it would cost a small
+            // bus up to a fifth of its limit, so a smaller bus rounds it. The walk-outs nobody can stop (the loner, the introvert) are a
+            // per-leg floor that follows the bus's size a little faster than in proportion: the simulator gave a minibus 2 to 3 times
+            // the city bus's pass rate on the late levels with a floor in plain proportion (MODEL, DR-0009 follow-up).
+            float share = boarders * spec.MaxAngryShare * Angry[i];
+            float floor = legs.Count * walkOutsPerLeg * (load == 1f ? 1f : (float)Math.Pow(load, WalkOutSizeExponent));
+            r.WalkOutFloor = Round(floor);
+            r.MaxAngry = Math.Max(r.WalkOutFloor, load < 1f ? Round(share) : (int)share);
             r.MaxMissedStops = spec.MaxMissedStops;
             r.Breakdowns = Round(spec.Breakdowns * Faults[i]);
             r.BreakdownGraceSec = spec.BreakdownGraceSec * Grace[i];

@@ -2680,6 +2680,441 @@
    ]
   },
   {
+   "name": "damage_heavy",
+   "tris": 1608,
+   "mesh": "damage_heavy",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.594,
+    11.032,
+    2.1836
+   ],
+   "min": [
+    -1.297,
+    -5.514,
+    0.707
+   ],
+   "max": [
+    1.297,
+    5.518,
+    2.8905
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_heavy_LOD1",
+   "tris": 880,
+   "mesh": "damage_heavy_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.594,
+    11.032,
+    2.0448
+   ],
+   "min": [
+    -1.297,
+    -5.514,
+    0.7785
+   ],
+   "max": [
+    1.297,
+    5.518,
+    2.8233
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_heavy_LOD2",
+   "tris": 880,
+   "mesh": "damage_heavy_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.594,
+    11.032,
+    2.0448
+   ],
+   "min": [
+    -1.297,
+    -5.514,
+    0.7785
+   ],
+   "max": [
+    1.297,
+    5.518,
+    2.8233
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_heavy_bumper_rear",
+   "tris": 252,
+   "mesh": "damage_heavy_bumper_rear",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.4431,
+    0.2595,
+    0.465
+   ],
+   "min": [
+    -1.2215,
+    5.3145,
+    0.19
+   ],
+   "max": [
+    1.2215,
+    5.574,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_heavy_bumper_rear_LOD1",
+   "tris": 104,
+   "mesh": "damage_heavy_bumper_rear_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.4308,
+    0.2515,
+    0.465
+   ],
+   "min": [
+    -1.2154,
+    5.3145,
+    0.19
+   ],
+   "max": [
+    1.2154,
+    5.566,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_heavy_bumper_rear_LOD2",
+   "tris": 104,
+   "mesh": "damage_heavy_bumper_rear_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.4308,
+    0.2515,
+    0.465
+   ],
+   "min": [
+    -1.2154,
+    5.3145,
+    0.19
+   ],
+   "max": [
+    1.2154,
+    5.566,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_light",
+   "tris": 528,
+   "mesh": "damage_light",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.526,
+    10.0955,
+    1.4737
+   ],
+   "min": [
+    -1.263,
+    -5.512,
+    0.8121
+   ],
+   "max": [
+    1.263,
+    4.5835,
+    2.2858
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_light_LOD1",
+   "tris": 348,
+   "mesh": "damage_light_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.526,
+    10.1715,
+    1.4562
+   ],
+   "min": [
+    -1.263,
+    -5.512,
+    0.8091
+   ],
+   "max": [
+    1.263,
+    4.6595,
+    2.2652
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_light_LOD2",
+   "tris": 348,
+   "mesh": "damage_light_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.526,
+    10.1715,
+    1.4562
+   ],
+   "min": [
+    -1.263,
+    -5.512,
+    0.8091
+   ],
+   "max": [
+    1.263,
+    4.6595,
+    2.2652
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_wrecked",
+   "tris": 2872,
+   "mesh": "damage_wrecked",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.632,
+    11.086,
+    2.1681
+   ],
+   "min": [
+    -1.316,
+    -5.57,
+    0.6203
+   ],
+   "max": [
+    1.316,
+    5.516,
+    2.7884
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_wrecked_LOD1",
+   "tris": 1040,
+   "mesh": "damage_wrecked_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.632,
+    11.086,
+    1.9961
+   ],
+   "min": [
+    -1.316,
+    -5.57,
+    0.6841
+   ],
+   "max": [
+    1.316,
+    5.516,
+    2.6802
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_wrecked_LOD2",
+   "tris": 1040,
+   "mesh": "damage_wrecked_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    2.632,
+    11.086,
+    1.9961
+   ],
+   "min": [
+    -1.316,
+    -5.57,
+    0.6841
+   ],
+   "max": [
+    1.316,
+    5.516,
+    2.6802
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_wrecked_bumper_front",
+   "tris": 252,
+   "mesh": "damage_wrecked_bumper_front",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.4431,
+    0.3049,
+    0.595
+   ],
+   "min": [
+    -1.2215,
+    -5.574,
+    0.06
+   ],
+   "max": [
+    1.2215,
+    -5.2691,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_wrecked_bumper_front_LOD1",
+   "tris": 104,
+   "mesh": "damage_wrecked_bumper_front_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.4308,
+    0.2969,
+    0.595
+   ],
+   "min": [
+    -1.2154,
+    -5.566,
+    0.06
+   ],
+   "max": [
+    1.2154,
+    -5.2691,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
+   "name": "damage_wrecked_bumper_front_LOD2",
+   "tris": 104,
+   "mesh": "damage_wrecked_bumper_front_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    2.4308,
+    0.2969,
+    0.595
+   ],
+   "min": [
+    -1.2154,
+    -5.566,
+    0.06
+   ],
+   "max": [
+    1.2154,
+    -5.2691,
+    0.655
+   ],
+   "materials": [
+    "tt_palette"
+   ]
+  },
+  {
    "name": "dashboard",
    "tris": 1856,
    "mesh": "dashboard",
@@ -4701,7 +5136,7 @@
   },
   {
    "name": "number_plate_front",
-   "tris": 32,
+   "tris": 40,
    "mesh": "number_plate_front",
    "parent": null,
    "origin": [
@@ -4788,7 +5223,7 @@
   },
   {
    "name": "number_plate_rear",
-   "tris": 32,
+   "tris": 40,
    "mesh": "number_plate_rear",
    "parent": null,
    "origin": [

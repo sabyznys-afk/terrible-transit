@@ -39,7 +39,21 @@ namespace TerribleTransit.Game
         /// <summary>The routes of this level, in driving order.</summary>
         public IReadOnlyList<LegFacts> LegsOf(int level) => DemoMode ? DemoPlan.Legs : LevelTable.Get(level).Legs;
         /// <summary>The limits of this level for this crew.</summary>
-        public LevelRules RulesFor(int level, int crew) => LevelRules.For(level, crew, DemoMode ? DemoPlan.Legs : null);
+        public LevelRules RulesFor(int level, int crew) => LevelRules.For(level, crew, PlannedLoad, DemoMode ? DemoPlan.Legs : null);
+
+        /// <summary>
+        /// What the bus chosen for the next shift holds: the limits of a level or contract are scaled by it (<see cref="BusLoad"/>). A bus
+        /// without a body of its own drives in the city bus's body and keeps the city bus's numbers (as <see cref="BusCapacity"/> does).
+        /// </summary>
+        public BusLoad PlannedLoad
+        {
+            get
+            {
+                if (DepotCatalog.Buses == null || ShiftBus < 0 || ShiftBus >= DepotCatalog.Buses.Count) return BusLoad.City;
+                var type = DepotCatalog.Buses[ShiftBus].Type;
+                return BodyOf(type) != null ? BusLoad.For(type) : BusLoad.City;
+            }
+        }
 
         /// <summary>DR-0014: all 20 levels and free drive are open from the start. On for a played game; automated runs keep the locked campaign.</summary>
         public bool AllLevelsOpen
@@ -112,7 +126,7 @@ namespace TerribleTransit.Game
 
         /// <summary>The contracts on offer: the same company gets the same ones until one of them is passed.</summary>
         public List<FreeContract> ContractBoard() =>
-            FreeContracts.Offers(_companySeed, _contractIndex, ContractOffers, EffectiveStage, Economy.Rank, 1);
+            FreeContracts.Offers(_companySeed, _contractIndex, ContractOffers, EffectiveStage, Economy.Rank, 1, PlannedLoad);
 
         /// <summary>Take the contract in this place of the board. False when contracts are shut.</summary>
         public bool SelectContract(int place)
@@ -179,7 +193,7 @@ namespace TerribleTransit.Game
                 }
                 else if (SelectedContract != null && SelectedLevel == 0 && ContractsOpen)
                 {
-                    _runContract = SelectedContract;
+                    _runContract = SelectedContract.ForBus(PlannedLoad);        // the bus may have been changed since the board was drawn
                     Run = new LevelRun(_runContract.Rules);
                     _plannedFaults = new List<PlannedBreakdown>(_runContract.Breakdowns);
                 }

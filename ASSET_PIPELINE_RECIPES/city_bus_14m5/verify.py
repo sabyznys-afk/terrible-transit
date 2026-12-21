@@ -103,7 +103,7 @@ def inside():
     bpy.context.view_layer.update()
     trees, boxes = {}, {}
     for obj in bpy.context.scene.objects:
-        if obj.type != "MESH" or obj.name.startswith("UCX_") or lod(obj.name):
+        if obj.type != "MESH" or obj.name.startswith(("UCX_", "damage_")) or lod(obj.name):      # damage parts are hidden until the bus is hurt
             continue
         verts = [obj.matrix_world @ v.co for v in obj.data.vertices]
         trees[obj.name] = BVHTree.FromPolygons(verts, [list(p.vertices) for p in obj.data.polygons])

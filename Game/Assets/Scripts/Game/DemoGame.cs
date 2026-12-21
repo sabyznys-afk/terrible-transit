@@ -1088,6 +1088,7 @@ namespace TerribleTransit.Game
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
             // TODO(package C hook): once the bus driving behaviour exposes a real steering angle and gear, pass the angle here instead of the yaw-rate estimate in DemoBusArt.Alive and show the gear on the HUD.
             BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
+            BusArt.Damage.Set(BusHealth01);
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Roll((Roaming && Bus.Controller.Bus.Reversing ? -View.SpeedKph : View.SpeedKph) / 3.6f, Time.deltaTime);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);

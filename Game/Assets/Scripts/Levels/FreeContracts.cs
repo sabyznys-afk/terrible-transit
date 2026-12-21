@@ -41,6 +41,9 @@ namespace TerribleTransit.Levels
         public float NeededSec { get; internal set; }
         public int Reward => Rules.Spec.Reward;
 
+        /// <summary>The same contract (seed, tier, roads, breakdowns) with its limits and goals scaled for another bus. Pays through the returned object.</summary>
+        public FreeContract ForBus(BusLoad bus) => Rules.Bus.Seats == bus.Seats && Rules.Bus.Capacity == bus.Capacity ? this : FreeContracts.Generate(Seed, Tier, Rules.Crew, bus);
+
         /// <summary>A pass pays the reward and the goals met; a fail keeps the same share a level does; a running shift pays nothing.</summary>
         public int Pay(LevelRun run)
         {
@@ -87,7 +90,7 @@ namespace TerribleTransit.Levels
             new DeterministicRng(unchecked(companySeed * 0xD1342543DE82EF95UL + index)).NextUInt64();
 
         /// <summary>A board of contracts, drawn only from the tiers open to this stage and rank (Tier 1 when none is).</summary>
-        public static List<FreeContract> Offers(ulong companySeed, ulong firstIndex, int count, int stage, int rank, int crewSize)
+        public static List<FreeContract> Offers(ulong companySeed, ulong firstIndex, int count, int stage, int rank, int crewSize, BusLoad? bus = null)
         {
             var open = new List<ContractTier>();
             for (var t = ContractTier.Tier1; t <= ContractTier.Endgame; t++) if (ContractTiers.IsOpen(t, stage, rank)) open.Add(t);
@@ -96,13 +99,14 @@ namespace TerribleTransit.Levels
             for (int i = 0; i < count; i++)
             {
                 ulong seed = SeedFor(companySeed, unchecked(firstIndex + (ulong)i));
-                list.Add(Generate(seed, open[new DeterministicRng(~seed).NextInt(open.Count)], crewSize));
+                list.Add(Generate(seed, open[new DeterministicRng(~seed).NextInt(open.Count)], crewSize, bus));
             }
             return list;
         }
 
         /// <param name="crewSize">Players in the shift; clamped to 2..8. The contract is the same for every crew, its limits are scaled.</param>
-        public static FreeContract Generate(ulong seed, ContractTier tier, int crewSize)
+        /// <param name="bus">The bus it is driven in; the contract is the same for every bus, its crowd, limits and goals are scaled (see <see cref="BusLoad"/>). The city bus when none is named.</param>
+        public static FreeContract Generate(ulong seed, ContractTier tier, int crewSize, BusLoad? bus = null)
         {
             if (tier < ContractTier.Tier1 || tier > ContractTier.Endgame) throw new ArgumentOutOfRangeException(nameof(tier));
             var b = Bands[(int)tier];
@@ -130,12 +134,12 @@ namespace TerribleTransit.Levels
 
             var spec = new LevelSpec(0, minWaiting, maxWaiting, Mix(b.Angry, b.AngryHard, angryRoll), missed, Mix(b.Margin, b.MarginHard, marginRoll),
                                      breakdowns, Mix(b.Grace, b.GraceHard, graceRoll), Mix(b.Hazard, b.HazardHard, hazardRoll), sky, reward, legs);
-            var rules = LevelRules.ForSpec(spec, crewSize);
+            var rules = LevelRules.ForSpec(spec, crewSize, null, LevelRules.FreeWalkOutsPerLeg, bus);
 
             // the time limit comes from the slowest faultless run, not from the average one a level uses
             float needed = 0f;
             foreach (var leg in spec.Legs)
-                needed += LevelRules.CleanLegSec(leg, rules.MaxWaiting * Math.Max(0, leg.Stops - 1)) + LegSpareSec + spec.HazardIntensity * HazardDelaySec;
+                needed += LevelRules.CleanLegSec(leg, rules.MaxWaiting * rules.ClockBoardingScale * Math.Max(0, leg.Stops - 1)) + LegSpareSec + spec.HazardIntensity * HazardDelaySec;
             needed += rules.Breakdowns * BreakdownDelaySec;
             rules.TimeLimitSec = Fives(needed * spec.TimeSlack);
 
@@ -151,7 +155,7 @@ namespace TerribleTransit.Levels
                 else if (kind == ContractGoalKind.AngryAtMost)
                 {
                     // never below the walk-outs no crew can stop
-                    int floor = rules.Legs.Count * LevelRules.FreeWalkOutsPerLeg;
+                    int floor = rules.WalkOutFloor;
                     if (rules.MaxAngry > floor) goals.Add(new ContractGoal(kind, floor + (rules.MaxAngry - floor) / 2, bonus));
                 }
                 else

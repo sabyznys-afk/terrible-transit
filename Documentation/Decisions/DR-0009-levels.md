@@ -132,3 +132,43 @@ Changed (old to new):
 - **Manning the entertainer can hurt.** The PA is louder than several rule cards allow, so an average crew of five or more, which uses it, gets more walk-outs than a smaller one.
 - Some crew sizes sit up to 15 points outside a band (the gate allows that): crews of two and three are well above the mean from level 9 to 15.
 - The limits were fitted to this model on attempts with other seeds than the gate uses, then adjusted by hand on the gate's seeds. A model that is wrong about how people drive or react gives wrong limits. The E10 playtests must replace these numbers.
+
+### Buses that hold fewer (or more) people than the city bus (2026-12-21)
+The table was written for the city bus (26 aboard, 24 seats). The five buses now have their own bodies: minibus 10 (8 seats), party bus 29 (10), regional coach 19 (16), highway coach 28 (26). `BusLoad` holds these numbers (a test compares them with `Assets/Layout/*_layout.json`) and `LevelRules.For(level, crew, bus)` / `FreeContracts.Generate(seed, tier, crew, bus)` scale the limits; the game passes the bus chosen for the shift (`DemoGame.PlannedLoad`). The city bus, and any bus without a body of its own, keeps every number (golden table unchanged; a test checks it).
+
+What the simulator showed first (MODEL): nothing became impossible; a small bus got **easier**, not harder. Crowd mood depends on aboard/capacity, so a minibus is as crowded as the city bus but has a third of the riders, while the angry limit (a share of boarders no bus ever takes, plus a floor) stayed city-sized: late levels passed 46-60 % in a minibus against 2-5 % in the city bus.
+
+Rule, with `f = capacity / 26` (not capped: a 28-place coach was a little harder than the city bus):
+- Waiting per stop: table value times crew factor times f, rounded, at least 1.
+- Angry limit: the share term follows the scaled crowd (a smaller bus rounds it, the city bus truncates as before); the per-leg walk-out floor is scaled by f^1.25 (plain f gave a minibus about twice the city bus's pass rate on levels 11-20).
+- Clock: only the boarding term shrinks, by half of the size ratio (0.5 + 0.5 f of the city estimate): measured, a minibus saves about 0.7 s per rider it does not carry, not 1.2 s. A bigger bus gets the longer clock its extra boarders need.
+- Missed stops, breakdowns, grace, hazard, weather, rewards, routes and the star formula are the same in every bus. Contracts: the same contract (roads, breakdowns, reward) in every bus; crowd, angry limit, angry goal floor and clock follow the bus (`FreeContract.ForBus`).
+
+Result, average crew, mean over crew sizes, percent (skilled crew's worst crew size in brackets), 120 attempts per cell. MODEL OUTPUT, not measurements; produced by `Tests/Balance.DotNet -- --bus all` (the gate for the other buses compares them with the city bus: skilled floor 2 %, mean within 12 points of the city bus, stars of a group of five levels within 0.5):
+
+| Level | city | minibus | regional | highway | party |
+|---|---|---|---|---|---|
+| 1 | 88 (100) | 88 (100) | 88 (100) | 90 (100) | 90 (100) |
+| 2 | 85 (97) | 85 (97) | 86 (98) | 89 (100) | 88 (100) |
+| 3 | 80 (96) | 81 (99) | 82 (98) | 81 (97) | 81 (98) |
+| 4 | 78 (94) | 78 (97) | 78 (97) | 81 (94) | 82 (96) |
+| 5 | 67 (94) | 68 (95) | 70 (93) | 71 (94) | 72 (96) |
+| 6 | 58 (94) | 54 (88) | 58 (98) | 61 (98) | 65 (99) |
+| 7 | 53 (92) | 52 (85) | 55 (92) | 57 (91) | 60 (96) |
+| 8 | 44 (83) | 44 (75) | 46 (88) | 46 (81) | 48 (88) |
+| 9 | 25 (68) | 28 (55) | 27 (69) | 26 (63) | 31 (70) |
+| 10 | 23 (60) | 26 (55) | 26 (62) | 23 (58) | 26 (64) |
+| 11 | 16 (23) | 22 (32) | 16 (26) | 15 (23) | 17 (23) |
+| 12 | 14 (28) | 23 (42) | 21 (43) | 16 (23) | 15 (24) |
+| 13 | 9 (18) | 20 (27) | 11 (23) | 8 (13) | 7 (10) |
+| 14 | 8 (13) | 12 (20) | 7 (11) | 7 (8) | 7 (9) |
+| 15 | 7 (12) | 12 (22) | 6 (11) | 8 (10) | 9 (9) |
+| 16 | 4 (9) | 8 (20) | 4 (13) | 2 (6) | 2 (8) |
+| 17 | 4 (7) | 8 (22) | 3 (9) | 4 (9) | 4 (12) |
+| 18 | 5 (12) | 4 (8) | 4 (8) | 3 (5) | 4 (10) |
+| 19 | 3 (14) | 8 (28) | 5 (18) | 3 (8) | 3 (10) |
+| 20 | 2 (6) | 7 (23) | 4 (12) | 1 (3) | 2 (2) |
+
+Mean stars of the passes, by group of levels 1-5 / 6-10 / 11-15 / 16-20: city 4.53 3.73 3.86 4.00; minibus 4.78 4.52 4.53 4.25 (fewer walk-outs per ride); regional 4.62 3.94 4.07 4.01; highway 4.46 3.66 3.82 4.00; party 4.47 3.65 3.85 4.00. Stars do not collapse in any bus.
+
+Known residue: the minibus stays 4 to 11 points easier than the city bus on levels 11-13 and 16-20 (7-8 % against 2-4 % on the last ones, outside the 0-5 % aim; the small numbers of people make it noisy); the party bus's skilled crew of three on level 20 measured 1.7 % in the 120-attempt run and 5.8 % in 1200 (city bus 11.3 %), so it is passable but about half as passable as in the city bus. The party bus's 10 seats are not modelled apart from the priority seats: its standing room counts like seats.

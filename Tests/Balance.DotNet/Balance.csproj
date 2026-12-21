@@ -12,7 +12,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
     <!-- only what the simulator uses: other files of the Levels assembly may need other assemblies -->
-    <Compile Include="../../Game/Assets/Scripts/Levels/LevelTable.cs;../../Game/Assets/Scripts/Levels/LevelRules.cs;../../Game/Assets/Scripts/Levels/LevelRun.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Levels/LevelTable.cs;../../Game/Assets/Scripts/Levels/LevelRules.cs;../../Game/Assets/Scripts/Levels/LevelRun.cs;../../Game/Assets/Scripts/Levels/BusLoad.cs;../../Game/Assets/Scripts/Game/Progression.cs" />
     <Compile Include="../../Game/Assets/Scripts/Levels/Simulation/Editor/*.cs" Exclude="../../Game/Assets/Scripts/Levels/Simulation/Editor/CampaignSimMenu.cs" />
     <Compile Include="../../Game/Assets/Scripts/Passengers/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs;../../Game/Assets/Scripts/Stations/NavigatorMap.cs;../../Game/Assets/Scripts/Stations/MechanicLogicBusDamage.cs" />

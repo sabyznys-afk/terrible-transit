@@ -37,11 +37,12 @@ CITY = dict(
     ramp=(0.92, 1.14, 0.90, 0.7175, 1.10, 9),
     # stations
     plate_driver=(-1.030, 6.64), plate_navigator_x=-0.95, plate_wall=1.150, plate_bracket=(1.156, 1.167),
+    plate="TT-14",                                      # the number plate, in our own stroke lettering (kit.GLYPHS)
 )
 
 MINIBUS = dict(
     CITY,
-    asset="TT_Minibus", folder="Minibus", layout="minibus_layout.json", reports="minibus", sculta="collision_minibus.sculta",
+    asset="TT_Minibus", folder="Minibus", plate="TT-07", layout="minibus_layout.json", reports="minibus", sculta="collision_minibus.sculta",
     axles={"f": 1.05, "r": -2.55},                      # wheelbase 3.6 m, the minibus handling profile's
     windows={
         "right": [(-3.70, -2.6), (-2.5, -1.35), (-1.25, -0.75), (0.45, 1.35), (1.45, 2.35)],
@@ -71,7 +72,7 @@ def coach_windows(right, left):
 
 REGIONAL = dict(
     CITY,
-    asset="TT_RegionalCoach", folder="RegionalCoach", layout="regional_coach_layout.json", reports="regional_coach",
+    asset="TT_RegionalCoach", folder="RegionalCoach", plate="TT-24", layout="regional_coach_layout.json", reports="regional_coach",
     sculta="collision_regional.sculta",
     axles={"f": 3.10, "r": -2.90},                      # wheelbase 6.0 m, the regional handling profile's
     windows=coach_windows(
@@ -98,7 +99,7 @@ REGIONAL = dict(
 
 HIGHWAY = dict(
     REGIONAL,
-    asset="TT_HighwayCoach", folder="HighwayCoach", layout="highway_coach_layout.json", reports="highway_coach",
+    asset="TT_HighwayCoach", folder="HighwayCoach", plate="TT-90", layout="highway_coach_layout.json", reports="highway_coach",
     sculta="collision_highway.sculta",
     axles={"f": 3.90, "m": -3.10, "r": -4.35},          # wheelbase 7.0 m to the drive axle, then a tag axle
     windows=coach_windows(
@@ -125,7 +126,7 @@ HIGHWAY = dict(
 # The party bus: an 11.5 m low-floor body, few seats and a dance floor (model_party.py), violet and pink, with its own palette cells.
 PARTY = dict(
     CITY,
-    asset="TT_PartyBus", folder="PartyBus", layout="party_bus_layout.json", reports="party_bus", sculta="collision_party.sculta",
+    asset="TT_PartyBus", folder="PartyBus", plate="TT-77", layout="party_bus_layout.json", reports="party_bus", sculta="collision_party.sculta",
     axles={"f": 3.25, "r": -2.75},                      # wheelbase 6.0 m, the party handling profile's
     windows=coach_windows(
         [(-5.4, -3.9), (-3.8, -2.3), (-2.2, -0.7), (-0.6, 0.15), (1.65, 2.75), (2.85, 3.95)],

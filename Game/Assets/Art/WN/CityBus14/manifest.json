@@ -2,12 +2,12 @@
  "asset": "TT_CityBus14",
  "stage": "benchmark candidate, not production: owner approval of the asset is pending",
  "file": "TT_CityBus14.fbx",
- "sha256": "46c86bada9e450cdf52311f2575c2bc7ff044300b4f77343a24b4d25cec8d5da",
+ "sha256": "dec69d065a0b4f4e21f3e5ea26479b04f2f678c4dce5613da5aa2eef4a5a9e77",
  "files": [
   {
    "file": "TT_CityBus14.fbx",
-   "bytes": 2827548,
-   "sha256": "46c86bada9e450cdf52311f2575c2bc7ff044300b4f77343a24b4d25cec8d5da"
+   "bytes": 3155644,
+   "sha256": "dec69d065a0b4f4e21f3e5ea26479b04f2f678c4dce5613da5aa2eef4a5a9e77"
   },
   {
    "file": "TT_CityBus14_textures/TT_CityBus14_tt_palette.png",
@@ -25,17 +25,24 @@
   ]
  },
  "triangles": {
-  "LOD0": 48761,
-  "LOD1": 25761,
-  "LOD2": 7791
+  "LOD0": 55737,
+  "LOD1": 28729,
+  "LOD2": 10759
  },
- "parts": 111,
+ "parts": 116,
  "colliders": 70,
  "materials": [
   "tt_palette",
   "tt_palette_glow",
   "tt_glass"
  ],
+ "number_plate": "TT-14",
+ "damage_states": "hidden by default, shown by BusDamageView from the bus's health: damage_light, damage_heavy (+ damage_heavy_bumper_rear replaces bumper_rear), damage_wrecked (+ damage_wrecked_bumper_front replaces bumper_front); each state adds to the one before. The counts in triangles include them.",
+ "damage_triangles": {
+  "LOD0": 6976,
+  "LOD1": 2968,
+  "LOD2": 2968
+ },
  "moving_parts": "door_*_leaf_a/b (hinge pivot), ramp_middle, roof_hatch_lid, wheel_*_tyre/rim (axle), control_<Station>, roof_bag_*, driver_seat",
  "provenance": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 (Blender; colliders by Sculta and Hullyeah). Own stroke lettering. No external models, textures, engine fonts or AI generation."
 }
