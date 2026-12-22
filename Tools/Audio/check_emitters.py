@@ -26,8 +26,6 @@ REMOVED = {
     "sfx.station.door.ramp_out": ("no action deploys the ramp: SetRamp(true) has no caller", r"SetRamp\s*\(\s*true"),
     "sfx.station.door.ramp_in": ("the ramp is never out, so it is never retracted", r"SetRamp\s*\(\s*true"),
     "sfx.station.door.safety_close": ("the bus is held while the door is not closed, so it never has to close itself: nothing calls DoorLogic.SafetyClose", r"\.SafetyClose\s*\("),
-    "sfx.station.driver.shift_up": ("no bus has a manual gearbox", r"Mode\s*=\s*TransmissionMode\.Manual\s*[,;}]"),
-    "sfx.station.driver.shift_down": ("no bus has a manual gearbox", r"Mode\s*=\s*TransmissionMode\.Manual\s*[,;}]"),
     "sfx.road.blown_fuse.avoid": ("a blown fuse always lands: it has no avoided outcome", r"BlownFuse:[^\n]*Avoided"),
     "sfx.road.flat_tyre.avoid": ("a flat tyre always lands: it has no avoided outcome", r"FlatTyre:[^\n]*Avoided"),
     "sfx.level.fail.bus_destroyed": ("the game always reports the bus as healthy (BusHealth01 = 1)", r"BusHealth01\s*=(?!>)(?![=\s]*1f\b)"),

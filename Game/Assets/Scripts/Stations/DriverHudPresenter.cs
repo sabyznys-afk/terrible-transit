@@ -27,7 +27,7 @@ namespace TerribleTransit.Stations
             if (!show) return;
             // the client is not told whether the host fell back to Clunky Auto, so it shows no such warning
             if (replica) Model.UpdateSeen(seen.Value, Bus.Controller.Bus.HandlingProfileId, Bus.SpeedLimitMps);
-            else Model.Update(Bus.Controller.Bus, Bus.Route, Bus.SpeedLimitMps, Bus.Controller.Degraded);
+            else { Model.Update(Bus.Controller.Bus, Bus.Route, Bus.SpeedLimitMps, Bus.Controller.Degraded); Model.UpdateGear(Bus.Controller); }
             if (Model.SpeedState != _lastSpeed) { _lastSpeed = Model.SpeedState; Audio?.OnSpeedWarning(_lastSpeed == SpeedState.Over); }
             if (Model.DegradedInput != _lastDegraded) { _lastDegraded = Model.DegradedInput; Audio?.OnDegraded(_lastDegraded); }
             if (View != null) View.Render(Model);

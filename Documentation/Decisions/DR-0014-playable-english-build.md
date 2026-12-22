@@ -11,6 +11,7 @@ A version to play right away, in English: every level (for example the 15th) can
 3. **Free drive** on the level page: no time limit, drive the city.
 4. **Direct start:** picking a level starts the shift in the driver's seat with a short controls hint that fades. The depot yard stays reachable from the title menu.
 5. **Results** offer retry, next level and level select.
+   **Days (2026-12-22):** the title offers Continue (day N), New game (asks first when a campaign exists) and a Levels row. Day N is level N, derived as the levels passed in a row plus one (`DayPlan`); no save field was added. New game resets levels, best times and attempts only; cash, rank, buses and cosmetics stay. A pass alone moves the selected level to the next one.
 6. **English is the default language** whatever the operating system says. In a played game in any language but Czech, the city's painted words (shop signs, street names, stop boards, posters) are drawn in English (`CityText`); the city is still planned from the Czech names, so layouts do not change.
 
 ## Free driving (played game, host or offline)

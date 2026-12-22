@@ -15,6 +15,8 @@ namespace TerribleTransit.Game
         public bool SteadyCamera;             // the camera does not lag behind the bus
         /// <summary>F05: the pad's two sticks trade places. Off by default (PlayerPrefs "tt.swapSticks").</summary>
         public bool SwapSticks;
+        /// <summary>Manual gearbox (lever mode, off by default: the bus shifts itself). Only the local driver on a solo or host machine can use it.</summary>
+        public bool ManualGearbox;
         /// <summary>F05: looking up and down is turned round (mouse and pad). Off by default (PlayerPrefs "tt.invertLook").</summary>
         public bool InvertLook;
         public const string CameraFirst = "first", CameraThird = "third";
@@ -60,6 +62,7 @@ namespace TerribleTransit.Game
             Fullscreen = PlayerPrefs.GetInt(Prefix + "fullscreen", 1) == 1,
             Captions = PlayerPrefs.GetInt(Prefix + "captions", 0) == 1,
             SwapSticks = PlayerPrefs.GetInt(Prefix + "swapSticks", 0) == 1,
+            ManualGearbox = PlayerPrefs.GetInt(Prefix + "manualGearbox", 0) == 1,
             InvertLook = PlayerPrefs.GetInt(Prefix + "invertLook", 0) == 1,
             MusicCandidates = PlayerPrefs.GetInt(Prefix + "musicCandidates", 0) == 1,
             SoundCandidates = PlayerPrefs.GetInt(Prefix + "soundCandidates", 0) == 1,
@@ -80,6 +83,7 @@ namespace TerribleTransit.Game
         public void Save()
         {
             PlayerPrefs.SetInt(Prefix + "swapSticks", SwapSticks ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "manualGearbox", ManualGearbox ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "invertLook", InvertLook ? 1 : 0);
             PlayerPrefs.SetString(Prefix + "language", Language);
             PlayerPrefs.SetString(Prefix + "name", PlayerName);

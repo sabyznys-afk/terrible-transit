@@ -297,8 +297,9 @@
   "status": "in_progress"
  },
  "F04": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "agent": "claude-code",
+  "evidence": "2026-12-22: Tutorial auto-starts on the first shift of day 1 (TutorialPolicy: NotStarted, no finished company shift, level <= 1), skip on screen (F1, hint line on the card, note after a skip) and in the Tutorial menu page (also before it starts), replay in the menu, prompts name the real bindings with [[...]] placeholders, and a gear step (drive_gears) is in the plan only when the manual gearbox setting is on (hooked to DrivingController.Shifted; passed automatically if the box is automatic). Tutorial.DotNet 24/24 pass, asmc_all 54 assemblies ok. Not done: Unity EditMode and PlayMode have not run on this change; human test H-5 (cold group of 4 in 10 min) not run; the card in the first-person cab at 1280x800 not looked at; day 1 means level 1 with no finished shift, not tied to New Game reset; de, es, fr, pt-BR, ru and zh-Hans tutorial text is English placeholder (en and cs are proposals awaiting owner review).",
+  "status": "in_progress"
  },
  "F05": {
   "agent": "claude-code",

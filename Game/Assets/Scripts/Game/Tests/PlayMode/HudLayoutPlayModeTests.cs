@@ -77,6 +77,7 @@ namespace TerribleTransit.Game.PlayModeTests
         [UnityTest] public IEnumerator Solo_Player_Gets_No_Team_Layers_And_No_Overlapping_Panels()
         {
             yield return Start(true);
+            _game.SkipTutorial();                 // day 1 starts the tutorial by itself; this test is about the start hint, the tutorial is begun by hand below
             _game.ShowStartHint();
             yield return new WaitForSeconds(0.3f);
 

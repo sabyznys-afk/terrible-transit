@@ -155,5 +155,38 @@ namespace TerribleTransit.Stations.Tests
             Assert.IsNull(DriverHudModel.DistanceToNextStop(null, r)); Assert.IsNull(DriverHudModel.DistanceToNextStop(new Bus(), null));
             var m = new DriverHudModel(); m.Update(new Bus { Chunk = 0, T = 0.4f }, r, 10f, false); Assert.IsTrue(m.HasNextStop); Assert.AreEqual(60, m.NextStopMeters); Assert.AreEqual("hud.stop_next", m.NextStopLine.Key);
         }
+        // ---------------------------------------------------------------- gear line (manual gearbox option)
+        [Test] public void Gear_Lines_Are_Empty_In_Automatic()
+        {
+            var m = new DriverHudModel(); Assert.IsTrue(m.GearLine.IsEmpty); Assert.IsTrue(m.GearAlertLine.IsEmpty);
+            m.UpdateGear(false, 3, true, 1f); Assert.IsTrue(m.GearLine.IsEmpty, "automatic shows no gear"); Assert.IsTrue(m.GearAlertLine.IsEmpty);
+            m.UpdateGear((DrivingController)null); Assert.IsTrue(m.GearLine.IsEmpty);
+        }
+
+        [Test] public void Gear_Line_Shows_The_Gear_Or_Neutral_In_Manual()
+        {
+            var m = new DriverHudModel(); m.UpdateGear(true, 3, false, 0.4f); Assert.AreEqual("hud.gear", m.GearLine.Key); Assert.AreEqual(3, m.GearLine.Args[0]); Assert.IsTrue(m.GearAlertLine.IsEmpty);
+            m.UpdateGear(true, 0, false, 0.1f); Assert.AreEqual("hud.gear.neutral", m.GearLine.Key); Assert.IsTrue(m.GearAlertLine.IsEmpty);
+            m.UpdateGear(true, -4, false, 0.1f); Assert.AreEqual("hud.gear.neutral", m.GearLine.Key, "a negative gear is neutral");
+        }
+
+        [Test] public void Gear_Alert_For_Stall_And_Redline_Replaces_The_Calm_Line()
+        {
+            var m = new DriverHudModel(); m.UpdateGear(true, 2, true, 0f); Assert.AreEqual("hud.gear.stalled", m.GearAlertLine.Key); Assert.IsTrue(m.GearLine.IsEmpty);
+            m.UpdateGear(true, 0, true, 0f); Assert.AreEqual("hud.gear.stalled", m.GearAlertLine.Key);
+            m.UpdateGear(true, 4, false, 0.99f); Assert.IsTrue(m.AtRedline); Assert.AreEqual("hud.gear", m.GearAlertLine.Key); Assert.AreEqual(4, m.GearAlertLine.Args[0]); Assert.IsTrue(m.GearLine.IsEmpty);
+            m.UpdateGear(true, 4, false, 0.5f); Assert.IsFalse(m.AtRedline); Assert.IsTrue(m.GearAlertLine.IsEmpty); Assert.AreEqual("hud.gear", m.GearLine.Key);
+            m.UpdateGear(true, 0, false, 1f); Assert.IsFalse(m.AtRedline, "neutral revving is not the limiter warning"); m.UpdateGear(true, 2, false, float.NaN); Assert.AreEqual(0f, m.Rpm01);
+        }
+
+        [Test] public void Gear_Line_Follows_A_Lever_Controller_And_A_Clients_Hud_Shows_None()
+        {
+            var route = new TerribleTransit.Routes.RouteSource("g", TerribleTransit.Routes.RouteBaker.BakeSpecs(new List<string> { "id: g0\nstart: [0,0,0]\ngenerate:\n  kind: straight\n" }).Value);
+            var c = new DrivingController(new TerribleTransit.Sim.BusRouteFollower(route), TerribleTransit.Sim.HandlingProfiles.City); var m = new DriverHudModel();
+            m.UpdateGear(c); Assert.IsTrue(m.GearLine.IsEmpty, "automatic"); c.SetManual(true); c.Tick(0.016f, new DriverCommand { Input = new DriverInput(), Valid = true }, 20f, 1f);
+            m.UpdateGear(c); Assert.AreEqual("hud.gear.neutral", m.GearLine.Key);
+            m.UpdateSeen(10f, "city", 10f); Assert.IsTrue(m.GearLine.IsEmpty); Assert.IsTrue(m.GearAlertLine.IsEmpty);
+        }
+
     }
 }

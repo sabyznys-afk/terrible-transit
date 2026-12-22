@@ -19,7 +19,8 @@ namespace TerribleTransit.Tutorial
         RepairDone,            // mechanic
         LuggageSecured,        // roof operator
         PassengersEntertained, // entertainer
-        OrdersChecked          // supervisor
+        OrdersChecked,         // supervisor
+        Shifted                // driver changed gear in a manual gearbox (appended: earlier values keep their numbers)
     }
 
     /// <summary>
@@ -36,14 +37,16 @@ namespace TerribleTransit.Tutorial
         public double Target { get; }
         public double DwellSeconds { get; }
         public double ExpectedSeconds { get; }
+        /// <summary>The step only makes sense with a manual gearbox; a plan for an automatic bus leaves it out.</summary>
+        public bool RequiresManual { get; }
         /// <summary>Localisation key of the prompt text.</summary>
         public string PromptKey => "tutorial.step." + Id;
 
-        public TutorialStep(string id, StationId? station, TutorialEvent trigger, double target, double dwell, double expected)
+        public TutorialStep(string id, StationId? station, TutorialEvent trigger, double target, double dwell, double expected, bool requiresManual = false)
         {
             if (string.IsNullOrEmpty(id)) throw new ArgumentException("id", nameof(id));
             if (target <= 0 || dwell < 0 || expected < dwell) throw new ArgumentException("bad step numbers for " + id);
-            Id = id; Station = station; Trigger = trigger; Target = target; DwellSeconds = dwell; ExpectedSeconds = expected;
+            Id = id; Station = station; Trigger = trigger; Target = target; DwellSeconds = dwell; ExpectedSeconds = expected; RequiresManual = requiresManual;
         }
     }
 
@@ -55,13 +58,17 @@ namespace TerribleTransit.Tutorial
         public const string Progress = "tutorial.progress"; // {0} = step number, {1} = step count
         public const string Done = "tutorial.done";
         public const string SkippedNote = "tutorial.skipped";
+        /// <summary>The line on the prompt card that says how to skip (it names a fixed key, not a binding).</summary>
+        public const string SkipHint = "tutorial.skip.hint";
+        /// <summary>The fixed key that skips a running tutorial (not remappable; pad players use Menu, Tutorial, Skip).</summary>
+        public const string SkipKeyName = "F1";
     }
 
     /// <summary>The step catalogue: shared basics, basic driving, one short block per station, and a finish.</summary>
     public static class TutorialSteps
     {
-        static TutorialStep S(string id, StationId? st, TutorialEvent ev, double target, double dwell, double expected)
-            => new TutorialStep(id, st, ev, target, dwell, expected);
+        static TutorialStep S(string id, StationId? st, TutorialEvent ev, double target, double dwell, double expected, bool manual = false)
+            => new TutorialStep(id, st, ev, target, dwell, expected, manual);
 
         static readonly StationId? Dr = StationId.Driver;
         static readonly StationId? Na = StationId.Navigator;
@@ -79,6 +86,7 @@ namespace TerribleTransit.Tutorial
             S("walk",        null, TutorialEvent.Moved,                 5,   2, 20),
             S("driver_seat", Dr,   TutorialEvent.StationEntered,        1,   2, 15),
             S("drive",       Dr,   TutorialEvent.Drove,                 150, 2, 45),
+            S("drive_gears", Dr,   TutorialEvent.Shifted,               2,   2, 30, true),
             S("stop",        Dr,   TutorialEvent.StoppedAtStop,         1,   2, 30),
             S("nav_seat",    Na,   TutorialEvent.StationEntered,        1,   2, 15),
             S("nav_route",   Na,   TutorialEvent.RoutePlotted,          1,   2, 25),
@@ -108,13 +116,27 @@ namespace TerribleTransit.Tutorial
             return list;
         }
 
+        /// <summary>The plan for one player. Null stations means every station (the 1 player run). A manual-only step is kept only when manualGearbox is true.</summary>
+        public static IReadOnlyList<TutorialStep> Plan(IEnumerable<StationId> stations, bool manualGearbox)
+        {
+            var set = stations == null ? null : new HashSet<StationId>(stations);
+            var list = new List<TutorialStep>();
+            foreach (var s in All)
+            {
+                if (s.RequiresManual && !manualGearbox) continue;
+                if (set != null && s.Station.HasValue && !set.Contains(s.Station.Value)) continue;
+                list.Add(s);
+            }
+            return list;
+        }
+
         public static double TotalDwellSeconds(IReadOnlyList<TutorialStep> steps) { double t = 0; foreach (var s in steps) t += s.DwellSeconds; return t; }
         public static double TotalExpectedSeconds(IReadOnlyList<TutorialStep> steps) { double t = 0; foreach (var s in steps) t += s.ExpectedSeconds; return t; }
 
         /// <summary>All localisation keys the tutorial uses.</summary>
         public static IReadOnlyList<string> AllKeys()
         {
-            var keys = new List<string> { TutorialKeys.Skip, TutorialKeys.Replay, TutorialKeys.Progress, TutorialKeys.Done, TutorialKeys.SkippedNote };
+            var keys = new List<string> { TutorialKeys.Skip, TutorialKeys.SkipHint, TutorialKeys.Replay, TutorialKeys.Progress, TutorialKeys.Done, TutorialKeys.SkippedNote };
             foreach (var s in All) keys.Add(s.PromptKey);
             return keys;
         }

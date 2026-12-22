@@ -56,6 +56,7 @@ namespace TerribleTransit.Game
         void TickActionAudio()
         {
             if (Audio == null || Bus == null) return;
+            TickShiftSound();
             Audio.ShiftFailed = Run != null && Run.Status == LevelStatus.Failed;
             // switch off (the default): nothing is worked out, and switching it on later does not replay old moments
             if (!SoundCandidates) { _startPending = false; _seenSpeed = SpeedState.Ok; Audio.SetSky(null); return; }
@@ -70,6 +71,18 @@ namespace TerribleTransit.Game
             if (speed != _seenSpeed && speed == SpeedState.Over) Audio.PlayAction("sfx.station.driver.speed_over");
             else if (speed != _seenSpeed && speed == SpeedState.Near && _seenSpeed == SpeedState.Ok) Audio.PlayAction("sfx.station.driver.speed_near");
             _seenSpeed = speed;
+        }
+
+        // the manual gearbox's lever: one clunk per real gear change, up or down, only for the local player's own manual box
+        DrivingController _shiftCtl; int _shiftSeen;
+        void TickShiftSound()
+        {
+            var c = Bus.Controller; if (c == null) return;
+            if (!ReferenceEquals(c, _shiftCtl)) { _shiftCtl = c; _shiftSeen = c.ShiftCount; return; }
+            int n = c.ShiftCount; if (n == _shiftSeen) return;
+            bool more = n > _shiftSeen; _shiftSeen = n;
+            if (!more || !SoundCandidates || !c.IsManual || Station != StationId.Driver) return;
+            Audio.PlayAction(c.LastShiftDir > 0 ? "sfx.station.driver.shift_up" : "sfx.station.driver.shift_down");
         }
 
         void OnEscalatedSound(int id, EscalationAction action)

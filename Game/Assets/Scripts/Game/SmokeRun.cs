@@ -76,12 +76,14 @@ namespace TerribleTransit.Game
             _step = "title";
             if (menu.Flow.Current != Screen.Title) menu.Flow.ShowFromSession(Screen.Title);
             yield return new WaitForSecondsRealtime(3f);
-            if (!Check(menu.Open && menu.Flow.Current == Screen.Title && menu.Flow.Navigator.FocusedId == "solo", "the title does not offer Play")) yield break;
+            if (!Check(menu.Open && menu.Flow.Current == Screen.Title && TitleLayout.FirstRows(Game.LevelsOn, Game.DemoMode, Game.HasCampaign)[0] == menu.Flow.Navigator.FocusedId, "the title does not offer Play, Continue or New game")) yield break;
             yield return Picture("title");
 
             _step = "level select";
+            // days: the title offers Continue or New game first; the level list is its own row
+            for (int i = 0; i < 12 && menu.Flow.Navigator.FocusedId != "levels" && menu.Flow.Navigator.FocusedId != "solo"; i++) yield return Tap(KeyCode.DownArrow);
             yield return Tap(KeyCode.Return);
-            if (!Check(menu.Flow.Current == Screen.Levels, "Play did not open the level page")) yield break;
+            if (!Check(menu.Flow.Current == Screen.Levels, "the Levels row did not open the level page")) yield break;
             for (int i = 0; i < 30 && menu.Flow.Navigator.FocusedId != "level." + Level; i++) yield return Tap(KeyCode.DownArrow);
             if (!Check(menu.Flow.Navigator.FocusedId == "level." + Level, "level " + Level + " cannot be reached")) yield break;
             yield return Picture("level_select");

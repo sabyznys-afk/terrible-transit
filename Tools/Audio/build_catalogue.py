@@ -45,6 +45,8 @@ def enum_members(root, rel, name):
 HAND_TABLE = [
     ("station.driver", "speed_near", "Driver HUD enters the near-limit state", "Stations/DriverHudModel.cs", "Near", "oneshot"),
     ("station.driver", "speed_over", "Driver HUD enters the over-limit state", "Stations/DriverHudModel.cs", "Over", "oneshot"),
+    ("station.driver", "shift_up", "Manual gearbox: the driver shifts up", "Stations/DrivingController.cs", "ShiftCount", "oneshot"),
+    ("station.driver", "shift_down", "Manual gearbox: the driver shifts down", "Stations/DrivingController.cs", "ShiftCount", "oneshot"),
     ("station.navigator", "callout", "Navigator call-out for an event ahead", "Stations/StationLogic.cs", "CallOut", "oneshot"),
     ("station.conductor", "ticket_serve", "Conductor serves the next ticket", "Stations/StationLogic.cs", "ServeNext", "oneshot"),
     ("station.conductor", "dispute_open", "A fare dispute opens", "Stations/StationLogic.cs", "DisputeState", "oneshot"),

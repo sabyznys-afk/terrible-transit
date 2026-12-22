@@ -111,5 +111,75 @@ namespace TerribleTransit.Stations.Tests
             Assert.AreEqual(a.Heat, b.Heat, 1e-4f, "load = throttle and no penalties equals the old signature"); Assert.AreEqual(a.Fuel, b.Fuel, 1e-4f);
             Assert.Greater(lug.Heat, a.Heat); Assert.Greater(over.Heat, a.Heat); Assert.Greater(slip.Heat, a.Heat);
         }
+        // ---------------------------------------------------------------- lever mode (player option "manual gearbox")
+        static DrivingController Lever(bool curvy = false) { var d = Make(TransmissionMode.Automatic, curvy); d.SetManual(true); return d; }
+        static void PulseUp(DrivingController d, float thr = 0f) { d.Tick(Dt, Cmd(thr, 0f, true), 40f, 1f); Run(d, 0.5f, Cmd(thr)); }
+
+        [Test] public void ManualGearbox_False_Is_Identical_To_Today()
+        {
+            var a = Make(TransmissionMode.Automatic); var b = Make(TransmissionMode.Automatic); b.SetManual(false); Assert.IsFalse(b.ManualGearbox); Assert.IsFalse(b.IsManual);
+            for (int i = 0; i < 60 * 40; i++) { var c = Cmd(0.8f, 1f, i % 90 == 0, i % 130 == 0); a.Tick(Dt, c, 40f, 1f); b.Tick(Dt, c, 40f, 1f); Assert.AreEqual(a.Bus.SpeedKph, b.Bus.SpeedKph); Assert.AreEqual(a.Bus.Position, b.Bus.Position); Assert.AreEqual(a.Gear, b.Gear); }
+            Assert.AreEqual(0, b.ShiftCount);
+        }
+
+        [Test] public void SetManual_On_Starts_Neutral_And_Off_Returns_To_Gear_1()
+        {
+            var d = Make(TransmissionMode.Automatic); Run(d, 0.2f, Cmd()); Assert.AreEqual(1, d.Gear); d.SetManual(true); Assert.IsTrue(d.ManualGearbox); Run(d, 0.1f, Cmd()); Assert.IsTrue(d.IsManual); Assert.AreEqual(0, d.Gear);
+            d.SetManual(false); Run(d, 0.1f, Cmd()); Assert.IsFalse(d.IsManual); Assert.AreEqual(1, d.Gear);
+        }
+
+        [Test] public void SetManual_While_Rolling_Picks_A_Gear_Instead_Of_Neutral()
+        {
+            var d = Make(TransmissionMode.Automatic); Run(d, 14f, Cmd(1f)); Assert.Greater(Speed(d), 8f); d.SetManual(true); Assert.GreaterOrEqual(d.Gear, 2); Run(d, 1f, Cmd(0.5f)); Assert.GreaterOrEqual(d.Gear, 2); Assert.IsFalse(d.Stalled); Assert.Greater(Speed(d), 5f, "no sudden loss of drive");
+        }
+
+        [Test] public void Lever_Controller_Never_Mutates_The_Shared_Profile()
+        {
+            var d = new DrivingController(new BusRouteFollower(Route()), HandlingProfiles.City); d.SetManual(true); Run(d, 2f, Cmd(0.5f)); PulseUp(d);
+            Assert.AreEqual(TransmissionMode.Automatic, HandlingProfiles.City.Transmission.Mode); Assert.IsFalse(ReferenceEquals(d.Drive.Spec, HandlingProfiles.City.Transmission), "the controller owns a clone");
+            var other = new DrivingController(new BusRouteFollower(Route()), HandlingProfiles.City); Run(other, 0.2f, Cmd()); Assert.IsFalse(other.ManualGearbox); Assert.AreEqual(1, other.Gear);
+        }
+
+        [Test] public void Lever_Shift_Needs_No_Clutch_Never_Grinds_And_Pulls_Away()
+        {
+            var d = Lever(); Run(d, 2f, Cmd(1f)); Assert.AreEqual(0f, Speed(d), 1e-4f, "neutral: full throttle goes nowhere"); PulseUp(d); Assert.AreEqual(1, d.Gear); Run(d, 5f, Cmd(0.7f)); Assert.Greater(Speed(d), 3f); Assert.AreEqual(0, d.Drive.Grinds); Assert.IsFalse(d.Stalled);
+        }
+
+        [Test] public void Lever_Scripted_Shifts_Drive_The_Route_To_The_End()
+        {
+            var d = Lever(); int n = 0;
+            while (!d.Bus.AtEnd && n < 60 * 60 * 20) { bool up = d.Gear == 0 || (d.Gear < d.Drive.Spec.GearCount && d.Rpm01 > 0.75f && !d.Shifting); d.Tick(Dt, Cmd(0.8f, 0f, up), 40f, 1f); n++; }
+            Assert.IsTrue(d.Bus.AtEnd, "a lever bus finishes the route"); Assert.Greater(d.ShiftCount, 2); Assert.AreEqual(0, d.Drive.Grinds);
+        }
+
+        [Test] public void Neutral_Lever_Bus_Coasts_To_A_Stop()
+        {
+            var d = Lever(); PulseUp(d); Run(d, 8f, Cmd(0.8f)); float v = Speed(d); Assert.Greater(v, 2f);
+            d.Tick(Dt, Cmd(0f, 0f, false, true), 40f, 1f); Run(d, 0.6f, Cmd(0.8f)); Assert.AreEqual(0, d.Gear); Run(d, 12f, Cmd(0.8f)); Assert.Less(Speed(d), 0.05f, "neutral with the throttle held still coasts down");
+        }
+
+        [Test] public void Remote_Driver_Is_Forced_Automatic_And_Throttle_Alone_Accelerates()
+        {
+            var d = Lever(); d.ManualAllowed = false; Run(d, 4f, Cmd(1f)); Assert.IsFalse(d.IsManual); Assert.Greater(Speed(d), 5f, "a remote driver sends no shifts, so the box must not sit in neutral"); Assert.GreaterOrEqual(d.Gear, 1);
+            d.ManualAllowed = true; Run(d, 0.1f, Cmd(1f)); Assert.IsTrue(d.IsManual, "back to the lever when the local player drives again");
+        }
+
+        [Test] public void Unmanned_Lever_Bus_Is_Automatic_And_Never_Stalls()
+        {
+            var u = Lever(); Run(u, 30f, default, 10f, StationRules.ClunkyAutoEfficiency); Assert.AreEqual(6f, Speed(u), 0.05f); Assert.IsFalse(u.Stalled); Assert.IsFalse(u.IsManual);
+        }
+
+        [Test] public void Shifted_Event_Fires_Once_Per_Real_Shift_With_Direction()
+        {
+            var d = Lever(); var got = new List<(int g, int dir)>(); d.Shifted += (g, dir) => got.Add((g, dir));
+            PulseUp(d); PulseUp(d); d.Tick(Dt, Cmd(0f, 0f, false, true), 40f, 1f); Run(d, 0.5f, Cmd()); d.Tick(Dt, Cmd(0f, 0f, false, true), 40f, 1f); Run(d, 0.5f, Cmd()); d.Tick(Dt, Cmd(0f, 0f, false, true), 40f, 1f);
+            Assert.AreEqual(4, got.Count, "up to 1, up to 2, down to 1, down to neutral; the fifth pulse in neutral is nothing"); Assert.AreEqual((1, 1), got[0]); Assert.AreEqual((2, 1), got[1]); Assert.AreEqual((1, -1), got[2]); Assert.AreEqual((0, -1), got[3]);
+        }
+
+        [Test] public void Shifted_Event_Is_Silent_In_Automatic_And_For_Forced_Automatic()
+        {
+            int n = 0; var a = Make(TransmissionMode.Automatic); a.Shifted += (g, dir) => n++; Run(a, 20f, Cmd(1f)); Assert.AreEqual(0, n);
+            var r = Lever(); r.ManualAllowed = false; r.Shifted += (g, dir) => n++; Run(r, 20f, Cmd(1f, 0f, true)); Assert.AreEqual(0, n, "a remote driver's box shifts itself without announcing it as a lever shift");
+        }
     }
 }

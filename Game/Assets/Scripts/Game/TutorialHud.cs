@@ -12,14 +12,15 @@ namespace TerribleTransit.Game
         public static readonly HudRect Plate = new HudRect(856, 268, 360, 148);     // the right column, under the crew list
         public Canvas Canvas { get; private set; }
         public Text Prompt { get; private set; }
-        Text _progress, _next;
+        Text _progress, _next, _skip;
 
         public static TutorialHud Create(Transform parent)
         {
             var root = HudUi.CreateCanvas("TutorialHud", parent, true, 9, out var canvas);
             var v = root.gameObject.AddComponent<TutorialHud>(); v.Canvas = canvas;
             HudUi.PlaceRight(HudUi.AddPlate(root, "Plate", Plate, UiTokens.Surface).rectTransform, Plate);
-            v.Prompt = Line(root, "Prompt", new HudRect(868, 274, 336, 112), 2, UiTokens.Text, TextAnchor.UpperLeft);
+            v.Prompt = Line(root, "Prompt", new HudRect(868, 274, 336, 90), 2, UiTokens.Text, TextAnchor.UpperLeft);
+            v._skip = Line(root, "SkipHint", new HudRect(868, 366, 336, 22), 1, UiTokens.TextMuted, TextAnchor.MiddleLeft);
             v._progress = Line(root, "Progress", new HudRect(868, 390, 100, 22), 1, UiTokens.TextMuted, TextAnchor.MiddleLeft);
             v._next = Line(root, "Next", new HudRect(972, 390, 232, 22), 1, UiTokens.Accent, TextAnchor.MiddleRight);
             canvas.enabled = false;
@@ -33,8 +34,13 @@ namespace TerribleTransit.Game
             return t;
         }
 
-        public void Show(string prompt, string progress, string next)
+        public Text SkipHint => _skip;
+
+        public void Show(string prompt, string progress, string next) => Show(prompt, progress, next, "");
+
+        public void Show(string prompt, string progress, string next, string skip)
         {
+            if (_skip.text != (skip ?? "")) _skip.text = skip ?? "";
             Canvas.enabled = !string.IsNullOrEmpty(prompt);
             if (Prompt.text != prompt) Prompt.text = prompt ?? "";
             if (_progress.text != progress) _progress.text = progress ?? "";

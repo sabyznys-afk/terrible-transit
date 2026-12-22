@@ -131,7 +131,7 @@ namespace TerribleTransit.Tutorial.Tests
         [Test]
         public void Station_entered_must_match_the_station_and_partial_progress_counts()
         {
-            var flow = new TutorialFlow(TutorialSteps.All);
+            var flow = new TutorialFlow(TutorialSteps.Plan(null, false));
             flow.Start();
             Advance(flow, "driver_seat");
             Assert.IsFalse(flow.Notify(TutorialEvent.StationEntered, StationId.Navigator));
@@ -304,6 +304,190 @@ namespace TerribleTransit.Tutorial.Tests
             foreach (Match x in m) l.Add(x.Value);
             l.Sort(StringComparer.Ordinal);
             return string.Join(",", l);
+        }
+
+        // ---- first run: auto start, skip, manual gear step, prompts that name keys ----
+
+        [Test]
+        public void Auto_start_policy_is_true_only_on_day_one_when_not_started()
+        {
+            Assert.IsTrue(TutorialPolicy.ShouldAutoStart(TutorialState.NotStarted, 0, 1));
+            Assert.IsTrue(TutorialPolicy.ShouldAutoStart(TutorialState.NotStarted, 0, 0), "a game without levels");
+            foreach (var st in new[] { TutorialState.Active, TutorialState.Completed, TutorialState.Skipped })
+                Assert.IsFalse(TutorialPolicy.ShouldAutoStart(st, 0, 1), st.ToString());
+            Assert.IsFalse(TutorialPolicy.ShouldAutoStart(TutorialState.NotStarted, 1, 1), "a shift was finished already");
+            Assert.IsFalse(TutorialPolicy.ShouldAutoStart(TutorialState.NotStarted, 0, 2), "not day 1");
+        }
+
+        [Test]
+        public void Skip_before_start_roundtrips_and_blocks_auto_start()
+        {
+            var a = new TutorialFlow(TutorialSteps.All);
+            Assert.IsTrue(a.Skip());
+            var b = new TutorialFlow(TutorialSteps.All);
+            Assert.IsTrue(b.Restore(a.Serialize()));
+            Assert.AreEqual(TutorialState.Skipped, b.State);
+            Assert.IsFalse(TutorialPolicy.ShouldAutoStart(b.State, 0, 1));
+        }
+
+        [Test]
+        public void Replay_after_skip_and_after_completion_counts_and_restarts()
+        {
+            var a = new TutorialFlow(TutorialSteps.All); a.Skip(); a.Replay();
+            Assert.AreEqual(TutorialState.Active, a.State); Assert.AreEqual(1, a.ReplayCount);
+            var b = new TutorialFlow(TutorialSteps.All); RunBot(b); b.Replay();
+            Assert.AreEqual(TutorialState.Active, b.State); Assert.AreEqual("welcome", b.Current.Id); Assert.AreEqual(1, b.ReplayCount);
+            b.Skip(); b.Replay(); Assert.AreEqual(2, b.ReplayCount);
+        }
+
+        [Test]
+        public void Manual_gear_step_is_only_in_the_manual_plan_and_both_plans_finish_under_ten_minutes()
+        {
+            var auto = TutorialSteps.Plan(null, false); var manual = TutorialSteps.Plan(null, true);
+            Assert.AreEqual(TutorialSteps.All.Count - 1, auto.Count);
+            Assert.AreEqual(TutorialSteps.All.Count, manual.Count);
+            foreach (var s in auto) Assert.IsFalse(s.RequiresManual, s.Id);
+            int gearSteps = 0; foreach (var s in manual) if (s.RequiresManual) { gearSteps++; Assert.AreEqual("drive_gears", s.Id); Assert.AreEqual(StationId.Driver, s.Station); }
+            Assert.AreEqual(1, gearSteps);
+            Assert.Less(RunBot(new TutorialFlow(auto)), 600.0);
+            Assert.Less(RunBot(new TutorialFlow(manual)), 600.0);
+            Assert.LessOrEqual(TutorialSteps.TotalExpectedSeconds(manual), 600.0);
+            // a crew plan keeps the gear step only for the driver and only when manual
+            Assert.IsFalse(Contains(TutorialSteps.Plan(new[] { StationId.Navigator }, true), "drive_gears"));
+            Assert.IsTrue(Contains(TutorialSteps.Plan(new[] { StationId.Driver }, true), "drive_gears"));
+            Assert.IsFalse(Contains(TutorialSteps.Plan(new[] { StationId.Driver }, false), "drive_gears"));
+            // the gear step sits between "drive" and "stop"
+            int d = IndexOf(manual, "drive"), g = IndexOf(manual, "drive_gears"), st = IndexOf(manual, "stop");
+            Assert.AreEqual(d + 1, g); Assert.AreEqual(g + 1, st);
+        }
+
+        static bool Contains(IReadOnlyList<TutorialStep> l, string id) => IndexOf(l, id) >= 0;
+        static int IndexOf(IReadOnlyList<TutorialStep> l, string id) { for (int i = 0; i < l.Count; i++) if (l[i].Id == id) return i; return -1; }
+
+        [Test]
+        public void Shifted_event_only_counts_on_the_gear_step_and_needs_two_shifts()
+        {
+            var flow = new TutorialFlow(TutorialSteps.Plan(null, true));
+            flow.Start();
+            Assert.IsFalse(flow.Notify(TutorialEvent.Shifted, StationId.Driver), "not the current step");
+            Advance(flow, "drive_gears");
+            Assert.AreEqual("drive_gears", flow.Current.Id);
+            Assert.IsFalse(flow.Notify(TutorialEvent.Drove, StationId.Driver, 500), "other events do not count");
+            Assert.IsTrue(flow.Notify(TutorialEvent.Shifted, StationId.Driver));
+            flow.Tick(5);
+            Assert.AreEqual("drive_gears", flow.Current.Id, "one shift is not enough");
+            Assert.AreEqual(0.5, flow.StepProgress, 1e-9);
+            Assert.IsTrue(flow.Notify(TutorialEvent.Shifted, StationId.Driver));
+            flow.Tick(0.1);
+            Assert.AreEqual("stop", flow.Current.Id);
+        }
+
+        [Test]
+        public void PassStep_moves_on_without_the_event_and_completes_after_the_last_step()
+        {
+            var flow = new TutorialFlow(TutorialSteps.All);
+            Assert.IsFalse(flow.PassStep(), "not active");
+            flow.Start();
+            int n = 0; Assert.IsTrue(flow.PassStep()); Assert.AreEqual("walk", flow.Current.Id);
+            flow.Changed += _ => n++;
+            while (flow.State == TutorialState.Active) Assert.IsTrue(flow.PassStep());
+            Assert.AreEqual(TutorialState.Completed, flow.State);
+            Assert.GreaterOrEqual(n, TutorialSteps.All.Count - 2);
+            Assert.IsFalse(flow.PassStep());
+        }
+
+        [Test]
+        public void A_saved_gear_step_restores_in_a_plan_without_it_at_the_first_step()
+        {
+            var manual = new TutorialFlow(TutorialSteps.Plan(null, true)); manual.Start(); Advance(manual, "drive_gears");
+            var auto = new TutorialFlow(TutorialSteps.Plan(null, false));
+            Assert.IsTrue(auto.Restore(manual.Serialize()));
+            Assert.AreEqual("welcome", auto.Current.Id, "an unknown step id restarts safely");
+        }
+
+        // the keys a prompt may name: every one of them is an action id or a group KeyText knows (checked against KeyText in the game's own EditMode tests)
+        public static readonly string[] KnownTokens =
+        {
+            "walk", "stations", "station.seat", "station.action", "station.second", "drive.throttle", "drive.left", "drive.right", "drive.brake",
+            "drive.shift_up", "drive.shift_down", "crew.climb",
+        };
+
+        [Test]
+        public void Every_prompt_names_only_known_keys_and_placeholders_are_only_in_the_progress_line()
+        {
+            foreach (var lang in new[] { "en", "cs" })
+            {
+                var d = Load(lang);
+                foreach (var kv in d)
+                {
+                    foreach (Match m in Regex.Matches(kv.Value, @"\[\[([a-z0-9_.]+)\]\]"))
+                        CollectionAssert.Contains(KnownTokens, m.Groups[1].Value, lang + " " + kv.Key);
+                    Assert.IsFalse(Regex.IsMatch(kv.Value.Replace("[[", "").Replace("]]", ""), @"\[|\]"), lang + " stray bracket in " + kv.Key);
+                    if (kv.Key != TutorialKeys.Progress) Assert.AreEqual("", Placeholders(kv.Value), lang + " " + kv.Key);
+                }
+            }
+        }
+
+        [Test]
+        public void Prompts_teach_the_controls()
+        {
+            var en = Load("en");
+            StringAssert.Contains("[[drive.throttle]]", en["tutorial.step.drive"]);
+            StringAssert.Contains("[[drive.brake]]", en["tutorial.step.drive"]);
+            StringAssert.Contains("[[station.seat]]", en["tutorial.step.driver_seat"]);
+            StringAssert.Contains("[[drive.shift_up]]", en["tutorial.step.drive_gears"]);
+            StringAssert.Contains("[[drive.shift_down]]", en["tutorial.step.drive_gears"]);
+            StringAssert.Contains(TutorialKeys.SkipKeyName, en[TutorialKeys.SkipHint]);
+            StringAssert.Contains(TutorialKeys.SkipKeyName, Load("cs")[TutorialKeys.SkipHint]);
+            foreach (var s in TutorialSteps.All)
+                if (s.Station.HasValue && s.Trigger != TutorialEvent.StationEntered)
+                    StringAssert.Contains("[[", en[s.PromptKey], s.Id + " names no key");
+        }
+
+        static readonly string[] AllLangs = { "en", "cs", "de", "es", "fr", "pt-BR", "ru", "zh-Hans" };
+
+        static Dictionary<string, string> LoadTable(string lang)
+        {
+            var d = new Dictionary<string, string>();
+            foreach (var line in File.ReadAllLines(FindUpwards(Path.Combine("Game", "Assets", "UI", "Localization", "Tables", lang + ".txt"))))
+            {
+                if (line.Length == 0 || line[0] == '#') continue;
+                int eq = line.IndexOf(" = ", StringComparison.Ordinal);
+                if (eq > 0) d[line.Substring(0, eq)] = line.Substring(eq + 3);
+            }
+            return d;
+        }
+
+        [Test]
+        public void All_8_tables_have_every_tutorial_key_with_the_same_placeholders_and_key_tokens()
+        {
+            var en = Load("en");
+            foreach (var lang in AllLangs)
+            {
+                var t = LoadTable(lang);
+                foreach (var k in TutorialSteps.AllKeys())
+                {
+                    Assert.IsTrue(t.ContainsKey(k) && t[k].Length > 0, lang + " missing " + k);
+                    Assert.AreEqual(Placeholders(en[k]), Placeholders(t[k]), lang + " " + k);
+                    Assert.AreEqual(Tokens(en[k]), Tokens(t[k]), lang + " key tokens of " + k);
+                }
+            }
+        }
+
+        [Test]
+        public void The_en_and_cs_tables_carry_exactly_the_text_of_the_tutorial_files()
+        {
+            foreach (var lang in new[] { "en", "cs" })
+            {
+                var file = Load(lang); var table = LoadTable(lang);
+                foreach (var kv in file) Assert.AreEqual(kv.Value, table[kv.Key], lang + " " + kv.Key);
+            }
+        }
+
+        static string Tokens(string s)
+        {
+            var l = new List<string>(); foreach (Match m in Regex.Matches(s, @"\[\[[a-z0-9_.]+\]\]")) l.Add(m.Value);
+            l.Sort(StringComparer.Ordinal); return string.Join(",", l);
         }
 
         [Test]

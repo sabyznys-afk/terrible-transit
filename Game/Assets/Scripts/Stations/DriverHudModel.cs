@@ -36,6 +36,24 @@ namespace TerribleTransit.Stations
         public HudLine NearLimitLine => SpeedState == SpeedState.Near ? new HudLine("hud.driver.near_limit") : default;
         public HudLine DegradedLine => DegradedInput ? new HudLine("hud.driver.degraded") : default;
 
+        /// <summary>Gearbox readout (manual gearbox option only; empty in automatic, so nothing changes for a bus that shifts itself).</summary>
+        public const float RedlineRpm01 = 0.92f;
+        public bool ManualGearbox { get; private set; }
+        public int Gear { get; private set; }
+        public bool EngineStalled { get; private set; }
+        public float Rpm01 { get; private set; }
+        public bool AtRedline => ManualGearbox && !EngineStalled && Rpm01 > RedlineRpm01 && Gear >= 1;
+        /// <summary>Calm gear line: neutral or the gear. Empty in automatic, while stalled, and at the redline (the alert line takes over).</summary>
+        public HudLine GearLine => !ManualGearbox || EngineStalled || AtRedline ? default : Gear < 1 ? new HudLine("hud.gear.neutral") : new HudLine("hud.gear", Gear);
+        /// <summary>Alert gear line (danger colour): the engine stalled, or the revs are at the limiter.</summary>
+        public HudLine GearAlertLine => !ManualGearbox ? default : EngineStalled ? new HudLine("hud.gear.stalled") : AtRedline ? new HudLine("hud.gear", Gear) : default;
+
+        public void UpdateGear(bool manual, int gear, bool stalled, float rpm01)
+        {
+            ManualGearbox = manual; Gear = Math.Max(0, gear); EngineStalled = stalled; Rpm01 = Safe(rpm01);
+        }
+        public void UpdateGear(DrivingController c) { if (c == null) UpdateGear(false, 0, false, 0f); else UpdateGear(c.IsManual, c.Gear, c.Stalled, c.Rpm01); }
+
         public void Update(IBusState bus, IRouteSource route, float speedLimitMps, bool degraded)
         {
             DegradedInput = degraded;
@@ -47,7 +65,7 @@ namespace TerribleTransit.Stations
         /// <summary>A client's HUD: only the speed is the host's; the next stop is on the shift panels.</summary>
         public void UpdateSeen(float speedKph, string profileId, float speedLimitMps)
         {
-            DegradedInput = false; HasNextStop = false; NextStopMeters = 0;
+            DegradedInput = false; HasNextStop = false; NextStopMeters = 0; UpdateGear(false, 0, false, 0f);      // the client is not told the host's gear
             SetSpeed(speedKph, profileId, speedLimitMps);
         }
 

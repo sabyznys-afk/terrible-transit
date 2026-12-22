@@ -115,21 +115,39 @@ namespace TerribleTransit.Game
         }
 
         // ------------------------------------------------------------ tutorial
-        StationId? _tutStation; float _tutX, _tutZ, _tutDistance; bool _tutPos, _tutDist; DoorState _tutDoor; int _tutDocked = -1; float _tutHint;
+        StationId? _tutStation; float _tutX, _tutZ, _tutDistance; bool _tutPos, _tutDist; DoorState _tutDoor; int _tutDocked = -1; float _tutHint, _tutSkipNote;
+        bool _tutAutoTried;                       // the day 1 auto start is tried once per game session, so a skip or a failure never loops
+        DrivingController _tutCtl;
 
         /// <summary>Starts the tutorial (or replays it). The steps are every job when playing alone, the player's own jobs in a crew.</summary>
         public void BeginTutorial()
         {
             EnsureProfile();
             var session = Net != null ? Net.Session : null;
-            var steps = session != null && session.PlayerCount > 1 ? TutorialSteps.ForStations(HatsOf(Me)) : TutorialSteps.All;
+            bool manual = Settings != null && Settings.ManualGearbox;     // the gear step is only taught to a player who chose the manual box
+            var steps = TutorialSteps.Plan(session != null && session.PlayerCount > 1 ? HatsOf(Me) : null, manual);
             var flow = new TutorialFlow(steps);
             flow.Changed += OnTutorialChanged;
             Tutorial = flow;
             flow.Start(); _tutPos = _tutDist = false;
         }
 
-        public void SkipTutorial() { EnsureProfile(); if (Tutorial.Skip()) _tutorialHud?.Hide(); }
+        public void SkipTutorial() { EnsureProfile(); if (Tutorial.Skip()) { _tutorialHud?.Hide(); _tutSkipNote = 5f; } }
+
+        /// <summary>The fixed key that skips a running tutorial (see TutorialKeys.SkipKeyName).</summary>
+        public const KeyCode TutorialSkipKey = KeyCode.F1;
+
+        void OnTutorialShifted(int gear, int dir) => TutorialNotify(TutorialEvent.Shifted, StationId.Driver);
+
+        /// <summary>Follows the bus's current controller (every restart builds a new one) so a real gear change reaches the tutorial.</summary>
+        void HookTutorialGears()
+        {
+            var c = Bus != null ? Bus.Controller : null;
+            if (c == _tutCtl) return;
+            if (_tutCtl != null) _tutCtl.Shifted -= OnTutorialShifted;
+            _tutCtl = c;
+            if (_tutCtl != null) _tutCtl.Shifted += OnTutorialShifted;
+        }
 
         /// <summary>Tells the tutorial what happened (ignored unless it is running and waiting for it).</summary>
         public bool TutorialNotify(TutorialEvent ev, StationId? station = null, double amount = 1) => TutorialOn && Tutorial != null && Tutorial.Notify(ev, station, amount);
@@ -153,10 +171,18 @@ namespace TerribleTransit.Game
             if (!TutorialOn || Tutorial == null || Bus == null) return;
             if (_tutorialHud == null) { _tutorialHud = TutorialHud.Create(transform); ApplyScaleToHudCanvas(_tutorialHud.Canvas); }
             if (InDepot || Menu != null && Menu.Open) { _tutorialHud.Hide(); return; }
+            HookTutorialGears();
+            if (Tutorial.State == TutorialState.NotStarted && !_tutAutoTried && !OnTitle && !LevelOver && Shift != null && !Shift.Finished
+                && TutorialPolicy.ShouldAutoStart(Tutorial.State, Company.Shifts, ActiveLevel))
+            {
+                _tutAutoTried = true; BeginTutorial();            // day 1, first shift: the tutorial starts by itself (skippable at once)
+            }
+            if (Tutorial.State == TutorialState.Active && GameKeys.Down(TutorialSkipKey)) SkipTutorial();
             if (Tutorial.State == TutorialState.Active)
             {
                 Tutorial.Tick(dt);
                 var now = Station;
+                if (Tutorial.Current != null && Tutorial.Current.RequiresManual && now == StationId.Driver && !ManualGearboxActive) Tutorial.PassStep();   // automatic box: nothing to teach here
                 if (now.HasValue && now != _tutStation) TutorialNotify(TutorialEvent.StationEntered, now);
                 _tutStation = now;
                 if (View.TryCrew(Me.Value, out var c))
@@ -181,13 +207,20 @@ namespace TerribleTransit.Game
                 }
                 var step = Tutorial.Current;
                 string next = step != null && step.Trigger == TutorialEvent.Acknowledged ? _loc.T("tutorial.next") : "";
-                _tutorialHud.Show(_loc.T(Tutorial.CurrentPromptKey), string.Format(_loc.T(TutorialKeys.Progress), Tutorial.StepIndex + 1, Tutorial.StepCount), next);
+                if (Tutorial.State == TutorialState.Active)
+                    _tutorialHud.Show(_loc.T(Tutorial.CurrentPromptKey), string.Format(_loc.T(TutorialKeys.Progress), Tutorial.StepIndex + 1, Tutorial.StepCount), next, _loc.T(TutorialKeys.SkipHint));
+                else _tutorialHud.Hide();
             }
             else if (Tutorial.State == TutorialState.NotStarted && Company.Shifts == 0 && !LevelOver && _tutHint < (TidyHud ? FirstShiftHintSeconds : 20f)
                 && !(TidyHud && (StartHintShown || ShiftHud.HelpShown)))      // one hint at a time
             {
                 _tutHint += dt;                                   // a few seconds of the first shift: where to find it
                 _tutorialHud.Show(_loc.T("tutorial.hint.first"), "", "");
+            }
+            else if (Tutorial.State == TutorialState.Skipped && _tutSkipNote > 0f)
+            {
+                _tutSkipNote -= dt;                               // a short note after a skip: where to find the tutorial again
+                _tutorialHud.Show(_loc.T(TutorialKeys.SkippedNote), "", "");
             }
             else _tutorialHud.Hide();
         }

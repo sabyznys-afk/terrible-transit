@@ -54,6 +54,8 @@ namespace TerribleTransit.Sim
     public sealed class DriveTrain
     {
         public const float ClutchRateSec = 0.15f, RestartDelayS = 0.8f, GrindClutchLimit = 0.6f, RestartClutchMin = 0.8f, OverRevRefuse = 1.10f;
+        /// <summary>AutoClutch: road speed (m/s) below which gears 1 and 2 slip the virtual clutch.</summary>
+        public const float LaunchSlipMps = 1.5f;
 
         public TransmissionSpec Spec { get; }
         public int Gear { get; private set; }            // 0 = neutral, 1..GearCount
@@ -73,6 +75,12 @@ namespace TerribleTransit.Sim
         public int Stalls { get; private set; }
         public int RefusedDownshifts { get; private set; }
         public bool ForceAutomatic { get; set; }
+        /// <summary>Lever assist for manual mode: the clutch pedal is ignored, a shift never grinds or jolts, and a stall restarts by itself after RestartDelayS and leaves the lever in neutral. Off by default (the pedal model is unchanged).</summary>
+        public bool AutoClutch { get; set; }
+        /// <summary>Number of gear changes made through a shift pulse (monotonic; refused or no-op pulses do not count).</summary>
+        public int ShiftCount { get; private set; }
+        /// <summary>+1 after an up-shift, -1 after a down-shift, 0 before the first shift.</summary>
+        public int LastShiftDir { get; private set; }
         public bool IsManual => Spec.Mode == TransmissionMode.Manual && !ForceAutomatic;
         public float Rpm01 => Clamp((Rpm - Spec.IdleRpm) / (Spec.RedlineRpm - Spec.IdleRpm), 0f, 1f);
 
@@ -86,6 +94,22 @@ namespace TerribleTransit.Sim
         }
 
         public void Reset() { Gear = Spec.Mode == TransmissionMode.Manual ? 0 : 1; Rpm = Spec.IdleRpm; Clutch01 = 0f; Stalled = false; _shiftTimer = _restartTimer = 0f; _prevEngage = 1f; TorqueFactor = 1f; Jolt = 0f; OverRev = false; ClutchSlip01 = EngineLoad01 = 0f; }
+
+        /// <summary>Switches this drivetrain's spec between Automatic and Manual and restarts the gearbox. A manual start while rolling picks the best-fit gear (see <see cref="BestGearFor"/>) instead of neutral. Mutates Spec, so only call it on a spec you own (a clone).</summary>
+        public void ChangeMode(TransmissionMode mode, float speedMps = 0f)
+        {
+            Spec.Mode = mode; Reset(); _lastMode = mode;
+            if (mode == TransmissionMode.Manual) { Gear = BestGearFor(speedMps); Rpm = Math.Max(Spec.IdleRpm, Math.Min(Spec.RedlineRpm, WheelRpm(Gear, speedMps))); }
+        }
+
+        /// <summary>The gear a driver would be in at this road speed: neutral when (almost) standing, otherwise the highest gear that still keeps the engine above the automatic down-shift point.</summary>
+        public int BestGearFor(float speedMps)
+        {
+            if (!(speedMps >= 1f)) return 0;
+            int best = 1;
+            for (int g = 2; g <= Spec.GearCount; g++) if (WheelRpm(g, speedMps) >= Spec.AutoDownshift01 * Spec.RedlineRpm) best = g;
+            return best;
+        }
 
         /// <summary>Engine rpm the wheels would force in the given gear at this road speed.</summary>
         public float WheelRpm(int gear, float speedMps) => Spec.TotalRatio(gear) * Math.Max(0f, speedMps) / (2f * (float)Math.PI * Spec.WheelRadiusM) * 60f;
@@ -132,29 +156,30 @@ namespace TerribleTransit.Sim
         // ------------------------------------------------------------------ manual
         void UpdateManual(float dt, float thr, float brk, float v, float pedal, bool up, bool down)
         {
+            if (AutoClutch) pedal = 0f;
             Clutch01 = Approach(Clutch01, pedal, dt / ClutchRateSec);
             float engage = 1f - Clutch01, idle = Spec.IdleRpm, red = Spec.RedlineRpm;
 
             if (Stalled)
             {
                 Rpm = Math.Max(0f, Rpm - 3000f * dt); TorqueFactor = 0f; EngineLoad01 = 0f; ClutchSlip01 = 0f;
-                bool ready = Clutch01 >= RestartClutchMin || Gear == 0;
+                bool ready = AutoClutch || Clutch01 >= RestartClutchMin || Gear == 0;
                 _restartTimer = ready ? _restartTimer + dt : 0f;
-                if (_restartTimer >= RestartDelayS) { Stalled = false; _restartTimer = 0f; Rpm = idle; }
+                if (_restartTimer >= RestartDelayS) { Stalled = false; _restartTimer = 0f; Rpm = idle; if (AutoClutch) Gear = 0; /* the lever drops to neutral so the restarted engine cannot stall again at once */ }
                 return;
             }
 
             // shifts: one gear per pulse, clutch must be pressed, never during a shift in progress
             if ((up || down) && _shiftTimer <= 0f)
             {
-                if (Clutch01 < GrindClutchLimit) { Grinds++; Jolt = Math.Min(Jolt, -1.5f); }
+                if (!AutoClutch && Clutch01 < GrindClutchLimit) { Grinds++; Jolt = Math.Min(Jolt, -1.5f); }
                 else
                 {
                     int n = Spec.GearCount, ng = up ? Math.Min(n, Gear + 1) : Math.Max(0, Gear - 1);
                     if (ng != Gear)
                     {
                         if (!up && ng >= 1 && WheelRpm(ng, v) > red * OverRevRefuse) RefusedDownshifts++;      // money-shift protection is for DOWNshifts only (GEARBOX.md); selecting a gear from neutral or going up never raises the revs
-                        else { Gear = ng; _shiftTimer = Spec.ShiftTimeS; }
+                        else { Gear = ng; _shiftTimer = Spec.ShiftTimeS; ShiftCount++; LastShiftDir = up ? 1 : -1; }
                     }
                 }
             }
@@ -172,10 +197,12 @@ namespace TerribleTransit.Sim
             {
                 // blend between free revving and wheel-locked: full engagement locks the engine to the wheels
                 float lockW = engage * engage;
+                // lever assist: in the two lowest gears the virtual clutch slips below LaunchSlipMps so pulling away from a stop does not stall; higher gears stay locked (lugging still stalls)
+                if (AutoClutch && Gear <= 2) lockW = Math.Min(lockW, Clamp01(v / LaunchSlipMps));
                 float target = free * (1f - lockW) + wheel * lockW;
                 // a drop of the clutch at mismatched rpm jerks the bus (rev-match quality)
                 float dE = engage - prevEngage;
-                if (dE > 0f) { float mism = Clamp01(Math.Abs(free - wheel) / (red - idle)); Jolt = Math.Min(Jolt, -Math.Min(6f, mism * dE * 90f)); }
+                if (dE > 0f && !AutoClutch) { float mism = Clamp01(Math.Abs(free - wheel) / (red - idle)); Jolt = Math.Min(Jolt, -Math.Min(6f, mism * dE * 90f)); }
                 Rpm += (target - Rpm) * Math.Min(1f, dt * (lockW > 0.9f ? 40f : 12f));
                 ClutchSlip01 = Clamp01(Math.Abs(free - wheel) / (red - idle)) * (1f - lockW) * engage * 4f; ClutchSlip01 = Math.Min(1f, ClutchSlip01);
                 if (Rpm < Spec.StallRpm && engage > 0.3f) { Stalled = true; Stalls++; Jolt = Math.Min(Jolt, -3f); TorqueFactor = 0f; _restartTimer = 0f; return; }

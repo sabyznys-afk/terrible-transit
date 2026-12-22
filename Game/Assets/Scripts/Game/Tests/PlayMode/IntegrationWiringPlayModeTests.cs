@@ -149,6 +149,22 @@ namespace TerribleTransit.Game.PlayModeTests
         }
 
         // ------------------------------------------------------------ tutorial
+        [UnityTest] public IEnumerator Tutorial_Starts_By_Itself_On_Day_One_And_F1_Skips_It_And_It_Does_Not_Return()
+        {
+            yield return Load(); UseSave();
+            _game.TutorialOn = true;
+            Assert.AreEqual(TutorialState.NotStarted, _game.Tutorial.State);
+            Assert.AreEqual(0, _game.Company.Shifts, "a fresh company has no finished shift");
+            for (int i = 0; i < 5 && _game.Tutorial.State == TutorialState.NotStarted; i++) yield return null;
+            Assert.AreEqual(TutorialState.Active, _game.Tutorial.State, "day 1, first shift: the tutorial starts by itself");
+            yield return null;
+            GameKeys.Press(KeyCode.F1); yield return null; yield return null;
+            Assert.AreEqual(TutorialState.Skipped, _game.Tutorial.State, "F1 skips it");
+            StringAssert.Contains("Skipped", _game.Storage.Get("tutorial.progress"));
+            _game.Restart(); yield return null; yield return null; yield return null;
+            Assert.AreEqual(TutorialState.Skipped, _game.Tutorial.State, "a skipped tutorial never starts again by itself");
+        }
+
         [UnityTest] public IEnumerator Tutorial_Step_Advances_On_Its_Event_And_Is_Saved()
         {
             yield return Load(); UseSave();

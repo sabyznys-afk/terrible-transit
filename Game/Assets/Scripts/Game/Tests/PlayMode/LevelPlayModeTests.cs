@@ -253,9 +253,14 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Load();
             var menu = _game.Menu;
             menu.Flow.ShowFromSession(Screen.Title); yield return null; yield return null;
-            Assert.AreEqual("solo", menu.Flow.Navigator.FocusedId);
+            Assert.AreEqual("newgame", menu.Flow.Navigator.FocusedId, "a fresh company has nothing to continue");
             yield return Press(KeyCode.JoystickButton0);
-            Assert.AreEqual(Screen.Levels, menu.Flow.Current);
+            Assert.AreEqual(Screen.Day, menu.Flow.Current, "New game opens day 1");
+            Assert.AreEqual(1, _game.Day);
+            yield return Press(KeyCode.DownArrow);
+            Assert.AreEqual("day.levels", menu.Flow.Navigator.FocusedId);
+            yield return Press(KeyCode.JoystickButton0);
+            Assert.AreEqual(Screen.Levels, menu.Flow.Current, "the level list stays reachable");
             Assert.AreEqual("level.1", menu.Flow.Navigator.FocusedId);
             yield return Press(KeyCode.DownArrow);
             yield return Press(KeyCode.Return);
@@ -265,6 +270,50 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(Screen.InShift, menu.Flow.Current);
             Assert.IsFalse(menu.Open);
             Assert.AreEqual(1, _game.Run.Rules.Spec.Number);
+        }
+
+        [UnityTest] public IEnumerator Continue_Starts_The_Day_And_A_Pass_Moves_To_The_Next_Day()
+        {
+            yield return Load();
+            var menu = _game.Menu;
+            _game.Progress.HighestPassed = 3; menu.Reshape();
+            Assert.AreEqual(4, _game.Day); Assert.IsTrue(_game.HasCampaign);
+            menu.Flow.ShowFromSession(Screen.Title); yield return null; yield return null;
+            Assert.AreEqual("continue", menu.Flow.Navigator.FocusedId);
+            yield return Press(KeyCode.JoystickButton0);
+            Assert.AreEqual(Screen.Day, menu.Flow.Current);
+            yield return Press(KeyCode.JoystickButton0);          // Start day 4
+            Assert.AreEqual(4, _game.Run.Rules.Spec.Number);
+            Assert.AreEqual(4, _game.SelectedLevel);
+            EndLeg();
+            yield return Settle();
+            for (int leg = 1; leg < _game.Run.Rules.Legs.Count && _game.Run.Status == LevelStatus.Running; leg++) { EndLeg(); yield return Settle(); yield return Settle(); }
+            Assert.AreEqual(LevelStatus.Passed, _game.Run.Status);
+            Assert.AreEqual(4, _game.Progress.HighestPassed);
+            Assert.AreEqual(5, _game.Day, "the next day is offered");
+            Assert.AreEqual(5, _game.SelectedLevel, "a pass alone moves the selection on");
+        }
+
+        [UnityTest] public IEnumerator New_Game_Asks_First_And_Starts_The_Campaign_Again_At_Day_1()
+        {
+            yield return Load();
+            var menu = _game.Menu;
+            _game.Progress.HighestPassed = 6; _game.Progress.Attempts[0] = 2; menu.Reshape();
+            menu.Flow.ShowFromSession(Screen.Title); yield return null; yield return null;
+            Assert.IsTrue(menu.Flow.Navigator.SetFocus("newgame").IsOk);
+            yield return Press(KeyCode.JoystickButton0);
+            Assert.AreEqual(Screen.NewGameConfirm, menu.Flow.Current);
+            Assert.AreEqual(6, _game.Progress.HighestPassed, "nothing is erased before the yes");
+            menu.Flow.GoBack(); yield return null; yield return null;
+            Assert.AreEqual(Screen.Title, menu.Flow.Current);
+            Assert.AreEqual(6, _game.Progress.HighestPassed);
+            Assert.IsTrue(menu.Flow.Navigator.SetFocus("newgame").IsOk);
+            yield return Press(KeyCode.JoystickButton0);
+            yield return Press(KeyCode.JoystickButton0);          // Start over
+            Assert.AreEqual(Screen.Day, menu.Flow.Current);
+            Assert.AreEqual(0, _game.Progress.HighestPassed);
+            Assert.AreEqual(1, _game.Day); Assert.AreEqual(1, _game.SelectedLevel);
+            Assert.IsFalse(_game.HasCampaign);
         }
 
         static IEnumerator Press(KeyCode key) { GameKeys.Press(key); yield return null; yield return null; }

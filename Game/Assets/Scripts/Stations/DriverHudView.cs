@@ -29,7 +29,7 @@ namespace TerribleTransit.Stations
                 _compact = value;
                 foreach (var e in _elements)
                     if (value && e.Text.GetComponent<Outline>() == null) e.Text.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.75f);
-                for (int i = FirstWarningElement; value && i < _elements.Count; i++)
+                for (int i = FirstWarningElement; value && i < _elements.Count && i < WarningEnd; i++)
                 {
                     var t = _elements[i].Text; var rt = t.rectTransform;
                     rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f); rt.sizeDelta = new Vector2(280f, 48f); t.alignment = TextAnchor.MiddleRight;
@@ -70,6 +70,9 @@ namespace TerribleTransit.Stations
             Add(root, new Vector2(0.5f, 1), new Vector2(0, -sp[7] - sp[6]), new Vector2(560, 40), f[4], UiTokens.Danger, TextAnchor.UpperCenter, m => m.OverLimitLine);
             Add(root, new Vector2(0.5f, 1), new Vector2(0, -sp[7] - sp[6]), new Vector2(560, 40), f[4], UiTokens.Accent, TextAnchor.UpperCenter, m => m.NearLimitLine);
             Add(root, new Vector2(0.5f, 1), new Vector2(0, -sp[7] - sp[6] - 44), new Vector2(560, 40), f[4], UiTokens.Danger, TextAnchor.UpperCenter, m => m.DegradedLine);
+            // bottom-left, above the speed card: the gear of a manual box (calm) or the stall / redline alert (same place, only one shows)
+            Add(root, new Vector2(0, 0), new Vector2(sp[6], sp[6] + 104), new Vector2(320, 48), f[3], UiTokens.Accent, TextAnchor.LowerLeft, m => m.GearLine);
+            Add(root, new Vector2(0, 0), new Vector2(sp[6], sp[6] + 104), new Vector2(320, 48), f[3], UiTokens.Danger, TextAnchor.LowerLeft, m => m.GearAlertLine);
         }
 
         void Add(RectTransform root, Vector2 anchor, Vector2 pos, Vector2 size, int fontSize, uint color, TextAnchor align, Func<DriverHudModel, HudLine> src)
@@ -81,7 +84,7 @@ namespace TerribleTransit.Stations
             _elements.Add(new Element { Text = t, Source = src });
         }
 
-        const int NextStopElement = 3, FirstWarningElement = 4;
+        const int NextStopElement = 3, FirstWarningElement = 4, WarningEnd = 7;      // elements 4..6 are the warning stack; 7 and 8 are the gear lines
 
         string Format(HudLine l)
         {
@@ -101,7 +104,7 @@ namespace TerribleTransit.Stations
                 e.Text.gameObject.SetActive(on);
                 if (on) { var s = Format(e.Current); if (e.Text.text != s) e.Text.text = s; }
             }
-            for (int i = FirstWarningElement, n = 0; _compact && i < _elements.Count; i++)
+            for (int i = FirstWarningElement, n = 0; _compact && i < _elements.Count && i < WarningEnd; i++)
                 if (_elements[i].Text.gameObject.activeSelf) _elements[i].Text.rectTransform.anchoredPosition = new Vector2(-32f, 24f + CompactWarningStep * n++);
         }
     }

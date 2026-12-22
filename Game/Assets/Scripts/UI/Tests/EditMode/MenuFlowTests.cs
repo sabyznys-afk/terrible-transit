@@ -50,6 +50,39 @@ namespace TerribleTransit.UI.Tests
             var t = new MenuFlow(); Press(t, UiAction.Up); Assert.AreEqual("quit", t.Navigator.FocusedId); Press(t, UiAction.Down); Assert.AreEqual("play", t.Navigator.FocusedId);
         }
 
+        [Test] public void Day_Screens_Have_Items_A_Back_Path_And_Are_Reachable_From_The_Default_Title()
+        {
+            var m = new MenuFlow();
+            Assert.IsEmpty(m.Validate());
+            foreach (var s in new[] { Screen.Day, Screen.NewGameConfirm })
+            {
+                Assert.Greater(m.ItemsOf(s).Count, 0, s.ToString());
+                Assert.IsTrue(System.Linq.Enumerable.Any(m.ItemsOf(s), i => i.Back), s + " has a Back row");
+            }
+            Assert.AreEqual(Screen.Day, System.Linq.Enumerable.First(m.ItemsOf(Screen.Title), i => i.Id == "continue").Goto);
+            Assert.AreEqual(Screen.NewGameConfirm, System.Linq.Enumerable.First(m.ItemsOf(Screen.Title), i => i.Id == "newgame").Goto);
+        }
+
+        [Test] public void The_Day_Card_Starts_The_Day_And_Leads_To_The_Level_List_And_Back()
+        {
+            var m = new MenuFlow(); string last = null; m.Command += c => last = c;
+            m.Define(Screen.Title, MenuFlow.I("continue", "menu.title.continue", Screen.Day), MenuFlow.I("quit", "menu.title.quit", Screen.Quit));
+            Press(m, UiAction.Confirm); Assert.AreEqual(Screen.Day, m.Current); Assert.AreEqual("start", m.Navigator.FocusedId);
+            Press(m, UiAction.Confirm); Assert.AreEqual("startday", last);
+            Press(m, UiAction.Down, UiAction.Confirm); Assert.AreEqual(Screen.Levels, m.Current, "Choose another level");
+            Press(m, UiAction.Back); Assert.AreEqual(Screen.Day, m.Current);
+            Press(m, UiAction.Back); Assert.AreEqual(Screen.Title, m.Current);
+        }
+
+        [Test] public void New_Game_Needs_A_Confirmation_And_Back_Cancels_It()
+        {
+            var m = new MenuFlow(); string last = null; m.Command += c => last = c;
+            Press(m, UiAction.Up, UiAction.Up, UiAction.Confirm);          // the row above Quit is New game
+            Assert.AreEqual(Screen.NewGameConfirm, m.Current);
+            Press(m, UiAction.Back); Assert.AreEqual(Screen.Title, m.Current); Assert.IsNull(last, "nothing happened without the yes");
+            Press(m, UiAction.Up, UiAction.Up, UiAction.Confirm, UiAction.Confirm); Assert.AreEqual("newgame", last);
+        }
+
         [Test] public void All_Label_Keys_Exist_In_English_And_Czech_Tables_Or_Are_Listed_As_Missing()
         {
             var keys = new HashSet<string>(); var m = new MenuFlow(); foreach (Screen s in Enum.GetValues(typeof(Screen))) foreach (var it in m.ItemsOf(s)) keys.Add(it.LabelKey);

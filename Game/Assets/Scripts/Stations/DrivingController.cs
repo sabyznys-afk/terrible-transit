@@ -36,6 +36,17 @@ namespace TerribleTransit.Stations
         public float EngineLoad01 => Drive.EngineLoad01;
         public bool OverRev => Drive.OverRev;
         public float ClutchSlip01 => Drive.ClutchSlip01;
+        /// <summary>Player option "manual gearbox" (lever mode: no clutch pedal, no grinding, stalls restart by themselves). Applies to a local driver only, see <see cref="ManualAllowed"/>.</summary>
+        public bool ManualGearbox { get; private set; }
+        /// <summary>False for a remote driver or a replica: they cannot send shift pulses, so the box is forced automatic (no network change). Set by the game each frame/hand-over.</summary>
+        public bool ManualAllowed { get; set; } = true;
+        /// <summary>True while a manual box is actually in use (option on, allowed, and a player is steering).</summary>
+        public bool IsManual => Drive.IsManual;
+        public bool Shifting => Drive.Shifting;
+        public int ShiftCount => Drive.ShiftCount;
+        public int LastShiftDir => Drive.LastShiftDir;
+        /// <summary>Raised after a real gear change in a manual box: (new gear, +1 up / -1 down). The tutorial and the shift sound listen to this.</summary>
+        public event Action<int, int> Shifted;
         /// <summary>Slowdown while the drive is cut (stall, neutral, clutch out) so the bus coasts to a stop.</summary>
         public const float CoastDecelMps2 = 2.5f;
 
@@ -44,7 +55,25 @@ namespace TerribleTransit.Stations
             Bus = bus ?? throw new ArgumentNullException(nameof(bus)); SetProfile(profile ?? throw new ArgumentNullException(nameof(profile)));
         }
 
-        public void SetProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); Profile = p; Bus.ApplyProfile(p); Drive = new DriveTrain(p.Transmission ?? new TransmissionSpec()); Bus.CoastDecelMps2 = CoastDecelMps2; }
+        public void SetProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); Profile = p; Bus.ApplyProfile(p); BuildDrive(0f); Bus.CoastDecelMps2 = CoastDecelMps2; }
+
+        // the spec is a per-controller clone: the shared HandlingProfiles objects are never mutated
+        void BuildDrive(float speedMps)
+        {
+            var spec = (Profile.Transmission ?? new TransmissionSpec()).Clone();
+            if (ManualGearbox) spec.Mode = TransmissionMode.Manual;
+            Drive = new DriveTrain(spec) { AutoClutch = ManualGearbox };
+            if (ManualGearbox && speedMps >= 1f) Drive.ChangeMode(TransmissionMode.Manual, speedMps);
+            _seenShifts = Drive.ShiftCount;
+        }
+        int _seenShifts;
+
+        /// <summary>Turns lever-mode manual gearbox on or off for this controller. On: neutral at a standstill, otherwise the best-fit gear. Off: back to the profile's own mode (automatic, gear 1).</summary>
+        public void SetManual(bool on)
+        {
+            if (ManualGearbox == on) return;
+            ManualGearbox = on; BuildDrive(Bus.SpeedKph / 3.6f);
+        }
 
         /// <summary>
         /// Free driving: somebody sits at the wheel of a bus that could go and touches neither pedal. That is looking around, not
@@ -66,10 +95,11 @@ namespace TerribleTransit.Stations
             var o = Driver.Compute(usable ? cmd.Input : default, speedLimitMps, eff, dt);
             PlayerSteering = usable && eff >= 0.999f;
             // gearbox: an unmanned or degraded driver shifts automatically and never stalls
-            Drive.ForceAutomatic = !PlayerSteering;
+            Drive.ForceAutomatic = !PlayerSteering || !ManualAllowed;
             var inp = usable ? cmd.Input : default;
             Drive.Update(dt, new DriveTrainInput { Throttle01 = Num.Clamp01(inp.Throttle), Brake01 = Num.Clamp01(inp.Brake), WheelSpeedMps = Bus.SpeedKph / 3.6f, ClutchPedal01 = Num.Clamp01(inp.Clutch), ShiftUp = inp.ShiftUp, ShiftDown = inp.ShiftDown });
             Bus.AccelScale = Drive.TorqueFactor; Bus.ExtraLocalAccelZ = Drive.Jolt;
+            if (Drive.ShiftCount != _seenShifts) { _seenShifts = Drive.ShiftCount; if (Drive.IsManual) Shifted?.Invoke(Drive.Gear, Drive.LastShiftDir); }
             LastOutput = o; Bus.TargetSpeedMps = o.TargetSpeedMps * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = PlayerSteering && !(inp.Throttle > 0f) ? Num.Clamp01(inp.Brake) : 0f; Bus.Step(dt);
         }
     }

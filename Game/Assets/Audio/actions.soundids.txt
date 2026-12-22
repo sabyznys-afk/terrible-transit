@@ -177,6 +177,8 @@ sfx.station.crew.interact
 sfx.station.crew.take_station
 sfx.station.crew.throw
 sfx.station.door.jammed
+sfx.station.driver.shift_down
+sfx.station.driver.shift_up
 sfx.station.driver.speed_near
 sfx.station.driver.speed_over
 sfx.station.entertainer.mode_karaoke
@@ -208,12 +210,14 @@ sfx.ui.nav.right
 sfx.ui.nav.up
 sfx.ui.screen.connection_error
 sfx.ui.screen.cosmetics
+sfx.ui.screen.day
 sfx.ui.screen.garage
 sfx.ui.screen.host_lost
 sfx.ui.screen.in_shift
 sfx.ui.screen.join
 sfx.ui.screen.levels
 sfx.ui.screen.lobby
+sfx.ui.screen.new_game_confirm
 sfx.ui.screen.quit
 sfx.ui.screen.reconnecting
 sfx.ui.screen.results

@@ -193,5 +193,63 @@ namespace TerribleTransit.Sim.Tests
             }
             CollectionAssert.AreEqual(Go(), Go());
         }
+        // ---------------------------------------------------------------- lever assist (AutoClutch)
+        static DriveTrain NewLever() { var d = NewManual(); d.AutoClutch = true; return d; }
+        static void Pulse(DriveTrain d, bool up, float v = 0f, float thr = 0f) { d.Update(Dt, In(thr, v, 0f, up, !up)); Run(d, 0.5f, In(thr, v, 0f)); }
+
+        [Test] public void Lever_Shift_Needs_No_Clutch() { var d = NewLever(); Pulse(d, true); Assert.AreEqual(1, d.Gear); Pulse(d, true, 3f); Assert.AreEqual(2, d.Gear); Assert.AreEqual(0, d.Grinds); }
+        [Test] public void Lever_Ignores_The_Clutch_Pedal() { var d = NewLever(); Run(d, 0.5f, In(0f, 0f, 1f)); Assert.AreEqual(0f, d.Clutch01); d.Update(Dt, In(0f, 0f, 1f, true)); Assert.AreEqual(1, d.Gear); Assert.AreEqual(0, d.Grinds); }
+        [Test] public void Lever_Never_Grinds_Or_Jolts()
+        {
+            var d = NewLever(); float v = 0f;
+            for (int i = 0; i < 60 * 30; i++) { v = Math.Max(0f, v + (d.TorqueFactor * 2f - 0.3f) * Dt); int st = d.Stalls; d.Update(Dt, In(0.7f, v, i % 90 < 30 ? 1f : 0f, i % 25 == 0, i % 40 == 7)); if (d.Stalls == st) Assert.AreEqual(0f, d.Jolt, "tick " + i + " (only a stall may shudder the bus)"); }
+            Assert.AreEqual(0, d.Grinds);
+        }
+        [Test] public void Lever_Pulls_Away_From_A_Stop_In_First_Without_Stalling()
+        {
+            var d = NewLever(); Pulse(d, true); float v = 0f;
+            for (int i = 0; i < 60 * 6; i++) { v = Math.Max(0f, v + (d.TorqueFactor * 2f - 0.3f) * Dt); d.Update(Dt, In(0.7f, v)); Assert.IsFalse(d.Stalled, "tick " + i); }
+            Assert.Greater(v, 2f); Assert.AreEqual(0, d.Stalls);
+        }
+        [Test] public void Lever_Stall_Recovers_By_Itself()
+        {
+            var d = NewLever(); for (int k = 0; k < 4; k++) Pulse(d, true, 14f); Assert.AreEqual(4, d.Gear);
+            d.Update(Dt, In(0.5f, 0.3f)); Assert.IsTrue(d.Stalled, "fourth gear at a crawl lugs the engine to a stall"); Assert.AreEqual(1, d.Stalls);
+            Run(d, 1.2f, In(0f, 0f, 0f)); Assert.IsFalse(d.Stalled, "restarts without the clutch"); Assert.AreEqual(1, d.Stalls); Assert.AreEqual(d.Spec.IdleRpm, d.Rpm, 1f); Assert.AreEqual(0, d.Gear, "restarts in neutral, so it cannot stall again at once"); Run(d, 2f, In(0.5f, 0f)); Assert.AreEqual(1, d.Stalls); Pulse(d, true); Assert.AreEqual(1, d.Gear);
+        }
+        [Test] public void Pedal_Model_Stall_Still_Needs_The_Clutch_When_AutoClutch_Is_Off()
+        {
+            var d = NewManual(); for (int k = 0; k < 4; k++) Shift(d, true, 0f); Run(d, 0.5f, In(0.5f, 0.3f, 0f)); Assert.IsTrue(d.Stalled);
+            Run(d, 2f, In(0f, 0f, 0f)); Assert.IsTrue(d.Stalled, "no clutch, in gear: stays stalled"); Run(d, 1f, In(0f, 0f, 1f)); Assert.IsFalse(d.Stalled);
+        }
+        [Test] public void Lever_Downshift_Refused_Above_Redline_Keeps_Gear()
+        {
+            var d = NewLever(); for (int k = 0; k < 4; k++) Pulse(d, true, 14f); Assert.AreEqual(4, d.Gear); int n = d.ShiftCount;
+            d.Update(Dt, In(0f, 40f, 0f, false, true)); Assert.AreEqual(4, d.Gear); Assert.AreEqual(1, d.RefusedDownshifts); Assert.AreEqual(n, d.ShiftCount);
+        }
+        [Test] public void Lever_Pulse_Is_One_Gear() { var d = NewLever(); Pulse(d, true); Pulse(d, true, 3f); d.Update(Dt, In(0f, 3f, 0f, true)); d.Update(Dt, In(0f, 3f, 0f, true)); Assert.AreEqual(3, d.Gear, "the second pulse lands inside the shift time"); }
+        [Test] public void Lever_Shift_Cuts_Drive_For_The_Shift_Time() { var d = NewLever(); Pulse(d, true); d.Update(Dt, In(0.5f, 3f, 0f, true)); Assert.IsTrue(d.Shifting); Assert.AreEqual(0f, d.TorqueFactor); Run(d, 0.5f, In(0.5f, 3f)); Assert.IsFalse(d.Shifting); }
+        [Test] public void ShiftCount_Counts_Only_Real_Shifts()
+        {
+            var d = NewLever(); Assert.AreEqual(0, d.ShiftCount); Assert.AreEqual(0, d.LastShiftDir);
+            Pulse(d, false); Assert.AreEqual(0, d.ShiftCount, "down in neutral: nothing");
+            Pulse(d, true); Assert.AreEqual(1, d.ShiftCount); Assert.AreEqual(1, d.LastShiftDir);
+            Pulse(d, false); Assert.AreEqual(2, d.ShiftCount); Assert.AreEqual(-1, d.LastShiftDir); Assert.AreEqual(0, d.Gear);
+            for (int k = 0; k < 6; k++) Pulse(d, true, 14f); Assert.AreEqual(6, d.Gear); int n = d.ShiftCount; Pulse(d, true, 14f); Assert.AreEqual(n, d.ShiftCount, "up in the top gear: nothing");
+            d.Update(Dt, In(0f, 50f, 0f, false, true)); Assert.AreEqual(n, d.ShiftCount, "refused downshift: nothing");
+        }
+        [Test] public void ShiftCount_Also_Counts_Pedal_Model_Shifts() { var d = NewManual(); d.Update(Dt, In(0f, 0f, 0f, true)); Assert.AreEqual(1, d.Grinds); Assert.AreEqual(0, d.ShiftCount, "a grind is not a shift"); Shift(d, true, 0f); Assert.AreEqual(1, d.ShiftCount); Assert.AreEqual(1, d.LastShiftDir); }
+        [Test] public void AutoClutch_Off_Keeps_Old_Grind() { var d = NewManual(); Assert.IsFalse(d.AutoClutch); d.Update(Dt, In(0f, 0f, 0f, true)); Assert.AreEqual(1, d.Grinds); Assert.AreEqual(0, d.Gear); Assert.Less(d.Jolt, 0f); }
+        [Test] public void Automatic_Ignores_AutoClutch()
+        {
+            var a = new DriveTrain(new TransmissionSpec()); var b = new DriveTrain(new TransmissionSpec()) { AutoClutch = true }; float v = 0f;
+            for (int i = 0; i < 600; i++) { v = Math.Min(20f, v + 2.6f * Dt); var inp = In(0.8f, v, i % 50 < 10 ? 1f : 0f, i % 97 == 0, i % 131 == 0); a.Update(Dt, inp); b.Update(Dt, inp); Assert.AreEqual(a.Gear, b.Gear); Assert.AreEqual(a.Rpm, b.Rpm); Assert.AreEqual(a.TorqueFactor, b.TorqueFactor); Assert.AreEqual(0, b.ShiftCount); }
+        }
+        [Test] public void Lever_Is_Deterministic()
+        {
+            List<float> Go() { var d = NewLever(); var t = new List<float>(); float v = 0f; for (int i = 0; i < 60 * 30; i++) { d.Update(Dt, In(0.6f, v, 0f, i % 150 == 10, i % 400 == 300)); v = Math.Max(0f, v + (d.TorqueFactor * 2f - 0.3f) * Dt); t.Add(d.Rpm); t.Add(d.Gear); t.Add(d.ShiftCount); } return t; }
+            CollectionAssert.AreEqual(Go(), Go());
+        }
+        [Test] public void Lever_Hostile_Inputs_Are_Sanitised() { var d = NewLever(); foreach (var x in new[] { float.NaN, float.PositiveInfinity, -5f, 99f }) for (int i = 0; i < 60; i++) { d.Update(Dt, new DriveTrainInput { Throttle01 = x, Brake01 = x, WheelSpeedMps = x, ClutchPedal01 = x, ShiftUp = i % 7 == 0, ShiftDown = i % 11 == 0 }); Assert.IsFalse(float.IsNaN(d.Rpm + d.TorqueFactor + d.Jolt)); } }
     }
 }

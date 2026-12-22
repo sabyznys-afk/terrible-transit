@@ -58,6 +58,8 @@ namespace TerribleTransit.UI
                 new HudElementSpec("driver.over", "hud.driver.over_limit", 4, UiTokens.Danger, new HudRect(360, 80, 560, 40), "warn"),
                 new HudElementSpec("driver.near", "hud.driver.near_limit", 4, UiTokens.Accent, new HudRect(360, 80, 560, 40), "warn"),
                 new HudElementSpec("driver.degraded", "hud.driver.degraded", 4, UiTokens.Danger, new HudRect(360, 124, 560, 40)),
+                new HudElementSpec("driver.gear", "hud.gear.neutral", 3, UiTokens.Accent, new HudRect(32, 616, 320, 48), "gear"),
+                new HudElementSpec("driver.gear.alert", "hud.gear.stalled", 3, UiTokens.Danger, new HudRect(32, 616, 320, 48), "gear"),
             }),
             new HudPanelSpec("navigator", new HudRect(64, 208, 336, 196), false, new[]
             {

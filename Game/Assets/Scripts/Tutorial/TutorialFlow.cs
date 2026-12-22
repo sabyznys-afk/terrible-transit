@@ -65,6 +65,19 @@ namespace TerribleTransit.Tutorial
             return true;
         }
 
+        /// <summary>
+        /// Leave the current step without it being done, because it cannot be done now (a gear step with an automatic box).
+        /// Only while Active; the last step completes the tutorial. Returns false otherwise.
+        /// </summary>
+        public bool PassStep()
+        {
+            if (State != TutorialState.Active) return false;
+            if (_index + 1 >= _steps.Count) State = TutorialState.Completed; else _index++;
+            ResetStep();
+            Changed?.Invoke(this);
+            return true;
+        }
+
         public void Tick(double seconds)
         {
             if (State != TutorialState.Active || seconds <= 0) return;
@@ -143,6 +156,17 @@ namespace TerribleTransit.Tutorial
             Changed?.Invoke(this);
             return true;
         }
+    }
+
+    /// <summary>When the tutorial starts by itself. Pure, so it is tested without the game.</summary>
+    public static class TutorialPolicy
+    {
+        /// <summary>
+        /// True on the first shift of day 1: never started, skipped or finished, no finished shift in the company save, and the level
+        /// being played is level 1 (or 0, a game without levels). Skipped and Completed never start again by themselves.
+        /// </summary>
+        public static bool ShouldAutoStart(TutorialState state, int companyShifts, int activeLevel)
+            => state == TutorialState.NotStarted && companyShifts == 0 && activeLevel <= 1;
     }
 
     /// <summary>Reads and writes the tutorial progress in a save document (field <see cref="Key"/>).</summary>

@@ -110,7 +110,7 @@ namespace TerribleTransit.Game
         public System.Func<CrewInput> WalkControls { get; set; }
         /// <summary>Camera through your own eyes instead of the one following the bus.</summary>
         public bool FirstPerson { get; private set; }
-        FirstPersonHands _hands;
+        FirstPersonHands _hands; GearLeverView _lever;
         float _lookYaw, _lookPitch, _yawRate; Vector3 _lastForward = Vector3.forward;
         /// <summary>The bus body on its springs (visual only; the same accelerations that push the crew drive it).</summary>
         public BusSuspension Suspension { get; } = new BusSuspension();
@@ -310,6 +310,7 @@ namespace TerribleTransit.Game
             if (RagdollPassengers) { Crowd.Physics = new RagdollWorld(CrewWorld.Layout, _world.transform); Crowd.Physics.Snap(Bus.transform.position, Bus.transform.rotation); }
             _hands = new FirstPersonHands(BusArt, RoadMaterial);
             _hands.ShowBlocks(CrewPrefabs == null || CrewPrefabs.Length == 0);
+            _lever = new GearLeverView(BusArt, RoadMaterial);
             _lookYaw = 0f; _lookPitch = FirstPersonPitch; ApplyLens();
             _curPos = _prevPos = Bus.transform.position; _curRot = _prevRot = Bus.transform.rotation;
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
@@ -946,6 +947,7 @@ namespace TerribleTransit.Game
             UpdateCursor();
             UpdateCaptions();
             SyncActionAudio();
+            ApplyGearbox();
             if (Bus == null || InDepot) return;
             if (_advanceLeg) AdvanceLeg();
             var keys = KeyBindings.Active;       // F05: every action below follows the player's key map
@@ -1086,7 +1088,6 @@ namespace TerribleTransit.Game
             }
             RideOnSprings();
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
-            // TODO(package C hook): once the bus driving behaviour exposes a real steering angle and gear, pass the angle here instead of the yaw-rate estimate in DemoBusArt.Alive and show the gear on the HUD.
             BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
             BusArt.Damage.Set(BusHealth01);
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);

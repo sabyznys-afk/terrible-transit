@@ -118,6 +118,7 @@ namespace TerribleTransit.Game
             var s = _game.Settings;
             ShapeTitle();
             ShapeLevels();
+            ShapeDay();
             ShapeSettings(false);
             ShapeAudio();
             ShapeProfile();
@@ -133,6 +134,7 @@ namespace TerribleTransit.Game
             var binds = new List<MenuFlow.Item>();
             foreach (var a in KeyBindings.Actions) { var action = a; binds.Add(MenuFlow.A("bind." + action, BindLabelKey(action), () => { _listening = action; _listenFrame = Time.frameCount; _bindStatus = ""; _dirty = true; })); }
             binds.Add(MenuFlow.A("bind.reset", "controls.reset", () => Change(() => { s.Bindings.ResetToDefaults(); _bindStatus = T("controls.reset_done"); })));
+            binds.Add(MenuFlow.A("gearbox", "menu.settings.manual_gearbox", () => Change(() => { s.ManualGearbox = !s.ManualGearbox; _game.ApplyGearbox(); })));
             binds.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.SettingsControls, binds.ToArray());
             var buses = new List<MenuFlow.Item>();
@@ -154,13 +156,22 @@ namespace TerribleTransit.Game
         void ShapeTitle()
         {
             var s = _game.Settings;
-            var items = new List<MenuFlow.Item>
+            var items = new List<MenuFlow.Item>();
+            if (TitleLayout.UsesDays(_game.LevelsOn, _game.DemoMode))
             {
-                _game.LevelsOn ? MenuFlow.I("solo", _game.AllLevelsOpen ? "menu.title.play" : "menu.title.solo", Screen.Levels) : MenuFlow.A("solo", "menu.title.solo", PlayAlone),
+                // days: Continue (day N) when there is a campaign, New game, and the level list as a second way in
+                if (_game.HasCampaign) items.Add(MenuFlow.I("continue", "menu.title.continue", Screen.Day));
+                items.Add(_game.HasCampaign ? MenuFlow.I("newgame", "menu.title.newgame", Screen.NewGameConfirm)
+                    : MenuFlow.A("newgame", "menu.title.newgame", () => { if (_game.NewGame()) Flow.ShowFromSession(Screen.Day); }));
+                items.Add(MenuFlow.I("levels", "menu.title.levels", Screen.Levels));
+            }
+            else items.Add(_game.LevelsOn ? MenuFlow.I("solo", _game.AllLevelsOpen ? "menu.title.play" : "menu.title.solo", Screen.Levels) : MenuFlow.A("solo", "menu.title.solo", PlayAlone));
+            items.AddRange(new[]
+            {
                 MenuFlow.A("host", "menu.title.host", () => _game.Net.Host(HostAddress ?? NetPlay.LocalAddress(), HostPort > 0 ? HostPort : NetPlay.DefaultPort, s.Name)),
                 MenuFlow.I("join", "menu.title.join", Screen.Join),
                 MenuFlow.I("garage", "menu.title.garage", Screen.Garage),
-            };
+            });
             if (!_game.LevelsOn || _game.Progress.FreeModeUnlocked) items.Add(MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
             if (_game.ProfilePages) { items.Add(MenuFlow.I("tutorial", "menu.title.tutorial", Screen.Tutorial)); items.Add(MenuFlow.I("cosmetics", "menu.title.cosmetics", Screen.Cosmetics)); }
@@ -170,6 +181,19 @@ namespace TerribleTransit.Game
             // K08: the demo is played alone (a demo and a full game would drive different shifts)
             if (_game.DemoMode) items.RemoveAll(i => i.Id == "host" || i.Id == "join");
             Flow.Define(Screen.Title, items.ToArray());
+        }
+
+        // the day card: today's level, start it, or pick another one from the list
+        void ShapeDay()
+        {
+            Flow.Define(Screen.Day,
+                MenuFlow.A("day.start", "menu.day.start", () => { if (_game.ContinueDay()) StartChosen(); }),
+                MenuFlow.I("day.levels", "menu.day.levels", Screen.Levels),
+                MenuFlow.Bk("back", "menu.common.back"));
+            // "start over" asks first; afterwards the title is the way back
+            Flow.Define(Screen.NewGameConfirm,
+                MenuFlow.A("newgame.yes", "menu.newgame.yes", () => { if (_game.NewGame()) Flow.ShowFromSession(Screen.Day); }),
+                MenuFlow.Bk("back", "menu.common.back"));
         }
 
         void StartAlone()
@@ -286,6 +310,7 @@ namespace TerribleTransit.Game
             var session = _game.Net.Session;
             ShapeTitle();
             if (!_contracts) ShapeLevels();
+            ShapeDay();
             ShapeAudio();
             ShapeProfile();
             ShapeShift(session != null, session != null && session.IsHost);
@@ -320,7 +345,12 @@ namespace TerribleTransit.Game
             string progress = string.Format(T("level.info.progress"), _game.Progress.PassedCount, _game.LevelCount, _game.Progress.Cash);
             if (focused == "level.free") return T(_game.AllLevelsOpen ? "level.drive.note" : "level.free.note") + "\n\n" + progress;
             if (!focused.StartsWith("level.")) return progress;
-            int n = int.Parse(focused.Substring(6));
+            return LevelInfo(int.Parse(focused.Substring(6)), progress);
+        }
+
+        // the card of one level: the rules, the reward and where it stands
+        string LevelInfo(int n, string progress)
+        {
             var rules = _game.RulesFor(n, _game.Net.Session?.PlayerCount ?? 1);
             var route = string.Join(" + ", rules.Legs.Select(l => T(_game.Lines[_game.LineOf(l)].NameKey)));
             var lines = new List<string>
@@ -340,6 +370,14 @@ namespace TerribleTransit.Game
             };
             return string.Join("\n", lines);
         }
+
+        string DayBody()
+        {
+            string progress = string.Format(T("level.info.progress"), _game.Progress.PassedCount, _game.LevelCount, _game.Progress.Cash);
+            return _game.Day >= 1 ? LevelInfo(_game.Day, progress) : progress;
+        }
+
+        string NewGameBody() => _game.CanStartOver ? T("menu.newgame.warn") : T("menu.newgame.locked");
 
         // passed with its best attempt, tried, not tried or locked
         string LevelState(int n)
@@ -484,7 +522,8 @@ namespace TerribleTransit.Game
             }
             // with every level open, the next one is on offer after a failure too, behind "try again"
             int onward = _game.AllLevelsOpen && run != null && run.Rules.Spec.Number < _game.LevelCount ? run.Rules.Spec.Number + 1 : next;
-            var again = MenuFlow.A("again", run == null ? "menu.results.again" : passed ? "menu.results.replay" : "menu.results.retry", PlayOn);
+            int played = run != null ? run.Rules.Spec.Number : 0;
+            var again = MenuFlow.A("again", run == null ? "menu.results.again" : passed ? "menu.results.replay" : "menu.results.retry", () => { if (played > 0) _game.SelectLevel(played); PlayOn(); });
             if (!passed) items.Add(again);
             if (onward > 0) items.Add(MenuFlow.A("next", "menu.results.next", () => { _game.SelectLevel(onward); PlayOn(); }));
             if (passed) items.Add(again);
@@ -526,7 +565,7 @@ namespace TerribleTransit.Game
             {
                 MenuFlow.A("tutorial.start", "menu.tutorial.start", () => { _game.BeginTutorial(); PlayAlone(); }),
             };
-            if (tut != null && tut.State == TerribleTransit.Tutorial.TutorialState.Active) rows.Add(MenuFlow.A("tutorial.skip", TerribleTransit.Tutorial.TutorialKeys.Skip, () => { _game.SkipTutorial(); _dirty = true; Reshape(); }));
+            if (tut != null && (tut.State == TerribleTransit.Tutorial.TutorialState.Active || tut.State == TerribleTransit.Tutorial.TutorialState.NotStarted)) rows.Add(MenuFlow.A("tutorial.skip", TerribleTransit.Tutorial.TutorialKeys.Skip, () => { _game.SkipTutorial(); _dirty = true; Reshape(); }));
             rows.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.Tutorial, rows.ToArray());
             var slots = new List<MenuFlow.Item>();
@@ -649,10 +688,13 @@ namespace TerribleTransit.Game
             _dirty = true;
         }
 
+        // the day card sounds like the level page, the new game question like the quit question (no sound ids of their own yet)
+        static Screen SoundScreen(Screen s) => s;
+
         void OnScreen(Screen from, Screen to)
         {
             _dirty = true; _shopSays = "";
-            UiSound(TerribleTransit.Audio.AudioActionIds.Screen(to.ToString()));
+            UiSound(TerribleTransit.Audio.AudioActionIds.Screen(SoundScreen(to).ToString()));
             if (to == Screen.InShift && from != Screen.InShift) _closedFrame = Time.frameCount;     // the key that started is not a game key
             if (from == Screen.Join && to != Screen.Join && (_keypad || _naming)) { _naming = false; ShapeJoin(false); }
             if (from == Screen.Settings && to != Screen.Settings && _naming) ShapeSettings(false);
@@ -686,7 +728,7 @@ namespace TerribleTransit.Game
         int SwitchesOn()
         {
             var s = _game.Settings; int n = 0;
-            foreach (bool b in new[] { s.Captions, s.SteadyCamera, s.SwapSticks, s.InvertLook, s.Fullscreen, s.VSync, s.MusicCandidates, s.SoundCandidates }) if (b) n++;
+            foreach (bool b in new[] { s.Captions, s.SteadyCamera, s.SwapSticks, s.ManualGearbox, s.InvertLook, s.Fullscreen, s.VSync, s.MusicCandidates, s.SoundCandidates }) if (b) n++;
             return n;
         }
 
@@ -922,7 +964,7 @@ namespace TerribleTransit.Game
                 Set(r.Label, Caption(r.Item));
                 if (!focused && IsLevelButton(r.Item) && !_game.Progress.CanPlay(int.Parse(r.Item.Id.Substring(6)))) r.Label.color = UiStyle.Tok(UiTokens.TextMuted);
             }
-            Set(_heading, T(HeadingKey(at)));
+            Set(_heading, at == Screen.Day ? string.Format(T("menu.head.day"), _game.Day) : T(HeadingKey(at)));
             _heading.enabled = !title; _rule.gameObject.SetActive(!title); _wordmark.gameObject.SetActive(title);
             if (title)
             {
@@ -1047,6 +1089,7 @@ namespace TerribleTransit.Game
             {
                 case string x when x.StartsWith("digit."): return string.Format(label, x.Substring(6));
                 case "level": return string.Format(label, _game.SelectedLevel);
+                case "continue": case "day.start": return string.Format(label, _game.Day);
                 case "level.contracts": return label;
                 case string x when x.StartsWith("contract."):
                     return string.Format(label, int.Parse(x.Substring(9)) + 1, _game.ContractBoard()[int.Parse(x.Substring(9))].Reward);
@@ -1069,6 +1112,7 @@ namespace TerribleTransit.Game
                 case "cameramode": return label + ": " + T(s.ThirdPerson ? "menu.settings.camera_third" : "menu.settings.camera_first");
                 case "captions": return label + ": " + OnOff(s.Captions);
                 case "swapsticks": return label + ": " + OnOff(s.SwapSticks);
+                case "gearbox": return label + ": " + OnOff(s.ManualGearbox);
                 case "invertlook": return label + ": " + OnOff(s.InvertLook);
                 case "musiccand": return label + ": " + OnOff(s.MusicCandidates);
                 case "soundcand": return label + ": " + OnOff(s.SoundCandidates);
@@ -1105,6 +1149,7 @@ namespace TerribleTransit.Game
                 case Screen.RouteSelect: return "menu.lobby.route";
                 case Screen.Results: return "menu.head.results";
                 case Screen.Levels: return "menu.head.levels";
+                case Screen.NewGameConfirm: return "menu.title.newgame";
                 case Screen.Tutorial: return "menu.head.tutorial";
                 case Screen.Cosmetics: return "menu.head.cosmetics";
                 case Screen.ConnectionError: case Screen.HostLost: return "menu.head.error";
@@ -1124,6 +1169,8 @@ namespace TerribleTransit.Game
                 case Screen.Garage: return GarageBody();
                 case Screen.RouteSelect: return RouteBody();
                 case Screen.Levels: return LevelsBody();
+                case Screen.Day: return DayBody();
+                case Screen.NewGameConfirm: return NewGameBody();
                 case Screen.Tutorial: return TutorialBody();
                 case Screen.Cosmetics: return CosmeticsBody();
                 case Screen.Results: return ResultsBody();

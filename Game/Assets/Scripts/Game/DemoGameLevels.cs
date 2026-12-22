@@ -158,6 +158,33 @@ namespace TerribleTransit.Game
             return true;
         }
 
+        // ------------------------------------------------------------ days: day N is level N (DayPlan)
+        /// <summary>The day to play next (1..LevelCount): the levels passed in a row plus one. Derived; nothing extra is saved.</summary>
+        public int Day => DayPlan.DayOf(Progress, LevelCount);
+        /// <summary>Something to continue: a level passed or tried.</summary>
+        public bool HasCampaign => DayPlan.HasCampaign(Progress);
+        /// <summary>False when the save cannot be written (damaged or newer): a new game would be lost at once.</summary>
+        public bool CanStartOver => !_levelsUnreadable && !_bestUnreadable && (Storage == null || !Storage.ReadOnly);
+
+        /// <summary>Make today's day the level to play. False in an online lobby with the level locked.</summary>
+        public bool ContinueDay() => SelectLevel(Day);
+
+        /// <summary>
+        /// New game: the campaign (levels passed, best times, attempts) starts again at day 1. Cash, rank, buses and cosmetics are kept.
+        /// A save this build cannot read is left alone and false is returned.
+        /// </summary>
+        public bool NewGame()
+        {
+            if (!CanStartOver) return false;
+            AbandonLevel();
+            Progress = DayPlan.Fresh(Progress);
+            SelectedContract = null;
+            SelectedLevel = 1;
+            SaveCompany();
+            Menu?.Reshape();
+            return true;
+        }
+
         /// <summary>The line (index into <see cref="Lines"/>) that drives this route folder.</summary>
         public int LineOf(in LegFacts leg)
         {
@@ -335,7 +362,7 @@ namespace TerribleTransit.Game
             if (passed) ReportAchievementFacts(stats, true); else TrackFailedShift();
             SaveCompany();
             StopDirector();
-            if (passed && Link != null && _runContract == null && Run.Rules.Spec.Number < LevelTable.Count) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby offers the next one
+            if (passed && _runContract == null && Run.Rules.Spec.Number < LevelTable.Count) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby and the day card offer the next one
             Audio.Play(passed ? GameSound.StopChime : GameSound.Bump, passed ? "sfx.level.pass" : TerribleTransit.Audio.AudioActionIds.LevelFail(Run.Reason.ToString()));
             Menu?.Reshape();
         }

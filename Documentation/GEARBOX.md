@@ -1,6 +1,6 @@
 # Gearbox and steering of the bus (design note)
 
-Status: implemented as a pure model, not yet wired into the demo HUD, audio or the network wire format (see "Open wiring").
+Status: implemented as a pure model; the player option "Manual gearbox" (lever mode) is wired into settings, HUD, cab lever and shift sounds for the local driver. Engine sound from rpm and the network are not (see "Open wiring").
 All numbers are SIMULATED and ASSUMED (placeholders for playtest tuning), not measured.
 
 ## Steering (context)
@@ -62,8 +62,18 @@ Z, X and Left Shift are not used by any other game action. `DriverInputAdapter` 
 (analogue trigger later) or digital 0/1. The legacy `KeyboardGamepadInput` in `Scripts/Game` must map the same ids (hook in the work report).
 On the legacy gamepad mapping RB/LB are already "next station"/"climb"; they may be claimed only while seated at the driver station of a manual bus. The left trigger is free there and suits an analogue clutch.
 
-## Open wiring (not done in this package)
+## Lever mode (the player option "Manual gearbox")
 
-* HUD gear/rpm/stall display and engine sound from `Rpm01` (`DrivingController.Rpm01`, `Gear`, `Stalled`).
-* Network: the host receives only throttle, brake and steer from remote drivers, so a remote driver cannot shift; clients do not receive gear or rpm. Local/host driving works.
-* Strings for a stall notice and the gear help line (localisation tables).
+Settings > Controls > "Manual gearbox" (`GameSettings.ManualGearbox`, off by default: every bus shifts itself, as before). When on, the local player's own bus uses the manual model in **lever mode**:
+
+* `DriveTrain.AutoClutch = true`: the clutch pedal is ignored, a shift never grinds or jolts (it only cuts the drive for `ShiftTimeS`), and the two lowest gears slip below `LaunchSlipMps` so pulling away from a stop does not stall. Higher gears stay locked: lugging in third at a crawl stalls (`Stalls`, a one-tick shudder), the engine restarts by itself after `RestartDelayS` and the lever drops to neutral, so it cannot stall again at once and nothing needs the clutch. The limiter and the money-shift refusal on downshifts stay.
+* `DriveTrain.ShiftCount` / `LastShiftDir` count real gear changes (no refused, top-gear or neutral no-ops): the shift sound and the tutorial read them. `DrivingController.Shifted(gear, dir)` is raised after each one.
+* The mode lives on a per-controller clone of the spec (`DrivingController.SetManual`); `HandlingProfiles.*` are never mutated. Switching on while rolling picks the best-fit gear (`DriveTrain.BestGearFor`), at a standstill it starts in neutral. Z/X shift, Left Shift (the pedal) is ignored in lever mode. Pad: only the Input System service maps the bumpers; the legacy `KeyboardGamepadInput` has no shift mapping yet.
+* HUD: `DriverHudModel.GearLine` ("Gear 3" / "Gear: neutral", empty in automatic) and `GearAlertLine` ("Engine stalled" or the gear in the danger colour at the redline). Cab: `GearLeverView` (greybox shaft and knob, layout in the pure `GearGate`; final art awaits owner approval). Sounds: `sfx.station.driver.shift_up` / `shift_down` (candidate audio, local manual driver only).
+* Remote drivers and replicas: `DrivingController.ManualAllowed` is false unless the LOCAL player sits at the wheel on a solo or host machine (`DemoGame.ManualGearboxAllowed`), so that bus shifts itself. The wire format is unchanged.
+
+## Open wiring
+
+* Engine sound from `Rpm01` (`GameAudio` still follows speed and load).
+* Network: the host receives only throttle, brake and steer from remote drivers, so a remote driver cannot shift (forced automatic); clients do not receive gear or rpm and show no gear line.
+* Legacy gamepad shift mapping, mouse-wheel lever, a hand on the lever, a gear help line.

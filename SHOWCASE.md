@@ -153,3 +153,5 @@ Each graph states whether its numbers are **measured**, **simulated** or a **mod
 - Bus breakdowns the mechanic repairs, road events in solo shifts, key rebinding, sound captions, 8 menu languages.
 
 > **2026-12-21:** every bus now has its own number plate and three damage states (light, heavy, wrecked) that follow the wear; crew walk up real steps on the tall coaches; and the smaller buses get smaller crowds and limits so levels stay fair. Candidates, not yet seen in play.
+
+> **2026-12-22:** a manual gear lever (optional, in Settings), a day-by-day New Game (Continue day N, one day at a time) and a tutorial that starts by itself on the first day. First versions, not yet played by the owner.
