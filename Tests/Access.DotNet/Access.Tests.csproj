@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- F05: the engine-free key map, the captions, and the very EditMode test files Unity runs; UnityShim.cs supplies KeyCode, Input, Time, Application.dataPath -->
+    <Compile Include="../../Game/Assets/Scripts/Game/GameKeys.cs" />
+    <Compile Include="../../Game/Assets/Scripts/UI/SubtitleCaptions.cs" />
+    <Compile Include="../../Game/Assets/Scripts/UI/Tests/EditMode/SubtitleCaptionsTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/Tests/EditMode/KeyBindingsTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/Tests/EditMode/AccessibilityF05Tests.cs" />
+    <Compile Include="UnityShim.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+  </ItemGroup>
+</Project>

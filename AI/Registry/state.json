@@ -303,7 +303,7 @@
  },
  "F05": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: Added D-pad down as the pad back-to-road button, stick swap and look inversion, menu keys cannot be emptied; lint, table parity and UiHud tests pass. Missing: checklist is not 100 percent (manual pad, comfort, translation, colour, flashing and Steam Deck checks not done), menu fit test not run, D-pad axis never read from hardware. Unity EditMode and PlayMode tests have not run on this change.",
+  "evidence": "2026-12-23: Tests/Access.DotNet 26 pass, check_accessibility_static.py in run_all (captions, remap, scales, flash scan). Not met: colour-blind mode (A15), reduced-motion/hold-toggle options; on-screen items need Unity/Deck/native review. See ACCESSIBILITY_F05_NOTES.md.",
   "status": "in_progress"
  },
  "F06": {
@@ -456,7 +456,7 @@
  },
  "J06": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: NoSoftlockBotTests: 1000 bot shifts on the real shift, level, recovery and free-driving logic all end (recovery-dotnet 24/24). Missing: networked chaos (several clients, drops, host migration; needs J03); free driving without a level stays open while a seated driver keeps the seat (DR-0014), bots leave their seats at 600 s; the MonoBehaviour wiring is mirrored by the test rig, not driven. Unity EditMode and PlayMode tests have not run on this change.",
+  "evidence": "2026-12-23: chaos and hostile bots (1000 shifts each, pure logic) 0 stuck, 0 exceptions, report in CHAOS_BOT_REPORT.md. Covers logic only, not Unity physics or multiplayer; recovery numbers provisional.",
   "status": "in_progress"
  },
  "J07": {
@@ -533,7 +533,7 @@
  },
  "K08": {
   "agent": "claude-code",
-  "evidence": "2026-12-19: PlayMode bot passed all five demo shifts with road events on: 55.2 simulated minutes of shift time (no menus or retries). Missing: no demo build packaged, no human run, Steam demo app (I04).",
+  "evidence": "2026-12-23: DemoEdition policy (pure C#, not wired at runtime), Tests/DemoMinutes.DotNet model (5 demo shifts ~54-57 min clean, MODEL), demo_package_check.py (23 checks), DEMO_PACKAGING.md. Not done: contract board/route select/garage buses not gated in demo; no demo build made; no human playthrough.",
   "status": "in_progress"
  },
  "L01": {

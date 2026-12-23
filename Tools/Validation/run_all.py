@@ -45,6 +45,7 @@ for n, a in (("save-fixtures-selftest", ["check_save_fixtures.py", "--self-test"
              ("harness-users-selftest", ["harness_users.py", "--self-test"]), ("harness-users", ["harness_users.py"]),  # J02
              ("perf-gate-selftest", ["perf_gate.py", "--self-test"]),  # J05 (the real flight needs the self-hosted runner)
              ("font-sizes-selftest", ["check_font_sizes.py", "--self-test"]), ("font-sizes", ["check_font_sizes.py"]),  # F07 (legibility script only)
+             ("accessibility-static-selftest", ["check_accessibility_static.py", "--self-test"]), ("accessibility-static", ["check_accessibility_static.py"]),  # F05 (flash scan + caption/controls table parity)
              ("b08-soak-report-selftest", ["check_b08_soak_report.py", "--self-test"]),  # B08 (the report itself needs Unity: exit 2 = not run, not a pass)
              ("audio-coverage-selftest", ["audio_coverage.py", "--self-test"]), ("audio-coverage", ["audio_coverage.py", "--check-catalogue"]),
              ("station-hud-selftest", ["check_station_hud.py", "--self-test"]), ("station-hud", ["check_station_hud.py"]),  # F03 (static legibility only; needs the visual review)
