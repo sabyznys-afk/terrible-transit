@@ -155,3 +155,5 @@ Each graph states whether its numbers are **measured**, **simulated** or a **mod
 > **2026-12-21:** every bus now has its own number plate and three damage states (light, heavy, wrecked) that follow the wear; crew walk up real steps on the tall coaches; and the smaller buses get smaller crowds and limits so levels stay fair. Candidates, not yet seen in play.
 
 > **2026-12-22:** a manual gear lever (optional, in Settings), a day-by-day New Game (Continue day N, one day at a time) and a tutorial that starts by itself on the first day. First versions, not yet played by the owner.
+
+> **2026-12-23:** the gamepad bumpers now shift the manual gearbox, the smaller and bigger buses have fairer limits, bus prices are lower, and station timings sit in one tuning table for the playtest. Numbers are from the simulator, not yet played.

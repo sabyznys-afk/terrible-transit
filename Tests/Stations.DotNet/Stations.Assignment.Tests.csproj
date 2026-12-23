@@ -10,6 +10,7 @@
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/Assignment/*.cs;../../Game/Assets/Scripts/Stations/StationCore.cs;../../Game/Assets/Scripts/Stations/Tests/EditMode/AssignmentPlannerTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs;../../Game/Assets/Scripts/Stations/Tests/EditMode/StationTuningTests.cs;../../Game/Assets/Scripts/Stations/Tests/EditMode/StationLogicTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />

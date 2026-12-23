@@ -52,6 +52,72 @@ namespace TerribleTransit.Game
     }
 
     /// <summary>
+    /// F07: the pad's bumpers shift gears (LB down, RB up) only while the player sits at the wheel with the manual gearbox on. At every
+    /// other moment LB is "climb" and RB is "next station", so those two actions give the bumpers up while the claim lasts and take
+    /// them back when the player leaves the wheel or turns the manual box off. Pure logic, so it can be tested without a pad.
+    /// </summary>
+    public static class PadGearShift
+    {
+        /// <summary>Left bumper (legacy Input Manager joystick button 4): shift down.</summary>
+        public const KeyCode ShiftDownButton = KeyCode.JoystickButton4;
+        /// <summary>Right bumper (legacy Input Manager joystick button 5): shift up.</summary>
+        public const KeyCode ShiftUpButton = KeyCode.JoystickButton5;
+
+        /// <summary>True when the bumpers mean "shift": seated as the driver and the manual gearbox is active.</summary>
+        public static bool Claims(bool seatedAsDriver, bool manualGearboxActive) => seatedAsDriver && manualGearboxActive;
+
+        public static bool IsBumper(KeyCode key) => key == ShiftDownButton || key == ShiftUpButton;
+
+        /// <summary>Whether a key slot of another action still counts: a bumper does not while <paramref name="claimed"/>.</summary>
+        public static bool Counts(KeyCode key, bool claimed) => key != KeyCode.None && !(claimed && IsBumper(key));
+
+        /// <summary>Action went down this frame, ignoring bumper slots while the bumpers shift gears.</summary>
+        public static bool Down(KeyBindings keys, string action, bool claimed)
+        {
+            var p = keys.Get(action);
+            return Counts(p.Primary, claimed) && GameKeys.Down(p.Primary) || Counts(p.Secondary, claimed) && GameKeys.Down(p.Secondary);
+        }
+
+        /// <summary>Action is held this frame, ignoring bumper slots while the bumpers shift gears.</summary>
+        public static bool Held(KeyBindings keys, string action, bool claimed)
+        {
+            var p = keys.Get(action);
+            return Counts(p.Primary, claimed) && GameKeys.Held(p.Primary) || Counts(p.Secondary, claimed) && GameKeys.Held(p.Secondary);
+        }
+    }
+
+    /// <summary>
+    /// F07 controller completeness: every bindable action either has a default pad button in <see cref="KeyBindings"/> or is listed here
+    /// with the reason it does not (analogue stick or trigger, context bumpers, fixed menu button, or an open gap). A test keeps the
+    /// two lists in step, so a new action cannot be added without deciding how a pad reaches it.
+    /// </summary>
+    public static class PadCoverage
+    {
+        public const string Stick = "analogue: left stick (move, steer, throttle, brake); the keys are the keyboard alternative";
+        public const string Bumpers = "pad: LB shift down / RB shift up, only while seated as driver with the manual gearbox (PadGearShift)";
+        public const string FixedMenu = "pad: menu buttons are fixed on purpose (stick or D-pad, A confirm, B back, Start / Back open the menu)";
+        public const string Gap = "GAP: no default pad button; every free pad button is taken, so it needs a design decision (D-pad pseudo-keys or a chord)";
+
+        /// <summary>Actions with no default pad button on the secondary slot, and why.</summary>
+        public static readonly System.Collections.Generic.IReadOnlyDictionary<string, string> NoDefaultPadButton =
+            new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
+        {
+            { KeyBindings.ShiftUp, Bumpers }, { KeyBindings.ShiftDown, Bumpers },
+            { KeyBindings.Clutch, "lever mode has no clutch pedal (the manual box shifts without grinding); the pad needs none" },
+            { KeyBindings.Throttle, Stick }, { KeyBindings.Brake, Stick }, { KeyBindings.SteerLeft, Stick }, { KeyBindings.SteerRight, Stick },
+            { KeyBindings.WalkForward, Stick }, { KeyBindings.WalkBack, Stick }, { KeyBindings.WalkLeft, Stick }, { KeyBindings.WalkRight, Stick },
+            { "station.go1", "pad: RB (next station) cycles through every station in order" }, { "station.go2", "pad: RB (next station) cycles through every station in order" },
+            { "station.go3", "pad: RB (next station) cycles through every station in order" }, { "station.go4", "pad: RB (next station) cycles through every station in order" },
+            { "station.go5", "pad: RB (next station) cycles through every station in order" }, { "station.go6", "pad: RB (next station) cycles through every station in order" },
+            { "station.go7", "pad: RB (next station) cycles through every station in order" }, { "station.go8", "pad: RB (next station) cycles through every station in order" },
+            { KeyBindings.Restart, "keyboard only: restarting a shift is a deliberate, confirmed action (R twice); the menu offers it to a pad" },
+            { KeyBindings.MenuOpen, "pad: Start and Back open the menu (fixed)" },
+            { KeyBindings.MenuUp, FixedMenu }, { KeyBindings.MenuDown, FixedMenu }, { KeyBindings.MenuConfirm, FixedMenu }, { KeyBindings.MenuBack, FixedMenu },
+            { KeyBindings.Pa, Gap }, { KeyBindings.Genre, Gap }, { KeyBindings.Rest, Gap }, { KeyBindings.Help, Gap }, { KeyBindings.Ping, Gap }, { KeyBindings.Emote, Gap },
+        };
+    }
+
+    /// <summary>
     /// Driver input from the legacy Input Manager (the project's active input handling), read through the player's key map.
     /// </summary>
     public sealed class KeyboardGamepadInput : IInputService, IAxisInputSource
@@ -60,6 +126,8 @@ namespace TerribleTransit.Game
         public System.Func<bool> Blocked;
         /// <summary>Key map to read; null means <see cref="KeyBindings.Active"/> (the saved settings).</summary>
         public KeyBindings Bindings;
+        /// <summary>F07: true while the pad's bumpers shift gears (seated as driver, manual gearbox); see <see cref="PadGearShift"/>. Null: never.</summary>
+        public System.Func<bool> BumpersShift;
 
         KeyBindings Map => Bindings ?? KeyBindings.Active;
 
@@ -67,8 +135,9 @@ namespace TerribleTransit.Game
         {
             if (Blocked != null && Blocked()) return 0f;
             var keys = Map;
-            if (action == DriverActions.ShiftUp) return keys.Held(KeyBindings.ShiftUp) ? 1f : 0f;
-            if (action == DriverActions.ShiftDown) return keys.Held(KeyBindings.ShiftDown) ? 1f : 0f;
+            bool bumpers = BumpersShift != null && BumpersShift();
+            if (action == DriverActions.ShiftUp) return keys.Held(KeyBindings.ShiftUp) || bumpers && GameKeys.Held(PadGearShift.ShiftUpButton) ? 1f : 0f;
+            if (action == DriverActions.ShiftDown) return keys.Held(KeyBindings.ShiftDown) || bumpers && GameKeys.Held(PadGearShift.ShiftDownButton) ? 1f : 0f;
             if (action == DriverActions.Clutch) return keys.Held(KeyBindings.Clutch) ? 1f : 0f;
             var drive = PlayerAxes.Drive(keys);
             if (action == DriverActions.Steer) return drive.x;

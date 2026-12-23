@@ -15,11 +15,11 @@ namespace TerribleTransit.Game
     public sealed class DemoShift
     {
         public struct Complaint { public int PassengerId; public float SpeedKph, Lurch, Age; public bool Genuine; }
-        public const float LuggageChance = 0.35f, AutoStrapSec = 8f, ComplaintSec = 20f, UpheldCheer = 0.4f, WrongRulingUpset = 0.3f;
+        public const float LuggageChance = 0.35f, AutoStrapSec = StationDefaults.AutoStrapSec, ComplaintSec = StationDefaults.ComplaintSec, UpheldCheer = StationDefaults.UpheldCheer, WrongRulingUpset = StationDefaults.WrongRulingUpset;
 
         public const float DockDistanceM = 12f, DockSpeedMps = 0.5f, AutoEfficiency = 0.6f, PeeveSpeedMps = 17f, PeeveLurchMps2 = 4f;
         public const float DisputeChance = 0.2f, PassChance = 0.2f, DisputeUpset = 0.6f;
-        public const float CoolAmount = 30f, CoolAbove = 70f, ServiceBelow = 50f, AutoRepairSec = 10f;
+        public const float CoolAmount = 30f, CoolAbove = 70f, ServiceBelow = 50f, AutoRepairSec = StationDefaults.AutoRepairSec;
         public const int Seats = 24, PrioritySeats = 4, Capacity = 26, Fare = 2, MinWaiting = 2, MaxWaiting = 6;   // seats and capacity: the approved layout (DR-0004)
 
         readonly float[] _stops; readonly bool[] _done;
@@ -76,7 +76,7 @@ namespace TerribleTransit.Game
         /// <summary>B06: what is broken on the bus. Its sources live in <see cref="Breakdowns"/>; the Mechanic repairs it.</summary>
         public BusDamage Damage { get; } = new BusDamage();
         /// <summary>Unmanned: Clunky Auto repairs one failure after this many seconds standing still (added up). PROVISIONAL.</summary>
-        public const float AutoDamageRepairSec = 20f;
+        public const float AutoDamageRepairSec = StationDefaults.AutoDamageRepairSec;
         /// <summary>Mood lost per second by everyone aboard while the lights are out. PROVISIONAL.</summary>
         public const float DarkMoodPerSec = 0.004f;
         float _damageTimer; readonly bool _archetypeCards;
@@ -218,14 +218,14 @@ namespace TerribleTransit.Game
             Entertainer.Mode == EntertainerMode.Off ? EntertainerMode.Radio : Entertainer.Mode == EntertainerMode.Radio ? EntertainerMode.Karaoke : EntertainerMode.Off);
 
         /// <summary>C16: mood lift every passenger aboard gets from one PA announcement (manned; Clunky Auto scales it by its efficiency).</summary>
-        public const float PaMoodBoost = 0.1f;
+        public const float PaMoodBoost = StationDefaults.PaMoodBoost;
 
         /// <summary>The manned entertainer's PA: an announcement in the current genre that lifts everyone aboard once, then a cooldown.</summary>
         public Result PaAction()
         {
             var r = Entertainer.SetMode(EntertainerMode.PA, Entertainer.Genre);
             if (!r.IsOk) return r;
-            float boost = PaMoodBoost * (EntertainerManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
+            float boost = StationTuning.Active.PaMoodBoost * (EntertainerManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
             var agents = Sim.Agents; for (int i = 0; i < agents.Count; i++) Sim.AdjustMood(agents[i].Id, boost);
             return r;
         }
@@ -241,11 +241,11 @@ namespace TerribleTransit.Game
         {
             Mechanic.Update(dt, speedMps, Throttle01, MechanicManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
             if (MechanicManned || !Damage.AnyFailed) _damageTimer = 0f;
-            else if (speedMps <= BusDamage.RepairMaxSpeedMps && (_damageTimer += dt) >= AutoDamageRepairSec) { _damageTimer = 0f; Damage.Repair(FirstFailed(), speedMps); }
+            else if (speedMps <= BusDamage.RepairMaxSpeedMps && (_damageTimer += dt) >= StationTuning.Active.AutoDamageRepairSec) { _damageTimer = 0f; Damage.Repair(FirstFailed(), speedMps); }
             bool broken = Mechanic.FuseBlown || Mechanic.OutOfFuel || Mechanic.TyreFlat || (AutoCools && Mechanic.Overheating);
             if (MechanicManned || !broken) { _repairTimer = 0f; return; }
             _repairTimer += dt;
-            if (_repairTimer < AutoRepairSec) return;      // nobody on board to fix it: Clunky Auto gets there eventually
+            if (_repairTimer < StationTuning.Active.AutoRepairSec) return;      // nobody on board to fix it: Clunky Auto gets there eventually
             _repairTimer = 0f;
             if (Mechanic.FuseBlown) Mechanic.ReplaceFuse();
             if (Mechanic.TyreFlat) Mechanic.ReplaceTyre(speedMps);
@@ -292,7 +292,7 @@ namespace TerribleTransit.Game
             var r = Supervisor.Rule(new Violation { PassengerId = c.PassengerId, CardId = "demo" + c.PassengerId, Genuine = c.Genuine }, uphold);
             if (!r.IsOk) return r;
             _complaints.RemoveAt(0);
-            if (uphold != c.Genuine) Sim.Upset(c.PassengerId, WrongRulingUpset); else if (uphold) Sim.AdjustMood(c.PassengerId, UpheldCheer);
+            if (uphold != c.Genuine) Sim.Upset(c.PassengerId, StationTuning.Active.WrongRulingUpset); else if (uphold) Sim.AdjustMood(c.PassengerId, StationTuning.Active.UpheldCheer);
             return r;
         }
 
@@ -312,7 +312,7 @@ namespace TerribleTransit.Game
         {
             var agents = Sim.Agents;
             for (int i = 0; i < agents.Count; i++) if (agents[i].State == PassengerState.Alighted) Roof.Unload(agents[i].Id);
-            if (!RoofManned) { _strapTimer += dt; if (_strapTimer >= AutoStrapSec) { _strapTimer = 0f; StrapLuggage(); } }
+            if (!RoofManned) { _strapTimer += dt; if (_strapTimer >= StationTuning.Active.AutoStrapSec) { _strapTimer = 0f; StrapLuggage(); } }
             Roof.ApplyAcceleration(lurch, RoofManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
 
             Supervisor.Update(dt);
@@ -320,7 +320,7 @@ namespace TerribleTransit.Game
             for (int i = _complaints.Count - 1; i >= 0; i--)
             {
                 var c = _complaints[i]; c.Age += dt;
-                if (c.Age >= ComplaintSec) _complaints.RemoveAt(i); else _complaints[i] = c;   // nobody stamped it: it just lapses
+                if (c.Age >= StationTuning.Active.ComplaintSec) _complaints.RemoveAt(i); else _complaints[i] = c;   // nobody stamped it: it just lapses
             }
         }
 

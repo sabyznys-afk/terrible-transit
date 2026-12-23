@@ -12,7 +12,7 @@
     <Compile Include="../../Game/Assets/Scripts/Meta/ContractTiers.cs" />
     <Compile Include="../../Game/Assets/Scripts/Levels/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Levels/Tests/EditMode/FreeContractTests.cs" />
-    <Compile Include="../../Game/Assets/Scripts/Levels/Tests/EditMode/AllOpenTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/DayPlanTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/DemoPlanTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/LevelGoldenTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/BusCapacityTests.cs;../../Game/Assets/Scripts/TestSupport/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Levels/Tests/EditMode/AllOpenTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/DayPlanTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/DemoPlanTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/LevelGoldenTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/BusCapacityTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/SmallBusTuningTests.cs;../../Game/Assets/Scripts/Levels/Tests/EditMode/EconomyPacingTests.cs;../../Game/Assets/Scripts/Meta/Garage.cs;../../Game/Assets/Scripts/Meta/Ranks.cs;../../Game/Assets/Scripts/TestSupport/*.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />

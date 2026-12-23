@@ -102,6 +102,11 @@ class Ctx:
         if m:
             i = int(m.group(1)); return self.tokens[i] if self.tokens and i < len(self.tokens) else None
         if e in self.consts: return self.consts[e]
+        # F07/J15: a token looked up by a runtime index is bounded by the smallest token (worst case)
+        if self.tokens and re.fullmatch(r"(?:f|UiTokens\.FontSizes|FontSizes)\[[A-Za-z_][\w.]*\]", e): return min(self.tokens)
+        # a ternary is bounded by its smaller branch
+        m = re.fullmatch(r"[^?]+\?\s*(\d+)\s*:\s*(\d+)", e)
+        if m: return min(int(m.group(1)), int(m.group(2)))
         m = re.fullmatch(r"Mathf\.Max\(\s*(\d+)\s*,", e)
         return None
 
@@ -183,7 +188,7 @@ def scan(root):
             record(f, t, m.start(), expr, "fontSize")
         for m in re.finditer(r"\bresizeTextMinSize\s*=\s*([^;]+);", t):
             mm = re.match(r"Mathf\.Max\(\s*(\d+)\s*,", m.group(1).strip())
-            floor = int(mm.group(1)) if mm else (int(m.group(1)) if m.group(1).strip().isdigit() else None)
+            floor = int(mm.group(1)) if mm else Ctx(tokens, {}).evaluate(m.group(1))
             where = f"{rel(f)}:{line_of(t, m.start())}"
             if floor is None: res["unresolved"].append(f"{where} resizeTextMinSize = {m.group(1).strip()}")
             elif floor * scale < MIN_PX: res["offenders"].append(f"{where} resizeTextMinSize floor {floor} -> {floor * scale:g} px")

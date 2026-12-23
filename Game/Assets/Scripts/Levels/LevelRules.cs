@@ -32,6 +32,19 @@ namespace TerribleTransit.Levels
         public const int FreeWalkOutsPerLeg = 8;
         /// <summary>The per-leg walk-out floor of another bus is the city bus's times its size ratio to this power (1 = in plain proportion).</summary>
         public const float WalkOutSizeExponent = 1.25f;
+        /// <summary>Added to the exponent for the minibus (scaled down towards the city bus): the floor of a very small bus follows its size a little faster still (E10, MODEL).</summary>
+        public const float SmallBusExtraExponent = 0.25f;
+        /// <summary>
+        /// The minibus gets this fraction of the table's angry share on the hard levels (a bus between the minibus and the city bus a proportional part of the cut) (table share at or below
+        /// <see cref="SmallBusShareHard"/>), 1 on the easy ones (at or above <see cref="SmallBusShareEasy"/>), linear in between.
+        /// Campaign simulator (E10, MODEL): a minibus stayed 4 to 11 points easier than the city bus on levels 11-20 with the plain share,
+        /// and 0.8 on every level made levels 3-5 too hard. The city bus and bigger buses are untouched.
+        /// </summary>
+        public const float SmallBusShareScale = 0.8f, SmallBusShareHard = 0.06f, SmallBusShareEasy = 0.12f;
+        /// <summary>The load factor (capacity / 26) of the smallest bus, the minibus: it gets the whole reduction, a bus nearer the city bus a share of it.</summary>
+        public const float SmallBusShareSmallest = 10f / 26f;
+        /// <summary>The party bus's load factor minus one (29 / 26 - 1) and the table share's multiplier it gets on the hard levels.</summary>
+        public const float BigBusShareLargest = 3f / 26f, BigBusShareScale = 1.1f;
 
         // Crew scaling, index 0 = two players. The table itself is the four-player game.
         static readonly float[] Waiting = { 0.83f, 0.92f, 1f, 1f, 1.05f, 1.10f, 1.17f };
@@ -109,8 +122,8 @@ namespace TerribleTransit.Levels
             // bus up to a fifth of its limit, so a smaller bus rounds it. The walk-outs nobody can stop (the loner, the introvert) are a
             // per-leg floor that follows the bus's size a little faster than in proportion: the simulator gave a minibus 2 to 3 times
             // the city bus's pass rate on the late levels with a floor in plain proportion (MODEL, DR-0009 follow-up).
-            float share = boarders * spec.MaxAngryShare * Angry[i];
-            float floor = legs.Count * walkOutsPerLeg * (load == 1f ? 1f : (float)Math.Pow(load, WalkOutSizeExponent));
+            float share = boarders * spec.MaxAngryShare * Angry[i] * BusShare(spec.MaxAngryShare, load);
+            float floor = legs.Count * walkOutsPerLeg * (load == 1f ? 1f : (float)Math.Pow(load, WalkOutSizeExponent + SmallBusExtraExponent * Smallness(load)));
             r.WalkOutFloor = Round(floor);
             r.MaxAngry = Math.Max(r.WalkOutFloor, load < 1f ? Round(share) : (int)share);
             r.MaxMissedStops = spec.MaxMissedStops;
@@ -141,6 +154,33 @@ namespace TerribleTransit.Levels
             }
             return list;
         }
+
+        /// <summary>The factor on the angry share for a bus that holds less than the city bus (1 for the city bus and bigger ones).</summary>
+        public static float SmallBusShare(float tableShare, float load)
+        {
+            if (load >= 1f) return 1f;
+            float hard = 1f - Math.Max(0f, Math.Min(1f, (tableShare - SmallBusShareHard) / (SmallBusShareEasy - SmallBusShareHard)));
+            float small = Smallness(load);   // 1 for the minibus, less for a bus that is nearly city-sized
+            return 1f - (1f - SmallBusShareScale) * hard * small;
+        }
+
+        /// <summary>The factor on the angry share for any bus: <see cref="SmallBusShare"/> below the city bus, <see cref="BigBusShare"/> above it, 1 for it.</summary>
+        public static float BusShare(float tableShare, float load) => load < 1f ? SmallBusShare(tableShare, load) : load > 1f ? BigBusShare(tableShare, load) : 1f;
+
+        /// <summary>
+        /// The party bus (29 aboard) got a skilled crew of three on level 20 at 1.7 percent against a 2 percent floor (campaign simulator, MODEL, 120 attempts).
+        /// A bus that holds more than the city bus gets up to <see cref="BigBusShareScale"/> times the table share on the hard levels, in proportion to how much more it holds
+        /// (the party bus gets nearly all of it, the highway coach about two thirds), 1 on the easy ones.
+        /// </summary>
+        public static float BigBusShare(float tableShare, float load)
+        {
+            float hard = 1f - Math.Max(0f, Math.Min(1f, (tableShare - SmallBusShareHard) / (SmallBusShareEasy - SmallBusShareHard)));
+            float big = Math.Max(0f, Math.Min(1f, (load - 1f) / BigBusShareLargest));
+            return 1f + (BigBusShareScale - 1f) * hard * big;
+        }
+
+        /// <summary>1 for the minibus, 0 for the city bus and bigger ones, linear in the load factor between.</summary>
+        public static float Smallness(float load) => Math.Max(0f, Math.Min(1f, (1f - load) / (1f - SmallBusShareSmallest)));
 
         static int Round(float v) => (int)Math.Floor(v + 0.5f);
     }

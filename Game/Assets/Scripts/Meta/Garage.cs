@@ -30,7 +30,7 @@ namespace TerribleTransit.Meta
 
     /// <summary>
     /// The company's garage (F-095): what it owns and which bus it drives. Money is taken through the economy service, so
-    /// the host's wallet stays the only one. Prices and unlocks of <see cref="Buses"/> are PROVISIONAL.
+    /// the host's wallet stays the only one. Prices and unlocks of <see cref="Buses"/> are PROVISIONAL (prices re-set in E10 against the level rewards, see Documentation/ECONOMY_TUNING.md; unplayed).
     /// </summary>
     public sealed class Garage
     {
@@ -41,9 +41,9 @@ namespace TerribleTransit.Meta
         {
             new ShopItem("bus.city", Currency.Cash, 0, 0, 1, BusType.CityBus),
             new ShopItem("bus.minibus", Currency.Cash, 1500, 0, 2, BusType.Minibus),
-            new ShopItem("bus.regional", Currency.Cash, 6000, 1, 4, BusType.RegionalCoach),
-            new ShopItem("bus.highway", Currency.Cash, 18000, 2, 6, BusType.HighwayCoach),
-            new ShopItem("bus.party", Currency.Cash, 40000, 3, 8, BusType.PartyBus),
+            new ShopItem("bus.regional", Currency.Cash, 3000, 1, 4, BusType.RegionalCoach),
+            new ShopItem("bus.highway", Currency.Cash, 6500, 2, 6, BusType.HighwayCoach),
+            new ShopItem("bus.party", Currency.Cash, 13000, 3, 8, BusType.PartyBus),
         });
 
         private readonly Dictionary<string, ShopItem> _catalogue = new Dictionary<string, ShopItem>(StringComparer.Ordinal);

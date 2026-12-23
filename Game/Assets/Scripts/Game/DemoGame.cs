@@ -422,7 +422,10 @@ namespace TerribleTransit.Game
             _restartAsk = now; Notice = _loc.T("hud.restart_confirm"); _noticeFor = NoticeSeconds; return false;
         }
 
-        KeyboardGamepadInput PlayerControls() => new KeyboardGamepadInput { Blocked = () => Menu != null && Menu.Open };
+        KeyboardGamepadInput PlayerControls() => new KeyboardGamepadInput { Blocked = () => Menu != null && Menu.Open, BumpersShift = () => BumpersShiftGears };
+
+        /// <summary>F07: the pad bumpers shift gears (and are not "climb" / "next station") while seated as driver with the manual gearbox.</summary>
+        bool BumpersShiftGears => PadGearShift.Claims(Station == StationId.Driver, ManualGearboxActive);
 
         /// <summary>Called by CrewLink when a network shift begins (link set) or ends (null).</summary>
         public void Attach(CrewLink link, PlayerId me)
@@ -568,7 +571,7 @@ namespace TerribleTransit.Game
                 var walk = PlayerAxes.Walk(KeyBindings.Active);
                 var move = new Vector3(walk.x, 0f, walk.y);
                 if (FirstPerson) move = Quaternion.Euler(0f, _lookYaw, 0f) * move;   // forward is where you look
-                input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = KeyBindings.Active.Held(KeyBindings.Climb) };
+                input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = PadGearShift.Held(KeyBindings.Active, KeyBindings.Climb, BumpersShiftGears) };
             }
             if (Station == StationId.Driver) { input.MoveX = 0f; input.MoveZ = 0f; }
             return input;
@@ -969,7 +972,7 @@ namespace TerribleTransit.Game
                 }
                 if (FirstPerson) ClampLook();
                 if (keys.Down(KeyBindings.StationSecond)) StationSecondAction();
-                if (keys.Down(KeyBindings.NextStation)) GoToStation(NextStation(Station));
+                if (PadGearShift.Down(keys, KeyBindings.NextStation, BumpersShiftGears)) GoToStation(NextStation(Station));
                 if (keys.Down(KeyBindings.StationAction)) StationAction();
                 if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
                 if (keys.Down(KeyBindings.Throw)) ThrowBag();
@@ -988,7 +991,7 @@ namespace TerribleTransit.Game
             UpdatePing(); TickTutorial(Time.deltaTime); TickCandidateAudio(Time.deltaTime); TickActionAudio();
             _hudTimer -= Time.unscaledDeltaTime;                 // text ten times a second: building strings every frame is waste
             if (_hudTimer > 0f) return;
-            _hudTimer = 0.1f;
+            _hudTimer = StationTuning.Active.HudRefreshSeconds;
             _names.Clear();
             if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) _names[p.Id.Value] = p.Name;
             ShiftHud.Board = BoardText();

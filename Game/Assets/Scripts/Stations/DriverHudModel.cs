@@ -19,7 +19,7 @@ namespace TerribleTransit.Stations
     /// </summary>
     public sealed class DriverHudModel
     {
-        public const float NearLimitFraction = 0.9f, OverLimitToleranceKph = 1f, MaxStopSearchM = 5000f;
+        public const float NearLimitFraction = StationDefaults.NearLimitFraction, OverLimitToleranceKph = StationDefaults.OverLimitToleranceKph, MaxStopSearchM = 5000f;
         public int SpeedKph { get; private set; }
         public int SpeedLimitKph { get; private set; }
         public SpeedState SpeedState { get; private set; }
@@ -73,7 +73,7 @@ namespace TerribleTransit.Stations
         {
             float kph = Safe(speedKph), limKph = Safe(speedLimitMps) * 3.6f;
             SpeedKph = (int)Math.Round(kph); SpeedLimitKph = (int)Math.Round(limKph);
-            SpeedState = limKph <= 0f ? SpeedState.Ok : kph > limKph + OverLimitToleranceKph ? SpeedState.Over : kph >= limKph * NearLimitFraction ? SpeedState.Near : SpeedState.Ok;
+            SpeedState = limKph <= 0f ? SpeedState.Ok : kph > limKph + StationTuning.Active.OverLimitToleranceKph ? SpeedState.Over : kph >= limKph * StationTuning.Active.NearLimitFraction ? SpeedState.Near : SpeedState.Ok;
             ProfileKey = string.IsNullOrEmpty(profileId) ? "hud.driver.profile.unknown" : "hud.driver.profile." + profileId;
         }
 

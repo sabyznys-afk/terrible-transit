@@ -88,9 +88,12 @@ foreach (var (name, load) in buses)
     Console.WriteLine($"== bus {name}: seats {load.Seats}, capacity {load.Capacity}, factor {load.Factor:0.00}");
     Console.Write(report.Table());
     // the city bus is held to the bands of DR-0009; every other bus to the city bus's own result (it needs --bus all or a run of the city bus first)
+    // --nogate: print the table only (tuning sweeps; the city bus is not run again for the comparison)
+    if (Array.IndexOf(args, "--nogate") >= 0) continue;
     var violations = name == "city" ? report.Violations() : report.BusViolations(cityReport ?? CampaignReport.Make(runs, null, TerribleTransit.Levels.BusLoad.City));
     foreach (var v in violations) Console.WriteLine("MISS  " + name + " " + v);
     total += violations.Count;
 }
+if (Array.IndexOf(args, "--nogate") >= 0) { Console.WriteLine($"table only, no gate ({clock.Elapsed.TotalSeconds:0} s)"); return 0; }
 Console.WriteLine($"{(total == 0 ? "campaign gate: pass" : $"campaign gate: FAIL ({total} misses)")} ({clock.Elapsed.TotalSeconds:0} s)");
 return total == 0 ? 0 : 1;

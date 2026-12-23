@@ -20,10 +20,10 @@ namespace TerribleTransit.Stations
     /// </summary>
     public sealed class AssignmentPlanner
     {
-        public const double SwapCooldownSeconds = 30.0;      // PROVISIONAL
-        public const double HotSeatWindowSeconds = 60.0;     // PROVISIONAL
-        public const int StampsPerSeatChange = 2;            // PROVISIONAL
-        public const int StampsCompletionBonus = 5;          // PROVISIONAL, paid to every crew member when all of them changed seat in time
+        public const double SwapCooldownSeconds = StationDefaults.SwapCooldownSeconds;      // PROVISIONAL
+        public const double HotSeatWindowSeconds = StationDefaults.HotSeatWindowSeconds;     // PROVISIONAL
+        public const int StampsPerSeatChange = StationDefaults.StampsPerSeatChange;            // PROVISIONAL
+        public const int StampsCompletionBonus = StationDefaults.StampsCompletionBonus;          // PROVISIONAL, paid to every crew member when all of them changed seat in time
 
         readonly List<PlayerId> _crew = new List<PlayerId>();
         readonly Dictionary<PlayerId, int> _group = new Dictionary<PlayerId, int>();
@@ -119,7 +119,7 @@ namespace TerribleTransit.Stations
         public double SwapCooldownLeft(PlayerId p, double now)
         {
             if (IsHotSeatActive || !_lastSwap.TryGetValue(p, out var t)) return 0.0;
-            return Math.Max(0.0, t + SwapCooldownSeconds - now);
+            return Math.Max(0.0, t + StationTuning.Active.SwapCooldownSeconds - now);
         }
 
         /// <summary>Two crew members trade their whole hat groups. Fails with RateLimited while either is cooling down (not during Hot-Seat).</summary>
@@ -139,7 +139,7 @@ namespace TerribleTransit.Stations
         {
             if (_crew.Count < StationMatrix.SupportedMinCrew) return Result.Fail(ErrorCode.InvalidState, "Hot-Seat needs at least two players");
             if (IsHotSeatActive) return Result.Fail(ErrorCode.InvalidState, "Hot-Seat already running");
-            _moved.Clear(); _challengeNo++; _hotSeatEnds = now + HotSeatWindowSeconds; HotSeat = HotSeatState.Active;
+            _moved.Clear(); _challengeNo++; _hotSeatEnds = now + StationTuning.Active.HotSeatWindowSeconds; HotSeat = HotSeatState.Active;
             return Result.Ok;
         }
 
@@ -157,10 +157,10 @@ namespace TerribleTransit.Stations
         void CountSeatChange(PlayerId a, PlayerId b)
         {
             foreach (var p in new[] { a, b })
-                if (_moved.Add(p)) _awards.Add(new StampAward(p, StampsPerSeatChange, "hotseat:" + _challengeNo + ":" + p.Value + ":change"));
+                if (_moved.Add(p)) _awards.Add(new StampAward(p, StationTuning.Active.StampsPerSeatChange, "hotseat:" + _challengeNo + ":" + p.Value + ":change"));
             if (_moved.Count == _crew.Count)
             {
-                foreach (var p in _crew) _awards.Add(new StampAward(p, StampsCompletionBonus, "hotseat:" + _challengeNo + ":" + p.Value + ":complete"));
+                foreach (var p in _crew) _awards.Add(new StampAward(p, StationTuning.Active.StampsCompletionBonus, "hotseat:" + _challengeNo + ":" + p.Value + ":complete"));
                 EndHotSeat(HotSeatState.Completed);
             }
         }

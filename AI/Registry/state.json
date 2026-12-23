@@ -129,8 +129,8 @@
   "status": "in_progress"
  },
  "C06": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-23: StationTuning balance hooks (defaults pinned to old behaviour), two station defects fixed (stuck door SafetyClose, NaN/reverse refuel), STATIONS_TUNING.md. Not done: human playtest H-5.",
+  "status": "in_progress"
  },
  "C07": {
   "evidence": "2026-12-19: wardrobe, emote wheel (key U) and 8 code-made emotes persist in the company save; save tests passed in Unity. Limits: not seen by a person, no default pad button, other players see neither items nor emotes (network stage), no IStation (not a station). EditMode 1971/1972 (1 skipped), PlayMode 359/359, run_all green.",
@@ -278,8 +278,8 @@
   "status": "done"
  },
  "E10": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-23: MODEL only. Small and big bus share rule (city bus byte-identical), bus prices rebalanced, level_economy.py, ECONOMY_TUNING.md, campaign gate passes. Not playtested; cash has no sink after the four buses (owner decision).",
+  "status": "in_progress"
  },
  "F01": {
   "agent": "claude-code",
@@ -312,8 +312,8 @@
   "status": "done"
  },
  "F07": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-23: font-size check (51 sites, smallest 11 px at 1280x800, 0 unresolved) wired into run_all; LB/RB manual-gear shift on the legacy gamepad path with PadControlsTests; 6 actions still have no default pad button (design call). Not done: Deck legibility run (H-6).",
+  "status": "in_progress"
  },
  "F08": {
   "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
@@ -498,8 +498,8 @@
   "status": "todo"
  },
  "J15": {
-  "evidence": "Added 2026-12-16 as todo: no registry entry existed; not audited for partial work.",
-  "status": "todo"
+  "evidence": "2026-12-23: Documentation/ACCESSIBILITY_VERIFICATION.md lists A01-A19 with PASS/PARTIAL/NOT CHECKED; only the font floor passes. Acceptance (100% pass or waiver) not met; needs human/Deck checks.",
+  "status": "in_progress"
  },
  "K01": {
   "agent": "claude-code",
