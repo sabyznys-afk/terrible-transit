@@ -9,7 +9,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Exactly one owner and everyone sees it within a round trip of the claim. The loser is NOT denied within 1 RTT: the game walks to a station first and claims on arrival."
  },
  {
   "id": "MP-02",
@@ -21,7 +23,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Loose suitcase rules (the one shared grabbable); rigidbody physics not run."
  },
  {
   "id": "MP-03",
@@ -33,7 +37,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Door station: one holds it, the others do not. The rig repeats the CrewLink/DemoGame wiring; the MonoBehaviour glue itself needs a Unity run."
  },
  {
   "id": "MP-04",
@@ -45,7 +51,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Released within 2 s by the input-silence rule (SeatKeeper). The rig repeats the CrewLink/DemoGame wiring; the MonoBehaviour glue itself needs a Unity run."
  },
  {
   "id": "MP-05",
@@ -57,7 +65,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Suitcase drops in place once the transport gives the link up (about 10 s). The rig repeats the CrewLink/DemoGame wiring; the MonoBehaviour glue itself needs a Unity run."
  },
  {
   "id": "MP-06",
@@ -69,7 +79,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Clients reach HostLost and an earlier save still loads; menus and NetPlay not run."
  },
  {
   "id": "MP-07",
@@ -81,7 +93,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS",
+  "coverage": "headless",
+  "notes": "Real CompanySaveStore with a fault at every write step."
  },
  {
   "id": "MP-08",
@@ -93,7 +107,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "The rig repeats the CrewLink/DemoGame wiring; the MonoBehaviour glue itself needs a Unity run."
  },
  {
   "id": "MP-09",
@@ -105,7 +121,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "The rig repeats the CrewLink/DemoGame wiring; the MonoBehaviour glue itself needs a Unity run."
  },
  {
   "id": "MP-10",
@@ -117,7 +135,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Fuse blown and passenger crowd reach a late joiner. Road-event warnings and failed-system lights are not sent to clients."
  },
  {
   "id": "MP-11",
@@ -129,7 +149,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Same player id and seat; the reward ledger pays once. The rig repeats the CrewLink/DemoGame wiring; the MonoBehaviour glue itself needs a Unity run."
  },
  {
   "id": "MP-12",
@@ -141,7 +163,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "The rig repeats the CrewLink/DemoGame wiring; the MonoBehaviour glue itself needs a Unity run."
  },
  {
   "id": "MP-13",
@@ -153,7 +177,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS",
+  "coverage": "headless",
+  "notes": "Real EpochSession on the real SessionService."
  },
  {
   "id": "MP-14",
@@ -165,7 +191,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "NOT RUN (needs Unity)",
+  "coverage": "needs-unity",
+  "notes": "ReplicaInterpolator and physics need the engine."
  },
  {
   "id": "MP-15",
@@ -177,7 +205,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS",
+  "coverage": "headless",
+  "notes": "Real CompanyEconomy ledger."
  },
  {
   "id": "MP-16",
@@ -189,7 +219,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS",
+  "coverage": "headless",
+  "notes": "Real validator and SessionService."
  },
  {
   "id": "MP-17",
@@ -201,7 +233,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS",
+  "coverage": "headless",
+  "notes": "Real validator and SessionService."
  },
  {
   "id": "MP-18",
@@ -213,7 +247,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS",
+  "coverage": "headless",
+  "notes": "Real SessionService rate limit."
  },
  {
   "id": "MP-19",
@@ -225,7 +261,9 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "Transport crash stands for the killed process. The rig repeats the CrewLink/DemoGame wiring; the MonoBehaviour glue itself needs a Unity run."
  },
  {
   "id": "MP-20",
@@ -237,6 +275,8 @@
    4,
    8
   ],
-  "status": "NOT IMPLEMENTED (runner is task J14)"
+  "status": "RUNS HEADLESS IN PART",
+  "coverage": "partial",
+  "notes": "In-memory transport, 3 simulated minutes by default (TT_SOAK_MINUTES for 30); KB/s is modelled from message sizes, not measured."
  }
 ]
