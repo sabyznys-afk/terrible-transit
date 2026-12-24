@@ -968,3 +968,6 @@ hud.gear.stalled = Motor calado
 # A02
 hud.swap.asked = Has pedido a {0} cambiar de puesto
 hud.swap.wanted = {0} quiere tu puesto ({1}). Pulsa otra vez la tecla de tu puesto para aceptar
+# A13
+net.desync_resync = Poniéndose al día con el anfitrión
+net.desync_failed = La partida ya no coincide con la del anfitrión. Si algo se ve mal, sal y vuelve a unirte

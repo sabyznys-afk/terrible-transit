@@ -28,7 +28,7 @@ namespace TerribleTransit.Game
         public float Heat, Fuel, Tyres, ComplaintKph, ComplaintLurch;
         /// <summary>Sound-only counters kept on THIS machine (not encoded, not sent): rising edges make a sound in AudioCues. DemoGame fills them.</summary>
         public int Tumbles, BagThrows;
-        /// <summary>B06 failed systems (one bit per BusSystem). Kept on THIS machine, not sent: a client does not see it.</summary>
+        /// <summary>B06 failed systems (one bit per BusSystem). Not in the scalars: the status message carries it (DR-0015).</summary>
         public byte Broken;
         /// <summary>Passengers hit by a suitcase so far, and who was hit last (the host decides; a client plays the fall).</summary>
         public int BagKnocks, LastKnockId;

@@ -968,3 +968,6 @@ hud.gear.stalled = 发动机熄火
 # A02
 hud.swap.asked = 你向 {0} 提出了换位请求
 hud.swap.wanted = {0} 想要你的岗位（{1}）。再按一次你的岗位键即可同意
+# A13
+net.desync_resync = 正在与主机同步
+net.desync_failed = 本地游戏与主机不一致。如果看起来不对，请退出后重新加入

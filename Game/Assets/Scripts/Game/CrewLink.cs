@@ -164,11 +164,13 @@ namespace TerribleTransit.Game
         {
             if (!NetExtras.TryUnframe(Copy(payload), out byte tag, out ushort number, out var body)) return;
             if (tag == NetExtras.Notice) { if (NetNotice.TryDecode(body, out var notice)) _game.ShowNetNotice(notice); return; }
+            if (tag == NetExtras.Resync) { if (SyncStamp.TryDecode(body, out var road)) _game.OnNetResync(road); return; }
             if (!_order.Accept(tag, number)) return;      // older than what is on screen
             switch (tag)
             {
                 case NetExtras.Status: if (_game.View.DecodeStatus(body)) { StatusesReceived++; _game.OnNetStatus(); } break;
                 case NetExtras.Board: if (_game.View.DecodeBoard(body)) BoardsReceived++; break;
+                case NetExtras.Hash: if (SyncStamp.TryDecode(body, out var stamp)) CheckSync(stamp); break;
                 case NetExtras.Driver: if (DriverAck.TryDecode(body, out var ack)) _game.OnNetDriverAck(ack); break;
                 case NetExtras.Looks:
                     if (!LookWire.Decode(body, _heardLooks)) break;
@@ -181,6 +183,7 @@ namespace TerribleTransit.Game
         void OnClientExtra(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
         {
             if (!NetExtras.TryUnframe(Copy(payload), out byte tag, out _, out var body)) return;
+            if (tag == NetExtras.AskResync) { if (body.Length == 0 && _game.Roster.Has(from) && _resyncs.Allow(from.Value, Time.realtimeSinceStartupAsDouble)) SendEverything(from); return; }
             if (tag == NetExtras.MyLook && LookWire.Decode(body, _heardLooks) && _heardLooks.Count == 1)
             {
                 var look = LookWire.Sanitize(Cosmetics.CosmeticCatalog.Default, _heardLooks[0]);
@@ -188,6 +191,51 @@ namespace TerribleTransit.Game
                 _theirLooks[from.Value] = look;
                 _looksTimer = LooksInterval;               // everybody hears of a change at once
             }
+        }
+
+        // ------------------------------------------------------------ A13 desync and resync
+        public const float HashInterval = 1f;
+        float _hashTimer; ushort _hashNumber, _resyncNumber;
+        readonly DesyncWatch _watch = new DesyncWatch();
+        readonly ResyncLimiter _resyncs = new ResyncLimiter();
+        /// <summary>Requests for a full resend: made (client) or answered (host).</summary>
+        public int Resyncs { get; private set; }
+
+        void SendHash(float dt)
+        {
+            _hashTimer += dt;
+            if (_hashTimer < HashInterval || _session.State != SessionState.InShift) return;
+            _hashTimer = 0f;
+            _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Hash, ++_hashNumber, _game.NetStamp().Encode()));
+        }
+
+        void CheckSync(in SyncStamp host)
+        {
+            if (_session.State != SessionState.InShift) return;
+            var verdict = _watch.Check(host, _game.NetStamp(), Time.realtimeSinceStartupAsDouble);
+            if (verdict == DesyncWatch.Verdict.GiveUp) _game.NoteDesync(true);
+            if (verdict != DesyncWatch.Verdict.Ask) return;
+            Resyncs++;
+            _order.Reset(); _crewHeard = false;       // whatever made us refuse newer messages is forgotten
+            _session.Send(PlayerId.None, NetExtras.ClientKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.AskResync, ++_myLookNumber, null));
+            _myLookTimer = MyLookInterval;
+            _game.NoteDesync(false);
+        }
+
+        // the road first, so that a client on the wrong one rebuilds before the rest lands in the new view
+        void SendEverything(PlayerId to)
+        {
+            Resyncs++;
+            _game.FillNetStatus(); _game.FillNetBoard();
+            void Reliably(NetMessageKind kind, byte[] data) => _session.Send(to, kind, NetChannel.ReliableOrdered, data);
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Resync, ++_resyncNumber, _game.NetStamp().Encode()));
+            Reliably(NetMessageKind.BusState, _game.View.EncodeScalars());
+            Reliably(NetMessageKind.ObjectState, CrewMessage());
+            Reliably(NetMessageKind.PassengerState, _game.View.EncodePassengers());
+            Reliably(NetMessageKind.BagState, _game.Bags.Encode());
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Status, ++_statusNumber, _game.View.EncodeStatus()));
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Board, ++_boardNumber, _game.View.EncodeBoard()));
+            _looksTimer = LooksInterval;
         }
 
         void SendStatus(float dt)
@@ -259,7 +307,7 @@ namespace TerribleTransit.Game
             _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
             _game.RemoveCrew(player);
             _drivers.Remove(player.Value); _walkAge.Remove(player.Value); _boardWait.Remove(player.Value);
-            _theirLooks.Remove(player.Value); _game.ForgetSwaps(player);
+            _theirLooks.Remove(player.Value); _game.ForgetSwaps(player); _resyncs.Forget(player.Value);
         }
 
         void OnState(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
@@ -278,14 +326,14 @@ namespace TerribleTransit.Game
         {
             if (payload.Count < 2) return;
             ushort number = (ushort)(payload.Array[payload.Offset] | (payload.Array[payload.Offset + 1] << 8));
-            if (CrewStatesReceived > 0 && (short)(number - _crewSeen) <= 0) return;      // older than what is on screen
+            if (_crewHeard && (short)(number - _crewSeen) <= 0) return;                  // older than what is on screen
             var bytes = new byte[payload.Count - 2]; Buffer.BlockCopy(payload.Array, payload.Offset + 2, bytes, 0, bytes.Length);
-            if (_game.View.DecodeCrew(bytes)) { _crewSeen = number; CrewStatesReceived++; _game.HostCrewArrived(); }
+            if (_game.View.DecodeCrew(bytes)) { _crewSeen = number; _crewHeard = true; CrewStatesReceived++; _game.HostCrewArrived(); }
         }
 
         // The transport keeps one order for its whole sequenced channel, so only one kind of state may use it
         // (the bus). The crew goes unordered and carries its own number.
-        ushort _crewNumber, _crewSeen;
+        ushort _crewNumber, _crewSeen; bool _crewHeard;
 
         byte[] CrewMessage()
         {
@@ -348,6 +396,7 @@ namespace TerribleTransit.Game
                 }
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
                 SendStatus(dt);
+                SendHash(dt);
                 return;
             }
             SendMyLook(dt);

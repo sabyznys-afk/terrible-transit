@@ -281,6 +281,43 @@ namespace TerribleTransit.Game
             hud.LevelResult = string.Join("\n", lines);
         }
 
+        // ------------------------------------------------------------ A13: comparing with the host, and catching up
+
+        /// <summary>Where this machine thinks the shift is, for the host to send or a client to compare.</summary>
+        public SyncStamp NetStamp()
+        {
+            var v = View;
+            if (!Replica)
+            {
+                // what a client can have received: the view put through the same encoders (they cut long lists)
+                v = new ShiftView();
+                v.DecodeScalars(View.EncodeScalars()); v.DecodeCrew(View.EncodeCrew()); v.DecodePassengers(View.EncodePassengers());
+            }
+            int level = Replica ? _netLevel : Run != null && ActiveContract == null ? Run.Rules.Spec.Number : 0;
+            int leg = Replica ? _netLeg : level > 0 ? Mathf.Min(Run.Leg, Run.Rules.Legs.Count - 1) : 0;
+            return new SyncStamp
+            {
+                Level = (byte)level, Leg = (byte)leg, Route = (byte)ShiftRoute, Bus = (byte)ShiftBus,
+                Content = SyncStamp.ContentOf(v, Mathf.Min(Bags.All.Count, LooseBags.MaxReplicated))
+            };
+        }
+
+        /// <summary>Client: the host is resending everything. On the wrong level, leg, line or bus, the world is rebuilt first.</summary>
+        public void OnNetResync(in SyncStamp host)
+        {
+            if (!Replica) return;
+            _predictor = null;
+            var mine = NetStamp();
+            if (host.SameRoad(mine)) return;
+            _netLevel = host.Level; _netLeg = host.Leg; _netLegKnown = true; _netDistance = 0f;
+            _legChange = true;                     // the same shift, not a new attempt
+            ApplySelection(host.Bus, host.Route);
+            SpawnBus(LocalInput);
+            _legChange = false;
+        }
+
+        public void NoteDesync(bool gaveUp) { Notice = _loc.T(gaveUp ? "net.desync_failed" : "net.desync_resync"); _noticeFor = NoticeSeconds; }
+
         // ------------------------------------------------------------ A04: the client driver's prediction
 
         /// <summary>Without word from the host for this long the client goes back to drawing what it is sent.</summary>

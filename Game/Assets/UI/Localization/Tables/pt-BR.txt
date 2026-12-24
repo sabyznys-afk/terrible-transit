@@ -968,3 +968,6 @@ hud.gear.stalled = Motor apagou
 # A02
 hud.swap.asked = Você pediu a {0} para trocar de posto
 hud.swap.wanted = {0} quer o seu posto ({1}). Aperte de novo a tecla do seu posto para aceitar
+# A13
+net.desync_resync = Sincronizando com o anfitrião
+net.desync_failed = O jogo não corresponde mais ao do anfitrião. Se algo parecer errado, saia e entre de novo

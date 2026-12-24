@@ -974,3 +974,6 @@ hud.gear.stalled = Engine stalled
 # A02
 hud.swap.asked = You asked {0} to swap seats
 hud.swap.wanted = {0} wants your seat ({1}). Press your station key again to agree
+# A13
+net.desync_resync = Catching up with the host
+net.desync_failed = This game no longer matches the host. Leave and join again if it looks wrong

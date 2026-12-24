@@ -15,7 +15,9 @@ Builds of different formats refuse each other (`NetPlay.WireFormat`). The contra
 | | | looks | what each player wears and the last emote | on change, else 1 Hz | unreliable |
 | | | notice | one player's line: button failed, swap asked, swap wanted, cooldown | on event | reliable |
 | | | driver (A04) | to the remote driver only: input ack, how long it has been driven on, bus state, hold, power, steering pull, brake factor | 20 Hz | unreliable |
+| | | hash, resync (A13) | level, leg, line, bus and a hash of the countable state; the same four again in front of a resend | 1 Hz; on request | unreliable; reliable |
 | `EventEnded` | client to host | my look | own cosmetics and emote | on change, else every 2 s | reliable |
+| | | ask resync (A13) | empty | on a lasting mismatch | reliable |
 
 `StationOperate` gains the commands PA, genre, rest, Hot-Seat and swap. `PlayerInput` in a shift gains a 32-bit input number in front (the depot's use of the kind is unchanged).
 
@@ -23,6 +25,12 @@ Every message is at most 256 bytes. A decoder takes a message whole or not at al
 
 ## A04: the client driver predicts
 The client at the wheel runs the same driving controller and input shaping on its own copy of the bus. Each ack puts that copy into the host's state and drives the steps the host has not had yet again (`DriverPredictor`). The difference to what was drawn fades out over about 0.15 s; more than 5 m is shown at once. Without an ack for 1 s the client goes back to drawing what it is sent, as before. The host stays authoritative: it takes inputs only, never a position. Collisions with the free-driving world are predicted from the client's own copy of the city; anything only the host decides (faults, doors, resets) arrives one round trip late.
+
+## A13: desync detection and resync
+Once a second the host sends where the shift is (level, leg, line, bus) and a hash of what changes in steps: who mans which station, delivered, fares, missed, left angry, who is where, crew and bags. The host hashes its view after putting it through its own encoders, so a cut passenger list does not count as a difference. A client asks for a resend after three checks in a row with the same difference (or on the wrong road), at most three times, then says so on screen. The host answers one request per player every 2 s: road first, then the whole view, reliably. The client forgets its message ordering and, on the wrong level, leg, line or bus, rebuilds the world. Not compared: positions, moods, wear, timers, cosmetics.
+
+## A fix made on the way
+A second shift in the same session left the first shift's `CrewLink` subscribed, so the host would have handled each request twice. `NetPlay.Begin` now disposes it. Found by reading; not reproduced in Unity.
 
 ## Choices made by an agent (please check)
 1. **Swaps need consent** outside a Hot-Seat window: pressing the key of a taken station asks its holder, who agrees by pressing their own station key within 15 s. During a Hot-Seat window the swap is immediate, as before. This also changes what the host's own key does when at least two are aboard (before: "taken").
@@ -32,7 +40,7 @@ The client at the wheel runs the same driving controller and input shaping on it
 5. A full bus does not fit one board message: the passengers the text board lists and then the most urgent are sent; the rest are left out of a client's board.
 
 ## Merge notes
-A change that restricts message kinds or sizes per direction must allow `EventStarted` (host to client), `EventEnded` (client to host) and the `StationOperate` commands up to 8.
+`PlayerInput` from a shift client is now 25 bytes. A change that restricts message kinds or sizes per direction must allow `EventStarted` (host to client), `EventEnded` (client to host) and the `StationOperate` commands up to 8.
 
 ## Not done
 - Road-event warnings and hits were already replicated. Director events still do not run in any network shift.
@@ -40,4 +48,4 @@ A change that restricts message kinds or sizes per direction must allow `EventSt
 - Translations of the two new lines were written by the agent and not reviewed by a speaker.
 
 ## Evidence
-Engine-free EditMode tests of the message formats, the swap rule and the prediction (simulated 150 ms each way on a curved test road: the predicted bus stays within 0.3 m of where the host's bus is that much later; a simulation, not a measured link, and free driving is not in it), and a compile of all assemblies against Unity's reference DLLs. The game-side wiring (`CrewLink`, `DemoGameNet`, HUD, figures) has no executed test: it needs the PlayMode suite and a two-player session.
+Engine-free EditMode tests of the message formats, the swap rule, the desync rule and the prediction (simulated 150 ms each way on a curved test road: the predicted bus stays within 0.3 m of where the host's bus is that much later; a simulation, not a measured link, and free driving is not in it), and a compile of all assemblies against Unity's reference DLLs. The game-side wiring (`CrewLink`, `DemoGameNet`, HUD, figures) has no executed test: it needs the PlayMode suite and a two-player session.
