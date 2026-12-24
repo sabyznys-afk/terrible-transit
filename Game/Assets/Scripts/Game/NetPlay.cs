@@ -148,6 +148,7 @@ namespace TerribleTransit.Game
         {
             Game.ApplyShiftParams(Session.LastShift);        // the bus and the line the host chose in the depot (a default shift: city bus, full line)
             Game.Depot?.Exit();
+            Link?.Dispose(); Link = null;       // the last shift's link would handle every command a second time
             Game.Restart();
             Link = new CrewLink(Session, Game);
             if (Session.IsHost) Game.AssignStations(Lobby.Picks);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Contracts;
+using TerribleTransit.Net;
 using TerribleTransit.Crew;
 using TerribleTransit.Levels;
 using TerribleTransit.Localization;
@@ -547,7 +548,7 @@ namespace TerribleTransit.Game
             if (!Replica) Bags.Step(dt, speed * _yawRate, Lurch, Doors, id => Roster.TryGet(new PlayerId(id), out var c) ? (true, c.X, c.Z) : (false, 0f, 0f));
             if (!Replica) StrikeRidersWithBags();
             Roster.Step(dt, speed * _yawRate, Lurch, Doors, StationOf, _arrived);
-            foreach (var (player, station) in _arrived) Claim(player, station);
+            foreach (var (player, station) in _arrived) if (!Claim(player, station) && OperatorOf(station) != player) Deny(player, station);      // seated by the plan or the lobby meanwhile
             // whoever has walked out of reach of their station has left it
             foreach (StationId id in ShiftHud.Order)
             {
@@ -687,12 +688,34 @@ namespace TerribleTransit.Game
         public void GoToStationFor(PlayerId player, StationId wanted)
         {
             if (StationOf(player) == wanted) return;
-            if (!OperatorOf(wanted).IsNone) { TrySwapForHotSeat(player, wanted); return; }
+            var holder = OperatorOf(wanted);
+            if (holder == player) return;
+            if (!holder.IsNone) { if (!TrySwapForHotSeat(player, wanted) && !(player == Me && Planner.IsHotSeatActive)) Deny(player, wanted); return; }
             if (Roster.Add(player) && !_planOrder.Contains(player)) _planOrder.Add(player);
+            // A15: the first to ask owns the station while they walk to it; a walk that stopped gives it up
+            _claims.Retain((key, who) => key.Kind == ClaimKind.Station && Roster.GoalOf(who) == (StationId)key.Id);
+            if (!_claims.TryClaim(player, ClaimKey.Station((int)wanted), Time.timeAsDouble, HeadingTimeout).IsOk) { Deny(player, wanted); return; }
             if (Roster.GoalOf(player) == wanted) return;               // already on the way: asking again changes nothing
             if (Roster.TryGet(player, out var s) && CrewWorld.CanUseStation(s, wanted)) { Roster.CancelWalk(player); Claim(player, wanted); return; }
             Claim(player, null);
             Roster.WalkTo(player, wanted, Doors);
+        }
+
+        readonly InteractionArbiter _claims = new InteractionArbiter();
+
+        /// <summary>Host: this player's request lost; say so on their screen.</summary>
+        void Deny(PlayerId player, StationId wanted)
+        {
+            if (player == Me) ShowDenied(ClaimKind.Station, (int)wanted); else Link?.Deny(player, ClaimKind.Station, (int)wanted);
+        }
+
+        /// <summary>What this screen shows when a request of ours was refused (a client hears it from the host).</summary>
+        public void ShowDenied(ClaimKind kind, int id)
+        {
+            if (kind == ClaimKind.Bag) { BagSay("hud.bag_none"); return; }
+            if (System.Array.IndexOf(ShiftHud.Order, (StationId)id) < 0) return;
+            if (_heading == (StationId)id) _heading = null;
+            Say("hud.taken", (StationId)id);
         }
 
         /// <summary>Put this player on a station at once, without the walk; null leaves it to Clunky Auto.</summary>

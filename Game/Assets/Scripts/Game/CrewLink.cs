@@ -58,6 +58,7 @@ namespace TerribleTransit.Game
                 _subscriptions.Add(session.Subscribe(NetMessageKind.PassengerState, OnPassengers));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.ObjectState, OnCrew));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.BagState, OnBags));
+                _subscriptions.Add(session.Subscribe(NetMessageKind.StationOperate, OnDenied));
             }
             game.Attach(this, session.LocalPlayer);
         }
@@ -81,13 +82,23 @@ namespace TerribleTransit.Game
         public void SendBag(bool throwIt) =>
             _session.Send(PlayerId.None, throwIt ? NetMessageKind.ThrowIntent : NetMessageKind.GrabIntent, NetChannel.ReliableOrdered, new byte[] { 1 });
 
+        /// <summary>Host: tell one player that what they asked for went to somebody else (A15).</summary>
+        public void Deny(PlayerId player, ClaimKind kind, int id) => ClaimDenial.Send(_session, player, kind, id);
+
+        void OnDenied(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            if (_session.State == SessionState.InShift && ClaimDenial.TryDecode(payload, out var kind, out int id)) _game.ShowDenied(kind, id);
+        }
+
         public int BagIntentsAccepted { get; private set; }
         public int BagStatesReceived { get; private set; }
 
         void OnGrab(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
         {
             if (payload.Count != 1 || !_game.Roster.Has(from)) return;
+            bool had = _game.Bags.Carrying(from.Value) != null;
             _game.GrabOrDropBagFor(from); BagIntentsAccepted++;
+            if (!had && _game.Bags.Carrying(from.Value) == null) Deny(from, ClaimKind.Bag, 0);
         }
 
         void OnThrow(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
