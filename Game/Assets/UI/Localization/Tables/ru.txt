@@ -970,3 +970,25 @@ menu.crew.remove = Удалить игрока
 menu.crew.kick = Удалить: {0}
 menu.crew.votekick = Голосовать за удаление: {0}
 net.vote_progress = Голосование за удаление ({0}): {1}/{2}
+# I02
+platform.presence.menu = В меню
+platform.presence.shift = На смене
+platform.timeline.shift_done = Смена окончена
+# E07
+menu.head.cloud = Две разные компании
+menu.cloud.body = И этот компьютер, и облако изменились с момента последнего совпадения. Выберите, какую компанию оставить. Другая сохранится в резервном файле.
+menu.cloud.this_pc = Этот компьютер
+menu.cloud.in_cloud = Облако
+menu.cloud.side = {0}: пройдено дней {1} · деньги {2} · ранг {3} · смен {4}
+menu.cloud.later = Решить позже
+menu.cloud.keep_local = Оставить с этого компьютера
+menu.cloud.keep_remote = Оставить из облака
+menu.cloud.failed = Не получилось. Ничего не потеряно, попробуйте позже.
+menu.title.cloud = Облачное сохранение: выбрать компанию
+# A08
+menu.hostlost.resume_host = Закончить смену в роли нового хоста
+menu.hostlost.resume_alone = Закончить смену в одиночку
+menu.title.resume_lost = Закончить прерванную смену
+net.resume_pending = Прерванная смена продолжится после старта.
+hud.resumed = Смена продолжается с последней контрольной точки.
+hud.resume_failed = Прерванную смену восстановить не удалось; это новая.

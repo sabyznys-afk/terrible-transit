@@ -12,7 +12,7 @@ namespace TerribleTransit.Game
     /// Pure C#; the scene only draws it. The door and the conductor run themselves (Clunky Auto) unless a player mans them.
     /// All numbers are PROVISIONAL.
     /// </summary>
-    public sealed class DemoShift
+    public sealed partial class DemoShift
     {
         public struct Complaint { public int PassengerId; public float SpeedKph, Lurch, Age; public bool Genuine; }
         public const float LuggageChance = 0.35f, AutoStrapSec = StationDefaults.AutoStrapSec, ComplaintSec = StationDefaults.ComplaintSec, UpheldCheer = StationDefaults.UpheldCheer, WrongRulingUpset = StationDefaults.WrongRulingUpset;
@@ -100,7 +100,7 @@ namespace TerribleTransit.Game
         public IReadOnlyCollection<string> DeliveredTypes => _deliveredTypes;
         readonly HashSet<string> _deliveredTypes = new HashSet<string>(StringComparer.Ordinal);
         public int LeftAngry { get; private set; }
-        public int Fares => Conductor.Collected;
+        public int Fares => Conductor.Collected + _restoredFares;
         public int Missed { get; private set; }
         public int DockedStop { get; private set; } = -1;
         public bool Boarding => _pending.Count > 0;
@@ -113,7 +113,7 @@ namespace TerribleTransit.Game
         public bool Served(int stop) => _done[stop];
         /// <summary>Every stop has been served or passed.</summary>
         public bool Finished => NextStop < 0;
-        public int DisputesLost => Conductor.Escalations;
+        public int DisputesLost => Conductor.Escalations + _restoredDisputes;
         /// <summary>First stop that is neither served nor passed, or -1.</summary>
         public int NextStop { get { for (int i = 0; i < _done.Length; i++) if (!_done[i]) return i; return -1; } }
         public int Aboard { get { int n = 0; foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) n++; return n; } }

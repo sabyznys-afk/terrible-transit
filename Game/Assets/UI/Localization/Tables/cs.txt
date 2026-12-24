@@ -976,3 +976,25 @@ menu.crew.remove = Odebrat hráče
 menu.crew.kick = Odebrat: {0}
 menu.crew.votekick = Hlasovat pro odebrání: {0}
 net.vote_progress = Hlasování o odebrání ({0}): {1}/{2}
+# I02
+platform.presence.menu = V nabídkách
+platform.presence.shift = Na směně
+platform.timeline.shift_done = Směna dokončena
+# E07
+menu.head.cloud = Dvě různé firmy
+menu.cloud.body = Tento počítač i cloud se od poslední shody změnily. Vyber, kterou firmu si necháš. Druhá zůstane jako záložní soubor.
+menu.cloud.this_pc = Tento počítač
+menu.cloud.in_cloud = Cloud
+menu.cloud.side = {0}: splněné dny {1} · peníze {2} · hodnost {3} · směny {4}
+menu.cloud.later = Rozhodnout později
+menu.cloud.keep_local = Nechat z tohoto počítače
+menu.cloud.keep_remote = Nechat z cloudu
+menu.cloud.failed = Nepovedlo se to. Nic se neztratilo, zkus to znovu později.
+menu.title.cloud = Uložení v cloudu: vyber firmu
+# A08
+menu.hostlost.resume_host = Dokončit směnu jako nový hostitel
+menu.hostlost.resume_alone = Dokončit směnu sám
+menu.title.resume_lost = Dokončit ztracenou směnu
+net.resume_pending = Po startu bude ztracená směna pokračovat.
+hud.resumed = Směna pokračuje od posledního uloženého bodu.
+hud.resume_failed = Ztracenou směnu se nepodařilo obnovit, tohle je nová.

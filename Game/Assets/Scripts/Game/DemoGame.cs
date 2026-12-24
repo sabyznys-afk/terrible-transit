@@ -205,7 +205,7 @@ namespace TerribleTransit.Game
             AllLevelsOpen = DirectStart = KeepProgress;
             TidyHud = KeepProgress;
             // the smoke run keeps its company beside its pictures: the player's own save is never touched
-            if (KeepProgress) { Storage = smoke != null ? SmokeRun.Storage(smoke) : DemoMode ? CompanyStorage.ForDemo() : CompanyStorage.ForPlayer(); LoadCompany(); }
+            if (KeepProgress) { Storage = smoke != null ? SmokeRun.Storage(smoke) : DemoMode ? CompanyStorage.ForDemo() : CompanyStorage.ForPlayer(); LoadCompany(); if (smoke == null && !DemoMode) StartCloud(); }
             _loc = new LocalizationService("en") { Expand = KeyText.Expand };      // key help names the keys bound now
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
             if (StringsMore != null)
@@ -245,6 +245,7 @@ namespace TerribleTransit.Game
             Audio.Sounded += sound => Captions.Captions.OnSound(sound.ToString(), Time.unscaledTimeAsDouble);
             SpawnBus(input: PlayerControls());
             Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
+            WatchNet();
             Depot = gameObject.AddComponent<DepotController>(); Depot.Init(this, _loc);
             Menu = gameObject.AddComponent<MenuController>(); Menu.Init(this, _loc);
             if (_city != null) _city.Target = Camera;
@@ -321,6 +322,7 @@ namespace TerribleTransit.Game
             if (InDepot) _world.SetActive(false);        // the shift waits behind the depot
             ApplyLevelWeather();
             if (Replica) DrawOnly();                     // a client's own new leg: it still only draws
+            if (!_legChange) ApplyResume();
         }
 
         /// <summary>The depot opens: the bus world is put away and the shift HUD is hidden until the shift starts.</summary>
@@ -402,7 +404,12 @@ namespace TerribleTransit.Game
         public void LoadCompany() { if (Storage != null) { Company = Storage.Load(); LoadWallet(); } }
 
         /// <summary>Write the company to <see cref="Storage"/>; false when nothing was written.</summary>
-        public bool SaveCompany() => KeepProgress && Storage != null && Storage.Save(Company, WalletFields());
+        public bool SaveCompany()
+        {
+            if (!KeepProgress || Storage == null || !Storage.Save(Company, WalletFields())) return false;
+            SyncCloud();
+            return true;
+        }
 
         /// <summary>The start parameters the host sent (or the host itself used): the same bus and line on every screen.</summary>
         public void ApplyShiftParams(ShiftStartParams p)
@@ -510,7 +517,7 @@ namespace TerribleTransit.Game
         public ShiftStats Stats() => new ShiftStats
         {
             Stops = Shift.StopCount, Missed = Shift.Missed, Delivered = Shift.Delivered, LeftAngry = Shift.LeftAngry + Shift.Aboard,
-            Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled
+            Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled + Shift.RestoredMistakes
         };
 
         int _partServed, _partKept, _partCare, _partQuality;
@@ -974,6 +981,8 @@ namespace TerribleTransit.Game
         void Update()
         {
             UpdateCursor();
+            TickPlatform();
+            TickCheckpoint(Time.unscaledDeltaTime);
             UpdateCaptions();
             SyncActionAudio();
             ApplyGearbox();

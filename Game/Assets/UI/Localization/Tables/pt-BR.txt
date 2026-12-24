@@ -970,3 +970,25 @@ menu.crew.remove = Remover um jogador
 menu.crew.kick = Remover {0}
 menu.crew.votekick = Votar para remover {0}
 net.vote_progress = Votação para remover {0}: {1}/{2}
+# I02
+platform.presence.menu = Nos menus
+platform.presence.shift = Em um turno
+platform.timeline.shift_done = Turno concluído
+# E07
+menu.head.cloud = Duas empresas diferentes
+menu.cloud.body = Este PC e a nuvem mudaram desde a última vez em que estavam iguais. Escolha qual empresa manter. A outra fica guardada como arquivo de backup.
+menu.cloud.this_pc = Este PC
+menu.cloud.in_cloud = Nuvem
+menu.cloud.side = {0}: dias concluídos {1} · dinheiro {2} · posto {3} · turnos {4}
+menu.cloud.later = Decidir depois
+menu.cloud.keep_local = Manter a deste PC
+menu.cloud.keep_remote = Manter a da nuvem
+menu.cloud.failed = Não deu certo. Nada foi perdido; tente mais tarde.
+menu.title.cloud = Save na nuvem: escolha a empresa
+# A08
+menu.hostlost.resume_host = Terminar o turno como novo anfitrião
+menu.hostlost.resume_alone = Terminar o turno sozinho
+menu.title.resume_lost = Terminar o turno perdido
+net.resume_pending = O turno perdido continua quando você iniciar.
+hud.resumed = O turno continua do último ponto de controle.
+hud.resume_failed = Não foi possível restaurar o turno perdido; este é um novo.

@@ -970,3 +970,25 @@ menu.crew.remove = Exclure un joueur
 menu.crew.kick = Exclure {0}
 menu.crew.votekick = Voter pour exclure {0}
 net.vote_progress = Vote pour exclure {0} : {1}/{2}
+# I02
+platform.presence.menu = Dans les menus
+platform.presence.shift = En service
+platform.timeline.shift_done = Service terminé
+# E07
+menu.head.cloud = Deux entreprises différentes
+menu.cloud.body = Ce PC et le cloud ont tous deux changé depuis leur dernière synchronisation. Choisissez l'entreprise à garder. L'autre est conservée dans un fichier de sauvegarde.
+menu.cloud.this_pc = Ce PC
+menu.cloud.in_cloud = Cloud
+menu.cloud.side = {0} : jours réussis {1} · argent {2} · rang {3} · services {4}
+menu.cloud.later = Décider plus tard
+menu.cloud.keep_local = Garder celle de ce PC
+menu.cloud.keep_remote = Garder celle du cloud
+menu.cloud.failed = Cela n'a pas fonctionné. Rien n'est perdu ; réessayez plus tard.
+menu.title.cloud = Sauvegarde cloud : choisir l'entreprise
+# A08
+menu.hostlost.resume_host = Terminer le service en tant que nouvel hôte
+menu.hostlost.resume_alone = Terminer le service seul
+menu.title.resume_lost = Terminer le service perdu
+net.resume_pending = Le service perdu reprend au démarrage.
+hud.resumed = Le service reprend depuis son dernier point de contrôle.
+hud.resume_failed = Impossible de restaurer le service perdu ; celui-ci est nouveau.

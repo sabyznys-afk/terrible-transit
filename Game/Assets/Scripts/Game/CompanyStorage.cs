@@ -23,6 +23,13 @@ namespace TerribleTransit.Game
         public bool ReadOnly { get; private set; }
         /// <summary>The last load took the company over from the old PlayerPrefs value.</summary>
         public bool Migrated { get; private set; }
+        /// <summary>E07: null until <see cref="UseCloud"/>.</summary>
+        public SyncCoordinator Cloud { get; private set; }
+        /// <summary>E07: the last answer of the cloud.</summary>
+        public SyncResult LastSync { get; private set; }
+        /// <summary>E07: both copies changed; nothing is written to the cloud until <see cref="ResolveCloud"/>.</summary>
+        public bool CloudConflict { get; private set; }
+        bool _stale;          // the file was replaced by the cloud copy: what this object and the game hold is old until Load
         public CompanySaveStore.LoadStatus Status { get; private set; }
 
         public CompanyStorage(CompanySaveStore store, Func<string> legacy)
@@ -41,7 +48,7 @@ namespace TerribleTransit.Game
 
         public Company Load()
         {
-            ReadOnly = false; Migrated = false; _doc = null;
+            ReadOnly = false; Migrated = false; _doc = null; _stale = false;
             Status = _store.Load(out var doc);
             bool hasLegacy = Company.TryParse(_legacy(), out var legacy);
             var fallback = hasLegacy ? legacy : new Company();
@@ -74,13 +81,14 @@ namespace TerribleTransit.Game
 
         public bool Save(Company company, System.Collections.Generic.IReadOnlyDictionary<string, string> more = null)
         {
-            if (ReadOnly || company == null) return false;
+            if (ReadOnly || _stale || company == null) return false;
             var doc = _doc ?? new SaveDocument(SaveFormat.CurrentVersion);
             doc.Set(Field, company.Write());
             if (more != null) foreach (var field in more) doc.Set(field.Key, field.Value);
             try
             {
-                if (_store.Save(doc) != CompanySaveStore.SaveStatus.Saved) return false;
+                var status = Cloud != null ? Cloud.SaveLocal(doc) : _store.Save(doc);       // the coordinator stamps the save's lineage
+                if (status != CompanySaveStore.SaveStatus.Saved) return false;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
@@ -89,6 +97,39 @@ namespace TerribleTransit.Game
             }
             _doc = doc;
             return true;
+        }
+
+        /// <summary>
+        /// E07: from now on every save carries its lineage, so that a cloud copy can never replace it unnoticed. <paramref name="cloud"/>
+        /// may be one that is unreachable (no cloud at all): saves are stamped all the same, for the day there is one.
+        /// </summary>
+        public void UseCloud(ICloudBackend cloud)
+        {
+            var folder = Path.GetDirectoryName(Path.GetFullPath(_store.PrimaryPath));
+            try { Cloud = new SyncCoordinator(_store, folder, cloud ?? new NoCloudBackend(), DeviceIdentity.LoadOrCreate(folder)); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("[save] no cloud: " + e.Message); }
+        }
+
+        /// <summary>E07: bring the file and the cloud copy together where that is safe. After PulledRemote call <see cref="Load"/>.</summary>
+        public SyncResult SyncCloud() => Cloud == null || ReadOnly ? null : Took(Cloud.Sync());
+
+        /// <summary>E07: the player's choice in a conflict. The copy not chosen is kept as a .bak.</summary>
+        public SyncResult ResolveCloud(ConflictChoice choice) => Cloud == null || ReadOnly ? null : Took(Cloud.ResolveConflict(choice));
+
+        /// <summary>E07: both copies, to describe them to the player.</summary>
+        public bool PeekCloud(out SaveDocument here, out SaveDocument there)
+        {
+            here = there = null;
+            return Cloud != null && Cloud.Peek(out here, out there);
+        }
+
+        SyncResult Took(SyncResult result)
+        {
+            if (result.Outcome == SyncOutcome.PulledRemote) _stale = true;
+            // a conflict stands until the two copies are one again: an unreachable cloud or a failed write settles nothing
+            if (result.Outcome == SyncOutcome.Conflict) CloudConflict = true;
+            else if (result.Outcome == SyncOutcome.PulledRemote || result.Outcome == SyncOutcome.PushedLocal || result.Outcome == SyncOutcome.InSync) CloudConflict = false;
+            return LastSync = result;
         }
 
         bool KeepDamagedFiles()

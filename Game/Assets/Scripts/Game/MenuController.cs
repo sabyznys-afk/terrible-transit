@@ -19,7 +19,7 @@ namespace TerribleTransit.Game
     /// shown and what its buttons do is MenuFlow (F02) and, in a session, SessionMenuBridge (A02); this class draws them,
     /// feeds them keyboard, gamepad and mouse, and carries out what only the game can do.
     /// </summary>
-    public sealed class MenuController : MonoBehaviour
+    public sealed partial class MenuController : MonoBehaviour
     {
         public MenuFlow Flow { get; private set; }
         public SessionMenuBridge Bridge { get; private set; }
@@ -153,6 +153,7 @@ namespace TerribleTransit.Game
             ShapeResults(false);
             ShapeHostLost();
             ShapeShift(false, false);
+            ShapeCloud();
         }
 
         /// <summary>With levels, "play alone" leads to the level page, and lines are chosen by hand only in free mode.</summary>
@@ -160,6 +161,8 @@ namespace TerribleTransit.Game
         {
             var s = _game.Settings;
             var items = new List<MenuFlow.Item>();
+            if (_game.CloudConflict) items.Add(MenuFlow.A("cloud", "menu.title.cloud", ShowCloudConflict));
+            if (_game.CanResumeShift) items.Add(MenuFlow.A("resume_lost", "menu.title.resume_lost", ResumeAlone));
             if (TitleLayout.UsesDays(_game.LevelsOn, _game.DemoMode))
             {
                 // days: Continue (day N) when there is a campaign, New game, and the level list as a second way in
@@ -556,8 +559,22 @@ namespace TerribleTransit.Game
         {
             var items = new List<MenuFlow.Item>();
             if (_game.Net.CanRejoin) items.Add(MenuFlow.A("rejoin", "menu.hostlost.rejoin", () => { if (_game.Net.Rejoin()) Bridge?.ExpectJoin(); _dirty = true; }));
+            if (_game.CanResumeShift)
+            {
+                items.Add(MenuFlow.A("resume_host", "menu.hostlost.resume_host", ResumeAsHost));
+                items.Add(MenuFlow.A("resume_alone", "menu.hostlost.resume_alone", ResumeAlone));
+            }
             items.Add(MenuFlow.Bk("leave", "menu.hostlost.leave"));
             Flow.Define(Screen.HostLost, items.ToArray());
+        }
+
+        // A08: finish the lost shift
+        void ResumeAlone() { if (_game.ResumeAlone()) StartAlone(); }
+
+        void ResumeAsHost()
+        {
+            _game.ResumeAsHost(HostAddress ?? NetPlay.LocalAddress(), HostPort > 0 ? HostPort : NetPlay.DefaultPort, _game.Settings.Name);
+            _dirty = true;
         }
 
         /// <summary>A07: the tutorial page (start or replay, skip) and the cosmetics page (one row per slot: confirm wears the next unlocked item).</summary>
@@ -748,15 +765,15 @@ namespace TerribleTransit.Game
             _depotMenu = false; _game.Depot?.Exit();
             Paused = false; ShapeShift(false, false); ShapeResults(false);
             var at = Flow.Current;
-            if (dropped) ShapeHostLost();
-            if (dropped && _game.Net.CanRejoin) Flow.ShowFromSession(Screen.HostLost);     // also after a rejoin attempt that failed
+            if (dropped) { ShapeHostLost(); ShapeTitle(); }
+            if (dropped && (_game.Net.CanRejoin || _game.CanResumeShift)) Flow.ShowFromSession(Screen.HostLost);     // also after a rejoin attempt that failed
             else if (dropped && at != Screen.ConnectionError && at != Screen.HostLost) Flow.ShowFromSession(Screen.ConnectionError);
             else if (!dropped && (at == Screen.Lobby || at == Screen.InShift)) Flow.ShowFromSession(_unattended ? Screen.InShift : Screen.Title);
             _dirty = true;
         }
 
         // the day card sounds like the level page, the new game question like the quit question (no sound ids of their own yet)
-        static Screen SoundScreen(Screen s) => s;
+        static Screen SoundScreen(Screen s) => s == Screen.CloudConflict ? Screen.ConnectionError : s;
 
         void OnScreen(Screen from, Screen to)
         {
@@ -918,6 +935,7 @@ namespace TerribleTransit.Game
             if (Open && _listening == null && Flow.Current == Screen.SettingsControls && Input.mouseScrollDelta.y != 0f) Handle(Input.mouseScrollDelta.y > 0f ? UiAction.Up : UiAction.Down);
 
             PollResults();
+            PollCloud();
 
             // alone the world waits behind a menu; a network shift never stops
             bool freeze = Open && _game.Link == null;
@@ -1226,6 +1244,7 @@ namespace TerribleTransit.Game
                 case Screen.NewGameConfirm: return "menu.title.newgame";
                 case Screen.Tutorial: return "menu.head.tutorial";
                 case Screen.Cosmetics: return "menu.head.cosmetics";
+                case Screen.CloudConflict: return "menu.head.cloud";
                 case Screen.ConnectionError: case Screen.HostLost: return "menu.head.error";
                 default: return "menu.title.settings";
             }
@@ -1248,6 +1267,7 @@ namespace TerribleTransit.Game
                 case Screen.Tutorial: return TutorialBody();
                 case Screen.Cosmetics: return CosmeticsBody();
                 case Screen.Results: return ResultsBody();
+                case Screen.CloudConflict: return CloudBody();
                 case Screen.ConnectionError: case Screen.HostLost:
                     string why = Bridge?.StatusKey != null ? T(Bridge.StatusKey) : "";
                     return why.Length > 0 ? why : _game.Net.Message;
@@ -1287,6 +1307,7 @@ namespace TerribleTransit.Game
             if (session == null || lobby == null) return "";
             var lines = new List<string>();
             if (session.IsHost) lines.Add(string.Format(T("net.hosting"), UdpTransport.EndPointOf(session.HostAddress).Address));
+            if (session.IsHost && _game.ResumePending) lines.Add(T("net.resume_pending"));
             foreach (var p in session.Players)
             {
                 var pick = lobby.Of(p.Id);

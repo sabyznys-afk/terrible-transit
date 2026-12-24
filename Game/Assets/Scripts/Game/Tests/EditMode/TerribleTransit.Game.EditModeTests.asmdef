@@ -1,8 +1,35 @@
 {
   "name": "TerribleTransit.Game.EditModeTests",
   "rootNamespace": "TerribleTransit.Game.EditModeTests",
-  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Game", "TerribleTransit.Stations", "TerribleTransit.Sim", "TerribleTransit.Levels", "TerribleTransit.Save", "TerribleTransit.Localization", "TerribleTransit.UI", "TerribleTransit.Net", "TerribleTransit.Crew", "TerribleTransit.TestSupport", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
-  "includePlatforms": [ "Editor" ], "excludePlatforms": [],
-  "allowUnsafeCode": false, "overrideReferences": true, "precompiledReferences": [ "nunit.framework.dll" ],
-  "autoReferenced": false, "defineConstraints": [ "UNITY_INCLUDE_TESTS" ], "versionDefines": [], "noEngineReferences": false
+  "references": [
+    "TerribleTransit.Contracts",
+    "TerribleTransit.Game",
+    "TerribleTransit.Stations",
+    "TerribleTransit.Sim",
+    "TerribleTransit.Levels",
+    "TerribleTransit.Save",
+    "TerribleTransit.Localization",
+    "TerribleTransit.UI",
+    "TerribleTransit.Net",
+    "TerribleTransit.Crew",
+    "TerribleTransit.TestSupport",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "TerribleTransit.Recovery"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

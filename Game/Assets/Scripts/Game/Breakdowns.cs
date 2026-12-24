@@ -36,6 +36,9 @@ namespace TerribleTransit.Game
             }
         }
 
+        /// <summary>A08: a resumed shift starts here; breakdowns planned before it are not repeated (their wear is in the checkpoint).</summary>
+        public void SkipTo(float distanceM) { while (_next < _at.Length && distanceM >= _at[_next]) _next++; }
+
         /// <summary>Call every host physics step. accelZ is the forward acceleration (negative when braking).</summary>
         public void Tick(float dt, float distanceM, float accelZ, bool scraping, int side, DoorState door)
         {

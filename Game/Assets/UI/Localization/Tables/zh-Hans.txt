@@ -970,3 +970,25 @@ menu.crew.remove = 移除玩家
 menu.crew.kick = 移除 {0}
 menu.crew.votekick = 投票移除 {0}
 net.vote_progress = 移除 {0} 的投票：{1}/{2}
+# I02
+platform.presence.menu = 在菜单中
+platform.presence.shift = 正在出车
+platform.timeline.shift_done = 班次结束
+# E07
+menu.head.cloud = 两家不同的公司
+menu.cloud.body = 本机和云端自上次一致后都有改动。请选择保留哪一家公司。另一家会作为备份文件保存。
+menu.cloud.this_pc = 本机
+menu.cloud.in_cloud = 云端
+menu.cloud.side = {0}：已通过天数 {1} · 现金 {2} · 等级 {3} · 班次 {4}
+menu.cloud.later = 以后再决定
+menu.cloud.keep_local = 保留本机的
+menu.cloud.keep_remote = 保留云端的
+menu.cloud.failed = 操作失败。数据没有丢失，请稍后再试。
+menu.title.cloud = 云存档：选择公司
+# A08
+menu.hostlost.resume_host = 作为新房主完成班次
+menu.hostlost.resume_alone = 独自完成班次
+menu.title.resume_lost = 完成中断的班次
+net.resume_pending = 开始后，中断的班次将继续。
+hud.resumed = 班次从最后一个检查点继续。
+hud.resume_failed = 无法恢复中断的班次；这是一个新班次。

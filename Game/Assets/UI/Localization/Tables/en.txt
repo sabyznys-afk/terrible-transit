@@ -976,3 +976,25 @@ menu.crew.remove = Remove a player
 menu.crew.kick = Remove {0}
 menu.crew.votekick = Vote to remove {0}
 net.vote_progress = Vote to remove {0}: {1}/{2}
+# I02
+platform.presence.menu = In the menus
+platform.presence.shift = Driving a shift
+platform.timeline.shift_done = Shift finished
+# E07
+menu.head.cloud = Two different companies
+menu.cloud.body = This PC and the cloud have both changed since they were last the same. Choose which company to keep. The other one is kept as a backup file.
+menu.cloud.this_pc = This PC
+menu.cloud.in_cloud = Cloud
+menu.cloud.side = {0}: days passed {1} · cash {2} · rank {3} · shifts {4}
+menu.cloud.later = Decide later
+menu.cloud.keep_local = Keep this PC's
+menu.cloud.keep_remote = Keep the cloud's
+menu.cloud.failed = That did not work. Nothing was lost; try again later.
+menu.title.cloud = Cloud save: choose a company
+# A08
+menu.hostlost.resume_host = Finish the shift as the new host
+menu.hostlost.resume_alone = Finish the shift alone
+menu.title.resume_lost = Finish the lost shift
+net.resume_pending = The lost shift goes on when you press start.
+hud.resumed = The shift goes on from its last checkpoint.
+hud.resume_failed = The lost shift could not be restored; this is a new one.
