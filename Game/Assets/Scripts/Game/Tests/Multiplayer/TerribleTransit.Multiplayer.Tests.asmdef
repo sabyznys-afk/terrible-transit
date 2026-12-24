@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Multiplayer.Tests",
+  "rootNamespace": "TerribleTransit.Multiplayer.Tests",
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Net", "TerribleTransit.Game", "TerribleTransit.Recovery", "TerribleTransit.Passengers", "TerribleTransit.Stations", "TerribleTransit.Crew", "TerribleTransit.Sim", "TerribleTransit.Economy", "TerribleTransit.Save", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "includePlatforms": [ "Editor" ], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": true, "precompiledReferences": [ "nunit.framework.dll" ],
+  "autoReferenced": false, "defineConstraints": [ "UNITY_INCLUDE_TESTS" ], "versionDefines": [], "noEngineReferences": false
+}

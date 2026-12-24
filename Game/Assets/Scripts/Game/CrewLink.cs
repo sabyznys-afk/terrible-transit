@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TerribleTransit.Contracts;
 using TerribleTransit.Net;
+using TerribleTransit.Recovery;
 using TerribleTransit.Stations;
 using UnityEngine;
 
@@ -28,6 +29,9 @@ namespace TerribleTransit.Game
         }
 
         readonly ISessionService _session; readonly DemoGame _game;
+        readonly StateEpoch _epoch;
+        /// <summary>In-shift messages refused because they belonged to an earlier shift or leg.</summary>
+        public int StaleRejected => _epoch.Rejected;
         readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         readonly Dictionary<ulong, RemoteDriver> _drivers = new Dictionary<ulong, RemoteDriver>();
         readonly Dictionary<ulong, float> _walkAge = new Dictionary<ulong, float>();
@@ -43,7 +47,9 @@ namespace TerribleTransit.Game
 
         public CrewLink(ISessionService session, DemoGame game)
         {
-            _session = session ?? throw new ArgumentNullException(nameof(session)); _game = game;
+            // A17: everything on this link carries the state epoch; the host starts a new one with every shift
+            var stamped = new EpochSession(session); _epoch = stamped.Epoch; _session = session = stamped; _game = game;
+            if (session.IsHost) _epoch.Advance();
             if (session.IsHost)
             {
                 _subscriptions.Add(session.Subscribe(NetMessageKind.StationOperate, OnCommand));
@@ -71,7 +77,7 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Host: the bus was replaced (a level's next leg); remote drivers are wired to the new wheel on their next input.</summary>
-        public void ForgetDrivers() => _drivers.Clear();
+        public void ForgetDrivers() { _drivers.Clear(); _epoch.Advance(); }
 
         /// <summary>Client: ask the host for something.</summary>
         public void Send(CrewCommand command, StationId station = StationId.Driver) =>
@@ -187,6 +193,7 @@ namespace TerribleTransit.Game
         /// <summary>Call once per frame.</summary>
         public void Tick(float dt, IInputService localInput)
         {
+            if (_session.State == SessionState.Lobby) return;      // the shift is over: nothing of it goes into the lobby
             if (IsHost)
             {
                 // newcomers climb aboard while the bus stands (F-020), or after BoardWaitSeconds if it never does (nobody at the wheel);
