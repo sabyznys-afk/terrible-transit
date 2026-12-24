@@ -104,6 +104,10 @@ namespace TerribleTransit.Game
         public int Missed { get; private set; }
         public int DockedStop { get; private set; } = -1;
         public bool Boarding => _pending.Count > 0;
+        /// <summary>Admitted at the docked stop and not through the door yet. They belong to that stop until they are aboard.</summary>
+        public IReadOnlyList<PassengerAgent> Pending => _pending;
+        /// <summary>A16: every move of every passenger, so that none is lost or counted twice.</summary>
+        public BoardingLog Boardings { get; } = new BoardingLog();
         /// <summary>Passenger id of the first unresolved fare dispute, or -1.</summary>
         public int OpenDispute { get { foreach (var t in Conductor.Queue) if (t.Dispute == DisputeState.Open) return t.PassengerId; return -1; } }
         public bool Served(int stop) => _done[stop];
@@ -127,6 +131,7 @@ namespace TerribleTransit.Game
             _rng = new DeterministicRng(seed);
             Sim = new PassengerSimulation(Bodies, seed);
             Sim.SetLayout(seats, prioritySeats, capacity);
+            Sim.Alighted += id => Boardings.Move(id, Berth.Alighted, -1);
             Sim.Escalated += (id, act) =>
             {
                 if (act == EscalationAction.LeaveEarly) LeftAngry++;
@@ -147,6 +152,7 @@ namespace TerribleTransit.Game
                 {
                     string arch = ids[Math.Min(ids.Count - 1, (int)(_rng.NextFloat() * ids.Count))];
                     _waiting[s].Add(new PassengerAgent(next, arch, Card(arch, next)));
+                    Boardings.Move(next, Berth.Waiting, s);
                     next++;
                 }
             }
@@ -171,6 +177,7 @@ namespace TerribleTransit.Game
             {
                 string arch = ids[Math.Min(ids.Count - 1, (int)(rng.NextFloat() * ids.Count))];
                 _waiting[stop].Add(new PassengerAgent(_nextId, arch, Card(arch, _nextId)));
+                Boardings.Move(_nextId, Berth.Waiting, stop);
                 _nextId++;
             }
             return count;
@@ -380,6 +387,7 @@ namespace TerribleTransit.Game
             }
             if (DockedStop >= 0 && docked != DockedStop)
             {
+                foreach (var a in _pending) Boardings.Move(a.Id, Berth.Waiting, DockedStop);
                 _waiting[DockedStop].AddRange(_pending);   // drove off while they were still outside
                 _pending.Clear();
             }
@@ -443,6 +451,7 @@ namespace TerribleTransit.Game
         void Board(PassengerAgent a)
         {
             if (!Sim.Add(a).IsOk) return;
+            Boardings.Move(a.Id, Berth.Aboard, -1);
             if (_rng.NextFloat() < LuggageChance) Roof.Load(new Luggage { Id = a.Id, MassKg = 8f + 12f * _rng.NextFloat(), HeightM = 0.3f + 0.4f * _rng.NextFloat() });
             bool disputes = _rng.NextFloat() < DisputeChance;
             Conductor.Enqueue(new FareTicket { PassengerId = a.Id, Fare = Fare, Disputes = disputes, HasPass = !disputes && _rng.NextFloat() < PassChance });
@@ -468,7 +477,9 @@ namespace TerribleTransit.Game
             var run = flow.RunQueue(queue, Math.Max(0, MaxAboard - Aboard), AutoEfficiency, AutoEfficiency, true, _priority, _rng);
             if (!run.IsOk || run.Value.Boarded == 0) return;
             _waiting[stop].Clear();
-            foreach (var a in queue) if (a.BoardIndex >= 0) _pending.Add(a); else _waiting[stop].Add(a);
+            foreach (var a in queue)
+                if (a.BoardIndex >= 0) { _pending.Add(a); Boardings.Move(a.Id, Berth.Boarding, stop); }
+                else _waiting[stop].Add(a);
             _boardTimer = 0f;
         }
     }

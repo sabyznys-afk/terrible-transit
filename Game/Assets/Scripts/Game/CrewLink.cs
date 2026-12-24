@@ -131,6 +131,7 @@ namespace TerribleTransit.Game
             float throttle = r.F32(), brake = r.F32(), steer = r.F32(), moveX = r.F32(), moveZ = r.F32(); byte climb = r.U8();
             if (!r.Ok || !r.AtEnd) return;
             _walkAge[from.Value] = 0f;
+            if (_seats.Heard(from) && _seats.TryTakeBack(from, out var back)) _game.TakeStationFor(from, back);
             _game.WalkWishFor(from, new TerribleTransit.Crew.CrewInput { MoveX = DriverInputAdapter.Sanitize(moveX), MoveZ = DriverInputAdapter.Sanitize(moveZ), Climb = climb != 0 });
             if (!_drivers.TryGetValue(from.Value, out var d))
             {
@@ -144,12 +145,13 @@ namespace TerribleTransit.Game
         const float BoardWaitSeconds = 6f;
         readonly Dictionary<ulong, float> _boardWait = new Dictionary<ulong, float>();
 
-        // the station of somebody whose link was lost; they get it back on return if nobody took it meanwhile
-        readonly Dictionary<ulong, StationId> _keptStation = new Dictionary<ulong, StationId>();
+        // the station of somebody whose link was lost or went silent; they get it back on return if nobody took it meanwhile
+        readonly SeatKeeper _seats = new SeatKeeper();
+        readonly List<PlayerId> _wentSilent = new List<PlayerId>();
 
         void OnPlayerLeft(PlayerId player, LeaveReason reason)
         {
-            if ((reason == LeaveReason.Timeout || reason == LeaveReason.TransportError) && _game.StationOf(player) is StationId held) _keptStation[player.Value] = held;
+            _seats.Left(player, reason, _game.StationOf(player));
             _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
             _game.RemoveCrew(player);
             _drivers.Remove(player.Value); _walkAge.Remove(player.Value); _boardWait.Remove(player.Value);
@@ -204,8 +206,11 @@ namespace TerribleTransit.Game
                     _boardWait.TryGetValue(p.Id.Value, out float waited); waited += dt; _boardWait[p.Id.Value] = waited;
                     if (!_game.Doors.BusStopped && waited <= BoardWaitSeconds) continue;
                     _game.AddCrew(p.Id);
-                    if (_game.Roster.Has(p.Id) && _keptStation.TryGetValue(p.Id.Value, out var kept)) { _game.TakeStationFor(p.Id, kept); _keptStation.Remove(p.Id.Value); }
+                    if (_game.Roster.Has(p.Id) && _seats.TryTakeBack(p.Id, out var kept)) _game.TakeStationFor(p.Id, kept);
                 }
+                _wentSilent.Clear(); _seats.Tick(dt, _wentSilent);
+                foreach (var quiet in _wentSilent)
+                    if (_game.StationOf(quiet) is StationId held) { _seats.Keep(quiet, held); _game.TakeStationFor(quiet, null); }
                 _silent.Clear();
                 foreach (var key in _walkAge.Keys) _silent.Add(key);
                 foreach (var key in _silent)

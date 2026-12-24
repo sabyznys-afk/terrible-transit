@@ -69,6 +69,7 @@ namespace TerribleTransit.Game
             NextStopDistance = NextStop >= 0 ? shift.StopDistance(NextStop) - busDistance : 0f;
             Passengers.Clear();
             foreach (var a in shift.Sim.Agents) if (a.State != PassengerState.Alighted) Passengers.Add(Sight(a, -1));
+            foreach (var a in shift.Pending) Passengers.Add(Sight(a, shift.DockedStop));      // A16: still outside, on the way through the door
             for (int s = 0; s < shift.StopCount; s++)
                 foreach (var a in shift.Waiting(s)) Passengers.Add(Sight(a, s));
         }
