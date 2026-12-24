@@ -16,7 +16,7 @@ def project(name, sources, dlls, projrefs):
 <NoWarn>CS0618;CS0649;CS0414;CS1701;CS1702;MSB3277</NoWarn></PropertyGroup><ItemGroup>{items}{refs}{prj}</ItemGroup></Project>"""
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--refs", required=True); ap.add_argument("--out"); ap.add_argument("--run-tests", action="store_true", help="also run EditMode test assemblies under plain dotnet; tests that need the engine are counted as NEEDS-UNITY"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--refs", required=True); ap.add_argument("--out"); ap.add_argument("--run-tests", action="store_true", help="also run EditMode test assemblies under plain dotnet; tests that need the engine are counted as NEEDS-UNITY"); ap.add_argument("--only", default="", help="run only the test assemblies whose name contains this"); a = ap.parse_args()
     out = pathlib.Path(a.out or ROOT / ".typecheck").resolve(); out.mkdir(parents=True, exist_ok=True)  # inside the repo: tests search upwards for the repo root
     dlls = {d.name: d.resolve() for d in pathlib.Path(a.refs).rglob("*.dll") if not d.name.startswith("TerribleTransit") and not d.name.startswith("Assembly-CSharp")}
     if "UnityEditor.dll" not in dlls: print("UnityEditor.dll not found under --refs"); return 1
@@ -48,12 +48,12 @@ def main():
     for e in errs[:80]: print(e.replace(str(ROOT) + "/", ""))
     print(f"unity_typecheck: {len(names)} assemblies, {len(errs)} errors")
     if r.returncode or errs: return 1
-    return run_tests(out, defs, sources, engine, dlls) if a.run_tests else 0
+    return run_tests(out, defs, sources, engine, dlls, a.only) if a.run_tests else 0
 
 NEEDS_UNITY = ("ECall methods must be packaged", "MissingMethodException: Default constructor not found for type UnityEngine", "UnityEngine.UnityException", "The type initializer for 'UnityEngine", "SecurityException", "InternalEditorUtility", "get_dataPath_Injected", "No log scope is available",
                'Expected: not String containing "\\u0001"')  # last one: ICU ignores control characters in .NET 8, Unity\'s Mono does not
 
-def run_tests(out, defs, sources, engine, dlls):
+def run_tests(out, defs, sources, engine, dlls, only):
     """EditMode assemblies (includePlatforms Editor) run against the DLLs built above. Unity is absent, so engine calls throw."""
     import xml.etree.ElementTree as ET
     def closure(n, seen):
@@ -62,7 +62,7 @@ def run_tests(out, defs, sources, engine, dlls):
         return seen
     total = dict(passed=0, failed=0, needs_unity=0, skipped=0); bad = []
     for n, (p, d) in defs.items():
-        if "Tests" not in n or d.get("includePlatforms") != ["Editor"] or not sources[n]: continue
+        if "Tests" not in n or d.get("includePlatforms") != ["Editor"] or not sources[n] or only not in n: continue
         deps = closure(n, set()); w = out / "run" / n; w.mkdir(parents=True, exist_ok=True)
         built = [next((out / x / "bin").rglob(f"{x}.dll")) for x in deps]
         refs = "".join(f'<Reference Include="{f.stem}"><HintPath>{f}</HintPath><Private>true</Private></Reference>' for f in built + [x for x in engine])
