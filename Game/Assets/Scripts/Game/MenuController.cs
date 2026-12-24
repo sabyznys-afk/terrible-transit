@@ -511,7 +511,7 @@ namespace TerribleTransit.Game
 
         void ShapeResults(bool networked)
         {
-            if (networked) { Flow.Define(Screen.Results, _resultsDefaults.ToArray()); return; }
+            if (networked) { Flow.Define(Screen.Results, MenuFlow.NetworkResults(_resultsDefaults, _game.Net.Session?.IsHost ?? true).ToArray()); return; }
             var run = _game.Run;
             bool passed = run != null && run.Status == LevelStatus.Passed;
             bool contract = _game.ActiveContract != null;

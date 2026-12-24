@@ -439,7 +439,7 @@ namespace TerribleTransit.Game
             if (Payout.FreeModeJustUnlocked) lines.Add(_loc.T("level.result.free"));
             if (DemoMode && passed && Progress.PassedCount >= LevelCount) lines.Add(_loc.T("level.result.demo_done"));
             if (hud.Extra.Length > 0) lines.Add(hud.Extra);
-            if (Link != null) lines.Add(_loc.T("level.result.menu"));       // alone the results page opens by itself
+            if (Link != null) lines.Add(_loc.T("level.result.end_host"));   // alone the results page opens by itself
             hud.LevelTitle = contract != null ? _loc.T(passed ? "contract.result.passed" : "contract.result.failed")
                 : string.Format(_loc.T(passed ? "level.result.passed" : "level.result.failed"), level);
             hud.LevelResult = string.Join("\n", lines);

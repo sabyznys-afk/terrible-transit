@@ -102,6 +102,18 @@ namespace TerribleTransit.UI.Tests
             r.Host.Press(UiAction.Confirm); r.Pump(); Assert.AreEqual(SessionState.Lobby, r.Host.Svc.State); Assert.AreEqual(Screen.Lobby, r.Host.Menu.Current); Assert.AreEqual(Screen.Lobby, c.Menu.Current);
         }
 
+        // a client cannot leave Results by itself, so "play again" would be a dead button; its first item must also be harmless,
+        // or the Enter pressed by habit would leave the session
+        [Test] public void A_Clients_Results_Page_Says_It_Waits_And_Its_First_Item_Does_Nothing()
+        {
+            var defaults = new MenuFlow().ItemsOf(Screen.Results);
+            CollectionAssert.AreEqual(new[] { "again", "title" }, System.Linq.Enumerable.Select(MenuFlow.NetworkResults(defaults, true), i => i.Id));
+            var client = new List<MenuFlow.Item>(MenuFlow.NetworkResults(defaults, false));
+            CollectionAssert.AreEqual(new[] { "waiting", "title" }, System.Linq.Enumerable.Select(client, i => i.Id));
+            Assert.AreEqual("menu.results.wait_host", client[0].LabelKey);
+            Assert.IsNull(client[0].Do); Assert.IsNull(client[0].Goto); Assert.IsFalse(client[0].Back);
+        }
+
         [Test] public void Leaving_From_Any_State_Returns_To_Title()
         {
             // Lobby

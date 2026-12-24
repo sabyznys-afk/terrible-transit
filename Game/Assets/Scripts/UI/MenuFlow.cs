@@ -23,6 +23,16 @@ namespace TerribleTransit.UI
         readonly Dictionary<Screen, List<Item>> _screens = new Dictionary<Screen, List<Item>>(); readonly Stack<Screen> _stack = new Stack<Screen>();
         UiNavigator _nav; public Screen Current { get; private set; }
         public int ReadyToggles { get; private set; } public bool QuitRequested { get; private set; } public string SelectedRoute { get; private set; } = "route.a";
+        /// <summary>
+        /// The results page of an online shift. Only the host can bring everybody back to the lobby, so a client gets a line that
+        /// says so in place of "play again" (first and doing nothing: an Enter pressed by habit must not leave the session).
+        /// </summary>
+        public static IEnumerable<Item> NetworkResults(IReadOnlyList<Item> defaults, bool host)
+        {
+            foreach (var item in defaults)
+                yield return host || item.Id != "again" ? item : new Item { Id = "waiting", LabelKey = "menu.results.wait_host" };
+        }
+
         public UiNavigator Navigator => _nav; public IReadOnlyList<Item> ItemsOf(Screen s) => _screens[s];
 
         public MenuFlow()

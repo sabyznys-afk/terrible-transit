@@ -276,7 +276,7 @@ namespace TerribleTransit.Game
             lines.Add(string.Format(_loc.T("game.result.cash"), v.CashEarned));
             if (v.Unlocked) lines.Add(string.Format(_loc.T("level.result.unlocked"), v.LevelNumber + 1));
             if (v.FreeUnlocked) lines.Add(_loc.T("level.result.free"));
-            lines.Add(_loc.T("level.result.menu"));
+            lines.Add(_loc.T("level.result.wait_host"));
             hud.LevelTitle = string.Format(_loc.T(passed ? "level.result.passed" : "level.result.failed"), v.LevelNumber);
             hud.LevelResult = string.Join("\n", lines);
         }
