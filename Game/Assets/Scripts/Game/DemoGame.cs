@@ -948,6 +948,7 @@ namespace TerribleTransit.Game
         void Update()
         {
             UpdateCursor();
+            TickPlatform();
             UpdateCaptions();
             SyncActionAudio();
             ApplyGearbox();

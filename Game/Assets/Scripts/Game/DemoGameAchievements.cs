@@ -1,7 +1,6 @@
 using System.Globalization;
 using TerribleTransit.Achievements;
 using TerribleTransit.Contracts;
-using TerribleTransit.Contracts.Reference;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -9,7 +8,7 @@ namespace TerribleTransit.Game
     /// <summary>
     /// E08 wiring (host and offline only; a client never books a shift). A finished shift or a passed level reports the facts the game
     /// really has to the achievement service; every fact without a source here stays unset and so satisfies no clause (see DR-0011).
-    /// The platform behind the service is the in-memory reference platform until the Steam wrapper (I02) exists, so nothing reaches
+    /// The platform behind the service is <see cref="Platform"/> (I02). No Steam adapter is in this repository, so nothing reaches
     /// Steam yet; the local progress string in the company save is the record. All thresholds and the 50 definitions are PROVISIONAL.
     /// </summary>
     public sealed partial class DemoGame
@@ -26,7 +25,6 @@ namespace TerribleTransit.Game
         int _eventsThisShift;
         bool _rejoinedThisShift;
 
-        MockPlatform _achievementPlatform;
         bool _achievementsUnreadable, _achievementStatsUnreadable;
         int _shiftsCompleted;
 
@@ -42,14 +40,14 @@ namespace TerribleTransit.Game
 
         void LoadAchievements()
         {
-            _achievementPlatform = new MockPlatform(); _achievementPlatform.Initialize();
+            ForgetPlatform();
             _achievementsUnreadable = _achievementStatsUnreadable = false; _shiftsCompleted = 0;
             var progress = new AchievementProgress();
             string text = Storage.Get(AchievementsField), stats = Storage.Get(AchievementStatsField);
             if (text != null && !AchievementProgress.TryParse(text, out progress)) { progress = new AchievementProgress(); _achievementsUnreadable = true; }
             if (stats != null && !TryParseStats(stats, out _shiftsCompleted)) { _shiftsCompleted = 0; _achievementStatsUnreadable = true; }
             if (Achievements != null) Achievements.Unlocked -= OnAchievementUnlocked;
-            Achievements = new AchievementService(_achievementPlatform, progress);
+            Achievements = new AchievementService(Platform, progress);
             Achievements.Unlocked += OnAchievementUnlocked;
             Achievements.SyncWithPlatform();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), ExtraAchievementFactsArg) >= 0) ExtraAchievementFacts = true;

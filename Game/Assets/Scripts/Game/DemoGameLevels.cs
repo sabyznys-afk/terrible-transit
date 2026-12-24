@@ -342,7 +342,7 @@ namespace TerribleTransit.Game
             FinishLevel();
         }
 
-        void OnApplicationQuit() => AbandonLevel();
+        void OnApplicationQuit() { AbandonLevel(); _platform?.Shutdown(); }
 
         void FinishLevel()
         {

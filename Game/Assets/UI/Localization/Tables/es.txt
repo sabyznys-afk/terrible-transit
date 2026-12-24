@@ -965,3 +965,7 @@ menu.settings.manual_gearbox = Caja de cambios manual
 hud.gear = Marcha {0}
 hud.gear.neutral = Marcha: punto muerto
 hud.gear.stalled = Motor calado
+# I02
+platform.presence.menu = En los menús
+platform.presence.shift = De turno
+platform.timeline.shift_done = Turno terminado

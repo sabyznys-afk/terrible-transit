@@ -971,3 +971,7 @@ menu.settings.manual_gearbox = Manuální převodovka
 hud.gear = Stupeň {0}
 hud.gear.neutral = Stupeň: neutrál
 hud.gear.stalled = Motor zhasl
+# I02
+platform.presence.menu = V nabídkách
+platform.presence.shift = Na směně
+platform.timeline.shift_done = Směna dokončena

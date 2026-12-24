@@ -971,3 +971,7 @@ menu.settings.manual_gearbox = Manual gearbox
 hud.gear = Gear {0}
 hud.gear.neutral = Gear: neutral
 hud.gear.stalled = Engine stalled
+# I02
+platform.presence.menu = In the menus
+platform.presence.shift = Driving a shift
+platform.timeline.shift_done = Shift finished

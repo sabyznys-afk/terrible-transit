@@ -965,3 +965,7 @@ menu.settings.manual_gearbox = Механическая коробка пере�
 hud.gear = Передача {0}
 hud.gear.neutral = Передача: нейтраль
 hud.gear.stalled = Двигатель заглох
+# I02
+platform.presence.menu = В меню
+platform.presence.shift = На смене
+platform.timeline.shift_done = Смена окончена

@@ -965,3 +965,7 @@ menu.settings.manual_gearbox = 手动变速箱
 hud.gear = 挡位 {0}
 hud.gear.neutral = 挡位：空挡
 hud.gear.stalled = 发动机熄火
+# I02
+platform.presence.menu = 在菜单中
+platform.presence.shift = 正在出车
+platform.timeline.shift_done = 班次结束

@@ -965,3 +965,7 @@ menu.settings.manual_gearbox = Manuelles Getriebe
 hud.gear = Gang {0}
 hud.gear.neutral = Gang: Leerlauf
 hud.gear.stalled = Motor abgewürgt
+# I02
+platform.presence.menu = In den Menüs
+platform.presence.shift = Auf Schicht
+platform.timeline.shift_done = Schicht beendet
