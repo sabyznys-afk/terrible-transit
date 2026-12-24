@@ -12,7 +12,7 @@ namespace TerribleTransit.UI.Runtime
     {
         public Canvas Canvas { get; private set; }
         public NeedsBoardModel Model { get; private set; }
-        Func<string, string> _t; int _seen = -1;
+        Func<string, string> _t; int _seen = -1; ColorVisionMode _seenVision;
         Text _title, _empty, _more; readonly Text[] _main = new Text[NeedsBoardModel.MaxRows], _sub = new Text[NeedsBoardModel.MaxRows];
 
         public static NeedsBoardView Create(Func<string, string> translate, Transform parent = null, bool overlay = true)
@@ -34,14 +34,14 @@ namespace TerribleTransit.UI.Runtime
         /// <summary>Call after Model.Update(...) (or every frame; it only redraws when the model changed).</summary>
         public void Refresh()
         {
-            if (_seen == Model.Version) return; _seen = Model.Version;
+            if (_seen == Model.Version && _seenVision == ColorVisionPalette.Mode) return; _seen = Model.Version; _seenVision = ColorVisionPalette.Mode;
             _empty.gameObject.SetActive(Model.IsEmpty); if (Model.IsEmpty) _empty.text = _t("hud.needs.empty");
             for (int i = 0; i < NeedsBoardModel.MaxRows; i++)
             {
                 bool on = i < Model.Rows.Count; _main[i].gameObject.SetActive(on); _sub[i].gameObject.SetActive(on);
                 if (!on) continue;
                 var r = Model.Rows[i];
-                _main[i].text = string.Format(_t("hud.needs.row"), r.PassengerId, _t(r.NeedLabelKey));
+                _main[i].text = (r.Urgency == NeedsUrgency.High && ColorVisionPalette.WantsNonColourCues ? ColorVisionPalette.UrgentMark : "") + string.Format(_t("hud.needs.row"), r.PassengerId, _t(r.NeedLabelKey));   // F05: urgent is not colour alone in a colour-blind mode
                 _main[i].color = HudUi.Tok(r.ForMyStation ? UiTokens.Accent : r.Urgency == NeedsUrgency.High ? UiTokens.Danger : UiTokens.Text);
                 _sub[i].text = string.Format(_t("hud.needs.helper"), _t(r.HelperRoleKey));
             }

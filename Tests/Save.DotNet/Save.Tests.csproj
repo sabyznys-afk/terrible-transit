@@ -12,7 +12,7 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="Shared/*.cs" />
-    <Compile Include="../../Game/Assets/Scripts/Save/CompanySaveStore.cs;../../Game/Assets/Scripts/Save/SaveFormat.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Save/CompanySaveStore.cs;../../Game/Assets/Scripts/Save/SaveFormat.cs;../../Game/Assets/Scripts/Save/SaveConflict.cs" />
     <Compile Include="../../Game/Assets/Scripts/Save/Tests/EditMode/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
     <!-- CompanyFieldsTests: the parsers of the fields inside a company save -->

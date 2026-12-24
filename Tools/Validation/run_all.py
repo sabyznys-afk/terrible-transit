@@ -19,6 +19,8 @@ run("hardcoded-text-lint", [sys.executable, str(R/"Tools/Validation/check_hardco
 run("economy-sim-smoke", [sys.executable, str(R/"Tools/Simulation/economy_sim.py"), "--help"])
 run("asset-naming-selftest", [sys.executable, str(V/"check_asset_naming.py"), "--self-test"])
 run("asset-naming-lint", [sys.executable, str(V/"check_asset_naming.py")])
+run("achievement-facts-selftest", [sys.executable, str(V/"check_achievement_facts.py"), "--self-test"])  # E08
+run("achievement-facts", [sys.executable, str(V/"check_achievement_facts.py"), "--quiet"])  # E08: a new fact without a producer fails
 run("economy-gate-selftest", [sys.executable, str(R/"Tools/Simulation/economy_gate_test.py")])
 run("economy-gate", [sys.executable, str(R/"Tools/Simulation/economy_sim.py"), "--gate", "--seed", "1"])  # E01, balance data DR-0007 (provisional)
 run("throughput-calibration-selftest", [sys.executable, str(V/"calibrate_throughput.py"), "--self-test"])
@@ -48,7 +50,8 @@ for n, a in (("save-fixtures-selftest", ["check_save_fixtures.py", "--self-test"
              ("accessibility-static-selftest", ["check_accessibility_static.py", "--self-test"]), ("accessibility-static", ["check_accessibility_static.py"]),  # F05 (flash scan + caption/controls table parity)
              ("b08-soak-report-selftest", ["check_b08_soak_report.py", "--self-test"]),  # B08 (the report itself needs Unity: exit 2 = not run, not a pass)
              ("audio-coverage-selftest", ["audio_coverage.py", "--self-test"]), ("audio-coverage", ["audio_coverage.py", "--check-catalogue"]),
-             ("station-hud-selftest", ["check_station_hud.py", "--self-test"]), ("station-hud", ["check_station_hud.py"]),  # F03 (static legibility only; needs the visual review)
+             ("station-hud-selftest", ["check_station_hud.py", "--self-test"]), ("station-hud", ["check_station_hud.py"]),
+             ("station-matrix-selftest", ["check_station_matrix.py", "--self-test"]), ("station-matrix", ["check_station_matrix.py"]),  # C05 (code table vs docs table drift)  # F03 (static legibility only; needs the visual review)
              ("vfx-coverage-selftest", ["vfx_coverage.py", "--self-test"]), ("vfx-coverage", ["vfx_coverage.py", "--require-strings", "--require-prefabs"]),  # G08/G02/E04 (data and committed prefabs; their looks need Unity)
              ("cosmetics-selftest", ["check_cosmetics.py", "--self-test"]), ("cosmetics-validate", ["check_cosmetics.py"])):  # G09  # H02/H04
     run(n, [sys.executable, str(V/a[0])] + a[1:])
@@ -66,5 +69,9 @@ for n, proj in (("save-dotnet", "Tests/Save.DotNet/Save.Tests.csproj"), ("achiev
     if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"], limit=900)
     else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
 run("asset-budget", [sys.executable, str(V/"asset_budget.py")])  # G04: bus triangle, material and size budgets
+for n, a in (("asset-licence-selftest", ["check_asset_licence_log.py", "--self-test"]), ("asset-licence-log", ["check_asset_licence_log.py"]),  # G13: coverage lint, NOT legal review
+             ("j13-soak-selftest", ["check_j13_soak_log.py", "--self-test"]), ("rc-report-selftest", ["rc_report.py", "--self-test"]),
+             ("crew-rig-selftest", ["check_crew_rig.py", "--self-test"]), ("crew-rig", ["check_crew_rig.py"])):  # J13 (the real soak log needs a player run), J07/J08
+    run(n, [sys.executable, str(V/a[0])] + a[1:])
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")
 sys.exit(0 if all(ok is not False for _, ok, _ in res) else 1)

@@ -9,7 +9,7 @@
   <ItemGroup>
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
-    <Compile Include="../../Game/Assets/Scripts/UI/Hud/*.cs;../../Game/Assets/Scripts/UI/UiFramework.cs;../../Game/Assets/Scripts/UI/Tests/EditMode/HudTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/UI/Hud/*.cs;../../Game/Assets/Scripts/UI/UiFramework.cs;../../Game/Assets/Scripts/UI/Tests/EditMode/HudTests.cs;../../Game/Assets/Scripts/UI/ColorVisionPalette.cs;../../Game/Assets/Scripts/UI/Tests/EditMode/ColorVisionPaletteTests.cs" />
     <Compile Include="../../Game/Assets/UI/Localization/StringTable.cs;../../Game/Assets/UI/Localization/Tests/EditMode/EnglishTableTests.cs" />
   </ItemGroup>
   <ItemGroup>

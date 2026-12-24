@@ -77,14 +77,14 @@ namespace TerribleTransit.Stations
     public sealed class DriverLogic
     {
         public const float MaxSpeedMps = 50f;
-        float _speeding; public int SpeedingSeconds10 => (int)Math.Round(_speeding * 10f);   // tenths of seconds above the limit while manned
+        float _speeding; public int SpeedingSeconds10 => (int)Math.Min(int.MaxValue / 2, Math.Round(_speeding * 10f));   // tenths of seconds above the limit while manned
         public DriverOutput Compute(DriverInput i, float speedLimitMps, float efficiency, float dt = 0f)
         {
             float lim = Num.Clamp(speedLimitMps, 0f, MaxSpeedMps), eff = Num.Clamp(efficiency, 0f, 1f);
             if (eff >= 0.999f)
             {
                 float t = Num.Clamp01(i.Throttle) * MaxSpeedMps * (1f - Num.Clamp01(i.Brake));
-                if (t > lim && dt > 0f) _speeding += dt;
+                if (t > lim && dt > 0f) _speeding = Math.Min(1e8f, _speeding + dt);
                 return new DriverOutput { TargetSpeedMps = Math.Min(MaxSpeedMps, t), Steer = float.IsNaN(i.Steer) ? 0f : Num.Clamp(i.Steer, -1f, 1f) };
             }
             return new DriverOutput { TargetSpeedMps = lim * eff, Steer = 0f };      // Clunky Auto: follows the route, no player steering
@@ -192,7 +192,7 @@ namespace TerribleTransit.Stations
         {
             if (!(dt > 0f)) return; var tn = StationTuning.Active; float sp = Num.Clamp(speedMps, 0f, 50f), th = Num.Clamp01(throttle01), hl = Num.Clamp01(heatLoad01);
             Heat = Num.Clamp(Heat + dt * (hl * tn.HeatPerLoad + sp * tn.HeatPerMps - tn.HeatPassiveCool - (efficiency >= 0.999f ? tn.HeatMannedCool : 0f) + extraHeatPerSec), 20f, HeatMax);
-            Fuel = Math.Max(0f, Fuel - dt * (tn.FuelIdleBurnPerSec + th * tn.FuelThrottleBurnPerSec)); TyreHealth = Math.Max(0f, TyreHealth - dt * sp / 1000f * tn.TyreWearPerKm);
+            Fuel = Math.Max(0f, Fuel - dt * (tn.FuelIdleBurnPerSec + th * tn.FuelThrottleBurnPerSec)); TyreHealth = sp > 0f ? Math.Max(0f, TyreHealth - dt * sp / 1000f * tn.TyreWearPerKm) : TyreHealth;
             if (th > tn.FuseBlowThrottle && Heat > tn.OverheatAt + tn.FuseBlowHeatMargin) FuseBlown = true;
         }
         public Result Cool(float amount) { if (!(amount > 0f)) return Result.Fail(ErrorCode.InvalidArgument, "amount"); Heat = Math.Max(20f, Heat - amount); return Result.Ok; }

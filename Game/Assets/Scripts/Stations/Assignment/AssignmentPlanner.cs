@@ -125,6 +125,7 @@ namespace TerribleTransit.Stations
         /// <summary>Two crew members trade their whole hat groups. Fails with RateLimited while either is cooling down (not during Hot-Seat).</summary>
         public Result Swap(PlayerId a, PlayerId b, double now)
         {
+            if (!IsFinite(now)) return Result.Fail(ErrorCode.InvalidArgument, "clock is not finite");
             if (a == b) return Result.Fail(ErrorCode.InvalidArgument, "cannot swap with yourself");
             if (!InCrew(a) || !InCrew(b)) return Result.Fail(ErrorCode.NotFound, "both players must be in the crew");
             if (SwapCooldownLeft(a, now) > 0.0 || SwapCooldownLeft(b, now) > 0.0) return Result.Fail(ErrorCode.RateLimited, "swap cooldown");
@@ -135,8 +136,11 @@ namespace TerribleTransit.Stations
         }
 
         /// <summary>Opens a Hot-Seat challenge: for the window every swap is free of cooldown and pays Stamps (F-040).</summary>
+        static bool IsFinite(double v) => !double.IsNaN(v) && !double.IsInfinity(v);
+
         public Result StartHotSeat(double now)
         {
+            if (!IsFinite(now)) return Result.Fail(ErrorCode.InvalidArgument, "clock is not finite");
             if (_crew.Count < StationMatrix.SupportedMinCrew) return Result.Fail(ErrorCode.InvalidState, "Hot-Seat needs at least two players");
             if (IsHotSeatActive) return Result.Fail(ErrorCode.InvalidState, "Hot-Seat already running");
             _moved.Clear(); _challengeNo++; _hotSeatEnds = now + StationTuning.Active.HotSeatWindowSeconds; HotSeat = HotSeatState.Active;

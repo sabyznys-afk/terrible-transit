@@ -13,7 +13,7 @@ namespace TerribleTransit.Game
     public static class UiStyle
     {
         // Toybox palette (ink, paper, and the warm accent of the bus); UiTokens stays the source for text and danger colours.
-        public const uint Ink = 0xFF15222B, Panel = 0xF21A2B36, PanelSoft = 0xE01A2B36, Button = 0xFF2B4A5A, ButtonFocus = 0xFFFAA614, Paper = 0xFFF5F1E6, Lip = 0xFF0F1A21, Good = 0xFF5FD38A;
+        public const uint Ink = 0xFF15222B, Panel = 0xF21A2B36, PanelSoft = 0xE01A2B36, Button = 0xFF2B4A5A, ButtonFocus = 0xFFFAA614, Paper = 0xFFF5F1E6, Lip = 0xFF0F1A21, Good = ColorVisionPalette.Good;
         public const int RadiusSmall = 8, RadiusMedium = 14, RadiusLarge = 24;
 
         static readonly Dictionary<int, Sprite> Rounded = new Dictionary<int, Sprite>();
@@ -21,7 +21,7 @@ namespace TerribleTransit.Game
         static readonly Dictionary<int, Sprite> Glyphs = new Dictionary<int, Sprite>();
         static Sprite _donut, _disc;
 
-        public static Color Tok(uint c) => new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, (byte)(c >> 24));
+        public static Color Tok(uint c) { c = ColorVisionPalette.Apply(c); return new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, (byte)(c >> 24)); }   // F05: the colour-blind mode remaps the status colours here
 
         /// <summary>A white 9-slice rounded rectangle; tint it with Image.color.</summary>
         public static Sprite RoundedSprite(int radius)

@@ -77,7 +77,7 @@ namespace TerribleTransit.Stations
             ProfileKey = string.IsNullOrEmpty(profileId) ? "hud.driver.profile.unknown" : "hud.driver.profile." + profileId;
         }
 
-        static float Safe(float v) => float.IsNaN(v) || float.IsInfinity(v) || v < 0f ? 0f : v;
+        static float Safe(float v) => float.IsNaN(v) || float.IsInfinity(v) || v < 0f ? 0f : Math.Min(v, 1e6f);   // 1e6 kph/mps is far beyond any bus; keeps the (int) casts in range
 
         /// <summary>Metres along the route from the bus to the next stop ahead (null if none within MaxStopSearchM or no route).</summary>
         public static float? DistanceToNextStop(IBusState bus, IRouteSource route)

@@ -6,6 +6,8 @@ namespace TerribleTransit.Game
     public sealed class GameSettings
     {
         public static readonly float[] UiScales = { 1f, 1.1f, 1.2f };
+        /// <summary>Number of <see cref="TerribleTransit.UI.ColorVisionMode"/> values.</summary>
+        public const int ColorVisionModes = 4;
         const string Prefix = "tt.";
 
         public string Language = "";          // "" = English, whatever the system's language is (owner rule, DR-0014)
@@ -19,6 +21,12 @@ namespace TerribleTransit.Game
         public bool ManualGearbox;
         /// <summary>F05: looking up and down is turned round (mouse and pad). Off by default (PlayerPrefs "tt.invertLook").</summary>
         public bool InvertLook;
+        /// <summary>F05 A15: colour-blind mode (0 Off, 1 Deuteranopia, 2 Protanopia, 3 Tritanopia; <see cref="TerribleTransit.UI.ColorVisionMode"/>). Off by default (PlayerPrefs "tt.colorVision").</summary>
+        public int ColorVision;
+        /// <summary>F05 A11: no bus tilt or idle shake and no camera lag (visuals only, physics untouched). Off by default (PlayerPrefs "tt.reducedMotion").</summary>
+        public bool ReducedMotion;
+        /// <summary>F05: held actions (the clutch) switch on and off with one press each instead of being held. Off by default (PlayerPrefs "tt.holdToggle").</summary>
+        public bool HoldAsToggle;
         public const string CameraFirst = "first", CameraThird = "third";
         /// <summary>Setting camera.mode: "first" (default, through your own eyes) or "third" (the chase view behind the bus).</summary>
         public string CameraMode = CameraFirst;
@@ -64,6 +72,9 @@ namespace TerribleTransit.Game
             SwapSticks = PlayerPrefs.GetInt(Prefix + "swapSticks", 0) == 1,
             ManualGearbox = PlayerPrefs.GetInt(Prefix + "manualGearbox", 0) == 1,
             InvertLook = PlayerPrefs.GetInt(Prefix + "invertLook", 0) == 1,
+            ColorVision = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "colorVision", 0), 0, ColorVisionModes - 1),
+            ReducedMotion = PlayerPrefs.GetInt(Prefix + "reducedMotion", 0) == 1,
+            HoldAsToggle = PlayerPrefs.GetInt(Prefix + "holdToggle", 0) == 1,
             MusicCandidates = PlayerPrefs.GetInt(Prefix + "musicCandidates", 0) == 1,
             SoundCandidates = PlayerPrefs.GetInt(Prefix + "soundCandidates", 0) == 1,
             Bindings = KeyBindings.Parse(PlayerPrefs.GetString(Prefix + "bindings", "")),
@@ -78,13 +89,21 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Hands the stick settings to the code that reads the pad.</summary>
-        public void ApplyControls() { PlayerAxes.SwapSticks = SwapSticks; PlayerAxes.InvertLook = InvertLook; }
+        public void ApplyControls()
+        {
+            PlayerAxes.SwapSticks = SwapSticks; PlayerAxes.InvertLook = InvertLook;
+            HoldToggle.Enabled = HoldAsToggle;
+            TerribleTransit.UI.ColorVisionPalette.Mode = (TerribleTransit.UI.ColorVisionMode)Mathf.Clamp(ColorVision, 0, ColorVisionModes - 1);
+        }
 
         public void Save()
         {
             PlayerPrefs.SetInt(Prefix + "swapSticks", SwapSticks ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "manualGearbox", ManualGearbox ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "invertLook", InvertLook ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "colorVision", ColorVision);
+            PlayerPrefs.SetInt(Prefix + "reducedMotion", ReducedMotion ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "holdToggle", HoldAsToggle ? 1 : 0);
             PlayerPrefs.SetString(Prefix + "language", Language);
             PlayerPrefs.SetString(Prefix + "name", PlayerName);
             PlayerPrefs.SetString(Prefix + "address", HostAddress);

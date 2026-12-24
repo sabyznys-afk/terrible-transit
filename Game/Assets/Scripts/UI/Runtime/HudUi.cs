@@ -9,7 +9,7 @@ namespace TerribleTransit.UI.Runtime
     {
         public static readonly Vector2 Reference = new Vector2(HudLegibility.ScreenW, HudLegibility.ScreenH);
 
-        public static Color Tok(uint argb) => new Color32((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb, (byte)(argb >> 24));
+        public static Color Tok(uint argb) { argb = ColorVisionPalette.Apply(argb); return new Color32((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb, (byte)(argb >> 24)); }   // F05: the colour-blind mode remaps the status colours here
 
         /// <param name="overlay">true: screen-space overlay scaled to the reference. false: world-space canvas of exactly 1280x800 units (dashboard / tests).</param>
         public static RectTransform CreateCanvas(string name, Transform parent, bool overlay, int sortingOrder, out Canvas canvas)

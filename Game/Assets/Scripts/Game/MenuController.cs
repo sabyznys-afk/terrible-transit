@@ -129,6 +129,9 @@ namespace TerribleTransit.Game
                 MenuFlow.A("captions", "menu.settings.captions", () => Change(() => s.Captions = !s.Captions)),
                 MenuFlow.A("swapsticks", "menu.settings.swap_sticks", () => Change(() => { s.SwapSticks = !s.SwapSticks; s.ApplyControls(); })),
                 MenuFlow.A("invertlook", "menu.settings.invert_look", () => Change(() => { s.InvertLook = !s.InvertLook; s.ApplyControls(); })),
+                MenuFlow.A("colorvision", "menu.settings.color_vision", () => Change(() => { s.ColorVision = (s.ColorVision + 1) % GameSettings.ColorVisionModes; s.ApplyControls(); })),
+                MenuFlow.A("reducedmotion", "menu.settings.reduced_motion", () => Change(() => s.ReducedMotion = !s.ReducedMotion)),
+                MenuFlow.A("holdtoggle", "menu.settings.hold_toggle", () => Change(() => { s.HoldAsToggle = !s.HoldAsToggle; s.ApplyControls(); })),
                 MenuFlow.Bk("back", "menu.common.back"));
             // F05 Controls: one row per bindable action (Confirm, then press the new key), reset to defaults, back
             var binds = new List<MenuFlow.Item>();
@@ -728,7 +731,7 @@ namespace TerribleTransit.Game
         int SwitchesOn()
         {
             var s = _game.Settings; int n = 0;
-            foreach (bool b in new[] { s.Captions, s.SteadyCamera, s.SwapSticks, s.ManualGearbox, s.InvertLook, s.Fullscreen, s.VSync, s.MusicCandidates, s.SoundCandidates }) if (b) n++;
+            foreach (bool b in new[] { s.Captions, s.SteadyCamera, s.SwapSticks, s.ManualGearbox, s.InvertLook, s.ReducedMotion, s.HoldAsToggle, s.ColorVision != 0, s.Fullscreen, s.VSync, s.MusicCandidates, s.SoundCandidates }) if (b) n++;
             return n;
         }
 
@@ -1114,6 +1117,9 @@ namespace TerribleTransit.Game
                 case "swapsticks": return label + ": " + OnOff(s.SwapSticks);
                 case "gearbox": return label + ": " + OnOff(s.ManualGearbox);
                 case "invertlook": return label + ": " + OnOff(s.InvertLook);
+                case "colorvision": return label + ": " + T(s.ColorVision == 1 ? "menu.settings.cv_deuteranopia" : s.ColorVision == 2 ? "menu.settings.cv_protanopia" : s.ColorVision == 3 ? "menu.settings.cv_tritanopia" : "menu.settings.cv_off");
+                case "reducedmotion": return label + ": " + OnOff(s.ReducedMotion);
+                case "holdtoggle": return label + ": " + OnOff(s.HoldAsToggle);
                 case "musiccand": return label + ": " + OnOff(s.MusicCandidates);
                 case "soundcand": return label + ": " + OnOff(s.SoundCandidates);
                 case string x when x.StartsWith("slot."): return label + ": " + CosmeticName(_game.Loadout?.Worn((TerribleTransit.Cosmetics.CosmeticSlot)int.Parse(x.Substring(5))));

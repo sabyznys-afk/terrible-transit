@@ -11,6 +11,9 @@
     <Compile Include="../../Game/Assets/Scripts/TestSupport/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/Assignment/*.cs;../../Game/Assets/Scripts/Stations/StationCore.cs;../../Game/Assets/Scripts/Stations/Tests/EditMode/AssignmentPlannerTests.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs;../../Game/Assets/Scripts/Stations/Tests/EditMode/StationTuningTests.cs;../../Game/Assets/Scripts/Stations/Tests/EditMode/StationLogicTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/DriverHudModel.cs;../../Game/Assets/Scripts/Stations/DrivingController.cs;../../Game/Assets/Scripts/Stations/DriverInputAdapter.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/Tests/EditMode/StationFuzzTests.cs;../../Game/Assets/Scripts/Stations/Tests/EditMode/CrewMatrixTests.cs;../../Game/Assets/Scripts/Stations/Tests/EditMode/DriverStationCrewTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />

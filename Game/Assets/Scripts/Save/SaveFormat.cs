@@ -12,6 +12,8 @@ namespace TerribleTransit.Save
     public sealed class SaveDocument
     {
         readonly List<KeyValuePair<string, string>> _fields = new List<KeyValuePair<string, string>>();
+        // key -> position in _fields. Without it a file with very many fields took quadratic time to parse (J10 tamper test).
+        readonly Dictionary<string, int> _index = new Dictionary<string, int>(StringComparer.Ordinal);
 
         public int Version { get; set; }
 
@@ -21,24 +23,25 @@ namespace TerribleTransit.Save
 
         public string Get(string key)
         {
-            foreach (var f in _fields) if (f.Key == key) return f.Value;
-            return null;
+            return key != null && _index.TryGetValue(key, out int i) ? _fields[i].Value : null;
         }
 
         public void Set(string key, string value)
         {
             if (!SaveFormat.IsValidKey(key)) throw new ArgumentException("Invalid save key: " + key, nameof(key));
             if (value == null || value.IndexOf('\n') >= 0 || value.IndexOf('\r') >= 0) throw new ArgumentException("Save values must be single-line text.", nameof(value));
-            for (int i = 0; i < _fields.Count; i++)
-                if (_fields[i].Key == key) { _fields[i] = new KeyValuePair<string, string>(key, value); return; }
+            if (_index.TryGetValue(key, out int at)) { _fields[at] = new KeyValuePair<string, string>(key, value); return; }
+            _index[key] = _fields.Count;
             _fields.Add(new KeyValuePair<string, string>(key, value));
         }
 
         public bool Remove(string key)
         {
-            for (int i = 0; i < _fields.Count; i++)
-                if (_fields[i].Key == key) { _fields.RemoveAt(i); return true; }
-            return false;
+            if (key == null || !_index.TryGetValue(key, out int at)) return false;
+            _fields.RemoveAt(at);
+            _index.Clear();
+            for (int i = 0; i < _fields.Count; i++) _index[_fields[i].Key] = i;
+            return true;
         }
     }
 
@@ -58,7 +61,11 @@ namespace TerribleTransit.Save
         public const int CurrentVersion = 1;
         const string CrcKey = "crc32";
 
-        public enum ParseResult { Ok, Empty, BadHeader, BadChecksum, BadLine }
+        /// <summary>Largest file and field count the parser accepts (J10). A real company save is a few kilobytes and a few dozen fields.</summary>
+        public const int MaxFileBytes = 8 * 1024 * 1024;
+        public const int MaxFields = 20000;
+
+        public enum ParseResult { Ok, Empty, BadHeader, BadChecksum, BadLine, TooLarge }
 
         public static bool IsValidKey(string key)
         {
@@ -102,6 +109,7 @@ namespace TerribleTransit.Save
         {
             doc = null;
             if (bytes == null || bytes.Length == 0) return ParseResult.Empty;
+            if (bytes.Length > MaxFileBytes) return ParseResult.TooLarge;
             string text;
             try { text = new UTF8Encoding(false, true).GetString(bytes); }
             catch (ArgumentException) { return ParseResult.BadLine; }
@@ -110,7 +118,9 @@ namespace TerribleTransit.Save
             int crcLine = text.LastIndexOf("\n" + CrcKey + "=", StringComparison.Ordinal);
             if (crcLine < 0) return ParseResult.BadChecksum;
             string body = text.Substring(0, crcLine + 1);
-            string crcText = text.Substring(crcLine + 1 + CrcKey.Length + 1).TrimEnd('\n');
+            string crcText = text.Substring(crcLine + 1 + CrcKey.Length + 1);
+            if (crcText.Length != 9 || crcText[8] != '\n') return ParseResult.BadChecksum;   // exactly one checksum line, nothing after it (J10)
+            crcText = crcText.Substring(0, 8);
             if (crcText.Length != 8 || !uint.TryParse(crcText, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint stored))
                 return ParseResult.BadChecksum;
             var bodyBytes = Encoding.UTF8.GetBytes(body);
@@ -129,7 +139,7 @@ namespace TerribleTransit.Save
                 int eq = line.IndexOf('=');
                 if (eq <= 0) return ParseResult.BadLine;
                 var key = line.Substring(0, eq);
-                if (!IsValidKey(key) || result.Get(key) != null) return ParseResult.BadLine;
+                if (!IsValidKey(key) || result.Get(key) != null || result.Fields.Count >= MaxFields) return ParseResult.BadLine;
                 result.Set(key, line.Substring(eq + 1));
             }
             doc = result;

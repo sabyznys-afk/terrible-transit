@@ -1,0 +1,380 @@
+{
+ "schema": 1,
+ "purpose": "G13 AI-asset licence log. Each shipped binary asset under Game/Assets must match one row. This is a LINT of coverage and of recorded blocks, NOT a legal review: no row has been reviewed by a lawyer.",
+ "sources": [
+  "Documentation/ART_PRODUCTION_TRACKER.md (provenance table)",
+  "THIRD_PARTY_SOFTWARE_AND_MODEL_LICENSES.md",
+  "Documentation/AUDIO_ELEVENLABS_FREE_LOG.md",
+  "Documentation/AUDIO_CANDIDATES_LOG.csv"
+ ],
+ "statuses": {
+  "ok_not_legally_reviewed": "provenance recorded, licence reading is ours, no lawyer",
+  "held_back": "files exist but must not ship; lint warns, RC must remove or clear them",
+  "blocked": "source is barred; any matching file fails the lint"
+ },
+ "scan": {
+  "root": "Game/Assets",
+  "extensions": [
+   ".fbx",
+   ".glb",
+   ".gltf",
+   ".png",
+   ".jpg",
+   ".jpeg",
+   ".tga",
+   ".exr",
+   ".psd",
+   ".wav",
+   ".ogg",
+   ".mp3",
+   ".flac",
+   ".ttf",
+   ".otf",
+   ".mp4",
+   ".blend"
+  ],
+  "exclude_dir_suffix": "~",
+  "exclude_note": "Unity does not import folders ending in ~ (test baseline screenshots under Scripts/UI/Tests/PlayMode/Baselines~ are not shipped)"
+ },
+ "rows": [
+  {
+   "id": "art.megacity",
+   "path_globs": [
+    "Art/WN/Megacity/**"
+   ],
+   "source": "Game/Assets/Art/WN/Runtime/MegacityGeography.cs and MegacityRouteWorld.cs (procedural meshes, Toybox palette)",
+   "tools": [
+    "Unity procedural mesh"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice)",
+   "third_party_content": "none; Toybox palette and Town modules",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "candidate",
+   "from_tracker_table": true,
+   "notes": ""
+  },
+  {
+   "id": "art.bus_g01",
+   "path_globs": [
+    "Art/WN/Bus/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/bus",
+   "tools": [
+    "Sculta",
+    "Hullyeah",
+    "Blender"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tools: Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL-3.0-or-later)",
+   "third_party_content": "none found",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "superseded (DR-0004), not in the demo",
+   "from_tracker_table": true,
+   "notes": "Tracker lists it as superseded; consider deleting it before RC.",
+   "recipe": "ASSET_PIPELINE_RECIPES/bus"
+  },
+  {
+   "id": "art.citybus14",
+   "path_globs": [
+    "Art/WN/CityBus14/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/city_bus_14m5",
+   "tools": [
+    "Sculta",
+    "Hullyeah",
+    "Blender"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tools: Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL-3.0-or-later)",
+   "third_party_content": "none; own stroke lettering",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "in demo",
+   "from_tracker_table": true,
+   "notes": "",
+   "recipe": "ASSET_PIPELINE_RECIPES/city_bus_14m5"
+  },
+  {
+   "id": "art.bus_variants",
+   "path_globs": [
+    "Art/WN/Minibus/**",
+    "Art/WN/PartyBus/**",
+    "Art/WN/HighwayCoach/**",
+    "Art/WN/RegionalCoach/**"
+   ],
+   "source": "Generated from ASSET_PIPELINE_RECIPES/city_bus_14m5 per each family's manifest.json provenance field",
+   "tools": [
+    "Blender",
+    "Sculta (colliders)",
+    "Hullyeah (colliders)"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tools: Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL-3.0-or-later)",
+   "third_party_content": "none; own stroke lettering (manifest.json)",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "benchmark candidate",
+   "from_tracker_table": false,
+   "notes": "NOT in ART_PRODUCTION_TRACKER.md table; provenance taken from the manifests only.",
+   "recipe": "ASSET_PIPELINE_RECIPES/city_bus_14m5"
+  },
+  {
+   "id": "art.passengers",
+   "path_globs": [
+    "Art/WN/Passengers/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/passengers_g01",
+   "tools": [
+    "Blender",
+    "own script"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tool Blender GPL-3.0-or-later",
+   "third_party_content": "none found",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "in demo",
+   "from_tracker_table": true,
+   "notes": "",
+   "recipe": "ASSET_PIPELINE_RECIPES/passengers_g01"
+  },
+  {
+   "id": "art.crew",
+   "path_globs": [
+    "Art/WN/Crew/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/crew_g01",
+   "tools": [
+    "Blender",
+    "own script"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tool Blender GPL-3.0-or-later",
+   "third_party_content": "none found",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "candidate, showcase only",
+   "from_tracker_table": true,
+   "notes": "",
+   "recipe": "ASSET_PIPELINE_RECIPES/crew_g01"
+  },
+  {
+   "id": "art.passenger_old",
+   "path_globs": [
+    "Art/WN/Passenger/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/passenger",
+   "tools": [
+    "Sculta",
+    "BoneDry (MIT)",
+    "Blender"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tools: Sculta GPL-3.0, BoneDry MIT, Blender GPL",
+   "third_party_content": "BoneDry procedural idle and walk clips (notice duty not reviewed)",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "superseded by Passengers",
+   "from_tracker_table": true,
+   "notes": "",
+   "recipe": "ASSET_PIPELINE_RECIPES/passenger"
+  },
+  {
+   "id": "art.town",
+   "path_globs": [
+    "Art/WN/Town/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/town",
+   "tools": [
+    "Blender",
+    "own script"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tool Blender GPL-3.0-or-later",
+   "third_party_content": "none found; own lettering",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "candidate",
+   "from_tracker_table": true,
+   "notes": "",
+   "recipe": "ASSET_PIPELINE_RECIPES/town"
+  },
+  {
+   "id": "art.street",
+   "path_globs": [
+    "Art/WN/Street/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/street",
+   "tools": [
+    "Sculta",
+    "Hullyeah",
+    "Blender"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tools: Sculta (GPL-3.0), Hullyeah (MIT/Apache-2.0), Blender (GPL-3.0-or-later)",
+   "third_party_content": "none found; own box-stroke lettering (text3d not used)",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "in demo",
+   "from_tracker_table": true,
+   "notes": "",
+   "recipe": "ASSET_PIPELINE_RECIPES/street"
+  },
+  {
+   "id": "art.benchmarks",
+   "path_globs": [
+    "Art/WN/Benchmarks/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/benchmarks (building, bus_stop)",
+   "tools": [
+    "Blender",
+    "own script"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tool Blender GPL-3.0-or-later",
+   "third_party_content": "none; own lettering",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "candidate, showcase only",
+   "from_tracker_table": true,
+   "notes": "",
+   "recipe": "ASSET_PIPELINE_RECIPES/benchmarks"
+  },
+  {
+   "id": "art.clouds",
+   "path_globs": [
+    "Art/WN/Clouds/**"
+   ],
+   "source": "Game/Assets/Art/WN/Clouds/make_clouds.py (Blender batch script in this repo)",
+   "tools": [
+    "Blender",
+    "own script"
+   ],
+   "licence": "own scripts; output treated as ours (engineering reading, not legal advice); tool Blender GPL-3.0-or-later",
+   "third_party_content": "none found",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "",
+   "from_tracker_table": false,
+   "notes": "NOT in ART_PRODUCTION_TRACKER.md; provenance read from the script header only."
+  },
+  {
+   "id": "art.materials_own",
+   "path_globs": [
+    "Art/WN/Materials/Bus/**",
+    "Art/WN/Materials/Street/**",
+    "Art/WN/Materials/Passenger/**",
+    "Art/WN/Materials/*.mat",
+    "Art/WN/Materials/*.mat.meta"
+   ],
+   "source": "Unity materials authored in this repository (palette colours only)",
+   "tools": [
+    "Unity"
+   ],
+   "licence": "own work; no external textures",
+   "third_party_content": "none found",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "",
+   "from_tracker_table": false,
+   "notes": "Materials are not in the tracker table."
+  },
+  {
+   "id": "art.rocks",
+   "path_globs": [
+    "Art/WN/Rocks/**",
+    "Art/WN/Materials/Rocks/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/rocks",
+   "tools": [
+    "Loverocks (MIT)",
+    "Chromium",
+    "LibreTerrain erosion maps (MIT and Apache-2.0)"
+   ],
+   "licence": "usable only with MIT and Apache-2.0 notices in the game credits",
+   "third_party_content": "Loverocks samples LibreTerrain erosion maps baked into textures",
+   "status": "held_back",
+   "legal_review": "none",
+   "stage": "proof; off style, not used",
+   "from_tracker_table": true,
+   "notes": "Files are in the repo; this lint cannot tell whether the build excludes them. Remove or add notices before RC.",
+   "recipe": "ASSET_PIPELINE_RECIPES/rocks"
+  },
+  {
+   "id": "art.potemkin",
+   "path_globs": [
+    "Art/WN/Potemkin/**",
+    "Art/WN/Materials/Potemkin/**"
+   ],
+   "source": "ASSET_PIPELINE_RECIPES/potemkin",
+   "tools": [
+    "Sculta",
+    "Potemkin3D (Apache-2.0) procedural painter"
+   ],
+   "licence": "unclear enough to hold back (tracker)",
+   "third_party_content": "texture from Potemkin3D procedural code; licence of output not determined",
+   "status": "held_back",
+   "legal_review": "none",
+   "stage": "proof; off style, not used",
+   "from_tracker_table": true,
+   "notes": "Files are in the repo; remove before RC unless the owner clears them.",
+   "recipe": "ASSET_PIPELINE_RECIPES/potemkin"
+  },
+  {
+   "id": "audio.candidates_procedural",
+   "path_globs": [
+    "Audio/Candidates/**"
+   ],
+   "source": "Tools/Audio/make_candidates.py and make_music.py (seeded synthesis); per-file rows in Documentation/AUDIO_CANDIDATES_LOG.csv and AUDIO_MUSIC_LOG.csv",
+   "tools": [
+    "Python synthesis"
+   ],
+   "licence": "original synthesis, no third-party material; licence NOT yet set by owner (CC0 proposed)",
+   "third_party_content": "none found",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "procedural, awaiting owner approval, never listened to",
+   "from_tracker_table": true,
+   "notes": "Licence text is a proposal, not a grant.",
+   "recipe": "Tools/Audio/make_candidates.py"
+  },
+  {
+   "id": "blocked.ai_image_3d_models",
+   "path_globs": [
+    "**/*flux*",
+    "**/*hunyuan*",
+    "**/*sdxl*",
+    "**/*sillage*",
+    "**/*kontext*",
+    "Art/WN/AI/**",
+    "Art/AI/**"
+   ],
+   "source": "AI image/3D model output or noncommercial tool output (THIRD_PARTY_SOFTWARE_AND_MODEL_LICENSES.md sections 1 and 5)",
+   "tools": [
+    "FLUX.1/2 dev/klein-9B (non-commercial)",
+    "Hunyuan3D 2.x (excludes EU/UK/KR)",
+    "Sillage (PolyForm NC)",
+    "unverified hosted services"
+   ],
+   "licence": "BLOCKED: noncommercial or territory-restricted or unverified",
+   "third_party_content": "none found",
+   "status": "blocked",
+   "legal_review": "none",
+   "stage": "must not exist in the repo",
+   "from_tracker_table": false,
+   "notes": "Name-pattern guard only: output renamed to something else would not be caught."
+  },
+  {
+   "id": "blocked.elevenlabs_free_plan",
+   "path_globs": [
+    "Audio/**/*elevenlabs*",
+    "Audio/**/*eleven_labs*",
+    "Audio/ElevenLabs/**"
+   ],
+   "source": "ElevenLabs Free-plan generations (AUDIO_ELEVENLABS_FREE_LOG.md): no commercial use",
+   "tools": [
+    "ElevenLabs SFX v3 Free plan"
+   ],
+   "licence": "BLOCKED: Free plan forbids commercial use",
+   "third_party_content": "none found",
+   "status": "blocked",
+   "legal_review": "none",
+   "stage": "must not exist in the repo",
+   "from_tracker_table": false,
+   "notes": "Name-pattern guard only. The six sounds are logged as kept outside the project."
+  }
+ ]
+}

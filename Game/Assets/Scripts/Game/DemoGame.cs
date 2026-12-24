@@ -1037,6 +1037,9 @@ namespace TerribleTransit.Game
             Announce(ShiftEvents.Key(e, "hit")); View.RoadHits++; View.LastHitKind = (byte)e.Kind;
         }
 
+        /// <summary>F05: how much the body tilts and shakes on its springs (visual only): 1 normal, 0.35 steady camera, 0 reduced motion.</summary>
+        public static float MotionScale(GameSettings s) => s.ReducedMotion ? 0f : s.SteadyCamera ? 0.35f : 1f;
+
         /// <summary>Tilt the body with the acceleration it has and remember the sideways push for the riders.</summary>
         void RideOnSprings()
         {
@@ -1051,7 +1054,7 @@ namespace TerribleTransit.Game
             float aLat = (vLat - _seenVLat) / dt; _seenVLat = vLat;
             _seenALat = Mathf.Lerp(_seenALat, Mathf.Clamp(aLat, -8f, 8f), 1f - Exp8(dt));
             float speed = View.SpeedKph / 3.6f; LateralAccel = speed * _seenYawRate + _seenALat;
-            Suspension.Scale = Settings.SteadyCamera ? 0.35f : 1f;
+            Suspension.Scale = MotionScale(Settings);
             Suspension.Step(dt, View.Lurch, LateralAccel);
             Suspension.Speed = speed; Suspension.Tick(dt);
             _tilt = Suspension.Tilt;
@@ -1181,7 +1184,7 @@ namespace TerribleTransit.Game
             }
             float back = Mathf.Lerp(1f, LengthScale, 0.7f);             // a shorter bus is followed from closer
             var want = BusVisual.position + BusVisual.rotation * new Vector3(0f, 7f, -15f) * back;
-            t.position = snap || Settings.SteadyCamera ? want : Vector3.Lerp(t.position, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
+            t.position = snap || Settings.SteadyCamera || Settings.ReducedMotion ? want : Vector3.Lerp(t.position, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
             t.LookAt(BusVisual.position + BusVisual.rotation * new Vector3(0f, 0f, 3f * back));   // keeps the bus above the station panel
         }
     }

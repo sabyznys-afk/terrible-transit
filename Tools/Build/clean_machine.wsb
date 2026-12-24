@@ -1,0 +1,30 @@
+<!--
+  J12: Windows Sandbox config for clean_machine_run.ps1. WRITTEN, NOT RUN (needs Windows 11 Pro/Enterprise with the Sandbox feature; this PC is Home).
+  Before use: edit the two HostFolder paths. BuildDir = folder with TerribleTransit.exe (mapped read-only), OutDir = writable folder for the report.
+  Start: double-click this file. The sandbox is a fresh Windows each time, with no dev tools and no Steam client.
+  Networking is disabled: the game must not need it for a first run; set it to Default only to test a Steam install by hand.
+-->
+<Configuration>
+  <vGPU>Enable</vGPU>
+  <Networking>Disable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>D:\TerribleTransitCo\TerribleTransitCo\Game\Build</HostFolder>
+      <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\Build</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>D:\TerribleTransitCo\TerribleTransitCo\Reports\j12_out</HostFolder>
+      <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\Out</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>D:\TerribleTransitCo\TerribleTransitCo\Tools\Build</HostFolder>
+      <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\Scripts</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\WDAGUtilityAccount\Desktop\Scripts\clean_machine_run.ps1</Command>
+  </LogonCommand>
+</Configuration>

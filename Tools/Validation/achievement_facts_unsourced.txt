@@ -1,0 +1,5 @@
+# E08: facts (FactId members) that no game code reports yet. Format: FactName  # reason / owner.
+# check_achievement_facts.py fails when a fact is unsourced and NOT listed here. A listed fact that gains a producer is only noted:
+# delete its line then. Achievements that need an unsourced fact can never unlock in the shipped game until it is produced.
+UpgradesBought   # no counter of bought upgrades is fed to a FactBatch (achievements: see Documentation/ACHIEVEMENT_FACT_PRODUCERS.md)
+VipDelivered     # no VIP delivery counter is fed to a FactBatch

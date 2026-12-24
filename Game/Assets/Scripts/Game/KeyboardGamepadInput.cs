@@ -129,16 +129,17 @@ namespace TerribleTransit.Game
         /// <summary>F07: true while the pad's bumpers shift gears (seated as driver, manual gearbox); see <see cref="PadGearShift"/>. Null: never.</summary>
         public System.Func<bool> BumpersShift;
 
+        readonly HoldToggle _clutchToggle = new HoldToggle();
         KeyBindings Map => Bindings ?? KeyBindings.Active;
 
         public float Axis(string action, PlayerId player)
         {
-            if (Blocked != null && Blocked()) return 0f;
+            if (Blocked != null && Blocked()) { _clutchToggle.Reset(); return 0f; }
             var keys = Map;
             bool bumpers = BumpersShift != null && BumpersShift();
             if (action == DriverActions.ShiftUp) return keys.Held(KeyBindings.ShiftUp) || bumpers && GameKeys.Held(PadGearShift.ShiftUpButton) ? 1f : 0f;
             if (action == DriverActions.ShiftDown) return keys.Held(KeyBindings.ShiftDown) || bumpers && GameKeys.Held(PadGearShift.ShiftDownButton) ? 1f : 0f;
-            if (action == DriverActions.Clutch) return keys.Held(KeyBindings.Clutch) ? 1f : 0f;
+            if (action == DriverActions.Clutch) return _clutchToggle.Update(keys.Held(KeyBindings.Clutch), Time.frameCount) ? 1f : 0f;     // F05: a toggle when the hold-or-toggle setting is on
             var drive = PlayerAxes.Drive(keys);
             if (action == DriverActions.Steer) return drive.x;
             if (action == DriverActions.Throttle) return Mathf.Max(0f, drive.y);
