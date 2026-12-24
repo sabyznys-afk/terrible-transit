@@ -495,7 +495,9 @@ namespace TerribleTransit.Game
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
             TickRoam();
             foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
+            Shift.RefusingPassengers = KeepProgress; int refusals = Shift.RefusalJams;
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
+            if (Shift.RefusalJams > refusals) Announce("hud.door_blocked");
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
             TickUnmanned(speed);
             TickPlanner();

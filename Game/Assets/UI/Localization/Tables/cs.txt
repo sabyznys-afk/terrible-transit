@@ -990,3 +990,5 @@ hud.bag_stow_hint = Uložte ho úplně vzadu v uličce a dostanete spropitné
 hud.bag_stowed = Kufr uložen: {0} z {1}
 hud.bag_stowed_here = Kufr je v zavazadlovém prostoru
 game.result.stowed = Uložené kufry: {0} (+{1})
+# D02
+hud.door_blocked = Cestující odmítá uvolnit dveře!
