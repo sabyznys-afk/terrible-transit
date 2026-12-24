@@ -15,7 +15,10 @@
     "TerribleTransit.TestSupport",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner",
-    "TerribleTransit.Recovery"
+    "TerribleTransit.Recovery",
+    "TerribleTransit.Cosmetics",
+    "TerribleTransit.Passengers",
+    "TerribleTransit.Routes"
   ],
   "includePlatforms": [
     "Editor"

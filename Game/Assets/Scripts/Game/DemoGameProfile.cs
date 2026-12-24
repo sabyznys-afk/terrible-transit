@@ -9,8 +9,8 @@ namespace TerribleTransit.Game
 {
     /// <summary>
     /// A07: the tutorial flow (F04) and the cosmetics loadout (G09, C07) in the game. Both are kept in the company save as one line each
-    /// (fields "tutorial.progress" and "cosmetics"); a field this build cannot read is left in the file as it is. Both belong to the local player only:
-    /// there is no network message for either (a later unit), so other players do not see your hat.
+    /// (fields "tutorial.progress" and "cosmetics"); a field this build cannot read is left in the file as it is. Both belong to the local player;
+    /// what is worn is shown to the others of a network shift (DR-0015), the tutorial is not.
     /// </summary>
     public sealed partial class DemoGame
     {

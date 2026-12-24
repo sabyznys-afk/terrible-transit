@@ -30,21 +30,27 @@ namespace TerribleTransit.Game
         bool _warnedTerminus;
         GameObject _markers;
 
+        float RoamHalfWidthM => OwnBody != null ? CrewWorld.Layout.halfWidth + 0.095f : BusHalfWidthM;
+
+        // the drivable world of the current street; a client needs it too, to predict a free-driving bus
+        void EnsureRoamWorld()
+        {
+            if (RoamWorld != null && _roamStreet == _street) return;
+            var road = new List<(float X, float Z)>();
+            foreach (var p in CityWorld.RouteLine(new TerribleTransit.Routes.RouteSource("roam", _roads[_road]))) road.Add(((float)p.X, (float)p.Z));
+            RoamWorld = _city != null ? FreeRoamCity.Build(_city.Plan, road) : FreeRoamCity.Street(road);
+            _roamStreet = _street;
+            if (RoamHud != null) { Destroy(RoamHud.gameObject); RoamHud = null; }
+        }
+
         void NewRoam()
         {
             _progress = 0f; _seenReturns = _seenAutoReturns = 0; _warnedTerminus = false;
             _markers = null;                       // they belonged to the old bus world
             if (!FreeRoam || Replica) { if (RoamHud != null) RoamHud.Show(false); return; }
-            if (RoamWorld == null || _roamStreet != _street)
-            {
-                var road = new List<(float X, float Z)>();
-                foreach (var p in CityWorld.RouteLine(new TerribleTransit.Routes.RouteSource("roam", _roads[_road]))) road.Add(((float)p.X, (float)p.Z));
-                RoamWorld = _city != null ? FreeRoamCity.Build(_city.Plan, road) : FreeRoamCity.Street(road);
-                _roamStreet = _street;
-                if (RoamHud != null) { Destroy(RoamHud.gameObject); RoamHud = null; }
-            }
+            EnsureRoamWorld();
             var bus = Bus.Controller.Bus;
-            bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, OwnBody != null ? CrewWorld.Layout.halfWidth + 0.095f : BusHalfWidthM);
+            bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, RoamHalfWidthM);
             Bus.SyncPose();
 
             var spots = new Float3[_stopDistances.Count];

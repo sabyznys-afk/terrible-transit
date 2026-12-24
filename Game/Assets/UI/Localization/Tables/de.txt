@@ -992,3 +992,9 @@ menu.title.resume_lost = Verlorene Schicht beenden
 net.resume_pending = Beim Start geht die verlorene Schicht weiter.
 hud.resumed = Die Schicht geht ab dem letzten Zwischenstand weiter.
 hud.resume_failed = Die verlorene Schicht ließ sich nicht wiederherstellen; dies ist eine neue.
+# A02
+hud.swap.asked = Du hast {0} um einen Platztausch gebeten
+hud.swap.wanted = {0} möchte deinen Platz ({1}). Drücke deine Stationstaste erneut, um zuzustimmen
+# A13
+net.desync_resync = Abgleich mit dem Host läuft
+net.desync_failed = Das Spiel passt nicht mehr zum Host. Wenn etwas falsch aussieht, verlasse es und tritt erneut bei

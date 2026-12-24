@@ -992,3 +992,9 @@ menu.title.resume_lost = Terminer le service perdu
 net.resume_pending = Le service perdu reprend au démarrage.
 hud.resumed = Le service reprend depuis son dernier point de contrôle.
 hud.resume_failed = Impossible de restaurer le service perdu ; celui-ci est nouveau.
+# A02
+hud.swap.asked = Tu as demandé à {0} d'échanger vos places
+hud.swap.wanted = {0} veut ta place ({1}). Appuie de nouveau sur la touche de ton poste pour accepter
+# A13
+net.desync_resync = Resynchronisation avec l'hôte
+net.desync_failed = La partie ne correspond plus à celle de l'hôte. Si quelque chose cloche, quitte et rejoins à nouveau

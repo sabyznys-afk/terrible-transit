@@ -38,9 +38,18 @@ namespace TerribleTransit.Net.Tests
             public void Pump(int n = 12) { for (int i = 0; i < n; i++) foreach (var t in _ts) t.Poll(); }
         }
 
+        /// <summary>DR-0015: EventEnded carries the client's look and resync request, so it is bounded instead of refused.</summary>
+        [Test] public void The_Client_Extra_Kind_Is_Bounded()
+        {
+            Assert.IsTrue(ClientCommandRules.IsClientKind(NetMessageKind.EventEnded));
+            Assert.IsFalse(ClientCommandRules.HasValidShape(NetMessageKind.EventEnded, 2));
+            Assert.IsTrue(ClientCommandRules.HasValidShape(NetMessageKind.EventEnded, 3));
+            Assert.IsFalse(ClientCommandRules.HasValidShape(NetMessageKind.EventEnded, 65));
+        }
+
         /// <summary>Money, rank, results and every piece of world state flow from the host only.</summary>
         [TestCase(NetMessageKind.Reward)] [TestCase(NetMessageKind.PlayerState)] [TestCase(NetMessageKind.BusState)] [TestCase(NetMessageKind.ObjectState)]
-        [TestCase(NetMessageKind.PassengerState)] [TestCase(NetMessageKind.BagState)] [TestCase(NetMessageKind.EventStarted)] [TestCase(NetMessageKind.EventEnded)]
+        [TestCase(NetMessageKind.PassengerState)] [TestCase(NetMessageKind.BagState)] [TestCase(NetMessageKind.EventStarted)]
         public void State_From_A_Client_Never_Reaches_The_Game_And_Costs_The_Seat(NetMessageKind kind)
         {
             var r = new Rig(2); int reached = 0; r.Host.Subscribe(kind, (PlayerId f, in NetEnvelope h, ArraySegment<byte> p) => reached++);

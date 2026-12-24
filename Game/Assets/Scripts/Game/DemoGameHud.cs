@@ -11,8 +11,8 @@ namespace TerribleTransit.Game
 {
     /// <summary>
     /// A07 / F03: the station HUD plates, the Needs Board and the local ping wheel on the shift HUD. CANDIDATE look (HudCatalogue layout, UiTokens colours),
-    /// awaiting a visual review. Fed from the real shift (DemoShift) on the host and offline; a client has no DemoShift and no wire for it, so its plate shows the
-    /// station's title and hint only (plus the door state, which the replicated view carries) and its Needs Board stays hidden. The ping wheel is local only.
+    /// awaiting a visual review. The plates read the shift view (the host fills its readouts from its DemoShift, a client is sent them) and the Needs Board
+    /// reads the shift on the host and the board message on a client. The ping wheel is local only.
     /// Switched on by <see cref="StationHuds"/> (default: on in a played game, off in automated runs).
     /// </summary>
     public sealed partial class DemoGame
@@ -116,7 +116,7 @@ namespace TerribleTransit.Game
 
             // one card at a time in the right column: the tutorial strip, the key help and the start hint all stand where the board does
             bool covered = _tutorialHud != null && _tutorialHud.Canvas.enabled || TidyHud && (ShiftHud.HelpShown || StartHintShown);
-            bool needs = live && !Replica;
+            bool needs = live && (!Replica || View.BoardReceived);
             if (needs && NeedsBoardHud == null) { NeedsBoardHud = NeedsBoardView.Create(_loc.T, transform); ApplyScaleToHudCanvas(NeedsBoardHud.Canvas); }
             if (NeedsBoardHud != null)
             {
@@ -124,66 +124,54 @@ namespace TerribleTransit.Game
                 if (needs)
                 {
                     _needItems.Clear(); _myStations.Clear();
-                    foreach (var e in NeedsTriage.Rank(Shift.NeedsBoard())) _needItems.Add(new NeedsBoardItem(e.PassengerId, e.LabelKey, e.Helper, e.Urgency));
-                    _myStations.AddRange(HatsOf(Me));
+                    foreach (var e in NeedsTriage.Rank(Replica ? View.BoardRows() : Shift.NeedsBoard())) _needItems.Add(new NeedsBoardItem(e.PassengerId, e.LabelKey, e.Helper, e.Urgency));
+                    MyStations(_myStations);
                     NeedsBoardHud.Model.Update(_needItems, _myStations); NeedsBoardHud.Refresh();
                 }
             }
         }
 
-        static string Pct(float v01) => Mathf.RoundToInt(Mathf.Clamp01(v01) * 100f).ToString();
-
         void FeedStationHud(StationId station, StationHudModel m)
         {
             string p = HudCatalogue.PanelIdFor(station);
+            var v = View;
             if (station == StationId.DoorOperator)
             {
-                var state = Replica ? View.Door : Shift.Door.State;
+                var state = Replica ? v.Door : Shift.Door.State;
                 m.Show(p + ".primary", _loc.T("hud.st.door.word." + state.ToString().ToLowerInvariant()));
                 if (state == DoorState.Jammed) m.Show(p + ".warn"); else m.Hide(p + ".warn");
             }
-            if (Replica || Shift == null) return;
+            if (Shift == null || Replica && !v.StatusReceived) return;
+            if (!Replica) FillReadouts(v);
             switch (station)
             {
                 case StationId.Navigator:
                 {
-                    int next = Shift.NextStop;
+                    int next = v.NextStop;
                     if (next < 0) { m.Hide(p + ".primary"); m.Hide(p + ".secondary"); break; }
-                    m.Show(p + ".primary", Mathf.Max(0, Mathf.RoundToInt(Roaming ? View.NextStopDistance : Shift.StopDistance(next) - BusDistance)));
+                    m.Show(p + ".primary", Mathf.Max(0, Mathf.RoundToInt(v.NextStopDistance)));
                     m.Show(p + ".secondary", (next + 1) + "/" + Shift.StopCount);
                     break;
                 }
                 case StationId.Conductor:
-                    m.Show(p + ".primary", Shift.Fares); m.Show(p + ".secondary", Shift.Fares * DemoShift.Fare);
-                    if (Shift.OpenDispute >= 0) m.Show(p + ".warn"); else m.Hide(p + ".warn");
+                    m.Show(p + ".primary", v.Fares); m.Show(p + ".secondary", v.Fares * DemoShift.Fare);
+                    if (v.Dispute) m.Show(p + ".warn"); else m.Hide(p + ".warn");
                     break;
-                case StationId.DoorOperator:
-                {
-                    int stop = Shift.DockedStop >= 0 ? Shift.DockedStop : Shift.NextStop;
-                    m.Show(p + ".secondary", stop >= 0 ? Shift.Waiting(stop).Count : 0);
-                    break;
-                }
+                case StationId.DoorOperator: m.Show(p + ".secondary", v.DoorWaiting); break;
                 case StationId.Mechanic:
-                {
-                    float wear = 0f; for (int i = 0; i < BusDamage.SystemCount; i++) wear += Shift.Damage.Wear((BusSystem)i);
-                    m.Show(p + ".primary", Pct(wear / BusDamage.SystemCount / BusDamage.WearMax));
-                    m.Show(p + ".secondary", Pct(Shift.Mechanic.Heat / MechanicLogic.HeatMax));
-                    if (Shift.Mechanic.Overheating) m.Show(p + ".warn"); else m.Hide(p + ".warn");
+                    m.Show(p + ".primary", v.WearPct.ToString());
+                    m.Show(p + ".secondary", Mathf.RoundToInt(Mathf.Clamp01(v.Heat / MechanicLogic.HeatMax) * 100f).ToString());
+                    if (v.Overheating) m.Show(p + ".warn"); else m.Hide(p + ".warn");
                     break;
-                }
                 case StationId.RoofOperator:
-                    m.Show(p + ".primary", Shift.Unstrapped); m.Show(p + ".secondary", Shift.Roof.Items.Count - Shift.Unstrapped);
+                    m.Show(p + ".primary", v.Unstrapped); m.Show(p + ".secondary", v.RoofItems - v.Unstrapped);
                     break;
                 case StationId.Entertainer:
-                {
-                    float noise = Shift.Entertainer.NoiseLevel; float mood = 0f; int n = 0;
-                    foreach (var row in Shift.NeedsBoard()) { mood += row.Mood; n++; }
-                    m.Show(p + ".primary", Pct(noise / EntertainerLogic.KaraokeNoise)); m.Show(p + ".secondary", Pct(n == 0 ? 1f : mood / n));
-                    if (noise >= EntertainerLogic.KaraokeNoise) m.Show(p + ".warn"); else m.Hide(p + ".warn");
+                    m.Show(p + ".primary", v.NoisePct.ToString()); m.Show(p + ".secondary", v.MoodPct.ToString());
+                    if (v.NoisePct >= 100) m.Show(p + ".warn"); else m.Hide(p + ".warn");
                     break;
-                }
                 case StationId.Supervisor:
-                    m.Show(p + ".primary", Shift.Complaints.Count); m.Show(p + ".secondary", Shift.Supervisor.StampsLeft);
+                    m.Show(p + ".primary", v.Complaints); m.Show(p + ".secondary", v.Stamps);
                     break;
             }
         }

@@ -23,6 +23,7 @@ namespace TerribleTransit.Net
                 case NetMessageKind.ThrowIntent:
                 case NetMessageKind.Ping:
                 case NetMessageKind.VoteKick:
+                case NetMessageKind.EventEnded:       // the game's client extras (DR-0015: own look, resync request)
                 case NetMessageKind.Chat: return true;
                 default: return false;
             }
@@ -46,6 +47,7 @@ namespace TerribleTransit.Net
             {
                 case NetMessageKind.StationOperate: return length == 2;
                 case NetMessageKind.VoteKick: return length == 8;
+                case NetMessageKind.EventEnded: return length >= 3 && length <= 64;
                 case NetMessageKind.PlayerInput: return length >= 1 && length <= 64;
                 case NetMessageKind.GrabIntent:
                 case NetMessageKind.ThrowIntent: return length >= 1 && length <= 8;

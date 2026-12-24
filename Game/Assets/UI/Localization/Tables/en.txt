@@ -998,3 +998,9 @@ menu.title.resume_lost = Finish the lost shift
 net.resume_pending = The lost shift goes on when you press start.
 hud.resumed = The shift goes on from its last checkpoint.
 hud.resume_failed = The lost shift could not be restored; this is a new one.
+# A02
+hud.swap.asked = You asked {0} to swap seats
+hud.swap.wanted = {0} wants your seat ({1}). Press your station key again to agree
+# A13
+net.desync_resync = Catching up with the host
+net.desync_failed = This game no longer matches the host. Leave and join again if it looks wrong

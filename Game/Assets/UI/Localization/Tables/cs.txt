@@ -998,3 +998,9 @@ menu.title.resume_lost = Dokončit ztracenou směnu
 net.resume_pending = Po startu bude ztracená směna pokračovat.
 hud.resumed = Směna pokračuje od posledního uloženého bodu.
 hud.resume_failed = Ztracenou směnu se nepodařilo obnovit, tohle je nová.
+# A02
+hud.swap.asked = Požádal(a) jsi hráče {0} o výměnu míst
+hud.swap.wanted = {0} chce tvé místo ({1}). Pro souhlas stiskni znovu klávesu svého stanoviště
+# A13
+net.desync_resync = Dorovnávám stav podle hostitele
+net.desync_failed = Hra už neodpovídá hostiteli. Pokud něco nesedí, odpoj se a připoj znovu

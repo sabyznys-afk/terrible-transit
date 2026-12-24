@@ -890,6 +890,7 @@ namespace TerribleTransit.Game
         public void Pause()
         {
             if (Flow.Current != Screen.InShift || Paused) return;
+            if (_game.Net.Session != null) ShapeShift(true, _game.Net.Session.IsHost);      // whether seats can be traded changes during a shift
             Paused = true; _dirty = true; _openedFrame = Time.frameCount;
             if (_removing) { _removing = false; var s = _game.Net.Session; if (s != null) ReshapeCrew(s); }
             Flow.ShowFromSession(Screen.InShift);       // focus back on Resume

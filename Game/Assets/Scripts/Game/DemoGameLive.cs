@@ -184,6 +184,7 @@ namespace TerribleTransit.Game
                     string key = "card." + a.ArchetypeId + ".peeve";
                     Notice = _loc.T(key); _noticeFor = NoticeSeconds;
                     Captions?.Captions.Push(key, Time.unscaledTimeAsDouble, null);
+                    View.NotePeeve(a.ArchetypeId);
                     return;
                 }
         }

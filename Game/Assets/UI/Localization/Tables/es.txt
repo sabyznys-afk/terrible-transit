@@ -992,3 +992,9 @@ menu.title.resume_lost = Terminar el turno perdido
 net.resume_pending = El turno perdido continúa al empezar.
 hud.resumed = El turno continúa desde el último punto de control.
 hud.resume_failed = No se pudo restaurar el turno perdido; este es uno nuevo.
+# A02
+hud.swap.asked = Has pedido a {0} cambiar de puesto
+hud.swap.wanted = {0} quiere tu puesto ({1}). Pulsa otra vez la tecla de tu puesto para aceptar
+# A13
+net.desync_resync = Poniéndose al día con el anfitrión
+net.desync_failed = La partida ya no coincide con la del anfitrión. Si algo se ve mal, sal y vuelve a unirte

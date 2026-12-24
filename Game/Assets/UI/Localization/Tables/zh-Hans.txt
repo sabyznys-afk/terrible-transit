@@ -992,3 +992,9 @@ menu.title.resume_lost = 完成中断的班次
 net.resume_pending = 开始后，中断的班次将继续。
 hud.resumed = 班次从最后一个检查点继续。
 hud.resume_failed = 无法恢复中断的班次；这是一个新班次。
+# A02
+hud.swap.asked = 你向 {0} 提出了换位请求
+hud.swap.wanted = {0} 想要你的岗位（{1}）。再按一次你的岗位键即可同意
+# A13
+net.desync_resync = 正在与主机同步
+net.desync_failed = 本地游戏与主机不一致。如果看起来不对，请退出后重新加入

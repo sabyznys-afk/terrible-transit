@@ -12,7 +12,7 @@ namespace TerribleTransit.Game
     /// <summary>
     /// The 20 levels (DR-0009) in the played game: which one is chosen, the route, crowd, weather and hazards of a level,
     /// its legs, the clock and limits (<see cref="LevelRun"/>), the result and the saved campaign. Host and offline judge;
-    /// a client only learns which level it is (ShiftStartParams.Stage) and draws it.
+    /// a client learns which level it is (ShiftStartParams.Stage), is sent the clock, limits and result, and draws them.
     /// </summary>
     public sealed partial class DemoGame
     {
@@ -22,8 +22,6 @@ namespace TerribleTransit.Game
         public const int LevelsPerStage = 5;
         /// <summary>A client takes a fall of this much in the host's route distance for the next leg.</summary>
         const float NewLegDropM = 600f;
-        /// <summary>A client waits this long on "finished" before it says so, so that the change of legs is not announced as the end.</summary>
-        const float ClientResultDelay = 1.5f;
         const string LevelsField = "levels", LevelBestField = "levelbest";
         bool _bestUnreadable, _allLevelsOpen;
 
@@ -66,7 +64,7 @@ namespace TerribleTransit.Game
 
         bool _levelsOn, _levelsUnreadable, _advanceLeg, _legChange, _levelWeather;
         int _netLevel, _netLeg;
-        float _netDistance, _netFinishedSince = -1f;
+        float _netDistance;
         ShiftStats _earlierLegs; int _earlierFares;
         List<PlannedBreakdown> _plannedFaults = new List<PlannedBreakdown>();
         readonly HashSet<int> _faultsDone = new HashSet<int>();
@@ -213,7 +211,7 @@ namespace TerribleTransit.Game
             if (!_legChange)
             {
                 Run = null; Payout = default; _runContract = null; ContractCash = 0; _earlierLegs = default; _earlierFares = 0; _faultsDone.Clear(); _plannedFaults.Clear();
-                _netDistance = 0f; _netFinishedSince = -1f; if (IsNetClient) _netLeg = 0;
+                _netDistance = 0f; if (IsNetClient) { _netLeg = 0; _netLegKnown = false; }
                 if (!IsNetClient && LevelsOn && SelectedLevel > 0)
                 {
                     Run = new LevelRun(RulesFor(SelectedLevel, Net?.Session?.PlayerCount ?? 1));
@@ -319,15 +317,18 @@ namespace TerribleTransit.Game
             Notice = string.Format(_loc.T("level.leg"), Run.Leg + 1, legs.Count, _loc.T(Lines[LineOf(legs[Run.Leg])].NameKey)); _noticeFor = NoticeSeconds * 2f;
         }
 
-        // a client is not told about legs: it sees the host's route distance start again
+        // the host's status names the leg; until one has arrived, a client sees the route distance start again
         void FollowNetLeg()
         {
             if (!IsNetClient || _netLevel == 0) return;
             float distance = View.BusDistance;
             var legs = LegsOf(_netLevel);
-            if (_netDistance - distance > NewLegDropM && _netLeg < legs.Count - 1)
+            int leg = _netLeg;
+            if (View.StatusReceived && View.LevelNumber == _netLevel) { _netLegKnown = true; leg = Mathf.Min(View.Leg, legs.Count - 1); }
+            else if (!_netLegKnown && _netDistance - distance > NewLegDropM) leg = Mathf.Min(_netLeg + 1, legs.Count - 1);
+            if (leg > _netLeg)
             {
-                _netLeg++;
+                _netLeg = leg;
                 _legChange = true; SpawnBus(LocalInput); _legChange = false;
                 distance = 0f;
             }
@@ -401,21 +402,7 @@ namespace TerribleTransit.Game
             hud.LevelsMode = LevelsOn || level > 0 || Run != null;
             hud.LevelLine = hud.LevelLimits = hud.LevelAlert = hud.LevelTitle = hud.LevelResult = "";
             hud.HideSummary = false;
-            if (IsNetClient)
-            {
-                if (level == 0) return;
-                var legs = LegsOf(level);
-                hud.LevelLine = string.Format(_loc.T("level.hud.client"), level, _netLeg + 1, legs.Count);
-                hud.LevelLimits = _loc.T("level.hud.client_clock");
-                if (!View.Finished) _netFinishedSince = -1f; else if (_netFinishedSince < 0f) _netFinishedSince = Time.unscaledTime;
-                hud.HideSummary = true;
-                if (_netFinishedSince >= 0f && Time.unscaledTime - _netFinishedSince >= ClientResultDelay)
-                {
-                    hud.LevelTitle = string.Format(_loc.T("level.result.client"), level);
-                    hud.LevelResult = _loc.T("level.result.client_note") + "\n" + _loc.T("level.result.menu");
-                }
-                return;
-            }
+            if (IsNetClient) { WriteClientLevelHud(hud); return; }
             if (Run == null) return;
             var rules = Run.Rules;
             hud.HideSummary = true;           // the end of a route is not the end of the level
