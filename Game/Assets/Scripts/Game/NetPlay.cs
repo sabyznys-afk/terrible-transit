@@ -146,6 +146,7 @@ namespace TerribleTransit.Game
 
         void Begin()
         {
+            Link?.Dispose(); Link = null;       // a further shift of the same session: the old link must stop answering messages
             Game.ApplyShiftParams(Session.LastShift);        // the bus and the line the host chose in the depot (a default shift: city bus, full line)
             Game.Depot?.Exit();
             Game.Restart();
