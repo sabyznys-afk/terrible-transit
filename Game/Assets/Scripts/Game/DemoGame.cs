@@ -549,6 +549,7 @@ namespace TerribleTransit.Game
             _arrived.Clear();
             if (!Replica) Bags.Step(dt, speed * _yawRate, Lurch, Doors, id => Roster.TryGet(new PlayerId(id), out var c) ? (true, c.X, c.Z) : (false, 0f, 0f));
             if (!Replica) StrikeRidersWithBags();
+            if (Crowd != null) Crowd.InTheWay(Roster.Riders);
             Roster.Step(dt, speed * _yawRate, Lurch, Doors, StationOf, _arrived);
             foreach (var (player, station) in _arrived) Claim(player, station);
             // whoever has walked out of reach of their station has left it
@@ -581,6 +582,7 @@ namespace TerribleTransit.Game
         }
 
         OwnWalk _own;
+        readonly List<(float x, float z)> _inMyWay = new List<(float x, float z)>();
 
         /// <summary>Called by CrewLink on a client when the host's crew positions have just been read into the view.</summary>
         public void HostCrewArrived() { if (View.TryCrew(Me.Value, out var mine)) _own.Heard(mine); }
@@ -1134,7 +1136,7 @@ namespace TerribleTransit.Game
             View.Tumbles = Crowd.Tumbles;
             TickVfxMoments();
             if (Replica) ReportRejoinedFinish();
-            if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
+            if (Replica) { Crowd.InTheWay(_inMyWay); _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors, _inMyWay); }
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
             Figures.LeftGrip = BusVisual.TransformPoint(_hands.Grip(0)); Figures.RightGrip = BusVisual.TransformPoint(_hands.Grip(1));
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);

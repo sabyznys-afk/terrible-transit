@@ -46,6 +46,14 @@ namespace TerribleTransit.Game
         readonly GameObject[] _models; readonly BusSeats _seats; readonly CrowdPlaces _places;
         public IEnumerable<Rider> Riders => _riders.Values;
         public Rider Of(int id) => _riders.TryGetValue(id, out var r) ? r : null;
+        /// <summary>Riders on their feet inside the bus, bus-local: what walking crew bump into (seated ones are behind the seat itself).</summary>
+        public void InTheWay(List<(float x, float z)> into)
+        {
+            into.Clear();
+            foreach (var r in _riders.Values)
+                if (r.Aboard && r.Root != null && (r.Seat < 0 || r.Walking) && (r.Tumble == null || r.Tumble.Current != SkeletonRagdoll.Phase.Ragdoll))
+                    into.Add((r.Root.localPosition.x, r.Root.localPosition.z));
+        }
         /// <summary>The reservations (seats and standing places by passenger id).</summary>
         public CrowdPlaces Places => _places;
         /// <summary>Where this rider is meant to be (bus-local); the entry point when they have no place.</summary>
