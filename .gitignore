@@ -85,3 +85,6 @@ AI/Registry/locks/
 AI/Registry/*.local.json
 *.local.*
 .claude/settings.local.json
+
+# Tools/Validation/unity_typecheck.py output
+.typecheck/
