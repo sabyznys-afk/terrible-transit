@@ -1060,7 +1060,7 @@ namespace TerribleTransit.Game
             ShiftHud.Board = BoardText();
             WriteEventLines();
             WriteLevelHud();
-            ShiftHud.Networked = Link != null; ShiftHud.Notice =Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
+            ShiftHud.Networked = Link != null; ShiftHud.Client = Replica; ShiftHud.Notice =Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
             ShiftHud.Render(View, Me, Station, _names, BusCapacity, BusArt.Open, Help());
             UpdateStationHuds();
         }

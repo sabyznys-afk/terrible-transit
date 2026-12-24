@@ -40,6 +40,10 @@ namespace TerribleTransit.Game
         public string SummaryText => _summaryPanel.activeSelf ? _summaryTitle.text + "\n" + _summary.text : "";
         /// <summary>A network shift: R does not restart it.</summary>
         public bool Networked;
+        /// <summary>A player who joined somebody else's shift: only the host can end it.</summary>
+        public bool Client;
+        public static string SummaryTitleKey(bool networked, bool client) =>
+            !networked ? "game.summary.title" : client ? "game.summary.title_client" : "game.summary.title_net";
         /// <summary>One line about what this player is trying to do; empty when there is nothing to say.</summary>
         public string Notice = "";
         /// <summary>The director events that are running, already worded (host and offline; set by DemoGame).</summary>
@@ -238,7 +242,7 @@ namespace TerribleTransit.Game
             if (judged) { Set(_summaryTitle, LevelTitle); Set(_summary, LevelResult); }
             else if (finished)
             {
-                Set(_summaryTitle, _loc.T(Networked ? "game.summary.title_net" : "game.summary.title"));
+                Set(_summaryTitle, _loc.T(SummaryTitleKey(Networked, Client)));
                 Set(_summary, string.Join("\n", F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
                     F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)) + (Extra.Length > 0 ? "\n" + Extra : ""));
             }
