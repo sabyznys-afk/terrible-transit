@@ -172,7 +172,8 @@ namespace TerribleTransit.Net
         public Result Send(PlayerId target, NetMessageKind kind, NetChannel channel, byte[] payload)
         {
             if (State != SessionState.Lobby && State != SessionState.Loading && State != SessionState.InShift && State != SessionState.Results) return Result.Fail(ErrorCode.InvalidState, State.ToString());
-            if ((ushort)kind < 32 || (ushort)kind >= 96) return Result.Fail(ErrorCode.Denied, "session/diagnostic kinds are internal");
+            bool mirror = kind == NetMessageKind.HostMirrorCheckpoint && IsHost;       // A08: host to clients only
+            if (!mirror && ((ushort)kind < 32 || (ushort)kind >= 96)) return Result.Fail(ErrorCode.Denied, "session/diagnostic kinds are internal");
             if ((payload?.Length ?? 0) > EnvelopeValidator.MaxPayloadFor(kind)) return Result.Fail(ErrorCode.Oversize, "payload");
             if (!IsHost) return SendRaw(_hostAddress, kind, channel, payload);
             if (target.IsNone) { Broadcast(kind, channel, payload); return Result.Ok; }
@@ -348,6 +349,7 @@ namespace TerribleTransit.Net
                 case NetMessageKind.EndShift: if (State == SessionState.InShift) SetState(SessionState.Results); return;
                 case NetMessageKind.Kick: LastLeaveReason = LeaveReason.Kicked; return;
                 case NetMessageKind.Heartbeat: return;
+                case NetMessageKind.HostMirrorCheckpoint: Dispatch(PlayerId.None, env, payload); return;
                 default:
                     if ((ushort)env.Kind >= 32 && (ushort)env.Kind < 96) { Dispatch(PlayerId.None, env, payload); return; }
                     ProtocolViolation?.Invoke(ErrorCode.Denied, "unexpected " + env.Kind); return;

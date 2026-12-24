@@ -980,3 +980,10 @@ menu.cloud.keep_local = Conservar la de este PC
 menu.cloud.keep_remote = Conservar la de la nube
 menu.cloud.failed = No ha funcionado. No se ha perdido nada; inténtalo más tarde.
 menu.title.cloud = Guardado en la nube: elige empresa
+# A08
+menu.hostlost.resume_host = Terminar el turno como nuevo anfitrión
+menu.hostlost.resume_alone = Terminar el turno solo
+menu.title.resume_lost = Terminar el turno perdido
+net.resume_pending = El turno perdido continúa al empezar.
+hud.resumed = El turno continúa desde el último punto de control.
+hud.resume_failed = No se pudo restaurar el turno perdido; este es uno nuevo.

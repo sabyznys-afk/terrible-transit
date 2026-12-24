@@ -198,6 +198,7 @@ namespace TerribleTransit.Game
         /// <summary>Host: put the chosen level into the start parameters; the existing stage field carries it, the line is its first leg.</summary>
         public ShiftStartParams WithLevel(ShiftStartParams p)
         {
+            if (ResumeShiftParams(ref p)) return p;
             p.Stage = 0;
             if (LevelsOn && SelectedLevel > 0) { p.Stage = SelectedLevel; p.RouteIndex = LineOf(LegsOf(SelectedLevel)[0]); }
             return p;
@@ -224,6 +225,7 @@ namespace TerribleTransit.Game
                     Run = new LevelRun(_runContract.Rules);
                     _plannedFaults = new List<PlannedBreakdown>(_runContract.Breakdowns);
                 }
+                ResumeLevel();
             }
             if (ShiftHud != null) ShiftHud.LevelLine = ShiftHud.LevelLimits = ShiftHud.LevelAlert = ShiftHud.LevelTitle = ShiftHud.LevelResult = "";
             int level = ActiveLevel;

@@ -244,6 +244,7 @@ namespace TerribleTransit.Game
             Audio.Sounded += sound => Captions.Captions.OnSound(sound.ToString(), Time.unscaledTimeAsDouble);
             SpawnBus(input: PlayerControls());
             Net = gameObject.AddComponent<NetPlay>(); Net.Game = this;
+            WatchNet();
             Depot = gameObject.AddComponent<DepotController>(); Depot.Init(this, _loc);
             Menu = gameObject.AddComponent<MenuController>(); Menu.Init(this, _loc);
             if (_city != null) _city.Target = Camera;
@@ -320,6 +321,7 @@ namespace TerribleTransit.Game
             if (InDepot) _world.SetActive(false);        // the shift waits behind the depot
             ApplyLevelWeather();
             if (Replica) DrawOnly();                     // a client's own new leg: it still only draws
+            if (!_legChange) ApplyResume();
         }
 
         /// <summary>The depot opens: the bus world is put away and the shift HUD is hidden until the shift starts.</summary>
@@ -514,7 +516,7 @@ namespace TerribleTransit.Game
         public ShiftStats Stats() => new ShiftStats
         {
             Stops = Shift.StopCount, Missed = Shift.Missed, Delivered = Shift.Delivered, LeftAngry = Shift.LeftAngry + Shift.Aboard,
-            Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled
+            Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled + Shift.RestoredMistakes
         };
 
         int _partServed, _partKept, _partCare, _partQuality;
@@ -954,6 +956,7 @@ namespace TerribleTransit.Game
         {
             UpdateCursor();
             TickPlatform();
+            TickCheckpoint(Time.unscaledDeltaTime);
             UpdateCaptions();
             SyncActionAudio();
             ApplyGearbox();

@@ -90,6 +90,12 @@ namespace TerribleTransit.Game
             return list;
         }
 
+        /// <summary>A08: a resumed shift starts here; what lay behind has happened already and does not land again.</summary>
+        public void SkipTo(float busDistanceM)
+        {
+            foreach (var e in _events) if (e.At <= busDistanceM) e.Phase = ShiftEventPhase.Happened;
+        }
+
         /// <summary>Call every physics step with the bus's route distance and speed. Fires the warnings and lets events land.</summary>
         public void Tick(float busDistanceM, float speedMps, DemoShift shift, bool navigatorManned)
         {

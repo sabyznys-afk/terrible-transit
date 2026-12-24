@@ -980,3 +980,10 @@ menu.cloud.keep_local = Die von diesem PC behalten
 menu.cloud.keep_remote = Die aus der Cloud behalten
 menu.cloud.failed = Das hat nicht geklappt. Nichts ging verloren; versuche es später erneut.
 menu.title.cloud = Cloud-Spielstand: Firma wählen
+# A08
+menu.hostlost.resume_host = Schicht als neuer Host beenden
+menu.hostlost.resume_alone = Schicht allein beenden
+menu.title.resume_lost = Verlorene Schicht beenden
+net.resume_pending = Beim Start geht die verlorene Schicht weiter.
+hud.resumed = Die Schicht geht ab dem letzten Zwischenstand weiter.
+hud.resume_failed = Die verlorene Schicht ließ sich nicht wiederherstellen; dies ist eine neue.

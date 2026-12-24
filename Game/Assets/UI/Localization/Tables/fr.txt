@@ -980,3 +980,10 @@ menu.cloud.keep_local = Garder celle de ce PC
 menu.cloud.keep_remote = Garder celle du cloud
 menu.cloud.failed = Cela n'a pas fonctionné. Rien n'est perdu ; réessayez plus tard.
 menu.title.cloud = Sauvegarde cloud : choisir l'entreprise
+# A08
+menu.hostlost.resume_host = Terminer le service en tant que nouvel hôte
+menu.hostlost.resume_alone = Terminer le service seul
+menu.title.resume_lost = Terminer le service perdu
+net.resume_pending = Le service perdu reprend au démarrage.
+hud.resumed = Le service reprend depuis son dernier point de contrôle.
+hud.resume_failed = Impossible de restaurer le service perdu ; celui-ci est nouveau.

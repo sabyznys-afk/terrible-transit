@@ -980,3 +980,10 @@ menu.cloud.keep_local = Оставить с этого компьютера
 menu.cloud.keep_remote = Оставить из облака
 menu.cloud.failed = Не получилось. Ничего не потеряно, попробуйте позже.
 menu.title.cloud = Облачное сохранение: выбрать компанию
+# A08
+menu.hostlost.resume_host = Закончить смену в роли нового хоста
+menu.hostlost.resume_alone = Закончить смену в одиночку
+menu.title.resume_lost = Закончить прерванную смену
+net.resume_pending = Прерванная смена продолжится после старта.
+hud.resumed = Смена продолжается с последней контрольной точки.
+hud.resume_failed = Прерванную смену восстановить не удалось; это новая.

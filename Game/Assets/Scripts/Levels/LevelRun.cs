@@ -71,6 +71,20 @@ namespace TerribleTransit.Levels
             return Status;
         }
 
+        /// <summary>A08: angry leavers and missed stops of the legs already driven.</summary>
+        public int PriorAngry => _angry;
+        public int PriorMissed => _missed;
+
+        /// <summary>A08: take up a running attempt where a checkpoint left it. The leg on the road reports its own counts again.</summary>
+        public void Resume(int leg, float elapsedSec, int priorAngry, int priorMissed, float legProgress01)
+        {
+            if (Status != LevelStatus.Running) return;
+            Leg = Math.Max(0, Math.Min(Rules.Legs.Count - 1, leg));
+            _elapsed = Math.Max(0f, elapsedSec);
+            _angry = Math.Max(0, priorAngry); _missed = Math.Max(0, priorMissed); _legAngry = _legMissed = 0;
+            _legProgress = Math.Max(0f, Math.Min(1f, legProgress01));
+        }
+
         /// <summary>The crew gives up (restart or quit): counts as a failed attempt.</summary>
         public void Abandon() { if (Status == LevelStatus.Running) Fail(LevelFailReason.Abandoned); }
 

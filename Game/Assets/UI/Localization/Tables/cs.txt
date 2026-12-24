@@ -986,3 +986,10 @@ menu.cloud.keep_local = Nechat z tohoto počítače
 menu.cloud.keep_remote = Nechat z cloudu
 menu.cloud.failed = Nepovedlo se to. Nic se neztratilo, zkus to znovu později.
 menu.title.cloud = Uložení v cloudu: vyber firmu
+# A08
+menu.hostlost.resume_host = Dokončit směnu jako nový hostitel
+menu.hostlost.resume_alone = Dokončit směnu sám
+menu.title.resume_lost = Dokončit ztracenou směnu
+net.resume_pending = Po startu bude ztracená směna pokračovat.
+hud.resumed = Směna pokračuje od posledního uloženého bodu.
+hud.resume_failed = Ztracenou směnu se nepodařilo obnovit, tohle je nová.

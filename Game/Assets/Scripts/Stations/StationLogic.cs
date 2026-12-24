@@ -201,6 +201,8 @@ namespace TerribleTransit.Stations
         /// <summary>A breakdown that happens TO the bus (a route event), not caused by driving.</summary>
         public void Fault(MechanicFault kind) { if (kind == MechanicFault.Fuse) FuseBlown = true; else if (kind == MechanicFault.Tyre) TyreHealth = 0f; else Heat = HeatMax; }
         public Result ReplaceFuse() { if (!FuseBlown) return Result.Fail(ErrorCode.InvalidState, "fuse ok"); FuseBlown = false; return Result.Ok; }
+        /// <summary>A08: put the bus's condition back as a checkpoint had it.</summary>
+        public void Restore(float heat, float fuel, float tyreHealth, bool fuseBlown) { Heat = Num.Clamp(heat, 20f, HeatMax); Fuel = Num.Clamp(fuel, 0f, FuelTank); TyreHealth = Num.Clamp(tyreHealth, 0f, 100f); FuseBlown = fuseBlown; }
     }
 
     // ---------------------------------------------------------------- C15 Roof operator

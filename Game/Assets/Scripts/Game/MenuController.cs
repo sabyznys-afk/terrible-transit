@@ -162,6 +162,7 @@ namespace TerribleTransit.Game
             var s = _game.Settings;
             var items = new List<MenuFlow.Item>();
             if (_game.CloudConflict) items.Add(MenuFlow.A("cloud", "menu.title.cloud", ShowCloudConflict));
+            if (_game.CanResumeShift) items.Add(MenuFlow.A("resume_lost", "menu.title.resume_lost", ResumeAlone));
             if (TitleLayout.UsesDays(_game.LevelsOn, _game.DemoMode))
             {
                 // days: Continue (day N) when there is a campaign, New game, and the level list as a second way in
@@ -558,8 +559,22 @@ namespace TerribleTransit.Game
         {
             var items = new List<MenuFlow.Item>();
             if (_game.Net.CanRejoin) items.Add(MenuFlow.A("rejoin", "menu.hostlost.rejoin", () => { if (_game.Net.Rejoin()) Bridge?.ExpectJoin(); _dirty = true; }));
+            if (_game.CanResumeShift)
+            {
+                items.Add(MenuFlow.A("resume_host", "menu.hostlost.resume_host", ResumeAsHost));
+                items.Add(MenuFlow.A("resume_alone", "menu.hostlost.resume_alone", ResumeAlone));
+            }
             items.Add(MenuFlow.Bk("leave", "menu.hostlost.leave"));
             Flow.Define(Screen.HostLost, items.ToArray());
+        }
+
+        // A08: finish the lost shift
+        void ResumeAlone() { if (_game.ResumeAlone()) StartAlone(); }
+
+        void ResumeAsHost()
+        {
+            _game.ResumeAsHost(HostAddress ?? NetPlay.LocalAddress(), HostPort > 0 ? HostPort : NetPlay.DefaultPort, _game.Settings.Name);
+            _dirty = true;
         }
 
         /// <summary>A07: the tutorial page (start or replay, skip) and the cosmetics page (one row per slot: confirm wears the next unlocked item).</summary>
@@ -686,8 +701,8 @@ namespace TerribleTransit.Game
             _depotMenu = false; _game.Depot?.Exit();
             Paused = false; ShapeShift(false, false); ShapeResults(false);
             var at = Flow.Current;
-            if (dropped) ShapeHostLost();
-            if (dropped && _game.Net.CanRejoin) Flow.ShowFromSession(Screen.HostLost);     // also after a rejoin attempt that failed
+            if (dropped) { ShapeHostLost(); ShapeTitle(); }
+            if (dropped && (_game.Net.CanRejoin || _game.CanResumeShift)) Flow.ShowFromSession(Screen.HostLost);     // also after a rejoin attempt that failed
             else if (dropped && at != Screen.ConnectionError && at != Screen.HostLost) Flow.ShowFromSession(Screen.ConnectionError);
             else if (!dropped && (at == Screen.Lobby || at == Screen.InShift)) Flow.ShowFromSession(_unattended ? Screen.InShift : Screen.Title);
             _dirty = true;
@@ -1224,6 +1239,7 @@ namespace TerribleTransit.Game
             if (session == null || lobby == null) return "";
             var lines = new List<string>();
             if (session.IsHost) lines.Add(string.Format(T("net.hosting"), UdpTransport.EndPointOf(session.HostAddress).Address));
+            if (session.IsHost && _game.ResumePending) lines.Add(T("net.resume_pending"));
             foreach (var p in session.Players)
             {
                 var pick = lobby.Of(p.Id);
