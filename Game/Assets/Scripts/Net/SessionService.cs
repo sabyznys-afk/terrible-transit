@@ -209,7 +209,13 @@ namespace TerribleTransit.Net
         {
             ProtocolViolation?.Invoke(code, why);
             if (!IsHost || !_peers.TryGetValue(peer, out var pr)) return; double now = _nowMs() / 1000.0; pr.Strikes.Add(now); pr.Strikes.RemoveAll(s => now - s > 10.0);
-            if (pr.Strikes.Count >= 3) { var m = FindByPeer(peer); if (m != null) RemoveMember(m, LeaveReason.Malformed, true); _t.Disconnect(peer, DisconnectReason.Malformed); _peers.Remove(peer); if (m != null) Sync(); }
+            if (pr.Strikes.Count >= 3) Cut(peer, DisconnectReason.Malformed);
+        }
+        // Gone at once: what is still queued from this peer then counts as a stranger's and reaches nobody.
+        void Cut(ulong peer, DisconnectReason why)
+        {
+            var m = FindByPeer(peer); _peers.Remove(peer); if (m != null) RemoveMember(m, LeaveReason.Malformed, false);
+            _t.Disconnect(peer, why); if (m != null) Sync();
         }
         Member FindByPeer(ulong peer) { foreach (var m in _members) if (m.Connected && !m.Host && m.Peer == peer) return m; return null; }
 
@@ -257,8 +263,9 @@ namespace TerribleTransit.Net
                 if (State == SessionState.Closed) return;
                 if (reason == DisconnectReason.Local) return;
                 if (_myToken is RejoinToken mine) _myToken = new RejoinToken(mine.Value, _nowMs(), _nowMs() + RejoinToken.RejoinWindowSeconds * 1000L, mine.Player);
-                LastLeaveReason = reason == DisconnectReason.Kicked ? LeaveReason.Kicked : reason == DisconnectReason.VersionMismatch ? LeaveReason.VersionMismatch : reason == DisconnectReason.Timeout ? LeaveReason.Timeout : LeaveReason.HostLost;
-                if (reason == DisconnectReason.Kicked || reason == DisconnectReason.VersionMismatch) { Role = SessionRole.None; SetState(SessionState.Closed); SetState(SessionState.None); _members.Clear(); return; }
+                bool struckOut = reason == DisconnectReason.Malformed || reason == DisconnectReason.RateLimited;
+                LastLeaveReason = struckOut ? LeaveReason.Malformed : reason == DisconnectReason.Kicked ? LeaveReason.Kicked : reason == DisconnectReason.VersionMismatch ? LeaveReason.VersionMismatch : reason == DisconnectReason.Timeout ? LeaveReason.Timeout : LeaveReason.HostLost;
+                if (struckOut || reason == DisconnectReason.Kicked || reason == DisconnectReason.VersionMismatch) { Role = SessionRole.None; SetState(SessionState.Closed); SetState(SessionState.None); _members.Clear(); return; }
                 if (!_hostLostRaised) { _hostLostRaised = true; SetState(SessionState.HostLost); HostLost?.Invoke(); }
             }
         }
@@ -274,7 +281,7 @@ namespace TerribleTransit.Net
         void HostReceive(ulong peer, NetChannel ch, NetEnvelope env, byte[] payload)
         {
             if (!_peers.TryGetValue(peer, out var pr)) { ProtocolViolation?.Invoke(ErrorCode.Denied, "unknown peer"); return; }
-            if (!pr.Bucket.TryConsume(_nowMs() / 1000.0)) { ProtocolViolation?.Invoke(ErrorCode.RateLimited, "peer " + peer); _t.Disconnect(peer, DisconnectReason.RateLimited); return; }
+            if (!pr.Bucket.TryConsume(_nowMs() / 1000.0)) { ProtocolViolation?.Invoke(ErrorCode.RateLimited, "flood from peer " + peer); Cut(peer, DisconnectReason.RateLimited); return; }
             var r = new ByteReader(payload);
             if (env.Kind == NetMessageKind.Hello || env.Kind == NetMessageKind.RejoinRequest)
             {
@@ -312,7 +319,11 @@ namespace TerribleTransit.Net
                 case NetMessageKind.Ready: { bool v = r.Bool(); if (!r.Ok || !r.AtEnd) { Violation(peer, ErrorCode.Malformed, "ready"); return; } if (!SessionRules.AllowsReady(State)) { ProtocolViolation?.Invoke(ErrorCode.InvalidState, "ready in " + State); return; } mem.Ready = v; Sync(); return; }
                 case NetMessageKind.Heartbeat: return;
                 default:
-                    if ((ushort)env.Kind >= 32 && (ushort)env.Kind < 96) { Dispatch(mem.Id, env, payload); return; }
+                    if ((ushort)env.Kind >= 32 && (ushort)env.Kind < 96)
+                    {
+                        if (!ClientCommandRules.HasValidShape(env.Kind, payload.Length)) { Violation(peer, ErrorCode.Malformed, env.Kind + " of " + payload.Length + " bytes"); return; }
+                        Dispatch(mem.Id, env, payload); return;
+                    }
                     Violation(peer, ErrorCode.Denied, "client sent host-only kind " + env.Kind); return;
             }
         }

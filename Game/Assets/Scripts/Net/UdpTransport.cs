@@ -232,7 +232,7 @@ namespace TerribleTransit.Net
             var data = new byte[body.Length - 5]; Buffer.BlockCopy(body, 5, data, 0, data.Length);
             if (body[0] < 2)
             {
-                if (channel == NetChannel.ReliableOrdered && seq >= p.NextOrdered + MaxReorder) return;     // too far ahead: no ack, it will come again
+                if (seq >= (channel == NetChannel.ReliableOrdered ? p.NextOrdered : p.UnorderedFloor) + MaxReorder) return;     // too far ahead: no ack, it will come again
                 var ack = new byte[5]; ack[0] = body[0]; Put(ack, 1, seq); Write(p.End, Kind.Ack, ack);
             }
             switch (channel)
@@ -243,7 +243,7 @@ namespace TerribleTransit.Net
                     while (p.Early.TryGetValue(p.NextOrdered, out var next)) { p.Early.Remove(p.NextOrdered); p.NextOrdered++; Deliver(p.Id, channel, next); }
                     break;
                 case NetChannel.ReliableUnordered:
-                    if (seq < p.UnorderedFloor || !p.UnorderedSeen.Add(seq)) return;
+                    if (seq < p.UnorderedFloor || seq >= p.UnorderedFloor + MaxReorder || !p.UnorderedSeen.Add(seq)) return;
                     while (p.UnorderedSeen.Remove(p.UnorderedFloor)) p.UnorderedFloor++;
                     Deliver(p.Id, channel, data);
                     break;
