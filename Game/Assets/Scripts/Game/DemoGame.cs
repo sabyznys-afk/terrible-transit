@@ -289,7 +289,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             // C10: a network client has no simulated bus and no operator of its own, so its driver HUD reads the host's view
             presenter.UseReplicated = () => Replica;
-            presenter.ReplicatedSpeedKph = () => Station == StationId.Driver ? View.SpeedKph : (float?)null;
+            presenter.ReplicatedSpeedKph = () => Station == StationId.Driver ? PredictedSpeedKph ?? View.SpeedKph : (float?)null;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
             Bags = new LooseBags(CrewWorld); if (!Replica) SpawnBags(); _landings = 0; _bagSeen = false;
@@ -479,7 +479,8 @@ namespace TerribleTransit.Game
         {
             if (InDepot) return;
             if (Crowd?.Physics != null) { var src = Replica ? BusVisual : Bus.transform; if (src != null) Crowd.Physics.Follow(src.position, src.rotation, Time.fixedDeltaTime); }
-            if (Bus == null || Shift == null || Replica || _advanceLeg) return;
+            if (Replica) { StepPrediction(Time.fixedDeltaTime); return; }          // A04: a client driver drives ahead of the host
+            if (Bus == null || Shift == null || _advanceLeg) return;
             var b = Bus.Controller.Bus;
             float speed = b.SpeedKph / 3.6f;
             Lurch = Mathf.Lerp(Lurch, (speed - _speed) / Time.fixedDeltaTime, 0.2f); _speed = speed;
@@ -1076,7 +1077,10 @@ namespace TerribleTransit.Game
             {
                 // A04: draw the host's bus a little in the past from the buffered BusState poses (repeats of the View are ignored)
                 _replicaPose.Push(Time.time, View.BusPosition, View.BusRotation, View.BusDistance, View.SpeedKph / 3.6f);
-                if (_replicaPose.Sample(Time.time, out var drawnPos, out var drawnRot)) BusVisual.SetPositionAndRotation(drawnPos, drawnRot);
+                // a client at the wheel sees its predicted bus instead
+                bool sampled = _replicaPose.Sample(Time.time, out var drawnPos, out var drawnRot);
+                if (TryPredictedPose(out var aheadPos, out var aheadRot)) BusVisual.SetPositionAndRotation(aheadPos, aheadRot);
+                else if (sampled) BusVisual.SetPositionAndRotation(drawnPos, drawnRot);
                 else BusVisual.rotation = BusVisual.rotation * Quaternion.Inverse(_tilt);   // nothing arrived yet: keep the pose without the body tilt
                 FollowNetLeg();
             }

@@ -281,6 +281,72 @@ namespace TerribleTransit.Game
             hud.LevelResult = string.Join("\n", lines);
         }
 
+        // ------------------------------------------------------------ A04: the client driver's prediction
+
+        /// <summary>Without word from the host for this long the client goes back to drawing what it is sent.</summary>
+        const float AckStaleSeconds = 1f;
+        DriverPredictor _predictor; BusDriveBehaviour _predictorFor; float _ackAt;
+        uint _inputSent; float _sentThrottle, _sentBrake, _sentSteer;
+
+        bool Predicting => Replica && _predictor != null && _predictor.Ready && _predictorFor == Bus && Station == StationId.Driver;
+
+        /// <summary>The speed of the predicted bus, when this client has one.</summary>
+        float? PredictedSpeedKph => Predicting ? _predictor.Bus.SpeedKph : (float?)null;
+
+        /// <summary>Host: what to tell the player at the wheel about the input numbered sequence, driven on for heldSeconds. False when they do not drive.</summary>
+        public bool TryDriverAck(PlayerId player, uint sequence, float heldSeconds, out DriverAck ack)
+        {
+            ack = default;
+            if (Replica || Bus == null || Cockpit == null || Cockpit.Operator != player) return false;
+            var controller = Bus.Controller; var bus = controller.Bus;
+            ack = new DriverAck
+            {
+                Sequence = sequence, HeldSeconds = Mathf.Clamp(heldSeconds, 0f, 60f), Hold = Bus.Hold,
+                Power = Mathf.Clamp01(controller.Power), SteerBias = Mathf.Clamp(controller.SteerBias, -1f, 1f),
+                BrakeFactor = Mathf.Clamp(bus.MaxBrakeMps2 / controller.Profile.MaxBrakeMps2, 0f, 2f), Bus = bus.Capture()
+            };
+            return true;
+        }
+
+        /// <summary>Client: the input that has just gone to the host.</summary>
+        public void OnNetInputSent(uint sequence, float throttle, float brake, float steer)
+        {
+            _inputSent = sequence; _sentThrottle = throttle; _sentBrake = brake; _sentSteer = steer;
+            _predictor?.Sent(sequence, throttle, brake, steer);
+        }
+
+        /// <summary>Client at the wheel: the host's state of the bus and the input it has had.</summary>
+        public void OnNetDriverAck(in DriverAck ack)
+        {
+            if (!Replica || Bus == null || Station != StationId.Driver) { _predictor = null; return; }
+            if (_predictor == null || _predictorFor != Bus || _predictor.Bus.FreeRoaming != ack.Bus.Free)
+            {
+                var follower = new BusRouteFollower(_route, _profile.Type, _profile.Id) { AssistLevel = LaneAssist };
+                var controller = new DrivingController(follower, _profile);
+                if (ack.Bus.Free) { EnsureRoamWorld(); follower.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, RoamHalfWidthM); }
+                _predictor = new DriverPredictor(controller, _profile, SpeedLimitMps); _predictorFor = Bus;
+                _predictor.Sent(_inputSent, _sentThrottle, _sentBrake, _sentSteer);
+            }
+            if (_predictor.Reconcile(ack)) _ackAt = Time.unscaledTime;
+        }
+
+        void StepPrediction(float dt)
+        {
+            if (_predictor == null) return;
+            if (_predictorFor != Bus || Station != StationId.Driver || Time.unscaledTime - _ackAt > AckStaleSeconds) { _predictor = null; return; }
+            _predictor.Advance(dt);
+        }
+
+        bool TryPredictedPose(out Vector3 position, out Quaternion rotation)
+        {
+            position = default; rotation = Quaternion.identity;
+            if (!Predicting) return false;
+            float a = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
+            var p = _predictor.Position(a);
+            position = new Vector3(p.X, p.Y, p.Z); rotation = Quaternion.Euler(0f, _predictor.YawDegrees(a), 0f);
+            return true;
+        }
+
         // ------------------------------------------------------------ looks: what the others wear and do
 
         /// <summary>Everybody's looks; the first entry is the host's (the bus wears the host's decals). Filled by CrewLink.</summary>

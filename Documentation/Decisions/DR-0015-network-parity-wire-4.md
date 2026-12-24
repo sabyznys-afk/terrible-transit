@@ -14,11 +14,15 @@ Builds of different formats refuse each other (`NetPlay.WireFormat`). The contra
 | | | board | unmet needs (whole rows), crew fatigue, next map nodes | 2 Hz | unreliable |
 | | | looks | what each player wears and the last emote | on change, else 1 Hz | unreliable |
 | | | notice | one player's line: button failed, swap asked, swap wanted, cooldown | on event | reliable |
+| | | driver (A04) | to the remote driver only: input ack, how long it has been driven on, bus state, hold, power, steering pull, brake factor | 20 Hz | unreliable |
 | `EventEnded` | client to host | my look | own cosmetics and emote | on change, else every 2 s | reliable |
 
-`StationOperate` gains the commands PA, genre, rest, Hot-Seat and swap.
+`StationOperate` gains the commands PA, genre, rest, Hot-Seat and swap. `PlayerInput` in a shift gains a 32-bit input number in front (the depot's use of the kind is unchanged).
 
 Every message is at most 256 bytes. A decoder takes a message whole or not at all: truncated, longer or implausible bytes change nothing. Older unreliable messages are dropped by sequence number. The host takes the sender's identity from the session, never from the message.
+
+## A04: the client driver predicts
+The client at the wheel runs the same driving controller and input shaping on its own copy of the bus. Each ack puts that copy into the host's state and drives the steps the host has not had yet again (`DriverPredictor`). The difference to what was drawn fades out over about 0.15 s; more than 5 m is shown at once. Without an ack for 1 s the client goes back to drawing what it is sent, as before. The host stays authoritative: it takes inputs only, never a position. Collisions with the free-driving world are predicted from the client's own copy of the city; anything only the host decides (faults, doors, resets) arrives one round trip late.
 
 ## Choices made by an agent (please check)
 1. **Swaps need consent** outside a Hot-Seat window: pressing the key of a taken station asks its holder, who agrees by pressing their own station key within 15 s. During a Hot-Seat window the swap is immediate, as before. This also changes what the host's own key does when at least two are aboard (before: "taken").
@@ -36,4 +40,4 @@ A change that restricts message kinds or sizes per direction must allow `EventSt
 - Translations of the two new lines were written by the agent and not reviewed by a speaker.
 
 ## Evidence
-Engine-free EditMode tests of the message formats and the swap rule, and a compile of all assemblies against Unity's reference DLLs. The game-side wiring (`CrewLink`, `DemoGameNet`, HUD, figures) has no executed test: it needs the PlayMode suite and a two-player session.
+Engine-free EditMode tests of the message formats, the swap rule and the prediction (simulated 150 ms each way on a curved test road: the predicted bus stays within 0.3 m of where the host's bus is that much later; a simulation, not a measured link, and free driving is not in it), and a compile of all assemblies against Unity's reference DLLs. The game-side wiring (`CrewLink`, `DemoGameNet`, HUD, figures) has no executed test: it needs the PlayMode suite and a two-player session.

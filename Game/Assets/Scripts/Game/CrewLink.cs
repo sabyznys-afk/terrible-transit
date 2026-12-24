@@ -22,6 +22,7 @@ namespace TerribleTransit.Game
         sealed class RemoteDriver : IInputService, IAxisInputSource
         {
             public float Throttle, Brake, Steer, Age;
+            public uint Sequence; public float HeardAt;       // A04: the newest input and the physics time it came in
             public DriverInputAdapter Adapter;
             public float Axis(string action, PlayerId p) => action == DriverActions.Throttle ? Throttle : action == DriverActions.Brake ? Brake : action == DriverActions.Steer ? Steer : 0f;
             public bool Pressed(string action, PlayerId p) => Axis(action, p) > 0.5f;
@@ -34,6 +35,9 @@ namespace TerribleTransit.Game
         readonly Dictionary<ulong, float> _walkAge = new Dictionary<ulong, float>();
         readonly List<ulong> _silent = new List<ulong>();
         float _stateTimer, _passengerTimer, _inputTimer;
+        uint _inputNumber;
+        // counted per receiver and kept for the link's life: a client only takes numbers that move forward
+        readonly Dictionary<ulong, ushort> _ackNumbers = new Dictionary<ulong, ushort>();
         public int CrewStatesReceived { get; private set; }
 
         public bool IsHost => _session.IsHost;
@@ -165,6 +169,7 @@ namespace TerribleTransit.Game
             {
                 case NetExtras.Status: if (_game.View.DecodeStatus(body)) { StatusesReceived++; _game.OnNetStatus(); } break;
                 case NetExtras.Board: if (_game.View.DecodeBoard(body)) BoardsReceived++; break;
+                case NetExtras.Driver: if (DriverAck.TryDecode(body, out var ack)) _game.OnNetDriverAck(ack); break;
                 case NetExtras.Looks:
                     if (!LookWire.Decode(body, _heardLooks)) break;
                     _game.Looks.Clear();
@@ -227,6 +232,7 @@ namespace TerribleTransit.Game
         {
             var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
             var r = new ByteReader(bytes);
+            uint sequence = unchecked((uint)r.I32());
             float throttle = r.F32(), brake = r.F32(), steer = r.F32(), moveX = r.F32(), moveZ = r.F32(); byte climb = r.U8();
             if (!r.Ok || !r.AtEnd) return;
             _walkAge[from.Value] = 0f;
@@ -238,6 +244,7 @@ namespace TerribleTransit.Game
                 _drivers[from.Value] = d;
             }
             d.Throttle = Mathf.Clamp01(DriverInputAdapter.Sanitize(throttle)); d.Brake = Mathf.Clamp01(DriverInputAdapter.Sanitize(brake)); d.Steer = DriverInputAdapter.Sanitize(steer); d.Age = 0f;
+            d.Sequence = sequence; d.HeardAt = Time.fixedTime;
         }
 
         const float BoardWaitSeconds = 6f;
@@ -290,6 +297,18 @@ namespace TerribleTransit.Game
             return message;
         }
 
+        // A04: whoever remote is at the wheel is told what the host has had from them and where the bus is after it
+        void SendDriverAck()
+        {
+            foreach (var pair in _drivers)
+            {
+                var player = new PlayerId(pair.Key);
+                if (!_game.TryDriverAck(player, pair.Value.Sequence, Time.fixedTime - pair.Value.HeardAt, out var ack)) continue;
+                _ackNumbers.TryGetValue(pair.Key, out var number); _ackNumbers[pair.Key] = ++number;
+                _session.Send(player, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Driver, number, ack.Encode()));
+            }
+        }
+
         /// <summary>Call once per frame.</summary>
         public void Tick(float dt, IInputService localInput)
         {
@@ -325,6 +344,7 @@ namespace TerribleTransit.Game
                     _session.Send(PlayerId.None, NetMessageKind.BusState, NetChannel.UnreliableSequenced, _game.View.EncodeScalars());
                     _session.Send(PlayerId.None, NetMessageKind.ObjectState, NetChannel.Unreliable, CrewMessage());
                     _session.Send(PlayerId.None, NetMessageKind.BagState, NetChannel.Unreliable, _game.Bags.Encode());
+                    SendDriverAck();
                 }
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
                 SendStatus(dt);
@@ -337,7 +357,9 @@ namespace TerribleTransit.Game
             var axes = _game.Station == StationId.Driver ? localInput as IAxisInputSource : null;
             var walk = _game.LocalWalk();
             var w = new ByteWriter();
-            w.F32(axes?.Axis(DriverActions.Throttle, _session.LocalPlayer) ?? 0f); w.F32(axes?.Axis(DriverActions.Brake, _session.LocalPlayer) ?? 0f); w.F32(axes?.Axis(DriverActions.Steer, _session.LocalPlayer) ?? 0f);
+            float throttle = axes?.Axis(DriverActions.Throttle, _session.LocalPlayer) ?? 0f, brake = axes?.Axis(DriverActions.Brake, _session.LocalPlayer) ?? 0f, steer = axes?.Axis(DriverActions.Steer, _session.LocalPlayer) ?? 0f;
+            _game.OnNetInputSent(++_inputNumber, throttle, brake, steer);
+            w.I32(unchecked((int)_inputNumber)); w.F32(throttle); w.F32(brake); w.F32(steer);
             w.F32(walk.MoveX); w.F32(walk.MoveZ); w.U8((byte)(walk.Climb ? 1 : 0));
             _session.Send(PlayerId.None, NetMessageKind.PlayerInput, NetChannel.UnreliableSequenced, w.ToArray());
         }
