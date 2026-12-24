@@ -39,8 +39,9 @@ namespace TerribleTransit.Game
             {
                 if (session.IsHost) return;
                 if (now == SessionState.Lobby || now == SessionState.InShift || now == SessionState.Results) _hostLost = false;      // connected: the host lives
-                // the shift ended the ordinary way, or a lobby with no shift running: nothing of an old one is left to resume
-                if (now == SessionState.Results || now == SessionState.Lobby && session.HostStateAtJoin != SessionState.InShift) _mirror.Clear();
+                // the shift ended the ordinary way, or a lobby is (re)entered: nothing of an old one is left to resume. A late joiner
+                // passes through the lobby before its first checkpoint, and a rejoin into a running shift does not pass through it
+                if (now == SessionState.Results || now == SessionState.Lobby) _mirror.Clear();
             };
         }
 
@@ -90,6 +91,7 @@ namespace TerribleTransit.Game
             var checkpoint = _mirror.Latest;
             if (!Net.Host(address, port, name)) return false;
             Prepare(checkpoint);
+            if (Depot != null && Depot.Active) Depot.Screen.Say(Text("net.resume_pending"));
             return true;
         }
 
