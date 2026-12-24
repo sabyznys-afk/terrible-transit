@@ -12,9 +12,9 @@ namespace TerribleTransit.Game
     /// (default: on in a played game, off in automated runs, like the other live systems) and acting only for a crew of two or more:
     /// one player alone keeps exactly what they have today. Players keep the station they hold when the table still has it, so a join or a
     /// leave moves as few people as possible; stationless players get the free hat groups; a double hat claims the second station too.
-    /// Swaps and the Hot-Seat challenge are host actions (<see cref="SwapSeats"/>, <see cref="StartHotSeat"/>); the stamps are paid through
-    /// CompanyEconomy.Award with the planner's unique reward ids. A client cannot ask for a swap (no wire change): during a Hot-Seat window a
-    /// Take on a seat somebody holds is read as a swap request.
+    /// Swaps and the Hot-Seat challenge are decided on the host (<see cref="SwapSeats"/>, <see cref="StartHotSeat"/>); the stamps are paid through
+    /// CompanyEconomy.Award with the planner's unique reward ids. A client asks with CrewCommand.Swap and HotSeat (see RequestSwap); a Take on a
+    /// seat somebody holds during a Hot-Seat window is read as a swap request too.
     /// </summary>
     public sealed partial class DemoGame
     {
@@ -138,13 +138,14 @@ namespace TerribleTransit.Game
         /// <summary>Host: opens the Hot-Seat challenge (60 s of free swaps that pay Chaos Stamps).</summary>
         public Result StartHotSeat()
         {
+            if (Replica) { Link.Send(CrewCommand.HotSeat); return Result.Ok; }       // asked; the host's status says what came of it
             if (!PlanActive) return Result.Fail(ErrorCode.InvalidState, "the planner is not running");
             var r = Planner.StartHotSeat(PlanClock());
             if (r.IsOk) { Notice = string.Format(_loc.T("hud.hotseat.running"), Mathf.CeilToInt((float)Planner.HotSeatTimeLeft(PlanClock()))); _noticeFor = NoticeSeconds; }
             return r;
         }
 
-        public bool HotSeatMenuAvailable => PlanActive && !Planner.IsHotSeatActive;
+        public bool HotSeatMenuAvailable => Replica ? View.SwapOpen && View.HotSeat != (byte)HotSeatState.Active : PlanActive && !Planner.IsHotSeatActive;
 
         HotSeatState _seenHotSeat;
 

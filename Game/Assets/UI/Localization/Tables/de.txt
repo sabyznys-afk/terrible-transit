@@ -965,3 +965,6 @@ menu.settings.manual_gearbox = Manuelles Getriebe
 hud.gear = Gang {0}
 hud.gear.neutral = Gang: Leerlauf
 hud.gear.stalled = Motor abgewürgt
+# A02
+hud.swap.asked = Du hast {0} um einen Platztausch gebeten
+hud.swap.wanted = {0} möchte deinen Platz ({1}). Drücke deine Stationstaste erneut, um zuzustimmen

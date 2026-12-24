@@ -965,3 +965,6 @@ menu.settings.manual_gearbox = Caja de cambios manual
 hud.gear = Marcha {0}
 hud.gear.neutral = Marcha: punto muerto
 hud.gear.stalled = Motor calado
+# A02
+hud.swap.asked = Has pedido a {0} cambiar de puesto
+hud.swap.wanted = {0} quiere tu puesto ({1}). Pulsa otra vez la tecla de tu puesto para aceptar

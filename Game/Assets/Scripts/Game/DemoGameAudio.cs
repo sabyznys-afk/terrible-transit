@@ -49,7 +49,8 @@ namespace TerribleTransit.Game
         {
             if (InDepot) return false;
             if (Menu != null && Menu.Flow != null && Menu.Flow.Current == TerribleTransit.UI.Screen.Results) return true;
-            if (IsNetClient) return _netLevel > 0 ? _netFinishedSince >= 0f && Time.unscaledTime - _netFinishedSince >= ClientResultDelay : View != null && View.Finished;
+            // a client is told the judged result (DR-0015); without a level the finished shift is the result
+            if (IsNetClient) return View != null && (_netLevel > 0 ? View.StatusReceived && View.LevelNumber > 0 && View.LevelState != (byte)LevelStatus.Running : View.Finished);
             return LevelOver || Run == null && Shift != null && Shift.Finished;
         }
 

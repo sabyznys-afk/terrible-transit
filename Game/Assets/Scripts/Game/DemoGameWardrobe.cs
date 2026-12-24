@@ -6,7 +6,7 @@ namespace TerribleTransit.Game
 {
     /// <summary>
     /// C07/G09: the worn cosmetics on this player's crew figure and bus, and the emotes. Everything is a code-made candidate nobody has approved.
-    /// Local only: there is no network message, so other players see neither the items nor the emotes.
+    /// Other players of a network shift are sent the items and emotes (DR-0015, TickNetLooks).
     /// </summary>
     public sealed partial class DemoGame
     {
@@ -18,7 +18,7 @@ namespace TerribleTransit.Game
         /// <summary>Every frame: the items of the loadout are on the player's own figure (hat, face, body, back) and on the bus (decal, ornament).</summary>
         void ApplyWornCosmetics()
         {
-            if (Figures == null || Loadout == null) return;
+            if (Figures == null || Loadout == null && !Replica) return;
             var body = Figures.Of(Me);
             var figure = body != null && body.Root != null && body.Figure != null ? body.Figure.transform : null;
             for (int s = 0; s < CosmeticCatalog.SlotCount; s++)
@@ -26,7 +26,7 @@ namespace TerribleTransit.Game
                 var slot = (CosmeticSlot)s;
                 bool onBus = slot == CosmeticSlot.BusDecal || slot == CosmeticSlot.BusOrnament;
                 var on = onBus ? BusVisual : figure;
-                string want = Loadout.Worn(slot)?.Id;
+                string want = onBus && Replica ? HostBusItem(slot) : Loadout?.Worn(slot)?.Id;      // the bus is the host's
                 if (want != _wornShown[s] || !ReferenceEquals(on, _wornOn[s]))
                 {
                     if (_wornObjects[s] == null) _wornObjects[s] = new List<GameObject>();

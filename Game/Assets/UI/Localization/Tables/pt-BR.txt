@@ -965,3 +965,6 @@ menu.settings.manual_gearbox = Câmbio manual
 hud.gear = Marcha {0}
 hud.gear.neutral = Marcha: ponto morto
 hud.gear.stalled = Motor apagou
+# A02
+hud.swap.asked = Você pediu a {0} para trocar de posto
+hud.swap.wanted = {0} quer o seu posto ({1}). Aperte de novo a tecla do seu posto para aceitar

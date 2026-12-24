@@ -965,3 +965,6 @@ menu.settings.manual_gearbox = Boîte manuelle
 hud.gear = Rapport {0}
 hud.gear.neutral = Rapport : point mort
 hud.gear.stalled = Moteur calé
+# A02
+hud.swap.asked = Tu as demandé à {0} d'échanger vos places
+hud.swap.wanted = {0} veut ta place ({1}). Appuie de nouveau sur la touche de ton poste pour accepter

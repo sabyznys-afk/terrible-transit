@@ -40,8 +40,8 @@ namespace TerribleTransit.Game
         string _message = "";
         UdpTransport _transport;
 
-        /// <summary>Raise when a message changes shape, so older builds are refused instead of misreading it (3: suitcase hits).</summary>
-        const int WireFormat = 3;
+        /// <summary>Raise when a message changes shape, so older builds are refused instead of misreading it (4: DR-0015 network parity).</summary>
+        const int WireFormat = 4;
         static string Build => "tt-demo-" + Application.version + "-w" + WireFormat;
         static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 

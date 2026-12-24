@@ -16,7 +16,7 @@ namespace TerribleTransit.Game
     /// Everything a screen shows about a running shift. The host fills it from the simulation; a client receives it over the
     /// network. The HUD and the passenger models read only this, so both sides draw the same thing from the same code.
     /// </summary>
-    public sealed class ShiftView
+    public sealed partial class ShiftView
     {
         public const int ScalarLimit = 256, PassengerLimit = 1000, BytesPerPassenger = 8;
 

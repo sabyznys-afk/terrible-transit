@@ -965,3 +965,6 @@ menu.settings.manual_gearbox = 手动变速箱
 hud.gear = 挡位 {0}
 hud.gear.neutral = 挡位：空挡
 hud.gear.stalled = 发动机熄火
+# A02
+hud.swap.asked = 你向 {0} 提出了换位请求
+hud.swap.wanted = {0} 想要你的岗位（{1}）。再按一次你的岗位键即可同意

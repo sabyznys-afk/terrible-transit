@@ -114,7 +114,7 @@ namespace TerribleTransit.Game
         float _lookYaw, _lookPitch, _yawRate; Vector3 _lastForward = Vector3.forward;
         /// <summary>The bus body on its springs (visual only; the same accelerations that push the crew drive it).</summary>
         public BusSuspension Suspension { get; } = new BusSuspension();
-        /// <summary>The things that happen on this shift's road (host and solo; replicas see their effects, not the plan).</summary>
+        /// <summary>The things that happen on this shift's road (host and solo; a client is told the warnings and hits in the view).</summary>
         public ShiftEvents Events { get; private set; }
         /// <summary>Seed of the road events: different on each shift of the company, the same when the same shift is played again.</summary>
         public ulong ShiftSeed => ActiveContract != null ? AttemptSeed : ActiveLevel > 0 ? LevelSeed : 1UL + (ulong)Company.Shifts * 7919UL + (ulong)Company.Stage * 104729UL;
@@ -650,9 +650,9 @@ namespace TerribleTransit.Game
         /// <summary>Walk to a station and man it on arrival (the number keys).</summary>
         public void GoToStation(StationId wanted)
         {
-            if (Station == wanted) return;
+            if (Station == wanted) { AgreeToSwap(wanted); return; }
             ulong holder = View.Operators[(int)wanted];
-            if (holder != 0 && holder != Me.Value) { Say("hud.taken", wanted); _heading = null; return; }
+            if (holder != 0 && holder != Me.Value) { _heading = null; if (!AskForSeat(wanted)) Say("hud.taken", wanted); return; }
             _heading = wanted; _headingFor = 0f; _noticeFor = 0f;
             if (Replica) Link.Send(CrewCommand.Take, wanted); else GoToStationFor(Me, wanted);
         }
@@ -874,13 +874,10 @@ namespace TerribleTransit.Game
 
         public enum ExtraButton { Pa, Genre, Rest }
 
-        /// <summary>
-        /// The extra station buttons: PA and genre for the entertainer, the rest call for the supervisor. Host (and offline) only:
-        /// a client has no CrewCommand for them and adding one would change the wire format, so on a client they do nothing yet.
-        /// </summary>
+        /// <summary>The extra station buttons: PA and genre for the entertainer, the rest call for the supervisor. A client asks the host.</summary>
         public void StationExtraAction(ExtraButton button)
         {
-            if (Replica) return;
+            if (Replica) { Link.Send(button == ExtraButton.Pa ? CrewCommand.Pa : button == ExtraButton.Genre ? CrewCommand.Genre : CrewCommand.Rest); return; }
             var r = StationExtraActionFor(Me, button);
             if (r.HasValue && !r.Value.IsOk && Station.HasValue)
             {
@@ -904,13 +901,11 @@ namespace TerribleTransit.Game
             return null;
         }
 
-        /// <summary>
-        /// The side board for this player's station. Host/offline only: it reads the DemoShift directly (Needs Board, map),
-        /// which a client does not have; its ShiftView carries none of it and the wire is not changed, so a client shows nothing here.
-        /// </summary>
+        /// <summary>The side board for this player's station: the host reads its shift, a client the board the host sends.</summary>
         string BoardText()
         {
-            if (Replica || Shift == null) return "";
+            if (Shift == null) return "";
+            if (Replica) return NetBoardText();
             var station = Station;
             if (station == StationId.Entertainer) return _loc.T("game.help.entertainer_extra");
             if (station == StationId.Supervisor)
@@ -976,7 +971,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.StationAction)) StationAction();
                 if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
                 if (keys.Down(KeyBindings.Throw)) ThrowBag();
-                // extra station buttons (host only, see StationExtraAction): PA, genre (entertainer), rest call (supervisor)
+                // extra station buttons: PA, genre (entertainer), rest call (supervisor)
                 if (keys.Down(KeyBindings.Pa)) StationExtraAction(ExtraButton.Pa);
                 if (keys.Down(KeyBindings.Genre)) StationExtraAction(ExtraButton.Genre);
                 if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
@@ -1111,6 +1106,7 @@ namespace TerribleTransit.Game
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);
             ApplyWornCosmetics();
             TickEmote(Time.deltaTime);
+            TickNetLooks(Time.deltaTime);
             Crowd.Inspect(FirstPerson ? Camera : null, _loc.T);
             if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
             _roofLost = View.RoofLost;

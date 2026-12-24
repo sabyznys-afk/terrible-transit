@@ -971,3 +971,6 @@ menu.settings.manual_gearbox = Manual gearbox
 hud.gear = Gear {0}
 hud.gear.neutral = Gear: neutral
 hud.gear.stalled = Engine stalled
+# A02
+hud.swap.asked = You asked {0} to swap seats
+hud.swap.wanted = {0} wants your seat ({1}). Press your station key again to agree

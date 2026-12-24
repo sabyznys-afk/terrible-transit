@@ -7,11 +7,12 @@ using UnityEngine;
 
 namespace TerribleTransit.Game
 {
-    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3 }
+    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3, Pa = 4, Genre = 5, Rest = 6, HotSeat = 7, Swap = 8 }
 
     /// <summary>
-    /// Carries one shift over a session (host authoritative). Clients send only what they want to do: a station to take, its
-    /// two buttons, and driving axes. The host runs the whole simulation and sends back the ShiftView everybody draws.
+    /// Carries one shift over a session (host authoritative). Clients send only what they want to do: a station to take or swap,
+    /// its buttons, driving axes and what they wear. The host runs the whole simulation and sends back the ShiftView everybody
+    /// draws; the messages added by DR-0015 are described in NetExtras.
     /// </summary>
     public sealed class CrewLink : IDisposable
     {
@@ -50,6 +51,7 @@ namespace TerribleTransit.Game
                 _subscriptions.Add(session.Subscribe(NetMessageKind.PlayerInput, OnInput));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.GrabIntent, OnGrab));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.ThrowIntent, OnThrow));
+                _subscriptions.Add(session.Subscribe(NetExtras.ClientKind, OnClientExtra));
                 session.PlayerLeft += OnPlayerLeft;
             }
             else
@@ -58,6 +60,7 @@ namespace TerribleTransit.Game
                 _subscriptions.Add(session.Subscribe(NetMessageKind.PassengerState, OnPassengers));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.ObjectState, OnCrew));
                 _subscriptions.Add(session.Subscribe(NetMessageKind.BagState, OnBags));
+                _subscriptions.Add(session.Subscribe(NetExtras.HostKind, OnHostExtra));
             }
             game.Attach(this, session.LocalPlayer);
         }
@@ -106,16 +109,118 @@ namespace TerribleTransit.Game
         {
             if (payload.Count != 2) return;
             byte command = payload.Array[payload.Offset], station = payload.Array[payload.Offset + 1];
-            if (command > (byte)CrewCommand.SecondAction || station > (byte)StationId.Supervisor) return;
+            if (command > (byte)CrewCommand.Swap || station > (byte)StationId.Supervisor) return;
             if (!_game.Roster.Has(from)) return;             // not aboard yet
             switch ((CrewCommand)command)
             {
                 case CrewCommand.Take: _game.GoToStationFor(from, (StationId)station); break;      // they have to walk there
                 case CrewCommand.Release: _game.TakeStationFor(from, null); break;
-                case CrewCommand.Action: _game.StationActionFor(from); break;
+                case CrewCommand.Action: Answer(from, _game.StationActionFor(from)); break;
                 case CrewCommand.SecondAction: _game.StationSecondActionFor(from); break;
+                case CrewCommand.Pa: Answer(from, _game.StationExtraActionFor(from, DemoGame.ExtraButton.Pa)); break;
+                case CrewCommand.Genre: Answer(from, _game.StationExtraActionFor(from, DemoGame.ExtraButton.Genre)); break;
+                case CrewCommand.Rest: Answer(from, _game.StationExtraActionFor(from, DemoGame.ExtraButton.Rest)); break;
+                case CrewCommand.HotSeat: _game.StartHotSeat(); break;
+                case CrewCommand.Swap: _game.RequestSwap(from, (StationId)station); break;
             }
             CommandsAccepted++;
+        }
+
+        // a button that did nothing: only the host knows, so the player is told
+        void Answer(PlayerId to, Result? done)
+        {
+            if (done.HasValue && !done.Value.IsOk && _game.NetActionStation(to) is StationId station)
+                Notify(to, new NetNotice { Code = NetNoticeCode.ActionFailed, Station = (byte)station });
+        }
+
+        /// <summary>Host: a line for one player's HUD.</summary>
+        public void Notify(PlayerId to, NetNotice notice)
+        {
+            if (IsHost) _session.Send(to, NetExtras.HostKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.Notice, ++_noticeNumber, notice.Encode()));
+        }
+
+        // ------------------------------------------------------------ DR-0015 status, board, looks
+        public const float StatusInterval = 0.2f, BoardInterval = 0.5f, LooksInterval = 1f, MyLookInterval = 2f;
+        float _statusTimer, _boardTimer, _looksTimer, _myLookTimer = MyLookInterval;
+        ushort _statusNumber, _boardNumber, _looksNumber, _noticeNumber, _myLookNumber;
+        readonly SequenceGate _order = new SequenceGate();
+        readonly Dictionary<ulong, PlayerLook> _theirLooks = new Dictionary<ulong, PlayerLook>();
+        readonly List<PlayerLook> _heardLooks = new List<PlayerLook>();
+        byte[] _sentLook;
+        public int StatusesReceived { get; private set; }
+        public int BoardsReceived { get; private set; }
+
+        static byte[] Copy(ArraySegment<byte> payload)
+        {
+            var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
+            return bytes;
+        }
+
+        void OnHostExtra(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            if (!NetExtras.TryUnframe(Copy(payload), out byte tag, out ushort number, out var body)) return;
+            if (tag == NetExtras.Notice) { if (NetNotice.TryDecode(body, out var notice)) _game.ShowNetNotice(notice); return; }
+            if (!_order.Accept(tag, number)) return;      // older than what is on screen
+            switch (tag)
+            {
+                case NetExtras.Status: if (_game.View.DecodeStatus(body)) { StatusesReceived++; _game.OnNetStatus(); } break;
+                case NetExtras.Board: if (_game.View.DecodeBoard(body)) BoardsReceived++; break;
+                case NetExtras.Looks:
+                    if (!LookWire.Decode(body, _heardLooks)) break;
+                    _game.Looks.Clear();
+                    foreach (var look in _heardLooks) _game.Looks.Add(LookWire.Sanitize(Cosmetics.CosmeticCatalog.Default, look));
+                    break;
+            }
+        }
+
+        void OnClientExtra(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
+        {
+            if (!NetExtras.TryUnframe(Copy(payload), out byte tag, out _, out var body)) return;
+            if (tag == NetExtras.MyLook && LookWire.Decode(body, _heardLooks) && _heardLooks.Count == 1)
+            {
+                var look = LookWire.Sanitize(Cosmetics.CosmeticCatalog.Default, _heardLooks[0]);
+                look.Player = from.Value;                  // whoever sent it, whatever it says
+                _theirLooks[from.Value] = look;
+                _looksTimer = LooksInterval;               // everybody hears of a change at once
+            }
+        }
+
+        void SendStatus(float dt)
+        {
+            _statusTimer += dt; _boardTimer += dt; _looksTimer += dt;
+            if (_statusTimer >= StatusInterval)
+            {
+                _statusTimer = 0f; _game.FillNetStatus();
+                _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Status, ++_statusNumber, _game.View.EncodeStatus()));
+            }
+            if (_boardTimer >= BoardInterval)
+            {
+                _boardTimer = 0f; _game.FillNetBoard();
+                _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Board, ++_boardNumber, _game.View.EncodeBoard()));
+            }
+            // the host's own list is kept current every frame, it is sent now and then
+            _game.Looks.Clear(); _game.Looks.Add(_game.MyLook());
+            foreach (var p in _session.Players) if (p.Connected && !p.IsHost && _theirLooks.TryGetValue(p.Id.Value, out var theirs)) _game.Looks.Add(theirs);
+            var now = LookWire.Encode(_game.Looks);
+            if (_looksTimer < LooksInterval && Same(now, _sentLook)) return;
+            _looksTimer = 0f; _sentLook = now;
+            _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Looks, ++_looksNumber, now));
+        }
+
+        void SendMyLook(float dt)
+        {
+            _myLookTimer += dt;
+            var now = LookWire.Encode(new[] { _game.MyLook() });
+            if (_myLookTimer < MyLookInterval && Same(now, _sentLook)) return;
+            _myLookTimer = 0f; _sentLook = now;
+            _session.Send(PlayerId.None, NetExtras.ClientKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.MyLook, ++_myLookNumber, now));
+        }
+
+        static bool Same(byte[] a, byte[] b)
+        {
+            if (b == null || a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
         }
 
         void OnInput(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
@@ -147,6 +252,7 @@ namespace TerribleTransit.Game
             _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
             _game.RemoveCrew(player);
             _drivers.Remove(player.Value); _walkAge.Remove(player.Value); _boardWait.Remove(player.Value);
+            _theirLooks.Remove(player.Value); _game.ForgetSwaps(player);
         }
 
         void OnState(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
@@ -221,8 +327,10 @@ namespace TerribleTransit.Game
                     _session.Send(PlayerId.None, NetMessageKind.BagState, NetChannel.Unreliable, _game.Bags.Encode());
                 }
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
+                SendStatus(dt);
                 return;
             }
+            SendMyLook(dt);
             _inputTimer += dt;
             if (_inputTimer < InputInterval) return;
             _inputTimer = 0f;
