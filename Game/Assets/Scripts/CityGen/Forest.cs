@@ -79,6 +79,12 @@ namespace TerribleTransit.CityGen
             return new SiteItem { Kind = kind, At = centre, W = PatchM, D = PatchM, H = 20, Variant = variant, Points = points };
         }
 
+        /// <summary>The tree places a <see cref="Fringe"/> item carries.</summary>
+        public static IEnumerable<P2> Places(SiteItem item)
+        {
+            for (int i = Head; i < item.Points.Length; i++) yield return item.Points[i];
+        }
+
         static LandBounds Bounds(SiteItem item) =>
             new LandBounds(item.Points[0].X, item.Points[1].X, item.Points[0].Z, item.Points[1].Z, item.Points[2].X, item.Points[2].Z, item.Points[3].X);
 

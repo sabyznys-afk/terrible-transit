@@ -7,18 +7,27 @@ namespace TerribleTransit.Game
 {
     /// <summary>
     /// What of a generated city is solid for a free-driving bus: buildings, parked cars, the railway's piers and embankments,
-    /// the big things of the industrial and retail yards, the river except under a road's bridge deck, and the map's edge.
-    /// Trees, lamps, benches, fences and park furniture are not solid. Pure C#.
+    /// the big things of the industrial and retail yards, the river except under a road's bridge deck, and the map's edge;
+    /// also tree trunks, lamp and signal posts, benches, fences and guard rails, and the shelter and bench of every stop.
+    /// Bushes, planters and other small furniture are not solid. Nothing may reach into the road line. Pure C#.
     /// </summary>
     public static class FreeRoamCity
     {
         /// <summary>Kept inside the city's rectangle by this much.</summary>
         const double EdgeM = 2;
+        // Sizes of the thin things, metres. Read off the mesh builders and asset recipes, not measured in the engine; never driven by a person.
+        const double TrunkM = 0.45, PostM = 0.35, BenchM = 1.8, BenchDeepM = 0.65, RailM = 0.2;
+        /// <summary>The stop's shelter as CityWorld.PlaceStops puts it (BM_BusStop recipe): metres along behind the stop, out from the road's middle, length, depth.</summary>
+        const double ShelterBack = 1.2, ShelterOut = 5.9, ShelterLength = 3.9, ShelterDepth = 1.05;
+        const double StopBenchBack = 6.5;
 
         /// <summary>No city (the plain street): only the strip along the road is drivable.</summary>
         public static RoamWorld Street(IReadOnlyList<(float X, float Z)> roadLine) => new RoamWorld(1f, 0f, 1f, 0f, roadLine);
 
-        public static RoamWorld Build(CityPlan city, IReadOnlyList<(float X, float Z)> roadLine, bool sites = true)
+        /// <param name="stops">The stops the city draws, so their shelters and benches are solid.</param>
+        /// <param name="details">The city's street detail, so its benches, fences, rails and posts are solid.</param>
+        public static RoamWorld Build(CityPlan city, IReadOnlyList<(float X, float Z)> roadLine, bool sites = true,
+            IReadOnlyList<StopSite> stops = null, IReadOnlyList<DetailSpec> details = null)
         {
             var plan = city.Masterplan;
             var decks = Decks(city);
@@ -39,7 +48,36 @@ namespace TerribleTransit.Game
                 world.Add(new RoamBox((float)at.X, (float)at.Z, (float)(width * 0.5), (float)(depth * 0.5), (float)(yawDeg * Math.PI / 180.0)));
 
             foreach (var b in city.Buildings) Solid(b.Footprint.Center, b.Footprint.Width, b.Footprint.Depth, b.Footprint.Yaw);
-            foreach (var p in city.Props) if (p.Kind == PropKind.Car) Solid(p.At, 1.9 * p.Scale, 4.4 * p.Scale, p.Yaw);
+            void Trunk(P2 at, double scale = 1) => Solid(at, TrunkM * scale, TrunkM * scale, 0);
+            foreach (var p in city.Props)
+                switch (p.Kind)
+                {
+                    case PropKind.Car: Solid(p.At, 1.9 * p.Scale, 4.4 * p.Scale, p.Yaw); break;
+                    case PropKind.TreeRound: case PropKind.TreeTall: case PropKind.TreeSmall: case PropKind.ForestTree: Trunk(p.At, p.Scale); break;
+                    case PropKind.Lamp: Solid(p.At, PostM, PostM, p.Yaw); break;
+                    case PropKind.Bench: Solid(p.At, BenchM, BenchDeepM, p.Yaw); break;
+                }
+
+            if (stops != null)
+                foreach (var stop in stops)
+                {
+                    double r = stop.Yaw * Math.PI / 180.0;
+                    var forward = new P2(Math.Sin(r), Math.Cos(r));
+                    Solid(stop.At - forward * ShelterBack + forward.Right * ShelterOut, ShelterDepth, ShelterLength, stop.Yaw);
+                    Solid(stop.At - forward * StopBenchBack + forward.Right * StreetDetail.BenchOffset, BenchDeepM, BenchM, stop.Yaw);
+                }
+
+            if (details != null)
+                foreach (var d in details)
+                {
+                    if (d.Y >= 1) continue;
+                    switch (d.Kind)
+                    {
+                        case DetailKind.Bench: case DetailKind.Fence: case DetailKind.GuardRail:
+                        case DetailKind.TrafficLight: case DetailKind.PedestrianLight: case DetailKind.RiverLight: case DetailKind.StreetClock:
+                            Solid(d.At, Math.Max(d.W, RailM), Math.Max(d.D, RailM), d.Yaw); break;
+                    }
+                }
 
             // the railway: what no arch spans is a pier; the ends run into embankments
             var bounds = LandBounds.Of(plan);
@@ -55,18 +93,43 @@ namespace TerribleTransit.Game
 
             if (!sites) return world;
             void Item(SiteItem item) { if (item.Y < 1) Solid(item.At, item.W, item.D, item.Yaw); }
+            // a fence drawn as a line of points: one thin box for each run between two of them
+            void Run(P2[] points)
+            {
+                for (int i = 0; points != null && i + 1 < points.Length; i++)
+                {
+                    var along = points[i + 1] - points[i];
+                    double length = Math.Sqrt(P2.Dot(along, along));
+                    if (length > 0.05) Solid((points[i] + points[i + 1]) * 0.5, RailM, length, Math.Atan2(along.X, along.Z) * 180.0 / Math.PI);
+                }
+            }
+            foreach (var item in Parks.Plan(city))
+                switch (item.Kind)
+                {
+                    case Parks.TreeCluster: foreach (var trunk in item.Points) Trunk(trunk); break;
+                    case Parks.Fence: Run(item.Points); break;
+                    case Parks.Lamp: Solid(item.At, PostM, PostM, item.Yaw); break;
+                    case Parks.Bench: Solid(item.At, BenchM, BenchDeepM, item.Yaw); break;
+                    case Parks.Floodlight: Solid(item.At, PostM, PostM, item.Yaw); break;
+                }
+            // the trees that reach into the city's edge
+            foreach (var item in Forest.Plan(city))
+                if (item.Kind == Forest.Fringe)
+                    foreach (var trunk in Forest.Places(item)) Trunk(trunk);
             foreach (var item in Industry.Plan(city))
                 switch (item.Kind)
                 {
                     case Industry.Hall: case Industry.Furnace: case Industry.Stoves: case Industry.Chimney: case Industry.Gasholder:
                     case Industry.Warehouse: case Industry.Truck: case Industry.Gatehouse: case Industry.Wagon: case Industry.Loco:
                     case Industry.Containers: case Industry.Storage: case Industry.Tank: case Industry.CoolingTower:
-                    case Industry.Transformer: case Industry.Office: Item(item); break;
+                    case Industry.Transformer: case Industry.Office: case Industry.Fence: Item(item); break;
                 }
             foreach (var item in Hubs.Plan(city))
                 switch (item.Kind)
                 {
-                    case Hubs.Store: case Hubs.Office: case Hubs.CarRow: case Hubs.Bus: case Hubs.Terminal: case Hubs.DepotShed: Item(item); break;
+                    case Hubs.Store: case Hubs.Office: case Hubs.CarRow: case Hubs.Bus: case Hubs.Terminal: case Hubs.DepotShed:
+                    case Hubs.Fence: case Hubs.LampPost: Item(item); break;
+                    case Hubs.Grove: foreach (var trunk in item.Points) Trunk(trunk); break;
                 }
             return world;
         }
