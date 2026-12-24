@@ -276,7 +276,7 @@ namespace TerribleTransit.Game
             int leg = Run.Leg;
             var status = Run.Step(new LevelInput
             {
-                Dt = dt, BusHealth01 = 1f, BrokenDown = BrokenDown, LegProgress01 = progress, LegCompleted = done,
+                Dt = dt, BusHealth01 = BusHealth01, BrokenDown = BrokenDown, LegProgress01 = progress, LegCompleted = done,
                 // whoever is still aboard at the end of a route did not get where they were going
                 LegAngryLeavers = Shift.LeftAngry + (done ? Shift.Aboard : 0), LegMissedStops = Shift.Missed
             });
