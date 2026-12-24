@@ -22,13 +22,13 @@ DORMANT = {}
 # Ids taken out of the catalogue because no game action can make them (build_catalogue.py leaves them out). The check fails when the
 # pattern appears in the code: then the action exists and the id has to come back. Their candidate clips stay on disk, unused.
 REMOVED = {
+    "sfx.ui.screen.cloud_conflict": ("the cloud conflict page sounds like the connection error page (MenuController.SoundScreen)", r"AudioActionIds\.Screen\(\"CloudConflict"),
     "sfx.station.navigator.detour_choose": ("there are no detours in the game: nothing calls NavigatorLogic.Choose", r"Navigator\.Choose\s*\("),
     "sfx.station.door.ramp_out": ("no action deploys the ramp: SetRamp(true) has no caller", r"SetRamp\s*\(\s*true"),
     "sfx.station.door.ramp_in": ("the ramp is never out, so it is never retracted", r"SetRamp\s*\(\s*true"),
     "sfx.station.door.safety_close": ("the bus is held while the door is not closed, so it never has to close itself: nothing calls DoorLogic.SafetyClose", r"\.SafetyClose\s*\("),
     "sfx.road.blown_fuse.avoid": ("a blown fuse always lands: it has no avoided outcome", r"BlownFuse:[^\n]*Avoided"),
     "sfx.road.flat_tyre.avoid": ("a flat tyre always lands: it has no avoided outcome", r"FlatTyre:[^\n]*Avoided"),
-    "sfx.level.fail.bus_destroyed": ("the game always reports the bus as healthy (BusHealth01 = 1)", r"BusHealth01\s*=(?!>)(?![=\s]*1f\b)"),
 }
 FAMILIES = (
     (r"sfx\.evt\.[a-z_]+\.tell$", [r"AudioActionIds\.EventTell\("]),

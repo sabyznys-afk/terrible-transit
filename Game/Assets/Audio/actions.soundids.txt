@@ -129,6 +129,7 @@ sfx.game.ui_click
 sfx.game.warning
 sfx.level.fail.abandoned
 sfx.level.fail.broken_down_too_long
+sfx.level.fail.bus_destroyed
 sfx.level.fail.time_up
 sfx.level.fail.too_many_angry
 sfx.level.fail.too_many_missed_stops

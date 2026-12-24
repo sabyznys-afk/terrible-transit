@@ -17,7 +17,7 @@
     <Compile Include="../../Game/Assets/Scripts/Passengers/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs;../../Game/Assets/Scripts/Stations/NavigatorMap.cs;../../Game/Assets/Scripts/Stations/MechanicLogicBusDamage.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/BusDamage.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/CheckedBodyBudget.cs" />
-    <Compile Include="../../Game/Assets/Scripts/Game/DemoShift.cs;../../Game/Assets/Scripts/Game/ShiftEvents.cs;../../Game/Assets/Scripts/Game/Breakdowns.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/DemoShift.cs;../../Game/Assets/Scripts/Game/DemoShiftCheckpoint.cs;../../Game/Assets/Scripts/Recovery/ShiftCheckpoint.cs;../../Game/Assets/Scripts/Game/ShiftEvents.cs;../../Game/Assets/Scripts/Game/Breakdowns.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/DoorRefusal.cs" />
   </ItemGroup>
 </Project>

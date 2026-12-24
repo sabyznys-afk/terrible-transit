@@ -3993,6 +3993,33 @@
    ]
   },
   {
+   "id": "sfx.level.fail.bus_destroyed",
+   "group": "level",
+   "class": "stinger",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/level/sfx_level_fail_bus_destroyed.wav",
+     "sha256": "4ff0fc37e9becab262debe06e67d8189d507ad5f54c2b8862c8b8a1da1aa899c",
+     "metrics": {
+      "seconds": 1.24,
+      "sample_rate": 44100,
+      "peak_dbfs": -5.76,
+      "rms_dbfs": -17.0,
+      "leading_silence_s": 0.0,
+      "trailing_silence_s": 0.0,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04847,
+      "loop_level_jump_db": 10.73,
+      "loop_end_dip_db": -13.67
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
    "id": "sfx.level.fail.time_up",
    "group": "level",
    "class": "stinger",
@@ -6748,33 +6775,6 @@
   }
  ],
  "retired": [
-  {
-   "id": "sfx.level.fail.bus_destroyed",
-   "group": "level",
-   "class": "stinger",
-   "approved": false,
-   "status": "procedural, awaiting owner approval",
-   "files": [
-    {
-     "file": "Game/Assets/Audio/Candidates/level/sfx_level_fail_bus_destroyed.wav",
-     "sha256": "4ff0fc37e9becab262debe06e67d8189d507ad5f54c2b8862c8b8a1da1aa899c",
-     "metrics": {
-      "seconds": 1.24,
-      "sample_rate": 44100,
-      "peak_dbfs": -5.76,
-      "rms_dbfs": -17.0,
-      "leading_silence_s": 0.0,
-      "trailing_silence_s": 0.0,
-      "dc_offset": 0.0,
-      "loop_seam_step": 0.0,
-      "loop_typical_step": 0.04847,
-      "loop_level_jump_db": 10.73,
-      "loop_end_dip_db": -13.67
-     },
-     "variant": 0
-    }
-   ]
-  },
   {
    "id": "sfx.road.blown_fuse.avoid",
    "group": "road",
