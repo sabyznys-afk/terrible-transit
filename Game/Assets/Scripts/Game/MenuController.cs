@@ -19,7 +19,7 @@ namespace TerribleTransit.Game
     /// shown and what its buttons do is MenuFlow (F02) and, in a session, SessionMenuBridge (A02); this class draws them,
     /// feeds them keyboard, gamepad and mouse, and carries out what only the game can do.
     /// </summary>
-    public sealed class MenuController : MonoBehaviour
+    public sealed partial class MenuController : MonoBehaviour
     {
         public MenuFlow Flow { get; private set; }
         public SessionMenuBridge Bridge { get; private set; }
@@ -153,6 +153,7 @@ namespace TerribleTransit.Game
             ShapeResults(false);
             ShapeHostLost();
             ShapeShift(false, false);
+            ShapeCloud();
         }
 
         /// <summary>With levels, "play alone" leads to the level page, and lines are chosen by hand only in free mode.</summary>
@@ -160,6 +161,7 @@ namespace TerribleTransit.Game
         {
             var s = _game.Settings;
             var items = new List<MenuFlow.Item>();
+            if (_game.CloudConflict) items.Add(MenuFlow.A("cloud", "menu.title.cloud", ShowCloudConflict));
             if (TitleLayout.UsesDays(_game.LevelsOn, _game.DemoMode))
             {
                 // days: Continue (day N) when there is a campaign, New game, and the level list as a second way in
@@ -692,7 +694,7 @@ namespace TerribleTransit.Game
         }
 
         // the day card sounds like the level page, the new game question like the quit question (no sound ids of their own yet)
-        static Screen SoundScreen(Screen s) => s;
+        static Screen SoundScreen(Screen s) => s == Screen.CloudConflict ? Screen.ConnectionError : s;
 
         void OnScreen(Screen from, Screen to)
         {
@@ -852,6 +854,7 @@ namespace TerribleTransit.Game
             if (Open && _listening == null && Flow.Current == Screen.SettingsControls && Input.mouseScrollDelta.y != 0f) Handle(Input.mouseScrollDelta.y > 0f ? UiAction.Up : UiAction.Down);
 
             PollResults();
+            PollCloud();
 
             // alone the world waits behind a menu; a network shift never stops
             bool freeze = Open && _game.Link == null;
@@ -1158,6 +1161,7 @@ namespace TerribleTransit.Game
                 case Screen.NewGameConfirm: return "menu.title.newgame";
                 case Screen.Tutorial: return "menu.head.tutorial";
                 case Screen.Cosmetics: return "menu.head.cosmetics";
+                case Screen.CloudConflict: return "menu.head.cloud";
                 case Screen.ConnectionError: case Screen.HostLost: return "menu.head.error";
                 default: return "menu.title.settings";
             }
@@ -1180,6 +1184,7 @@ namespace TerribleTransit.Game
                 case Screen.Tutorial: return TutorialBody();
                 case Screen.Cosmetics: return CosmeticsBody();
                 case Screen.Results: return ResultsBody();
+                case Screen.CloudConflict: return CloudBody();
                 case Screen.ConnectionError: case Screen.HostLost:
                     string why = Bridge?.StatusKey != null ? T(Bridge.StatusKey) : "";
                     return why.Length > 0 ? why : _game.Net.Message;

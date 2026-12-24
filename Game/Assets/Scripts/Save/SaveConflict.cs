@@ -140,18 +140,23 @@ namespace TerribleTransit.Save
         {
             CloudNames.Require(name);
             var path = Path.Combine(_dir, name);
-            return File.Exists(path) ? File.ReadAllBytes(path) : null;
+            try { return File.Exists(path) ? File.ReadAllBytes(path) : null; }
+            catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }
         }
 
         public void Write(string name, byte[] data)
         {
             CloudNames.Require(name);
             if (data == null) throw new ArgumentNullException(nameof(data));
-            Directory.CreateDirectory(_dir);
-            var path = Path.Combine(_dir, name);
-            var tmp = path + ".tmp";
-            File.WriteAllBytes(tmp, data);
-            if (File.Exists(path)) File.Replace(tmp, path, null); else File.Move(tmp, path);
+            try
+            {
+                Directory.CreateDirectory(_dir);
+                var path = Path.Combine(_dir, name);
+                var tmp = path + ".tmp";
+                File.WriteAllBytes(tmp, data);
+                if (File.Exists(path)) File.Replace(tmp, path, null); else File.Move(tmp, path);
+            }
+            catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }
         }
     }
 
@@ -255,9 +260,13 @@ namespace TerribleTransit.Save
 
         enum Side { Missing, Ok, Corrupt, Future, Unreadable, MigrationFailed }
 
+        bool _localFromBackup;
+
         Side ReadLocal(out SaveDocument doc)
         {
-            switch (_local.Load(out doc))
+            var status = _local.Load(out doc);
+            _localFromBackup = status == CompanySaveStore.LoadStatus.LoadedFromBackup;
+            switch (status)
             {
                 case CompanySaveStore.LoadStatus.NoSave: return Side.Missing;
                 case CompanySaveStore.LoadStatus.Loaded: case CompanySaveStore.LoadStatus.LoadedFromBackup: return Side.Ok;
@@ -280,6 +289,16 @@ namespace TerribleTransit.Save
             // intact file of a newer format with lines this build cannot read: only the version is known (same rule as the local store)
             if (r == SaveFormat.ParseResult.BadLine && SaveFormat.TryPeekVersion(bytes, out int v) && v > SaveFormat.CurrentVersion) return Side.Future;
             return Side.Corrupt;
+        }
+
+        /// <summary>Both copies as they are now, to show the player what they choose between. Writes nothing. False when either is not readable.</summary>
+        public bool Peek(out SaveDocument local, out SaveDocument remote)
+        {
+            local = remote = null;
+            byte[] bytes;
+            try { bytes = _cloud.Read(CloudFileName); }
+            catch (IOException) { return false; }
+            return ReadLocal(out local) == Side.Ok & ReadRemote(bytes, out remote) == Side.Ok;
         }
 
         public SyncResult Sync()
@@ -315,7 +334,8 @@ namespace TerribleTransit.Save
             {
                 case SaveRelation.Same: Remember(remoteStamp.Id); res.Outcome = SyncOutcome.InSync; return res;
                 case SaveRelation.FastForwardLocal: return Pull(remoteDoc, remoteStamp, res);
-                case SaveRelation.FastForwardRemote: return Push(localDoc, localStamp, res);
+                // a local copy that came from a backup is older than what was synced: its lineage proves nothing
+                case SaveRelation.FastForwardRemote: if (!_localFromBackup) return Push(localDoc, localStamp, res); res.Outcome = SyncOutcome.Conflict; return res;
                 default: res.Outcome = SyncOutcome.Conflict; return res;
             }
         }

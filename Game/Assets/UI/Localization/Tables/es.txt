@@ -969,3 +969,14 @@ hud.gear.stalled = Motor calado
 platform.presence.menu = En los menús
 platform.presence.shift = De turno
 platform.timeline.shift_done = Turno terminado
+# E07
+menu.head.cloud = Dos empresas distintas
+menu.cloud.body = Este PC y la nube han cambiado desde la última vez que coincidían. Elige qué empresa conservar. La otra se guarda como copia de seguridad.
+menu.cloud.this_pc = Este PC
+menu.cloud.in_cloud = Nube
+menu.cloud.side = {0}: días superados {1} · dinero {2} · rango {3} · turnos {4}
+menu.cloud.later = Decidir más tarde
+menu.cloud.keep_local = Conservar la de este PC
+menu.cloud.keep_remote = Conservar la de la nube
+menu.cloud.failed = No ha funcionado. No se ha perdido nada; inténtalo más tarde.
+menu.title.cloud = Guardado en la nube: elige empresa

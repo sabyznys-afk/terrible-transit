@@ -975,3 +975,14 @@ hud.gear.stalled = Engine stalled
 platform.presence.menu = In the menus
 platform.presence.shift = Driving a shift
 platform.timeline.shift_done = Shift finished
+# E07
+menu.head.cloud = Two different companies
+menu.cloud.body = This PC and the cloud have both changed since they were last the same. Choose which company to keep. The other one is kept as a backup file.
+menu.cloud.this_pc = This PC
+menu.cloud.in_cloud = Cloud
+menu.cloud.side = {0}: days passed {1} · cash {2} · rank {3} · shifts {4}
+menu.cloud.later = Decide later
+menu.cloud.keep_local = Keep this PC's
+menu.cloud.keep_remote = Keep the cloud's
+menu.cloud.failed = That did not work. Nothing was lost; try again later.
+menu.title.cloud = Cloud save: choose a company

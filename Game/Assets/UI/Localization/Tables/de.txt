@@ -969,3 +969,14 @@ hud.gear.stalled = Motor abgewürgt
 platform.presence.menu = In den Menüs
 platform.presence.shift = Auf Schicht
 platform.timeline.shift_done = Schicht beendet
+# E07
+menu.head.cloud = Zwei verschiedene Firmen
+menu.cloud.body = Dieser PC und die Cloud haben sich seit dem letzten Abgleich geändert. Wähle, welche Firma bleibt. Die andere wird als Sicherungsdatei aufbewahrt.
+menu.cloud.this_pc = Dieser PC
+menu.cloud.in_cloud = Cloud
+menu.cloud.side = {0}: Tage geschafft {1} · Geld {2} · Rang {3} · Schichten {4}
+menu.cloud.later = Später entscheiden
+menu.cloud.keep_local = Die von diesem PC behalten
+menu.cloud.keep_remote = Die aus der Cloud behalten
+menu.cloud.failed = Das hat nicht geklappt. Nichts ging verloren; versuche es später erneut.
+menu.title.cloud = Cloud-Spielstand: Firma wählen

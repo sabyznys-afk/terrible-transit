@@ -204,7 +204,7 @@ namespace TerribleTransit.Game
             AllLevelsOpen = DirectStart = KeepProgress;
             TidyHud = KeepProgress;
             // the smoke run keeps its company beside its pictures: the player's own save is never touched
-            if (KeepProgress) { Storage = smoke != null ? SmokeRun.Storage(smoke) : DemoMode ? CompanyStorage.ForDemo() : CompanyStorage.ForPlayer(); LoadCompany(); }
+            if (KeepProgress) { Storage = smoke != null ? SmokeRun.Storage(smoke) : DemoMode ? CompanyStorage.ForDemo() : CompanyStorage.ForPlayer(); LoadCompany(); if (smoke == null && !DemoMode) StartCloud(); }
             _loc = new LocalizationService("en") { Expand = KeyText.Expand };      // key help names the keys bound now
             _loc.Add(StringTable.Parse("en", StringsEn.text).Value); _loc.Add(StringTable.Parse("cs", StringsCs.text).Value);
             if (StringsMore != null)
@@ -401,7 +401,12 @@ namespace TerribleTransit.Game
         public void LoadCompany() { if (Storage != null) { Company = Storage.Load(); LoadWallet(); } }
 
         /// <summary>Write the company to <see cref="Storage"/>; false when nothing was written.</summary>
-        public bool SaveCompany() => KeepProgress && Storage != null && Storage.Save(Company, WalletFields());
+        public bool SaveCompany()
+        {
+            if (!KeepProgress || Storage == null || !Storage.Save(Company, WalletFields())) return false;
+            SyncCloud();
+            return true;
+        }
 
         /// <summary>The start parameters the host sent (or the host itself used): the same bus and line on every screen.</summary>
         public void ApplyShiftParams(ShiftStartParams p)

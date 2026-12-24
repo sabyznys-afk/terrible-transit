@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TerribleTransit.UI
 {
-    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift, Join, Levels, Tutorial, Cosmetics, Day, NewGameConfirm }
+    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift, Join, Levels, Tutorial, Cosmetics, Day, NewGameConfirm, CloudConflict }
 
     /// <summary>
     /// Menu architecture (F02). Pure logic: each screen is a UiNavigator with focusables; Confirm on an item navigates, Back pops the stack.
@@ -14,7 +14,7 @@ namespace TerribleTransit.UI
     {
         public sealed class Item { public string Id, LabelKey; public Screen? Goto; public Action Do; public bool Back; }
         /// <summary>Screens that are shown by the session (SessionMenuBridge), never by controller navigation from Title.</summary>
-        public static bool IsSessionDriven(Screen s) => s == Screen.ConnectionError || s == Screen.HostLost || s == Screen.Reconnecting || s == Screen.InShift;
+        public static bool IsSessionDriven(Screen s) => s == Screen.ConnectionError || s == Screen.HostLost || s == Screen.Reconnecting || s == Screen.InShift || s == Screen.CloudConflict;
         /// <summary>Raised when an item with a session meaning is confirmed (play, ready, start, again, rejoin, endshift). Consumed by SessionMenuBridge.</summary>
         public event Action<string> Command;
         /// <summary>Raised after every screen change (from, to), including Back and forced changes.</summary>
@@ -43,6 +43,8 @@ namespace TerribleTransit.UI
             Def(Screen.ConnectionError, Bk("ok", "menu.error.ok"));
             Def(Screen.HostLost, A("rejoin", "menu.hostlost.rejoin", () => Command?.Invoke("rejoin")), Bk("leave", "menu.hostlost.leave"));
             Def(Screen.Reconnecting, Bk("leave", "menu.reconnecting.leave"));
+            // E07: shown by the game when both copies of the company changed; "later" comes first so that a stray Confirm chooses nothing
+            Def(Screen.CloudConflict, Bk("cloud.later", "menu.cloud.later"), A("cloud.local", "menu.cloud.keep_local", () => Command?.Invoke("cloudlocal")), A("cloud.remote", "menu.cloud.keep_remote", () => Command?.Invoke("cloudremote")));
             Def(Screen.InShift, A("end", "menu.shift.end", () => Command?.Invoke("endshift")), Bk("leave", "menu.shift.leave"));
             Show(Screen.Title, false);
         }
