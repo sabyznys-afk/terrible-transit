@@ -985,3 +985,8 @@ hud.fail.rest_cooldown = The next rest call is not ready yet
 # C10
 hud.unmanned.next_stop = Nobody at the wheel: the bus stops at the next stop and waits
 hud.unmanned.waiting = The bus is waiting at the stop: take the wheel to drive on
+# C02
+hud.bag_stow_hint = Stow it at the very back of the aisle for a tip
+hud.bag_stowed = Case stowed: {0} of {1}
+hud.bag_stowed_here = The case is in the luggage bay
+game.result.stowed = Cases stowed: {0} (+{1})

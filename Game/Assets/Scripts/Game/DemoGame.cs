@@ -519,10 +519,11 @@ namespace TerribleTransit.Game
         void BookShift()
         {
             var stats = Stats();
-            ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats);
+            ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats) + StowTip;
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = Company.Record(ShiftStars, ShiftCash);
             BookEconomy();
+            if (StowTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? StowLine() + "\n" + ShiftHud.Extra : StowLine();
             ReportAchievementFacts(stats, false);
             SaveCompany();
         }
@@ -747,7 +748,7 @@ namespace TerribleTransit.Game
             int placed = 0;
             for (float z = 1.5f; z > -6f && placed < 3; z -= 0.5f)
                 foreach (float x in new[] { 0.1f, 0f, -0.1f })
-                    if (CrewWorld.IsWalkable(CrewLevel.Cabin, x, z, CrewDoors.Moving)) { Bags.Spawn(x, z); placed++; z -= 1.5f; break; }
+                    if (!Bags.InBay(x, z) && CrewWorld.IsWalkable(CrewLevel.Cabin, x, z, CrewDoors.Moving)) { Bags.Spawn(x, z); placed++; z -= 1.5f; break; }
         }
 
         bool BagHands(PlayerId who, out CrewState me, out float yaw)
@@ -767,13 +768,16 @@ namespace TerribleTransit.Game
             if (_bagSeen && has != _hadBag)
             {
                 bool flew = !has && Bags.All.Any(b => b.Airborne);
-                BagSay(has ? "hud.bag_grabbed" : flew ? "hud.bag_thrown" : "hud.bag_dropped");
+                var down = has || flew ? null : Bags.All.FirstOrDefault(b => b.Carrier == 0 && Bags.InBay(b.X, b.Z));
+                if (down != null) Notice = _loc.T("hud.bag_stowed_here"); else BagSay(has ? "hud.bag_grabbed" : flew ? "hud.bag_thrown" : "hud.bag_dropped");
+                if (down != null) _noticeFor = NoticeSeconds;
                 Audio?.PlayAction(has ? "sfx.station.crew.grab" : flew ? "sfx.station.crew.throw" : "sfx.station.crew.drop");
             }
             _hadBag = has; _bagSeen = true;
         }
 
-        void BagSay(string key) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
+        // picking a case up also says where it belongs
+        void BagSay(string key) { Notice = _loc.T(key) + (key == "hud.bag_grabbed" ? "\n" + _loc.T("hud.bag_stow_hint") : ""); _noticeFor = NoticeSeconds; }
 
         /// <summary>How much a suitcase to the body spoils a passenger's mood (assumed, not tuned by play).</summary>
         public const float BagHitUpset = 0.25f;
@@ -814,14 +818,22 @@ namespace TerribleTransit.Game
         {
             if (!BagHands(who, out var me, out float yaw)) { if (who == Me) BagSay("hud.bag_station"); return; }
             string say;
-            if (Bags.Carrying(who.Value) != null) { Bags.Drop(who.Value, me, yaw, Doors); say = "hud.bag_dropped"; if (who == Me) Audio?.PlayAction("sfx.station.crew.drop"); }
+            var held = Bags.Carrying(who.Value);
+            if (held != null) { Bags.Drop(who.Value, me, yaw, Doors); say = "hud.bag_dropped"; if (who == Me) Audio?.PlayAction("sfx.station.crew.drop"); }
             else
             {
                 bool got = Bags.Grab(who.Value, me); say = got ? "hud.bag_grabbed" : "hud.bag_none";
                 if (who == Me) Audio?.PlayAction(got ? "sfx.station.crew.grab" : "sfx.station.crew.denied");
             }
             if (who == Me) BagSay(say);
+            if (who == Me && held != null && held.Stowed)
+                Notice = string.Format(_loc.T("hud.bag_stowed"), Bags.StowedCount, Bags.All.Count);
         }
+
+        /// <summary>The tip for the cases stowed in the luggage bay, earlier legs of the shift included.</summary>
+        public int StowTip => LooseBags.TipPerCase * (_earlierStowed + (Bags?.StowedCount ?? 0));
+        int _earlierStowed;
+        string StowLine() => StowTip > 0 ? string.Format(_loc.T("game.result.stowed"), _earlierStowed + Bags.StowedCount, StowTip) : "";
 
         /// <summary>Host: somebody presses T.</summary>
         public void ThrowBagFor(PlayerId who)
@@ -1114,6 +1126,7 @@ namespace TerribleTransit.Game
             BusArt.Damage.Set(BusHealth01);
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Roll((Roaming && Bus.Controller.Bus.Reversing ? -View.SpeedKph : View.SpeedKph) / 3.6f, Time.deltaTime);
+            BusArt.SetStowBay(Bags, CrewWorld.Layout.floorY, RoadMaterial);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
             if (Replica) SayBagChangesFromView();
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }

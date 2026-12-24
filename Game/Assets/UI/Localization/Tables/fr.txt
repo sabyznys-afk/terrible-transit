@@ -979,3 +979,8 @@ hud.fail.rest_cooldown = La prochaine pause n'est pas encore prête
 # C10
 hud.unmanned.next_stop = Personne au volant : le bus s'arrête au prochain arrêt et attend
 hud.unmanned.waiting = Le bus attend à l'arrêt : prenez le volant pour repartir
+# C02
+hud.bag_stow_hint = Rangez-la tout au fond de l'allée pour un pourboire
+hud.bag_stowed = Valise rangée : {0} sur {1}
+hud.bag_stowed_here = La valise est dans le coin bagages
+game.result.stowed = Valises rangées : {0} (+{1})

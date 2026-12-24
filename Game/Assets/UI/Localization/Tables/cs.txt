@@ -985,3 +985,8 @@ hud.fail.rest_cooldown = Další přestávku zatím nelze vyhlásit
 # C10
 hud.unmanned.next_stop = Za volantem nikdo není: autobus zastaví na další zastávce a počká
 hud.unmanned.waiting = Autobus čeká na zastávce: sedněte za volant a jeďte dál
+# C02
+hud.bag_stow_hint = Uložte ho úplně vzadu v uličce a dostanete spropitné
+hud.bag_stowed = Kufr uložen: {0} z {1}
+hud.bag_stowed_here = Kufr je v zavazadlovém prostoru
+game.result.stowed = Uložené kufry: {0} (+{1})
