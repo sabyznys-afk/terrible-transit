@@ -965,3 +965,8 @@ menu.settings.manual_gearbox = Câmbio manual
 hud.gear = Marcha {0}
 hud.gear.neutral = Marcha: ponto morto
 hud.gear.stalled = Motor apagou
+# A12
+menu.crew.remove = Remover um jogador
+menu.crew.kick = Remover {0}
+menu.crew.votekick = Votar para remover {0}
+net.vote_progress = Votação para remover {0}: {1}/{2}

@@ -971,3 +971,8 @@ menu.settings.manual_gearbox = Manual gearbox
 hud.gear = Gear {0}
 hud.gear.neutral = Gear: neutral
 hud.gear.stalled = Engine stalled
+# A12
+menu.crew.remove = Remove a player
+menu.crew.kick = Remove {0}
+menu.crew.votekick = Vote to remove {0}
+net.vote_progress = Vote to remove {0}: {1}/{2}

@@ -965,3 +965,8 @@ menu.settings.manual_gearbox = Boîte manuelle
 hud.gear = Rapport {0}
 hud.gear.neutral = Rapport : point mort
 hud.gear.stalled = Moteur calé
+# A12
+menu.crew.remove = Exclure un joueur
+menu.crew.kick = Exclure {0}
+menu.crew.votekick = Voter pour exclure {0}
+net.vote_progress = Vote pour exclure {0} : {1}/{2}

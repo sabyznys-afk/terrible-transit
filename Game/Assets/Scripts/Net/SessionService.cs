@@ -37,6 +37,9 @@ namespace TerribleTransit.Net
         public bool AtEnd => _p == _d.Length;
     }
 
+    /// <summary>A transport that can say who is at the other end in a way that survives a reconnect (an address, a platform id).</summary>
+    public interface IPeerIdentity { string IdentityOf(ulong peer); }
+
     /// <summary>
     /// Host-authoritative session layer over ITransportAdapter (A02): lobby create/join/leave, version handshake, ready, kick,
     /// shift start/end, rejoin tokens, host loss, envelope validation, 3-strike malformed disconnect, per-peer rate limit.
@@ -50,12 +53,13 @@ namespace TerribleTransit.Net
     {
         public const int MaxNameBytes = 12;
         sealed class Member { public PlayerId Id; public string Name; public bool Host, Ready, Connected; public ulong Peer; public string Secret; public long DroppedMs; }
-        sealed class PeerRec { public PlayerId Player; public bool Handshaken; public TokenBucket Bucket; public readonly List<double> Strikes = new List<double>(); public string PendingName; }
+        sealed class PeerRec { public PlayerId Player; public bool Handshaken; public TokenBucket Bucket, Commands, Votes; public readonly List<double> Strikes = new List<double>(); public string PendingName; }
 
         readonly ITransportAdapter _t; readonly Func<long> _nowMs; readonly string _localName; readonly RejoinTokenStore _tokens;
         readonly List<Member> _members = new List<Member>(); readonly Dictionary<ulong, PeerRec> _peers = new Dictionary<ulong, PeerRec>();
         readonly Dictionary<NetMessageKind, List<NetMessageHandler>> _handlers = new Dictionary<NetMessageKind, List<NetMessageHandler>>();
         ushort _seq; uint _tick; ulong _nextPlayerId = 1; ulong _hostAddress; SessionState _preReconnect = SessionState.Lobby; string _pendingRejoin;
+        readonly VoteKickTracker _votes = new VoteKickTracker(); readonly HashSet<string> _removed = new HashSet<string>();      // A12: kicked from this session
         bool _leaving; SessionOptions _opts; PlayerId _local; RejoinToken? _myToken; bool _hostLostRaised;
 
         public SessionState State { get; private set; } = SessionState.None;
@@ -77,6 +81,8 @@ namespace TerribleTransit.Net
         public event Action HostLost;
         public event Action<RejoinToken> RejoinTokenIssued;
         public event Action<ErrorCode, string> ProtocolViolation;
+        /// <summary>A vote to remove a player: (target, votes standing, votes needed). The target is not told.</summary>
+        public event Action<PlayerId, int, int> VoteKickProgress;
 
         public SessionService(ITransportAdapter transport, string localName, Func<long> nowUnixMs, ulong tokenSeed = 1)
         {
@@ -94,7 +100,7 @@ namespace TerribleTransit.Net
             if (State != SessionState.None) return Result.Fail(ErrorCode.InvalidState, "already in a session");
             if (o.MaxPlayers < 2 || o.MaxPlayers > 8) return Result.Fail(ErrorCode.InvalidArgument, "MaxPlayers 2..8"); if (string.IsNullOrEmpty(o.BuildId)) return Result.Fail(ErrorCode.InvalidArgument, "BuildId");
             var r = _t.StartHost(new TransportConfig { MaxPeers = o.MaxPlayers - 1, MaxPacketBytes = 1200, ConnectTimeoutMs = 10000, IdleTimeoutMs = 10000 }); if (!r.IsOk) return r;
-            _opts = o; BuildId = o.BuildId; Role = SessionRole.Host; _members.Clear(); _peers.Clear(); _local = new PlayerId(_nextPlayerId++);
+            _opts = o; BuildId = o.BuildId; Role = SessionRole.Host; _members.Clear(); _peers.Clear(); _votes.Clear(); _removed.Clear(); _local = new PlayerId(_nextPlayerId++);
             _members.Add(new Member { Id = _local, Name = _localName, Host = true, Connected = true, Peer = _t.LocalPeerId }); SetState(SessionState.Lobby); PlayerCountChanged?.Invoke(PlayerCount); return Result.Ok;
         }
 
@@ -138,7 +144,28 @@ namespace TerribleTransit.Net
             if (!IsHost) return Result.Fail(ErrorCode.Denied, "host only"); if (!SessionRules.AllowsKick(State)) return Result.Fail(ErrorCode.InvalidState, State.ToString());
             if (player == _local) return Result.Fail(ErrorCode.InvalidArgument, "cannot kick self");
             var m = Find(player); if (m == null || !m.Connected) return Result.Fail(ErrorCode.NotFound, "player");
+            if (_t is IPeerIdentity ids && ids.IdentityOf(m.Peer) is string who) _removed.Add(who);
             SendRaw(m.Peer, NetMessageKind.Kick, NetChannel.ReliableOrdered, Enc(w => w.Str(reason ?? "", 64))); _tokens.Revoke(player); RemoveMember(m, LeaveReason.Kicked, false); _t.Disconnect(m.Peer, DisconnectReason.Kicked); Sync(); return Result.Ok;
+        }
+
+        /// <summary>Anybody: vote to remove a player other than the host and oneself. The host removes them once enough others agree.</summary>
+        public Result VoteKick(PlayerId target)
+        {
+            if (!SessionRules.AllowsKick(State)) return Result.Fail(ErrorCode.InvalidState, State.ToString());
+            if (target == _local) return Result.Fail(ErrorCode.InvalidArgument, "cannot vote against yourself");
+            var m = Find(target); if (m == null || !m.Connected) return Result.Fail(ErrorCode.NotFound, "player");
+            if (m.Host) return Result.Fail(ErrorCode.Denied, "the host cannot be voted out");
+            if (!IsHost) return SendRaw(_hostAddress, NetMessageKind.VoteKick, NetChannel.ReliableOrdered, Enc(w => w.U64(target.Value)));
+            CastVote(_local, m); return Result.Ok;
+        }
+
+        void CastVote(PlayerId voter, Member target)
+        {
+            int votes = _votes.Vote(voter, target.Id, _nowMs() / 1000.0), needed = VoteKickTracker.Needed(PlayerCount - 1);
+            var note = Enc(w => { w.U64(target.Id.Value); w.U8((byte)votes); w.U8((byte)needed); });
+            foreach (var m in _members) if (m.Connected && !m.Host && m != target) SendRaw(m.Peer, NetMessageKind.VoteKick, NetChannel.ReliableOrdered, note);
+            VoteKickProgress?.Invoke(target.Id, votes, needed);
+            if (votes >= needed) Kick(target.Id, "vote");
         }
 
         public Result SetReady(bool ready)
@@ -209,7 +236,13 @@ namespace TerribleTransit.Net
         {
             ProtocolViolation?.Invoke(code, why);
             if (!IsHost || !_peers.TryGetValue(peer, out var pr)) return; double now = _nowMs() / 1000.0; pr.Strikes.Add(now); pr.Strikes.RemoveAll(s => now - s > 10.0);
-            if (pr.Strikes.Count >= 3) { var m = FindByPeer(peer); if (m != null) RemoveMember(m, LeaveReason.Malformed, true); _t.Disconnect(peer, DisconnectReason.Malformed); _peers.Remove(peer); if (m != null) Sync(); }
+            if (pr.Strikes.Count >= 3) Cut(peer, DisconnectReason.Malformed);
+        }
+        // Gone at once: what is still queued from this peer then counts as a stranger's and reaches nobody.
+        void Cut(ulong peer, DisconnectReason why)
+        {
+            var m = FindByPeer(peer); _peers.Remove(peer); if (m != null) RemoveMember(m, LeaveReason.Malformed, false);
+            _t.Disconnect(peer, why); if (m != null) Sync();
         }
         Member FindByPeer(ulong peer) { foreach (var m in _members) if (m.Connected && !m.Host && m.Peer == peer) return m; return null; }
 
@@ -223,6 +256,7 @@ namespace TerribleTransit.Net
                 RejoinTokenIssued?.Invoke(tok); SendTokenLater = tok;
             }
             else _members.Remove(m);
+            _votes.Forget(m.Id);
             PlayerLeft?.Invoke(m.Id, why); PlayerCountChanged?.Invoke(PlayerCount);
         }
         RejoinToken? SendTokenLater;
@@ -230,12 +264,19 @@ namespace TerribleTransit.Net
         // ------------------------------------------------------------ transport events
         void OnPeerConnected(ulong peer)
         {
-            if (IsHost) { if (!_peers.ContainsKey(peer)) _peers[peer] = new PeerRec { Bucket = new TokenBucket(200, 100, _nowMs() / 1000.0) }; return; }
+            if (IsHost) { if (!_peers.ContainsKey(peer)) _peers[peer] = NewPeer(); return; }
             if (Role == SessionRole.Client && peer == _hostAddress)
             {
                 if (_pendingRejoin != null) SendRaw(_hostAddress, NetMessageKind.RejoinRequest, NetChannel.ReliableOrdered, Enc(w => { w.Str(BuildId, 60); w.Str(_pendingRejoin, 40); }));
                 else SendRaw(_hostAddress, NetMessageKind.Hello, NetChannel.ReliableOrdered, Enc(w => { w.Str(BuildId, 60); w.Str(_localName, MaxNameBytes); }));
             }
+        }
+
+        // everything together (a flood disconnects), then commands and votes on their own (the excess is dropped)
+        PeerRec NewPeer()
+        {
+            double now = _nowMs() / 1000.0;
+            return new PeerRec { Bucket = new TokenBucket(200, 100, now), Commands = new TokenBucket(10, 20, now), Votes = new TokenBucket(1, 4, now) };
         }
 
         void OnPeerDisconnected(ulong peer, DisconnectReason reason)
@@ -257,8 +298,9 @@ namespace TerribleTransit.Net
                 if (State == SessionState.Closed) return;
                 if (reason == DisconnectReason.Local) return;
                 if (_myToken is RejoinToken mine) _myToken = new RejoinToken(mine.Value, _nowMs(), _nowMs() + RejoinToken.RejoinWindowSeconds * 1000L, mine.Player);
-                LastLeaveReason = reason == DisconnectReason.Kicked ? LeaveReason.Kicked : reason == DisconnectReason.VersionMismatch ? LeaveReason.VersionMismatch : reason == DisconnectReason.Timeout ? LeaveReason.Timeout : LeaveReason.HostLost;
-                if (reason == DisconnectReason.Kicked || reason == DisconnectReason.VersionMismatch) { Role = SessionRole.None; SetState(SessionState.Closed); SetState(SessionState.None); _members.Clear(); return; }
+                bool struckOut = reason == DisconnectReason.Malformed || reason == DisconnectReason.RateLimited;
+                LastLeaveReason = struckOut ? LeaveReason.Malformed : reason == DisconnectReason.Kicked ? LeaveReason.Kicked : reason == DisconnectReason.VersionMismatch ? LeaveReason.VersionMismatch : reason == DisconnectReason.Timeout ? LeaveReason.Timeout : LeaveReason.HostLost;
+                if (struckOut || reason == DisconnectReason.Kicked || reason == DisconnectReason.VersionMismatch) { Role = SessionRole.None; SetState(SessionState.Closed); SetState(SessionState.None); _members.Clear(); return; }
                 if (!_hostLostRaised) { _hostLostRaised = true; SetState(SessionState.HostLost); HostLost?.Invoke(); }
             }
         }
@@ -274,13 +316,14 @@ namespace TerribleTransit.Net
         void HostReceive(ulong peer, NetChannel ch, NetEnvelope env, byte[] payload)
         {
             if (!_peers.TryGetValue(peer, out var pr)) { ProtocolViolation?.Invoke(ErrorCode.Denied, "unknown peer"); return; }
-            if (!pr.Bucket.TryConsume(_nowMs() / 1000.0)) { ProtocolViolation?.Invoke(ErrorCode.RateLimited, "peer " + peer); _t.Disconnect(peer, DisconnectReason.RateLimited); return; }
+            if (!pr.Bucket.TryConsume(_nowMs() / 1000.0)) { ProtocolViolation?.Invoke(ErrorCode.RateLimited, "flood from peer " + peer); Cut(peer, DisconnectReason.RateLimited); return; }
             var r = new ByteReader(payload);
             if (env.Kind == NetMessageKind.Hello || env.Kind == NetMessageKind.RejoinRequest)
             {
                 if (pr.Handshaken) { Violation(peer, ErrorCode.InvalidState, "duplicate hello"); return; }
                 string build = r.Str(); string x = r.Str(); if (!r.Ok || !r.AtEnd) { Violation(peer, ErrorCode.Malformed, "hello"); return; }
                 if (build != BuildId) { Reject(peer, LeaveReason.VersionMismatch); return; }
+                if (_t is IPeerIdentity ids && ids.IdentityOf(peer) is string who && _removed.Contains(who)) { Reject(peer, LeaveReason.Kicked); return; }
                 if (env.Kind == NetMessageKind.Hello)
                 {
                     if (State != SessionState.Lobby && State != SessionState.InShift) { Reject(peer, LeaveReason.Kicked); return; }
@@ -307,12 +350,21 @@ namespace TerribleTransit.Net
             }
             if (!pr.Handshaken) { Violation(peer, ErrorCode.Denied, "message before handshake"); return; }
             var mem = Find(pr.Player); if (mem == null || !mem.Connected) { Violation(peer, ErrorCode.Denied, "not in roster"); return; }
+            var limit = env.Kind == NetMessageKind.VoteKick ? pr.Votes : env.Kind == NetMessageKind.PlayerInput || env.Kind == NetMessageKind.Heartbeat ? null : pr.Commands;
+            if (limit != null && !limit.TryConsume(_nowMs() / 1000.0)) { ProtocolViolation?.Invoke(ErrorCode.RateLimited, "dropped " + env.Kind + " from peer " + peer); return; }
             switch (env.Kind)
             {
                 case NetMessageKind.Ready: { bool v = r.Bool(); if (!r.Ok || !r.AtEnd) { Violation(peer, ErrorCode.Malformed, "ready"); return; } if (!SessionRules.AllowsReady(State)) { ProtocolViolation?.Invoke(ErrorCode.InvalidState, "ready in " + State); return; } mem.Ready = v; Sync(); return; }
                 case NetMessageKind.Heartbeat: return;
                 default:
-                    if ((ushort)env.Kind >= 32 && (ushort)env.Kind < 96) { Dispatch(mem.Id, env, payload); return; }
+                    if (ClientCommandRules.IsClientKind(env.Kind))
+                    {
+                        if (!ClientCommandRules.HasValidShape(env.Kind, payload.Length)) { Violation(peer, ErrorCode.Malformed, env.Kind + " of " + payload.Length + " bytes"); return; }
+                        if (env.Kind != NetMessageKind.VoteKick) { Dispatch(mem.Id, env, payload); return; }
+                        var target = Find(new PlayerId(r.U64()));       // somebody who just left is no offence
+                        if (SessionRules.AllowsKick(State) && target != null && target.Connected && !target.Host && target != mem) CastVote(mem.Id, target);
+                        return;
+                    }
                     Violation(peer, ErrorCode.Denied, "client sent host-only kind " + env.Kind); return;
             }
         }
@@ -342,6 +394,12 @@ namespace TerribleTransit.Net
                 }
                 case NetMessageKind.Reject: { var why = (LeaveReason)r.U8(); LastLeaveReason = why; return; }          // transport disconnect follows
                 case NetMessageKind.Ready: ApplyRoster(r); return;
+                case NetMessageKind.VoteKick:
+                {
+                    var target = new PlayerId(r.U64()); int votes = r.U8(), needed = r.U8();
+                    if (!r.Ok || !r.AtEnd) { ProtocolViolation?.Invoke(ErrorCode.Malformed, "vote"); return; }
+                    VoteKickProgress?.Invoke(target, votes, needed); return;
+                }
                 case NetMessageKind.StartShift:
                     LastShift = DecShift(r); if (!r.Ok) { ProtocolViolation?.Invoke(ErrorCode.Malformed, "shift"); return; }
                     if (State == SessionState.Lobby) { SetState(SessionState.Loading); SetState(SessionState.InShift); } return;

@@ -636,6 +636,7 @@ namespace TerribleTransit.Game
             if (!networked) items.Add(MenuFlow.A("restart", "menu.shift.restart", () => { _game.Restart(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
             if (!networked && _game.Depot != null) items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; _game.Depot.EnterSolo(); }));
             if (!networked && _game.LevelsOn) items.Add(MenuFlow.I("levels", "menu.shift.levels", Screen.Levels));
+            if (networked && CrewItems(items, () => ShapeShift(true, host))) { Flow.Define(Screen.InShift, items.ToArray()); return; }
             if (_game.HotSeatMenuAvailable) items.Add(MenuFlow.A("hotseat", "menu.shift.hotseat", () => { _game.StartHotSeat(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
             items.Add(MenuFlow.Bk("leave", "menu.shift.leave"));
@@ -645,13 +646,75 @@ namespace TerribleTransit.Game
         void ShapeLobby(bool host)
         {
             var items = new List<MenuFlow.Item>();
+            var removing = new List<MenuFlow.Item>();
+            if (_removing && CrewItems(removing, () => ShapeLobby(host))) { Flow.Define(Screen.Lobby, removing.ToArray()); return; }
             foreach (var id in ShiftHud.Order) { var station = id; items.Add(MenuFlow.A("station." + (int)id, "hud.role." + ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, id)], () => { _game.Net.Lobby?.Pick(station); })); }
             if (host && _game.LevelsOn) items.Add(MenuFlow.I("level", _game.SelectedLevel > 0 ? "menu.lobby.level" : "menu.lobby.free", Screen.Levels));
             if (host && (!_game.LevelsOn || _game.SelectedLevel == 0)) items.Add(MenuFlow.I("route", "menu.lobby.route", Screen.RouteSelect));
             if (_game.Depot != null) items.Add(MenuFlow.A("depot", "menu.lobby.depot", () => { _depotMenu = false; _dirty = true; }));
             items.Add(host ? MenuFlow.A("start", "menu.lobby.start", () => _game.Net.StartShift()) : MenuFlow.A("ready", "menu.lobby.ready", ToggleReady));
+            CrewItems(items, () => ShapeLobby(host));
             items.Add(MenuFlow.Bk("leave", "menu.lobby.leave"));
             Flow.Define(Screen.Lobby, items.ToArray());
+        }
+
+        // ------------------------------------------------------------ removing a player (A12)
+        bool _removing;
+        readonly Dictionary<ulong, (int Votes, int Needed, float At)> _voted = new Dictionary<ulong, (int, int, float)>();
+
+        /// <summary>
+        /// The "remove a player" button, or, once pressed, the page it opens (true: the list is the whole page). The host removes
+        /// at once; everybody else casts a vote. Nobody can remove the host or themselves.
+        /// </summary>
+        bool CrewItems(List<MenuFlow.Item> items, Action reshape)
+        {
+            var session = _game.Net.Session;
+            var others = session == null ? new List<PlayerInfo>() : session.Players.Where(p => p.Connected && !p.IsHost && p.Id != session.LocalPlayer).ToList();
+            if (others.Count == 0) { _removing = false; return false; }
+            if (!_removing) { items.Add(MenuFlow.A("crew.remove", "menu.crew.remove", () => { _removing = true; reshape(); _dirty = true; })); return false; }
+            items.Clear();
+            items.Add(MenuFlow.A("crew.back", "menu.common.back", () => { _removing = false; reshape(); _dirty = true; }));       // first, so that a second Enter removes nobody
+            foreach (var p in others)
+            {
+                var id = p.Id;
+                items.Add(MenuFlow.A("crew." + id.Value, session.IsHost ? "menu.crew.kick" : "menu.crew.votekick", () =>
+                {
+                    if (session.IsHost) session.Kick(id, "host"); else session.VoteKick(id);
+                    _dirty = true;
+                }));
+            }
+            return true;
+        }
+
+        string CrewCaption(string label, ulong player)
+        {
+            label = string.Format(label, NameOf(player));
+            return _voted.TryGetValue(player, out var v) && Time.unscaledTime - v.At < VoteKickTracker.VoteSeconds ? label + "  " + v.Votes + "/" + v.Needed : label;
+        }
+
+        void ReshapeCrew(SessionService session)
+        {
+            if (session != _game.Net.Session) return;
+            ShapeShift(true, session.IsHost);
+            if (session.State == SessionState.Lobby) ShapeLobby(session.IsHost);
+            _dirty = true;
+        }
+
+        // said where the player is looking: on the depot's screen, or under the shift HUD
+        void Tell(string text) { if (_game.InDepot) _game.Depot.Screen.Say(text); else _game.Notify(text); }
+
+        void WatchSession(SessionService session)
+        {
+            _removing = false; _voted.Clear();
+            session.PlayerJoined += _ => ReshapeCrew(session);
+            session.PlayerLeft += (player, why) => { _voted.Remove(player.Value); ReshapeCrew(session); };
+            session.VoteKickProgress += (target, votes, needed) =>
+            {
+                _voted[target.Value] = (votes, needed, Time.unscaledTime); _dirty = true;
+                if (votes < needed) Tell(string.Format(T("net.vote_progress"), NameOf(target.Value), votes, needed));
+            };
+            var lobby = _game.Net.Lobby;
+            if (lobby != null) lobby.Denied += station => Tell(string.Format(T("hud.taken"), T("hud.role." + ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, station)])));
         }
 
         void ToggleReady()
@@ -666,6 +729,7 @@ namespace TerribleTransit.Game
         {
             Bridge?.Dispose();
             Paused = false;
+            WatchSession(session);
             // role and join are only known after the first state change, so the lobby is shaped then
             session.StateChanged += (was, now) =>
             {
@@ -810,6 +874,7 @@ namespace TerribleTransit.Game
         {
             if (Flow.Current != Screen.InShift || Paused) return;
             Paused = true; _dirty = true; _openedFrame = Time.frameCount;
+            if (_removing) { _removing = false; var s = _game.Net.Session; if (s != null) ReshapeCrew(s); }
             Flow.ShowFromSession(Screen.InShift);       // focus back on Resume
         }
 
@@ -817,6 +882,7 @@ namespace TerribleTransit.Game
         public void Handle(UiAction action)
         {
             if (!Open || _listening != null) return;      // F05: a listening Controls row takes the next key itself
+            if (action == UiAction.Back && _removing) { _removing = false; var s = _game.Net.Session; if (s != null) ReshapeCrew(s); return; }      // Back closes the list first
             if (action == UiAction.Back && _game.InDepot && Flow.Current == Screen.Lobby) { _depotMenu = false; _dirty = true; return; }      // Back from the crew board returns to the yard; Leave still leaves
             if (action == UiAction.Back && Flow.Current == Screen.InShift) { Paused = false; _closedFrame = Time.frameCount; _dirty = true; UiSound(TerribleTransit.Audio.AudioActionIds.UiNav(action.ToString())); return; }   // Back resumes; it never leaves
             _handling = true; _uiSound = null;
@@ -1091,6 +1157,8 @@ namespace TerribleTransit.Game
             switch (item.Id)
             {
                 case string x when x.StartsWith("digit."): return string.Format(label, x.Substring(6));
+                case "crew.remove": case "crew.back": return label;
+                case string x when x.StartsWith("crew."): return CrewCaption(label, ulong.Parse(x.Substring(5)));
                 case "level": return string.Format(label, _game.SelectedLevel);
                 case "continue": case "day.start": return string.Format(label, _game.Day);
                 case "level.contracts": return label;

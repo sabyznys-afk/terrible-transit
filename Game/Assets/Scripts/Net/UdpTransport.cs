@@ -12,7 +12,7 @@ namespace TerribleTransit.Net
     /// retransmission, keep-alive and timeouts. No encryption and no NAT traversal; the shipping transport is Steam (A01).
     /// A peer id of the host is its address: <see cref="Address"/>. Everything happens on the thread that calls Poll().
     /// </summary>
-    public sealed class UdpTransport : ITransportAdapter
+    public sealed class UdpTransport : ITransportAdapter, IPeerIdentity
     {
         const byte Magic0 = 0x54, Magic1 = 0x54;
         enum Kind : byte { Connect = 1, Accept = 2, Reject = 3, Data = 4, Ack = 5, Ping = 6, Pong = 7, Bye = 8 }
@@ -146,6 +146,10 @@ namespace TerribleTransit.Net
             _events.Enqueue(() => PeerDisconnected?.Invoke(peerId, DisconnectReason.Local));
         }
 
+        /// <summary>The peer's IP address. Null on this machine itself, where every player shares one.</summary>
+        public string IdentityOf(ulong peerId) =>
+            _peers.TryGetValue(peerId, out var p) && !IPAddress.IsLoopback(p.End.Address) ? p.End.Address.ToString() : null;
+
         public bool TryGetStats(ulong peerId, out TransportStats stats)
         {
             stats = default;
@@ -232,7 +236,7 @@ namespace TerribleTransit.Net
             var data = new byte[body.Length - 5]; Buffer.BlockCopy(body, 5, data, 0, data.Length);
             if (body[0] < 2)
             {
-                if (channel == NetChannel.ReliableOrdered && seq >= p.NextOrdered + MaxReorder) return;     // too far ahead: no ack, it will come again
+                if (seq >= (channel == NetChannel.ReliableOrdered ? p.NextOrdered : p.UnorderedFloor) + MaxReorder) return;     // too far ahead: no ack, it will come again
                 var ack = new byte[5]; ack[0] = body[0]; Put(ack, 1, seq); Write(p.End, Kind.Ack, ack);
             }
             switch (channel)
@@ -243,7 +247,7 @@ namespace TerribleTransit.Net
                     while (p.Early.TryGetValue(p.NextOrdered, out var next)) { p.Early.Remove(p.NextOrdered); p.NextOrdered++; Deliver(p.Id, channel, next); }
                     break;
                 case NetChannel.ReliableUnordered:
-                    if (seq < p.UnorderedFloor || !p.UnorderedSeen.Add(seq)) return;
+                    if (seq < p.UnorderedFloor || seq >= p.UnorderedFloor + MaxReorder || !p.UnorderedSeen.Add(seq)) return;
                     while (p.UnorderedSeen.Remove(p.UnorderedFloor)) p.UnorderedFloor++;
                     Deliver(p.Id, channel, data);
                     break;

@@ -965,3 +965,8 @@ menu.settings.manual_gearbox = Caja de cambios manual
 hud.gear = Marcha {0}
 hud.gear.neutral = Marcha: punto muerto
 hud.gear.stalled = Motor calado
+# A12
+menu.crew.remove = Expulsar a un jugador
+menu.crew.kick = Expulsar a {0}
+menu.crew.votekick = Votar para expulsar a {0}
+net.vote_progress = Votación para expulsar a {0}: {1}/{2}

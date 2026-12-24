@@ -13,6 +13,8 @@ namespace TerribleTransit.Game
         public const int Stations = 8;
         /// <summary>Player id per StationId, 0 = free.</summary>
         public readonly ulong[] Picks = new ulong[Stations];
+        /// <summary>This player asked for a station somebody else got first (A15).</summary>
+        public event Action<StationId> Denied;
         readonly SessionService _session;
         readonly IDisposable _a, _b;
 
@@ -48,7 +50,11 @@ namespace TerribleTransit.Game
         {
             int i = (int)station;
             if (Picks[i] == player.Value) Picks[i] = 0;
-            else if (Picks[i] != 0) return;                      // somebody was faster
+            else if (Picks[i] != 0)                              // somebody was faster
+            {
+                if (player == _session.LocalPlayer) Denied?.Invoke(station); else ClaimDenial.Send(_session, player, ClaimKind.Station, i);
+                return;
+            }
             else { Free(player); Picks[i] = player.Value; }
             Publish();
         }
@@ -64,7 +70,13 @@ namespace TerribleTransit.Game
 
         void OnAsk(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
         {
-            if (!_session.IsHost || _session.State != SessionState.Lobby || payload.Count != 2) return;
+            if (_session.State != SessionState.Lobby) return;
+            if (!_session.IsHost)
+            {
+                if (ClaimDenial.TryDecode(payload, out var kind, out int id) && kind == ClaimKind.Station && id < Stations) Denied?.Invoke((StationId)id);
+                return;
+            }
+            if (payload.Count != 2) return;
             byte command = payload.Array[payload.Offset], station = payload.Array[payload.Offset + 1];
             if (command == (byte)CrewCommand.Take && station < Stations) Apply(from, (StationId)station);
         }
