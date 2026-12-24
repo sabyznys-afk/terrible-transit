@@ -134,7 +134,7 @@ namespace TerribleTransit.UI
             {
                 case LeaveReason.VersionMismatch: Fail(KeyVersion); break;
                 case LeaveReason.FullSession: Fail(KeyFull); break;
-                case LeaveReason.Kicked: Fail(KeyKicked); break;             // host refuses new players (shift running) or kicked
+                case LeaveReason.Kicked: Fail(KeyKicked); break;             // kicked, or the host is between states
                 default: Fail(KeyTimeout); break;
             }
         }

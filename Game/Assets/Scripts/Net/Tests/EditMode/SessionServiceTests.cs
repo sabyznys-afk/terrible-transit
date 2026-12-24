@@ -36,6 +36,15 @@ namespace TerribleTransit.Net.Tests
             var r = new Rig(7); var c = r.NewSvc("late"); Assert.IsTrue(c.Join(r.Host.HostAddress.ToString()).IsOk); r.Pump(); Assert.AreNotEqual(SessionState.Lobby, c.State); Assert.AreEqual(8, r.Host.PlayerCount);
         }
 
+        [Test] public void Newcomer_Joins_While_Host_Is_On_Results_And_Plays_The_Next_Shift()
+        {
+            var r = new Rig(2); r.Host.SetReady(true); foreach (var c in r.Clients) c.SetReady(true); r.Pump(); Assert.IsTrue(r.Host.StartShift(default).IsOk); r.Pump(); Assert.IsTrue(r.Host.EndShift().IsOk); r.Pump();
+            var late = r.NewSvc("late"); Assert.IsTrue(late.Join(r.Host.HostAddress.ToString()).IsOk); r.Pump();
+            Assert.AreEqual(SessionState.Lobby, late.State); Assert.AreEqual(SessionState.Results, late.HostStateAtJoin); Assert.AreEqual(4, r.Host.PlayerCount);
+            Assert.IsTrue(r.Host.ReturnToLobby().IsOk); r.Pump(); r.Host.SetReady(true); foreach (var c in r.Clients) c.SetReady(true); Assert.IsTrue(late.SetReady(true).IsOk); r.Pump();
+            Assert.IsTrue(r.Host.StartShift(default).IsOk); r.Pump(); Assert.AreEqual(SessionState.InShift, late.State);
+        }
+
         [Test] public void Version_Mismatch_Is_Rejected_And_Never_Joins()
         {
             var r = new Rig(); var c = r.NewSvc("old", "tt-0.0.9"); c.Join(r.Host.HostAddress.ToString()); r.Pump(); Assert.AreEqual(1, r.Host.PlayerCount); Assert.AreNotEqual(SessionState.Lobby, c.State); Assert.AreEqual(LeaveReason.VersionMismatch, c.LastLeaveReason);

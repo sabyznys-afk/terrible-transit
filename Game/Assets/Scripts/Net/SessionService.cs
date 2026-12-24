@@ -327,7 +327,8 @@ namespace TerribleTransit.Net
                 if (_t is IPeerIdentity ids && ids.IdentityOf(peer) is string who && _removed.Contains(who)) { Reject(peer, LeaveReason.Kicked); return; }
                 if (env.Kind == NetMessageKind.Hello)
                 {
-                    if (State != SessionState.Lobby && State != SessionState.InShift) { Reject(peer, LeaveReason.Kicked); return; }
+                    // the results page can stay open for minutes: a newcomer waits there in the lobby (Late join: only the atomic start/end phases block)
+                    if (State != SessionState.Lobby && State != SessionState.InShift && State != SessionState.Results) { Reject(peer, LeaveReason.Kicked); return; }
                     // a seat kept for somebody who dropped goes to a newcomer when there is no other (F-020)
                     if (_members.Count >= _opts.MaxPlayers) { int gone = _members.FindIndex(x2 => !x2.Connected); if (gone >= 0) { _tokens.Revoke(_members[gone].Id); _members.RemoveAt(gone); } }
                     if (_members.Count >= _opts.MaxPlayers) { Reject(peer, LeaveReason.FullSession); return; }
