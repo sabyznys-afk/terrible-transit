@@ -965,3 +965,8 @@ menu.settings.manual_gearbox = Manuelles Getriebe
 hud.gear = Gang {0}
 hud.gear.neutral = Gang: Leerlauf
 hud.gear.stalled = Motor abgewürgt
+# A12
+menu.crew.remove = Spieler entfernen
+menu.crew.kick = {0} entfernen
+menu.crew.votekick = Abstimmen: {0} entfernen
+net.vote_progress = Abstimmung, {0} entfernen: {1}/{2}

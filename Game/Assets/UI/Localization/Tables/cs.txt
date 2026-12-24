@@ -971,3 +971,8 @@ menu.settings.manual_gearbox = Manuální převodovka
 hud.gear = Stupeň {0}
 hud.gear.neutral = Stupeň: neutrál
 hud.gear.stalled = Motor zhasl
+# A12
+menu.crew.remove = Odebrat hráče
+menu.crew.kick = Odebrat: {0}
+menu.crew.votekick = Hlasovat pro odebrání: {0}
+net.vote_progress = Hlasování o odebrání ({0}): {1}/{2}

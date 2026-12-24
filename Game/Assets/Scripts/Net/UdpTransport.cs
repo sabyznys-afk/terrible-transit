@@ -12,7 +12,7 @@ namespace TerribleTransit.Net
     /// retransmission, keep-alive and timeouts. No encryption and no NAT traversal; the shipping transport is Steam (A01).
     /// A peer id of the host is its address: <see cref="Address"/>. Everything happens on the thread that calls Poll().
     /// </summary>
-    public sealed class UdpTransport : ITransportAdapter
+    public sealed class UdpTransport : ITransportAdapter, IPeerIdentity
     {
         const byte Magic0 = 0x54, Magic1 = 0x54;
         enum Kind : byte { Connect = 1, Accept = 2, Reject = 3, Data = 4, Ack = 5, Ping = 6, Pong = 7, Bye = 8 }
@@ -145,6 +145,10 @@ namespace TerribleTransit.Net
             _peers.Remove(peerId);
             _events.Enqueue(() => PeerDisconnected?.Invoke(peerId, DisconnectReason.Local));
         }
+
+        /// <summary>The peer's IP address. Null on this machine itself, where every player shares one.</summary>
+        public string IdentityOf(ulong peerId) =>
+            _peers.TryGetValue(peerId, out var p) && !IPAddress.IsLoopback(p.End.Address) ? p.End.Address.ToString() : null;
 
         public bool TryGetStats(ulong peerId, out TransportStats stats)
         {

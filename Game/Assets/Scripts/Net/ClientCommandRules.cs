@@ -9,6 +9,25 @@ namespace TerribleTransit.Net
     public static class ClientCommandRules
     {
         /// <summary>
+        /// Intents only. Money, rank, results and world state have no client-to-host message at all; a new message that clients
+        /// send has to be added here, or the host strikes its sender.
+        /// </summary>
+        public static bool IsClientKind(NetMessageKind kind)
+        {
+            switch (kind)
+            {
+                case NetMessageKind.PlayerInput:
+                case NetMessageKind.StationOperate:
+                case NetMessageKind.GrabIntent:
+                case NetMessageKind.ThrowIntent:
+                case NetMessageKind.Ping:
+                case NetMessageKind.VoteKick:
+                case NetMessageKind.Chat: return true;
+                default: return false;
+            }
+        }
+
+        /// <summary>
         /// Is this a size a real client can send? PlayerInput covers two shapes (depot position and shift controls), so it is only
         /// bounded here and decoded strictly by whoever reads it.
         /// </summary>
@@ -17,6 +36,7 @@ namespace TerribleTransit.Net
             switch (kind)
             {
                 case NetMessageKind.StationOperate: return length == 2;
+                case NetMessageKind.VoteKick: return length == 8;
                 case NetMessageKind.PlayerInput: return length >= 1 && length <= 64;
                 case NetMessageKind.GrabIntent:
                 case NetMessageKind.ThrowIntent: return length >= 1 && length <= 8;

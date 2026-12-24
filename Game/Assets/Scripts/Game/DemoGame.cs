@@ -796,6 +796,9 @@ namespace TerribleTransit.Game
 
         void BagSay(string key) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
 
+        /// <summary>Show a short line about something that happened in the session (a vote).</summary>
+        public void Notify(string text) { Notice = text; _noticeFor = NoticeSeconds; }
+
         /// <summary>How much a suitcase to the body spoils a passenger's mood (assumed, not tuned by play).</summary>
         public const float BagHitUpset = 0.25f;
         int _seenKnocks = -1;

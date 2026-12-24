@@ -965,3 +965,8 @@ menu.settings.manual_gearbox = Механическая коробка пере�
 hud.gear = Передача {0}
 hud.gear.neutral = Передача: нейтраль
 hud.gear.stalled = Двигатель заглох
+# A12
+menu.crew.remove = Удалить игрока
+menu.crew.kick = Удалить: {0}
+menu.crew.votekick = Голосовать за удаление: {0}
+net.vote_progress = Голосование за удаление ({0}): {1}/{2}

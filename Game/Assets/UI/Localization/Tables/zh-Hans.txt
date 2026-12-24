@@ -965,3 +965,8 @@ menu.settings.manual_gearbox = 手动变速箱
 hud.gear = 挡位 {0}
 hud.gear.neutral = 挡位：空挡
 hud.gear.stalled = 发动机熄火
+# A12
+menu.crew.remove = 移除玩家
+menu.crew.kick = 移除 {0}
+menu.crew.votekick = 投票移除 {0}
+net.vote_progress = 移除 {0} 的投票：{1}/{2}
