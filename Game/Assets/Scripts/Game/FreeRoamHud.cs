@@ -135,6 +135,7 @@ namespace TerribleTransit.Game
                 }
             foreach (var box in world.Solids)
             {
+                if (box.HalfWidth < 1f && box.HalfLength < 1f) continue;      // trunks, posts and benches would speckle the map
                 float r = box.Radius;
                 for (float z = box.Z - r; z <= box.Z + r; z += PixelM)
                     for (float x = box.X - r; x <= box.X + r; x += PixelM)

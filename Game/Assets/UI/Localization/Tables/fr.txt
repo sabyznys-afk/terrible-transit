@@ -998,3 +998,24 @@ hud.swap.wanted = {0} veut ta place ({1}). Appuie de nouveau sur la touche de to
 # A13
 net.desync_resync = Resynchronisation avec l'hôte
 net.desync_failed = La partie ne correspond plus à celle de l'hôte. Si quelque chose cloche, quitte et rejoins à nouveau
+# C06
+hud.fail.bus_moving = Arrêtez d'abord le bus
+hud.fail.door_stuck = La porte est cassée : le mécanicien doit la réparer
+hud.fail.door_jammed = La porte est coincée : attendez qu'elle se libère
+hud.fail.dispute = Le tarif est contesté : appuyez à nouveau sur [[station.action]] pour régler
+hud.fail.rack = Allez à la galerie à bagages sur le toit
+hud.fail.no_stamps = Plus de tampons jusqu'au prochain arrêt
+hud.fail.pa_cooldown = La sono a besoin d'un instant
+hud.fail.pa_on_air = Une annonce est en cours
+hud.fail.rest_nobody = Personne n'est fatigué
+hud.fail.rest_cooldown = La prochaine pause n'est pas encore prête
+# C10
+hud.unmanned.next_stop = Personne au volant : le bus s'arrête au prochain arrêt et attend
+hud.unmanned.waiting = Le bus attend à l'arrêt : prenez le volant pour repartir
+# C02
+hud.bag_stow_hint = Rangez-la tout au fond de l'allée pour un pourboire
+hud.bag_stowed = Valise rangée : {0} sur {1}
+hud.bag_stowed_here = La valise est dans le coin bagages
+game.result.stowed = Valises rangées : {0} (+{1})
+# D02
+hud.door_blocked = Un passager refuse de libérer la porte !

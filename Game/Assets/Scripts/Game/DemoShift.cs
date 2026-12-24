@@ -91,6 +91,11 @@ namespace TerribleTransit.Game
         /// <summary>B04: the shift's one body budget, checked after every change. The simulation promotes through it and the crowd's ragdolls count in it.</summary>
         public TerribleTransit.Sim.CheckedBodyBudget Bodies { get; } = new TerribleTransit.Sim.CheckedBodyBudget();
         public DoorLogic Door { get; } = new DoorLogic();
+        /// <summary>D02: passengers who block the door jam it (see <see cref="DoorRefusal"/>). On for a played game; automated runs ask for it.</summary>
+        public bool RefusingPassengers;
+        /// <summary>How often a passenger has stood in the closing door on this shift or leg.</summary>
+        public int RefusalJams { get; private set; }
+        readonly DoorRefusal _refusal = new DoorRefusal();
         public ConductorLogic Conductor { get; } = new ConductorLogic();
         public int StopCount => _stops.Length;
         public float StopDistance(int i) => _stops[i];
@@ -415,7 +420,9 @@ namespace TerribleTransit.Game
                 else if (!wanted && Door.State == DoorState.Open) Door.Close();
             }
             Door.Stuck = Damage.IsFailed(BusSystem.Door);
-            Door.Update(dt, _pending.Count > 0, doorEfficiency);
+            bool refused = RefusingPassengers && Door.State == DoorState.Closing && !Door.Stuck && _refusal.Obstructs(Sim.Agents);
+            if (refused) RefusalJams++;
+            Door.Update(dt, _pending.Count > 0 || refused, doorEfficiency);
 
             if (Door.State == DoorState.Open && DockedStop >= 0)
             {

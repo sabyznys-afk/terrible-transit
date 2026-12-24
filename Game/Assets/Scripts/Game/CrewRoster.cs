@@ -28,10 +28,12 @@ namespace TerribleTransit.Game
         {
             public ulong Player; public CrewInput Wish; public float Yaw, PrevX, PrevZ;
             public StationId? Goal; public CrewPathFollower Follower; public readonly List<CrewWaypoint> Path = new List<CrewWaypoint>();
-            public float Stuck, LastX, LastZ; public int Replans; public bool Moving;
+            public float Stuck, LastX, LastZ, Leaning; public int Replans; public bool Moving;
         }
 
         public readonly CrewWorld World;
+        /// <summary>Standing passengers in the cabin (bus-local), refreshed by the game before <see cref="Step"/>: see <see cref="CrowdBump"/>.</summary>
+        public readonly List<(float x, float z)> Riders = new List<(float x, float z)>();
         readonly CrewPathfinder _paths;
         readonly Member[] _members = new Member[Size];
         readonly CrewState[] _state = new CrewState[Size];
@@ -133,6 +135,8 @@ namespace TerribleTransit.Game
                     }
                 }
                 _state[i].Braced = station.HasValue && !steering && !m.Goal.HasValue;
+                if (_state[i].Level == CrewLevel.Cabin && !World.IsOutside(_state[i]))
+                    CrowdBump.Filter(ref _inputs[i].MoveX, ref _inputs[i].MoveZ, _state[i].X, _state[i].Z, Riders, ref m.Leaning, dt);
                 // somebody who squeezed past keeps doing so until they stand clear of everyone
                 if (_state[i].Squeezing && !m.Goal.HasValue && !Overlapping(i)) _state[i].Squeezing = false;
             }

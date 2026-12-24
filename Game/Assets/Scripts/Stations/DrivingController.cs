@@ -22,6 +22,8 @@ namespace TerribleTransit.Stations
         /// <summary>0..1 share of the requested speed the vehicle can deliver (mechanical faults).</summary>
         public float Power { get; set; } = 1f;
         public DriverOutput LastOutput { get; private set; }
+        /// <summary>Top speed Clunky Auto may ask for while nobody steers (the game stops a driverless bus with it). No cap by default.</summary>
+        public float AutoCapMps { get; set; } = float.PositiveInfinity;
         /// <summary>Pull added to the wheel input (-1..+1), e.g. a damaged tyre. 0 = none. Only felt while a player steers.</summary>
         public float SteerBias { get; set; }
         /// <summary>True when a usable manned command drove the last tick (the player steers); false = autopilot steers (Clunky Auto, unmanned, degraded).</summary>
@@ -100,7 +102,7 @@ namespace TerribleTransit.Stations
             Drive.Update(dt, new DriveTrainInput { Throttle01 = Num.Clamp01(inp.Throttle), Brake01 = Num.Clamp01(inp.Brake), WheelSpeedMps = Bus.SpeedKph / 3.6f, ClutchPedal01 = Num.Clamp01(inp.Clutch), ShiftUp = inp.ShiftUp, ShiftDown = inp.ShiftDown });
             Bus.AccelScale = Drive.TorqueFactor; Bus.ExtraLocalAccelZ = Drive.Jolt;
             if (Drive.ShiftCount != _seenShifts) { _seenShifts = Drive.ShiftCount; if (Drive.IsManual) Shifted?.Invoke(Drive.Gear, Drive.LastShiftDir); }
-            LastOutput = o; Bus.TargetSpeedMps = o.TargetSpeedMps * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = PlayerSteering && !(inp.Throttle > 0f) ? Num.Clamp01(inp.Brake) : 0f; Bus.Step(dt);
+            LastOutput = o; Bus.TargetSpeedMps = (PlayerSteering ? o.TargetSpeedMps : Math.Min(o.TargetSpeedMps, AutoCapMps)) * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = PlayerSteering && !(inp.Throttle > 0f) ? Num.Clamp01(inp.Brake) : 0f; Bus.Step(dt);
         }
     }
 }

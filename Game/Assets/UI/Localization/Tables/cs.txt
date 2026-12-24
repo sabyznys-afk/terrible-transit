@@ -1004,3 +1004,24 @@ hud.swap.wanted = {0} chce tvé místo ({1}). Pro souhlas stiskni znovu klávesu
 # A13
 net.desync_resync = Dorovnávám stav podle hostitele
 net.desync_failed = Hra už neodpovídá hostiteli. Pokud něco nesedí, odpoj se a připoj znovu
+# C06
+hud.fail.bus_moving = Nejdřív zastavte autobus
+hud.fail.door_stuck = Dveře jsou rozbité: musí je opravit mechanik
+hud.fail.door_jammed = Dveře se zasekly: počkejte, až se uvolní
+hud.fail.dispute = Cestující se hádá o jízdné: stiskněte znovu [[station.action]]
+hud.fail.rack = Jděte k nosiči zavazadel na střeše
+hud.fail.no_stamps = Do další zastávky už nemáte razítka
+hud.fail.pa_cooldown = Hlášení ještě nejde opakovat
+hud.fail.pa_on_air = Právě běží hlášení
+hud.fail.rest_nobody = Nikdo není unavený
+hud.fail.rest_cooldown = Další přestávku zatím nelze vyhlásit
+# C10
+hud.unmanned.next_stop = Za volantem nikdo není: autobus zastaví na další zastávce a počká
+hud.unmanned.waiting = Autobus čeká na zastávce: sedněte za volant a jeďte dál
+# C02
+hud.bag_stow_hint = Uložte ho úplně vzadu v uličce a dostanete spropitné
+hud.bag_stowed = Kufr uložen: {0} z {1}
+hud.bag_stowed_here = Kufr je v zavazadlovém prostoru
+game.result.stowed = Uložené kufry: {0} (+{1})
+# D02
+hud.door_blocked = Cestující odmítá uvolnit dveře!

@@ -998,3 +998,24 @@ hud.swap.wanted = {0} 想要你的岗位（{1}）。再按一次你的岗位键�
 # A13
 net.desync_resync = 正在与主机同步
 net.desync_failed = 本地游戏与主机不一致。如果看起来不对，请退出后重新加入
+# C06
+hud.fail.bus_moving = 请先停车
+hud.fail.door_stuck = 车门坏了：需要机械师修理
+hud.fail.door_jammed = 车门卡住了：等它松开
+hud.fail.dispute = 车费有争议：再按一次 [[station.action]] 解决
+hud.fail.rack = 请到车顶行李架处
+hud.fail.no_stamps = 到下一站前没有印章了
+hud.fail.pa_cooldown = 广播需要稍等片刻
+hud.fail.pa_on_air = 正在播报通知
+hud.fail.rest_nobody = 没有人累
+hud.fail.rest_cooldown = 下一次休息提醒还没准备好
+# C10
+hud.unmanned.next_stop = 没人开车：公交车会在下一站停下等待
+hud.unmanned.waiting = 公交车正在站点等待：坐到驾驶座上继续开
+# C02
+hud.bag_stow_hint = 把它放到过道最后面可以拿小费
+hud.bag_stowed = 行李箱已放好：{0}/{1}
+hud.bag_stowed_here = 行李箱在行李区里
+game.result.stowed = 已放好的行李箱：{0}（+{1}）
+# D02
+hud.door_blocked = 有位乘客堵在门口不肯让开！

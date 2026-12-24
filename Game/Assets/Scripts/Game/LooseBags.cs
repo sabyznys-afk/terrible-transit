@@ -7,6 +7,8 @@ namespace TerribleTransit.Game
     /// Suitcases lying in the aisle that a walking crew member can pick up, carry, put down and throw. They obey the bus: braking
     /// slides them forward, a corner pushes them sideways, and walls stop them. Pure logic over <see cref="CrewWorld"/> (no engine
     /// objects), so the same rules run on a host and in tests.
+    /// STOWING: the back end of the aisle is the luggage bay. A case put down or thrown into it is held there (it neither slides
+    /// nor knocks anybody) until picked up again, and every case stowed at the end of the shift pays a tip.
     /// MULTIPLAYER: the host owns the bags. A client sends GrabIntent / ThrowIntent (CrewLink) and is sent the whole list twenty times a
     /// second (BagState, <see cref="Encode"/> / <see cref="Decode"/>); it never steps them itself, so a bag shows up to a tenth of a
     /// second late on a client.
@@ -19,6 +21,35 @@ namespace TerribleTransit.Game
             /// <summary>The player carrying it, or 0.</summary>
             public ulong Carrier;
             public bool Airborne;
+            /// <summary>Put into the luggage bay by a crew member: held there. Host and solo only (a client goes by the place).</summary>
+            public bool Stowed;
+        }
+
+        /// <summary>Length of the luggage bay from the back end of the walkable floor, metres, and the tip per stowed case. UNPLAYED.</summary>
+        public const float BayLengthM = 1.2f;
+        public const int TipPerCase = 10;
+        /// <summary>The luggage bay on the cabin floor, bus-local.</summary>
+        public float BayBackZ { get; private set; }
+        public float BayFrontZ => BayBackZ + BayLengthM;
+        public float BayMinX { get; private set; }
+        public float BayMaxX { get; private set; }
+        public bool InBay(float x, float z) => z >= BayBackZ - 0.05f && z <= BayFrontZ && x >= BayMinX - 0.05f && x <= BayMaxX + 0.05f;
+        public int StowedCount { get { int n = 0; foreach (var b in _bags) if (b.Stowed) n++; return n; } }
+
+        // the bay is wherever this bus's floor ends at the back: found by looking, so every layout has one
+        void FindBay()
+        {
+            if (_world == null) { BayMinX = 1f; BayMaxX = -1f; return; }       // state only, no floor: nothing is in the bay
+            float hw = _world.Layout.halfWidth, hl = _world.Layout.halfLength;
+            BayBackZ = -hl; BayMinX = -hw; BayMaxX = hw;
+            bool found = false;
+            for (float z = -hl; z <= 0f && !(found && z > BayFrontZ); z += 0.05f)
+                for (float x = -hw; x <= hw; x += 0.05f)
+                {
+                    if (!_world.IsWalkable(CrewLevel.Cabin, x, z, CrewDoors.Moving)) continue;
+                    if (!found) { found = true; BayBackZ = z; BayMinX = BayMaxX = x; }
+                    BayMinX = System.Math.Min(BayMinX, x); BayMaxX = System.Math.Max(BayMaxX, x);
+                }
         }
 
         public const float GrabRadius = 1.1f, CarryHeight = 1.0f, RestHeight = 0.15f;
@@ -44,7 +75,7 @@ namespace TerribleTransit.Game
         readonly List<Bag> _bags = new List<Bag>();
         int _nextId = 1;
 
-        public LooseBags(CrewWorld world) { _world = world; }
+        public LooseBags(CrewWorld world) { _world = world; FindBay(); }
         public IReadOnlyList<Bag> All => _bags;
         /// <summary>Counts every time a thrown bag has come down (the game plays a thud for each).</summary>
         public int Landings { get; private set; }
@@ -104,7 +135,7 @@ namespace TerribleTransit.Game
                 if (d <= bestD) { bestD = d; best = b; }
             }
             if (best == null) return false;
-            best.Carrier = player; best.VX = best.VZ = best.VY = 0f; return true;
+            best.Carrier = player; best.VX = best.VZ = best.VY = 0f; best.Stowed = false; return true;
         }
 
         /// <summary>Put the carried bag down just ahead (or where the carrier stands when ahead is a wall).</summary>
@@ -114,7 +145,7 @@ namespace TerribleTransit.Game
             Direction(yawDegrees, out float dx, out float dz);
             float x = at.X + dx * DropAhead, z = at.Z + dz * DropAhead;
             if (!_world.IsWalkable(CrewLevel.Cabin, x, z, doors)) { x = at.X; z = at.Z; }
-            b.Carrier = 0; b.X = x; b.Z = z; b.Y = RestHeight; b.VX = b.VZ = b.VY = 0f; b.Airborne = false; return true;
+            b.Carrier = 0; b.X = x; b.Z = z; b.Y = RestHeight; b.VX = b.VZ = b.VY = 0f; b.Airborne = false; b.Stowed = InBay(x, z); return true;
         }
 
         /// <summary>Throw the carried bag the way the carrier faces. It keeps the carrier's own speed in the bus out of it (the bus is the frame).</summary>
@@ -148,9 +179,14 @@ namespace TerribleTransit.Game
                 {
                     b.VY -= Gravity * dt; b.Y += b.VY * dt;
                     Move(b, b.VX * dt, b.VZ * dt, doors, bounce: true);
-                    if (b.Y <= RestHeight) { b.Y = RestHeight; b.Airborne = false; b.VX *= 0.5f; b.VZ *= 0.5f; b.VY = 0f; Landings++; }
+                    if (b.Y <= RestHeight)
+                    {
+                        b.Y = RestHeight; b.Airborne = false; b.VX *= 0.5f; b.VZ *= 0.5f; b.VY = 0f; Landings++;
+                        if (InBay(b.X, b.Z)) { b.Stowed = true; b.VX = b.VZ = 0f; }
+                    }
                     continue;
                 }
+                if (b.Stowed) continue;                                  // in the bay: held
                 // on the floor: the bus pulls the floor from under it (inertia), sliding friction brings it to rest
                 float ax = -busAccelX, az = -busAccelZ, speed = (float)System.Math.Sqrt(b.VX * b.VX + b.VZ * b.VZ);
                 float push = (float)System.Math.Sqrt(ax * ax + az * az);

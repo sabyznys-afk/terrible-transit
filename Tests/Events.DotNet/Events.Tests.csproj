@@ -18,6 +18,7 @@
     <Compile Include="../../Game/Assets/Scripts/Sim/BusDamage.cs;../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs;../../Game/Assets/Scripts/Sim/CheckedBodyBudget.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs;../../Game/Assets/Scripts/Stations/NavigatorMap.cs;../../Game/Assets/Scripts/Stations/MechanicLogicBusDamage.cs;../../Game/Assets/Scripts/Stations/DrivingController.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/DemoShift.cs;../../Game/Assets/Scripts/Game/Breakdowns.cs;../../Game/Assets/Scripts/Game/ShiftEvents.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/DoorRefusal.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />

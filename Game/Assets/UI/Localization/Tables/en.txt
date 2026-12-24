@@ -1004,3 +1004,24 @@ hud.swap.wanted = {0} wants your seat ({1}). Press your station key again to agr
 # A13
 net.desync_resync = Catching up with the host
 net.desync_failed = This game no longer matches the host. Leave and join again if it looks wrong
+# C06
+hud.fail.bus_moving = Stop the bus first
+hud.fail.door_stuck = The door is broken: the mechanic has to repair it
+hud.fail.door_jammed = The door is jammed: wait for it to free itself
+hud.fail.dispute = The fare is disputed: press [[station.action]] again to settle it
+hud.fail.rack = Go to the luggage rack on the roof
+hud.fail.no_stamps = No stamps left until the next stop
+hud.fail.pa_cooldown = The PA needs a moment before the next announcement
+hud.fail.pa_on_air = An announcement is on air
+hud.fail.rest_nobody = Nobody is tired
+hud.fail.rest_cooldown = The next rest call is not ready yet
+# C10
+hud.unmanned.next_stop = Nobody at the wheel: the bus stops at the next stop and waits
+hud.unmanned.waiting = The bus is waiting at the stop: take the wheel to drive on
+# C02
+hud.bag_stow_hint = Stow it at the very back of the aisle for a tip
+hud.bag_stowed = Case stowed: {0} of {1}
+hud.bag_stowed_here = The case is in the luggage bay
+game.result.stowed = Cases stowed: {0} (+{1})
+# D02
+hud.door_blocked = A passenger will not get out of the doorway!

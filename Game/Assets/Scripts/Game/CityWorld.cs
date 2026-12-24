@@ -198,7 +198,8 @@ namespace TerribleTransit.Game
                 TileAt(sign.At).Signs.Add(sign);
                 if (sign.Kind != SignKind.ShopFront) keep.Add(sign.Footprint);
             }
-            foreach (var detail in StreetDetail.Plan(Plan, sites, keep)) TileAt(detail.At).Details.Add(detail);
+            Sites = sites; Details = StreetDetail.Plan(Plan, sites, keep);
+            foreach (var detail in Details) TileAt(detail.At).Details.Add(detail);
 
             // Trees stand at every distance: close by as the authored prefabs, farther out as these.
             foreach (var tile in _tiles.Values)
@@ -213,6 +214,10 @@ namespace TerribleTransit.Game
             Refresh(new Vector3(0f, 8f, -20f), true);
             Debug.Log($"city assembly: signs {signsMs} ms, street detail {detailMs} ms, first meshes {clock.ElapsedMilliseconds} ms");
         }
+
+        /// <summary>The stops and street detail this city draws; free driving makes what stands there solid.</summary>
+        public IReadOnlyList<StopSite> Sites { get; private set; }
+        public IReadOnlyList<DetailSpec> Details { get; private set; }
 
         static string PrefabFor(Prop prop)
         {

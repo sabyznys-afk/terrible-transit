@@ -210,7 +210,7 @@ namespace TerribleTransit.Game
             _advanceLeg = false;
             if (!_legChange)
             {
-                Run = null; Payout = default; _runContract = null; ContractCash = 0; _earlierLegs = default; _earlierFares = 0; _faultsDone.Clear(); _plannedFaults.Clear();
+                Run = null; Payout = default; _runContract = null; ContractCash = 0; _earlierLegs = default; _earlierFares = 0; _earlierStowed = 0; _faultsDone.Clear(); _plannedFaults.Clear();
                 _netDistance = 0f; if (IsNetClient) { _netLeg = 0; _netLegKnown = false; }
                 if (!IsNetClient && LevelsOn && SelectedLevel > 0)
                 {
@@ -276,14 +276,14 @@ namespace TerribleTransit.Game
             int leg = Run.Leg;
             var status = Run.Step(new LevelInput
             {
-                Dt = dt, BusHealth01 = 1f, BrokenDown = BrokenDown, LegProgress01 = progress, LegCompleted = done,
+                Dt = dt, BusHealth01 = BusHealth01, BrokenDown = BrokenDown, LegProgress01 = progress, LegCompleted = done,
                 // whoever is still aboard at the end of a route did not get where they were going
                 LegAngryLeavers = Shift.LeftAngry + (done ? Shift.Aboard : 0), LegMissedStops = Shift.Missed
             });
             if (status != LevelStatus.Running) FinishLevel();
             else if (Run.Leg != leg)
             {
-                _earlierLegs = LevelStats(); _earlierFares += Shift.Fares;
+                _earlierLegs = LevelStats(); _earlierFares += Shift.Fares; _earlierStowed += Bags.StowedCount;
                 _advanceLeg = true;
             }
         }
@@ -358,6 +358,7 @@ namespace TerribleTransit.Game
                 ShiftCash = ContractCash = _runContract.Pay(Run);
                 if (passed) { _contractIndex += ContractOffers; SelectedContract = null; }      // the board moves on; a failed contract stays chosen
             }
+            if (passed) ShiftCash += StowTip;       // cases in the luggage bay: a tip on top of a passed shift
             ShiftStars = passed ? Progression.Stars(stats) : 1;     // never 0: 0 means "still running"
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = false;
@@ -432,6 +433,7 @@ namespace TerribleTransit.Game
             if (contract != null)
                 foreach (var goal in contract.Goals)
                     lines.Add(string.Format(_loc.T(goal.Met(Run) ? "contract.goal.met" : "contract.goal.unmet"), GoalText(goal), goal.Bonus));
+            if (passed && StowTip > 0) lines.Add(StowLine());
             lines.Add(string.Format(_loc.T("game.result.cash"), ShiftCash));
             if (Payout.Unlocked && rules.Spec.Number < LevelCount) lines.Add(string.Format(_loc.T("level.result.unlocked"), rules.Spec.Number + 1));
             if (Payout.FreeModeJustUnlocked) lines.Add(_loc.T("level.result.free"));

@@ -19,7 +19,7 @@ namespace TerribleTransit.Game
         readonly CrewWorld _world;
         readonly CrewState[] _state = new CrewState[CrewRoster.Size];
         readonly CrewInput[] _inputs = new CrewInput[CrewRoster.Size];
-        CrewSight _host, _shown; bool _heard; float _sinceSteering = Hold;
+        CrewSight _host, _shown; bool _heard; float _sinceSteering = Hold, _leaning;
 
         public OwnWalk(CrewWorld world) { _world = world; }
 
@@ -33,7 +33,7 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Replace this player's entry in the list with where they should be drawn.</summary>
-        public void Apply(float dt, in CrewInput input, List<CrewSight> crew, in CrewDoors doors)
+        public void Apply(float dt, in CrewInput input, List<CrewSight> crew, in CrewDoors doors, IReadOnlyList<(float x, float z)> riders = null)
         {
             if (!_heard) return;
             int mine = -1;
@@ -44,7 +44,7 @@ namespace TerribleTransit.Game
             _sinceSteering = steering ? 0f : _sinceSteering + dt;
             float error = new Vector2(_shown.X - _host.X, _shown.Z - _host.Z).magnitude;
             if (_shown.Level != _host.Level || error > MaxError) _shown = _host;
-            else if (steering) Step(dt, input, crew, mine, doors);
+            else if (steering) Step(dt, input, crew, mine, doors, riders);
             else if (_sinceSteering >= Hold)
             {
                 float k = 1f - Mathf.Exp(-Follow * dt);
@@ -55,11 +55,13 @@ namespace TerribleTransit.Game
             crew[mine] = _shown;
         }
 
-        void Step(float dt, in CrewInput input, List<CrewSight> crew, int mine, in CrewDoors doors)
+        void Step(float dt, in CrewInput input, List<CrewSight> crew, int mine, in CrewDoors doors, IReadOnlyList<(float x, float z)> riders)
         {
             int count = 1;
             _state[0] = new CrewState { Active = true, Level = _shown.Level, X = _shown.X, Z = _shown.Z };
             _inputs[0] = new CrewInput { MoveX = input.MoveX, MoveZ = input.MoveZ };
+            if (_shown.Level == CrewLevel.Cabin)        // the same rule as the host's, so the picture does not walk through people
+                CrowdBump.Filter(ref _inputs[0].MoveX, ref _inputs[0].MoveZ, _shown.X, _shown.Z, riders, ref _leaning, dt);
             for (int i = 0; i < crew.Count && count < _state.Length; i++)
             {
                 if (i == mine) continue;

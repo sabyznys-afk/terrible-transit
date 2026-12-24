@@ -198,6 +198,7 @@ namespace TerribleTransit.Game
             // the same rule for the live systems: automated runs switch on what they test
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
             FreeRoam = KeepProgress;                      // a played game drives anywhere; automated runs ask for it
+            DriverlessStops = KeepProgress;               // a bus nobody drives waits at the next stop
             CrewPlanning = StationHuds = TutorialOn = ProfilePages = KeepProgress;
             VfxPhases = System.Environment.GetCommandLineArgs().Contains(VfxPhasesArg);
             MusicCandidates = Settings.MusicCandidates; SoundCandidates = Settings.SoundCandidates;      // A07: the crew planner, the station HUDs, the tutorial and the profile pages are part of a played game, not of the automated runs
@@ -503,8 +504,11 @@ namespace TerribleTransit.Game
             Shift.Throttle01 = Bus.Controller.LastOutput.TargetSpeedMps / DriverLogic.MaxSpeedMps;
             TickRoam();
             foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
+            Shift.RefusingPassengers = KeepProgress; int refusals = Shift.RefusalJams;
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
+            if (Shift.RefusalJams > refusals) Announce("hud.door_blocked");
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
+            TickUnmanned(speed);
             TickPlanner();
             TrackStations(Time.fixedDeltaTime);
             TickShiftSystems(Time.fixedDeltaTime, speed, b);
@@ -526,10 +530,11 @@ namespace TerribleTransit.Game
         void BookShift()
         {
             var stats = Stats();
-            ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats);
+            ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats) + StowTip;
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = Company.Record(ShiftStars, ShiftCash);
             BookEconomy();
+            if (StowTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? StowLine() + "\n" + ShiftHud.Extra : StowLine();
             ReportAchievementFacts(stats, false);
             SaveCompany();
         }
@@ -555,6 +560,7 @@ namespace TerribleTransit.Game
             _arrived.Clear();
             if (!Replica) Bags.Step(dt, speed * _yawRate, Lurch, Doors, id => Roster.TryGet(new PlayerId(id), out var c) ? (true, c.X, c.Z) : (false, 0f, 0f));
             if (!Replica) StrikeRidersWithBags();
+            if (Crowd != null) Crowd.InTheWay(Roster.Riders);
             Roster.Step(dt, speed * _yawRate, Lurch, Doors, StationOf, _arrived);
             foreach (var (player, station) in _arrived) if (!Claim(player, station) && OperatorOf(station) != player) Deny(player, station);      // seated by the plan or the lobby meanwhile
             // whoever has walked out of reach of their station has left it
@@ -587,6 +593,7 @@ namespace TerribleTransit.Game
         }
 
         OwnWalk _own;
+        readonly List<(float x, float z)> _inMyWay = new List<(float x, float z)>();
 
         /// <summary>Called by CrewLink on a client when the host's crew positions have just been read into the view.</summary>
         public void HostCrewArrived() { if (View.TryCrew(Me.Value, out var mine)) _own.Heard(mine); }
@@ -776,7 +783,7 @@ namespace TerribleTransit.Game
             int placed = 0;
             for (float z = 1.5f; z > -6f && placed < 3; z -= 0.5f)
                 foreach (float x in new[] { 0.1f, 0f, -0.1f })
-                    if (CrewWorld.IsWalkable(CrewLevel.Cabin, x, z, CrewDoors.Moving)) { Bags.Spawn(x, z); placed++; z -= 1.5f; break; }
+                    if (!Bags.InBay(x, z) && CrewWorld.IsWalkable(CrewLevel.Cabin, x, z, CrewDoors.Moving)) { Bags.Spawn(x, z); placed++; z -= 1.5f; break; }
         }
 
         bool BagHands(PlayerId who, out CrewState me, out float yaw)
@@ -796,13 +803,16 @@ namespace TerribleTransit.Game
             if (_bagSeen && has != _hadBag)
             {
                 bool flew = !has && Bags.All.Any(b => b.Airborne);
-                BagSay(has ? "hud.bag_grabbed" : flew ? "hud.bag_thrown" : "hud.bag_dropped");
+                var down = has || flew ? null : Bags.All.FirstOrDefault(b => b.Carrier == 0 && Bags.InBay(b.X, b.Z));
+                if (down != null) Notice = _loc.T("hud.bag_stowed_here"); else BagSay(has ? "hud.bag_grabbed" : flew ? "hud.bag_thrown" : "hud.bag_dropped");
+                if (down != null) _noticeFor = NoticeSeconds;
                 Audio?.PlayAction(has ? "sfx.station.crew.grab" : flew ? "sfx.station.crew.throw" : "sfx.station.crew.drop");
             }
             _hadBag = has; _bagSeen = true;
         }
 
-        void BagSay(string key) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
+        // picking a case up also says where it belongs
+        void BagSay(string key) { Notice = _loc.T(key) + (key == "hud.bag_grabbed" ? "\n" + _loc.T("hud.bag_stow_hint") : ""); _noticeFor = NoticeSeconds; }
 
         /// <summary>Show a short line about something that happened in the session (a vote).</summary>
         public void Notify(string text) { Notice = text; _noticeFor = NoticeSeconds; }
@@ -846,14 +856,22 @@ namespace TerribleTransit.Game
         {
             if (!BagHands(who, out var me, out float yaw)) { if (who == Me) BagSay("hud.bag_station"); return; }
             string say;
-            if (Bags.Carrying(who.Value) != null) { Bags.Drop(who.Value, me, yaw, Doors); say = "hud.bag_dropped"; if (who == Me) Audio?.PlayAction("sfx.station.crew.drop"); }
+            var held = Bags.Carrying(who.Value);
+            if (held != null) { Bags.Drop(who.Value, me, yaw, Doors); say = "hud.bag_dropped"; if (who == Me) Audio?.PlayAction("sfx.station.crew.drop"); }
             else
             {
                 bool got = Bags.Grab(who.Value, me); say = got ? "hud.bag_grabbed" : "hud.bag_none";
                 if (who == Me) Audio?.PlayAction(got ? "sfx.station.crew.grab" : "sfx.station.crew.denied");
             }
             if (who == Me) BagSay(say);
+            if (who == Me && held != null && held.Stowed)
+                Notice = string.Format(_loc.T("hud.bag_stowed"), Bags.StowedCount, Bags.All.Count);
         }
+
+        /// <summary>The tip for the cases stowed in the luggage bay, earlier legs of the shift included.</summary>
+        public int StowTip => LooseBags.TipPerCase * (_earlierStowed + (Bags?.StowedCount ?? 0));
+        int _earlierStowed;
+        string StowLine() => StowTip > 0 ? string.Format(_loc.T("game.result.stowed"), _earlierStowed + Bags.StowedCount, StowTip) : "";
 
         /// <summary>Host: somebody presses T.</summary>
         public void ThrowBagFor(PlayerId who)
@@ -877,16 +895,33 @@ namespace TerribleTransit.Game
             var r = StationActionFor(Me);
             if (r.HasValue && r.Value.IsOk) NotifyAction(ActionStationOf(Me));
             if (r.HasValue) Audio?.PlayAction(r.Value.IsOk ? "sfx.station.crew.interact" : "sfx.station.crew.denied");
-            if (r.HasValue && !r.Value.IsOk && Station.HasValue)       // tell the player why nothing happened
-            {
-                Notice = _loc.T("hud.fail." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, Station.Value)]); _noticeFor = NoticeSeconds;
-            }
+            if (r.HasValue) SayFailed(r.Value);
+        }
+
+        // tell the player why nothing happened
+        void SayFailed(Result result)
+        {
+            if (!Station.HasValue) return;
+            string key = StationFeedback.Key(Station.Value, result);
+            if (key != null) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
         }
 
         /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
-        public void StationSecondAction() { if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me); }
+        public void StationSecondAction()
+        {
+            if (Replica) { Link.Send(CrewCommand.SecondAction); return; }
+            var r = StationSecondActionFor(Me);
+            if (r.HasValue) SayFailed(r.Value);
+        }
 
-        public void StationSecondActionFor(PlayerId player) { if (ActionStationOf(player) == StationId.Supervisor && Shift.Rule(false).IsOk) Audio?.PlayAction("sfx.station.supervisor.stamp_overrule"); }
+        /// <summary>What the second button did, or null when the player's station has none.</summary>
+        public Result? StationSecondActionFor(PlayerId player)
+        {
+            if (ActionStationOf(player) != StationId.Supervisor) return null;
+            var r = Shift.Rule(false);
+            if (r.IsOk) Audio?.PlayAction("sfx.station.supervisor.stamp_overrule");
+            return r;
+        }
 
         /// <summary>What the manned station's button did, or null when the player has no button.</summary>
         public Result? StationActionFor(PlayerId player)
@@ -913,10 +948,7 @@ namespace TerribleTransit.Game
         {
             if (Replica) { Link.Send(button == ExtraButton.Pa ? CrewCommand.Pa : button == ExtraButton.Genre ? CrewCommand.Genre : CrewCommand.Rest); return; }
             var r = StationExtraActionFor(Me, button);
-            if (r.HasValue && !r.Value.IsOk && Station.HasValue)
-            {
-                Notice = _loc.T("hud.fail." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, Station.Value)]); _noticeFor = NoticeSeconds;
-            }
+            if (r.HasValue) SayFailed(r.Value);
         }
 
         /// <summary>What the extra button did, or null when the player's station has no such button.</summary>
@@ -1132,6 +1164,7 @@ namespace TerribleTransit.Game
             BusArt.Damage.Set(BusHealth01);
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Roll((Roaming && Bus.Controller.Bus.Reversing ? -View.SpeedKph : View.SpeedKph) / 3.6f, Time.deltaTime);
+            BusArt.SetStowBay(Bags, CrewWorld.Layout.floorY, RoadMaterial);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
             if (Replica) SayBagChangesFromView();
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
@@ -1139,7 +1172,7 @@ namespace TerribleTransit.Game
             View.Tumbles = Crowd.Tumbles;
             TickVfxMoments();
             if (Replica) ReportRejoinedFinish();
-            if (Replica) _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors);
+            if (Replica) { Crowd.InTheWay(_inMyWay); _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors, _inMyWay); }
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
             Figures.LeftGrip = BusVisual.TransformPoint(_hands.Grip(0)); Figures.RightGrip = BusVisual.TransformPoint(_hands.Grip(1));
             Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);

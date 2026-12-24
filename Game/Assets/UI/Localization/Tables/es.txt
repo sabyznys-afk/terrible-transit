@@ -998,3 +998,24 @@ hud.swap.wanted = {0} quiere tu puesto ({1}). Pulsa otra vez la tecla de tu pues
 # A13
 net.desync_resync = Poniéndose al día con el anfitrión
 net.desync_failed = La partida ya no coincide con la del anfitrión. Si algo se ve mal, sal y vuelve a unirte
+# C06
+hud.fail.bus_moving = Primero detén el autobús
+hud.fail.door_stuck = La puerta está rota: el mecánico tiene que repararla
+hud.fail.door_jammed = La puerta está atascada: espera a que se libere
+hud.fail.dispute = Discuten el billete: pulsa [[station.action]] otra vez para resolverlo
+hud.fail.rack = Ve al portaequipajes del techo
+hud.fail.no_stamps = No quedan sellos hasta la próxima parada
+hud.fail.pa_cooldown = La megafonía necesita un momento
+hud.fail.pa_on_air = Hay un aviso en el aire
+hud.fail.rest_nobody = Nadie está cansado
+hud.fail.rest_cooldown = El próximo descanso aún no está disponible
+# C10
+hud.unmanned.next_stop = Nadie al volante: el autobús parará en la próxima parada y esperará
+hud.unmanned.waiting = El autobús espera en la parada: toma el volante para seguir
+# C02
+hud.bag_stow_hint = Guárdala al fondo del pasillo para ganar propina
+hud.bag_stowed = Maleta guardada: {0} de {1}
+hud.bag_stowed_here = La maleta está en el portaequipajes
+game.result.stowed = Maletas guardadas: {0} (+{1})
+# D02
+hud.door_blocked = ¡Un pasajero no quiere apartarse de la puerta!

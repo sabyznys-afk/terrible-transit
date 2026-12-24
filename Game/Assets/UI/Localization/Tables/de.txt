@@ -998,3 +998,24 @@ hud.swap.wanted = {0} möchte deinen Platz ({1}). Drücke deine Stationstaste er
 # A13
 net.desync_resync = Abgleich mit dem Host läuft
 net.desync_failed = Das Spiel passt nicht mehr zum Host. Wenn etwas falsch aussieht, verlasse es und tritt erneut bei
+# C06
+hud.fail.bus_moving = Zuerst den Bus anhalten
+hud.fail.door_stuck = Die Tür ist defekt: Der Mechaniker muss sie reparieren
+hud.fail.door_jammed = Die Tür klemmt: Warte, bis sie frei ist
+hud.fail.dispute = Streit ums Fahrgeld: Drücke erneut [[station.action]], um ihn zu schlichten
+hud.fail.rack = Geh zum Gepäckträger auf dem Dach
+hud.fail.no_stamps = Keine Stempel mehr bis zur nächsten Haltestelle
+hud.fail.pa_cooldown = Die Durchsage braucht noch einen Moment
+hud.fail.pa_on_air = Gerade läuft eine Durchsage
+hud.fail.rest_nobody = Niemand ist müde
+hud.fail.rest_cooldown = Die nächste Pause ist noch nicht verfügbar
+# C10
+hud.unmanned.next_stop = Niemand am Steuer: Der Bus hält an der nächsten Haltestelle und wartet
+hud.unmanned.waiting = Der Bus wartet an der Haltestelle: Setz dich ans Steuer, um weiterzufahren
+# C02
+hud.bag_stow_hint = Verstau ihn ganz hinten im Gang, dafür gibt es Trinkgeld
+hud.bag_stowed = Koffer verstaut: {0} von {1}
+hud.bag_stowed_here = Der Koffer ist im Gepäckfach
+game.result.stowed = Verstaute Koffer: {0} (+{1})
+# D02
+hud.door_blocked = Ein Fahrgast will nicht aus der Tür gehen!

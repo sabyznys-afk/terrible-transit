@@ -38,7 +38,7 @@ namespace TerribleTransit.Game
             if (RoamWorld != null && _roamStreet == _street) return;
             var road = new List<(float X, float Z)>();
             foreach (var p in CityWorld.RouteLine(new TerribleTransit.Routes.RouteSource("roam", _roads[_road]))) road.Add(((float)p.X, (float)p.Z));
-            RoamWorld = _city != null ? FreeRoamCity.Build(_city.Plan, road) : FreeRoamCity.Street(road);
+            RoamWorld = _city != null ? FreeRoamCity.Build(_city.Plan, road, stops: _city.Sites, details: _city.Details) : FreeRoamCity.Street(road);
             _roamStreet = _street;
             if (RoamHud != null) { Destroy(RoamHud.gameObject); RoamHud = null; }
         }

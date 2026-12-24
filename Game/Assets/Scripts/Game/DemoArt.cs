@@ -103,6 +103,15 @@ namespace TerribleTransit.Game
                 _floorBags[i].transform.localRotation = Quaternion.Euler(b.Airborne ? time * 540f : 0f, 20f * i, b.Airborne ? time * 300f : 0f);
             }
         }
+        Renderer _bay;
+        /// <summary>The luggage bay painted on the floor (a greybox plate, not art).</summary>
+        public void SetStowBay(LooseBags bags, float floorY, Material material)
+        {
+            if (_bay != null) return;
+            _bay = Box(Root, new Vector3((bags.BayMinX + bags.BayMaxX) * 0.5f, floorY + 0.006f, (bags.BayBackZ + bags.BayFrontZ) * 0.5f),
+                new Vector3(Mathf.Max(0.3f, bags.BayMaxX - bags.BayMinX), 0.012f, LooseBags.BayLengthM), material);
+            _bay.name = "stow_bay"; _bay.SetPropertyBlock(StrapBlock());
+        }
         static MaterialPropertyBlock StrapBlock() { var p = new MaterialPropertyBlock(); p.SetColor("_BaseColor", Strap); return p; }
 
         static Renderer Box(Transform parent, Vector3 position, Vector3 size, Material material)

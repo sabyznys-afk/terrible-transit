@@ -998,3 +998,24 @@ hud.swap.wanted = {0} quer o seu posto ({1}). Aperte de novo a tecla do seu post
 # A13
 net.desync_resync = Sincronizando com o anfitrião
 net.desync_failed = O jogo não corresponde mais ao do anfitrião. Se algo parecer errado, saia e entre de novo
+# C06
+hud.fail.bus_moving = Pare o ônibus primeiro
+hud.fail.door_stuck = A porta está quebrada: o mecânico precisa consertar
+hud.fail.door_jammed = A porta emperrou: espere ela se soltar
+hud.fail.dispute = A passagem está em disputa: aperte [[station.action]] de novo para resolver
+hud.fail.rack = Vá até o bagageiro no teto
+hud.fail.no_stamps = Sem carimbos até o próximo ponto
+hud.fail.pa_cooldown = O sistema de som precisa de um momento
+hud.fail.pa_on_air = Há um anúncio no ar
+hud.fail.rest_nobody = Ninguém está cansado
+hud.fail.rest_cooldown = A próxima pausa ainda não está pronta
+# C10
+hud.unmanned.next_stop = Ninguém ao volante: o ônibus para no próximo ponto e espera
+hud.unmanned.waiting = O ônibus está esperando no ponto: assuma o volante para seguir
+# C02
+hud.bag_stow_hint = Guarde no fundo do corredor para ganhar gorjeta
+hud.bag_stowed = Mala guardada: {0} de {1}
+hud.bag_stowed_here = A mala está no bagageiro
+game.result.stowed = Malas guardadas: {0} (+{1})
+# D02
+hud.door_blocked = Um passageiro não quer sair da porta!

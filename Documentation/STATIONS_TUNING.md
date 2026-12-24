@@ -67,3 +67,12 @@ Still open (design question, pinned by a test, NOT changed): a swap made inside 
 Crew matrix (C05): `CrewMatrixTests.cs` encodes DR-0013 separately from the code and checks crews 2..8 for full coverage, no idle player, double-hat only for the listed pairs, deterministic and stable results under join/leave/swap sequences, and the Hot-Seat rules (60 s window, 2 Stamps first change, 5 Stamp bonus, cancel on crew change). `Tools/Validation/check_station_matrix.py` generates `Documentation/STATION_MATRIX.md` from `StationMatrix.cs` and fails `run_all.py` (steps station-matrix-selftest, station-matrix) when the code, that file or the DR-0013 table disagree. The matrix is AGENT-DERIVED and awaits owner approval; nothing here shows it plays well.
 
 Client driver HUD (C10): `DriverStationCrewTests.cs` checks, for crews 1..8, that the Driver is always held by a crew member, and that a network client's `DriverHudModel` (UpdateSeen) shows speed, limit and the no-stop line, no gear, no degraded line. WIRE-CHANGE ITEM (not done, multiplayer out of scope): the host knows `DrivingController.Degraded` (stale or invalid driver command) but a replica is told only the speed, so a client driver whose input is not arriving gets no degraded warning. Fixing it needs a new field in the host snapshot or a message. The client also does not get the next stop or the gear for the same reason.
+
+## C10: a bus with nobody at the wheel (agent decision, UNPLAYED, not run in Unity)
+Before: Clunky Auto drove on for ever and passed every stop. Now (played games; `DriverlessStops`, off in automated runs):
+- Clunky Auto makes for the next open stop it can still halt at (braking 2 m/s2, never more than 3 m/s2), stops there and waits. Doors and boarding work as usual.
+- With no stop left ahead, or off the road in free driving, it just comes to a stop where it is.
+- A driver who gets up at a standstill still leaves the bus parked, as before.
+- After the recovery layer's wait for a driverless bus (`ScooterAfterSec`, 30 s, PROVISIONAL) Clunky Auto moves on by one stop, so no shift can stick.
+- A network crew that picks no driver in the lobby now stops at each stop.
+Rule: `UnmannedStop` (engine-free), wired in `DemoGameUnmanned.cs`, capped through `DrivingController.AutoCapMps`.
