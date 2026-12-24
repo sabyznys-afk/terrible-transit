@@ -23,13 +23,13 @@ namespace TerribleTransit.Game
             _session = session ?? throw new ArgumentNullException(nameof(session));
             _a = session.Subscribe(NetMessageKind.StationOperate, OnAsk);
             _b = session.Subscribe(NetMessageKind.PlayerState, OnTable);
-            session.PlayerJoined += OnJoined; session.PlayerLeft += OnLeft;
+            session.PlayerJoined += OnJoined; session.PlayerLeft += OnLeft; session.StateChanged += OnState;
         }
 
         public void Dispose()
         {
             _a.Dispose(); _b.Dispose();
-            _session.PlayerJoined -= OnJoined; _session.PlayerLeft -= OnLeft;
+            _session.PlayerJoined -= OnJoined; _session.PlayerLeft -= OnLeft; _session.StateChanged -= OnState;
         }
 
         public StationId? Of(PlayerId player)
@@ -90,6 +90,8 @@ namespace TerribleTransit.Game
         }
 
         void OnJoined(PlayerInfo player) => Publish();
+        // somebody who joined while the results were up was told nothing then
+        void OnState(SessionState from, SessionState to) { if (to == SessionState.Lobby) Publish(); }
         void OnLeft(PlayerId player, LeaveReason reason) { if (_session.IsHost) { Free(player); Publish(); } }
     }
 }

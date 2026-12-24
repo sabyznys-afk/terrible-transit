@@ -37,6 +37,7 @@ namespace TerribleTransit.Game
         public float Cap(float busAtM, float speedMps, IReadOnlyList<float> stops, Func<int, bool> served, bool onRoad = true)
         {
             float speed = Math.Max(0f, speedMps);
+            if (Target >= stops.Count) Clear();                         // another road's stops: nothing chosen on the old one holds
             if (!onRoad || float.IsNaN(busAtM)) { Waiting = speed < StoodMps; return 0f; }
             if (!_chosen)
             {

@@ -15,7 +15,7 @@ namespace TerribleTransit.Game
         {
             if (!DriverlessStops || !Cockpit.Operator.IsNone)
             {
-                Bus.Controller.AutoCapMps = float.PositiveInfinity; Unmanned.Clear(); _saidUnmanned = _saidWaiting = false; return;
+                Bus.Controller.AutoCapMps = float.PositiveInfinity; ResetUnmanned(); return;
             }
             var bus = Bus.Controller.Bus;
             if (Parked) { Bus.Controller.AutoCapMps = 0f; return; }          // left standing by its driver: held already
@@ -24,6 +24,9 @@ namespace TerribleTransit.Game
             if (Unmanned.Waiting && !_saidWaiting) { _saidWaiting = true; Announce("hud.unmanned.waiting"); }
             if (!Unmanned.Waiting) _saidWaiting = false;
         }
+
+        // every new bus (leg, shift, restart) starts with nothing chosen: the stop it was making for is on the old road
+        void ResetUnmanned() { Unmanned.Clear(); _saidUnmanned = _saidWaiting = false; }
 
         /// <summary>The bus stands because nobody drives it: the recovery layer treats it as parked and sends Clunky Auto on.</summary>
         bool StandsUnmanned => DriverlessStops && Cockpit.Operator.IsNone && Unmanned.Waiting;

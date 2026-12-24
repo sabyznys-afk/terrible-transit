@@ -263,6 +263,8 @@ namespace TerribleTransit.Game
             // a contract chosen alone is not driven in a session, so a session's depot does not announce it
             if (HostLevel == 0 && Game.ContractsOpen && Game.SelectedContract != null) lines.Add(T("contract.depot"));
             if (State.Count > 1) lines.Add(string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count));
+            // nobody's choices have arrived: the host is still on the results page (or the first update is on its way)
+            if (Link != null && State.Count == 0) lines.Add(T("menu.results.wait_host"));
             lines.Add(T("depot.hint"));
             return string.Join("\n", lines);
         }

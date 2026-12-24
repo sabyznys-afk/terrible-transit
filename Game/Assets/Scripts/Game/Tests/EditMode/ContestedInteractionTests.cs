@@ -33,6 +33,26 @@ namespace TerribleTransit.Game.EditModeTests
             CollectionAssert.AreEqual(new[] { (0, StationId.Conductor) }, told, "the host is told the same way");
         }
 
+        [Test] public void Who_Joins_During_The_Results_Sees_The_Station_Picks_Back_In_The_Lobby()
+        {
+            long now = 0; var net = new LoopbackNetwork();
+            var ts = new List<LoopbackTransport>(); var sessions = new List<SessionService>(); var crews = new List<LobbyCrew>();
+            void Pump() { for (int i = 0; i < 12; i++) foreach (var t in ts) t.Poll(); }
+            void Add(int i)
+            {
+                var t = net.CreateEndpoint(); ts.Add(t); var s = new SessionService(t, "P" + i, () => now, (ulong)(i + 1)); s.SetBuildId("b"); sessions.Add(s); crews.Add(new LobbyCrew(s));
+                if (i == 0) s.CreateSession(SessionOptions.Default("co", "b")); else s.Join(sessions[0].HostAddress.ToString());
+                Pump();
+            }
+            Add(0); Add(1);
+            crews[1].Pick(StationId.Conductor); Pump();
+            sessions[0].SetReady(true); sessions[1].SetReady(true); Pump();
+            Assert.IsTrue(sessions[0].StartShift(default).IsOk); Pump(); Assert.IsTrue(sessions[0].EndShift().IsOk); Pump();
+            Add(2);
+            Assert.IsTrue(sessions[0].ReturnToLobby().IsOk); Pump();
+            Assert.AreEqual(sessions[1].LocalPlayer.Value, crews[2].Picks[(int)StationId.Conductor], "the newcomer is told who holds what");
+        }
+
         [Test] public void Ten_Thousand_Grabs_For_The_Same_Suitcase_Never_Give_It_Two_Carriers()
         {
             var rng = new Random(77);

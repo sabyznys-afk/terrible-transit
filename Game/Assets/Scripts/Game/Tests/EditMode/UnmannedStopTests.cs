@@ -46,6 +46,16 @@ namespace TerribleTransit.Game.Tests
             }
         }
 
+        // a new leg can have fewer stops than the one the target was chosen on
+        [Test] public void A_Shorter_List_Of_Stops_Is_Chosen_From_Afresh()
+        {
+            var rule = new UnmannedStop();
+            rule.Cap(400f, 0f, Stops, i => false);
+            Assert.AreEqual(2, rule.Target);
+            Assert.DoesNotThrow(() => rule.Cap(0f, 0f, new[] { 150f }, i => false));
+            Assert.AreEqual(0, rule.Target);
+        }
+
         [Test] public void It_Stops_At_The_Next_Stop_Serves_It_And_Waits()
         {
             var rig = Rig.Make();

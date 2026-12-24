@@ -70,7 +70,10 @@ namespace TerribleTransit.Game.PlayModeTests
             game.ShiftHud.Render(game.View, game.Me, game.Station, new System.Collections.Generic.Dictionary<ulong, string>(), DemoShift.Capacity, 0f, "");
             StringAssert.Contains(game.Text("game.summary.title_net"), game.Summary(), "nobody is told to press R in a network shift");
 
-            game.Restart(); yield return null; yield return null;
+            game.Unmanned.Cap(400f, 0f, new[] { 150f, 300f, 450f }, i => false);
+            game.Restart();
+            Assert.AreEqual(-1, game.Unmanned.Target, "a new bus is not making for a stop of the old road");
+            yield return null; yield return null;
             Assert.AreEqual(0, game.ShiftStars, "the new shift is not judged yet");
             Assert.AreEqual(1, game.Company.Shifts, "the company remembers the old one");
         }
