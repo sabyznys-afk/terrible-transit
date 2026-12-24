@@ -1,3 +1,4 @@
+using System;
 using TerribleTransit.Contracts;
 
 namespace TerribleTransit.Net
@@ -27,10 +28,18 @@ namespace TerribleTransit.Net
             }
         }
 
+        /// <summary>The frame in-shift messages carry (Recovery.EpochSession, which this assembly does not reference).</summary>
+        public const byte StampMark = 0xE7;
+        public const int StampBytes = 4;
+
         /// <summary>
         /// Is this a size a real client can send? PlayerInput covers two shapes (depot position and shift controls), so it is only
         /// bounded here and decoded strictly by whoever reads it.
         /// </summary>
+        public static bool HasValidShape(NetMessageKind kind, ArraySegment<byte> payload) =>
+            HasValidShape(kind, payload.Count) ||
+            payload.Count >= StampBytes && payload.Array[payload.Offset] == StampMark && HasValidShape(kind, payload.Count - StampBytes);
+
         public static bool HasValidShape(NetMessageKind kind, int length)
         {
             switch (kind)

@@ -31,6 +31,8 @@ namespace TerribleTransit.Stations
         readonly HashSet<PlayerId> _moved = new HashSet<PlayerId>();
         readonly List<StampAward> _awards = new List<StampAward>();
         double _hotSeatEnds; int _challengeNo;
+        // the wallet remembers paid ids for good, and there is a new planner for every shift and leg: its ids must not repeat an older planner's
+        readonly string _run = Guid.NewGuid().ToString("N").Substring(0, 12);
 
         public IReadOnlyList<PlayerId> Crew => _crew;
         public int CrewSize => _crew.Count;
@@ -161,10 +163,10 @@ namespace TerribleTransit.Stations
         void CountSeatChange(PlayerId a, PlayerId b)
         {
             foreach (var p in new[] { a, b })
-                if (_moved.Add(p)) _awards.Add(new StampAward(p, StationTuning.Active.StampsPerSeatChange, "hotseat:" + _challengeNo + ":" + p.Value + ":change"));
+                if (_moved.Add(p)) _awards.Add(new StampAward(p, StationTuning.Active.StampsPerSeatChange, "hotseat:" + _run + ":" + _challengeNo + ":" + p.Value + ":change"));
             if (_moved.Count == _crew.Count)
             {
-                foreach (var p in _crew) _awards.Add(new StampAward(p, StationTuning.Active.StampsCompletionBonus, "hotseat:" + _challengeNo + ":" + p.Value + ":complete"));
+                foreach (var p in _crew) _awards.Add(new StampAward(p, StationTuning.Active.StampsCompletionBonus, "hotseat:" + _run + ":" + _challengeNo + ":" + p.Value + ":complete"));
                 EndHotSeat(HotSeatState.Completed);
             }
         }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TerribleTransit.Contracts;
 using TerribleTransit.Net;
+using TerribleTransit.Recovery;
 using TerribleTransit.Stations;
 using UnityEngine;
 
@@ -28,6 +29,9 @@ namespace TerribleTransit.Game
         }
 
         readonly ISessionService _session; readonly DemoGame _game;
+        readonly StateEpoch _epoch;
+        /// <summary>In-shift messages refused because they belonged to an earlier shift or leg.</summary>
+        public int StaleRejected => _epoch.Rejected;
         readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         readonly Dictionary<ulong, RemoteDriver> _drivers = new Dictionary<ulong, RemoteDriver>();
         readonly Dictionary<ulong, float> _walkAge = new Dictionary<ulong, float>();
@@ -43,7 +47,9 @@ namespace TerribleTransit.Game
 
         public CrewLink(ISessionService session, DemoGame game)
         {
-            _session = session ?? throw new ArgumentNullException(nameof(session)); _game = game;
+            // A17: everything on this link carries the state epoch; the host starts a new one with every shift
+            var stamped = new EpochSession(session); _epoch = stamped.Epoch; _session = session = stamped; _game = game;
+            if (session.IsHost) _epoch.Advance();
             if (session.IsHost)
             {
                 _subscriptions.Add(session.Subscribe(NetMessageKind.StationOperate, OnCommand));
@@ -72,7 +78,7 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Host: the bus was replaced (a level's next leg); remote drivers are wired to the new wheel on their next input.</summary>
-        public void ForgetDrivers() => _drivers.Clear();
+        public void ForgetDrivers() { _drivers.Clear(); _epoch.Advance(); }
 
         /// <summary>Client: ask the host for something.</summary>
         public void Send(CrewCommand command, StationId station = StationId.Driver) =>
@@ -136,6 +142,7 @@ namespace TerribleTransit.Game
             float throttle = r.F32(), brake = r.F32(), steer = r.F32(), moveX = r.F32(), moveZ = r.F32(); byte climb = r.U8();
             if (!r.Ok || !r.AtEnd) return;
             _walkAge[from.Value] = 0f;
+            if (_seats.Heard(from) && _seats.TryTakeBack(from, out var back)) _game.TakeStationFor(from, back);
             _game.WalkWishFor(from, new TerribleTransit.Crew.CrewInput { MoveX = DriverInputAdapter.Sanitize(moveX), MoveZ = DriverInputAdapter.Sanitize(moveZ), Climb = climb != 0 });
             if (!_drivers.TryGetValue(from.Value, out var d))
             {
@@ -149,12 +156,13 @@ namespace TerribleTransit.Game
         const float BoardWaitSeconds = 6f;
         readonly Dictionary<ulong, float> _boardWait = new Dictionary<ulong, float>();
 
-        // the station of somebody whose link was lost; they get it back on return if nobody took it meanwhile
-        readonly Dictionary<ulong, StationId> _keptStation = new Dictionary<ulong, StationId>();
+        // the station of somebody whose link was lost or went silent; they get it back on return if nobody took it meanwhile
+        readonly SeatKeeper _seats = new SeatKeeper();
+        readonly List<PlayerId> _wentSilent = new List<PlayerId>();
 
         void OnPlayerLeft(PlayerId player, LeaveReason reason)
         {
-            if ((reason == LeaveReason.Timeout || reason == LeaveReason.TransportError) && _game.StationOf(player) is StationId held) _keptStation[player.Value] = held;
+            _seats.Left(player, reason, _game.StationOf(player));
             _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
             _game.RemoveCrew(player);
             _drivers.Remove(player.Value); _walkAge.Remove(player.Value); _boardWait.Remove(player.Value);
@@ -198,6 +206,7 @@ namespace TerribleTransit.Game
         /// <summary>Call once per frame.</summary>
         public void Tick(float dt, IInputService localInput)
         {
+            if (_session.State == SessionState.Lobby) return;      // the shift is over: nothing of it goes into the lobby
             if (IsHost)
             {
                 // newcomers climb aboard while the bus stands (F-020), or after BoardWaitSeconds if it never does (nobody at the wheel);
@@ -208,8 +217,11 @@ namespace TerribleTransit.Game
                     _boardWait.TryGetValue(p.Id.Value, out float waited); waited += dt; _boardWait[p.Id.Value] = waited;
                     if (!_game.Doors.BusStopped && waited <= BoardWaitSeconds) continue;
                     _game.AddCrew(p.Id);
-                    if (_game.Roster.Has(p.Id) && _keptStation.TryGetValue(p.Id.Value, out var kept)) { _game.TakeStationFor(p.Id, kept); _keptStation.Remove(p.Id.Value); }
+                    if (_game.Roster.Has(p.Id) && _seats.TryTakeBack(p.Id, out var kept)) _game.TakeStationFor(p.Id, kept);
                 }
+                _wentSilent.Clear(); _seats.Tick(dt, _wentSilent);
+                foreach (var quiet in _wentSilent)
+                    if (_game.StationOf(quiet) is StationId held) { _seats.Keep(quiet, held); _game.TakeStationFor(quiet, null); }
                 _silent.Clear();
                 foreach (var key in _walkAge.Keys) _silent.Add(key);
                 foreach (var key in _silent)

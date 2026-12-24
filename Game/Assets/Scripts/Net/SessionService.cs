@@ -359,7 +359,7 @@ namespace TerribleTransit.Net
                 default:
                     if (ClientCommandRules.IsClientKind(env.Kind))
                     {
-                        if (!ClientCommandRules.HasValidShape(env.Kind, payload.Length)) { Violation(peer, ErrorCode.Malformed, env.Kind + " of " + payload.Length + " bytes"); return; }
+                        if (!ClientCommandRules.HasValidShape(env.Kind, new ArraySegment<byte>(payload))) { Violation(peer, ErrorCode.Malformed, env.Kind + " of " + payload.Length + " bytes"); return; }
                         if (env.Kind != NetMessageKind.VoteKick) { Dispatch(mem.Id, env, payload); return; }
                         var target = Find(new PlayerId(r.U64()));       // somebody who just left is no offence
                         if (SessionRules.AllowsKick(State) && target != null && target.Connected && !target.Host && target != mem) CastVote(mem.Id, target);

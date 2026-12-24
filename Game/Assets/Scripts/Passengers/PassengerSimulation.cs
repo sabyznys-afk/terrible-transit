@@ -57,6 +57,8 @@ namespace TerribleTransit.Passengers
         public int DoorBlockers { get { int n = 0; foreach (var a in _agents) if (a.BlockingDoor && a.State != PassengerState.Alighted) n++; return n; } }
         /// <summary>(passengerId, action) fired when an agitated passenger escalates to a new action.</summary>
         public event Action<int, EscalationAction> Escalated;
+        /// <summary>(passengerId) fired once when a passenger leaves the bus, for any reason.</summary>
+        public event Action<int> Alighted;
 
         public PassengerSimulation(IBodyBudget budget) : this(budget, 1UL) { }
         public PassengerSimulation(IBodyBudget budget, ulong seed) { _budget = budget ?? throw new ArgumentNullException(nameof(budget)); _budget.Demoted += OnBudgetDemoted; _rng = new DeterministicRng(seed); }
@@ -171,6 +173,6 @@ namespace TerribleTransit.Passengers
         /// <summary>Continuous mood change from outside the rule card (music, announcements). Unknown or alighted ids and NaN are ignored.</summary>
         public void AdjustMood(int id, float delta) { if (float.IsNaN(delta) || float.IsInfinity(delta)) return; foreach (var a in _agents) if (a.Id == id && a.State != PassengerState.Alighted) a.Mood = Math.Max(0f, Math.Min(1f, a.Mood + delta)); }
 
-        public void Alight(int id) { foreach (var a in _agents) if (a.Id == id) { if (a.State == PassengerState.Alighted) return; if (a.State != PassengerState.Boarding) { if (a.HoldsPrioritySeat) _priorityTaken--; else if (a.HoldsSeat) _normalTaken--; } /* a boarder's spot (e.g. from BoardingFlow.RunQueue) was never counted */ a.HoldsSeat = a.HoldsPrioritySeat = a.BlockingDoor = false; a.State = PassengerState.Alighted; if (a.IsActive) { _budget.Release(id); a.Tier = SimTier.Kinematic; } } }
+        public void Alight(int id) { foreach (var a in _agents) if (a.Id == id) { if (a.State == PassengerState.Alighted) return; if (a.State != PassengerState.Boarding) { if (a.HoldsPrioritySeat) _priorityTaken--; else if (a.HoldsSeat) _normalTaken--; } /* a boarder's spot (e.g. from BoardingFlow.RunQueue) was never counted */ a.HoldsSeat = a.HoldsPrioritySeat = a.BlockingDoor = false; a.State = PassengerState.Alighted; if (a.IsActive) { _budget.Release(id); a.Tier = SimTier.Kinematic; } Alighted?.Invoke(id); } }
     }
 }
