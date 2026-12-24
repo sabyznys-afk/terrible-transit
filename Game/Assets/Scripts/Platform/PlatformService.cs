@@ -17,7 +17,7 @@ namespace TerribleTransit.Platform
     /// </summary>
     public sealed class PlatformService : IPlatformService
     {
-        public const string StateFileName = "platform.ttlocal";
+        public const string StateFileName = "platform_state.ttlocal";
         const string QueueFolder = "cloudqueue", ConflictSuffix = ".conflict";
         const int MaxTimeline = 256;
 
