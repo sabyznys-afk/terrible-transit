@@ -976,3 +976,6 @@ hud.fail.pa_cooldown = Die Durchsage braucht noch einen Moment
 hud.fail.pa_on_air = Gerade läuft eine Durchsage
 hud.fail.rest_nobody = Niemand ist müde
 hud.fail.rest_cooldown = Die nächste Pause ist noch nicht verfügbar
+# C10
+hud.unmanned.next_stop = Niemand am Steuer: Der Bus hält an der nächsten Haltestelle und wartet
+hud.unmanned.waiting = Der Bus wartet an der Haltestelle: Setz dich ans Steuer, um weiterzufahren

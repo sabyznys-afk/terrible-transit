@@ -982,3 +982,6 @@ hud.fail.pa_cooldown = Hlášení ještě nejde opakovat
 hud.fail.pa_on_air = Právě běží hlášení
 hud.fail.rest_nobody = Nikdo není unavený
 hud.fail.rest_cooldown = Další přestávku zatím nelze vyhlásit
+# C10
+hud.unmanned.next_stop = Za volantem nikdo není: autobus zastaví na další zastávce a počká
+hud.unmanned.waiting = Autobus čeká na zastávce: sedněte za volant a jeďte dál

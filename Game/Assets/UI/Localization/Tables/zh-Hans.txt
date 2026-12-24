@@ -976,3 +976,6 @@ hud.fail.pa_cooldown = 广播需要稍等片刻
 hud.fail.pa_on_air = 正在播报通知
 hud.fail.rest_nobody = 没有人累
 hud.fail.rest_cooldown = 下一次休息提醒还没准备好
+# C10
+hud.unmanned.next_stop = 没人开车：公交车会在下一站停下等待
+hud.unmanned.waiting = 公交车正在站点等待：坐到驾驶座上继续开

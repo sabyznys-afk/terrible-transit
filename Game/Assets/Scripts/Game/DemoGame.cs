@@ -197,6 +197,7 @@ namespace TerribleTransit.Game
             // the same rule for the live systems: automated runs switch on what they test
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
             FreeRoam = KeepProgress;                      // a played game drives anywhere; automated runs ask for it
+            DriverlessStops = KeepProgress;               // a bus nobody drives waits at the next stop
             CrewPlanning = StationHuds = TutorialOn = ProfilePages = KeepProgress;
             VfxPhases = System.Environment.GetCommandLineArgs().Contains(VfxPhasesArg);
             MusicCandidates = Settings.MusicCandidates; SoundCandidates = Settings.SoundCandidates;      // A07: the crew planner, the station HUDs, the tutorial and the profile pages are part of a played game, not of the automated runs
@@ -496,6 +497,7 @@ namespace TerribleTransit.Game
             foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
+            TickUnmanned(speed);
             TickPlanner();
             TrackStations(Time.fixedDeltaTime);
             TickShiftSystems(Time.fixedDeltaTime, speed, b);

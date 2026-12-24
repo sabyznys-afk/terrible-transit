@@ -976,3 +976,6 @@ hud.fail.pa_cooldown = La megafonía necesita un momento
 hud.fail.pa_on_air = Hay un aviso en el aire
 hud.fail.rest_nobody = Nadie está cansado
 hud.fail.rest_cooldown = El próximo descanso aún no está disponible
+# C10
+hud.unmanned.next_stop = Nadie al volante: el autobús parará en la próxima parada y esperará
+hud.unmanned.waiting = El autobús espera en la parada: toma el volante para seguir
