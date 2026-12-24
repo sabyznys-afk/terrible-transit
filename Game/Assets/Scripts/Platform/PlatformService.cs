@@ -269,7 +269,10 @@ namespace TerribleTransit.Platform
             {
                 var folder = Path.Combine(_dir, QueueFolder);
                 Directory.CreateDirectory(folder);
-                File.WriteAllBytes(Path.Combine(folder, name), data);
+                // beside, then swap: a crash never leaves half a file to upload later (the leading dot keeps LoadState off the scratch)
+                var path = Path.Combine(folder, name); var tmp = Path.Combine(folder, "." + name + ".tmp");
+                File.WriteAllBytes(tmp, data);
+                if (File.Exists(path)) File.Replace(tmp, path, null); else File.Move(tmp, path);
                 return Result.Ok;
             }
             catch (IOException e) { return Result.Fail(ErrorCode.Io, e.Message); }

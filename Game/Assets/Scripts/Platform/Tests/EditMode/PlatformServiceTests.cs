@@ -192,6 +192,18 @@ namespace TerribleTransit.Platform.Tests
             CollectionAssert.AreEqual(new byte[] { 5 }, folder.Files["profile"]);
         }
 
+        // a queued save is uploaded at the next start: half a file there would replace the good one in the cloud
+        [Test] public void A_queued_write_that_cannot_finish_leaves_the_earlier_one_whole()
+        {
+            var folder = new InMemoryCloudBackend { FailAll = true };
+            var p = Started(_dir, null, folder);
+            Assert.That(p.CloudWrite("profile", new byte[] { 5 }).IsOk);
+            var queued = Directory.GetFiles(_dir, "profile", SearchOption.AllDirectories)[0];
+            Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(queued), ".profile.tmp"));      // the new copy cannot be written
+            Assert.AreEqual(ErrorCode.Io, p.CloudWrite("profile", new byte[] { 6 }).Code);
+            CollectionAssert.AreEqual(new byte[] { 5 }, File.ReadAllBytes(queued));
+        }
+
         [Test] public void The_raw_cloud_backend_fails_as_unreachable_when_there_is_no_cloud()
         {
             var p = Started();
