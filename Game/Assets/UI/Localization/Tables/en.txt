@@ -971,3 +971,14 @@ menu.settings.manual_gearbox = Manual gearbox
 hud.gear = Gear {0}
 hud.gear.neutral = Gear: neutral
 hud.gear.stalled = Engine stalled
+# C06
+hud.fail.bus_moving = Stop the bus first
+hud.fail.door_stuck = The door is broken: the mechanic has to repair it
+hud.fail.door_jammed = The door is jammed: wait for it to free itself
+hud.fail.dispute = The fare is disputed: press [[station.action]] again to settle it
+hud.fail.rack = Go to the luggage rack on the roof
+hud.fail.no_stamps = No stamps left until the next stop
+hud.fail.pa_cooldown = The PA needs a moment before the next announcement
+hud.fail.pa_on_air = An announcement is on air
+hud.fail.rest_nobody = Nobody is tired
+hud.fail.rest_cooldown = The next rest call is not ready yet

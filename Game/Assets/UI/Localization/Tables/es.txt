@@ -965,3 +965,14 @@ menu.settings.manual_gearbox = Caja de cambios manual
 hud.gear = Marcha {0}
 hud.gear.neutral = Marcha: punto muerto
 hud.gear.stalled = Motor calado
+# C06
+hud.fail.bus_moving = Primero detén el autobús
+hud.fail.door_stuck = La puerta está rota: el mecánico tiene que repararla
+hud.fail.door_jammed = La puerta está atascada: espera a que se libere
+hud.fail.dispute = Discuten el billete: pulsa [[station.action]] otra vez para resolverlo
+hud.fail.rack = Ve al portaequipajes del techo
+hud.fail.no_stamps = No quedan sellos hasta la próxima parada
+hud.fail.pa_cooldown = La megafonía necesita un momento
+hud.fail.pa_on_air = Hay un aviso en el aire
+hud.fail.rest_nobody = Nadie está cansado
+hud.fail.rest_cooldown = El próximo descanso aún no está disponible

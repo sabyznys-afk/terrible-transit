@@ -965,3 +965,14 @@ menu.settings.manual_gearbox = Manuelles Getriebe
 hud.gear = Gang {0}
 hud.gear.neutral = Gang: Leerlauf
 hud.gear.stalled = Motor abgewürgt
+# C06
+hud.fail.bus_moving = Zuerst den Bus anhalten
+hud.fail.door_stuck = Die Tür ist defekt: Der Mechaniker muss sie reparieren
+hud.fail.door_jammed = Die Tür klemmt: Warte, bis sie frei ist
+hud.fail.dispute = Streit ums Fahrgeld: Drücke erneut [[station.action]], um ihn zu schlichten
+hud.fail.rack = Geh zum Gepäckträger auf dem Dach
+hud.fail.no_stamps = Keine Stempel mehr bis zur nächsten Haltestelle
+hud.fail.pa_cooldown = Die Durchsage braucht noch einen Moment
+hud.fail.pa_on_air = Gerade läuft eine Durchsage
+hud.fail.rest_nobody = Niemand ist müde
+hud.fail.rest_cooldown = Die nächste Pause ist noch nicht verfügbar

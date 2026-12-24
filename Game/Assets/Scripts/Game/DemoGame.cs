@@ -843,16 +843,33 @@ namespace TerribleTransit.Game
             var r = StationActionFor(Me);
             if (r.HasValue && r.Value.IsOk) NotifyAction(ActionStationOf(Me));
             if (r.HasValue) Audio?.PlayAction(r.Value.IsOk ? "sfx.station.crew.interact" : "sfx.station.crew.denied");
-            if (r.HasValue && !r.Value.IsOk && Station.HasValue)       // tell the player why nothing happened
-            {
-                Notice = _loc.T("hud.fail." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, Station.Value)]); _noticeFor = NoticeSeconds;
-            }
+            if (r.HasValue) SayFailed(r.Value);
+        }
+
+        // tell the player why nothing happened
+        void SayFailed(Result result)
+        {
+            if (!Station.HasValue) return;
+            string key = StationFeedback.Key(Station.Value, result);
+            if (key != null) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
         }
 
         /// <summary>The second button: only the supervisor has one (reject the complaint).</summary>
-        public void StationSecondAction() { if (Replica) Link.Send(CrewCommand.SecondAction); else StationSecondActionFor(Me); }
+        public void StationSecondAction()
+        {
+            if (Replica) { Link.Send(CrewCommand.SecondAction); return; }
+            var r = StationSecondActionFor(Me);
+            if (r.HasValue) SayFailed(r.Value);
+        }
 
-        public void StationSecondActionFor(PlayerId player) { if (ActionStationOf(player) == StationId.Supervisor && Shift.Rule(false).IsOk) Audio?.PlayAction("sfx.station.supervisor.stamp_overrule"); }
+        /// <summary>What the second button did, or null when the player's station has none.</summary>
+        public Result? StationSecondActionFor(PlayerId player)
+        {
+            if (ActionStationOf(player) != StationId.Supervisor) return null;
+            var r = Shift.Rule(false);
+            if (r.IsOk) Audio?.PlayAction("sfx.station.supervisor.stamp_overrule");
+            return r;
+        }
 
         /// <summary>What the manned station's button did, or null when the player has no button.</summary>
         public Result? StationActionFor(PlayerId player)
@@ -882,10 +899,7 @@ namespace TerribleTransit.Game
         {
             if (Replica) return;
             var r = StationExtraActionFor(Me, button);
-            if (r.HasValue && !r.Value.IsOk && Station.HasValue)
-            {
-                Notice = _loc.T("hud.fail." + ShiftHud.Keys[System.Array.IndexOf(ShiftHud.Order, Station.Value)]); _noticeFor = NoticeSeconds;
-            }
+            if (r.HasValue) SayFailed(r.Value);
         }
 
         /// <summary>What the extra button did, or null when the player's station has no such button.</summary>

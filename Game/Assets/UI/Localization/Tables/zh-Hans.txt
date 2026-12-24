@@ -965,3 +965,14 @@ menu.settings.manual_gearbox = 手动变速箱
 hud.gear = 挡位 {0}
 hud.gear.neutral = 挡位：空挡
 hud.gear.stalled = 发动机熄火
+# C06
+hud.fail.bus_moving = 请先停车
+hud.fail.door_stuck = 车门坏了：需要机械师修理
+hud.fail.door_jammed = 车门卡住了：等它松开
+hud.fail.dispute = 车费有争议：再按一次 [[station.action]] 解决
+hud.fail.rack = 请到车顶行李架处
+hud.fail.no_stamps = 到下一站前没有印章了
+hud.fail.pa_cooldown = 广播需要稍等片刻
+hud.fail.pa_on_air = 正在播报通知
+hud.fail.rest_nobody = 没有人累
+hud.fail.rest_cooldown = 下一次休息提醒还没准备好

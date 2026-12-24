@@ -971,3 +971,14 @@ menu.settings.manual_gearbox = Manuální převodovka
 hud.gear = Stupeň {0}
 hud.gear.neutral = Stupeň: neutrál
 hud.gear.stalled = Motor zhasl
+# C06
+hud.fail.bus_moving = Nejdřív zastavte autobus
+hud.fail.door_stuck = Dveře jsou rozbité: musí je opravit mechanik
+hud.fail.door_jammed = Dveře se zasekly: počkejte, až se uvolní
+hud.fail.dispute = Cestující se hádá o jízdné: stiskněte znovu [[station.action]]
+hud.fail.rack = Jděte k nosiči zavazadel na střeše
+hud.fail.no_stamps = Do další zastávky už nemáte razítka
+hud.fail.pa_cooldown = Hlášení ještě nejde opakovat
+hud.fail.pa_on_air = Právě běží hlášení
+hud.fail.rest_nobody = Nikdo není unavený
+hud.fail.rest_cooldown = Další přestávku zatím nelze vyhlásit

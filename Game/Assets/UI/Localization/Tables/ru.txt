@@ -965,3 +965,14 @@ menu.settings.manual_gearbox = Механическая коробка пере�
 hud.gear = Передача {0}
 hud.gear.neutral = Передача: нейтраль
 hud.gear.stalled = Двигатель заглох
+# C06
+hud.fail.bus_moving = Сначала остановите автобус
+hud.fail.door_stuck = Дверь сломана: её должен починить механик
+hud.fail.door_jammed = Дверь заклинило: подождите, пока освободится
+hud.fail.dispute = Спор о плате: нажмите [[station.action]] ещё раз, чтобы уладить
+hud.fail.rack = Идите к багажнику на крыше
+hud.fail.no_stamps = Печати кончились до следующей остановки
+hud.fail.pa_cooldown = Громкой связи нужна пауза
+hud.fail.pa_on_air = Объявление уже в эфире
+hud.fail.rest_nobody = Никто не устал
+hud.fail.rest_cooldown = Следующий перерыв пока недоступен

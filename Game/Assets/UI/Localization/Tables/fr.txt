@@ -965,3 +965,14 @@ menu.settings.manual_gearbox = Boîte manuelle
 hud.gear = Rapport {0}
 hud.gear.neutral = Rapport : point mort
 hud.gear.stalled = Moteur calé
+# C06
+hud.fail.bus_moving = Arrêtez d'abord le bus
+hud.fail.door_stuck = La porte est cassée : le mécanicien doit la réparer
+hud.fail.door_jammed = La porte est coincée : attendez qu'elle se libère
+hud.fail.dispute = Le tarif est contesté : appuyez à nouveau sur [[station.action]] pour régler
+hud.fail.rack = Allez à la galerie à bagages sur le toit
+hud.fail.no_stamps = Plus de tampons jusqu'au prochain arrêt
+hud.fail.pa_cooldown = La sono a besoin d'un instant
+hud.fail.pa_on_air = Une annonce est en cours
+hud.fail.rest_nobody = Personne n'est fatigué
+hud.fail.rest_cooldown = La prochaine pause n'est pas encore prête
