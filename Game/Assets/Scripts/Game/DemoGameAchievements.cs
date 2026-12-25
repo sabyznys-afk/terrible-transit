@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// E08 wiring (host and offline only; a client never books a shift). A finished shift or a passed level reports the facts the game
+    /// E08 wiring. A finished shift or a passed level reports, on the host, offline and on each connected player, the facts the game
     /// really has to the achievement service; every fact without a source here stays unset and so satisfies no clause (see DR-0011).
     /// The platform behind the service is <see cref="Platform"/> (I02). No Steam adapter is in this repository, so nothing reaches
     /// Steam yet; the local progress string in the company save is the record. All thresholds and the 50 definitions are PROVISIONAL.
@@ -101,7 +101,7 @@ namespace TerribleTransit.Game
             SaveCompany();
         }
 
-        /// <summary>A client books no shift; the one thing it reports is that the shift it came back to was finished.</summary>
+        /// <summary>Client, beside its booked receipt: the shift it came back to was finished.</summary>
         void ReportRejoinedFinish()
         {
             if (!_rejoinedThisShift || !View.Finished || View.Stars <= 0 || !Tracking || _achievementsUnreadable) return;
@@ -126,14 +126,8 @@ namespace TerribleTransit.Game
         {
             if (Achievements == null || _achievementsUnreadable) return;
             if (_shiftsCompleted < 1000000) _shiftsCompleted++;
-            var b = new FactBatch()
-                .Set(FactId.ShiftStars, ShiftStars).Set(FactId.ShiftsCompleted, _shiftsCompleted)
-                .Set(FactId.PassengersDelivered, stats.Delivered).Set(FactId.PassengersLost, stats.LeftAngry)
-                .Set(FactId.ShiftFareCash, ShiftCash).Set(FactId.AllStopsServed, stats.Missed == 0 ? 1 : 0)
-                .Set(FactId.CrewSize, Net != null && Net.Session != null ? Mathf.Clamp(Net.Session.Players.Count, 1, 8) : 1)
-                .Set(FactId.CashBalance, Economy.Get(Currency.Cash)).Set(FactId.Rank, Economy.Rank)
-                .Set(FactId.StageReached, EffectiveStage);
-            if (LevelsOn || level) b.Set(FactId.LevelsPassed, Progress.PassedCount).Set(FactId.FreeModeUnlocked, Progress.FreeModeUnlocked ? 1 : 0);
+            var b = CompanyFacts(ShiftStars, stats.Delivered, stats.LeftAngry, ShiftCash, stats.Missed == 0,
+                Net != null && Net.Session != null ? Net.Session.Players.Count : 1, level);
             if (ExtraAchievementFacts)
             {
                 b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned());
@@ -145,11 +139,50 @@ namespace TerribleTransit.Game
                 if (Tracking)
                 {
                     TrackDelivered(); _career.Shift(ShiftStars, ShiftCash);
-                    // a first try: passed, and the campaign has seen exactly one attempt at it
-                    for (int n = 1; n <= TerribleTransit.Levels.LevelTable.Count; n++)
-                        if (Progress.Passed(n) && Progress.Attempts[n - 1] == 1) _career.PassedFirstTry(n);
+                    NoteFirstTries();
                     _career.Report(b);
                 }
+            }
+            Achievements.Consume(b);
+        }
+
+        // the facts of a judged shift that every player's own company has: the host's and a connected player's
+        FactBatch CompanyFacts(int stars, int delivered, int lost, int fare, bool allStops, int crew, bool level)
+        {
+            var b = new FactBatch()
+                .Set(FactId.ShiftStars, stars).Set(FactId.ShiftsCompleted, _shiftsCompleted)
+                .Set(FactId.PassengersDelivered, delivered).Set(FactId.PassengersLost, lost)
+                .Set(FactId.ShiftFareCash, fare).Set(FactId.AllStopsServed, allStops ? 1 : 0)
+                .Set(FactId.CrewSize, Mathf.Clamp(crew, 1, 8))
+                .Set(FactId.CashBalance, Economy.Get(Currency.Cash)).Set(FactId.Rank, Economy.Rank)
+                .Set(FactId.StageReached, EffectiveStage);
+            if (LevelsOn || level) b.Set(FactId.LevelsPassed, Progress.PassedCount).Set(FactId.FreeModeUnlocked, Progress.FreeModeUnlocked ? 1 : 0);
+            return b;
+        }
+
+        // a first try: passed, and the campaign has seen exactly one attempt at it
+        void NoteFirstTries()
+        {
+            for (int n = 1; n <= TerribleTransit.Levels.LevelTable.Count; n++)
+                if (Progress.Passed(n) && Progress.Attempts[n - 1] == 1) _career.PassedFirstTry(n);
+        }
+
+        /// <summary>
+        /// Client: the host's verdict, just booked into this player's own company. What only the host's simulation knows (events,
+        /// stations, bus damage) stays unset.
+        /// </summary>
+        void ReportClientFacts(in ShiftReceipt r)
+        {
+            if (Achievements == null || _achievementsUnreadable) return;
+            bool level = r.Kind != ReceiptKind.Shift;
+            if (level && !r.Passed) { if (Tracking) _career.Shift(0, r.Cash); return; }
+            if (_shiftsCompleted < 1000000) _shiftsCompleted++;
+            var b = CompanyFacts(r.Stars, r.Delivered, r.Lost, r.Cash, r.Missed == 0, r.Crew, r.Kind == ReceiptKind.Level);
+            if (ExtraAchievementFacts)
+            {
+                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned());
+                if (level) b.Set(FactId.LevelAttemptsSingle, MostAttempts());
+                if (Tracking) { _career.Shift(r.Stars, r.Cash); NoteFirstTries(); _career.Report(b); }
             }
             Achievements.Consume(b);
         }

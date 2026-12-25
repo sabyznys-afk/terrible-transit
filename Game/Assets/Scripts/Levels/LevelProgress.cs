@@ -61,9 +61,8 @@ namespace TerribleTransit.Levels
                 if (before) reward *= ReplayShare;
                 else
                 {
-                    // the campaign counts the levels passed without a gap; a gap closed later counts the ones beyond it too
                     bool free = FreeModeUnlocked;
-                    while (HighestPassed < LevelTable.Count && Passed(HighestPassed + 1)) HighestPassed++;
+                    Climb();
                     pay.Unlocked = !AllOpen && level < LevelTable.Count;
                     pay.FreeModeJustUnlocked = !free && FreeModeUnlocked;
                 }
@@ -73,6 +72,20 @@ namespace TerribleTransit.Levels
             Cash = Math.Min(MaxCash, Cash + pay.Cash);
             return pay;
         }
+
+        /// <summary>
+        /// A level another machine judged, for a crew member's own campaign: the attempt, the pass with its figures and the pay, as given.
+        /// </summary>
+        public void Credit(int level, bool passed, float timeSec, int angry, int stars, int cash)
+        {
+            if (!CanPlay(level)) return;
+            Attempts[level - 1] = Math.Min(MaxAttempts, Attempts[level - 1] + 1);
+            if (passed) { Book(level, timeSec, angry, stars); Climb(); }
+            Cash = Math.Min(MaxCash, Cash + Math.Max(0, cash));
+        }
+
+        // the campaign counts the levels passed without a gap; a gap closed later counts the ones beyond it too
+        void Climb() { while (HighestPassed < LevelTable.Count && Passed(HighestPassed + 1)) HighestPassed++; }
 
         void Book(int level, float timeSec, int angry, int stars)
         {

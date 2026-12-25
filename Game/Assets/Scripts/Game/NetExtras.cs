@@ -14,7 +14,7 @@ namespace TerribleTransit.Game
         public const NetMessageKind HostKind = NetMessageKind.EventStarted;      // host to client only
         public const NetMessageKind ClientKind = NetMessageKind.EventEnded;      // client to host only
         // host tags
-        public const byte Status = 1, Board = 2, Looks = 3, Notice = 4, Driver = 5, Hash = 6, Resync = 7;
+        public const byte Status = 1, Board = 2, Looks = 3, Notice = 4, Driver = 5, Hash = 6, Resync = 7, Receipt = 8;
         // client tags
         public const byte MyLook = 1, AskResync = 2, Ping = 3;
         /// <summary>The host's floor between two pings of one player: a little under the wheel's own, so jitter does not eat a ping.</summary>

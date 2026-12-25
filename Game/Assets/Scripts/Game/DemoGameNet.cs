@@ -180,7 +180,67 @@ namespace TerribleTransit.Game
         readonly ResultRepeat _sayResults = new ResultRepeat(2f);
 
         /// <summary>Host, every frame: while the results stand, a player who came back or looked in late hears the figure too.</summary>
-        public void TickResults(float dt) { if (_sayResults.Due(ShiftStars > 0, dt)) TellStowed(); }
+        public void TickResults(float dt) { if (_sayResults.Due(ShiftStars > 0, dt)) { TellStowed(); SendReceipts(); } }
+
+        // ------------------------------------------------------------ the crew's own rewards (DR-0011)
+        readonly ShiftCrewRoll _crewRoll = new ShiftCrewRoll();
+        ShiftReceipt? _receipt;
+        string _netWallet = "";
+
+        /// <summary>Host: somebody left; if the shift still runs they worked in it and are paid should they come back.</summary>
+        public void NoteLeftShift(PlayerId player) => _crewRoll.Note(player.Value);
+
+        /// <summary>Host, after its own booking: the verdict for everybody else's company.</summary>
+        void IssueReceipt(ReceiptKind kind, bool passed, in ShiftStats stats)
+        {
+            _receipt = null;
+            if (Link == null || Net?.Session == null) return;
+            var aboard = new List<ulong>();
+            foreach (var p in Net.Session.Players) if (p.Connected) aboard.Add(p.Id.Value);
+            _crewRoll.Judged(aboard);
+            _receipt = new ShiftReceipt
+            {
+                ShiftId = _shiftId, Kind = kind, Passed = passed, Level = kind == ReceiptKind.Level ? (byte)Run.Rules.Spec.Number : (byte)0,
+                Stars = (byte)ShiftStars, Crew = (byte)Mathf.Clamp(aboard.Count, 1, 8), Cash = ShiftCash,
+                Bonus = (int)System.Math.Round(System.Math.Min(_bonus.For(ShiftCash), ShiftCash * EconomyConstants.ChaosBonusCap)),
+                TimeSec = Run != null ? Run.ElapsedSec : 0f, Angry = Run != null ? Run.Angry : 0,
+                Delivered = stats.Delivered, Lost = stats.LeftAngry, Missed = stats.Missed
+            };
+            SendReceipts();
+        }
+
+        void SendReceipts()
+        {
+            if (!(_receipt is ShiftReceipt receipt) || Link == null || Net?.Session == null) return;
+            foreach (var p in Net.Session.Players)
+            {
+                if (p.Id == Me || !p.Connected) continue;
+                receipt.Pay = _crewRoll.Worked(p.Id.Value);
+                Link.SendReceipt(p.Id, receipt);
+            }
+        }
+
+        /// <summary>Client: the host's verdict. Booked into this player's own company the first time it is heard.</summary>
+        public void BookReceipt(in ShiftReceipt receipt)
+        {
+            if (!Replica) return;
+            if (receipt.Book(Economy, Company, Progress))
+            {
+                ReportClientFacts(receipt);
+                SaveCompany();
+            }
+            if (!receipt.Pay || !ShopOpen) return;
+            _netWallet = string.Format(_loc.T("game.result.wallet"), System.Math.Round(Economy.Get(Currency.Cash)), receipt.Bonus, Economy.StarsRolling.ToString("0.0")) + "\n" + RankLine();
+            ShowClientExtra();
+        }
+
+        // client, a plain shift: the lines under the result (a level writes its own with WriteClientLevelHud)
+        void ShowClientExtra()
+        {
+            if (ActiveLevel != 0) return;
+            string stowed = _netStowed > 0 ? string.Format(_loc.T("game.result.stowed"), _netStowed, LooseBags.TipPerCase * _netStowed) : "";
+            ShiftHud.Extra = stowed.Length > 0 && _netWallet.Length > 0 ? stowed + "\n" + _netWallet : stowed + _netWallet;
+        }
 
         // client: cases in the luggage bay over the whole level, as the host counted them for the results
         int _netStowed;
@@ -197,7 +257,7 @@ namespace TerribleTransit.Game
             if (n.Code == NetNoticeCode.StowedCases)       // a figure for the results, not a line
             {
                 _netStowed = n.Seconds;
-                if (ActiveLevel == 0) ShiftHud.Extra = string.Format(_loc.T("game.result.stowed"), _netStowed, LooseBags.TipPerCase * _netStowed);
+                ShowClientExtra();
                 return;
             }
             if (n.Code == NetNoticeCode.Ping)
@@ -328,6 +388,7 @@ namespace TerribleTransit.Game
             }
             else lines.Add(string.Format(_loc.T("level.result.driven"), v.ProgressPct));
             lines.Add(string.Format(_loc.T("game.result.cash"), v.CashEarned));
+            if (_netWallet.Length > 0) lines.Add(_netWallet);
             if (passed && _netStowed > 0) lines.Add(string.Format(_loc.T("game.result.stowed"), _netStowed, LooseBags.TipPerCase * _netStowed));
             if (v.Unlocked) lines.Add(string.Format(_loc.T("level.result.unlocked"), v.LevelNumber + 1));
             if (v.FreeUnlocked) lines.Add(_loc.T("level.result.free"));

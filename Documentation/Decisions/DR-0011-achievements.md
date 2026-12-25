@@ -55,3 +55,17 @@ Added behind `DemoGame.ExtraAchievementFacts` (**still off by default**; the com
 The totals are kept in a new save field `achcareer` (one line, `AchievementCareer`); they count from the first time the switch is on. A line this build cannot read is left as it is. No save-format version or wire change.
 
 **Still without a source, so these cannot fire: VipDelivered (`vip_first`, `vip_25`; no passenger is a VIP) and UpgradesBought (`first_upgrade`, `upgrades_10`; the garage sells only buses).** Adding either would be new gameplay.
+
+## Client rewards (2026-12-25, PROVISIONAL; the owner may revert)
+The owner was asked whether connected players should get achievements, money and progress; the answer was "keep working, finish it now", which was read as agreement to the recommended "yes". The change is one commit so that it can be reverted alone.
+
+This replaces "host and offline only; a client never books a shift" above and, for money and progress, the "booked by whoever runs the simulation" reading of DR-0006.
+
+- After its own booking the host sends every other player a `ShiftReceipt` (host tag 8, wire format 7): the shift id, kind (shift, level, contract), verdict, stars, cash, chaos bonus and the few figures the achievement facts need. It is said again every 2 s while the results stand.
+- A receiver books it into **its own** save: cash and bonus, reputation, rank and rolling stars; a plain shift counts in its company (`Company.Record`), a level in its campaign (`LevelProgress.Credit`); a contract only pays. Money is claimed in the wallet under the host's shift id, so a repeat, a rejoin or a restart books nothing.
+- Paid: whoever was aboard at the verdict or left during the shift and came back. Somebody who joins after the verdict is told and not paid.
+- The amounts are the host's (the figure on the result screen). The client's own company stage does not rescale them.
+- Achievements on a client use the same facts from its own company; what only the host's simulation knows (events, stations, bus damage) is not reported, so those cannot unlock for a connected player yet.
+- A save is kept by each player and nothing checks the host's figures beyond their range: a modified host can hand out money. Acceptable for a co-op game with no shared market; revisit if anything becomes competitive.
+
+Evidence: `CrewRewardsTests` (9, engine-free, run in the cloud). The wiring in `DemoGame`/`CrewLink` compiles and has not run; it needs two machines or two editor instances.

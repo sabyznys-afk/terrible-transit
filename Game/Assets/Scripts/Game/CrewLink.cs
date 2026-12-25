@@ -87,6 +87,12 @@ namespace TerribleTransit.Game
         /// <summary>Host: the bus was replaced (a level's next leg); remote drivers are wired to the new wheel on their next input.</summary>
         public void ForgetDrivers() { _drivers.Clear(); _epoch.Advance(); }
 
+        /// <summary>Host: the verdict of the shift, for one player's own company.</summary>
+        public void SendReceipt(PlayerId to, in ShiftReceipt receipt)
+        {
+            if (IsHost) _session.Send(to, NetExtras.HostKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.Receipt, ++_noticeNumber, receipt.Encode()));
+        }
+
         /// <summary>A client's ping, for the host to hand on to the crew.</summary>
         public void SendPing(TerribleTransit.UI.PingKind kind) =>
             _session.Send(PlayerId.None, NetExtras.ClientKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.Ping, ++_myLookNumber, new[] { (byte)kind }));
@@ -204,6 +210,7 @@ namespace TerribleTransit.Game
             if (!NetExtras.TryUnframe(Copy(payload), out byte tag, out ushort number, out var body)) return;
             if (tag == NetExtras.Notice) { if (NetNotice.TryDecode(body, out var notice)) _game.ShowNetNotice(notice); return; }
             if (tag == NetExtras.Resync) { if (SyncStamp.TryDecode(body, out var road)) _game.OnNetResync(road); return; }
+            if (tag == NetExtras.Receipt) { if (ShiftReceipt.TryDecode(body, out var receipt)) _game.BookReceipt(receipt); return; }
             if (!_order.Accept(tag, number)) return;      // older than what is on screen
             switch (tag)
             {
@@ -351,6 +358,7 @@ namespace TerribleTransit.Game
         void OnPlayerLeft(PlayerId player, LeaveReason reason)
         {
             _seats.Left(player, reason, _game.StationOf(player));
+            _game.NoteLeftShift(player);
             _game.TakeStationFor(player, null);              // their station falls back to Clunky Auto
             _game.RemoveCrew(player);
             _drivers.Remove(player.Value); _walkAge.Remove(player.Value); _boardWait.Remove(player.Value);

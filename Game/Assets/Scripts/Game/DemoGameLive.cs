@@ -57,7 +57,7 @@ namespace TerribleTransit.Game
         {
             if (!_legChange) { _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); }        // a further leg is the same shift
             _directorDone = false; _seenBroken = 0;
-            if (!_legChange) _startPending = true;
+            if (!_legChange) { _startPending = true; _crewRoll.NewShift(); _receipt = null; }
             NewAchievementShift();
             Audio?.NewShift();
             NewRecovery();

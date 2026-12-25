@@ -18,7 +18,9 @@
     "TerribleTransit.Recovery",
     "TerribleTransit.Cosmetics",
     "TerribleTransit.Passengers",
-    "TerribleTransit.Routes"
+    "TerribleTransit.Routes",
+    "TerribleTransit.Economy",
+    "TerribleTransit.Meta"
   ],
   "includePlatforms": [
     "Editor"
