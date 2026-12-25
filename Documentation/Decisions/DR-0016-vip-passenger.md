@@ -9,7 +9,7 @@ Status: **PROPOSAL, awaiting owner confirmation.** Added 2026-12-25 after the ow
 - Wire: two new notice codes and one byte in the shift receipt (wire format 7, not released). Checkpoint format 3: a checkpoint saved by an earlier build is not offered.
 
 ## Open for the owner
-The VIP has no look of their own and no mark on the needs board: the crew knows one is aboard, not who. That needs a model or a marker.
+The VIP has no look of their own. A gold "VIP" text hangs over their head on every screen (the host's view now carries their id); a model or a proper icon is the owner's call. The marker has never been seen on screen.
 
 ## Evidence
-`VipPassengerTests` (6) and the career test, outside Unity. The messages, result lines and tip in `DemoGame` compile and have not run. New strings in six languages besides English and Czech were not reviewed by a speaker.
+`VipPassengerTests` (8) and the career test, outside Unity. The messages, result lines and tip in `DemoGame` compile and have not run. New strings in six languages besides English and Czech were not reviewed by a speaker.

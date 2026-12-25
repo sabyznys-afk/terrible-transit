@@ -54,6 +54,20 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.AreEqual(1, boarded); Assert.AreEqual(1, arrived);
         }
 
+        // every screen marks the VIP, so the id travels with the host's view
+        [Test] public void The_View_Carries_The_Vip_To_A_Client()
+        {
+            var shift = new DemoShift(Stops, 5);
+            var host = new ShiftView(); host.Read(shift, 0f);
+            Assert.AreEqual(shift.VipId, host.VipId);
+            var bytes = host.EncodeScalars();
+            Assert.LessOrEqual(bytes.Length, ShiftView.ScalarLimit);
+            var client = new ShiftView();
+            Assert.AreEqual(-1, client.VipId);
+            Assert.IsTrue(client.DecodeScalars(bytes));
+            Assert.AreEqual(shift.VipId, client.VipId);
+        }
+
         [Test] public void A_Resumed_Shift_Remembers_A_Delivered_Vip()
         {
             var was = new DemoShift(Stops, 5);

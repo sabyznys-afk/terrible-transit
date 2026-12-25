@@ -16,7 +16,7 @@ Open, known:
 - Pings have no sound and no marker in the world; Steam Voice (the rest of A11) is not started.
 - Also fixed, not yet tried in Unity: a client's tutorial no longer sticks at stopping at a stop or at station actions; findings of an independent review of the 25 December commits (wire format is now 6, so older builds are refused).
 - Added 25 December, not yet tried in Unity: connected players book the shift into their own company (money, progress, achievements; DR-0011, wire format 7, taken as approved from a short owner reply and revertible as one commit); a VIP passenger who tips (DR-0016, proposal); bus upgrades in the garage (DR-0017, proposal). The stowed-case line is repeated while the results stand.
-- Open: a player who drops and rejoins only after the host has ended the shift is not paid. The VIP has no look or marker of their own. Tumbling figures are not moved with the bus when it jumps back to the road (they are clamped back inside within 2.4 s). A client driver's tutorial "stop" step waits for a served stop (doors open).
+- Open: a player who drops and rejoins only after the host has ended the shift is not paid. The VIP has no look of their own (a "VIP" text over the head marks them). Tumbling figures are not moved with the bus when it jumps back to the road (they are clamped back inside within 2.4 s). A client driver's tutorial "stop" step waits for a served stop (doors open).
 - A resumed shift does not keep which side a damaged tyre pulls to.
 - New UI strings in seven languages are not reviewed by a speaker.
 - The owner's PC holds uncommitted Steamworks start-up code that is not on this branch; achievements, stats and cloud in it are local only.

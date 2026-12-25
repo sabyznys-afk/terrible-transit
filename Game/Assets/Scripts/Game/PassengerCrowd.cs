@@ -116,6 +116,7 @@ namespace TerribleTransit.Game
                 if (!r.Aboard) Board(r, a, bus);
                 Ride(r, a, dt, Mathf.Abs(Lateral) > Mathf.Abs(view.Lurch) ? Lateral : view.Lurch, view.Music);
             }
+            MarkVip(view.VipId);
             _gone.Clear();
             foreach (var pair in _riders) if (!seen.Contains(pair.Key)) _gone.Add(pair.Key);
             QueueLeavers();
@@ -139,6 +140,30 @@ namespace TerribleTransit.Game
             }
         }
         readonly Dictionary<int, int> _queue = new Dictionary<int, int>();
+
+        public const float VipMarkerHeight = 2.3f;
+        TextMesh _vip;
+
+        /// <summary>DR-0016: a gold "VIP" over the passenger worth a tip, on every screen; it goes with them until their figure is gone.</summary>
+        void MarkVip(int id)
+        {
+            var r = id >= 0 ? Of(id) : null;
+            if (r == null || r.Root == null) { if (_vip != null) _vip.gameObject.SetActive(false); return; }
+            if (_vip == null)
+            {
+                _vip = new GameObject("VipMarker").AddComponent<TextMesh>();
+                _vip.transform.SetParent(_bus, false);              // goes when the bus does
+                _vip.anchor = TextAnchor.LowerCenter; _vip.alignment = TextAlignment.Center; _vip.fontSize = 64; _vip.characterSize = 0.03f;
+                _vip.color = new Color(1f, 0.82f, 0.2f); _vip.text = "VIP";
+            }
+            var font = UiFonts.Current;
+            if (_vip.font != font) { _vip.font = font; _vip.GetComponent<MeshRenderer>().sharedMaterial = font.material; _vip.text = "VIP"; }
+            _vip.gameObject.SetActive(true);
+            // not a child of the figure: it would be destroyed with the figure and tumble with it
+            var at = r.Root.position + Vector3.up * (VipMarkerHeight * r.Root.localScale.y);
+            var eye = Camera.main;
+            _vip.transform.SetPositionAndRotation(at, eye != null ? eye.transform.rotation : r.Root.rotation);
+        }
 
         public const float InspectRange = 7f, InspectCone = 8f;
         TextMesh _tag; string _tagged;
