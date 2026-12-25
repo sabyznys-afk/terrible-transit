@@ -108,7 +108,7 @@ namespace TerribleTransit.Game
         void AgreeToSwap(StationId own)
         {
             if (Replica) { if (Time.unscaledTime < _swapWantedUntil) { _swapWantedUntil = 0f; Link.Send(CrewCommand.Swap, own); } return; }
-            if (PlanActive) RequestSwap(Me, own);
+            if (PlanActive) { _swapWantedUntil = 0f; RequestSwap(Me, own); }       // answered: pings show again
         }
 
         /// <summary>

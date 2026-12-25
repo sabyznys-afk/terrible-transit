@@ -1157,6 +1157,8 @@ namespace TerribleTransit.Game
                 if (TryPredictedPose(out var aheadPos, out var aheadRot)) BusVisual.SetPositionAndRotation(aheadPos, aheadRot);
                 else if (sampled) BusVisual.SetPositionAndRotation(drawnPos, drawnRot);
                 else BusVisual.rotation = BusVisual.rotation * Quaternion.Inverse(_tilt);   // nothing arrived yet: keep the pose without the body tilt
+                // the host's bus jumped (back to the road, a restart): the cabin shell is put there, not swept through the riders
+                if (_replicaPose.Snapped) Crowd?.Physics?.Snap(BusVisual.position, BusVisual.rotation);
                 FollowNetLeg();
             }
             else
