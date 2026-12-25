@@ -7,11 +7,13 @@ The tables below are the 2026-12-11 snapshot and were not re-verified. **Nothing
 
 | Checked outside Unity | Result (tests that need the engine are not run) |
 |---|---|
-| All EditMode assemblies (2026-12-25) | 2454 passed, 0 failed, 195 need Unity, 3 skipped |
-| `run_all.py` | two checks failed and were then checked alone: audio tests pass after a fix; `crew-rig` needs the LFS models and passes on the owner's copies |
+| All EditMode assemblies (2026-12-25) | 2457 passed, 0 failed, 195 need Unity, 3 skipped |
+| `run_all.py` (2026-12-25) | 69 checks pass; `crew-rig` fails only here for lack of the LFS models and passes on the owner's copies |
 
 Open, known:
 - Fixed since, not yet tried in Unity: a client reads why the door reopened, why a driverless bus waits and why the bus jumped back to the road; its results name the stowed cases; a client at the wheel can use back-to-road; a resumed shift keeps stowed cases (checkpoint format 2, so a checkpoint saved by an earlier build is not offered).
+- Also fixed, not yet tried in Unity: a client hears a level pass or fail and no star before the host's verdict; a ping from the wheel reaches the whole crew as a text line.
+- Pings have no sound and no marker in the world; Steam Voice (the rest of A11) is not started.
 - A resumed shift does not keep which side a damaged tyre pulls to.
 - New UI strings in seven languages are not reviewed by a speaker.
 - The owner's PC holds uncommitted Steamworks start-up code that is not on this branch; achievements, stats and cloud in it are local only.
