@@ -359,6 +359,7 @@ namespace TerribleTransit.Game
                 if (passed) { _contractIndex += ContractOffers; SelectedContract = null; }      // the board moves on; a failed contract stays chosen
             }
             if (passed) ShiftCash += StowTip;       // cases in the luggage bay: a tip on top of a passed shift
+            if (passed && StowTip > 0 && Link != null) TellOthers(new NetNotice { Code = NetNoticeCode.StowedCases, Seconds = (byte)Mathf.Min(255, StowTip / LooseBags.TipPerCase) });
             ShiftStars = passed ? Progression.Stars(stats) : 1;     // never 0: 0 means "still running"
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = false;

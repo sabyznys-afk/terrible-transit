@@ -273,7 +273,7 @@ namespace TerribleTransit.Game
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, _profile); Bus.SpeedLimitMps = SpeedLimitMps;
             Bus.Controller.Bus.AssistLevel = LaneAssist;   // keyboard players cannot hold a curved road with the wheel alone; the player's own steering input overrides it
-            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false; ResetUnmanned();
+            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false; ResetUnmanned(); _netStowed = 0;
             Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f * LengthScale));
             DoorStation = sim.AddComponent<DoorOperatorStation>(); DoorStation.Init(registry);
             ConductorStation = sim.AddComponent<ConductorStation>(); ConductorStation.Init(registry);
@@ -1078,7 +1078,11 @@ namespace TerribleTransit.Game
         }
 
         // The bus moves in FixedUpdate (or with network messages); the picture eases between poses so it stays smooth.
-        void Announce(string key, GameSound? sound = null) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; if (sound.HasValue) Audio.Play(sound.Value); }
+        void Announce(string key, GameSound? sound = null)
+        {
+            Notice = _loc.T(key); _noticeFor = NoticeSeconds; if (sound.HasValue) Audio.Play(sound.Value);
+            if (Link != null && !Replica && NetNotice.ForBus(key, out var code)) TellOthers(new NetNotice { Code = code });
+        }
 
         /// <summary>A client has no event plan: it sees the counts rise in the replicated view and tells the player the same thing the host heard (sound comes from AudioCues).</summary>
         void ShowRoadEventsFromView()

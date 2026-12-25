@@ -151,6 +151,15 @@ namespace TerribleTransit.Game
             if (player == Me) ShowNetNotice(notice); else Link?.Notify(player, notice);
         }
 
+        void TellOthers(NetNotice notice)
+        {
+            if (Net?.Session == null) return;
+            foreach (var p in Net.Session.Players) if (p.Id != Me) Link?.Notify(p.Id, notice);
+        }
+
+        // client: cases in the luggage bay over the whole level, as the host counted them for the results
+        int _netStowed;
+
         string PlayerName(ulong player)
         {
             if (Net != null && Net.Session != null) foreach (var p in Net.Session.Players) if (p.Id.Value == player) return p.Name;
@@ -160,6 +169,9 @@ namespace TerribleTransit.Game
         /// <summary>A line meant for this player (from the host, or the host's own).</summary>
         public void ShowNetNotice(in NetNotice n)
         {
+            if (n.Code == NetNoticeCode.StowedCases) { _netStowed = n.Seconds; return; }       // a figure for the results, not a line
+            var busKey = NetNotice.BusKey(n.Code);
+            if (busKey != null) { Notice = _loc.T(busKey); _noticeFor = NoticeSeconds; return; }
             string role = ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, (StationId)n.Station)];
             switch (n.Code)
             {
@@ -274,6 +286,7 @@ namespace TerribleTransit.Game
             }
             else lines.Add(string.Format(_loc.T("level.result.driven"), v.ProgressPct));
             lines.Add(string.Format(_loc.T("game.result.cash"), v.CashEarned));
+            if (passed && _netStowed > 0) lines.Add(string.Format(_loc.T("game.result.stowed"), _netStowed, LooseBags.TipPerCase * _netStowed));
             if (v.Unlocked) lines.Add(string.Format(_loc.T("level.result.unlocked"), v.LevelNumber + 1));
             if (v.FreeUnlocked) lines.Add(_loc.T("level.result.free"));
             lines.Add(_loc.T("level.result.wait_host"));

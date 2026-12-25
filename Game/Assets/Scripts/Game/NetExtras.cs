@@ -139,12 +139,29 @@ namespace TerribleTransit.Game
         }
     }
 
-    public enum NetNoticeCode : byte { ActionFailed = 0, SwapAsked = 1, SwapWanted = 2, SwapCooldown = 3 }
+    public enum NetNoticeCode : byte { ActionFailed = 0, SwapAsked = 1, SwapWanted = 2, SwapCooldown = 3, DoorBlocked = 4, UnmannedNextStop = 5, UnmannedWaiting = 6, StowedCases = 7 }
 
     /// <summary>A line for one player's HUD: the host answers what only the host knows.</summary>
     public struct NetNotice
     {
         public NetNoticeCode Code; public ulong Player; public byte Station; public byte Seconds;
+
+        static readonly string[] BusKeys = { "hud.door_blocked", "hud.unmanned.next_stop", "hud.unmanned.waiting" };     // in code order, from DoorBlocked
+
+        /// <summary>The code for a line about the bus that the whole crew should read; false for a line meant for the host.</summary>
+        public static bool ForBus(string hudKey, out NetNoticeCode code)
+        {
+            int i = System.Array.IndexOf(BusKeys, hudKey);
+            code = i < 0 ? default : (NetNoticeCode)((int)NetNoticeCode.DoorBlocked + i);
+            return i >= 0;
+        }
+
+        /// <summary>The string key of a bus line, or null for every other code.</summary>
+        public static string BusKey(NetNoticeCode code)
+        {
+            int i = code - NetNoticeCode.DoorBlocked;
+            return i >= 0 && i < BusKeys.Length ? BusKeys[i] : null;
+        }
 
         public byte[] Encode() { var w = new ByteWriter(); w.U8((byte)Code); w.U64(Player); w.U8(Station); w.U8(Seconds); return w.ToArray(); }
 
@@ -153,7 +170,7 @@ namespace TerribleTransit.Game
             var r = new ByteReader(data);
             int code = r.U8(); ulong player = r.U64(); byte station = r.U8(), seconds = r.U8();
             notice = new NetNotice { Code = (NetNoticeCode)code, Player = player, Station = station, Seconds = seconds };
-            return r.Ok && r.AtEnd && code <= (int)NetNoticeCode.SwapCooldown && station <= (int)StationId.Supervisor;
+            return r.Ok && r.AtEnd && code <= (int)NetNoticeCode.StowedCases && station <= (int)StationId.Supervisor;
         }
     }
 
