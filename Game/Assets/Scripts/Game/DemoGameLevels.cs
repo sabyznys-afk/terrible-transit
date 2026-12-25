@@ -345,7 +345,9 @@ namespace TerribleTransit.Game
             FinishLevel();
         }
 
-        void OnApplicationQuit() { AbandonLevel(); _platform?.Shutdown(); }
+        // Closing the game is no verdict for the others: they keep the checkpoint and may finish the level, which must still pay them.
+        bool _quitting;
+        void OnApplicationQuit() { _quitting = true; AbandonLevel(); _platform?.Shutdown(); }
 
         void FinishLevel()
         {
@@ -358,6 +360,7 @@ namespace TerribleTransit.Game
                 ShiftCash = ContractCash = _runContract.Pay(Run);
                 if (passed) { _contractIndex += ContractOffers; SelectedContract = null; }      // the board moves on; a failed contract stays chosen
             }
+            _judgedCases = StowedCases;             // what lies in the bay now is what gets paid and said
             if (passed) ShiftCash += StowTip;       // cases in the luggage bay: a tip on top of a passed shift
             if (passed) TellStowed();
             ShiftStars = passed ? Progression.Stars(stats) : 1;     // never 0: 0 means "still running"

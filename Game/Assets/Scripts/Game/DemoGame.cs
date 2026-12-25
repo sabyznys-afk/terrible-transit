@@ -273,7 +273,7 @@ namespace TerribleTransit.Game
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, _profile); Bus.SpeedLimitMps = SpeedLimitMps;
             Bus.Controller.Bus.AssistLevel = LaneAssist;   // keyboard players cannot hold a curved road with the wheel alone; the player's own steering input overrides it
-            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false; ResetUnmanned(); _netStowed = 0; _netWallet = "";
+            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false; ResetUnmanned(); _netStowed = 0; _netWallet = ""; _judgedCases = null;
             Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f * LengthScale));
             DoorStation = sim.AddComponent<DoorOperatorStation>(); DoorStation.Init(registry);
             ConductorStation = sim.AddComponent<ConductorStation>(); ConductorStation.Init(registry);
@@ -530,6 +530,7 @@ namespace TerribleTransit.Game
         void BookShift()
         {
             var stats = Stats();
+            _judgedCases = StowedCases;
             ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats) + StowTip;
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = Company.Record(ShiftStars, ShiftCash);
@@ -874,9 +875,11 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>The tip for the cases stowed in the luggage bay, earlier legs of the shift included.</summary>
-        public int StowTip => LooseBags.TipPerCase * (_earlierStowed + (Bags?.StowedCount ?? 0));
+        public int StowTip => LooseBags.TipPerCase * StowedCases;
+        int StowedCases => _judgedCases ?? _earlierStowed + (Bags?.StowedCount ?? 0);
         int _earlierStowed;
-        string StowLine() => StowTip > 0 ? string.Format(_loc.T("game.result.stowed"), _earlierStowed + Bags.StowedCount, StowTip) : "";
+        int? _judgedCases;                      // frozen at the verdict: the cases can still be carried about afterwards
+        string StowLine() => StowTip > 0 ? string.Format(_loc.T("game.result.stowed"), StowedCases, StowTip) : "";
 
         /// <summary>Host: somebody presses T.</summary>
         public void ThrowBagFor(PlayerId who)

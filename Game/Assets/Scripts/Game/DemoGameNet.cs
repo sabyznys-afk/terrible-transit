@@ -194,7 +194,7 @@ namespace TerribleTransit.Game
         void IssueReceipt(ReceiptKind kind, bool passed, in ShiftStats stats)
         {
             _receipt = null;
-            if (Link == null || Net?.Session == null) return;
+            if (_quitting || Link == null || Net?.Session == null) return;
             var aboard = new List<ulong>();
             foreach (var p in Net.Session.Players) if (p.Connected) aboard.Add(p.Id.Value);
             _crewRoll.Judged(aboard);
