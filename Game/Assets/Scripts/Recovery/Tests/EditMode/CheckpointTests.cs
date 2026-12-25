@@ -35,6 +35,14 @@ namespace TerribleTransit.Recovery.EditModeTests
             CollectionAssert.AreEqual(a.StopDone, b.StopDone);
         }
 
+        [Test] public void Stowed_cases_of_earlier_legs_and_of_this_one_survive()
+        {
+            var a = Sample(); a.EarlierStowed = 4; a.StowedBags.Add(1); a.StowedBags.Add(3);
+            Assert.IsTrue(ShiftCheckpoint.TryDecode(a.Encode(1000), out var b));
+            Assert.AreEqual(4, b.EarlierStowed);
+            CollectionAssert.AreEqual(new[] { 1, 3 }, b.StowedBags);
+        }
+
         [Test] public void Damaged_or_hostile_bytes_are_refused_without_throwing()
         {
             var good = Sample().Encode(1);

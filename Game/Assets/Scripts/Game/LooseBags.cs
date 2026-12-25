@@ -88,6 +88,18 @@ namespace TerribleTransit.Game
 
         public void Clear() { _bags.Clear(); }
 
+        /// <summary>A resumed shift: these cases were already put away, so they lie in the bay again. Unknown ids are ignored.</summary>
+        public void Restow(IEnumerable<int> ids)
+        {
+            foreach (int id in ids)
+                foreach (var b in _bags)
+                    if (b.Id == id)
+                    {
+                        b.X = (BayMinX + BayMaxX) * 0.5f; b.Z = BayBackZ + BayLengthM * 0.5f; b.Y = RestHeight;
+                        b.Carrier = 0; b.VX = b.VZ = b.VY = 0f; b.Airborne = false; b.Stowed = true;
+                    }
+        }
+
         public const int MaxReplicated = 32;
 
         /// <summary>The whole list for a client: count, then per bag id, x, y, z, carrier, airborne.</summary>

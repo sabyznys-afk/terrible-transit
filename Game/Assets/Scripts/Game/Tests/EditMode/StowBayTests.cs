@@ -29,6 +29,17 @@ namespace TerribleTransit.Game.Tests
             return bag;
         }
 
+        // a resumed shift deals the cases out again; the ones already put away go back to the bay
+        [Test] public void Cases_That_Were_Stowed_Are_Put_Back_In_The_Bay()
+        {
+            var bags = new LooseBags(World("city_bus"));
+            bags.Spawn(0f, 1f); var second = bags.Spawn(0f, 0f);
+            bags.Restow(new[] { second.Id, 99 });
+            Assert.AreEqual(1, bags.StowedCount);
+            Assert.IsTrue(second.Stowed);
+            Assert.IsTrue(bags.InBay(second.X, second.Z), "it lies in the bay, not where it was dealt");
+        }
+
         [Test] public void Every_Bus_Has_A_Bay_A_Walker_Can_Stand_In([ValueSource(nameof(Buses))] string bus)
         {
             var world = World(bus); var bags = new LooseBags(world);
