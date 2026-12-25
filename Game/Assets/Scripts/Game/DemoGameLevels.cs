@@ -210,7 +210,7 @@ namespace TerribleTransit.Game
             _advanceLeg = false;
             if (!_legChange)
             {
-                Run = null; Payout = default; _runContract = null; ContractCash = 0; _earlierLegs = default; _earlierFares = 0; _earlierStowed = 0; _faultsDone.Clear(); _plannedFaults.Clear();
+                Run = null; Payout = default; _runContract = null; ContractCash = 0; _earlierLegs = default; _earlierFares = 0; _earlierStowed = 0; _earlierVips = 0; _faultsDone.Clear(); _plannedFaults.Clear();
                 _netDistance = 0f; if (IsNetClient) { _netLeg = 0; _netLegKnown = false; }
                 if (!IsNetClient && LevelsOn && SelectedLevel > 0)
                 {
@@ -283,7 +283,7 @@ namespace TerribleTransit.Game
             if (status != LevelStatus.Running) FinishLevel();
             else if (Run.Leg != leg)
             {
-                _earlierLegs = LevelStats(); _earlierFares += Shift.Fares; _earlierStowed += Bags.StowedCount;
+                _earlierLegs = LevelStats(); _earlierFares += Shift.Fares; _earlierStowed += Bags.StowedCount; _earlierVips += Shift.VipsDelivered;
                 _advanceLeg = true;
             }
         }
@@ -361,7 +361,7 @@ namespace TerribleTransit.Game
                 if (passed) { _contractIndex += ContractOffers; SelectedContract = null; }      // the board moves on; a failed contract stays chosen
             }
             _judgedCases = StowedCases;             // what lies in the bay now is what gets paid and said
-            if (passed) ShiftCash += StowTip;       // cases in the luggage bay: a tip on top of a passed shift
+            if (passed) ShiftCash += StowTip + VipTip;       // cases in the luggage bay and VIPs: tips on top of a passed shift
             if (passed) TellStowed();
             ShiftStars = passed ? Progression.Stars(stats) : 1;     // never 0: 0 means "still running"
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
@@ -439,6 +439,7 @@ namespace TerribleTransit.Game
                 foreach (var goal in contract.Goals)
                     lines.Add(string.Format(_loc.T(goal.Met(Run) ? "contract.goal.met" : "contract.goal.unmet"), GoalText(goal), goal.Bonus));
             if (passed && StowTip > 0) lines.Add(StowLine());
+            if (passed && VipTip > 0) lines.Add(VipLine(Vips));
             lines.Add(string.Format(_loc.T("game.result.cash"), ShiftCash));
             if (Payout.Unlocked && rules.Spec.Number < LevelCount) lines.Add(string.Format(_loc.T("level.result.unlocked"), rules.Spec.Number + 1));
             if (Payout.FreeModeJustUnlocked) lines.Add(_loc.T("level.result.free"));

@@ -25,7 +25,7 @@ namespace TerribleTransit.Recovery
     /// </summary>
     public sealed class ShiftCheckpoint
     {
-        public const int FormatVersion = 2;
+        public const int FormatVersion = 3;
         public const int MaxStops = 256, MaxPeople = 1000, MaxLuggage = 64, MaxTypes = 128;
 
         /// <summary>The shift's reward id: kept on resume, so one shift is never paid twice.</summary>
@@ -45,6 +45,8 @@ namespace TerribleTransit.Recovery
         // cases in the luggage bay: a count for the legs already driven, and which of this leg's cases
         public int EarlierStowed;
         public readonly List<int> StowedBags = new List<int>();
+        // VIPs delivered: this leg, and the legs already driven
+        public int VipsDelivered, EarlierVips;
         // the shift
         public bool[] StopDone = Array.Empty<bool>();
         public int Delivered, LeftAngry, Missed, Fares, DisputesLost, Mistakes;
@@ -77,6 +79,7 @@ namespace TerribleTransit.Recovery
                 foreach (var type in DeliveredTypes) w.Write(type);
                 w.Write(EarlierStowed); w.Write(StowedBags.Count);
                 foreach (var id in StowedBags) w.Write(id);
+                w.Write(VipsDelivered); w.Write(EarlierVips);
             }
             return SaveEnvelope.Encode(FormatVersion, Sequence, nowUnixMs, stream.ToArray());
         }
@@ -112,6 +115,7 @@ namespace TerribleTransit.Recovery
                     for (int i = Count(r, MaxTypes); i > 0; i--) c.DeliveredTypes.Add(r.ReadString());
                     c.EarlierStowed = r.ReadInt32();
                     for (int i = Count(r, MaxLuggage); i > 0; i--) c.StowedBags.Add(r.ReadInt32());
+                    c.VipsDelivered = r.ReadInt32(); c.EarlierVips = r.ReadInt32();
                     if (r.BaseStream.Position != r.BaseStream.Length) return false;
                     checkpoint = c;
                     return true;

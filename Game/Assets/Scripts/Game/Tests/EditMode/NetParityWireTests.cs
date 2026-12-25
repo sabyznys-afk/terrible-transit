@@ -167,7 +167,7 @@ namespace TerribleTransit.Game.EditModeTests
             var sent = new NetNotice { Code = NetNoticeCode.SwapWanted, Player = 42, Station = (byte)StationId.Supervisor, Seconds = 9 };
             Assert.IsTrue(NetNotice.TryDecode(sent.Encode(), out var got));
             Assert.AreEqual(sent.Code, got.Code); Assert.AreEqual(42UL, got.Player); Assert.AreEqual(sent.Station, got.Station); Assert.AreEqual(9, got.Seconds);
-            var bytes = sent.Encode(); bytes[0] = (byte)((int)NetNoticeCode.ActionDone + 1); Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
+            var bytes = sent.Encode(); bytes[0] = (byte)((int)NetNoticeCode.VipArrived + 1); Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
             bytes = sent.Encode(); bytes[9] = 8; Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
             Assert.IsFalse(NetNotice.TryDecode(new byte[3], out _));
         }
@@ -175,7 +175,7 @@ namespace TerribleTransit.Game.EditModeTests
         // what the host's HUD says about the bus, everybody aboard is told
         [Test] public void The_Lines_Only_The_Host_Knows_Have_A_Notice_That_Arrives()
         {
-            foreach (var key in new[] { "hud.door_blocked", "hud.unmanned.next_stop", "hud.unmanned.waiting", "hud.free.returned", "hud.free.auto_returned" })
+            foreach (var key in new[] { "hud.door_blocked", "hud.unmanned.next_stop", "hud.unmanned.waiting", "hud.free.returned", "hud.free.auto_returned", "hud.vip.aboard", "hud.vip.arrived" })
             {
                 Assert.IsTrue(NetNotice.ForBus(key, out var code), key);
                 Assert.IsTrue(NetNotice.TryDecode(new NetNotice { Code = code }.Encode(), out var got), key);

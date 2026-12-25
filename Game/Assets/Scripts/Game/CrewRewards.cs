@@ -20,7 +20,7 @@ namespace TerribleTransit.Game
         public string ShiftId; public ReceiptKind Kind;
         /// <summary>This player worked in the shift; somebody who only looked in at the results is told and not paid.</summary>
         public bool Pay;
-        public bool Passed; public byte Level, Stars, Crew;
+        public bool Passed; public byte Level, Stars, Crew, Vips;
         public int Cash, Bonus, Angry, Delivered, Lost, Missed; public float TimeSec;
 
         /// <summary>True when this call booked it; false for a repeat, or a player who is not paid.</summary>
@@ -43,7 +43,7 @@ namespace TerribleTransit.Game
         public byte[] Encode()
         {
             var w = new ByteWriter();
-            w.Str(ShiftId, IdLength); w.U8((byte)Kind); w.Bool(Pay); w.Bool(Passed); w.U8(Level); w.U8(Stars); w.U8(Crew);
+            w.Str(ShiftId, IdLength); w.U8((byte)Kind); w.Bool(Pay); w.Bool(Passed); w.U8(Level); w.U8(Stars); w.U8(Crew); w.U8(Vips);
             w.I32(Cash); w.I32(Bonus); w.I32(Angry); w.I32(Delivered); w.I32(Lost); w.I32(Missed); w.F32(TimeSec);
             return w.ToArray();
         }
@@ -53,7 +53,7 @@ namespace TerribleTransit.Game
             var r = new ByteReader(data);
             receipt = new ShiftReceipt
             {
-                ShiftId = r.Str(), Kind = (ReceiptKind)r.U8(), Pay = r.Bool(), Passed = r.Bool(), Level = r.U8(), Stars = r.U8(), Crew = r.U8(),
+                ShiftId = r.Str(), Kind = (ReceiptKind)r.U8(), Pay = r.Bool(), Passed = r.Bool(), Level = r.U8(), Stars = r.U8(), Crew = r.U8(), Vips = r.U8(),
                 Cash = r.I32(), Bonus = r.I32(), Angry = r.I32(), Delivered = r.I32(), Lost = r.I32(), Missed = r.I32(), TimeSec = r.F32()
             };
             var v = receipt;

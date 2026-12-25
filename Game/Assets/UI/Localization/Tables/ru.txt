@@ -1020,5 +1020,8 @@ hud.bag_stow_hint = Уберите его в самый конец проход�
 hud.bag_stowed = Чемодан убран: {0} из {1}
 hud.bag_stowed_here = Чемодан в багажном отделении
 game.result.stowed = Убрано чемоданов: {0} (+{1})
+game.result.vip = Доставлено VIP: {0} (+{1})
+hud.vip.aboard = В салоне VIP. Держите его довольным — будут чаевые.
+hud.vip.arrived = VIP доехал довольным.
 # D02
 hud.door_blocked = Пассажир не желает отойти от двери!

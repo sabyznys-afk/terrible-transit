@@ -150,7 +150,7 @@ namespace TerribleTransit.Game
         }
     }
 
-    public enum NetNoticeCode : byte { ActionFailed = 0, SwapAsked = 1, SwapWanted = 2, SwapCooldown = 3, DoorBlocked = 4, UnmannedNextStop = 5, UnmannedWaiting = 6, StowedCases = 7, BusReturned = 8, BusAutoReturned = 9, Ping = 10, ActionDone = 11 }
+    public enum NetNoticeCode : byte { ActionFailed = 0, SwapAsked = 1, SwapWanted = 2, SwapCooldown = 3, DoorBlocked = 4, UnmannedNextStop = 5, UnmannedWaiting = 6, StowedCases = 7, BusReturned = 8, BusAutoReturned = 9, Ping = 10, ActionDone = 11, VipAboard = 12, VipArrived = 13 }
 
     /// <summary>A line for one player's HUD: the host answers what only the host knows.</summary>
     public struct NetNotice
@@ -161,7 +161,8 @@ namespace TerribleTransit.Game
         {
             (NetNoticeCode.DoorBlocked, "hud.door_blocked"), (NetNoticeCode.UnmannedNextStop, "hud.unmanned.next_stop"),
             (NetNoticeCode.UnmannedWaiting, "hud.unmanned.waiting"), (NetNoticeCode.BusReturned, "hud.free.returned"),
-            (NetNoticeCode.BusAutoReturned, "hud.free.auto_returned")
+            (NetNoticeCode.BusAutoReturned, "hud.free.auto_returned"),
+            (NetNoticeCode.VipAboard, "hud.vip.aboard"), (NetNoticeCode.VipArrived, "hud.vip.arrived")
         };
 
         /// <summary>The code for a line about the bus that the whole crew should read; false for a line meant for the host.</summary>
@@ -186,7 +187,7 @@ namespace TerribleTransit.Game
             var r = new ByteReader(data);
             int code = r.U8(); ulong player = r.U64(); byte station = r.U8(), seconds = r.U8();
             notice = new NetNotice { Code = (NetNoticeCode)code, Player = player, Station = station, Seconds = seconds };
-            return r.Ok && r.AtEnd && code <= (int)NetNoticeCode.ActionDone && station <= (int)StationId.Supervisor;
+            return r.Ok && r.AtEnd && code <= (int)NetNoticeCode.VipArrived && station <= (int)StationId.Supervisor;
         }
     }
 

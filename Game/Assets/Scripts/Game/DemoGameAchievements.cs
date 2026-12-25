@@ -82,7 +82,12 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>The passengers this shift or leg has delivered, before it is put away.</summary>
-        void TrackDelivered() { if (Tracking) foreach (var type in Shift.DeliveredTypes) _career.PassengerDelivered(type); }
+        void TrackDelivered()
+        {
+            if (!Tracking) return;
+            foreach (var type in Shift.DeliveredTypes) _career.PassengerDelivered(type);
+            _career.Vip(Shift.VipsDelivered);
+        }
 
         void TrackAssist(PlayerId helper, PlayerId helped) { if (Tracking && helper == Me && !helped.IsNone && helped != Me) _career.Assisted(); }
 
@@ -175,14 +180,14 @@ namespace TerribleTransit.Game
         {
             if (Achievements == null || _achievementsUnreadable) return;
             bool level = r.Kind != ReceiptKind.Shift;
-            if (level && !r.Passed) { if (Tracking) _career.Shift(0, r.Cash); return; }
+            if (level && !r.Passed) { if (Tracking) { _career.Shift(0, r.Cash); _career.Vip(r.Vips); } return; }
             if (_shiftsCompleted < 1000000) _shiftsCompleted++;
             var b = CompanyFacts(r.Stars, r.Delivered, r.Lost, r.Cash, r.Missed == 0, r.Crew, r.Kind == ReceiptKind.Level);
             if (ExtraAchievementFacts)
             {
                 b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned());
                 if (level) b.Set(FactId.LevelAttemptsSingle, MostAttempts());
-                if (Tracking) { _career.Shift(r.Stars, r.Cash); NoteFirstTries(); _career.Report(b); }
+                if (Tracking) { _career.Shift(r.Stars, r.Cash); _career.Vip(r.Vips); NoteFirstTries(); _career.Report(b); }
             }
             Achievements.Consume(b);
         }

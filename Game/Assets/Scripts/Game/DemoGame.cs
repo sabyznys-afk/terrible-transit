@@ -273,7 +273,7 @@ namespace TerribleTransit.Game
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, _profile); Bus.SpeedLimitMps = SpeedLimitMps;
             Bus.Controller.Bus.AssistLevel = LaneAssist;   // keyboard players cannot hold a curved road with the wheel alone; the player's own steering input overrides it
-            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false; ResetUnmanned(); _netStowed = 0; _netWallet = ""; _judgedCases = null;
+            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false; ResetUnmanned(); _netStowed = 0; _netWallet = ""; _netVips = 0; _judgedCases = null;
             Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f * LengthScale));
             DoorStation = sim.AddComponent<DoorOperatorStation>(); DoorStation.Init(registry);
             ConductorStation = sim.AddComponent<ConductorStation>(); ConductorStation.Init(registry);
@@ -284,7 +284,7 @@ namespace TerribleTransit.Game
             SupervisorStation = sim.AddComponent<SupervisorStation>(); SupervisorStation.Init(registry);
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
-            Shift = NewShift(); Lurch = 0f; _speed = 0f; View = new ShiftView();
+            Shift = NewShift(); Shift.VipBoarded += OnVipBoarded; Shift.VipArrived += OnVipArrived; Lurch = 0f; _speed = 0f; View = new ShiftView();
             Events = new ShiftEvents(ShiftSeed, _stopDistances, Run != null ? Run.Rules.Spec.HazardIntensity : -1f); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
             NewShiftSystems();
             NewRoam();
@@ -531,10 +531,11 @@ namespace TerribleTransit.Game
         {
             var stats = Stats();
             _judgedCases = StowedCases;
-            ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats) + StowTip;
+            ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats) + StowTip + VipTip;
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = Company.Record(ShiftStars, ShiftCash);
             BookEconomy();
+            if (VipTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? VipLine(Vips) + "\n" + ShiftHud.Extra : VipLine(Vips);
             if (StowTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? StowLine() + "\n" + ShiftHud.Extra : StowLine();
             TellStowed();
             ReportAchievementFacts(stats, false);
@@ -875,6 +876,13 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>The tip for the cases stowed in the luggage bay, earlier legs of the shift included.</summary>
+        /// <summary>VIPs delivered over every leg driven, and what they tip (DR-0016).</summary>
+        int Vips => _earlierVips + (Shift?.VipsDelivered ?? 0);
+        public int VipTip => DemoShift.VipTip * Vips;
+        int _earlierVips;
+        string VipLine(int vips) => string.Format(_loc.T("game.result.vip"), vips, DemoShift.VipTip * vips);
+        void OnVipBoarded() => Announce("hud.vip.aboard", GameSound.StopChime);
+        void OnVipArrived() => Announce("hud.vip.arrived", GameSound.Fare);
         public int StowTip => LooseBags.TipPerCase * StowedCases;
         int StowedCases => _judgedCases ?? _earlierStowed + (Bags?.StowedCount ?? 0);
         int _earlierStowed;

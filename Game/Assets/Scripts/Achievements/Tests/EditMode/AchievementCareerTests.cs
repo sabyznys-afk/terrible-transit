@@ -52,6 +52,19 @@ namespace TerribleTransit.Achievements.Tests
             Assert.AreEqual(1, c.StationTypes); Assert.AreEqual(1, c.FirstTryPasses); Assert.AreEqual(1, c.EventTypes);
         }
 
+        [Test]
+        public void Vips_Are_Counted_For_Good_And_A_Line_Without_Them_Still_Reads()
+        {
+            var fired = new Dictionary<string, int>(); var s = Service(fired);
+            var c = new AchievementCareer();
+            c.Vip(0); c.Vip(-3); Assert.AreEqual(0, c.Vips);
+            for (int i = 0; i < 26; i++) { c.Vip(1); c = Reload(c); s.Consume(c.Report(new FactBatch())); }
+            Assert.AreEqual(26, c.Vips);
+            Assert.AreEqual(1, fired["vip_first"]); Assert.AreEqual(1, fired["vip_25"]);
+            Assert.IsTrue(AchievementCareer.TryParse("1|3|0|0|0|0||||", out var old), "written before VIPs existed");
+            Assert.AreEqual(3, old.StarStreak); Assert.AreEqual(0, old.Vips);
+        }
+
         [TestCase("time_to_spare")]
         [TestCase("spotless_bus")]
         [TestCase("calm_under_fire")]

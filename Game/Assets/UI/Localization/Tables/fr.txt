@@ -1020,5 +1020,8 @@ hud.bag_stow_hint = Rangez-la tout au fond de l'allée pour un pourboire
 hud.bag_stowed = Valise rangée : {0} sur {1}
 hud.bag_stowed_here = La valise est dans le coin bagages
 game.result.stowed = Valises rangées : {0} (+{1})
+game.result.vip = VIP déposés : {0} (+{1})
+hud.vip.aboard = Un VIP est à bord. Gardez-le content pour un pourboire.
+hud.vip.arrived = Le VIP est arrivé content.
 # D02
 hud.door_blocked = Un passager refuse de libérer la porte !

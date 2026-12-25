@@ -186,6 +186,7 @@ namespace TerribleTransit.Game
         readonly ShiftCrewRoll _crewRoll = new ShiftCrewRoll();
         ShiftReceipt? _receipt;
         string _netWallet = "";
+        int _netVips;
 
         /// <summary>Host: somebody left; if the shift still runs they worked in it and are paid should they come back.</summary>
         public void NoteLeftShift(PlayerId player) => _crewRoll.Note(player.Value);
@@ -204,7 +205,7 @@ namespace TerribleTransit.Game
                 Stars = (byte)ShiftStars, Crew = (byte)Mathf.Clamp(aboard.Count, 1, 8), Cash = ShiftCash,
                 Bonus = (int)System.Math.Round(System.Math.Min(_bonus.For(ShiftCash), ShiftCash * EconomyConstants.ChaosBonusCap)),
                 TimeSec = Run != null ? Run.ElapsedSec : 0f, Angry = Run != null ? Run.Angry : 0,
-                Delivered = stats.Delivered, Lost = stats.LeftAngry, Missed = stats.Missed
+                Delivered = stats.Delivered, Lost = stats.LeftAngry, Missed = stats.Missed, Vips = (byte)Mathf.Min(255, Vips)
             };
             SendReceipts();
         }
@@ -229,7 +230,9 @@ namespace TerribleTransit.Game
                 ReportClientFacts(receipt);
                 SaveCompany();
             }
-            if (!receipt.Pay || !ShopOpen) return;
+            if (!receipt.Pay) return;
+            _netVips = receipt.Passed ? receipt.Vips : 0;
+            if (!ShopOpen) { ShowClientExtra(); return; }
             _netWallet = string.Format(_loc.T("game.result.wallet"), System.Math.Round(Economy.Get(Currency.Cash)), receipt.Bonus, Economy.StarsRolling.ToString("0.0")) + "\n" + RankLine();
             ShowClientExtra();
         }
@@ -239,7 +242,11 @@ namespace TerribleTransit.Game
         {
             if (ActiveLevel != 0) return;
             string stowed = _netStowed > 0 ? string.Format(_loc.T("game.result.stowed"), _netStowed, LooseBags.TipPerCase * _netStowed) : "";
-            ShiftHud.Extra = stowed.Length > 0 && _netWallet.Length > 0 ? stowed + "\n" + _netWallet : stowed + _netWallet;
+            var lines = new List<string>();
+            if (_netVips > 0) lines.Add(VipLine(_netVips));
+            if (stowed.Length > 0) lines.Add(stowed);
+            if (_netWallet.Length > 0) lines.Add(_netWallet);
+            ShiftHud.Extra = string.Join("\n", lines);
         }
 
         // client: cases in the luggage bay over the whole level, as the host counted them for the results
@@ -388,6 +395,7 @@ namespace TerribleTransit.Game
             }
             else lines.Add(string.Format(_loc.T("level.result.driven"), v.ProgressPct));
             lines.Add(string.Format(_loc.T("game.result.cash"), v.CashEarned));
+            if (_netVips > 0) lines.Add(VipLine(_netVips));
             if (_netWallet.Length > 0) lines.Add(_netWallet);
             if (passed && _netStowed > 0) lines.Add(string.Format(_loc.T("game.result.stowed"), _netStowed, LooseBags.TipPerCase * _netStowed));
             if (v.Unlocked) lines.Add(string.Format(_loc.T("level.result.unlocked"), v.LevelNumber + 1));

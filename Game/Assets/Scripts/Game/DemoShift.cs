@@ -105,6 +105,13 @@ namespace TerribleTransit.Game
         public IReadOnlyCollection<string> DeliveredTypes => _deliveredTypes;
         readonly HashSet<string> _deliveredTypes = new HashSet<string>(StringComparer.Ordinal);
         public int LeftAngry { get; private set; }
+        /// <summary>The passenger worth a tip (DR-0016), or -1.</summary>
+        public int VipId { get; private set; } = -1;
+        public int VipsDelivered { get; private set; }
+        public event Action VipBoarded, VipArrived;
+        /// <summary>Cash for a VIP delivered in a good mood (PROVISIONAL, DR-0016).</summary>
+        public const int VipTip = 15;
+        const ulong VipDraw = 0x56495053454154UL;      // its own draw: the shift's random sequence stays as it was
         public int Fares => Conductor.Collected + _restoredFares;
         public int Missed { get; private set; }
         public int DockedStop { get; private set; } = -1;
@@ -162,6 +169,21 @@ namespace TerribleTransit.Game
                 }
             }
             _nextId = next;
+            var waiting = new List<int>(); foreach (var list in _waiting) foreach (var a in list) waiting.Add(a.Id);
+            if (waiting.Count > 0) VipId = waiting[Math.Min(waiting.Count - 1, (int)(new DeterministicRng(seed ^ VipDraw).NextFloat() * waiting.Count))];
+        }
+
+        // the VIP among those about to get out: they tip only when they are not already fed up
+        PassengerAgent ContentVip()
+        {
+            foreach (var a in Sim.Agents) if (a.Id == VipId) return a.State != PassengerState.Alighted && a.State != PassengerState.Agitated ? a : null;
+            return null;
+        }
+
+        void CountVip(PassengerAgent vip)
+        {
+            if (vip == null || vip.State != PassengerState.Alighted) return;
+            VipsDelivered++; VipArrived?.Invoke();
         }
 
         // the archetype's own card (live game) plus the two peeves every demo passenger has
@@ -459,6 +481,7 @@ namespace TerribleTransit.Game
         {
             if (!Sim.Add(a).IsOk) return;
             Boardings.Move(a.Id, Berth.Aboard, -1);
+            if (a.Id == VipId) VipBoarded?.Invoke();
             if (_rng.NextFloat() < LuggageChance) Roof.Load(new Luggage { Id = a.Id, MassKg = 8f + 12f * _rng.NextFloat(), HeightM = 0.3f + 0.4f * _rng.NextFloat() });
             bool disputes = _rng.NextFloat() < DisputeChance;
             Conductor.Enqueue(new FareTicket { PassengerId = a.Id, Fare = Fare, Disputes = disputes, HasPass = !disputes && _rng.NextFloat() < PassChance });
@@ -472,11 +495,15 @@ namespace TerribleTransit.Game
                 if (StopSpots != null) EndShift();        // free driving: the last stop ends the shift, whatever is left is missed
                 var all = new List<int>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) all.Add(a.Id);
                 foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) _deliveredTypes.Add(a.ArchetypeId);
+                var last = ContentVip();
                 foreach (var id in all) Sim.Alight(id);
+                CountVip(last);
                 Delivered += all.Count; return;
             }
             var aboard = new List<PassengerAgent>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) aboard.Add(a);
+            var vip = ContentVip();
             Delivered += Sim.ArriveAtStop(stop, _world, bus);
+            CountVip(vip);
             foreach (var a in aboard) if (a.State == PassengerState.Alighted) _deliveredTypes.Add(a.ArchetypeId);
 
             var queue = new List<PassengerAgent>(_waiting[stop]);

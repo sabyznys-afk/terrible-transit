@@ -1026,5 +1026,8 @@ hud.bag_stow_hint = Stow it at the very back of the aisle for a tip
 hud.bag_stowed = Case stowed: {0} of {1}
 hud.bag_stowed_here = The case is in the luggage bay
 game.result.stowed = Cases stowed: {0} (+{1})
+game.result.vip = VIPs delivered: {0} (+{1})
+hud.vip.aboard = A VIP is aboard. Keep them happy for a tip.
+hud.vip.arrived = The VIP arrived happy.
 # D02
 hud.door_blocked = A passenger will not get out of the doorway!

@@ -1020,5 +1020,8 @@ hud.bag_stow_hint = Guárdala al fondo del pasillo para ganar propina
 hud.bag_stowed = Maleta guardada: {0} de {1}
 hud.bag_stowed_here = La maleta está en el portaequipajes
 game.result.stowed = Maletas guardadas: {0} (+{1})
+game.result.vip = VIP entregados: {0} (+{1})
+hud.vip.aboard = Hay un VIP a bordo. Mantenedlo contento y dejará propina.
+hud.vip.arrived = El VIP ha llegado contento.
 # D02
 hud.door_blocked = ¡Un pasajero no quiere apartarse de la puerta!

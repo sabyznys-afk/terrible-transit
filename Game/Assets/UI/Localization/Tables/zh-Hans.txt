@@ -1020,5 +1020,8 @@ hud.bag_stow_hint = 把它放到过道最后面可以拿小费
 hud.bag_stowed = 行李箱已放好：{0}/{1}
 hud.bag_stowed_here = 行李箱在行李区里
 game.result.stowed = 已放好的行李箱：{0}（+{1}）
+game.result.vip = 送达贵宾：{0}（+{1}）
+hud.vip.aboard = 车上有一位贵宾。让他满意就有小费。
+hud.vip.arrived = 贵宾满意到达。
 # D02
 hud.door_blocked = 有位乘客堵在门口不肯让开！

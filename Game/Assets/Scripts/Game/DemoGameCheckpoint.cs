@@ -72,6 +72,7 @@ namespace TerribleTransit.Game
             }
             Shift.Capture(c);
             c.EarlierStowed = _earlierStowed;
+            c.EarlierVips = _earlierVips;
             foreach (var bag in Bags.All) if (bag.Stowed) c.StowedBags.Add(bag.Id);
             return c;
         }
@@ -140,7 +141,7 @@ namespace TerribleTransit.Game
             _mirror.Clear(); _hostLost = false;
             if (!Shift.Restore(c)) { Announce("hud.resume_failed"); return; }
             _shiftId = c.ShiftId;                             // the reward is booked once, under the shift's own id
-            _earlierStowed = c.EarlierStowed; Bags.Restow(c.StowedBags);
+            _earlierVips = c.EarlierVips; _earlierStowed = c.EarlierStowed; Bags.Restow(c.StowedBags);
             _bonus.Add("resume", c.ChaosBonus);
             if (_sender != null) _sender.Sequence = c.Sequence;
             Bus.Controller.Bus.ResumeAt(c.RouteDistanceM, c.X, c.Z, c.YawDegrees);

@@ -77,7 +77,7 @@ namespace TerribleTransit.Game.Tests
 
         [Test] public void It_Crosses_The_Wire_Unchanged()
         {
-            var sent = Level(true); sent.Bonus = 7; sent.Delivered = 300; sent.Lost = 4; sent.Missed = 2;
+            var sent = Level(true); sent.Bonus = 7; sent.Delivered = 300; sent.Lost = 4; sent.Missed = 2; sent.Vips = 2;
             Assert.IsTrue(ShiftReceipt.TryDecode(sent.Encode(), out var got));
             Assert.AreEqual(sent.ShiftId, got.ShiftId);
             Assert.AreEqual(sent, got);

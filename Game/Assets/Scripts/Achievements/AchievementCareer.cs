@@ -14,13 +14,14 @@ namespace TerribleTransit.Achievements
     {
         /// <summary>Stars a shift needs to keep the streak going (the description of streak_5 and streak_15).</summary>
         public const int StreakStars = 4;
-        const int MaxCount = 1000000; const long MaxFares = 10000000000L;
+        const int MaxCount = 1000000, MaxVips = 1000; const long MaxFares = 10000000000L;
 
         public int StarStreak { get; private set; }
         public long LifetimeFares { get; private set; }
         public int EventsTotal { get; private set; }
         public int Recoveries { get; private set; }
         public int CrewAssists { get; private set; }
+        public int Vips { get; private set; }
         readonly SortedSet<string> _stations = new SortedSet<string>(StringComparer.Ordinal), _events = new SortedSet<string>(StringComparer.Ordinal),
             _passengers = new SortedSet<string>(StringComparer.Ordinal), _firstTry = new SortedSet<string>(StringComparer.Ordinal);
 
@@ -39,6 +40,7 @@ namespace TerribleTransit.Achievements
         public void EventLivedThrough() => EventsTotal = Math.Min(MaxCount, EventsTotal + 1);
         public void Recovered() => Recoveries = Math.Min(MaxCount, Recoveries + 1);
         public void Assisted() => CrewAssists = Math.Min(MaxCount, CrewAssists + 1);
+        public void Vip(int delivered) { if (delivered > 0) Vips = (int)Math.Min(MaxVips, (long)Vips + delivered); }
         public void StationUsed(string station) => Add(_stations, station);
         public void EventSeen(string id) => Add(_events, id);
         public void PassengerDelivered(string archetype) => Add(_passengers, archetype);
@@ -57,10 +59,11 @@ namespace TerribleTransit.Achievements
         public FactBatch Report(FactBatch b) => b
             .Set(FactId.StarStreak, StarStreak).Set(FactId.LifetimeFares, LifetimeFares).Set(FactId.EventsTotal, EventsTotal)
             .Set(FactId.RecoveriesTotal, Recoveries).Set(FactId.CrewAssists, CrewAssists).Set(FactId.StationTypesUsed, StationTypes)
-            .Set(FactId.EventTypesSeen, EventTypes).Set(FactId.PassengerTypesDelivered, PassengerTypes).Set(FactId.LevelFirstTryPasses, FirstTryPasses);
+            .Set(FactId.EventTypesSeen, EventTypes).Set(FactId.PassengerTypesDelivered, PassengerTypes).Set(FactId.LevelFirstTryPasses, FirstTryPasses)
+            .Set(FactId.VipDelivered, Vips);
 
-        public string Write() => string.Join("|", "1", N(StarStreak), N(LifetimeFares), N(EventsTotal), N(Recoveries), N(CrewAssists),
-            string.Join(",", _stations), string.Join(",", _events), string.Join(",", _passengers), string.Join(",", _firstTry));
+        public string Write() => string.Join("|", "2", N(StarStreak), N(LifetimeFares), N(EventsTotal), N(Recoveries), N(CrewAssists),
+            string.Join(",", _stations), string.Join(",", _events), string.Join(",", _passengers), string.Join(",", _firstTry), N(Vips));
 
         static string N(long n) => n.ToString(CultureInfo.InvariantCulture);
 
@@ -69,7 +72,8 @@ namespace TerribleTransit.Achievements
         {
             career = new AchievementCareer();
             var p = text == null ? Array.Empty<string>() : text.Split('|');
-            if (p.Length != 10 || p[0] != "1") return false;
+            // version 1 has no VIP count at the end
+            if (p.Length == 0 || !(p[0] == "1" && p.Length == 10 || p[0] == "2" && p.Length == 11)) return false;
             var c = new AchievementCareer();
             if (!Count(p[1], out int streak) || !long.TryParse(p[2], NumberStyles.None, CultureInfo.InvariantCulture, out long fares) || fares > MaxFares
                 || !Count(p[3], out int events) || !Count(p[4], out int recoveries) || !Count(p[5], out int assists)) return false;
@@ -79,6 +83,11 @@ namespace TerribleTransit.Achievements
                 if (p[6 + i].Length > 0)
                     foreach (var id in p[6 + i].Split(','))
                         if (!Valid(id) || !sets[i].Add(id)) return false;
+            if (p[0] == "2")
+            {
+                if (!Count(p[10], out int vips) || vips > MaxVips) return false;
+                c.Vips = vips;
+            }
             career = c;
             return true;
         }
