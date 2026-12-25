@@ -157,6 +157,21 @@ namespace TerribleTransit.Game
             foreach (var p in Net.Session.Players) if (p.Id != Me) Link?.Notify(p.Id, notice);
         }
 
+        // ------------------------------------------------------------ A11: pings reach the crew (no voice yet)
+        void SendPing(TerribleTransit.UI.PingKind kind)
+        {
+            if (Link == null) return;                      // alone: the line on the own screen is all there is
+            if (Replica) Link.SendPing(kind); else PingFrom(Me, kind);
+        }
+
+        /// <summary>Host: hand a player's ping to everybody else; the sender has its own line already.</summary>
+        public void PingFrom(PlayerId sender, TerribleTransit.UI.PingKind kind)
+        {
+            if (Replica || Net?.Session == null) return;
+            var notice = new NetNotice { Code = NetNoticeCode.Ping, Player = sender.Value, Seconds = (byte)kind };
+            foreach (var p in Net.Session.Players) if (p.Id != sender) TellPlayer(p.Id, notice);
+        }
+
         // client: cases in the luggage bay over the whole level, as the host counted them for the results
         int _netStowed;
 
@@ -170,6 +185,12 @@ namespace TerribleTransit.Game
         public void ShowNetNotice(in NetNotice n)
         {
             if (n.Code == NetNoticeCode.StowedCases) { _netStowed = n.Seconds; return; }       // a figure for the results, not a line
+            if (n.Code == NetNoticeCode.Ping)
+            {
+                if (n.Seconds >= TerribleTransit.UI.PingWheelModel.Sectors) return;
+                Notice = PlayerName(n.Player) + ": " + _loc.T(TerribleTransit.UI.PingWheelModel.LabelKey((TerribleTransit.UI.PingKind)n.Seconds)); _noticeFor = NoticeSeconds;
+                return;
+            }
             var busKey = NetNotice.BusKey(n.Code);
             if (busKey != null) { Notice = _loc.T(busKey); _noticeFor = NoticeSeconds; return; }
             string role = ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, (StationId)n.Station)];

@@ -16,7 +16,18 @@ namespace TerribleTransit.Game
         // host tags
         public const byte Status = 1, Board = 2, Looks = 3, Notice = 4, Driver = 5, Hash = 6, Resync = 7;
         // client tags
-        public const byte MyLook = 1, AskResync = 2;
+        public const byte MyLook = 1, AskResync = 2, Ping = 3;
+        /// <summary>The host's floor between two pings of one player: a little under the wheel's own, so jitter does not eat a ping.</summary>
+        public const double PingMinSeconds = 0.8;
+
+        /// <summary>A client's ping: one byte, a sector of the wheel.</summary>
+        public static bool TryReadPing(byte[] body, out TerribleTransit.UI.PingKind kind)
+        {
+            kind = default;
+            if (body == null || body.Length != 1 || body[0] >= TerribleTransit.UI.PingWheelModel.Sectors) return false;
+            kind = (TerribleTransit.UI.PingKind)body[0];
+            return true;
+        }
         /// <summary>Tag and sequence number in front of every body.</summary>
         public const int HeaderBytes = 3, BodyLimit = 256 - HeaderBytes - TerribleTransit.Recovery.EpochSession.StampBytes;
 
@@ -139,7 +150,7 @@ namespace TerribleTransit.Game
         }
     }
 
-    public enum NetNoticeCode : byte { ActionFailed = 0, SwapAsked = 1, SwapWanted = 2, SwapCooldown = 3, DoorBlocked = 4, UnmannedNextStop = 5, UnmannedWaiting = 6, StowedCases = 7, BusReturned = 8, BusAutoReturned = 9 }
+    public enum NetNoticeCode : byte { ActionFailed = 0, SwapAsked = 1, SwapWanted = 2, SwapCooldown = 3, DoorBlocked = 4, UnmannedNextStop = 5, UnmannedWaiting = 6, StowedCases = 7, BusReturned = 8, BusAutoReturned = 9, Ping = 10 }
 
     /// <summary>A line for one player's HUD: the host answers what only the host knows.</summary>
     public struct NetNotice
@@ -175,7 +186,7 @@ namespace TerribleTransit.Game
             var r = new ByteReader(data);
             int code = r.U8(); ulong player = r.U64(); byte station = r.U8(), seconds = r.U8();
             notice = new NetNotice { Code = (NetNoticeCode)code, Player = player, Station = station, Seconds = seconds };
-            return r.Ok && r.AtEnd && code <= (int)NetNoticeCode.BusAutoReturned && station <= (int)StationId.Supervisor;
+            return r.Ok && r.AtEnd && code <= (int)NetNoticeCode.Ping && station <= (int)StationId.Supervisor;
         }
     }
 

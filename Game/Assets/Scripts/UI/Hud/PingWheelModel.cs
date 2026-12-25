@@ -6,7 +6,7 @@ namespace TerribleTransit.UI
     /// <summary>The eight pings of the wheel (F-023). Order = sector order, clockwise from the top. Append only: the index may later go on the wire.</summary>
     public enum PingKind { Go, Look, Danger, Help, Stop, Thanks, Wait, Cheer }
 
-    /// <summary>What the wheel produces when the player confirms a sector. LOCAL only: there is no network message for pings yet (a later unit adds it).</summary>
+    /// <summary>What the wheel produces when the player confirms a sector. The game shows it to the sender and hands it to the crew (DemoGame.PingFrom).</summary>
     public readonly struct PingRequest
     {
         public readonly PlayerId Player; public readonly PingKind Kind; public readonly int Sequence;

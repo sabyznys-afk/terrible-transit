@@ -73,10 +73,12 @@ namespace TerribleTransit.Game
     {
         public const double MinSeconds = 2;
         readonly Dictionary<ulong, double> _last = new Dictionary<ulong, double>();
+        readonly double _gap;
+        public ResyncLimiter(double gapSeconds = MinSeconds) { _gap = gapSeconds; }
 
         public bool Allow(ulong player, double now)
         {
-            if (_last.TryGetValue(player, out var at) && now - at < MinSeconds) return false;
+            if (_last.TryGetValue(player, out var at) && now - at < _gap) return false;
             _last[player] = now;
             return true;
         }

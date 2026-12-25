@@ -167,7 +167,7 @@ namespace TerribleTransit.Game.EditModeTests
             var sent = new NetNotice { Code = NetNoticeCode.SwapWanted, Player = 42, Station = (byte)StationId.Supervisor, Seconds = 9 };
             Assert.IsTrue(NetNotice.TryDecode(sent.Encode(), out var got));
             Assert.AreEqual(sent.Code, got.Code); Assert.AreEqual(42UL, got.Player); Assert.AreEqual(sent.Station, got.Station); Assert.AreEqual(9, got.Seconds);
-            var bytes = sent.Encode(); bytes[0] = (byte)((int)NetNoticeCode.BusAutoReturned + 1); Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
+            var bytes = sent.Encode(); bytes[0] = (byte)((int)NetNoticeCode.Ping + 1); Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
             bytes = sent.Encode(); bytes[9] = 8; Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
             Assert.IsFalse(NetNotice.TryDecode(new byte[3], out _));
         }
@@ -193,6 +193,17 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.IsFalse(CrewLink.TryCommand(new[] { (byte)((int)CrewCommand.BackToRoad + 1), (byte)0 }, out _, out _));
             Assert.IsFalse(CrewLink.TryCommand(new[] { (byte)CrewCommand.Take, (byte)((int)StationId.Supervisor + 1) }, out _, out _));
             Assert.IsFalse(CrewLink.TryCommand(new byte[1], out _, out _));
+        }
+
+        // a ping names one of the eight things on the wheel, and nobody can flood the crew with them
+        [Test] public void A_Ping_Passes_The_Wire_Junk_Does_Not_And_Floods_Are_Dropped()
+        {
+            Assert.IsTrue(NetExtras.TryReadPing(new byte[] { 2 }, out var kind)); Assert.AreEqual(TerribleTransit.UI.PingKind.Danger, kind);
+            Assert.IsFalse(NetExtras.TryReadPing(new byte[] { TerribleTransit.UI.PingWheelModel.Sectors }, out _));
+            Assert.IsFalse(NetExtras.TryReadPing(new byte[0], out _));
+            Assert.IsFalse(NetExtras.TryReadPing(new byte[] { 1, 1 }, out _));
+            var gate = new ResyncLimiter(NetExtras.PingMinSeconds);
+            Assert.IsTrue(gate.Allow(7, 10.0)); Assert.IsFalse(gate.Allow(7, 10.5)); Assert.IsTrue(gate.Allow(8, 10.5)); Assert.IsTrue(gate.Allow(7, 10.9));
         }
 
         [Test] public void Frames_Have_A_Size_Limit_Both_Ways()

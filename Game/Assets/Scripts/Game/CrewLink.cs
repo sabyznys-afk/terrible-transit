@@ -88,6 +88,10 @@ namespace TerribleTransit.Game
         public void ForgetDrivers() { _drivers.Clear(); _epoch.Advance(); }
 
         /// <summary>Client: ask the host for something.</summary>
+        /// <summary>A client's ping, for the host to hand on to the crew.</summary>
+        public void SendPing(TerribleTransit.UI.PingKind kind) =>
+            _session.Send(PlayerId.None, NetExtras.ClientKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.Ping, ++_myLookNumber, new[] { (byte)kind }));
+
         public void Send(CrewCommand command, StationId station = StationId.Driver) =>
             _session.Send(PlayerId.None, NetMessageKind.StationOperate, NetChannel.ReliableOrdered, new[] { (byte)command, (byte)station });
 
@@ -211,6 +215,12 @@ namespace TerribleTransit.Game
         {
             if (!NetExtras.TryUnframe(Copy(payload), out byte tag, out _, out var body)) return;
             if (tag == NetExtras.AskResync) { if (body.Length == 0 && _game.Roster.Has(from) && _resyncs.Allow(from.Value, Time.realtimeSinceStartupAsDouble)) SendEverything(from); return; }
+            if (tag == NetExtras.Ping)
+            {
+                if (NetExtras.TryReadPing(body, out var kind) && _game.Roster.Has(from) && _pings.Allow(from.Value, Time.realtimeSinceStartupAsDouble))
+                    _game.PingFrom(from, kind);
+                return;
+            }
             if (tag == NetExtras.MyLook && LookWire.Decode(body, _heardLooks) && _heardLooks.Count == 1)
             {
                 var look = LookWire.Sanitize(Cosmetics.CosmeticCatalog.Default, _heardLooks[0]);
@@ -224,7 +234,7 @@ namespace TerribleTransit.Game
         public const float HashInterval = 1f;
         float _hashTimer; ushort _hashNumber, _resyncNumber;
         readonly DesyncWatch _watch = new DesyncWatch();
-        readonly ResyncLimiter _resyncs = new ResyncLimiter();
+        readonly ResyncLimiter _resyncs = new ResyncLimiter(), _pings = new ResyncLimiter(NetExtras.PingMinSeconds);
         /// <summary>Requests for a full resend: made (client) or answered (host).</summary>
         public int Resyncs { get; private set; }
 

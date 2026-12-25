@@ -12,7 +12,7 @@ namespace TerribleTransit.Game
     /// <summary>
     /// A07 / F03: the station HUD plates, the Needs Board and the local ping wheel on the shift HUD. CANDIDATE look (HudCatalogue layout, UiTokens colours),
     /// awaiting a visual review. The plates read the shift view (the host fills its readouts from its DemoShift, a client is sent them) and the Needs Board
-    /// reads the shift on the host and the board message on a client. The ping wheel is local only.
+    /// reads the shift on the host and the board message on a client. A confirmed ping goes to the whole crew (DemoGameNet).
     /// Switched on by <see cref="StationHuds"/> (default: on in a played game, off in automated runs).
     /// </summary>
     public sealed partial class DemoGame
@@ -64,7 +64,7 @@ namespace TerribleTransit.Game
             if (canvas != null && Settings != null && canvas.TryGetComponent<UnityEngine.UI.CanvasScaler>(out var scaler)) scaler.referenceResolution = DriverHudView.Reference / GameSettings.UiScales[Settings.UiScale];
         }
 
-        /// <summary>Every frame in a shift: opens, aims and confirms the ping wheel. Local only.</summary>
+        /// <summary>Every frame in a shift: opens, aims and confirms the ping wheel.</summary>
         void UpdatePing()
         {
             if (!TeamHud || InDepot) { if (PingModel != null) { if (PingModel.IsOpen) PingModel.Cancel(); PingHud.Refresh(); } return; }
@@ -75,6 +75,7 @@ namespace TerribleTransit.Game
                 {
                     Notice = string.Format(_loc.T("hud.ping.sent"), _loc.T(PingWheelModel.LabelKey(req.Kind))); _noticeFor = NoticeSeconds;
                     LastPing = req;
+                    SendPing(req.Kind);
                 };
                 PingHud = PingWheelView.Create(PingModel, _loc.T, transform); ApplyScaleToHudCanvas(PingHud.Canvas);
             }
