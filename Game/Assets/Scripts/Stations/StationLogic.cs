@@ -161,13 +161,15 @@ namespace TerribleTransit.Stations
         public Result Open(float busSpeedMps) { if (Stuck) return Result.Fail(ErrorCode.InvalidState, "stuck"); if (State == DoorState.Jammed) return Result.Fail(ErrorCode.InvalidState, "jammed"); if (!(busSpeedMps <= StationTuning.Active.DoorMaxOpenSpeedMps)) return Result.Fail(ErrorCode.Denied, "bus moving"); if (State == DoorState.Open || State == DoorState.Opening) return Result.Ok; State = DoorState.Opening; _t = 0; return Result.Ok; }
         public Result Close() { if (Stuck) return Result.Fail(ErrorCode.InvalidState, "stuck"); if (State == DoorState.Jammed) return Result.Fail(ErrorCode.InvalidState, "jammed"); if (RampDeployed) return Result.Fail(ErrorCode.Denied, "ramp out"); if (State == DoorState.Closed || State == DoorState.Closing) return Result.Ok; State = DoorState.Closing; _t = 0; return Result.Ok; }
         public Result SetRamp(bool deploy, float busSpeedMps) { if (deploy) { if (State != DoorState.Open) return Result.Fail(ErrorCode.InvalidState, "door not open"); if (!(busSpeedMps <= StationTuning.Active.DoorMaxOpenSpeedMps)) return Result.Fail(ErrorCode.Denied, "bus moving"); } RampDeployed = deploy; return Result.Ok; }
+        /// <summary>Below 1: an upgraded door moves faster (DR-0017).</summary>
+        public float MoveFactor = 1f;
         public void Update(float dt, bool obstruction, float efficiency)
         {
             if (!(dt > 0f) || Stuck) return; var tn = StationTuning.Active;
             switch (State)
             {
-                case DoorState.Opening: _t += dt; if (_t >= tn.DoorMoveSeconds) State = DoorState.Open; break;
-                case DoorState.Closing: if (obstruction) { State = DoorState.Jammed; JamTimer = efficiency >= 0.999f ? tn.UnjamManned : tn.UnjamAuto; JamCount++; break; } _t += dt; if (_t >= tn.DoorMoveSeconds) State = DoorState.Closed; break;
+                case DoorState.Opening: _t += dt; if (_t >= tn.DoorMoveSeconds * MoveFactor) State = DoorState.Open; break;
+                case DoorState.Closing: if (obstruction) { State = DoorState.Jammed; JamTimer = efficiency >= 0.999f ? tn.UnjamManned : tn.UnjamAuto; JamCount++; break; } _t += dt; if (_t >= tn.DoorMoveSeconds * MoveFactor) State = DoorState.Closed; break;
                 case DoorState.Jammed: JamTimer -= dt; if (JamTimer <= 0f) { JamTimer = 0f; State = DoorState.Open; } break;
             }
         }
@@ -180,6 +182,8 @@ namespace TerribleTransit.Stations
     public sealed class MechanicLogic
     {
         public const float HeatMax = 120f, OverheatAt = StationDefaults.OverheatAt, FuelTank = 100f, TyreWearPerKm = StationDefaults.TyreWearPerKm;
+        /// <summary>What the bus's upgrades take off burning, heating and tyre wear; 1 is the bus as delivered (DR-0017).</summary>
+        public float FuelFactor = 1f, HeatFactor = 1f, WearFactor = 1f;
         public float Heat { get; private set; } = 60f; public float Fuel { get; private set; } = FuelTank; public float TyreHealth { get; private set; } = 100f; public bool FuseBlown { get; private set; }
         public bool Overheating => Heat >= StationTuning.Active.OverheatAt; public bool OutOfFuel => Fuel <= 0f; public bool TyreFlat => TyreHealth <= 0f;
         /// <summary>Power factor 0..1 applied to bus acceleration.</summary>
@@ -191,8 +195,8 @@ namespace TerribleTransit.Stations
         void UpdateCore(float dt, float speedMps, float throttle01, float heatLoad01, float efficiency, float extraHeatPerSec)
         {
             if (!(dt > 0f)) return; var tn = StationTuning.Active; float sp = Num.Clamp(speedMps, 0f, 50f), th = Num.Clamp01(throttle01), hl = Num.Clamp01(heatLoad01);
-            Heat = Num.Clamp(Heat + dt * (hl * tn.HeatPerLoad + sp * tn.HeatPerMps - tn.HeatPassiveCool - (efficiency >= 0.999f ? tn.HeatMannedCool : 0f) + extraHeatPerSec), 20f, HeatMax);
-            Fuel = Math.Max(0f, Fuel - dt * (tn.FuelIdleBurnPerSec + th * tn.FuelThrottleBurnPerSec)); TyreHealth = sp > 0f ? Math.Max(0f, TyreHealth - dt * sp / 1000f * tn.TyreWearPerKm) : TyreHealth;
+            Heat = Num.Clamp(Heat + dt * ((hl * tn.HeatPerLoad + sp * tn.HeatPerMps) * HeatFactor - tn.HeatPassiveCool - (efficiency >= 0.999f ? tn.HeatMannedCool : 0f) + extraHeatPerSec), 20f, HeatMax);
+            Fuel = Math.Max(0f, Fuel - dt * (tn.FuelIdleBurnPerSec + th * tn.FuelThrottleBurnPerSec) * FuelFactor); TyreHealth = sp > 0f ? Math.Max(0f, TyreHealth - dt * sp / 1000f * tn.TyreWearPerKm * WearFactor) : TyreHealth;
             if (th > tn.FuseBlowThrottle && Heat > tn.OverheatAt + tn.FuseBlowHeatMargin) FuseBlown = true;
         }
         public Result Cool(float amount) { if (!(amount > 0f)) return Result.Fail(ErrorCode.InvalidArgument, "amount"); Heat = Math.Max(20f, Heat - amount); return Result.Ok; }

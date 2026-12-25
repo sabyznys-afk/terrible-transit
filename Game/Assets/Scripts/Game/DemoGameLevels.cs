@@ -231,7 +231,10 @@ namespace TerribleTransit.Game
             else if (Run != null) ApplySelection(ShiftBus, LineOf(Run.Rules.Legs[Mathf.Min(Run.Leg, Run.Rules.Legs.Count - 1)]));
         }
 
-        DemoShift NewShift()
+        // every shift and leg drives the bus as the company has upgraded it (DR-0017)
+        DemoShift NewShift() { var shift = BuildShift(); shift.Equip(Shop); return shift; }
+
+        DemoShift BuildShift()
         {
             if (Run == null) return new DemoShift(_stopDistances, archetypeCards: ArchetypeCards, seats: BusSeatCount, capacity: BusCapacity, prioritySeats: BusPrioritySeats);
             return new DemoShift(_stopDistances, AttemptSeed, ArchetypeCards, Run.Rules.MinWaiting, Run.Rules.MaxWaiting, BusSeatCount, BusCapacity, BusPrioritySeats) { AutoCools = true };

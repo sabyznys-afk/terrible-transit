@@ -15,13 +15,15 @@ namespace TerribleTransit.Meta
         public readonly int MinStage, MinRank;
         /// <summary>Set when the item is a bus.</summary>
         public readonly BusType? Bus;
+        /// <summary>An item that must be owned before this one is sold, or null.</summary>
+        public readonly string Requires;
 
-        public ShopItem(string id, Currency currency, double price, int minStage, int minRank, BusType? bus = null)
+        public ShopItem(string id, Currency currency, double price, int minStage, int minRank, BusType? bus = null, string requires = null)
         {
             if (string.IsNullOrEmpty(id) || id.IndexOf(' ') >= 0 || id.IndexOf('\n') >= 0) throw new ArgumentException("Bad item id.", nameof(id));
             if (currency == Currency.Reputation) throw new ArgumentException("Reputation is not spent.", nameof(currency));
             if (!(price >= 0) || double.IsInfinity(price)) throw new ArgumentOutOfRangeException(nameof(price));
-            Id = id; Currency = currency; Price = price; MinStage = minStage; MinRank = minRank; Bus = bus;
+            Id = id; Currency = currency; Price = price; MinStage = minStage; MinRank = minRank; Bus = bus; Requires = requires;
         }
 
         /// <summary>Localisation key of the item's name.</summary>
@@ -55,6 +57,7 @@ namespace TerribleTransit.Meta
         public Garage(IEnumerable<ShopItem> more = null)
         {
             foreach (var item in Buses) _catalogue.Add(item.Id, item);
+            foreach (var item in BusUpgrades.All) _catalogue.Add(item.Id, item);
             if (more != null) foreach (var item in more) _catalogue.Add(item.Id, item);
             foreach (var item in Buses) if (item.Bus == StarterBus) _owned.Add(item.Id);
         }
@@ -76,7 +79,7 @@ namespace TerribleTransit.Meta
             if (economy == null) throw new ArgumentNullException(nameof(economy));
             if (id == null || !_catalogue.TryGetValue(id, out var item)) return Result.Fail(ErrorCode.NotFound);
             if (_owned.Contains(id)) return Result.Fail(ErrorCode.Duplicate);
-            if (stage < item.MinStage || rank < item.MinRank) return Result.Fail(ErrorCode.Denied, "locked");
+            if (stage < item.MinStage || rank < item.MinRank || item.Requires != null && !_owned.Contains(item.Requires)) return Result.Fail(ErrorCode.Denied, "locked");
             var paid = economy.TrySpend(item.Currency, item.Price, "shop:" + id);
             if (paid.IsOk) _owned.Add(id);
             return paid;

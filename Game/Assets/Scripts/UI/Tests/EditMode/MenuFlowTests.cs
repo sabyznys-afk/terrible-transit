@@ -83,6 +83,14 @@ namespace TerribleTransit.UI.Tests
             Press(m, UiAction.Up, UiAction.Up, UiAction.Confirm, UiAction.Confirm); Assert.AreEqual("newgame", last);
         }
 
+        [Test] public void The_Garage_Leads_To_The_Upgrades_And_Back()
+        {
+            var m = new MenuFlow();
+            var entry = System.Linq.Enumerable.First(m.ItemsOf(Screen.Garage), i => i.Id == "upgrades");
+            Assert.AreEqual(Screen.Upgrades, entry.Goto);
+            Assert.IsTrue(System.Linq.Enumerable.Any(m.ItemsOf(Screen.Upgrades), i => i.Back), "Upgrades has a Back row");
+        }
+
         [Test] public void All_Label_Keys_Exist_In_English_And_Czech_Tables_Or_Are_Listed_As_Missing()
         {
             var keys = new HashSet<string>(); var m = new MenuFlow(); foreach (Screen s in Enum.GetValues(typeof(Screen))) foreach (var it in m.ItemsOf(s)) keys.Add(it.LabelKey);

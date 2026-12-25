@@ -135,7 +135,7 @@ namespace TerribleTransit.Game
                 Net != null && Net.Session != null ? Net.Session.Players.Count : 1, level);
             if (ExtraAchievementFacts)
             {
-                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned());
+                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned()).Set(FactId.UpgradesBought, TerribleTransit.Meta.BusUpgrades.Bought(Shop));
                 if (BreakdownsOn) b.Set(FactId.BusDamagePercent, DamagePercent());
                 if (level) b.Set(FactId.LevelAttemptsSingle, MostAttempts());
                 b.Set(FactId.EventsSurvived, _eventsThisShift);
@@ -185,7 +185,7 @@ namespace TerribleTransit.Game
             var b = CompanyFacts(r.Stars, r.Delivered, r.Lost, r.Cash, r.Missed == 0, r.Crew, r.Kind == ReceiptKind.Level);
             if (ExtraAchievementFacts)
             {
-                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned());
+                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned()).Set(FactId.UpgradesBought, TerribleTransit.Meta.BusUpgrades.Bought(Shop));
                 if (level) b.Set(FactId.LevelAttemptsSingle, MostAttempts());
                 if (Tracking) { _career.Shift(r.Stars, r.Cash); _career.Vip(r.Vips); NoteFirstTries(); _career.Report(b); }
             }

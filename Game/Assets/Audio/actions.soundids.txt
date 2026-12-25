@@ -229,6 +229,7 @@ sfx.ui.screen.settings_audio
 sfx.ui.screen.settings_controls
 sfx.ui.screen.title
 sfx.ui.screen.tutorial
+sfx.ui.screen.upgrades
 sfx.ui.setting.toggle_off
 sfx.ui.setting.toggle_on
 sfx.ui.setting.volume_step

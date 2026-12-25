@@ -104,7 +104,7 @@ namespace TerribleTransit.UI.PlayModeTests
 
         static readonly Screen[] Pages = { Screen.Title, Screen.Levels, Screen.Garage, Screen.RouteSelect, Screen.Join, Screen.Quit, Screen.ConnectionError,
             Screen.HostLost, Screen.Reconnecting, Screen.Results, Screen.Settings, Screen.SettingsAudio, Screen.SettingsControls, Screen.SettingsAccessibility,
-            Screen.Tutorial, Screen.Cosmetics, Screen.Day, Screen.NewGameConfirm };
+            Screen.Tutorial, Screen.Cosmetics, Screen.Day, Screen.NewGameConfirm, Screen.Upgrades };
 
         [UnityTest] public IEnumerator Menu_Pages_Keypads_Contracts_And_Lobby_Fit([ValueSource(typeof(GameSettings), nameof(GameSettings.Languages))] string language)
         {

@@ -248,6 +248,28 @@ namespace TerribleTransit.Game
             return null;
         }
 
+        // ------------------------------------------------------------ DR-0017 bus upgrades
+        /// <summary>What stands after an upgrade's name: its level, then the price of the next one or the rank it waits for.</summary>
+        public string UpgradeTag(UpgradeKind kind)
+        {
+            string have = BusUpgrades.Level(Shop, kind) + "/" + BusUpgrades.MaxLevel;
+            var next = BusUpgrades.Next(Shop, kind);
+            if (next == null || !ShopOpen || _garageUnreadable) return have;
+            return have + "  ·  " + (Economy.Rank < next.MinRank ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : string.Format(_loc.T("garage.buy"), Math.Round(next.Price)));
+        }
+
+        /// <summary>Buys the next level and fits it. Null when bought or nothing is on sale, else why not.</summary>
+        public string TryBuyUpgrade(UpgradeKind kind)
+        {
+            var next = BusUpgrades.Next(Shop, kind);
+            if (!ShopOpen || _garageUnreadable || next == null) return null;
+            var bought = Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
+            if (!bought.IsOk) return bought.Detail == "locked" ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : _loc.T("garage.insufficient");
+            SaveCompany();
+            Shift?.Equip(Shop);
+            return null;
+        }
+
         void LoadWallet()
         {
             string money = Storage.Get(EconomyField), garage = Storage.Get(GarageField);
@@ -255,6 +277,7 @@ namespace TerribleTransit.Game
             Economy = new CompanyEconomy(); Shop = new Garage();
             if (money != null) { if (CompanyEconomy.TryParse(money.Replace(SavedBreak, '\n'), out var e)) Economy = e; else _economyUnreadable = true; }
             if (garage != null) { if (Garage.TryParse(garage.Replace(SavedBreak, '\n'), out var g)) Shop = g; else _garageUnreadable = true; }
+            Shift?.Equip(Shop);
             LoadLevels();
             LoadAchievements();
             LoadProfile();

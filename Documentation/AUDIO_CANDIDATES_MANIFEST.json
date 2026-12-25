@@ -6693,6 +6693,33 @@
    ]
   },
   {
+   "id": "sfx.ui.screen.upgrades",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_upgrades.wav",
+     "sha256": "179a8e99baa11e028fd913386811ee9db2f56f843aa677705a9aaa8768ca6a8f",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.88,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.001,
+      "trailing_silence_s": 0.0,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.04128,
+      "loop_level_jump_db": 2.19,
+      "loop_end_dip_db": -7.05
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
    "id": "sfx.ui.setting.toggle_off",
    "group": "ui",
    "class": "ui",

@@ -83,7 +83,7 @@ namespace TerribleTransit.Audio.Tests
                 Assert.IsTrue(File.Exists(Path.Combine(Candidates, group, AudioActionIds.FileStem(id) + ".wav")), "no sound file for " + id);
                 checkedIds++;
             }
-            Assert.AreEqual(213, checkedIds, "213 non-bark ids (A07 added the Tutorial and Cosmetics screen sounds; J11 removed 7 that no game action can make, and the bus-destroyed sting came back once the bus could be destroyed; the manual gearbox brought back shift up and down; the day card and new game question have screen sounds) (a changed count means the catalogue changed: rerun make_candidates.py)");
+            Assert.AreEqual(214, checkedIds, "214 non-bark ids (A07 added the Tutorial and Cosmetics screen sounds; J11 removed 7 that no game action can make, and the bus-destroyed sting came back once the bus could be destroyed; the manual gearbox brought back shift up and down; the day card and new game question have screen sounds; the bus upgrades page added one) (a changed count means the catalogue changed: rerun make_candidates.py)");
         }
     }
 }

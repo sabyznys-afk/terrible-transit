@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TerribleTransit.UI
 {
-    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift, Join, Levels, Tutorial, Cosmetics, Day, NewGameConfirm, CloudConflict }
+    public enum Screen { Title, Garage, Lobby, RouteSelect, Results, Settings, SettingsAudio, SettingsControls, SettingsAccessibility, Quit, ConnectionError, HostLost, Reconnecting, InShift, Join, Levels, Tutorial, Cosmetics, Day, NewGameConfirm, CloudConflict, Upgrades }
 
     /// <summary>
     /// Menu architecture (F02). Pure logic: each screen is a UiNavigator with focusables; Confirm on an item navigates, Back pops the stack.
@@ -40,7 +40,8 @@ namespace TerribleTransit.UI
             Def(Screen.Title, new Item { Id = "play", LabelKey = "menu.title.play", Goto = Screen.Lobby, Do = () => Command?.Invoke("play") }, I("garage", "menu.title.garage", Screen.Garage), I("settings", "menu.title.settings", Screen.Settings), I("join", "menu.title.join", Screen.Join), I("levels", "menu.title.levels", Screen.Levels), I("tutorial", "menu.title.tutorial", Screen.Tutorial), I("cosmetics", "menu.title.cosmetics", Screen.Cosmetics), I("continue", "menu.title.continue", Screen.Day), I("newgame", "menu.title.newgame", Screen.NewGameConfirm), I("quit", "menu.title.quit", Screen.Quit));
             Def(Screen.Levels, Bk("back", "menu.common.back"));
             Def(Screen.Join, A("connect", "menu.join.connect", () => Command?.Invoke("join")), Bk("back", "menu.common.back"));
-            Def(Screen.Garage, Bk("back", "menu.common.back"));
+            Def(Screen.Garage, I("upgrades", "menu.garage.upgrades", Screen.Upgrades), Bk("back", "menu.common.back"));
+            Def(Screen.Upgrades, Bk("back", "menu.common.back"));
             Def(Screen.Lobby, A("ready", "menu.lobby.ready", () => { ReadyToggles++; Command?.Invoke("ready"); }), I("route", "menu.lobby.route", Screen.RouteSelect), I("results", "menu.lobby.finish", Screen.Results), A("start", "menu.lobby.start", () => Command?.Invoke("start")), Bk("leave", "menu.lobby.leave"));
             Def(Screen.RouteSelect, A("route.a", "menu.route.a", () => { SelectedRoute = "route.a"; }, true), A("route.b", "menu.route.b", () => { SelectedRoute = "route.b"; }, true), Bk("back", "menu.common.back"));
             Def(Screen.Results, new Item { Id = "again", LabelKey = "menu.results.again", Goto = Screen.Lobby, Do = () => Command?.Invoke("again") }, I("title", "menu.results.title", Screen.Title));
