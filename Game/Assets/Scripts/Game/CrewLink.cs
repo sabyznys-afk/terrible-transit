@@ -87,11 +87,11 @@ namespace TerribleTransit.Game
         /// <summary>Host: the bus was replaced (a level's next leg); remote drivers are wired to the new wheel on their next input.</summary>
         public void ForgetDrivers() { _drivers.Clear(); _epoch.Advance(); }
 
-        /// <summary>Client: ask the host for something.</summary>
         /// <summary>A client's ping, for the host to hand on to the crew.</summary>
         public void SendPing(TerribleTransit.UI.PingKind kind) =>
             _session.Send(PlayerId.None, NetExtras.ClientKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.Ping, ++_myLookNumber, new[] { (byte)kind }));
 
+        /// <summary>Client: ask the host for something.</summary>
         public void Send(CrewCommand command, StationId station = StationId.Driver) =>
             _session.Send(PlayerId.None, NetMessageKind.StationOperate, NetChannel.ReliableOrdered, new[] { (byte)command, (byte)station });
 

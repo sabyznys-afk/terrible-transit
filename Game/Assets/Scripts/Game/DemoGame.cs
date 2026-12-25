@@ -535,6 +535,7 @@ namespace TerribleTransit.Game
             _promoted = Company.Record(ShiftStars, ShiftCash);
             BookEconomy();
             if (StowTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? StowLine() + "\n" + ShiftHud.Extra : StowLine();
+            TellStowed();
             ReportAchievementFacts(stats, false);
             SaveCompany();
         }
@@ -669,9 +670,11 @@ namespace TerribleTransit.Game
             if (Station == wanted) { AgreeToSwap(wanted); return; }
             ulong holder = View.Operators[(int)wanted];
             if (holder != 0 && holder != Me.Value) { _heading = null; if (!AskForSeat(wanted)) Say("hud.taken", wanted); return; }
-            _heading = wanted; _headingFor = 0f; _noticeFor = 0f;
+            _heading = wanted; _headingFor = 0f; _noticeFor = 0f; _walkingLine = null;
             if (Replica) Link.Send(CrewCommand.Take, wanted); else GoToStationFor(Me, wanted);
         }
+
+        string _walkingLine;
 
         void Say(string key, StationId station)
         {
@@ -687,10 +690,11 @@ namespace TerribleTransit.Game
                 var goal = _heading.Value; ulong holder = View.Operators[(int)goal];
                 var walk = LocalWalk();
                 _headingFor += dt;
-                if (Station == goal || walk.MoveX != 0f || walk.MoveZ != 0f) { _heading = null; Notice = ""; return; }
+                if (Station == goal || walk.MoveX != 0f || walk.MoveZ != 0f) { _heading = null; if (Notice == _walkingLine) Notice = ""; return; }
                 if (holder != 0 && holder != Me.Value) { _heading = null; Say("hud.taken", goal); return; }
                 if (_headingFor > HeadingTimeout) { _heading = null; Say("hud.no_way", goal); return; }
-                Say("hud.walking", goal); return;
+                if (_noticeFor > 0f && Notice != _walkingLine) { _noticeFor -= dt; return; }       // somebody has something to say first
+                Say("hud.walking", goal); _walkingLine = Notice; return;
             }
             if (_noticeFor > 0f) { _noticeFor -= dt; if (_noticeFor <= 0f) Notice = ""; }
         }

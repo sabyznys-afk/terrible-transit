@@ -50,7 +50,8 @@ namespace TerribleTransit.Game
         {
             var session = Net != null ? Net.Session : null;
             if (_sender == null || session == null || !session.IsHost || session.State != SessionState.InShift
-                || Link == null || InDepot || Bus == null || Shift == null) return;
+                || Link == null || InDepot || Bus == null || Shift == null
+                || _advanceLeg) return;      // between two legs the finished one is already counted and still on the bus
             _sender.Tick(dt, Shift.DoneCount + (ShiftStars > 0 ? 1000 : 0), CaptureCheckpoint);
         }
 

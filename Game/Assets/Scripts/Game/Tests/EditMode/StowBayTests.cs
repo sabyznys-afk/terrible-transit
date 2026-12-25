@@ -38,6 +38,10 @@ namespace TerribleTransit.Game.Tests
             Assert.AreEqual(1, bags.StowedCount);
             Assert.IsTrue(second.Stowed);
             Assert.IsTrue(bags.InBay(second.X, second.Z), "it lies in the bay, not where it was dealt");
+            var first = bags.All[0];
+            bags.Restow(new[] { first.Id, second.Id });
+            Assert.IsTrue(bags.InBay(first.X, first.Z));
+            Assert.Greater(System.Math.Abs(first.X - second.X) + System.Math.Abs(first.Z - second.Z), 0.2f, "two cases are seen as two");
         }
 
         [Test] public void Every_Bus_Has_A_Bay_A_Walker_Can_Stand_In([ValueSource(nameof(Buses))] string bus)

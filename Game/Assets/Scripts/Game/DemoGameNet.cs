@@ -172,6 +172,11 @@ namespace TerribleTransit.Game
             foreach (var p in Net.Session.Players) if (p.Id != sender) TellPlayer(p.Id, notice);
         }
 
+        void TellStowed()
+        {
+            if (StowTip > 0 && Link != null) TellOthers(new NetNotice { Code = NetNoticeCode.StowedCases, Seconds = (byte)Mathf.Min(255, StowTip / LooseBags.TipPerCase) });
+        }
+
         // client: cases in the luggage bay over the whole level, as the host counted them for the results
         int _netStowed;
 
@@ -184,10 +189,16 @@ namespace TerribleTransit.Game
         /// <summary>A line meant for this player (from the host, or the host's own).</summary>
         public void ShowNetNotice(in NetNotice n)
         {
-            if (n.Code == NetNoticeCode.StowedCases) { _netStowed = n.Seconds; return; }       // a figure for the results, not a line
+            if (n.Code == NetNoticeCode.StowedCases)       // a figure for the results, not a line
+            {
+                _netStowed = n.Seconds;
+                if (ActiveLevel == 0) ShiftHud.Extra = string.Format(_loc.T("game.result.stowed"), _netStowed, LooseBags.TipPerCase * _netStowed);
+                return;
+            }
             if (n.Code == NetNoticeCode.Ping)
             {
                 if (n.Seconds >= TerribleTransit.UI.PingWheelModel.Sectors) return;
+                if (Time.unscaledTime < _swapWantedUntil) return;       // a seat swap waits for an answer
                 Notice = PlayerName(n.Player) + ": " + _loc.T(TerribleTransit.UI.PingWheelModel.LabelKey((TerribleTransit.UI.PingKind)n.Seconds)); _noticeFor = NoticeSeconds;
                 return;
             }

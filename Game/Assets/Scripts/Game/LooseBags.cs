@@ -91,11 +91,14 @@ namespace TerribleTransit.Game
         /// <summary>A resumed shift: these cases were already put away, so they lie in the bay again. Unknown ids are ignored.</summary>
         public void Restow(IEnumerable<int> ids)
         {
+            int put = 0;
             foreach (int id in ids)
                 foreach (var b in _bags)
                     if (b.Id == id)
                     {
-                        b.X = (BayMinX + BayMaxX) * 0.5f; b.Z = BayBackZ + BayLengthM * 0.5f; b.Y = RestHeight;
+                        // side by side, three to a row, so that two cases are seen as two
+                        b.X = BayMinX + (BayMaxX - BayMinX) * (put % 3 + 0.5f) / 3f; b.Z = BayBackZ + 0.2f + (put / 3 % 3) * 0.4f; b.Y = RestHeight;
+                        put++;
                         b.Carrier = 0; b.VX = b.VZ = b.VY = 0f; b.Airborne = false; b.Stowed = true;
                     }
         }
