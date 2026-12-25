@@ -7,13 +7,12 @@ The tables below are the 2026-12-11 snapshot and were not re-verified. **Nothing
 
 | Checked outside Unity | Result (tests that need the engine are not run) |
 |---|---|
-| Game EditMode | 185 passed, 0 failed, 53 need Unity |
-| Net / UI EditMode | 72 / 76 passed, 0 failed |
+| All EditMode assemblies (2026-12-25) | 2454 passed, 0 failed, 195 need Unity, 3 skipped |
 | `run_all.py` | two checks failed and were then checked alone: audio tests pass after a fix; `crew-rig` needs the LFS models and passes on the owner's copies |
 
 Open, known:
-- A client is not told why the door reopened or why a driverless bus waits, and its result has no stowed-case tip line.
-- A resumed shift (host lost) forgets stowed cases and tips of earlier legs.
+- Fixed since, not yet tried in Unity: a client reads why the door reopened, why a driverless bus waits and why the bus jumped back to the road; its results name the stowed cases; a client at the wheel can use back-to-road; a resumed shift keeps stowed cases (checkpoint format 2, so a checkpoint saved by an earlier build is not offered).
+- A resumed shift does not keep which side a damaged tyre pulls to.
 - New UI strings in seven languages are not reviewed by a speaker.
 - The owner's PC holds uncommitted Steamworks start-up code that is not on this branch; achievements, stats and cloud in it are local only.
 
