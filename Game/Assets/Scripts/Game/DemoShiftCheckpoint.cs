@@ -18,7 +18,7 @@ namespace TerribleTransit.Game
         public void Capture(ShiftCheckpoint c)
         {
             c.StopDone = (bool[])_done.Clone();
-            c.VipsDelivered = VipsDelivered;
+            c.VipsDelivered = VipsDelivered; c.VipId = VipId;
             c.Delivered = Delivered; c.LeftAngry = LeftAngry; c.Missed = Missed; c.Fares = Fares; c.DisputesLost = DisputesLost;
             c.Mistakes = RestoredMistakes + Roof.Lost + Supervisor.Overruled;
             c.Heat = Mechanic.Heat; c.Fuel = Mechanic.Fuel; c.Tyres = Mechanic.TyreHealth; c.FuseBlown = Mechanic.FuseBlown;
@@ -44,7 +44,7 @@ namespace TerribleTransit.Game
             foreach (var p in c.Passengers) if (p.Stop < -1 || p.Stop >= _stops.Length || p.Archetype == null || !ids.Add(p.Id)) return false;
 
             Array.Copy(c.StopDone, _done, _done.Length);
-            VipsDelivered = c.VipsDelivered;
+            VipsDelivered = c.VipsDelivered; VipId = c.VipId;      // the resumer's own draw would pick another
             Delivered = c.Delivered; LeftAngry = c.LeftAngry; Missed = c.Missed;
             _restoredFares = c.Fares; _restoredDisputes = c.DisputesLost; RestoredMistakes = c.Mistakes;
             Mechanic.Restore(c.Heat, c.Fuel, c.Tyres, c.FuseBlown);

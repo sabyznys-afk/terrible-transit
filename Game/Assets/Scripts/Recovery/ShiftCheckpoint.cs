@@ -47,6 +47,8 @@ namespace TerribleTransit.Recovery
         public readonly List<int> StowedBags = new List<int>();
         // VIPs delivered: this leg, and the legs already driven
         public int VipsDelivered, EarlierVips;
+        /// <summary>The passenger worth a tip on the saved leg (DR-0016), or -1.</summary>
+        public int VipId = -1;
         // the shift
         public bool[] StopDone = Array.Empty<bool>();
         public int Delivered, LeftAngry, Missed, Fares, DisputesLost, Mistakes;
@@ -79,7 +81,7 @@ namespace TerribleTransit.Recovery
                 foreach (var type in DeliveredTypes) w.Write(type);
                 w.Write(EarlierStowed); w.Write(StowedBags.Count);
                 foreach (var id in StowedBags) w.Write(id);
-                w.Write(VipsDelivered); w.Write(EarlierVips);
+                w.Write(VipsDelivered); w.Write(EarlierVips); w.Write(VipId);
             }
             return SaveEnvelope.Encode(FormatVersion, Sequence, nowUnixMs, stream.ToArray());
         }
@@ -115,7 +117,7 @@ namespace TerribleTransit.Recovery
                     for (int i = Count(r, MaxTypes); i > 0; i--) c.DeliveredTypes.Add(r.ReadString());
                     c.EarlierStowed = r.ReadInt32();
                     for (int i = Count(r, MaxLuggage); i > 0; i--) c.StowedBags.Add(r.ReadInt32());
-                    c.VipsDelivered = r.ReadInt32(); c.EarlierVips = r.ReadInt32();
+                    c.VipsDelivered = r.ReadInt32(); c.EarlierVips = r.ReadInt32(); c.VipId = r.ReadInt32();
                     if (r.BaseStream.Position != r.BaseStream.Length) return false;
                     checkpoint = c;
                     return true;

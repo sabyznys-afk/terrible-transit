@@ -216,7 +216,7 @@ namespace TerribleTransit.Game
         public string BusTag(int bus)
         {
             var item = ShopItemFor(bus);
-            if (!ShopOpen || _garageUnreadable || item == null || Shop.Owns(item.Id)) return "";
+            if (!ShopOpen || _garageUnreadable || _economyUnreadable || item == null || Shop.Owns(item.Id)) return "";
             if (EffectiveStage < item.MinStage || Economy.Rank < item.MinRank)
                 return !LevelsOn ? string.Format(_loc.T("garage.locked"), item.MinStage + 1, item.MinRank)
                     : item.MinStage > 0 ? string.Format(_loc.T("garage.locked_level"), item.MinStage * LevelsPerStage, item.MinRank) : string.Format(_loc.T("garage.locked_rank"), item.MinRank);
@@ -236,8 +236,8 @@ namespace TerribleTransit.Game
         public string TryTakeBus(int bus)
         {
             var item = ShopItemFor(bus);
-            // a garage this build cannot read is never written, so nothing may be bought from the wallet: it would be paid for and lost
-            if (!ShopOpen || _garageUnreadable || item == null) return null;
+            // a garage or wallet this build cannot read is never written, so nothing is bought: it would be paid for and lost, or kept unpaid
+            if (!ShopOpen || _garageUnreadable || _economyUnreadable || item == null) return null;
             if (!Shop.Owns(item.Id))
             {
                 var bought = Shop.Buy(item.Id, Economy, EffectiveStage, Economy.Rank);
@@ -254,7 +254,7 @@ namespace TerribleTransit.Game
         {
             string have = BusUpgrades.Level(Shop, kind) + "/" + BusUpgrades.MaxLevel;
             var next = BusUpgrades.Next(Shop, kind);
-            if (next == null || !ShopOpen || _garageUnreadable) return have;
+            if (next == null || !ShopOpen || _garageUnreadable || _economyUnreadable) return have;
             return have + "  ·  " + (Economy.Rank < next.MinRank ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : string.Format(_loc.T("garage.buy"), Math.Round(next.Price)));
         }
 
@@ -262,7 +262,7 @@ namespace TerribleTransit.Game
         public string TryBuyUpgrade(UpgradeKind kind)
         {
             var next = BusUpgrades.Next(Shop, kind);
-            if (!ShopOpen || _garageUnreadable || next == null) return null;
+            if (!ShopOpen || _garageUnreadable || _economyUnreadable || next == null) return null;
             var bought = Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
             if (!bought.IsOk) return bought.Detail == "locked" ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : _loc.T("garage.insufficient");
             SaveCompany();

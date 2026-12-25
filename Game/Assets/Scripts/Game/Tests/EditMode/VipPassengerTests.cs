@@ -65,5 +65,20 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.IsTrue(now.Restore(held));
             Assert.AreEqual(1, now.VipsDelivered);
         }
+
+        // whoever resumes has their own attempt count and crew, so their own shift would pick somebody else
+        [Test] public void A_Resumed_Shift_Keeps_The_Same_Vip_Whatever_It_Was_Built_From()
+        {
+            var was = new DemoShift(Stops, 5);
+            var c = new ShiftCheckpoint { ShiftId = "a" };
+            was.Capture(c);
+            Assert.IsTrue(ShiftCheckpoint.TryDecode(c.Encode(1), out var held));
+            for (ulong seed = 6; seed < 12; seed++)
+            {
+                var now = new DemoShift(Stops, seed, minWaiting: 1, maxWaiting: 2);
+                Assert.IsTrue(now.Restore(held));
+                Assert.AreEqual(was.VipId, now.VipId, "seed " + seed);
+            }
+        }
     }
 }
