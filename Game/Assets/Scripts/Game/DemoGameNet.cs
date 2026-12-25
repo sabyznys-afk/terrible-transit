@@ -177,6 +177,11 @@ namespace TerribleTransit.Game
             if (StowTip > 0 && Link != null) TellOthers(new NetNotice { Code = NetNoticeCode.StowedCases, Seconds = (byte)Mathf.Min(255, StowTip / LooseBags.TipPerCase) });
         }
 
+        readonly ResultRepeat _sayResults = new ResultRepeat(2f);
+
+        /// <summary>Host, every frame: while the results stand, a player who came back or looked in late hears the figure too.</summary>
+        public void TickResults(float dt) { if (_sayResults.Due(ShiftStars > 0, dt)) TellStowed(); }
+
         // client: cases in the luggage bay over the whole level, as the host counted them for the results
         int _netStowed;
 

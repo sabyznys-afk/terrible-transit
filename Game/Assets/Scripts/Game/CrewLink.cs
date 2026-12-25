@@ -448,6 +448,7 @@ namespace TerribleTransit.Game
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
                 SendStatus(dt);
                 SendHash(dt);
+                _game.TickResults(dt);
                 return;
             }
             SendMyLook(dt);
