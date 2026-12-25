@@ -115,7 +115,7 @@ namespace TerribleTransit.Game
         }
 
         // ------------------------------------------------------------ tutorial
-        StationId? _tutStation; float _tutX, _tutZ, _tutDistance; bool _tutPos, _tutDist; DoorState _tutDoor; int _tutDocked = -1; float _tutHint, _tutSkipNote;
+        StationId? _tutStation; float _tutX, _tutZ, _tutDistance; bool _tutPos, _tutDist; DoorState _tutDoor; int _tutDocked = -1; bool _tutWasDocked; float _tutHint, _tutSkipNote;
         bool _tutAutoTried;                       // the day 1 auto start is tried once per game session, so a skip or a failure never loops
         DrivingController _tutCtl;
 
@@ -204,6 +204,11 @@ namespace TerribleTransit.Game
                 {
                     if (Shift.DockedStop >= 0 && Shift.DockedStop != _tutDocked && now == StationId.Driver) TutorialNotify(TutorialEvent.StoppedAtStop, now);
                     _tutDocked = Shift.DockedStop;
+                }
+                else if (Replica)                                     // a client has no shift: the host's picture says when the bus stands at a stop
+                {
+                    if (View.Docked && !_tutWasDocked && now == StationId.Driver) TutorialNotify(TutorialEvent.StoppedAtStop, now);
+                    _tutWasDocked = View.Docked;
                 }
                 var step = Tutorial.Current;
                 string next = step != null && step.Trigger == TutorialEvent.Acknowledged ? _loc.T("tutorial.next") : "";

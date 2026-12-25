@@ -191,6 +191,7 @@ namespace TerribleTransit.Game
                 Notice = PlayerName(n.Player) + ": " + _loc.T(TerribleTransit.UI.PingWheelModel.LabelKey((TerribleTransit.UI.PingKind)n.Seconds)); _noticeFor = NoticeSeconds;
                 return;
             }
+            if (n.Code == NetNoticeCode.ActionDone) { NotifyAction((StationId)n.Station); return; }      // no line: the tutorial hears of it
             var busKey = NetNotice.BusKey(n.Code);
             if (busKey != null) { Notice = _loc.T(busKey); _noticeFor = NoticeSeconds; return; }
             string role = ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, (StationId)n.Station)];

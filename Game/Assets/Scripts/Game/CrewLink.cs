@@ -149,7 +149,7 @@ namespace TerribleTransit.Game
             {
                 case CrewCommand.Take: _game.GoToStationFor(from, station); break;      // they have to walk there
                 case CrewCommand.Release: _game.TakeStationFor(from, null); break;
-                case CrewCommand.Action: Answer(from, _game.StationActionFor(from)); break;
+                case CrewCommand.Action: Answer(from, _game.StationActionFor(from), true); break;
                 case CrewCommand.SecondAction: _game.StationSecondActionFor(from); break;
                 case CrewCommand.Pa: Answer(from, _game.StationExtraActionFor(from, DemoGame.ExtraButton.Pa)); break;
                 case CrewCommand.Genre: Answer(from, _game.StationExtraActionFor(from, DemoGame.ExtraButton.Genre)); break;
@@ -161,11 +161,19 @@ namespace TerribleTransit.Game
             CommandsAccepted++;
         }
 
-        // a button that did nothing: only the host knows, so the player is told
-        void Answer(PlayerId to, Result? done)
+        // only the host knows whether a button did anything: the player is told either way (a line, or the tutorial moves on)
+        void Answer(PlayerId to, Result? done, bool mainAction = false)
         {
-            if (done.HasValue && !done.Value.IsOk && _game.NetActionStation(to) is StationId station)
-                Notify(to, new NetNotice { Code = NetNoticeCode.ActionFailed, Station = (byte)station });
+            // the tutorial counts the main button only, as on the host
+            if (TryAnswer(done, _game.NetActionStation(to), out var notice) && (mainAction || notice.Code == NetNoticeCode.ActionFailed)) Notify(to, notice);
+        }
+
+        public static bool TryAnswer(Result? done, StationId? station, out NetNotice notice)
+        {
+            notice = default;
+            if (!done.HasValue || !station.HasValue) return false;
+            notice = new NetNotice { Code = done.Value.IsOk ? NetNoticeCode.ActionDone : NetNoticeCode.ActionFailed, Station = (byte)station.Value };
+            return true;
         }
 
         /// <summary>Host: a line for one player's HUD.</summary>

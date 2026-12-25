@@ -167,7 +167,7 @@ namespace TerribleTransit.Game.EditModeTests
             var sent = new NetNotice { Code = NetNoticeCode.SwapWanted, Player = 42, Station = (byte)StationId.Supervisor, Seconds = 9 };
             Assert.IsTrue(NetNotice.TryDecode(sent.Encode(), out var got));
             Assert.AreEqual(sent.Code, got.Code); Assert.AreEqual(42UL, got.Player); Assert.AreEqual(sent.Station, got.Station); Assert.AreEqual(9, got.Seconds);
-            var bytes = sent.Encode(); bytes[0] = (byte)((int)NetNoticeCode.Ping + 1); Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
+            var bytes = sent.Encode(); bytes[0] = (byte)((int)NetNoticeCode.ActionDone + 1); Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
             bytes = sent.Encode(); bytes[9] = 8; Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
             Assert.IsFalse(NetNotice.TryDecode(new byte[3], out _));
         }
@@ -204,6 +204,18 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.IsFalse(NetExtras.TryReadPing(new byte[] { 1, 1 }, out _));
             var gate = new ResyncLimiter(NetExtras.PingMinSeconds);
             Assert.IsTrue(gate.Allow(7, 10.0)); Assert.IsFalse(gate.Allow(7, 10.5)); Assert.IsTrue(gate.Allow(8, 10.5)); Assert.IsTrue(gate.Allow(7, 10.9));
+        }
+
+        // a client's tutorial waits for its station action to have worked, and only the host knows that it did
+        [Test] public void The_Host_Answers_A_Clients_Action_Whether_It_Worked_Or_Not()
+        {
+            Assert.IsTrue(CrewLink.TryAnswer(TerribleTransit.Contracts.Result.Ok, StationId.Conductor, out var notice));
+            Assert.AreEqual(NetNoticeCode.ActionDone, notice.Code); Assert.AreEqual((byte)StationId.Conductor, notice.Station);
+            Assert.IsTrue(NetNotice.TryDecode(notice.Encode(), out _));
+            Assert.IsTrue(CrewLink.TryAnswer(TerribleTransit.Contracts.Result.Fail(TerribleTransit.Contracts.ErrorCode.InvalidState, "no"), StationId.Mechanic, out notice));
+            Assert.AreEqual(NetNoticeCode.ActionFailed, notice.Code);
+            Assert.IsFalse(CrewLink.TryAnswer(null, StationId.Mechanic, out _), "nothing was done");
+            Assert.IsFalse(CrewLink.TryAnswer(TerribleTransit.Contracts.Result.Ok, null, out _), "nobody at a station");
         }
 
         [Test] public void Frames_Have_A_Size_Limit_Both_Ways()
