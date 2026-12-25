@@ -167,7 +167,7 @@ namespace TerribleTransit.Game.EditModeTests
             var sent = new NetNotice { Code = NetNoticeCode.SwapWanted, Player = 42, Station = (byte)StationId.Supervisor, Seconds = 9 };
             Assert.IsTrue(NetNotice.TryDecode(sent.Encode(), out var got));
             Assert.AreEqual(sent.Code, got.Code); Assert.AreEqual(42UL, got.Player); Assert.AreEqual(sent.Station, got.Station); Assert.AreEqual(9, got.Seconds);
-            var bytes = sent.Encode(); bytes[0] = (byte)((int)NetNoticeCode.StowedCases + 1); Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
+            var bytes = sent.Encode(); bytes[0] = (byte)((int)NetNoticeCode.BusAutoReturned + 1); Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
             bytes = sent.Encode(); bytes[9] = 8; Assert.IsFalse(NetNotice.TryDecode(bytes, out _));
             Assert.IsFalse(NetNotice.TryDecode(new byte[3], out _));
         }
@@ -175,7 +175,7 @@ namespace TerribleTransit.Game.EditModeTests
         // what the host's HUD says about the bus, everybody aboard is told
         [Test] public void The_Lines_Only_The_Host_Knows_Have_A_Notice_That_Arrives()
         {
-            foreach (var key in new[] { "hud.door_blocked", "hud.unmanned.next_stop", "hud.unmanned.waiting" })
+            foreach (var key in new[] { "hud.door_blocked", "hud.unmanned.next_stop", "hud.unmanned.waiting", "hud.free.returned", "hud.free.auto_returned" })
             {
                 Assert.IsTrue(NetNotice.ForBus(key, out var code), key);
                 Assert.IsTrue(NetNotice.TryDecode(new NetNotice { Code = code }.Encode(), out var got), key);
@@ -183,6 +183,16 @@ namespace TerribleTransit.Game.EditModeTests
             }
             Assert.IsFalse(NetNotice.ForBus("hud.restart_confirm", out _), "a line for the host alone stays with the host");
             Assert.IsNull(NetNotice.BusKey(NetNoticeCode.SwapAsked));
+        }
+
+        // a client at the wheel asks for the road back; a command nobody knows, or a short one, is ignored
+        [Test] public void The_Drivers_Way_Back_To_The_Road_Passes_The_Command_Gate()
+        {
+            Assert.IsTrue(CrewLink.TryCommand(new[] { (byte)CrewCommand.BackToRoad, (byte)StationId.Driver }, out var command, out var station));
+            Assert.AreEqual(CrewCommand.BackToRoad, command); Assert.AreEqual(StationId.Driver, station);
+            Assert.IsFalse(CrewLink.TryCommand(new[] { (byte)((int)CrewCommand.BackToRoad + 1), (byte)0 }, out _, out _));
+            Assert.IsFalse(CrewLink.TryCommand(new[] { (byte)CrewCommand.Take, (byte)((int)StationId.Supervisor + 1) }, out _, out _));
+            Assert.IsFalse(CrewLink.TryCommand(new byte[1], out _, out _));
         }
 
         [Test] public void Frames_Have_A_Size_Limit_Both_Ways()

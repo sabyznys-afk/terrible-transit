@@ -136,11 +136,18 @@ namespace TerribleTransit.Game
             Crowd?.Physics?.Snap(Bus.transform.position, Bus.transform.rotation);
         }
 
-        /// <summary>The "back to the road" action (host and offline).</summary>
+        /// <summary>The "back to the road" action: host and offline at once; a client at the wheel asks the host.</summary>
         public void ReturnToRoad()
         {
+            if (Replica) { if (Station == StationId.Driver) Link?.Send(CrewCommand.BackToRoad); return; }
             if (!Roaming || LevelOver) return;
             Bus.Controller.Bus.BackToRoad();
+        }
+
+        // a client's ask: only whoever holds the wheel may move the bus
+        public void ReturnToRoadFor(PlayerId player)
+        {
+            if (NetActionStation(player) == StationId.Driver) ReturnToRoad();
         }
 
         // what the arrow, the route panel and a client's HUD point at

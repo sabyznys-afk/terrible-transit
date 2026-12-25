@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TerribleTransit.Game
 {
-    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3, Pa = 4, Genre = 5, Rest = 6, HotSeat = 7, Swap = 8 }
+    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3, Pa = 4, Genre = 5, Rest = 6, HotSeat = 7, Swap = 8, BackToRoad = 9 }
 
     /// <summary>
     /// Carries one shift over a session (host authoritative). Clients send only what they want to do: a station to take or swap,
@@ -126,15 +126,24 @@ namespace TerribleTransit.Game
             if (_game.Bags.Decode(bytes)) BagStatesReceived++;
         }
 
+        /// <summary>Two bytes, a command and a station this build knows; anything else is refused.</summary>
+        public static bool TryCommand(ArraySegment<byte> payload, out CrewCommand command, out StationId station)
+        {
+            command = default; station = default;
+            if (payload.Count != 2) return false;
+            byte c = payload.Array[payload.Offset], s = payload.Array[payload.Offset + 1];
+            if (c > (byte)CrewCommand.BackToRoad || s > (byte)StationId.Supervisor) return false;
+            command = (CrewCommand)c; station = (StationId)s;
+            return true;
+        }
+
         void OnCommand(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
         {
-            if (payload.Count != 2) return;
-            byte command = payload.Array[payload.Offset], station = payload.Array[payload.Offset + 1];
-            if (command > (byte)CrewCommand.Swap || station > (byte)StationId.Supervisor) return;
+            if (!TryCommand(payload, out var command, out var station)) return;
             if (!_game.Roster.Has(from)) return;             // not aboard yet
-            switch ((CrewCommand)command)
+            switch (command)
             {
-                case CrewCommand.Take: _game.GoToStationFor(from, (StationId)station); break;      // they have to walk there
+                case CrewCommand.Take: _game.GoToStationFor(from, station); break;      // they have to walk there
                 case CrewCommand.Release: _game.TakeStationFor(from, null); break;
                 case CrewCommand.Action: Answer(from, _game.StationActionFor(from)); break;
                 case CrewCommand.SecondAction: _game.StationSecondActionFor(from); break;
@@ -142,7 +151,8 @@ namespace TerribleTransit.Game
                 case CrewCommand.Genre: Answer(from, _game.StationExtraActionFor(from, DemoGame.ExtraButton.Genre)); break;
                 case CrewCommand.Rest: Answer(from, _game.StationExtraActionFor(from, DemoGame.ExtraButton.Rest)); break;
                 case CrewCommand.HotSeat: _game.StartHotSeat(); break;
-                case CrewCommand.Swap: _game.RequestSwap(from, (StationId)station); break;
+                case CrewCommand.Swap: _game.RequestSwap(from, station); break;
+                case CrewCommand.BackToRoad: _game.ReturnToRoadFor(from); break;
             }
             CommandsAccepted++;
         }
