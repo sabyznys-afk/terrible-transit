@@ -15,7 +15,7 @@ Open, known:
 - Also fixed, not yet tried in Unity: a client hears a level pass or fail and no star before the host's verdict; a ping from the wheel reaches the whole crew as a text line.
 - Pings have no sound and no marker in the world; Steam Voice (the rest of A11) is not started.
 - Also fixed, not yet tried in Unity: a client's tutorial no longer sticks at stopping at a stop or at station actions; findings of an independent review of the 25 December commits (wire format is now 6, so older builds are refused).
-- Open: clients get no achievements, money or progress of their own (by design so far; an owner decision for a co-op release). A client who joins after a verdict does not see the stowed-case line. A client's loose figures are not re-settled when the bus jumps back to the road.
+- Open: clients get no achievements, money or progress of their own (by design so far; an owner decision for a co-op release). A client who joins after a verdict does not see the stowed-case line. The cabin shell is now put (not swept) where the bus jumps, on host and client; tumbling figures themselves are not moved along, check in Unity.
 - A resumed shift does not keep which side a damaged tyre pulls to.
 - New UI strings in seven languages are not reviewed by a speaker.
 - The owner's PC holds uncommitted Steamworks start-up code that is not on this branch; achievements, stats and cloud in it are local only.
