@@ -203,6 +203,8 @@ namespace TerribleTransit.Game
         public System.Func<int, Vector3?> PassengerAt;
         /// <summary>Host: the attempt was failed, so the result screen's one star makes no star sound.</summary>
         public bool ShiftFailed;
+        /// <summary>A client on a level that the host has not judged yet: the stars are not heard until it has.</summary>
+        public bool StarsPending;
         /// <summary>Every action id a clip was started for, in order of first use, with the number of times (for tests and debugging).</summary>
         public readonly Dictionary<string, int> ActionsPlayed = new Dictionary<string, int>();
 
@@ -252,6 +254,7 @@ namespace TerribleTransit.Game
             _replaced.Clear();
             if (!SoundCandidates) { _actionReader.Reset(); return; }
             _snapshot.Failed = ShiftFailed; CandidateAudio.Fill(_snapshot, v);
+            if (StarsPending) _snapshot.Stars = 0;
             _actionCues.Clear(); _actionReader.Read(_snapshot, dt, _actionCues);
             foreach (var cue in _actionCues)
             {

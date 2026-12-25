@@ -188,7 +188,7 @@ namespace TerribleTransit.Game
 
         // ------------------------------------------------------------ client: what the host announced
         ShiftView _announcedView;
-        byte _netBroken, _netHotSeat; int _netFaults, _netRecoveries, _netPeeves; bool _netLegKnown;
+        byte _netBroken, _netHotSeat, _netLevelState; int _netFaults, _netRecoveries, _netPeeves; bool _netLegKnown;
 
         /// <summary>Client: a status message has just been read into the view.</summary>
         public void OnNetStatus()
@@ -198,6 +198,7 @@ namespace TerribleTransit.Game
             {
                 _announcedView = v;                              // joining, or a new leg: start quietly
                 _netBroken = v.Broken; _netHotSeat = v.HotSeat; _netFaults = v.LevelFaults; _netRecoveries = v.RecoveryCount; _netPeeves = v.PeeveCount;
+                _netLevelState = v.LevelState;
                 return;
             }
             for (int i = 0; i < ShiftHud.SystemKeys.Length; i++)
@@ -206,6 +207,9 @@ namespace TerribleTransit.Game
             _netBroken = v.Broken;
             if (v.LevelFaults > _netFaults) Tell("level.breakdown", GameSound.RoadHit);
             _netFaults = v.LevelFaults;
+            var ended = LevelEndSound((LevelStatus)_netLevelState, (LevelStatus)v.LevelState, (LevelFailReason)v.FailReason);
+            if (ended != null && v.LevelNumber > 0) Audio?.Play(v.LevelState == (byte)LevelStatus.Passed ? GameSound.StopChime : GameSound.Bump, ended);
+            _netLevelState = v.LevelState;
             if (v.RecoveryCount > _netRecoveries)
             {
                 var order = new RecoveryOrder { Step = (RecoveryStep)v.RecoveryStep, Reason = (RecoveryReason)v.RecoveryReason, Fine = v.RecoveryFine };

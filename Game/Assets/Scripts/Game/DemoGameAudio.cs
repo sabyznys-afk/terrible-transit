@@ -54,11 +54,23 @@ namespace TerribleTransit.Game
             return LevelOver || Run == null && Shift != null && Shift.Finished;
         }
 
+        /// <summary>A client's stars arrive before the host's verdict does: on a level they are not heard until it is there.</summary>
+        public static bool StarsAwaitVerdict(bool client, int level, bool statusReceived, LevelStatus state) =>
+            client && level > 0 && (!statusReceived || state == LevelStatus.Running);
+
+        /// <summary>The action sound of a level that has just been judged, else null.</summary>
+        public static string LevelEndSound(LevelStatus was, LevelStatus now, LevelFailReason reason) =>
+            was != LevelStatus.Running || now == LevelStatus.Running ? null
+            : now == LevelStatus.Passed ? "sfx.level.pass" : TerribleTransit.Audio.AudioActionIds.LevelFail(reason.ToString());
+
         void TickActionAudio()
         {
             if (Audio == null || Bus == null) return;
             TickShiftSound();
-            Audio.ShiftFailed = Run != null && Run.Status == LevelStatus.Failed;
+            var heard = (LevelStatus)(View != null ? View.LevelState : 0);
+            bool judged = View != null && View.StatusReceived;
+            Audio.ShiftFailed = Replica ? judged && ActiveLevel > 0 && heard == LevelStatus.Failed : Run != null && Run.Status == LevelStatus.Failed;
+            Audio.StarsPending = StarsAwaitVerdict(Replica, ActiveLevel, judged, heard);
             // switch off (the default): nothing is worked out, and switching it on later does not replay old moments
             if (!SoundCandidates) { _startPending = false; _seenSpeed = SpeedState.Ok; Audio.SetSky(null); return; }
             int level = ActiveLevel;
