@@ -70,6 +70,30 @@ public class SignageTests
         CollectionAssert.AreEqual(Signage.StreetNames(city), Signage.StreetNames(again));
     }
 
+    // The bus stops with its centre on the stop point, so its front door is about 6 m further along, 3 m right of the street's middle.
+    // Passengers cross from the pavement (4.3 m) to that door: no route board may stand in the way.
+    [TestCase(10001)]
+    [TestCase(57291)]
+    public void No_route_board_stands_in_front_of_the_bus_door(int seed)
+    {
+        var (city, signs) = For(seed);
+        var boards = signs.Where(s => s.Kind == SignKind.RouteBoard).ToList();
+        Assert.IsNotEmpty(boards);
+        foreach (var stop in Stops(city))
+        {
+            double yaw = stop.Yaw * Math.PI / 180;
+            var forward = new P2(Math.Sin(yaw), Math.Cos(yaw));
+            var right = new P2(forward.Z, -forward.X);
+            foreach (var board in boards)
+            {
+                double along = P2.Dot(board.At - stop.At, forward), out_ = P2.Dot(board.At - stop.At, right);
+                if (out_ < 2.5 || out_ > 5.5) continue;
+                Assert.IsFalse(along + board.Width / 2 > 5.0 && along - board.Width / 2 < 7.3,
+                    FormattableString.Invariant($"route board {along:0.0} m past the stop point covers the door"));
+            }
+        }
+    }
+
     [Test]
     public void Every_kind_is_placed_and_catalogued()
     {

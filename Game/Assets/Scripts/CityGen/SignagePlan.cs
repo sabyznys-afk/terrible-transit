@@ -244,7 +244,8 @@ namespace TerribleTransit.CityGen
             const double AdvertClearOfStop = 8;
 
             static readonly double[] FlagSteps = { 3.5, 4.5, 6, 7.5, 9, 11, -3, -6, -9, 14, -12, 18, -16, 24, -22, 30 };
-            static readonly double[] BoardSteps = { 5.8, 7, 8.5, 10, 12, -6.5, -10, 15, -13, 20, -18, 26, -24, 32 };
+            // The first step keeps a board clear of the docked bus's front door (about 6 m past the stop point, the panel is 2.4 m wide).
+            static readonly double[] BoardSteps = { 10, 12, -6.5, -10, 15, -13, 20, -18, 26, -24, 32 };
 
             /// <summary>Stop furniture goes up whatever trees and lamps are about, but never on a road or in a wall.</summary>
             bool Free(SignSpec s)

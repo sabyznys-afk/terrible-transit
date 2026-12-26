@@ -95,7 +95,7 @@ namespace TerribleTransit.CityGen
                 DistrictType.Historic, DistrictType.Commercial, DistrictType.Business, DistrictType.Waterfront, DistrictType.Residential, DistrictType.Industrial, DistrictType.Outskirts),
             T(SignKind.StopFlag, 0.9f, 0.8f, 2.3f, Palette.GlassDeep, Palette.Cream, Palette.Butter, 200, "kerb, 3.5 m past each stop point"),
             T(SignKind.Timetable, 0.62f, 0.85f, 1.05f, Palette.Cream, Palette.Charcoal, Palette.GlassDeep, 45, "on the stop post, facing the pavement"),
-            T(SignKind.RouteBoard, 2.4f, 1.45f, 0.8f, Palette.Cream, Palette.Charcoal, Palette.GlassDeep, 90, "kerb, 5.8 m past each stop point, stop name on the road side"),
+            T(SignKind.RouteBoard, 2.4f, 1.45f, 0.8f, Palette.Cream, Palette.Charcoal, Palette.GlassDeep, 90, "kerb, 10 m past each stop point, stop name on the road side"),
             T(SignKind.AdPanel, 1.2f, 1.75f, 0.45f, Palette.Cream, Palette.Charcoal, Palette.BrickRed, 120, "near stops and along the route's kerb"),
             T(SignKind.Wayfinder, 0f, 0f, 2.25f, Palette.DarkTimber, Palette.Cream, Palette.HedgeGreen, 90, "the route's kerb every 130 m, to nearby landmarks and parks"),
         };
