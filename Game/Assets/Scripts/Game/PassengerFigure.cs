@@ -82,7 +82,7 @@ namespace TerribleTransit.Game
             if (Pose == PassengerPose.walk && Animator != null) Animator.speed = groundSpeed / (PassengerGait.ClipGroundSpeed(Animator) * Mathf.Max(0.01f, transform.localScale.y));
         }
 
-        // ---- corrective shapes: figures whose meshes carry blend shapes named "pose_*" (so far only gertrude)
+        // ---- corrective shapes: figures whose meshes carry blend shapes named "pose_*"
         /// <summary>Height of the Hips bone above the figure's root on a seat, the height the seated shapes are made for.</summary>
         const float SeatedHipHeight = 0.575f;
 
@@ -122,25 +122,19 @@ namespace TerribleTransit.Game
             }
         }
 
-        // ---- corrections on top of the clips: posture, and feet that reach the floor from a seat
-        enum Bone { Spine, Head, ArmL, ArmR, ThighL, ShinL, FootL, ThighR, ShinR, FootR }
+        // ---- corrections on top of the clips: posture. Seated legs are left to the meshes' own "pose_*" shapes, which put the feet down
+        enum Bone { Spine, Head, ArmL, ArmR }
         static readonly HumanBodyBones[] Human =
         {
             HumanBodyBones.Spine, HumanBodyBones.Head, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm,
-            HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot,
-            HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot,
         };
         Transform[] _bones; Quaternion[] _clip, _shown; bool _corrected;
-        /// <summary>Height of the ankle above the root when standing, from the bind pose.</summary>
-        float _ankle;
 
         void FindBones()
         {
             _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
             _bones = new Transform[Human.Length]; _clip = new Quaternion[Human.Length]; _shown = new Quaternion[Human.Length];
             for (int i = 0; i < Human.Length; i++) _bones[i] = Animator.GetBoneTransform(Human[i]);
-            var foot = _bones[(int)Bone.FootL];
-            _ankle = foot != null ? transform.InverseTransformPoint(foot.position).y : 0.1f;
         }
 
         /// <summary>Back to what the clip wrote: a bone the animator skipped this frame still carries last frame's correction.</summary>
@@ -169,30 +163,8 @@ namespace TerribleTransit.Game
                 Turn(Bone.ArmL, -Gait.ArmsOut * weight, transform.forward);
                 Turn(Bone.ArmR, Gait.ArmsOut * weight, transform.forward);
             }
-            if (_seated > 0f && !_staysSeated) { Plant(Bone.ThighL, Bone.ShinL, Bone.FootL); Plant(Bone.ThighR, Bone.ShinR, Bone.FootR); }
             for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _shown[i] = _bones[i].localRotation;
             _corrected = true;
-        }
-
-        /// <summary>Two-bone reach: the toy clips leave the feet in the air from a seat, so open the knee until the ankle is at floor height.</summary>
-        void Plant(Bone upper, Bone lower, Bone end)
-        {
-            Transform thigh = _bones[(int)upper], shin = _bones[(int)lower], foot = _bones[(int)end];
-            if (thigh == null || shin == null || foot == null) return;
-            var local = transform.InverseTransformPoint(foot.position);
-            if (local.y <= _ankle) return;
-            local.y = Mathf.Lerp(local.y, _ankle, _seated);
-            Vector3 target = transform.TransformPoint(local), a = thigh.position, b = shin.position, c = foot.position;
-            var flat = foot.rotation;
-            float ab = Vector3.Distance(a, b), bc = Vector3.Distance(b, c);
-            if (ab < 1e-4f || bc < 1e-4f) return;
-            float reach = Mathf.Clamp(Vector3.Distance(a, target), Mathf.Abs(ab - bc) + 1e-3f, ab + bc - 1e-3f);
-            float knee = Mathf.Acos(Mathf.Clamp((ab * ab + bc * bc - reach * reach) / (2f * ab * bc), -1f, 1f)) * Mathf.Rad2Deg;
-            var axis = Vector3.Cross(a - b, c - b);
-            axis = axis.sqrMagnitude < 1e-8f ? transform.right : axis.normalized;
-            shin.rotation = Quaternion.AngleAxis(knee - Vector3.Angle(a - b, c - b), axis) * shin.rotation;
-            thigh.rotation = Quaternion.FromToRotation(foot.position - a, target - a) * thigh.rotation;
-            foot.rotation = flat;
         }
 
         void LateUpdate()

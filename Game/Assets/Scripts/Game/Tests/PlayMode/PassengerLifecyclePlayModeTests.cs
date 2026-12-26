@@ -217,24 +217,32 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.That(gaits.All(g => g.Pace >= 0.7f && g.Pace <= 1.25f && Mathf.Abs(g.Lean) <= 18f));
         }
 
-        [UnityTest] public IEnumerator Seated_Feet_Reach_Down_To_The_Floor()
+        /// <summary>Measured on the drawn mesh, not the skeleton: the models carry a seated reshape that moves the skin away from the bones.</summary>
+        [UnityTest] public IEnumerator Seated_Feet_Are_Drawn_On_The_Floor()
         {
-            var s = new DemoShift(Stops);
-            var r = SettledSeatedRider(s);
-            var animator = r.Figure.Animator; animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             PassengerFigure.CullOffscreen = false;
+            var mesh = new Mesh();
             try
             {
-                for (int i = 0; i < 40; i++) { Show(s); yield return null; }
-                float floor = r.Root.position.y;
-                Assert.That(r.Figure.Pose, Is.EqualTo(PassengerPose.sit_idle).Or.EqualTo(PassengerPose.sleep), "sitting");
-                Assert.Less(animator.GetBoneTransform(HumanBodyBones.Hips).position.y - floor, 0.65f, "the body is down on the seat");
-                string numbers = $" (hips {animator.GetBoneTransform(HumanBodyBones.Hips).position.y - floor:F3}, left foot {animator.GetBoneTransform(HumanBodyBones.LeftFoot).position.y - floor:F3}, right {animator.GetBoneTransform(HumanBodyBones.RightFoot).position.y - floor:F3})";
-                Assert.Greater(animator.GetBoneTransform(HumanBodyBones.LeftFoot).position.z - animator.GetBoneTransform(HumanBodyBones.Hips).position.z, 0.05f, "legs are in front, as on a chair");
-                foreach (var b in new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot })
-                    Assert.Less(animator.GetBoneTransform(b).position.y - floor, 0.135f, r.Archetype + " " + b + " dangles" + numbers);
+                var s = new DemoShift(Stops);
+                SettledSeatedRider(s);
+                var riders = Seated().ToArray();
+                foreach (var r in riders) r.Figure.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                // sitting down blends over game time (clip cross-fade, hip height, pose shapes), so wait in seconds: frames can be 2 ms
+                for (float until = Time.time + 1f; Time.time < until; ) { Show(s); yield return null; }
+                int checkedRiders = 0;
+                foreach (var r in riders)
+                {
+                    if (r.Figure.Pose != PassengerPose.sit_idle && r.Figure.Pose != PassengerPose.sleep) continue;
+                    var skin = r.Figure.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(k => k.name == "body");
+                    skin.BakeMesh(mesh, true);
+                    float low = mesh.vertices.Min(v => (skin.transform.position + skin.transform.rotation * v).y) - r.Root.position.y;
+                    Assert.That(low, Is.InRange(-0.03f, 0.03f), r.Archetype + " " + r.Figure.Pose + ": lowest drawn point above its floor");
+                    checkedRiders++;
+                }
+                Assert.Greater(checkedRiders, 2, "several people were sitting");
             }
-            finally { PassengerFigure.CullOffscreen = true; }
+            finally { PassengerFigure.CullOffscreen = true; Object.Destroy(mesh); }
         }
     }
 #endif
