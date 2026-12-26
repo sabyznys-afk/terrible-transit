@@ -1,10 +1,17 @@
 name: validate
 on: { pull_request: {}, push: { branches: [main] }, merge_group: {} }
+# GitHub-hosted machines only: this workflow takes pull requests, so it must never use the self-hosted runner.
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   plan-and-contracts:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
       - uses: actions/setup-python@v5
@@ -14,5 +21,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with: { fetch-depth: 0, persist-credentials: false }
       - run: python Tools/Validation/secret_scan.py

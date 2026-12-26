@@ -1,42 +1,69 @@
 name: unity
 # Runs on the owner's self-hosted Windows runner because Unity Personal licensing is tied to the owner's machine/seat.
-# Do not run on public forks. Keep the repo private or restrict workflows from forks (see GITHUB_AND_DEVOPS_GUIDE).
-# J01: PR/merge queue = compile + editmode (required check). Nightly (schedule) and manual runs add playmode and a player build.
+# SECURITY: the runner executes whatever a workflow says, on the owner's PC. Never add pull_request, pull_request_target or
+# merge_group here (Tools/Validation/check_ci_workflows.py fails if a self-hosted job gets one). That alone does NOT protect
+# the machine while the repository is public: a fork PR brings its own workflow files and can add such a trigger itself.
+# Read Documentation/Human/RUNNER_SETUP.md before registering a runner: the repository must be private first.
+# J01: push to main = compile + editmode. Nightly (schedule) and manual runs add playmode, the player builds and the demo smoke.
 on:
-  pull_request: { paths: ['Game/**', 'Tools/Build/**'] }
-  merge_group: {}
+  push: { branches: [main], paths: ['Game/**', 'Tools/Build/**', 'Tools/Validation/**', '.github/workflows/unity.yml'] }
   schedule: [ { cron: '0 2 * * *' } ]   # nightly 02:00 UTC
   workflow_dispatch: {}
+permissions:
+  contents: read
+# One group per event and branch: a push never displaces a waiting nightly run. A running Unity is never cancelled.
+concurrency:
+  group: unity-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   compile-and-editmode:
-    # never run a pull request from a fork on the self-hosted machine: the repository is public
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, windows, unity]
     timeout-minutes: 45
     steps:
+      # clean: false + the git clean below: Game/Library (the import cache) survives, every other untracked or ignored file
+      # is removed, so no old build or test result can be taken for this run's
       - uses: actions/checkout@v4
-        with: { lfs: true }
+        with: { lfs: true, persist-credentials: false, clean: false }
+      - run: git clean -ffdx -e /Game/Library/
       - run: powershell -File Tools/Build/run_unity.ps1 -Mode compile
       - run: powershell -File Tools/Build/run_unity.ps1 -Mode editmode
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: unity-reports, path: Reports/ }
   playmode-and-build:
-    # nightly and manual only: too slow for every PR. Never on pull_request, so fork code cannot reach this job.
+    # nightly and manual only: too slow for every push
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: compile-and-editmode
     runs-on: [self-hosted, windows, unity]
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-        with: { lfs: true }
+        with: { lfs: true, persist-credentials: false, clean: false }
+      - run: git clean -ffdx -e /Game/Library/
       - run: powershell -File Tools/Build/run_unity.ps1 -Mode playmode
       - run: powershell -File Tools/Build/run_unity.ps1 -Mode build
       # J05: nightly benchmark flight + budget gate (>10 percent regression fails). Same job as the build on purpose: a later
-      # job's checkout would clean the untracked Game/Build away. Needs a display on the owner's machine; never on pull_request.
+      # job's checkout would clean the untracked Game/Build away. Needs a display on the owner's machine.
       # Baseline Tools/Validation/perf_baseline.json is PROVISIONAL and from one machine; frame times are skipped on other hardware.
       - run: python Tools/Validation/perf_gate.py --self-test
       - run: python Tools/Validation/perf_gate.py --run
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: unity-nightly-reports, path: Reports/ }
+  demo-build:
+    # a job of its own, so a failing perf gate does not hide the demo's result (and the other way round)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: compile-and-editmode
+    runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true, persist-credentials: false, clean: false }
+      - run: git clean -ffdx -e /Game/Library/
+      - run: powershell -File Tools/Build/run_unity.ps1 -Mode demo
+      - run: python Tools/Build/demo_package_check.py --build Game/Build/Demo
+      # opens a muted game window on the runner's desktop for a few minutes (-ttSmoke needs one for its pictures)
+      - run: python Tools/Validation/player_smoke.py --exe Game/Build/Demo/TerribleTransit.exe --out Reports/smoke_demo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: unity-demo-reports, path: Reports/ }
