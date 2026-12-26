@@ -13,20 +13,25 @@ Labels: MEASURED = observed by a tool run; MODEL = campaign simulator output (st
   `Build/Demo/`). Both are OFF by default: `ProjectSettings` has no `TT_DEMO`, and `BuildWindows64` has none. The full build is unchanged.
 - Policy in pure C#: `Game/Assets/Scripts/Levels/DemoEdition.cs` (`DemoFeature`, `Rule`, `Allows(demo, feature)`, `LevelAllowed`).
 
-| Feature | In demo | Enforced today |
+| Feature | In demo | Enforced by |
 |---|---|---|
-| Levels 1-5 over Stage 1 routes | yes | yes (`DemoGameLevels.LevelCount`, `LegsOf`, `SelectLevel`) |
-| Levels 6-20 | no | yes |
-| Free driving | no | yes (`MenuController`) |
-| Multiplayer host / join | no | yes (`MenuController`); network messages and WireFormat unchanged |
-| Contract board (K06) | no | Not wired |
-| Route select list | no | Not wired |
-| Garage, city bus | yes | yes (default bus) |
-| Garage, other four buses | no | Not wired (they change the level numbers) |
-| Settings, tutorial, cosmetics, depot yard | yes | yes (unchanged) |
+| Levels 1-5 over Stage 1 routes | yes | `DemoGameLevels.LevelCount`, `LegsOf`, `SelectLevel` |
+| Levels 6-20 | no | the same |
+| Free driving | no | `MenuController`, `SelectLevel` |
+| Multiplayer host / join | no | `MenuController`, `NetPlay.Automate`; network messages and WireFormat unchanged |
+| Contract board (K06) | no | `DemoGame.ContractsOpen` |
+| Route choice (title row, depot route board) | no | `MenuController`, `DepotController` |
+| Garage, city bus | yes | default bus |
+| Garage, other four buses | no | `MenuController`, depot bus bay, `TryTakeBus`, `ApplySelection` |
+| Bus upgrades | no | `MenuController`, `TryBuyUpgrade`, not fitted to the shift |
+| Settings, tutorial, cosmetics, depot yard | yes | unchanged |
+| `-tt...` command line hooks | ignored | `DemoEdition.CommandLine` (`DemoGame.Args`), `NetPlay.Automate` |
 
-Not wired: the three rows above marked so are the policy the next wiring step must apply in `MenuController` (a shared file, not
-touched here). Until then a demo player can open the garage, route list and contract board.
+`DemoGatesPlayModeTests` covers the menu gates; it needs Unity and has not been run. `demo_package_check.py` does not check the
+contract board, route, bus, upgrade or `-tt` gates, and the gap text its `known-gaps-listed-in-doc` row prints predates them.
+No demo build has been made or played, so none of this is confirmed in a player.
+Not wired: the weather switches read by the art code (`-ttWeather`, `-ttDayCycle`, `-ttTimeOfDay`) and the `-tt` mute rule still
+work in a demo. They open no content.
 
 ## Time goal: about 60 minutes (MODEL)
 
@@ -56,5 +61,11 @@ all 8 localisation tables, licence file) and, given a finished build folder, tha
 Must contain: `TerribleTransit.exe`, `TerribleTransit_Data`, the Demo scene only, Stage 1 routes, the licence summary.
 Must exclude: levels past 5 from the menus, host/join, free driving, `AI/`, `Reports/`, `Documentation/`, `Tests/`, `Tools/`, sources, candidate
 audio awaiting owner approval, any secret.
+Licences: `BuildScript` player builds are clean builds and exit with code 1 when a packed asset matches a `held_back` or
+`blocked` row of `ASSET_LICENCE_LOG.json`, or when the report lists no project asset (`Game/Assets/Editor/LicenceGate`). The
+output is left on disk and must not be shipped. File > Build in the editor does not run this gate. Before a build,
+`check_asset_licence_log.py` (L6) fails on a held-back asset reachable by GUID reference from the build scenes, Resources or
+ProjectSettings. The gate has not yet run in a real Unity build.
+
 Cannot be checked without a build: that TT_DEMO is compiled in (run it once: five levels, no host/join), file size, start-up, store page.
 Owner approval is still needed for art and audio candidates before any publication.

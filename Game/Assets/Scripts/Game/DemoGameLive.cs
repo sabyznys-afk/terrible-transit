@@ -5,6 +5,7 @@ using TerribleTransit.Audio;
 using TerribleTransit.Contracts;
 using TerribleTransit.Economy;
 using TerribleTransit.Events;
+using TerribleTransit.Levels;
 using TerribleTransit.Meta;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
@@ -229,12 +230,14 @@ namespace TerribleTransit.Game
             if (!ShopOpen) return "";
             var tier = ContractTier.Tier1;
             foreach (var t in new[] { ContractTier.Tier2, ContractTier.Endgame }) if (ContractTiers.IsOpen(t, EffectiveStage, Economy.Rank)) tier = t;
-            return string.Format(_loc.T("game.garage.wallet"), Math.Round(Economy.Get(Currency.Cash))) + "\n" + RankLine() + "\n" + _loc.T(ContractTiers.NameKey(tier));
+            string contracts = DemoAllows(DemoFeature.ContractBoard) ? "\n" + _loc.T(ContractTiers.NameKey(tier)) : "";
+            return string.Format(_loc.T("game.garage.wallet"), Math.Round(Economy.Get(Currency.Cash))) + "\n" + RankLine() + contracts;
         }
 
         /// <summary>Choosing a bus: buys it first when the shop is open and it is not owned. Null when it may be used, else why not.</summary>
         public string TryTakeBus(int bus)
         {
+            if (!BusAllowed(bus)) return "";      // K08: not in this edition; nothing is bought or chosen
             var item = ShopItemFor(bus);
             // a garage or wallet this build cannot read is never written, so nothing is bought: it would be paid for and lost, or kept unpaid
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || item == null) return null;
@@ -261,6 +264,7 @@ namespace TerribleTransit.Game
         /// <summary>Buys the next level and fits it. Null when bought or nothing is on sale, else why not.</summary>
         public string TryBuyUpgrade(UpgradeKind kind)
         {
+            if (!DemoAllows(DemoFeature.Upgrades)) return null;      // K08: nothing is on sale
             var next = BusUpgrades.Next(Shop, kind);
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || next == null) return null;
             var bought = Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
@@ -278,7 +282,7 @@ namespace TerribleTransit.Game
             Economy = new CompanyEconomy(); Shop = new Garage();
             if (money != null) { if (CompanyEconomy.TryParse(money.Replace(SavedBreak, '\n'), out var e)) Economy = e; else _economyUnreadable = true; }
             if (garage != null) { if (Garage.TryParse(garage.Replace(SavedBreak, '\n'), out var g)) Shop = g; else _garageUnreadable = true; }
-            Shift?.Equip(Shop);
+            if (DemoAllows(DemoFeature.Upgrades)) Shift?.Equip(Shop);
             LoadLevels();
             LoadAchievements();
             LoadProfile();

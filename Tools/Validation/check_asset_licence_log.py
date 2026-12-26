@@ -7,7 +7,10 @@ Checks Documentation/ASSET_LICENCE_LOG.json against the shipped binary assets un
   L3 a file matching a 'blocked' row fails                                    (blocked source present = FAIL)
   L4 a row's 'recipe' path must exist
   L5 every Audio/Candidates .wav is listed in AUDIO_CANDIDATES_LOG.csv or AUDIO_MUSIC_LOG.csv
-  'held_back' rows only warn: the files exist but must be removed or cleared before the RC.
+  L6 a 'held_back' file reachable from an enabled build scene, a Resources folder or ProjectSettings fails; other
+     held_back files only warn: they exist but must be removed or cleared before the RC.
+L6 follows the GUID references written in text assets and .meta files. It can miss what Unity finds by name (textures a model
+imports without a remap) or what code adds to a build: the build itself checks its packed assets (Editor/LicenceGate).
 This is a coverage lint. It is NOT a legal review and says nothing about whether a licence reading is right.
 Folders ending in '~' are skipped (Unity does not import them).
 
@@ -37,6 +40,44 @@ def scan(root, doc):
             if pathlib.Path(f).suffix.lower() in exts:
                 found.append(pathlib.Path(dp, f).relative_to(base).as_posix())
     return sorted(found)
+
+# serialized as text, so their references can be read; anything else is followed through its .meta only
+TEXT = {".unity", ".prefab", ".mat", ".asset", ".controller", ".overridecontroller", ".anim", ".playable", ".shadergraph", ".shadersubgraph",
+        ".vfx", ".spriteatlas", ".preset", ".mask", ".guiskin", ".fontsettings", ".terrainlayer", ".rendertexture", ".mixer", ".lighting"}
+GUID = re.compile(r'guid\\?"?\s*:\s*\\?"?([0-9a-f]{32})')
+
+def read_text(p):
+    try: return p.read_text(encoding="utf-8", errors="replace")
+    except OSError: return ""
+
+def reachable(root):
+    """Asset paths (relative to the project folder) a player build takes in by GUID reference, and the missing build scenes."""
+    game = root / "Game"; guids = {}; roots = []; missing = []
+    for dp, dn, fn in os.walk(game / "Assets"):
+        dn[:] = [d for d in dn if not d.endswith("~")]
+        for f in fn:
+            rel = pathlib.Path(dp, f).relative_to(game).as_posix()
+            if f.endswith(".meta"):
+                m = re.search(r"^guid: ([0-9a-f]{32})", read_text(pathlib.Path(dp, f)), re.M)
+                if m: guids[m.group(1)] = rel[:-5]
+                continue
+            dirs = rel.split("/")[:-1]
+            if "Resources" in dirs and "Editor" not in dirs: roots.append(rel)
+    for enabled, path in re.findall(r"- enabled: (\d)\s*\n\s*path: (.+)", read_text(game / "ProjectSettings/EditorBuildSettings.asset")):
+        if enabled != "1": continue
+        if (game / path.strip()).is_file(): roots.append(path.strip())
+        else: missing.append(path.strip())
+    for f in (game / "ProjectSettings").glob("*.asset"):
+        if f.name != "EditorBuildSettings.asset": roots += [guids[g] for g in GUID.findall(read_text(f)) if g in guids]
+    seen = set()
+    while roots:
+        a = roots.pop()
+        if a in seen: continue
+        seen.add(a)
+        texts = [read_text(game / (a + ".meta"))]
+        if pathlib.Path(a).suffix.lower() in TEXT: texts.append(read_text(game / a))
+        roots += [guids[g] for t in texts for g in GUID.findall(t) if g in guids]
+    return seen, missing
 
 def audio_logged(root):
     seen = set()
@@ -73,6 +114,12 @@ def check(root, logpath):
         errs.append("L2 %d scanned file(s) match no row, e.g. %s" % (len(unlogged), ", ".join(unlogged[:5])))
     for r, _ in comp:
         if r.get("status") == "held_back" and per.get(r["id"]): warns.append("held_back row %s: %d file(s) in the repo that must not ship" % (r["id"], per[r["id"]]))
+    used, missing = reachable(root)
+    errs += ["L6 build scene is missing, reachability not checked: " + m for m in missing]
+    for r, rx in comp:
+        if r.get("status") != "held_back": continue
+        hit = sorted(a for a in used if a.startswith("Assets/") and any(x.match(a[len("Assets/"):]) for x in rx))
+        if hit: errs.append("L6 held_back asset(s) reach the build (row %s): %d, e.g. %s" % (r.get("id"), len(hit), ", ".join(hit[:3])))
     logged = audio_logged(root); miss = [f for f in files if f.lower().startswith("audio/candidates/") and f.lower().endswith(".wav") and f.lower() not in logged]
     if miss and (root / "Documentation/AUDIO_CANDIDATES_LOG.csv").exists(): errs.append("L5 %d audio file(s) not in the audio CSV logs, e.g. %s" % (len(miss), ", ".join(miss[:3])))
     return errs, warns, {"files": len(files), "rows": len(rows), "unlogged": unlogged, "per_row": per}
@@ -116,6 +163,27 @@ def self_test():
     d, lp = mk(["Art/A/x.png"], hb)
     try: e, w, _ = check(d, lp); expect("held_back warns and does not fail", e == [] and len(w) == 1)
     finally: shutil.rmtree(d, ignore_errors=True)
+    def reach(files, status="held_back"):
+        doc = {"scan": base["scan"], "rows": [{"id": "h", "path_globs": ["Art/H/**"], "source": "s", "licence": "l", "status": status},
+                                              {"id": "a", "path_globs": ["**/*.png", "**/*.fbx"], "source": "s", "licence": "own", "status": "ok_not_legally_reviewed"}]}
+        d, lp = mk([], doc)
+        for f, text in files.items(): p = d / "Game" / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
+        try: return [e for e in check(d, lp)[0] if e.startswith("L6")]
+        finally: shutil.rmtree(d, ignore_errors=True)
+    g = lambda c: "guid: " + c * 32 + "\n"
+    ref = lambda c: "m_Ref: {fileID: 1, guid: " + c * 32 + ", type: 3}\n"
+    scenes = "  m_Scenes:\n  - enabled: 1\n    path: Assets/S.unity\n"
+    tree = {"ProjectSettings/EditorBuildSettings.asset": scenes, "Assets/S.unity": ref("b"), "Assets/S.unity.meta": g("a"),
+            "Assets/P.prefab": ref("c"), "Assets/P.prefab.meta": g("b"), "Assets/Art/H/t.png": "x", "Assets/Art/H/t.png.meta": g("c")}
+    expect("held_back reached through a build scene fails", len(reach(tree)) == 1)
+    expect("held_back nothing references passes", reach(dict(tree, **{"Assets/P.prefab": "none"})) == [])
+    expect("held_back in Resources fails", len(reach({"Assets/Art/H/Resources/t.png": "x", "Assets/Art/H/Resources/t.png.meta": g("c")})) == 1)
+    expect("Resources reference into held_back fails", len(reach({"Assets/Resources/M.mat": ref("c"), "Assets/Resources/M.mat.meta": g("d"),
+                                                               "Assets/Art/H/t.png": "x", "Assets/Art/H/t.png.meta": g("c")})) == 1)
+    expect("a disabled scene is not a root", reach(dict(tree, **{"ProjectSettings/EditorBuildSettings.asset": scenes.replace("enabled: 1", "enabled: 0")})) == [])
+    expect("model meta remap is followed", len(reach({"Assets/Resources/m.fbx": "bin", "Assets/Resources/m.fbx.meta": g("d") + ref("c"),
+                                                      "Assets/Art/H/t.png": "x", "Assets/Art/H/t.png.meta": g("c")})) == 1)
+    expect("missing build scene fails", len(reach({"ProjectSettings/EditorBuildSettings.asset": scenes})) == 1)
     expect("missing log fails", check(pathlib.Path(tempfile.gettempdir()), pathlib.Path("nonexistent.json"))[0] != [])
     print("SELF-TEST " + ("PASS" if ok else "FAIL")); return 0 if ok else 1
 

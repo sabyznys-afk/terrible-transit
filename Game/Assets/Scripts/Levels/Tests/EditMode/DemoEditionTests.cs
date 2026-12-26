@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using TerribleTransit.Contracts;
 
 namespace TerribleTransit.Levels.Tests
 {
@@ -30,6 +31,35 @@ namespace TerribleTransit.Levels.Tests
             Assert.IsFalse(DemoEdition.Allows(true, DemoFeature.GarageOtherBuses));
             Assert.IsTrue(DemoEdition.Allows(true, DemoFeature.GarageCityBus));
             Assert.IsTrue(DemoEdition.Allows(true, DemoFeature.Settings));
+        }
+
+        [Test] public void A_Demo_Drops_The_Automation_Hooks_From_The_Command_Line()
+        {
+            var args = new[] { "game.exe", "-demo", "-ttNet", "host", "-ttPort", "7777", "-ttPerf", "r.json", "-screen-width", "800" };
+            CollectionAssert.AreEqual(new[] { "game.exe", "-demo", "host", "7777", "r.json", "-screen-width", "800" }, DemoEdition.CommandLine(true, args));
+        }
+
+        [Test] public void A_Full_Game_Keeps_Every_Argument()
+        {
+            var args = new[] { "game.exe", "-ttNet", "join", "-ttSmoke", "out" };
+            CollectionAssert.AreEqual(args, DemoEdition.CommandLine(false, args));
+        }
+
+        [Test] public void The_Demo_Drives_The_City_Bus_Only([Values] BusType bus)
+        {
+            Assert.AreEqual(bus == BusType.CityBus, DemoEdition.BusAllowed(true, bus));
+            Assert.IsTrue(DemoEdition.BusAllowed(false, bus));
+        }
+
+        [Test] public void The_Demo_Sells_No_Upgrades()
+        {
+            Assert.IsFalse(DemoEdition.Allows(true, DemoFeature.Upgrades));
+            Assert.IsTrue(DemoEdition.Allows(false, DemoFeature.Upgrades));
+        }
+
+        [Test] public void Every_Rule_Is_Wired()
+        {
+            foreach (var r in DemoEdition.All) Assert.IsTrue(r.WiredToday, r.Feature.ToString());
         }
 
         [Test] public void Every_Feature_Has_Exactly_One_Rule_With_A_Reason()
