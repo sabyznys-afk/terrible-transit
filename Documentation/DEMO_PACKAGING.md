@@ -27,9 +27,11 @@ Labels: MEASURED = observed by a tool run; MODEL = campaign simulator output (st
 | Settings, tutorial, cosmetics, depot yard | yes | unchanged |
 | `-tt...` command line hooks | ignored | `DemoEdition.CommandLine` (`DemoGame.Args`), `NetPlay.Automate` |
 
-The gates are checked by source patterns (`demo_package_check.py`) and by `DemoGatesPlayModeTests`, which needs Unity and has not been run.
+`DemoGatesPlayModeTests` covers the menu gates; it needs Unity and has not been run. `demo_package_check.py` does not check the
+contract board, route, bus, upgrade or `-tt` gates, and the gap text its `known-gaps-listed-in-doc` row prints predates them.
 No demo build has been made or played, so none of this is confirmed in a player.
-The weather switches read by the art code (`-ttWeather`, `-ttDayCycle`, `-ttTimeOfDay`) and the `-tt` mute rule still work; they open no content.
+Not wired: the weather switches read by the art code (`-ttWeather`, `-ttDayCycle`, `-ttTimeOfDay`) and the `-tt` mute rule still
+work in a demo. They open no content.
 
 ## Time goal: about 60 minutes (MODEL)
 

@@ -11,8 +11,7 @@ namespace TerribleTransit.Levels
     /// <summary>
     /// K08 policy of the public demo (stage 1): which features it has and which it leaves out. The demo is OFF unless
     /// <see cref="DemoPlan.Requested"/> (the -demo switch or the TT_DEMO define of BuildScript.BuildWindows64Demo), so the full build
-    /// is unchanged. <c>WiredToday</c> says whether the game enforces a row; the packaging checklist
-    /// (Tools/Build/demo_package_check.py) checks that the enforcing code is there.
+    /// is unchanged. <c>WiredToday</c> says whether the game enforces a row.
     /// </summary>
     public static class DemoEdition
     {
