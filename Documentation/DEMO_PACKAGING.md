@@ -59,5 +59,11 @@ all 8 localisation tables, licence file) and, given a finished build folder, tha
 Must contain: `TerribleTransit.exe`, `TerribleTransit_Data`, the Demo scene only, Stage 1 routes, the licence summary.
 Must exclude: levels past 5 from the menus, host/join, free driving, `AI/`, `Reports/`, `Documentation/`, `Tests/`, `Tools/`, sources, candidate
 audio awaiting owner approval, any secret.
+Licences: `BuildScript` player builds are clean builds and exit with code 1 when a packed asset matches a `held_back` or
+`blocked` row of `ASSET_LICENCE_LOG.json`, or when the report lists no project asset (`Game/Assets/Editor/LicenceGate`). The
+output is left on disk and must not be shipped. File > Build in the editor does not run this gate. Before a build,
+`check_asset_licence_log.py` (L6) fails on a held-back asset reachable by GUID reference from the build scenes, Resources or
+ProjectSettings. The gate has not yet run in a real Unity build.
+
 Cannot be checked without a build: that TT_DEMO is compiled in (run it once: five levels, no host/join), file size, start-up, store page.
 Owner approval is still needed for art and audio candidates before any publication.

@@ -111,10 +111,24 @@ namespace TerribleTransit.Build
         {
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath }, locationPathName = path, target = BuildTarget.StandaloneWindows64, options = options, extraScriptingDefines = defines
+                scenes = new[] { ScenePath }, locationPathName = path, target = BuildTarget.StandaloneWindows64, extraScriptingDefines = defines,
+                // a build that reuses earlier content reports no packed assets, and the licence gate needs them
+                options = options | BuildOptions.CleanBuildCache
             });
             Debug.Log($"Build result: {report.summary.result}, errors {report.summary.totalErrors}, size {report.summary.totalSize} bytes");
-            if (report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+            if (report.summary.result != BuildResult.Succeeded || !LicencesClear(report)) EditorApplication.Exit(1);
+        }
+
+        const string LicenceLog = "../Documentation/ASSET_LICENCE_LOG.json";      // the editor runs in the project folder
+
+        // held-back and blocked assets must not ship: the report says what was really packed
+        static bool LicencesClear(BuildReport report)
+        {
+            var problems = LicenceGate.Check(File.Exists(LicenceLog) ? File.ReadAllText(LicenceLog) : "",
+                report.packedAssets.SelectMany(file => file.contents).Select(asset => asset.sourceAssetPath));
+            foreach (var problem in problems) Debug.LogError("Licence gate: " + problem);
+            if (problems.Count > 0) Debug.LogError("Licence gate: the build in " + report.summary.outputPath + " must not be shipped");
+            return problems.Count == 0;
         }
     }
 }
