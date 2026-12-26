@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Contracts;
+using TerribleTransit.Levels;
 using TerribleTransit.Localization;
 using TerribleTransit.Net;
 using UnityEngine;
@@ -303,7 +304,8 @@ namespace TerribleTransit.Game
             {
                 case DepotSpotKind.RouteBoard:
                     heading = T("depot.head.route");
-                    for (int i = 0; i < State.Routes.Count; i++)
+                    // K08: a demo picks no line, its levels drive their own routes
+                    for (int i = 0; Game.DemoAllows(DemoFeature.RouteSelect) && i < State.Routes.Count; i++)
                     {
                         int at = i; var r = State.Routes[i];
                         items.Add(new DepotScreen.Item
@@ -314,11 +316,13 @@ namespace TerribleTransit.Game
                         });
                     }
                     if (host && Game.LevelsOn) items.Add(new DepotScreen.Item { Label = T("menu.title.levels"), Detail = T("level.free.note"), Do = () => { Game.Menu.OpenLevelsOverDepot(); return true; } });
+                    if (items.Count == 0) items.Add(new DepotScreen.Item { Label = T("depot.close"), Detail = "", Do = () => true });
                     break;
                 case DepotSpotKind.BusBay:
                     heading = T("depot.head.bus");
                     for (int i = 0; i < State.Buses.Count; i++)
                     {
+                        if (!Game.BusAllowed(i)) continue;
                         int at = i; var b = State.Buses[i];
                         string tag = Game.BusTag(i), shop = Game.GarageSummary();
                         items.Add(new DepotScreen.Item

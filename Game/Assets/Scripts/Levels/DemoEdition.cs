@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
+using TerribleTransit.Contracts;
+using TerribleTransit.Meta;
 
 namespace TerribleTransit.Levels
 {
     /// <summary>What the public demo may contain. Pure policy: it decides nothing at runtime by itself.</summary>
-    public enum DemoFeature { Stage1Levels, Stage2PlusLevels, FreeDriving, ContractBoard, RouteSelect, Multiplayer, GarageCityBus, GarageOtherBuses, Settings, Tutorial, Cosmetics, SoloDepot }
+    public enum DemoFeature { Stage1Levels, Stage2PlusLevels, FreeDriving, ContractBoard, RouteSelect, Multiplayer, GarageCityBus, GarageOtherBuses, Settings, Tutorial, Cosmetics, SoloDepot, Upgrades }
 
     /// <summary>
     /// K08 policy of the public demo (stage 1): which features it has and which it leaves out. The demo is OFF unless
     /// <see cref="DemoPlan.Requested"/> (the -demo switch or the TT_DEMO define of BuildScript.BuildWindows64Demo), so the full build
-    /// is unchanged. <see cref="WiredToday"/> says honestly which rows the game already enforces; the others are the rule the
-    /// packaging checklist (Tools/Build/demo_package_check.py) and the next wiring step hold the game to.
+    /// is unchanged. <c>WiredToday</c> says whether the game enforces a row; the packaging checklist
+    /// (Tools/Build/demo_package_check.py) checks that the enforcing code is there.
     /// </summary>
     public static class DemoEdition
     {
@@ -33,15 +35,16 @@ namespace TerribleTransit.Levels
             new Rule(DemoFeature.Stage1Levels, true, true, "DemoPlan.Shifts levels over the Stage 1 routes (DemoGameLevels.LevelCount, LegsOf)"),
             new Rule(DemoFeature.Stage2PlusLevels, false, true, "levels past DemoPlan.Shifts cannot be started (DemoGameLevels.SelectLevel)"),
             new Rule(DemoFeature.FreeDriving, false, true, "MenuController drops the free driving entry in demo mode"),
-            new Rule(DemoFeature.ContractBoard, false, false, "the K06 board is shown when ContractsOpen; not gated by the demo yet"),
-            new Rule(DemoFeature.RouteSelect, false, false, "the route list shows once free mode is unlocked; not gated by the demo yet"),
+            new Rule(DemoFeature.ContractBoard, false, true, "DemoGame.ContractsOpen is false in demo mode"),
+            new Rule(DemoFeature.RouteSelect, false, true, "no route row on the title and no lines on the depot route board; a level drives its own routes"),
             new Rule(DemoFeature.Multiplayer, false, true, "MenuController removes host and join in demo mode (a demo and a full game drive different shifts)"),
             new Rule(DemoFeature.GarageCityBus, true, true, "the city bus is the bus the level table was tuned for"),
-            new Rule(DemoFeature.GarageOtherBuses, false, false, "the other four buses change the level numbers; the garage is not gated by the demo yet"),
+            new Rule(DemoFeature.GarageOtherBuses, false, true, "the other four buses change the level numbers: not listed, not sold, not driven"),
             new Rule(DemoFeature.Settings, true, true, "settings, accessibility and language stay"),
             new Rule(DemoFeature.Tutorial, true, true, "the tutorial is the demo's first-run help"),
             new Rule(DemoFeature.Cosmetics, true, true, "cosmetics are a profile page, no level effect"),
             new Rule(DemoFeature.SoloDepot, true, true, "the depot yard is on the way into a shift"),
+            new Rule(DemoFeature.Upgrades, false, true, "upgrades change the level numbers: no page, no purchase, not fitted"),
         };
 
         public static IReadOnlyList<Rule> All { get; } = Array.AsReadOnly(Rules);
@@ -51,6 +54,9 @@ namespace TerribleTransit.Levels
 
         /// <summary>A full build (demo off) allows everything; the demo allows what its rule says.</summary>
         public static bool Allows(bool demo, DemoFeature f) => !demo || RuleOf(f).InDemo;
+
+        /// <summary>True when this bus may be driven: any in a full build, the city bus in the demo.</summary>
+        public static bool BusAllowed(bool demo, BusType bus) => Allows(demo, bus == Garage.StarterBus ? DemoFeature.GarageCityBus : DemoFeature.GarageOtherBuses);
 
         /// <summary>
         /// The command line the game may obey. A demo drops every -tt argument (the automation hooks: they would open multiplayer,

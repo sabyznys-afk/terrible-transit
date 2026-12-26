@@ -371,6 +371,7 @@ namespace TerribleTransit.Game
         {
             if (Lines == null) return;
             ShiftBus = Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1); ShiftRoute = Mathf.Clamp(route, 0, Lines.Count - 1);
+            if (!BusAllowed(ShiftBus)) ShiftBus = DepotCatalog.BusIndexOf(TerribleTransit.Meta.Garage.StarterBus);      // K08: a demo save or depot choice cannot bring another bus
             var line = Lines[ShiftRoute]; var road = _roads[line.Road]; var chunks = new List<ChunkData>(); int passed = 0;
             if (line.Road != _road)
             {

@@ -141,15 +141,7 @@ namespace TerribleTransit.Game
             binds.Add(MenuFlow.A("gearbox", "menu.settings.manual_gearbox", () => Change(() => { s.ManualGearbox = !s.ManualGearbox; _game.ApplyGearbox(); })));
             binds.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.SettingsControls, binds.ToArray());
-            var buses = new List<MenuFlow.Item>();
-            for (int i = 0; i < DepotCatalog.Buses.Count; i++) { int at = i; buses.Add(MenuFlow.A("bus." + i, DepotCatalog.Buses[i].NameKey, () => ChooseBus(at), true)); }
-            if (_game.ShopOpen) buses.Add(MenuFlow.I("upgrades", "menu.garage.upgrades", Screen.Upgrades));
-            buses.Add(MenuFlow.Bk("back", "menu.common.back"));
-            Flow.Define(Screen.Garage, buses.ToArray());
-            var upgrades = new List<MenuFlow.Item>();
-            foreach (UpgradeKind kind in Enum.GetValues(typeof(UpgradeKind))) { var k = kind; upgrades.Add(MenuFlow.A(UpgradeItem(k), "menu.upgrades." + UpgradeName(k), () => BuyUpgrade(k))); }
-            upgrades.Add(MenuFlow.Bk("back", "menu.common.back"));
-            Flow.Define(Screen.Upgrades, upgrades.ToArray());
+            ShapeGarage();
             var lines = new List<MenuFlow.Item>();
             // choosing a line by hand is free mode
             for (int i = 0; i < _game.Lines.Count; i++) { int at = i; lines.Add(MenuFlow.A("line." + i, _game.Lines[i].NameKey, () => { if (_game.LevelsOn) _game.SelectLevel(0); Choose(ChosenBus, at); }, true)); }
@@ -160,6 +152,21 @@ namespace TerribleTransit.Game
             ShapeHostLost();
             ShapeShift(false, false);
             ShapeCloud();
+        }
+
+        // the buses and upgrades of this edition (K08: a demo has the city bus and sells nothing)
+        void ShapeGarage()
+        {
+            var buses = new List<MenuFlow.Item>();
+            for (int i = 0; i < DepotCatalog.Buses.Count; i++) { if (!_game.BusAllowed(i)) continue; int at = i; buses.Add(MenuFlow.A("bus." + i, DepotCatalog.Buses[i].NameKey, () => ChooseBus(at), true)); }
+            bool upgradable = _game.DemoAllows(DemoFeature.Upgrades);
+            if (_game.ShopOpen && upgradable) buses.Add(MenuFlow.I("upgrades", "menu.garage.upgrades", Screen.Upgrades));
+            buses.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.Garage, buses.ToArray());
+            var upgrades = new List<MenuFlow.Item>();
+            foreach (UpgradeKind kind in Enum.GetValues(typeof(UpgradeKind))) { if (!upgradable) break; var k = kind; upgrades.Add(MenuFlow.A(UpgradeItem(k), "menu.upgrades." + UpgradeName(k), () => BuyUpgrade(k))); }
+            upgrades.Add(MenuFlow.Bk("back", "menu.common.back"));
+            Flow.Define(Screen.Upgrades, upgrades.ToArray());
         }
 
         /// <summary>With levels, "play alone" leads to the level page, and lines are chosen by hand only in free mode.</summary>
@@ -184,7 +191,7 @@ namespace TerribleTransit.Game
                 MenuFlow.I("join", "menu.title.join", Screen.Join),
                 MenuFlow.I("garage", "menu.title.garage", Screen.Garage),
             });
-            if (!_game.LevelsOn || _game.Progress.FreeModeUnlocked) items.Add(MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect));
+            if (_game.DemoAllows(DemoFeature.RouteSelect) && (!_game.LevelsOn || _game.Progress.FreeModeUnlocked)) items.Add(MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
             if (_game.ProfilePages) { items.Add(MenuFlow.I("tutorial", "menu.title.tutorial", Screen.Tutorial)); items.Add(MenuFlow.I("cosmetics", "menu.title.cosmetics", Screen.Cosmetics)); }
             // the yard is skipped on the way to a level, so it has an entry of its own
@@ -324,6 +331,7 @@ namespace TerribleTransit.Game
             if (!_contracts) ShapeLevels();
             ShapeDay();
             ShapeAudio();
+            ShapeGarage();
             ShapeProfile();
             ShapeShift(session != null, session != null && session.IsHost);
             if (session != null && session.State == SessionState.Lobby) ShapeLobby(session.IsHost);

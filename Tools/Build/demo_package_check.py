@@ -59,13 +59,13 @@ def repo_checks():
     ed = SCRIPTS / "Levels/DemoEdition.cs"
     check("demo-edition-policy", ed.exists())
     check("demo-edition-meta", (SCRIPTS / "Levels/DemoEdition.cs.meta").exists())
-    # NOT wired yet: reported, not failed (the doc lists them)
-    gaps = []
-    if not has(menu, r"DemoMode[^;]*(garage|Garage)|(garage|Garage)[^;]*DemoMode"):
-        gaps.append("garage still offers every bus")
-    if not has(menu, r"DemoMode[^;]*routes|routes[^;]*DemoMode"):
-        gaps.append("route list not gated by the demo")
-    check("known-gaps-listed-in-doc", has(R / "Documentation/DEMO_PACKAGING.md", r"Not wired"), "; ".join(gaps) or "none")
+    # every feature the demo leaves out is asked of DemoEdition where the game offers it
+    depot = SCRIPTS / "Game/DepotController.cs"
+    live = SCRIPTS / "Game/DemoGameLive.cs"
+    check("gate-contract-board", has(lv, r"ContractsOpen\s*=>\s*DemoAllows\(DemoFeature\.ContractBoard\)"))
+    check("gate-route-list", has(menu, r"DemoAllows\(DemoFeature\.RouteSelect\)[^;]*\bitems\.Add\(MenuFlow\.I\(\"routes\"") and has(depot, r"DemoAllows\(DemoFeature\.RouteSelect\)"), "title row and depot route board")
+    check("gate-buses", has(menu, r"BusAllowed\(") and has(depot, r"BusAllowed\(") and has(live, r"!BusAllowed\(bus\)") and has(SCRIPTS / "Game/DemoGame.cs", r"!BusAllowed\(ShiftBus\)"), "garage, depot bus bay, purchase and the bus driven")
+    check("gate-upgrades", has(menu, r"DemoAllows\(DemoFeature\.Upgrades\)") and has(live, r"!DemoAllows\(DemoFeature\.Upgrades\)"), "upgrades page and purchase")
     # routes of stage 1 baked and present
     for folder in ("RouteA_DowntownLoop", "RouteB_HillRoad"):
         d = G / "Assets/Routes/Stage1" / folder

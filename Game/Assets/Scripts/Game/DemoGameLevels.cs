@@ -32,6 +32,10 @@ namespace TerribleTransit.Game
             get => _demo;
             set { _demo = value; if (value) SelectedLevel = Mathf.Clamp(SelectedLevel, 1, LevelCount); Menu?.Reshape(); }
         }
+        /// <summary>K08: whether this edition has the feature (a full game has all of them).</summary>
+        public bool DemoAllows(DemoFeature feature) => DemoEdition.Allows(DemoMode, feature);
+        /// <summary>K08: whether this bus (index into DepotCatalog.Buses) may be taken in this edition.</summary>
+        public bool BusAllowed(int bus) => DemoEdition.BusAllowed(DemoMode, DepotCatalog.Buses[bus].Type);
         /// <summary>Levels on offer.</summary>
         public int LevelCount => DemoMode ? DemoPlan.Shifts : LevelTable.Count;
         /// <summary>The routes of this level, in driving order.</summary>
@@ -120,7 +124,7 @@ namespace TerribleTransit.Game
         /// Contracts belong to free mode, and to one player for now: a client is told only a level number (ShiftStartParams.Stage),
         /// so it could draw neither the later legs nor the weather of a contract.
         /// </summary>
-        public bool ContractsOpen => LevelsOn && Progress.FreeModeUnlocked && (Net == null || Net.Session == null);
+        public bool ContractsOpen => DemoAllows(DemoFeature.ContractBoard) && LevelsOn && Progress.FreeModeUnlocked && (Net == null || Net.Session == null);
 
         /// <summary>The contracts on offer: the same company gets the same ones until one of them is passed.</summary>
         public List<FreeContract> ContractBoard() =>
@@ -232,7 +236,7 @@ namespace TerribleTransit.Game
         }
 
         // every shift and leg drives the bus as the company has upgraded it (DR-0017)
-        DemoShift NewShift() { var shift = BuildShift(); shift.Equip(Shop); return shift; }
+        DemoShift NewShift() { var shift = BuildShift(); if (DemoAllows(DemoFeature.Upgrades)) shift.Equip(Shop); return shift; }
 
         DemoShift BuildShift()
         {
