@@ -24,7 +24,7 @@ namespace TerribleTransit.Game
         PlatformService CreatePlatform()
         {
             // only a played game writes to this PC or talks to Steam: tests, pictures, the smoke run and the demo stay in memory
-            _platformOnDisk = KeepProgress && !DemoMode && SmokeRun.RequestedFolder() == null;
+            _platformOnDisk = KeepProgress && !Unattended && !DemoMode && SmokeRun.RequestedFolder() == null;
             var platform = new PlatformService(_platformOnDisk ? Path.Combine(Application.persistentDataPath, "Platform") : null,
                 _platformOnDisk ? SteamBackends.Create() : null, _platformOnDisk ? CloudFolder() : null);
             platform.Initialize();
