@@ -96,6 +96,35 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator A_Leaver_Walks_Off_Down_The_Pavement_And_Stays_There_When_The_Bus_Leaves()
+        {
+            var s = new DemoShift(Stops);
+            var leaver = SettledSeatedRider(s);
+            s.Door.Open(0f); s.Door.Update(5f, false, 1f);
+            s.Sim.Alight(leaver.Id);
+            var root = leaver.Root;
+            var exit = _bus.TransformPoint(new Vector3(_seats.Door.x + 1.1f, 0f, _seats.Door.z));
+            Vector3? previous = null; var last = exit; float farthest = 0f, worst = 0f; bool off = false;
+            for (int i = 0; i < 600 && _crowd.Of(leaver.Id) != null; i++)
+            {
+                Show(s);
+                if (root == null || _crowd.Of(leaver.Id) == null) break;
+                var at = root.position;
+                off |= Vector3.Distance(at, exit) < 0.02f;                  // the step is finished: both feet on the road
+                if (!off) continue;
+                _bus.position += _bus.forward * 0.5f;                        // the bus drives off at once
+                if (previous.HasValue) worst = Mathf.Max(worst, Vector3.Distance(previous.Value, at));
+                previous = last = at;
+                farthest = Mathf.Max(farthest, Vector2.Distance(new Vector2(at.x, at.z), new Vector2(exit.x, exit.z)));
+            }
+            Assert.IsTrue(off, "stepped down to the kerb");
+            Assert.IsNull(_crowd.Of(leaver.Id), "removed in the end");
+            Assert.Greater(farthest, 3.5f, "walks away from the door before going");
+            Assert.Greater(last.x, exit.x + 0.3f, "on the pavement side, clear of the kerb");
+            Assert.Less(worst, 0.4f, "stays on the pavement: the bus does not drag them along");
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator Losing_A_Seat_Stands_Up_Before_Walking_Away()
         {
             var s = new DemoShift(Stops);
