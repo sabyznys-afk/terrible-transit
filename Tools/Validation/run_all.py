@@ -65,7 +65,8 @@ for n, a in (("audio-catalogue-selftest", ["build_catalogue.py", "--self-test"])
     run(n, [sys.executable, str(R/"Tools/Audio"/a[0])] + a[1:])
 for n, proj in (("save-dotnet", "Tests/Save.DotNet/Save.Tests.csproj"), ("achievements-dotnet", "Tests/Achievements.DotNet/Achievements.Tests.csproj"), ("audio-dotnet", "Tests/Audio.DotNet/Audio.Tests.csproj"),
              ("stations-assignment-dotnet", "Tests/Stations.DotNet/Stations.Assignment.Tests.csproj"), ("ui-hud-dotnet", "Tests/UiHud.DotNet/UiHud.Tests.csproj"), ("tutorial-dotnet", "Tests/Tutorial.DotNet/Tutorial.Tests.csproj"),
-             ("cosmetics-dotnet", "Tests/Cosmetics.DotNet/Cosmetics.Tests.csproj"), ("music-dotnet", "Tests/Music.DotNet/Music.Tests.csproj")):  # E06 (200 process kills, ~20 s), E08, H02
+             ("cosmetics-dotnet", "Tests/Cosmetics.DotNet/Cosmetics.Tests.csproj"), ("music-dotnet", "Tests/Music.DotNet/Music.Tests.csproj"),
+             ("platform-dotnet", "Tests/Platform.DotNet/Platform.Tests.csproj")):  # E06 (200 process kills, ~20 s), E08, H02
     if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"], limit=900)
     else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
 run("asset-budget", [sys.executable, str(V/"asset_budget.py")])  # G04: bus triangle, material and size budgets
