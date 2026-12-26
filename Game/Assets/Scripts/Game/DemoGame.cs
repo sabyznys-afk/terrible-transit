@@ -308,7 +308,7 @@ namespace TerribleTransit.Game
             _replicaPose.Reset();                                                    // a restart, new shift or rejoin starts a fresh pose buffer
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
 
-            BusArt = new DemoBusArt(BodyPrefab, _world.transform); BusArt.SetCutaway(!FirstPerson);
+            BusArt = new DemoBusArt(BodyPrefab, _world.transform);
             if (OwnBody != null) { BusArt.WheelbaseM = _profile.WheelbaseM; BusArt.RadiusM = OwnWheelRadius; }     // its own axles and tyres
             // the cabin stays dry in the rain: a unit box from just above the ground to under the roof
             var dry = new GameObject("DryCabin").transform; dry.SetParent(BusVisual, false);
@@ -711,7 +711,6 @@ namespace TerribleTransit.Game
 
         /// <summary>Is this player's body at the luggage rack on the roof (from what the screen knows).</summary>
         public bool AtRack => View.TryCrew(Me.Value, out var c) && CrewWorld.CanUseRoofWork(new CrewState { Active = true, Level = c.Level, X = c.X, Z = c.Z });
-        bool OnRoof => View.TryCrew(Me.Value, out var c) && c.Level == CrewLevel.Roof;
 
         /// <summary>Host rules: a station somebody else mans is refused. The old station is left as the walk starts.</summary>
         public void GoToStationFor(PlayerId player, StationId wanted)
@@ -1214,8 +1213,6 @@ namespace TerribleTransit.Game
             if (Replica) { ShowRoadEventsFromView(); ShowBagKnocksFromView(); }
             Audio.Paused = Menu != null && Menu.Open;
             Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
-            bool cutaway = !eyes && !OnRoof;          // first person keeps the roof and ceiling on: the bus reads as an interior
-            if (cutaway != BusArt.Cutaway) BusArt.SetCutaway(cutaway);
             ShowLuggage();
             _hands?.Tick(eyes && Station == StationId.Driver);
             ApplyLens();
@@ -1228,7 +1225,6 @@ namespace TerribleTransit.Game
         public void SetFirstPerson(bool on)
         {
             FirstPerson = on; _lookYaw = 0f; _lookPitch = FirstPersonPitch;
-            BusArt.SetCutaway(!on);
             ApplyLens();
             UpdateCursor();
             PlaceCamera(true);

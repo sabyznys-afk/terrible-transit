@@ -42,16 +42,6 @@ namespace TerribleTransit.Game
         float _open;
 
         public Transform Root { get; }
-        readonly List<Renderer> _lid = new List<Renderer>();
-        /// <summary>Cut away: the roof is taken off so the inside can be seen from outside.</summary>
-        public void SetCutaway(bool cutaway)
-        {
-            Cutaway = cutaway;
-            foreach (var r in _lid) r.enabled = !cutaway && !r.name.StartsWith("roof_bag_");     // the bags are ours to place
-            if (_luggage != null) _luggage.gameObject.SetActive(!cutaway);
-        }
-        public bool Cutaway { get; private set; }
-
         Transform _luggage; readonly List<Renderer> _bags = new List<Renderer>(), _straps = new List<Renderer>();
         public int LuggageShown { get; private set; }
         static readonly Color Case = new Color32(0x05, 0x75, 0x7F, 255), Loose = new Color32(0xD8, 0x5A, 0x30, 255), Strap = new Color32(0xFA, 0xA6, 0x14, 255);
@@ -61,7 +51,7 @@ namespace TerribleTransit.Game
         {
             if (_luggage == null)
             {
-                _luggage = new GameObject("Luggage").transform; _luggage.SetParent(Root, false); _luggage.gameObject.SetActive(!Cutaway);
+                _luggage = new GameObject("Luggage").transform; _luggage.SetParent(Root, false);
             }
             int shown = Mathf.Clamp(items, 0, 10);
             while (_bags.Count < shown)
@@ -128,10 +118,9 @@ namespace TerribleTransit.Game
         public DemoBusArt(GameObject prefab, Transform parent)
         {
             Root = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, parent).transform; Root.name = "BusVisual";
+            // the roof is always on (owner's rule); only the model's own roof bags are hidden, those are ours to place
             foreach (var r in Root.GetComponentsInChildren<Renderer>(true))
-                if ((r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder")) || r.name.StartsWith("body_upper") || r.name.StartsWith("interior_lining") || r.name.StartsWith("ceiling_")
-                    || r.name.StartsWith("destination_sign_front") || r.name.StartsWith("route_number_rear"))      // signs would float
-                    { _lid.Add(r); r.enabled = false; }
+                if (r.name.StartsWith("roof_bag_")) r.enabled = false;
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("wheel_") && (t.name.EndsWith("_tyre") || t.name.EndsWith("_rim")))
                 {

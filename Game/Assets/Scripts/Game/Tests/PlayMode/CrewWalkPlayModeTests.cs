@@ -371,7 +371,6 @@ namespace TerribleTransit.Game.PlayModeTests
             _walk = default; yield return Sim(0.5f);
             Assert.IsTrue(_game.CrewWorld.CanUseRoofWork(Of(_game.Me)), "reached the rack");
             Assert.AreEqual(StationId.RoofOperator, _game.Station, "walking on the roof keeps the job");
-            Assert.IsFalse(_game.BusArt.Cutaway, "the roof is drawn while you stand on it");
             Assert.AreEqual(2, _game.BusArt.LuggageShown);
             Picture("roof_work");
 

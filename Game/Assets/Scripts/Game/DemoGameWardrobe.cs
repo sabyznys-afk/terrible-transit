@@ -36,8 +36,6 @@ namespace TerribleTransit.Game
                 }
                 if (!onBus)                                                       // head and chest are cut away in your own eyes
                     foreach (var o in _wornObjects[s]) if (o != null) o.GetComponent<MeshRenderer>().enabled = body == null || body.Rig == null || !body.Rig.HeadHidden;
-                if (slot == CosmeticSlot.BusOrnament && BusArt != null)        // no roof in the cutaway view, so nothing stands on it
-                    foreach (var o in _wornObjects[s]) if (o != null && o.activeSelf == BusArt.Cutaway) o.SetActive(!BusArt.Cutaway);
             }
         }
 

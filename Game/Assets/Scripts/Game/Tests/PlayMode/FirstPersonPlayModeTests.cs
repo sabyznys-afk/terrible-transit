@@ -119,19 +119,21 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsTrue(body.Tag.gameObject.activeSelf);
         }
 
-        [UnityTest] public IEnumerator The_Roof_And_Ceiling_Stay_On_In_First_Person()
+        // the owner's rule: the roof is on every time and nothing takes it off
+        [UnityTest] public IEnumerator The_Roof_And_Ceiling_Are_Always_On()
         {
             yield return Load();
-            int seen = 0;
-            foreach (var r in _game.BusVisual.GetComponentsInChildren<Renderer>(true))
+            foreach (bool firstPerson in new[] { true, false, true })
             {
-                if (!(r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder") && !r.name.StartsWith("roof_bag_")) && !r.name.StartsWith("ceiling_") && !r.name.StartsWith("interior_lining")) continue;
-                seen++; Assert.IsTrue(r.enabled, r.name + " is drawn in first person");
+                _game.SetFirstPerson(firstPerson); yield return null; yield return null;
+                int seen = 0;
+                foreach (var r in _game.BusVisual.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!(r.name.StartsWith("roof_") && !r.name.StartsWith("roof_access_ladder") && !r.name.StartsWith("roof_bag_")) && !r.name.StartsWith("ceiling_") && !r.name.StartsWith("interior_lining")) continue;
+                    seen++; Assert.IsTrue(r.enabled, r.name + " is drawn, first person " + firstPerson);
+                }
+                if (seen == 0) Assert.Inconclusive("the bus art in this scene has no roof parts");
             }
-            Assert.IsFalse(_game.BusArt.Cutaway, "no cutaway in first person");
-            if (seen == 0) Assert.Inconclusive("the bus art in this scene has no roof parts");
-            _game.SetFirstPerson(false); yield return null; yield return null;
-            Assert.IsTrue(_game.BusArt.Cutaway, "third person takes the roof off again");
         }
 
         [UnityTest] public IEnumerator Third_Person_Stays_Selectable_Through_The_Setting_And_The_V_Switch()
