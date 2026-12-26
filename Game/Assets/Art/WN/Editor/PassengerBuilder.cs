@@ -78,6 +78,7 @@ namespace TerribleTransit.WN.Editor
                     new LOD(0.008f, renderers.Where(r => Level(r) == 2).ToArray()) });
                 lod.RecalculateBounds();
                 figure.Dress(0);
+                CharacterColliders.Fit(g, prefix == "crew");
                 PrefabUtility.SaveAsPrefabAsset(g, $"{prefabs}/{name}.prefab");
                 Object.DestroyImmediate(g);
             }

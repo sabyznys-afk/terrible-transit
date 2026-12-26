@@ -186,6 +186,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 42f13203f0ba704499b7bf84b3fb27c6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4448303046747406923}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 42f13203f0ba704499b7bf84b3fb27c6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6468750475563918280}
   m_SourcePrefab: {fileID: 100100000, guid: 42f13203f0ba704499b7bf84b3fb27c6, type: 3}
 --- !u!137 &208937562802373084 stripped
 SkinnedMeshRenderer:
@@ -307,6 +310,29 @@ LODGroup:
     - renderer: {fileID: 8763988193795922826}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
+--- !u!136 &6468750475563918280
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1545455168887370600}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.3
+  m_Height: 1.8
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.9, z: 0}
 --- !u!137 &1675339412636197391 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -8145913547441050570, guid: 42f13203f0ba704499b7bf84b3fb27c6, type: 3}
