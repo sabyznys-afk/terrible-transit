@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -23,6 +25,32 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.AreEqual(1, capsule.direction, path + " capsule stands upright");
             Assert.AreEqual(capsule.height * 0.5f, capsule.center.y, 0.02f, path + " capsule stands on the floor");
             return capsule;
+        }
+
+        static IEnumerable Characters()
+        {
+            foreach (var n in Passengers) yield return "Passengers/" + n;
+            foreach (var n in Crew) yield return "Crew/" + n;
+        }
+
+        /// <summary>What only Unity can say about the import: the Humanoid avatar really is valid, and the drawn feet meet the floor.</summary>
+        [TestCaseSource(nameof(Characters))]
+        public void Has_A_Valid_Humanoid_Avatar_And_Stands_On_The_Floor(string name)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/WN/Prefabs/{name}.prefab");
+            Assert.IsNotNull(prefab, name);
+            var body = Object.Instantiate(prefab); var mesh = new Mesh();
+            try
+            {
+                var animator = body.GetComponent<Animator>();
+                Assert.IsNotNull(animator, name); Assert.IsNotNull(animator.avatar, name + " has an avatar");
+                Assert.IsTrue(animator.avatar.isValid && animator.avatar.isHuman, name + " avatar is a valid Humanoid");
+                var skin = body.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(k => k.name == "body");
+                skin.BakeMesh(mesh, true);
+                float low = mesh.vertices.Min(v => (skin.transform.position + skin.transform.rotation * v).y) - body.transform.position.y;
+                Assert.That(low, Is.InRange(-0.03f, 0.03f), name + " lowest point of the body above the root");
+            }
+            finally { Object.DestroyImmediate(body); Object.DestroyImmediate(mesh); }
         }
 
         [TestCaseSource(nameof(Passengers))]

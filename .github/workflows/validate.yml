@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # check_crew_rig.py reads the character models and textures themselves: fetch those LFS files only, not all 360 MB
+      - run: git lfs pull --include="Game/Assets/Art/WN/Crew/**,Game/Assets/Art/WN/Passengers/**"
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
       - uses: actions/setup-python@v5
