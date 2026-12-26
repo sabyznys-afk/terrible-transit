@@ -105,7 +105,7 @@ namespace TerribleTransit.Game
             {
                 if (a.State == PassengerState.Alighted) continue;
                 var r = Get(a, a.Stop < 0 ? bus : world); seen.Add(a.Id); r.Unseen = 0f;
-                if (r.Departing) { r.Departing = false; r.Path.Clear(); }
+                if (r.Departing) { r.Departing = false; r.Stepping = false; r.Path.Clear(); }
                 if (a.Stop >= 0)
                 {
                     queue.TryGetValue(a.Stop, out int place); queue[a.Stop] = place + 1;
@@ -269,7 +269,7 @@ namespace TerribleTransit.Game
             bool fromStop = r.Root.parent != bus;
             r.Aboard = true; r.Leaving = false; r.LeaveQueued = false; r.Root.SetParent(bus, true);
             var door = _seats.Door;
-            r.Path.Clear();
+            r.Stepping = false; r.Path.Clear();
             if (!fromStop) { r.Root.localPosition = new Vector3(door.x + 0.35f, door.y, door.z); r.Root.localRotation = Quaternion.Euler(0f, -90f, 0f); }
             var here = r.Root.localPosition;
             if (here.x > door.x + 1.3f || Mathf.Abs(here.z - door.z) > 0.6f) r.Path.Enqueue(new Vector3(door.x + 1.1f, 0f, door.z));
@@ -505,7 +505,7 @@ namespace TerribleTransit.Game
                     r.LeaveDelay -= dt;
                     if (r.LeaveDelay > 0f) { Look(f, r.LastAngry ? PassengerFace.Angry : PassengerFace.Calm); if (r.Seat < 0 && !f.Busy) f.Set(r.LastAngry ? PassengerPose.angry_idle : PassengerPose.idle_hold_rail); return; }
                 }
-                r.Leaving = true; r.Deciding = false; r.Path.Clear();
+                r.Leaving = true; r.Deciding = false; r.Stepping = false; r.Path.Clear();   // a half-made step starts again from here
                 var door = _seats.Door; var at = r.Root.localPosition;
                 int slot = 0;                                              // how many are already on their way out ahead of this one: stand behind them while the door is shut
                 foreach (var o in _riders.Values) if (o != r && o.Leaving && o.Aboard && o.Root != null && o.Root.localPosition.y >= door.y - 0.05f) slot++;
@@ -517,9 +517,9 @@ namespace TerribleTransit.Game
                 r.Path.Enqueue(new Vector3(door.x + 1.1f, 0f, door.z));
                 if (r.Seat >= 0 && r.SatDown) f.Play(PassengerPose.stand_up, 0.8f);
             }
-            if (f.Busy) return;
+            if (f.Busy && !r.Stepping) return;                       // a step moves while its clip plays
             FreePlace(r);
-            if (r.Path.Count <= 3 && !_doorOpen && r.Root.localPosition.y >= _seats.Door.y - 0.05f)    // next target is the door itself, and it is shut
+            if (!r.Stepping && r.Path.Count <= 3 && !_doorOpen && r.Root.localPosition.y >= _seats.Door.y - 0.05f)    // next target is the door itself, and it is shut
             {
                 if (!r.WaitedForDoor) { r.WaitedForDoor = true; WaitedAtDoor++; }
                 f.Set(PassengerPose.idle_hold_rail); return;

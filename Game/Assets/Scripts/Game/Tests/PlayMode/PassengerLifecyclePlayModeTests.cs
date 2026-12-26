@@ -125,6 +125,44 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator A_Leaver_Goes_Down_While_The_Step_Down_Clip_Plays()
+        {
+            var s = new DemoShift(Stops);
+            var leaver = SettledSeatedRider(s);
+            s.Door.Open(0f); s.Door.Update(5f, false, 1f);
+            s.Sim.Alight(leaver.Id);
+            float lowest = 10f; bool seen = false;
+            for (int i = 0; i < 300 && _crowd.Of(leaver.Id) != null; i++)
+            {
+                Show(s);
+                if (_crowd.Of(leaver.Id) == null) break;
+                if (leaver.Figure.Pose != PassengerPose.exit_step || !leaver.Figure.Busy) continue;
+                seen = true; lowest = Mathf.Min(lowest, leaver.Root.localPosition.y);
+            }
+            Assert.IsTrue(seen, "exit_step played");
+            Assert.Less(lowest, _seats.Door.y - 0.15f, "the body comes down with the clip, not after it");
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator Dropping_Off_The_List_Half_Way_Up_The_Step_Does_Not_Make_The_Model_Jump()
+        {
+            var s = new DemoShift(Stops);
+            var r = FirstAboard(s);
+            for (int i = 0; i < 200 && !(r.Figure.Pose == PassengerPose.board_step && r.Root.localPosition.y > 0.08f); i++) { s.Tick(Step, 100f, 0f, null); Show(s); }
+            Assert.AreEqual(PassengerPose.board_step, r.Figure.Pose, "caught on the step");
+            var last = r.Root.localPosition; float worst = 0f;
+            for (int i = 0; i < 40 && _crowd.Of(r.Id) != null; i++)
+            {
+                _view.Read(s, 0f);
+                for (int k = _view.Passengers.Count - 1; k >= 0; k--) if (_view.Passengers[k].Id == r.Id) _view.Passengers.RemoveAt(k);
+                _crowd.Tick(Step, _view, _bus, _world, Spot);
+                if (_crowd.Of(r.Id) == null || r.Root.parent != _bus) break;
+                worst = Mathf.Max(worst, Vector3.Distance(last, r.Root.localPosition)); last = r.Root.localPosition;
+            }
+            Assert.Less(worst, 0.4f, "moves on from where they are");
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator Losing_A_Seat_Stands_Up_Before_Walking_Away()
         {
             var s = new DemoShift(Stops);
