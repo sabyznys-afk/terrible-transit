@@ -52,11 +52,23 @@ namespace TerribleTransit.Game
             catch (SocketException) { return IPAddress.Loopback; }
         }
 
-        // what is needed to come back after the link to the host was lost (memory only: closing the game forgets it)
-        (RejoinToken Token, string Address, int Port, string Name)? _back;
+        // what is needed to come back after the link to the host was lost or the game was killed
+        SavedSeatStore _seats; float _keptAt;
+        const float KeepSeatEverySeconds = 5f;
         string _joinedAddress = ""; int _joinedPort; string _joinedName = "";
-        /// <summary>The last session ended because the link was lost and the host still keeps our seat (as far as we know).</summary>
-        public bool CanRejoin => _back.HasValue && Now() < _back.Value.Token.ExpiresUnixMs;
+
+        /// <summary>A played game keeps its seat in the player's folder; unattended, test and smoke runs in memory only. Tests may pass their own.</summary>
+        public SavedSeatStore Seats
+        {
+            get => _seats ??= new SavedSeatStore(Game.KeepProgress && !DemoGame.Unattended && SmokeRun.RequestedFolder() == null
+                ? Path.Combine(Application.persistentDataPath, "Rejoin") : null);
+            set { _seats?.Dispose(); _seats = value; }
+        }
+        /// <summary>We are in a session as a player of it (not merely connecting, and not after it was lost).</summary>
+        bool Seated => Session != null && (Session.State == SessionState.Lobby || Session.State == SessionState.Loading
+            || Session.State == SessionState.InShift || Session.State == SessionState.Results);
+        /// <summary>We are out of a session and the host still keeps our seat (as far as we know).</summary>
+        public bool CanRejoin => !Seated && Seats.TryGet(Now(), out _);
 
         public bool Host(IPAddress advertise, int port, string name = "Host")
         {
@@ -70,27 +82,38 @@ namespace TerribleTransit.Game
             return true;
         }
 
-        public bool Join(string address, int port, string name = "Player") => Connect(address, port, name, null);
+        /// <summary>Join a host. A seat still kept at that address (the game was killed and started again) is taken back.</summary>
+        public bool Join(string address, int port, string name = "Player")
+        {
+            if (!Seated && Seats.TryGet(Now(), out var seat) && seat.Address == address && seat.Port == port)
+                return _rejoining = _fromSaved = Connect(address, port, name, seat.Token);
+            return Connect(address, port, name, null);
+        }
 
         /// <summary>Back into the session we lost, as the same player.</summary>
-        public bool Rejoin() => CanRejoin && (_rejoining = Connect(_back.Value.Address, _back.Value.Port, _back.Value.Name, _back.Value.Token));
+        public bool Rejoin() => !Seated && Seats.TryGet(Now(), out var seat) && (_rejoining = Connect(seat.Address, seat.Port, seat.Name, seat.Token));
         bool _rejoining;       // the connection being made is a return to a lost seat
+        bool _fromSaved;       // the player only asked to join: should the host not know the seat, join as a new player
+        bool _saidNo;          // the host was reached and turned us away
+        string _ticket = "";
 
         /// <summary>Only for automated checks: throw away this fraction of our outgoing packets from now on.</summary>
         public void SimulateLink(float loss) { if (_transport != null) _transport.SimulatedLoss = loss; }
 
         bool Connect(string address, int port, string name, RejoinToken? token)
         {
-            var back = _back;
             Leave();
-            _back = back;       // a failed attempt may be tried again
             if (!IPAddress.TryParse(address, out var ip) || ip.AddressFamily != AddressFamily.InterNetwork) { _message = Game.Text("net.bad_address"); return false; }
             _transport = new UdpTransport(0, IPAddress.IsLoopback(ip) ? IPAddress.Loopback : IPAddress.Any) { SimulatedLoss = Loss, SimulatedDelayMs = DelayMs, SimulatedJitterMs = JitterMs };
+            var transport = _transport; bool reached = false; _saidNo = false;
+            transport.PeerConnected += _ => reached = true;
+            // a full host turns a stranger away before there is a link: that says nothing about our seat
+            transport.PeerDisconnected += (_, why) => { if (reached && transport == _transport && why == DisconnectReason.Kicked) _saidNo = true; };
             Open(name);
             _joinedAddress = address; _joinedPort = port; _joinedName = name;
-            var ticket = UdpTransport.Address(ip, port).ToString(CultureInfo.InvariantCulture);
-            var r = token is RejoinToken t ? Session.Rejoin(ticket, t) : Session.Join(ticket);
-            if (!r.IsOk) { _message = r.Detail; Leave(); _back = back; return false; }
+            _ticket = UdpTransport.Address(ip, port).ToString(CultureInfo.InvariantCulture);
+            var r = token is RejoinToken t ? Session.Rejoin(_ticket, t) : Session.Join(_ticket);
+            if (!r.IsOk) { _message = r.Detail; Leave(); return false; }
             _message = Game.Text("net.connecting");
             return true;
         }
@@ -110,7 +133,7 @@ namespace TerribleTransit.Game
             session.StateChanged += (was, now) =>
             {
                 if (session != Session) return;
-                if (now == SessionState.Lobby && !session.IsHost) { _message = ""; _back = null; if (_automated) session.SetReady(true); }
+                if (now == SessionState.Lobby && !session.IsHost) { _message = ""; _fromSaved = false; KeepSeat(); if (_automated) session.SetReady(true); }
                 if (now == SessionState.Lobby) Game.Depot?.EnterSession(session);       // the lobby is the depot (a no-op in automated runs)
                 if (now == SessionState.InShift) Begin();
                 // after Begin, which builds the new shift; only a client can have lost its link
@@ -124,12 +147,27 @@ namespace TerribleTransit.Game
                 if (now == SessionState.HostLost)
                 {
                     bool link = session.LastLeaveReason == LeaveReason.Timeout || session.LastLeaveReason == LeaveReason.TransportError;
-                    if (link && session.MyRejoinToken is RejoinToken mine) _back = (mine, _joinedAddress, _joinedPort, _joinedName);
+                    if (link) KeepSeat(); else if (!session.IsHost) Seats.Forget();      // the host ended it: there is no seat to come back to
                     _message = Game.Text(CanRejoin ? "net.link_lost" : "net.host_lost"); _drop = true;
                 }
-                if (now == SessionState.None && !session.IsHost) { _message = Game.Text("net.refused") + " (" + session.LastLeaveReason + ")"; _drop = true; }
+                if (now == SessionState.None && !session.IsHost)
+                {
+                    if (session.LastLeaveReason == LeaveReason.Kicked) Seats.Forget();
+                    _message = Game.Text("net.refused") + " (" + session.LastLeaveReason + ")"; _drop = true;
+                }
             };
         }
+
+        // written while the link is up: a game that is killed gets no chance to write it later
+        void KeepSeat()
+        {
+            if (Session == null || Session.IsHost || !(Session.MyRejoinToken is RejoinToken mine)) return;
+            Seats.Keep(mine, _joinedAddress, _joinedPort, _joinedName, Now());
+            _keptAt = Time.realtimeSinceStartup;
+        }
+
+        // leaving or quitting on purpose says goodbye, and the host frees the seat at once
+        void GiveUpSeat() { if (Seated && !Session.IsHost) _seats?.Forget(); }
 
         bool _drop, _automated;
 
@@ -154,7 +192,7 @@ namespace TerribleTransit.Game
             if (Session.IsHost) Game.AssignStations(Lobby.Picks);
         }
 
-        public void Leave() { _back = null; _rejoining = false; Close(false); }
+        public void Leave() { GiveUpSeat(); _rejoining = _fromSaved = false; Close(false); }
 
         void Close(bool dropped)
         {
@@ -173,10 +211,18 @@ namespace TerribleTransit.Game
         void Update()
         {
             _transport?.Poll();
+            // the host restarted or gave the kept seat away: the player only asked to join, so join as a new one
+            if (_fromSaved && _saidNo && Session != null && Session.Role == SessionRole.None)
+            {
+                _fromSaved = _rejoining = _saidNo = false; Seats.Forget();
+                var again = Session.Join(_ticket);
+                if (again.IsOk) _message = Game.Text("net.connecting");
+            }
             Polled?.Invoke();
             // a join that is refused or never answered ends without any state change: only the role goes back to none
             if (Session != null && !Session.IsHost && Session.Role == SessionRole.None) { _message = Game.Text("net.refused") + " (" + Session.LastLeaveReason + ")"; _drop = true; }
             if (_drop) Close(true);
+            if (Seated && !Session.IsHost && Time.realtimeSinceStartup - _keptAt >= KeepSeatEverySeconds) KeepSeat();
             Link?.Tick(Time.unscaledDeltaTime, Game.LocalInput);
             Automate(Time.unscaledDeltaTime);
         }
@@ -185,9 +231,11 @@ namespace TerribleTransit.Game
         void OnDestroy()
         {
             Closing?.Invoke();
+            GiveUpSeat();
             Link = null;
             if (Session != null) { var s = Session; Session = null; s.Leave(LeaveReason.Local); }
             _transport?.Shutdown();
+            _seats?.Dispose();
         }
 
         // ------------------------------------------------------------ automated multi-process check

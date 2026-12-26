@@ -273,6 +273,69 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsFalse(client.Net.CanRejoin, "nothing to come back to when the host left on purpose");
         }
 
+        string _seatFolder;
+        static string TempSeatFolder() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tt-seat-" + System.Guid.NewGuid().ToString("N"));
+
+        IEnumerator LoadGames(string scene, int count)
+        {
+            _previous = SceneManager.GetActiveScene();
+            _isolated = SceneManager.CreateScene(scene, new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.SetActiveScene(_isolated);
+            for (int i = 0; i < count; i++)
+            {
+#if UNITY_EDITOR
+                yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+                yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            }
+            yield return null; yield return null;
+        }
+
+        [UnityTest] public IEnumerator A_Client_Whose_Game_Was_Killed_Joins_Back_As_The_Same_Player()
+        {
+            yield return LoadGames("NetTestKilled", 3);
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1]; var again = games[2];
+            _seatFolder = TempSeatFolder();
+            client.Net.Seats = new TerribleTransit.Net.SavedSeatStore(_seatFolder);
+            const int port = 47818;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna")); Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");
+            Assert.IsTrue(client.Net.Session.SetReady(true).IsOk);
+            yield return Until(() => host.Net.Session.Players.All(p => p.IsHost || p.Ready), "client is ready");
+            Assert.IsTrue(host.Net.StartShift());
+            yield return Until(() => client.Link != null && client.Link.StatesReceived > 3 && host.Roster.Has(client.Me), "the client is aboard");
+            client.TakeStation(StationId.DoorOperator);
+            yield return Until(() => client.Station == StationId.DoorOperator, "client mans the doors");
+            var me = client.Me;
+
+            // killed: nothing more is sent or written, and no goodbye
+            client.Net.SimulateLink(1f); client.Net.Seats.Dispose(); client.Net.enabled = false;
+
+            again.Net.Seats = new TerribleTransit.Net.SavedSeatStore(_seatFolder);
+            Assert.IsTrue(again.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => again.Link != null && again.Replica && again.Link.StatesReceived > 3, "the new game is in the running shift");
+            Assert.AreEqual(me, again.Me, "the same player");
+            Assert.AreEqual(2, host.Net.Session.PlayerCount);
+            yield return Until(() => host.StationOf(me) == StationId.DoorOperator && again.Station == StationId.DoorOperator, "and back at the doors", 30f);
+        }
+
+        [UnityTest] public IEnumerator A_Seat_The_Host_No_Longer_Knows_Does_Not_Stop_A_Join()
+        {
+            yield return LoadGames("NetTestStaleSeat", 2);
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1];
+            _seatFolder = TempSeatFolder();
+            client.Net.Seats = new TerribleTransit.Net.SavedSeatStore(_seatFolder);
+            const int port = 47819;
+            long now = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            const string stale = "00000000000000000000000000000000";
+            client.Net.Seats.Keep(new RejoinToken(stale, now, now, new PlayerId(5)), "127.0.0.1", port, "Ben", now);
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna")); Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session != null && client.Net.Session.State == SessionState.Lobby, "joins as a new player");
+            Assert.IsTrue(client.Net.Seats.TryGet(now, out var seat));
+            Assert.AreNotEqual(stale, seat.Token.Value, "the new seat replaced the stale one");
+        }
+
         [UnityTest] public IEnumerator A_Thrown_Case_Knocks_A_Passenger_Over_On_Host_And_Client()
         {
             _previous = SceneManager.GetActiveScene();
@@ -323,6 +386,8 @@ namespace TerribleTransit.Game.PlayModeTests
                 if (SceneManager.GetSceneAt(i).path == "Assets/Scenes/Demo.unity") yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
             yield return SceneManager.UnloadSceneAsync(_isolated);
             _isolated = default;
+            if (_seatFolder != null && System.IO.Directory.Exists(_seatFolder)) System.IO.Directory.Delete(_seatFolder, true);
+            _seatFolder = null;
         }
     }
 }
