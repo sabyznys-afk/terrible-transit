@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- I02: the engine-free platform service and its EditMode tests, compiled unchanged. Nothing here talks to Steam. -->
+  <!-- I02: the platform service, the Steam adapter and their EditMode tests, compiled unchanged (no TT_STEAM, so no engine
+       call). Nothing here talks to Steam. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>9.0</LangVersion>
@@ -11,6 +12,8 @@
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Save/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Platform/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Steam/**/*.cs" />
+    <Compile Include="*.cs" />
     <Compile Include="../Save.DotNet/Shared/UnityShim.cs" />
   </ItemGroup>
   <ItemGroup>
