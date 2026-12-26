@@ -77,6 +77,10 @@ Reports/studio_audit_*.md
 *.pfx
 *.key
 steam_appid.txt.local
+steam_appid.txt
+# Steamworks redistributable: supplied per machine (Documentation/Human/STEAM_SETUP.md)
+**/steam_api64.dll
+**/steam_api64.dll.meta
 secrets/
 **/steamcmd_config*.vdf
 

@@ -53,7 +53,15 @@ namespace TerribleTransit.Platform
         /// </summary>
         public ICloudBackend CloudBackend { get; }
 
-        public event Action<string> JoinRequested;
+        Action<string> _joinRequested;
+        string _heldInvite;                         // accepted before anyone listened (a cold start from an invite)
+
+        /// <summary>An invite that nobody has heard yet is kept (the latest one only) and handed to the first listener.</summary>
+        public event Action<string> JoinRequested
+        {
+            add { _joinRequested += value; DeliverInvite(); }
+            remove { _joinRequested -= value; }
+        }
         public event Action<CloudConflict> CloudConflictDetected;
 
         bool Ready => State != PlatformState.Uninitialized;
@@ -72,13 +80,15 @@ namespace TerribleTransit.Platform
             string why = "no Steam adapter in this build";
             if (_steam != null)
             {
+                Try(() => _steam.JoinRequested += OnJoinRequested);     // first: the launch invite may come from TryStart
                 try { _steamStarted = _steam.TryStart(out why); }
                 catch (Exception e) { _steamStarted = false; why = e.Message; }
-                if (_steamStarted) Try(() => _steam.JoinRequested += OnJoinRequested);
+                if (!_steamStarted) { Try(() => _steam.JoinRequested -= OnJoinRequested); _heldInvite = null; }
             }
             State = _steamStarted ? PlatformState.Online : PlatformState.Offline;
             Problem = _steamStarted ? "" : why ?? "";
             Flush();
+            DeliverInvite();
             return Result.Ok;
         }
 
@@ -87,7 +97,7 @@ namespace TerribleTransit.Platform
             if (!Ready) return;
             SaveState();
             if (_steamStarted) { Try(() => _steam.JoinRequested -= OnJoinRequested); Try(_steam.Stop); }
-            _steamStarted = false; _presence.Clear();
+            _steamStarted = false; _presence.Clear(); _heldInvite = null;
             State = PlatformState.Uninitialized;
         }
 
@@ -102,7 +112,21 @@ namespace TerribleTransit.Platform
             if (connected) Flush();
         }
 
-        void OnJoinRequested(string ticket) => JoinRequested?.Invoke(ticket);
+        void OnJoinRequested(string ticket)
+        {
+            if (string.IsNullOrEmpty(ticket)) return;
+            _heldInvite = ticket;
+            DeliverInvite();
+        }
+
+        // not during Initialize: whoever joins needs a service that has finished starting
+        void DeliverInvite()
+        {
+            var ticket = _heldInvite;
+            if (ticket == null || _joinRequested == null || State == PlatformState.Initializing) return;
+            _heldInvite = null;
+            _joinRequested(ticket);
+        }
 
         /// <summary>Hand over everything that waited: achievements, presence, queued cloud writes. Safe to call at any time.</summary>
         public void Flush()
