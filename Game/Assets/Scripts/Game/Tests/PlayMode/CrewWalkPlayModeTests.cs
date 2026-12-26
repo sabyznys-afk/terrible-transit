@@ -117,7 +117,9 @@ namespace TerribleTransit.Game.PlayModeTests
         {
             yield return Load();
             float minPitch = 0f, maxPitch = 0f, maxRoll = 0f, maxTilt = 0f;
-            void Watch() { minPitch = Mathf.Min(minPitch, _game.Suspension.Pitch); maxPitch = Mathf.Max(maxPitch, _game.Suspension.Pitch); maxRoll = Mathf.Max(maxRoll, Mathf.Abs(_game.Suspension.Roll)); maxTilt = Mathf.Max(maxTilt, Quaternion.Angle(_game.BusVisual.rotation, _game.Bus.transform.rotation)); }
+            void Watch() { minPitch = Mathf.Min(minPitch, _game.Suspension.Pitch); maxPitch = Mathf.Max(maxPitch, _game.Suspension.Pitch); maxRoll = Mathf.Max(maxRoll, Mathf.Abs(_game.Suspension.Roll)); maxTilt = Mathf.Max(maxTilt, Vector3.Angle(_game.BusVisual.up, _game.Bus.transform.up)); }
+            // the tilt is compared up to up: this coroutine sees the drawn bus one frame behind the driven one, so after a slow frame in a corner
+            // the two differ in heading by several degrees although the body leans by less than three
             _drive.Throttle = 1f; for (float end = Time.time + 6f; Time.time < end;) { Watch(); yield return null; }
             Assert.Less(minPitch, -0.3f, "the tail squats while pulling away");
             _drive.Throttle = 0f; _drive.Steer = 1f; for (float end = Time.time + 3f; Time.time < end;) { Watch(); yield return null; }
