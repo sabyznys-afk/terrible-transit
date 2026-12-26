@@ -69,6 +69,31 @@ namespace TerribleTransit.Game.PlayModeTests
             foreach (var look in PassengerCostume.Looks) StringAssert.Contains("pax.type." + look.Id + " = ", table);
         }
 
+        [UnityTest] public IEnumerator Rhondas_Legs_Step_While_The_Pair_Walk_And_Rest_When_They_Stop()
+        {
+            var pair = _cast.Single(c => c.Id == "ron_and_rhonda");
+            var figure = pair.GetComponent<PassengerFigure>();
+            figure.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var left = pair.transform.Find("Companion/LegsStanding/LegLeft");
+            var right = pair.transform.Find("Companion/LegsStanding/LegRight");
+            Assert.IsNotNull(left, "her left leg is its own piece"); Assert.IsNotNull(right, "her right leg is its own piece");
+
+            figure.Play(PassengerPose.walk, 30f);
+            float swing = 0f;
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime)
+            {
+                yield return null;
+                float l = Mathf.DeltaAngle(0f, left.localEulerAngles.x), r = Mathf.DeltaAngle(0f, right.localEulerAngles.x);
+                swing = Mathf.Max(swing, Mathf.Abs(l));
+                Assert.AreEqual(-l, r, 0.5f, "the legs swing opposite ways");
+            }
+            Assert.Greater(swing, 12f, "her legs move while the pair walk");
+
+            figure.Play(PassengerPose.idle, 30f);
+            yield return null; yield return null;
+            Assert.Less(Quaternion.Angle(Quaternion.identity, left.localRotation), 0.5f, "she stands still when he does");
+        }
+
         [UnityTest] public IEnumerator A_Line_Up_Picture_Is_Saved()
         {
             yield return null;
