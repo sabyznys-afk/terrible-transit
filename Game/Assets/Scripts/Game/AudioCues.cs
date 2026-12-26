@@ -6,7 +6,8 @@ namespace TerribleTransit.Game
     /// <summary>
     /// Turns what a screen already knows (the <see cref="ShiftView"/>) into sound events by watching what changed. The host and every
     /// client run the same detector over the same replicated view, so each machine hears each event once and nothing about sound
-    /// travels over the network. The first view after a start or restart only sets the baseline and makes no sound.
+    /// travels over the network. The first view after a start or restart only sets the baseline and makes no sound;
+    /// on a client that is the first one the host has filled.
     /// </summary>
     public sealed class AudioCues
     {
@@ -19,6 +20,7 @@ namespace TerribleTransit.Game
 
         public void Read(ShiftView v, List<GameSound> into)
         {
+            if (v.AwaitingHost) { _has = false; return; }      // nor is it compared with what an earlier view showed
             int rulings = v.Upheld + v.Overruled;
             bool bump = System.Math.Abs(v.Lurch) > BumpLurch, brake = v.Lurch < -BrakeLurch && v.SpeedKph > BrakeMinKph;
             // a counter that went down means a new shift: start again silently

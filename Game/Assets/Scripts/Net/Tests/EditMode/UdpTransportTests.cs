@@ -93,6 +93,62 @@ namespace TerribleTransit.Net.Tests
             CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4 }, got);
         }
 
+        // a connected pair on a clock the test turns, so that "per second" does not depend on how busy this machine is
+        (UdpTransport Host, UdpTransport Client, Action<int> Run) Clocked()
+        {
+            long now = 0;
+            var h = new UdpTransport(0, null, () => now); var c = new UdpTransport(0, null, () => now); _made.Add(h); _made.Add(c);
+            h.StartHost(TransportConfig.Default); c.Connect(h.LocalPeerId, TransportConfig.Default);
+            PumpUntil(() => h.ConnectedPeerCount == 1 && c.State == TransportState.Running, _made);
+            void Run(int ms)
+            {
+                now += ms;
+                for (int i = 0; i < 3; i++) { c.Poll(); h.Poll(); Thread.Sleep(1); }
+            }
+            return (h, c, Run);
+        }
+
+        static TransportStats Stats(UdpTransport of, ulong peer) { Assert.IsTrue(of.TryGetStats(peer, out var st)); return st; }
+
+        [Test] public void Byte_Rates_Count_What_Goes_Over_The_Wire_Each_Second()
+        {
+            var (h, c, run) = Clocked();
+            ulong host = h.LocalPeerId, client = c.LocalPeerId;
+            var data = new ArraySegment<byte>(new byte[500]);
+            for (int i = 0; i < 30; i++) { Assert.IsTrue(c.Send(host, NetChannel.Unreliable, data).IsOk); run(100); }
+            // ten datagrams of 500 + 8 header bytes a second (one more or less at the edge of the second), and a few bytes of keep-alive
+            Assert.That(Stats(c, host).BytesSentPerSec, Is.InRange(9 * 508, 11 * 508 + 200), "client sends");
+            Assert.That(Stats(h, client).BytesRecvPerSec, Is.InRange(9 * 508, 11 * 508 + 200), "host receives");
+            Assert.That(Stats(h, client).BytesSentPerSec, Is.InRange(1, 200), "the host sends only keep-alive");
+            Assert.That(Stats(c, host).BytesRecvPerSec, Is.InRange(1, 200));
+
+            for (int i = 0; i < 30; i++) run(100);
+            Assert.That(Stats(c, host).BytesSentPerSec, Is.InRange(1, 200), "a quiet link is not still busy");
+        }
+
+        [Test] public void Sent_Bytes_Include_Every_Resend()
+        {
+            var (h, c, run) = Clocked();
+            c.SimulatedLoss = 1f;
+            Assert.IsTrue(c.Send(h.LocalPeerId, NetChannel.ReliableOrdered, new ArraySegment<byte>(new byte[500])).IsOk);
+            for (int i = 0; i < 11; i++) run(100);
+            Assert.Greater(Stats(c, h.LocalPeerId).BytesSentPerSec, 5 * 508, "one message, sent again and again");
+        }
+
+        [Test] public void Loss_Is_Measured_In_The_Direction_It_Happens()
+        {
+            var (h, c, run) = Clocked();
+            ulong host = h.LocalPeerId, client = c.LocalPeerId;
+            Assert.AreEqual(0f, Stats(c, host).LossPercent, "nothing measured yet");
+            c.SimulatedLoss = 0.3f;
+            for (int i = 0; i < 200; i++) run(250);
+            Assert.That(Stats(c, host).LossPercent, Is.InRange(10f, 55f), "three in ten of the client's datagrams are lost");
+            Assert.AreEqual(0f, Stats(h, client).LossPercent, "none of the host's are");
+            c.SimulatedLoss = 0f;
+            for (int i = 0; i < 200; i++) run(250);
+            Assert.AreEqual(0f, Stats(c, host).LossPercent, "the figure follows the link back");
+        }
+
         [Test] public void A_Silent_Peer_Times_Out_And_A_Missing_Host_Fails_The_Connect()
         {
             var cfg = TransportConfig.Default; cfg.IdleTimeoutMs = 600; cfg.ConnectTimeoutMs = 600;

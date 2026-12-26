@@ -291,7 +291,7 @@ namespace TerribleTransit.Game
             SupervisorStation = sim.AddComponent<SupervisorStation>(); SupervisorStation.Init(registry);
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
-            Shift = NewShift(); Shift.VipBoarded += OnVipBoarded; Shift.VipArrived += OnVipArrived; Lurch = 0f; _speed = 0f; View = new ShiftView();
+            Shift = NewShift(); Shift.VipBoarded += OnVipBoarded; Shift.VipArrived += OnVipArrived; Lurch = 0f; _speed = 0f; View = new ShiftView { AwaitingHost = Replica };
             Events = new ShiftEvents(ShiftSeed, _stopDistances, Run != null ? Run.Rules.Spec.HazardIntensity : -1f); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
             NewShiftSystems();
             NewRoam();
@@ -454,6 +454,7 @@ namespace TerribleTransit.Game
             _input.Adapter.LocalPlayer = me;
             Bus.GetComponent<DriverHudPresenter>().LocalPlayer = me;
             if (link.IsHost) { TakeStationFor(me, StationId.Driver); return; }
+            View.AwaitingHost = true;          // nothing of this shift has been heard yet
             DrawOnly();
         }
 
@@ -1208,9 +1209,12 @@ namespace TerribleTransit.Game
             TickEmote(Time.deltaTime);
             TickNetLooks(Time.deltaTime);
             Crowd.Inspect(FirstPerson ? Camera : null, _loc.T);
-            if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
-            _roofLost = View.RoofLost;
-            if (Replica) { ShowRoadEventsFromView(); ShowBagKnocksFromView(); }
+            if (!View.AwaitingHost)      // a client's zeros are not where the counting starts
+            {
+                if (_roofLost >= 0 && View.RoofLost > _roofLost) { Notice = _loc.T("hud.bag_lost"); _noticeFor = NoticeSeconds; }
+                _roofLost = View.RoofLost;
+                if (Replica) { ShowRoadEventsFromView(); ShowBagKnocksFromView(); }
+            }
             Audio.Paused = Menu != null && Menu.Open;
             Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
             ShowLuggage();

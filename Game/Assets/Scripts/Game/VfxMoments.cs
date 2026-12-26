@@ -33,6 +33,7 @@ namespace TerribleTransit.Game
         public IReadOnlyList<string> Read(ShiftView v, int bagsAirborne)
         {
             _now.Clear();
+            if (v.AwaitingHost) { _primed = false; return _now; }
             bool flat = v.Tyres <= 0f, jammed = v.Door == DoorState.Jammed, dark = (v.Broken & (1 << (int)TerribleTransit.Sim.BusSystem.Lights)) != 0;
             if (_primed)
             {
