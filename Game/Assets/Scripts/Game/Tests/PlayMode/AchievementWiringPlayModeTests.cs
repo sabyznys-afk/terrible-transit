@@ -5,6 +5,7 @@ using NUnit.Framework;
 using TerribleTransit.Contracts;
 using TerribleTransit.Crew;
 using TerribleTransit.Stations;
+using TerribleTransit.Recovery;
 using TerribleTransit.Save;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -130,14 +131,7 @@ namespace TerribleTransit.Game.PlayModeTests
             int fired = 0; _game.Achievements.Unlocked += d => { if (d.Id == "vip_first") fired++; };
             _game.SpawnBus(new Idle()); _game.WalkControls = () => default(CrewInput);
             yield return new WaitForSeconds(0.2f);
-            // the shift itself boards and drops the passengers; the bus is only put at the VIP's stop and then at the end of the line,
-            // so it has room for them however many were waiting earlier
-            var shift = _game.Shift; int at = -1;
-            foreach (var p in _game.View.Passengers) if (p.Id == shift.VipId) at = p.Stop;
-            Assert.GreaterOrEqual(at, 0, "the VIP waits at a stop");
-            foreach (int stop in new[] { at, _game.Stops.Count - 1 })
-                for (int i = 0; i < 2000; i++) shift.Tick(0.02f, shift.StopDistance(stop), 0f, null);
-            Assert.AreEqual(1, shift.VipsDelivered, "the VIP reached the end of the line");
+            DeliverVip();
             _game.Shift.EndShift();
             yield return new WaitForSeconds(0.2f);
             Assert.IsTrue(_game.Achievements.IsUnlocked("vip_first"));
@@ -145,6 +139,50 @@ namespace TerribleTransit.Game.PlayModeTests
 
             _game.LoadCompany();
             Assert.IsTrue(_game.Achievements.IsUnlocked("vip_first"), "the unlock is in the save");
+        }
+
+        const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+
+        object Call(string method, params object[] args) => typeof(DemoGame).GetMethod(method, Private).Invoke(_game, args);
+
+        // a former client that takes a lost shift over never counted the legs already driven: the checkpoint carries them
+        [UnityTest] public IEnumerator A_Resumed_Shift_Counts_The_Vips_Of_The_Legs_Before_The_Host_Was_Lost()
+        {
+            yield return LoadGame();
+            _game.SpawnBus(new Idle()); _game.WalkControls = () => default(CrewInput);
+            yield return new WaitForSeconds(0.2f);
+            var checkpoint = (ShiftCheckpoint)Call("CaptureCheckpoint");
+            checkpoint.EarlierVips = 1;
+            Call("Prepare", checkpoint);
+            typeof(DemoGame).GetField("_resumeAlone", Private).SetValue(_game, true);
+            _game.SpawnBus(new Idle());
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsFalse(_game.ResumePending, "the checkpoint was applied");
+            _game.Shift.EndShift();
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsTrue(_game.Achievements.IsUnlocked("vip_first"));
+        }
+
+        [UnityTest] public IEnumerator A_Vip_Delivered_In_A_Failed_Level_Unlocks_At_Once()
+        {
+            yield return LoadGame();
+            _game.SpawnBus(new Idle()); _game.WalkControls = () => default(CrewInput);
+            yield return new WaitForSeconds(0.2f);
+            DeliverVip();
+            Call("TrackFailedShift");
+            Assert.IsTrue(_game.Achievements.IsUnlocked("vip_first"));
+        }
+
+        // the shift itself boards and drops the passengers; the bus is only put at the VIP's stop and then at the end of the line,
+        // so it has room for them however many were waiting earlier
+        void DeliverVip()
+        {
+            var shift = _game.Shift; int at = -1;
+            foreach (var p in _game.View.Passengers) if (p.Id == shift.VipId) at = p.Stop;
+            Assert.GreaterOrEqual(at, 0, "the VIP waits at a stop");
+            foreach (int stop in new[] { at, _game.Stops.Count - 1 })
+                for (int i = 0; i < 2000; i++) shift.Tick(0.02f, shift.StopDistance(stop), 0f, null);
+            Assert.AreEqual(1, shift.VipsDelivered, "the VIP reached the end of the line");
         }
 
         [UnityTest] public IEnumerator A_Blown_Fuse_Shows_Its_Effect_Only_When_Asked_For()

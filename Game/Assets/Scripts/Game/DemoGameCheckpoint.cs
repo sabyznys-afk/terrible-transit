@@ -142,6 +142,7 @@ namespace TerribleTransit.Game
             if (!Shift.Restore(c)) { Announce("hud.resume_failed"); return; }
             _shiftId = c.ShiftId;                             // the reward is booked once, under the shift's own id
             _earlierVips = c.EarlierVips; _earlierStowed = c.EarlierStowed; Bags.Restow(c.StowedBags);
+            TrackVips(c.EarlierVips);                         // a former client never counted the legs already driven
             _bonus.Add("resume", c.ChaosBonus);
             if (_sender != null) _sender.Sequence = c.Sequence;
             Bus.Controller.Bus.ResumeAt(c.RouteDistanceM, c.X, c.Z, c.YawDegrees);

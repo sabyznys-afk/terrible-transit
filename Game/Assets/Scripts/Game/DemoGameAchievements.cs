@@ -84,6 +84,13 @@ namespace TerribleTransit.Game
         // VIPs delivered and upgrades bought are the player's own actions, so they count without the switch (DR-0018)
         void TrackVips(int delivered) { if (Achievements != null && _careerUnreadable == null) _career.Vip(delivered); }
 
+        // a passed shift reports the VIP total with its other facts; a failed level never gets there, so it reports it alone
+        void ReportVipFacts()
+        {
+            if (Achievements == null || _achievementsUnreadable || _careerUnreadable != null) return;
+            Achievements.Consume(new FactBatch().Set(FactId.VipDelivered, _career.Vips));
+        }
+
         /// <summary>The passengers this shift or leg has delivered, before it is put away.</summary>
         void TrackDelivered()
         {
@@ -102,7 +109,7 @@ namespace TerribleTransit.Game
         void TrackAssist(PlayerId helper, PlayerId helped) { if (Tracking && helper == Me && !helped.IsNone && helped != Me) _career.Assisted(); }
 
         /// <summary>A failed level or contract: it ends the streak; what was earned and delivered still counts.</summary>
-        void TrackFailedShift() { TrackDelivered(); if (Tracking) _career.Shift(0, ShiftCash); }
+        void TrackFailedShift() { TrackDelivered(); ReportVipFacts(); if (Tracking) _career.Shift(0, ShiftCash); }
 
         /// <summary>A client came back to its seat after the link was lost; <paramref name="midShift"/>: into a running shift.</summary>
         public void NoteRejoined(bool midShift)
@@ -194,7 +201,7 @@ namespace TerribleTransit.Game
             if (Achievements == null || _achievementsUnreadable) return;
             bool level = r.Kind != ReceiptKind.Shift;
             TrackVips(r.Vips);
-            if (level && !r.Passed) { if (Tracking) _career.Shift(0, r.Cash); return; }
+            if (level && !r.Passed) { ReportVipFacts(); if (Tracking) _career.Shift(0, r.Cash); return; }
             if (_shiftsCompleted < 1000000) _shiftsCompleted++;
             var b = CompanyFacts(r.Stars, r.Delivered, r.Lost, r.Cash, r.Missed == 0, r.Crew, r.Kind == ReceiptKind.Level);
             if (_careerUnreadable == null) b.Set(FactId.VipDelivered, _career.Vips);
