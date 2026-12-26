@@ -46,6 +46,7 @@ namespace TerribleTransit.Multiplayer.Tests
                 rig.Run(8);
                 Assert.IsNull(rig.Conservation(Riders), "trial " + trial);
                 Assert.AreEqual(Riders - rig.Shift.Boardings.CountIn(TerribleTransit.Passengers.Berth.Alighted), rig.Host.View.Passengers.Count, "trial " + trial);   // some get off angry
+                rig.Flush();      // a rider may have walked out on the very last tick: compare against one snapshot of this instant, as Healthy() does
                 foreach (var c in rig.Live)
                 {
                     if (c.Wire == null) continue;      // refused (the seats of the dropped were still held)
