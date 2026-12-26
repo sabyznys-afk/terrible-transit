@@ -48,7 +48,7 @@ namespace TerribleTransit.Game
 
         static string NumberOf(StationId? station) => station.HasValue ? (System.Array.IndexOf(ShiftHud.Order, station.Value) + 1).ToString() : "-";
 
-        public void Tick(float dt, ShiftView view, Transform bus, PlayerId me, bool hideMine, Camera camera)
+        public void Tick(float dt, ShiftView view, Transform bus, PlayerId me, bool hideMine, Camera camera, float? eyesYaw = null)
         {
             foreach (var s in view.Crew)
             {
@@ -65,10 +65,11 @@ namespace TerribleTransit.Game
                 if (b.Tag.gameObject.activeSelf == ownEyes) b.Tag.gameObject.SetActive(!ownEyes);
                 b.Rig.HeadHidden = ownEyes;
                 bool wheel = station == StationId.Driver && !s.Moving;
-                b.Figure.transform.localPosition = !ownEyes ? Vector3.zero
-                    : wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack);
                 if (s.Moving) b.Figure.Stride(Mathf.Clamp(b.Travel.magnitude, _world.Tuning.WalkSpeed * 0.35f, _world.Tuning.WalkSpeed * 1.5f));
-                Face(b, s, ownEyes, dt);
+                Face(b, s, ownEyes, wheel, eyesYaw, dt);
+                // behind the eyes, along the way the body faces
+                b.Figure.transform.localPosition = !ownEyes ? Vector3.zero : b.Figure.transform.localRotation
+                    * (wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack));
                 b.Rig.LeftGrip = wheel ? LeftGrip : null; b.Rig.RightGrip = wheel ? RightGrip : null;
                 if (camera != null) b.Tag.transform.rotation = camera.transform.rotation;
             }
@@ -114,17 +115,24 @@ namespace TerribleTransit.Game
             b.Root.localRotation = Quaternion.Slerp(b.Root.localRotation, Quaternion.Euler(0f, s.Yaw, 0f), 1f - Mathf.Exp(-12f * dt));
         }
 
-        /// <summary>There is one walk clip and it goes forward, so a body that others see turns to the way it travels when that is not the
-        /// way the player looks. Your own body in first person never does: it has to stay under the eyes.</summary>
-        static void Face(Body b, in CrewSight s, bool ownEyes, float dt)
+        /// <summary>Which way the drawn body faces. At the wheel it faces the road. Your own body in first person faces where you look, so it
+        /// stays under the eyes even walking backwards. There is one walk clip and it goes forward, so a body that others see turns to the way
+        /// it travels when that is far from the way the player is heading.</summary>
+        static void Face(Body b, in CrewSight s, bool ownEyes, bool wheel, float? eyesYaw, float dt)
         {
-            float want = 0f;
-            if (!ownEyes && s.Moving && b.Travel.sqrMagnitude > 0.09f)
+            float root = b.Root.localEulerAngles.y;
+            if (wheel) b.Turn = Mathf.DeltaAngle(root, 0f);
+            else if (ownEyes) b.Turn = Mathf.DeltaAngle(root, eyesYaw ?? s.Yaw);
+            else
             {
-                float off = Mathf.DeltaAngle(s.Yaw, Mathf.Atan2(b.Travel.x, b.Travel.z) * Mathf.Rad2Deg);
-                if (Mathf.Abs(off) > 45f) want = off;
+                float want = 0f;
+                if (s.Moving && b.Travel.sqrMagnitude > 0.09f)
+                {
+                    float off = Mathf.DeltaAngle(s.Yaw, Mathf.Atan2(b.Travel.x, b.Travel.z) * Mathf.Rad2Deg);
+                    if (Mathf.Abs(off) > 45f) want = off;
+                }
+                b.Turn = Mathf.LerpAngle(b.Turn, want, 1f - Mathf.Exp(-12f * dt));
             }
-            b.Turn = ownEyes ? 0f : Mathf.LerpAngle(b.Turn, want, 1f - Mathf.Exp(-12f * dt));
             b.Figure.transform.localRotation = Quaternion.Euler(0f, b.Turn, 0f);
         }
 

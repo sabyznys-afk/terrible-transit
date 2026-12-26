@@ -1204,7 +1204,7 @@ namespace TerribleTransit.Game
             if (Replica) { Crowd.InTheWay(_inMyWay); _own.Apply(Time.deltaTime, LocalWalk(), View.Crew, SeenDoors, _inMyWay); }
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
             Figures.LeftGrip = BusVisual.TransformPoint(_hands.Grip(0)); Figures.RightGrip = BusVisual.TransformPoint(_hands.Grip(1));
-            Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera);
+            Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera, _lookYaw);
             ApplyWornCosmetics();
             TickEmote(Time.deltaTime);
             TickNetLooks(Time.deltaTime);

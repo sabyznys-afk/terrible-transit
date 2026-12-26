@@ -87,6 +87,40 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return null;
         }
 
+        // bus-local heading of the drawn body
+        float Heading(CrewFigures.Body b) => Mathf.DeltaAngle(0f, (Quaternion.Inverse(_bus.rotation) * b.Figure.transform.rotation).eulerAngles.y);
+
+        [UnityTest] public IEnumerator Your_Own_Body_Faces_Where_You_Look_When_You_Walk_Backwards()
+        {
+            var previous = SceneManager.GetActiveScene(); SceneManager.SetActiveScene(_scene);
+            for (int i = 0; i < 40; i++)
+            {
+                _view.Crew.Clear();
+                _view.Crew.Add(new CrewSight { Player = 3, X = 0f, Z = -Speed * Dt * i, Yaw = 180f, Moving = true });      // S: moving aft
+                _figures.Tick(Dt, _view, _bus, new PlayerId(3), true, null, 0f);                                             // still looking forward
+            }
+            SceneManager.SetActiveScene(previous);
+            var b = Of(3);
+            Assert.AreEqual(0f, Heading(b), 2f, "the body looks where you look, not where the feet go");
+            Assert.Less(_bus.InverseTransformPoint(b.Figure.transform.position).z, _bus.InverseTransformPoint(b.Root.position).z, "and stays behind the eyes");
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator A_Driver_Sits_Facing_The_Road_However_They_Walked_To_The_Seat()
+        {
+            var previous = SceneManager.GetActiveScene(); SceneManager.SetActiveScene(_scene);
+            _view.Operators[(int)StationId.Driver] = 3;
+            for (int i = 0; i < 40; i++)
+            {
+                _view.Crew.Clear();
+                _view.Crew.Add(new CrewSight { Player = 3, X = 0f, Z = 0f, Yaw = 90f, Moving = false });      // the last step went sideways
+                _figures.Tick(Dt, _view, _bus, new PlayerId(99), false, null);
+            }
+            SceneManager.SetActiveScene(previous);
+            Assert.AreEqual(0f, Heading(Of(3)), 2f);
+            yield return null;
+        }
+
         /// <summary>Where the hand is DRAWN: the middle of the skin that hangs on the hand bone and its fingers. The pose shapes move
         /// the skin away from the skeleton, so the bone alone says nothing about what the player sees.</summary>
         static Vector3 DrawnHand(CrewFigures.Body b, HumanBodyBones which, Mesh bake)

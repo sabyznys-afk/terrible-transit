@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace TerribleTransit.WN.Editor
 {
-    /// <summary>The one capsule each character prefab carries. A trigger: characters are moved by code, so it is there to be found,
-    /// not to push the bus or the ragdoll (which adds its own bone colliders at runtime).</summary>
+    /// <summary>The one capsule each character prefab carries (the asset criteria ask for it). A trigger: characters are moved by code. The
+    /// demo spawns figures as picture only and removes it (RouteScenery.Spawn); the ragdoll adds its own bone colliders.</summary>
     public static class CharacterColliders
     {
         const float CrewHeight = 1.8f, CrewRadius = 0.3f, PassengerRadius = 0.28f;
