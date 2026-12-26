@@ -11,17 +11,24 @@ namespace TerribleTransit.Net
     /// A real network transport over UDP for LAN and development play: connection handshake, the four delivery classes,
     /// retransmission, keep-alive and timeouts. No encryption and no NAT traversal; the shipping transport is Steam (A01).
     /// A peer id of the host is its address: <see cref="Address"/>. Everything happens on the thread that calls Poll().
+    /// Statistics: the byte rates are the datagrams of the last full second (this protocol's headers, resends, acks and
+    /// keep-alive included; UDP/IP headers not), 0 during the first. LossPercent is the share of our keep-alive pings the peer
+    /// did not get, over the last 40 (ten seconds): a sample of the outgoing direction only, 0 until 20 can be judged.
     /// </summary>
     public sealed class UdpTransport : ITransportAdapter, IPeerIdentity
     {
         const byte Magic0 = 0x54, Magic1 = 0x54;
         enum Kind : byte { Connect = 1, Accept = 2, Reject = 3, Data = 4, Ack = 5, Ping = 6, Pong = 7, Bye = 8 }
         const int ProtocolVersion = 1, ResendFloorMs = 60, PingEveryMs = 250, ConnectRetryMs = 200, MaxUnacked = 4096, MaxReorder = 4096;
+        const int RateWindowMs = 1000, LossWindowPings = 40, LossMinPings = 20;
 
         sealed class Pending { public byte[] Packet; public long SentAt; }
         sealed class Peer
         {
-            public ulong Id; public IPEndPoint End; public long LastHeard, LastPing; public float Rtt = 50f; public int Retransmits, Sent, Received;
+            public ulong Id; public IPEndPoint End; public long LastHeard, LastPing; public float Rtt = 50f; public int Retransmits;
+            public long RateFrom, SentBytes, RecvBytes; public int SentPerSec, RecvPerSec;
+            public uint PingsSent, PingsHeard; public float Loss;
+            public readonly Queue<(uint Sent, uint Heard)> Echoes = new Queue<(uint Sent, uint Heard)>();    // what the peer said it had of our pings
             public readonly uint[] SendSeq = new uint[4];
             public readonly Dictionary<uint, Pending>[] Unacked = { new Dictionary<uint, Pending>(), new Dictionary<uint, Pending>() };
             public uint NextOrdered = 1; public readonly Dictionary<uint, byte[]> Early = new Dictionary<uint, byte[]>();
@@ -134,7 +141,7 @@ namespace TerribleTransit.Net
                 if (p.Unacked[c].Count >= MaxUnacked) return Result.Fail(ErrorCode.InvalidState, "send queue full");
                 p.Unacked[c][seq] = new Pending { Packet = packet, SentAt = _clock() };
             }
-            Raw(p.End, packet); p.Sent += packet.Length;
+            Raw(p.End, packet);
             return Result.Ok;
         }
 
@@ -155,6 +162,7 @@ namespace TerribleTransit.Net
             stats = default;
             if (!_peers.TryGetValue(peerId, out var p)) return false;
             stats.RttMs = p.Rtt; stats.Retransmits = p.Retransmits; stats.QueuedBytes = p.Unacked[0].Count + p.Unacked[1].Count;
+            stats.BytesSentPerSec = p.SentPerSec; stats.BytesRecvPerSec = p.RecvPerSec; stats.LossPercent = p.Loss;
             return true;
         }
 
@@ -195,7 +203,7 @@ namespace TerribleTransit.Net
                 if (peer == null)
                 {
                     if (_peers.Count >= _config.MaxPeers) { Write(from, Kind.Reject, new byte[0]); return; }
-                    peer = new Peer { Id = _nextClientId++, End = from, LastHeard = _clock() };
+                    peer = new Peer { Id = _nextClientId++, End = from, LastHeard = _clock(), RateFrom = _clock() };
                     _peers[peer.Id] = peer;
                     ulong id = peer.Id; _events.Enqueue(() => PeerConnected?.Invoke(id));
                 }
@@ -210,16 +218,19 @@ namespace TerribleTransit.Net
                 if (kind == Kind.Reject) { Close(); _events.Enqueue(() => PeerDisconnected?.Invoke(host, DisconnectReason.Kicked)); return; }
                 if (body.Length != 8) return;
                 LocalPeerId = Get(body, 0) | ((ulong)Get(body, 4) << 32); State = TransportState.Running;
-                _peers[host] = new Peer { Id = host, End = from, LastHeard = _clock() };
+                _peers[host] = new Peer { Id = host, End = from, LastHeard = _clock(), RateFrom = _clock() };
                 _events.Enqueue(() => PeerConnected?.Invoke(host));
                 return;
             }
             if (peer == null) return;                        // strangers are ignored
-            peer.LastHeard = _clock(); peer.Received += body.Length + 3;
+            peer.LastHeard = _clock(); peer.RecvBytes += body.Length + 3;
             switch (kind)
             {
-                case Kind.Ping: Write(from, Kind.Pong, body); break;
-                case Kind.Pong: if (body.Length == 4) peer.Rtt = peer.Rtt * 0.8f + Math.Max(0, (int)((uint)_clock() - Get(body, 0))) * 0.2f; break;
+                case Kind.Ping: OnPing(peer, body); break;
+                case Kind.Pong:
+                    if (body.Length == 4 || body.Length == 12) peer.Rtt = peer.Rtt * 0.8f + Math.Max(0, (int)((uint)_clock() - Get(body, 0))) * 0.2f;
+                    if (body.Length == 12) OnEcho(peer, Get(body, 4), Get(body, 8));
+                    break;
                 case Kind.Ack: if (body.Length == 5 && body[0] < 2) peer.Unacked[body[0]].Remove(Get(body, 1)); break;
                 case Kind.Bye:
                     var why = body.Length == 1 ? (DisconnectReason)body[0] : DisconnectReason.Remote;
@@ -227,6 +238,28 @@ namespace TerribleTransit.Net
                     Drop(peer, why); break;
                 case Kind.Data: OnData(peer, body); break;
             }
+        }
+
+        // a ping is the sender's clock and its number; the answer adds how many of them have arrived here
+        void OnPing(Peer p, byte[] body)
+        {
+            if (body.Length != 8) { Write(p.End, Kind.Pong, body); return; }
+            var pong = new byte[12]; Buffer.BlockCopy(body, 0, pong, 0, 8); Put(pong, 8, ++p.PingsHeard);
+            Write(p.End, Kind.Pong, pong);
+        }
+
+        // both counts only grow, so an answer lost on its way back costs nothing: the next one carries the totals
+        static void OnEcho(Peer p, uint sent, uint heard)
+        {
+            if (sent > p.PingsSent) return;
+            uint newest = 0;
+            foreach (var e in p.Echoes) newest = e.Sent;
+            if (p.Echoes.Count > 0 && sent <= newest) return;          // overtaken on the way
+            p.Echoes.Enqueue((sent, heard));
+            while (p.Echoes.Count > 1 && sent - p.Echoes.Peek().Sent > LossWindowPings) p.Echoes.Dequeue();
+            var first = p.Echoes.Peek();
+            long asked = sent - first.Sent, arrived = (long)heard - first.Heard;
+            if (asked >= LossMinPings) p.Loss = Math.Min(100f, Math.Max(0f, 100f * (asked - arrived) / asked));
         }
 
         void OnData(Peer p, byte[] body)
@@ -285,7 +318,13 @@ namespace TerribleTransit.Net
             foreach (var p in new List<Peer>(_peers.Values))
             {
                 if (now - p.LastHeard > _config.IdleTimeoutMs) { Drop(p, DisconnectReason.Timeout); if (_socket == null) return; continue; }
-                if (now - p.LastPing >= PingEveryMs) { p.LastPing = now; var stamp = new byte[4]; Put(stamp, 0, (uint)now); Write(p.End, Kind.Ping, stamp); }
+                long span = now - p.RateFrom;
+                if (span >= RateWindowMs)
+                {
+                    p.SentPerSec = (int)(p.SentBytes * 1000 / span); p.RecvPerSec = (int)(p.RecvBytes * 1000 / span);
+                    p.SentBytes = p.RecvBytes = 0; p.RateFrom = now;
+                }
+                if (now - p.LastPing >= PingEveryMs) { p.LastPing = now; var ping = new byte[8]; Put(ping, 0, (uint)now); Put(ping, 4, ++p.PingsSent); Write(p.End, Kind.Ping, ping); }
                 long wait = Math.Max(ResendFloorMs, (long)(p.Rtt * 1.5f));
                 foreach (var queue in p.Unacked)
                     foreach (var pending in queue.Values)
@@ -306,6 +345,8 @@ namespace TerribleTransit.Net
         void Raw(IPEndPoint to, byte[] packet)
         {
             if (_socket == null) return;
+            var peer = PeerAt(to);
+            if (peer != null) peer.SentBytes += packet.Length;       // counted whether or not the network then loses it
             if (SimulatedLoss > 0f && _loss.NextFloat() < SimulatedLoss) return;
             if (!_closing && (SimulatedDelayMs > 0 || SimulatedJitterMs > 0))
             {
