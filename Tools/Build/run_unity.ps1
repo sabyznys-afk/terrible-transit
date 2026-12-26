@@ -1,6 +1,7 @@
-param([ValidateSet('compile','editmode','playmode','build','execute','bake-routes')][string]$Mode = 'compile', [string]$Project = "$PSScriptRoot\..\..\Game", [string]$UnityExe = $env:UNITY_EXE,
+param([ValidateSet('compile','editmode','playmode','build','demo','execute','bake-routes')][string]$Mode = 'compile', [string]$Project = "$PSScriptRoot\..\..\Game", [string]$UnityExe = $env:UNITY_EXE,
       [string]$ExecuteMethod = '')
 # editmode/playmode: exit 6 when the results XML is missing or no test passed (needs python on PATH: Tools/Validation/check_test_results.py).
+# build/demo: the player goes to Game/Build and Game/Build/Demo; exit 6 when the exe is not there afterwards.
 # execute: runs -ExecuteMethod <Namespace.Class.Method> headless. bake-routes (K01): runs RouteTool.BakeSamples and checks that 3 baked sample chunks were (re)written.
 # UNITY_EXE must be set on the runner (path to Unity.exe). No licence data is stored in the repo.
 # Unity.exe is a GUI-subsystem program: calling it with & returns immediately, so we use Start-Process and wait on the process to get the real exit code.
@@ -22,6 +23,7 @@ switch ($Mode) {
   'execute'  { if (-not $ExecuteMethod) { Write-Error '-ExecuteMethod is required for -Mode execute'; exit 3 }; $args = $common + @('-nographics', '-quit', '-executeMethod', $ExecuteMethod) }
   'bake-routes' { $args = $common + @('-nographics', '-quit', '-executeMethod', 'TerribleTransit.Routes.Editor.RouteTool.BakeSamples') }
   'build'    { $args = $common + @('-nographics', '-quit', '-executeMethod', 'TerribleTransit.Build.BuildScript.BuildWindows64') }
+  'demo'     { $args = $common + @('-nographics', '-quit', '-executeMethod', 'TerribleTransit.Build.BuildScript.BuildWindows64Demo') }
 }
 # Not -Wait: that also waits for every descendant, and Unity leaves build servers behind (dotnet.exe), which hung the script.
 $started = Get-Date
@@ -45,5 +47,9 @@ if ($results) {
     $checked = $LASTEXITCODE -eq 0
   } else { Write-Host 'python not found: the test results cannot be checked' }
   if (-not $checked -and $code -eq 0) { $code = 6 }
+}
+if ($Mode -in 'build', 'demo') {
+  $built = Join-Path $projectFull $(if ($Mode -eq 'demo') { 'Build\Demo\TerribleTransit.exe' } else { 'Build\TerribleTransit.exe' })
+  if (-not (Test-Path $built)) { Write-Host "No player at $built"; if ($code -eq 0) { $code = 6 } }
 }
 exit $code

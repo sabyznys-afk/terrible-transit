@@ -74,5 +74,6 @@ for n, a in (("asset-licence-selftest", ["check_asset_licence_log.py", "--self-t
              ("crew-rig-selftest", ["check_crew_rig.py", "--self-test"]), ("crew-rig", ["check_crew_rig.py"])):  # J13 (the real soak log needs a player run), J07/J08
     run(n, [sys.executable, str(V/a[0])] + a[1:])
 run("test-results-selftest", [sys.executable, str(V/"check_test_results.py"), "--self-test"])  # J01 (run_unity.ps1 uses it)
+run("player-smoke-selftest", [sys.executable, str(V/"player_smoke.py"), "--self-test"])  # J01 (the real smoke needs a built player)
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")
 sys.exit(0 if all(ok is not False for _, ok, _ in res) else 1)

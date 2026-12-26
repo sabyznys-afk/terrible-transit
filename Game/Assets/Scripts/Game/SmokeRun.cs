@@ -14,7 +14,8 @@ using Screen = TerribleTransit.UI.Screen;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// -ttSmoke &lt;folder&gt; in the built game (muted, like every -tt run): goes through the real menu to level 15, drives, leaves the
+    /// -ttSmoke &lt;folder&gt; in the built game (muted, like every -tt run): goes through the real menu to level 15 (the demo: its last
+    /// level), drives, leaves the
     /// route, runs into a building, backs out, returns to the road and pauses, pressing the same keys a player presses
     /// (<see cref="GameKeys"/>). Writes numbered pictures with the UI and smoke.json into the folder and quits with 0 only if every
     /// step worked and nothing logged an error. Its company is kept inside the folder; the player's save is not touched.
@@ -72,6 +73,8 @@ namespace TerribleTransit.Game
         {
             while (Game.Menu == null || Game.Bus == null) yield return null;
             var menu = Game.Menu;
+            // the demo has fewer levels than Level: it takes its last one
+            int level = Math.Min(Level, Game.LevelCount);
 
             _step = "title";
             if (menu.Flow.Current != Screen.Title) menu.Flow.ShowFromSession(Screen.Title);
@@ -84,14 +87,14 @@ namespace TerribleTransit.Game
             for (int i = 0; i < 12 && menu.Flow.Navigator.FocusedId != "levels" && menu.Flow.Navigator.FocusedId != "solo"; i++) yield return Tap(KeyCode.DownArrow);
             yield return Tap(KeyCode.Return);
             if (!Check(menu.Flow.Current == Screen.Levels, "the Levels row did not open the level page")) yield break;
-            for (int i = 0; i < 30 && menu.Flow.Navigator.FocusedId != "level." + Level; i++) yield return Tap(KeyCode.DownArrow);
-            if (!Check(menu.Flow.Navigator.FocusedId == "level." + Level, "level " + Level + " cannot be reached")) yield break;
+            for (int i = 0; i < 30 && menu.Flow.Navigator.FocusedId != "level." + level; i++) yield return Tap(KeyCode.DownArrow);
+            if (!Check(menu.Flow.Navigator.FocusedId == "level." + level, "level " + level + " cannot be reached")) yield break;
             yield return Picture("level_select");
 
             _step = "driver seat";
             yield return Tap(KeyCode.Return);
             yield return new WaitForSecondsRealtime(2f);
-            if (!Check(!menu.Open && !Game.InDepot && Game.Run != null && Game.Run.Rules.Spec.Number == Level, "level " + Level + " did not start")) yield break;
+            if (!Check(!menu.Open && !Game.InDepot && Game.Run != null && Game.Run.Rules.Spec.Number == level, "level " + level + " did not start")) yield break;
             if (!Check(Game.Station == StationId.Driver && Game.Roaming, "not in the driver's seat of a free-driving bus")) yield break;
             yield return Picture("driver_seat");
 
