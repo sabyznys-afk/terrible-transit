@@ -16,9 +16,15 @@ namespace TerribleTransit.Platform.Tests
         public readonly List<string> Timeline = new List<string>();
         public readonly InMemoryCloudBackend Cloud = new InMemoryCloudBackend();
         public int Stores, Callbacks;
+        public string InviteDuringStart;
 
         void Guard() { if (ThrowOnEverything) throw new InvalidOperationException("adapter broke"); }
-        public bool TryStart(out string why) { Guard(); why = Running ? "" : "Steam is not running"; return Running; }
+        public bool TryStart(out string why)
+        {
+            Guard(); why = Running ? "" : "Steam is not running";
+            if (InviteDuringStart != null) Invite(InviteDuringStart);    // a launch from an invite: the adapter knows at once
+            return Running;
+        }
         public void Stop() { }
         public void RunCallbacks() { Guard(); Callbacks++; }
         public bool Connected { get { Guard(); return Running && Connected_; } }
@@ -150,6 +156,55 @@ namespace TerribleTransit.Platform.Tests
             Assert.AreEqual(42UL, p.LocalUser.Value);
             Assert.AreEqual("Tester", p.LocalUserName);
             Assert.AreEqual("steam:42", p.CreateJoinTicket().Value);
+        }
+
+        // ------------------------------------------------------------ a cold-start invite arrives before anyone listens
+
+        [Test] public void An_invite_accepted_before_anyone_listens_waits_for_the_first_listener()
+        {
+            var steam = new FakeSteam { InviteDuringStart = "cold" };
+            var p = Started(null, steam);
+            var first = new List<string>(); var second = new List<string>();
+            p.JoinRequested += first.Add;
+            p.JoinRequested += second.Add;
+            CollectionAssert.AreEqual(new[] { "cold" }, first);
+            Assert.IsEmpty(second, "an invite is handed over once");
+        }
+
+        [Test] public void Only_the_latest_unheard_invite_is_kept()
+        {
+            var steam = new FakeSteam();
+            var p = Started(null, steam);
+            steam.Invite("old"); steam.Invite("new"); steam.Invite("");
+            var got = new List<string>();
+            p.JoinRequested += got.Add;
+            CollectionAssert.AreEqual(new[] { "new" }, got);
+        }
+
+        [Test] public void A_listener_from_before_the_start_hears_the_launch_invite_once_the_service_is_online()
+        {
+            var p = new PlatformService(null, new FakeSteam { InviteDuringStart = "cold" });
+            var got = new List<string>(); var state = PlatformState.Uninitialized;
+            p.JoinRequested += t => { got.Add(t); state = p.State; };
+            p.Initialize();
+            CollectionAssert.AreEqual(new[] { "cold" }, got);
+            Assert.AreEqual(PlatformState.Online, state, "joining needs a started service");
+        }
+
+        [Test] public void An_unheard_invite_is_dropped_at_shutdown()
+        {
+            var steam = new FakeSteam();
+            var p = Started(null, steam);
+            steam.Invite("stale"); p.Shutdown();
+            string got = null; p.JoinRequested += t => got = t;
+            Assert.IsNull(got);
+        }
+
+        [Test] public void A_start_that_fails_leaves_no_invite_behind()
+        {
+            var p = Started(null, new FakeSteam { Running = false, InviteDuringStart = "cold" });
+            string got = null; p.JoinRequested += t => got = t;
+            Assert.IsNull(got);
         }
 
         // ------------------------------------------------------------ cloud: never a silent overwrite
