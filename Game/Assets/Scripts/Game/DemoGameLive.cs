@@ -265,6 +265,7 @@ namespace TerribleTransit.Game
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || next == null) return null;
             var bought = Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
             if (!bought.IsOk) return bought.Detail == "locked" ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : _loc.T("garage.insufficient");
+            ReportPurchaseFacts();
             SaveCompany();
             Shift?.Equip(Shop);
             return null;

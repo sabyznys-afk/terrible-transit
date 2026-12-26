@@ -81,18 +81,28 @@ namespace TerribleTransit.Game
                 if ((_stationSeconds[(int)id] += dt) >= StationUseSeconds) _career.StationUsed(id.ToString());
         }
 
+        // VIPs delivered and upgrades bought are the player's own actions, so they count without the switch (DR-0018)
+        void TrackVips(int delivered) { if (Achievements != null && _careerUnreadable == null) _career.Vip(delivered); }
+
         /// <summary>The passengers this shift or leg has delivered, before it is put away.</summary>
         void TrackDelivered()
         {
+            TrackVips(Shift.VipsDelivered);
             if (!Tracking) return;
             foreach (var type in Shift.DeliveredTypes) _career.PassengerDelivered(type);
-            _career.Vip(Shift.VipsDelivered);
+        }
+
+        /// <summary>An upgrade unlocks at the purchase, not at the end of the next shift.</summary>
+        void ReportPurchaseFacts()
+        {
+            if (Achievements == null || _achievementsUnreadable) return;
+            Achievements.Consume(new FactBatch().Set(FactId.UpgradesBought, TerribleTransit.Meta.BusUpgrades.Bought(Shop)));
         }
 
         void TrackAssist(PlayerId helper, PlayerId helped) { if (Tracking && helper == Me && !helped.IsNone && helped != Me) _career.Assisted(); }
 
         /// <summary>A failed level or contract: it ends the streak; what was earned and delivered still counts.</summary>
-        void TrackFailedShift() { if (!Tracking) return; TrackDelivered(); _career.Shift(0, ShiftCash); }
+        void TrackFailedShift() { TrackDelivered(); if (Tracking) _career.Shift(0, ShiftCash); }
 
         /// <summary>A client came back to its seat after the link was lost; <paramref name="midShift"/>: into a running shift.</summary>
         public void NoteRejoined(bool midShift)
@@ -133,9 +143,11 @@ namespace TerribleTransit.Game
             if (_shiftsCompleted < 1000000) _shiftsCompleted++;
             var b = CompanyFacts(ShiftStars, stats.Delivered, stats.LeftAngry, ShiftCash, stats.Missed == 0,
                 Net != null && Net.Session != null ? Net.Session.Players.Count : 1, level);
+            TrackDelivered();
+            if (_careerUnreadable == null) b.Set(FactId.VipDelivered, _career.Vips);
             if (ExtraAchievementFacts)
             {
-                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned()).Set(FactId.UpgradesBought, TerribleTransit.Meta.BusUpgrades.Bought(Shop));
+                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned());
                 if (BreakdownsOn) b.Set(FactId.BusDamagePercent, DamagePercent());
                 if (level) b.Set(FactId.LevelAttemptsSingle, MostAttempts());
                 b.Set(FactId.EventsSurvived, _eventsThisShift);
@@ -143,7 +155,7 @@ namespace TerribleTransit.Game
                 if (level && Run != null && Run.Status == TerribleTransit.Levels.LevelStatus.Passed) b.Set(FactId.SecondsToSpare, Mathf.FloorToInt(Run.RemainingSec));
                 if (Tracking)
                 {
-                    TrackDelivered(); _career.Shift(ShiftStars, ShiftCash);
+                    _career.Shift(ShiftStars, ShiftCash);
                     NoteFirstTries();
                     _career.Report(b);
                 }
@@ -160,7 +172,8 @@ namespace TerribleTransit.Game
                 .Set(FactId.ShiftFareCash, fare).Set(FactId.AllStopsServed, allStops ? 1 : 0)
                 .Set(FactId.CrewSize, Mathf.Clamp(crew, 1, 8))
                 .Set(FactId.CashBalance, Economy.Get(Currency.Cash)).Set(FactId.Rank, Economy.Rank)
-                .Set(FactId.StageReached, EffectiveStage);
+                .Set(FactId.StageReached, EffectiveStage)
+                .Set(FactId.UpgradesBought, TerribleTransit.Meta.BusUpgrades.Bought(Shop));
             if (LevelsOn || level) b.Set(FactId.LevelsPassed, Progress.PassedCount).Set(FactId.FreeModeUnlocked, Progress.FreeModeUnlocked ? 1 : 0);
             return b;
         }
@@ -180,14 +193,16 @@ namespace TerribleTransit.Game
         {
             if (Achievements == null || _achievementsUnreadable) return;
             bool level = r.Kind != ReceiptKind.Shift;
-            if (level && !r.Passed) { if (Tracking) { _career.Shift(0, r.Cash); _career.Vip(r.Vips); } return; }
+            TrackVips(r.Vips);
+            if (level && !r.Passed) { if (Tracking) _career.Shift(0, r.Cash); return; }
             if (_shiftsCompleted < 1000000) _shiftsCompleted++;
             var b = CompanyFacts(r.Stars, r.Delivered, r.Lost, r.Cash, r.Missed == 0, r.Crew, r.Kind == ReceiptKind.Level);
+            if (_careerUnreadable == null) b.Set(FactId.VipDelivered, _career.Vips);
             if (ExtraAchievementFacts)
             {
-                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned()).Set(FactId.UpgradesBought, TerribleTransit.Meta.BusUpgrades.Bought(Shop));
+                b.Set(FactId.ChaosStamps, Economy.Get(Currency.ChaosStamps)).Set(FactId.BusesOwned, BusesOwned());
                 if (level) b.Set(FactId.LevelAttemptsSingle, MostAttempts());
-                if (Tracking) { _career.Shift(r.Stars, r.Cash); _career.Vip(r.Vips); NoteFirstTries(); _career.Report(b); }
+                if (Tracking) { _career.Shift(r.Stars, r.Cash); NoteFirstTries(); _career.Report(b); }
             }
             Achievements.Consume(b);
         }
