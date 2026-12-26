@@ -23,6 +23,13 @@ namespace TerribleTransit.Game
         public Vector3 BusPosition; public Quaternion BusRotation = Quaternion.identity;
         public float BusDistance, SpeedKph, Lurch;
         public DoorState Door; public EntertainerMode Music;
+        /// <summary>
+        /// A client's new view holds zeros until the host has been heard, its state and its passengers both: whatever watches the
+        /// view for changes takes no starting point before that, or everything that already happened would look like news.
+        /// </summary>
+        public bool AwaitingHost { get => _unheard != 0; set => _unheard = value ? UnheardState | UnheardPassengers : 0; }
+        const int UnheardState = 1, UnheardPassengers = 2;
+        int _unheard;
         public bool Boarding, Docked, Parked, AtEnd, Finished, Dispute, FuseBlown, Overheating;
         public int Delivered, Fares, Missed, LeftAngry, DisputesLost, FareQueue, RoofItems, Unstrapped, RoofLost, Complaints, Stamps, Upheld, Overruled;
         public float Heat, Fuel, Tyres, ComplaintKph, ComplaintLurch;
@@ -126,6 +133,7 @@ namespace TerribleTransit.Game
             System.Array.Copy(ops, Operators, 8);
             Stars = stars; CompanyStage = stage; GoodShifts = good; Promoted = promoted != 0; PartServed = pServed; PartKept = pKept; PartCare = pCare; PartQuality = pQuality; CashEarned = earned; CompanyShifts = shifts; CompanyCash = cash;
             BagKnocks = knocks; LastKnockId = knocked; VipId = vip; RoadWarnings = roadWarn; RoadHits = roadHit; RoadAvoids = roadAvoid; LastWarnKind = (byte)warnKind; LastHitKind = (byte)hitKind;
+            _unheard &= ~UnheardState;
             return true;
         }
 
@@ -196,6 +204,7 @@ namespace TerribleTransit.Game
             }
             if (!r.Ok || !r.AtEnd) return false;
             Passengers.Clear(); Passengers.AddRange(list);
+            _unheard &= ~UnheardPassengers;
             return true;
         }
     }

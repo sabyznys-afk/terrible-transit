@@ -336,6 +336,29 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreNotEqual(stale, seat.Token.Value, "the new seat replaced the stale one");
         }
 
+        [UnityTest] public IEnumerator A_Late_Joiner_Is_Not_Told_Of_Old_Road_Events()
+        {
+            yield return LoadGames("NetTestLateQuiet", 2);
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1];
+            const int port = 47820;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna"));
+            Assert.IsTrue(host.Net.StartShift());
+            yield return Until(() => host.Link != null, "the host drives alone");
+            // things that happened before anybody else was there
+            host.View.RoadWarnings = 2; host.View.RoadHits = 1; host.View.BagKnocks = 1;
+            host.View.LastWarnKind = host.View.LastHitKind = (byte)ShiftEventKind.Pothole;
+
+            Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
+            yield return Until(() => client.Link != null && client.Link.StatesReceived > 3 && client.Link.PassengerStatesReceived > 1, "the newcomer sees the shift");
+            yield return null;
+            Assert.IsFalse(client.View.AwaitingHost);
+            Assert.AreEqual(2, client.View.RoadWarnings, "it knows the count");
+            Assert.AreEqual(0, client.Audio.Played(GameSound.RoadWarn), "but hears no old warning");
+            Assert.AreEqual(0, client.Audio.Played(GameSound.RoadHit));
+            Assert.AreNotEqual(client.Text("event.pothole.warn"), client.Notice);
+            Assert.AreNotEqual(client.Text("event.pothole.hit"), client.Notice);
+        }
+
         [UnityTest] public IEnumerator A_Thrown_Case_Knocks_A_Passenger_Over_On_Host_And_Client()
         {
             _previous = SceneManager.GetActiveScene();

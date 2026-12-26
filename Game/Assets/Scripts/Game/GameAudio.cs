@@ -252,7 +252,7 @@ namespace TerribleTransit.Game
         void ReadActions(ShiftView v, float dt)
         {
             _replaced.Clear();
-            if (!SoundCandidates) { _actionReader.Reset(); return; }
+            if (!SoundCandidates || v.AwaitingHost) { _actionReader.Reset(); return; }
             _snapshot.Failed = ShiftFailed; CandidateAudio.Fill(_snapshot, v);
             if (StarsPending) _snapshot.Stars = 0;
             _actionCues.Clear(); _actionReader.Read(_snapshot, dt, _actionCues);
