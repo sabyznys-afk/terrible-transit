@@ -86,6 +86,53 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(180f, Mathf.Abs(Turn(Of(4))), 10f, "a team mate still turns");
             yield return null;
         }
+
+        /// <summary>Where the hand is DRAWN: the middle of the skin that hangs on the hand bone and its fingers. The pose shapes move
+        /// the skin away from the skeleton, so the bone alone says nothing about what the player sees.</summary>
+        static Vector3 DrawnHand(CrewFigures.Body b, HumanBodyBones which, Mesh bake)
+        {
+            var hand = b.Figure.Animator.GetBoneTransform(which); Vector3 sum = Vector3.zero; int n = 0;
+            foreach (var skin in b.Figure.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var weights = skin.sharedMesh.boneWeights; if (weights.Length == 0 || !skin.name.StartsWith("body")) continue;      // not the clipboard in it
+                skin.BakeMesh(bake, true); var verts = bake.vertices; var bones = skin.bones;
+                for (int i = 0; i < verts.Length; i++)
+                    if (bones[weights[i].boneIndex0].IsChildOf(hand)) { sum += skin.transform.position + skin.transform.rotation * verts[i]; n++; }
+            }
+            Assert.Greater(n, 0, b.Figure.name + " has skin on its " + which);
+            return sum / n;
+        }
+
+        [UnityTest] public IEnumerator Every_Drivers_Drawn_Hands_Are_On_The_Grips_And_Leave_Them_With_The_Wheel()
+        {
+            bool cull = PassengerFigure.CullOffscreen; PassengerFigure.CullOffscreen = false;
+            var bake = new Mesh(); var off = new System.Collections.Generic.List<string>();
+            try
+            {
+                for (ulong driver = 1; driver <= 8; driver++)
+                {
+                    bool own = driver % 2 == 1;             // half seen through their own eyes, half by a team mate
+                    _view.Operators[(int)StationId.Driver] = driver;
+                    _figures.LeftGrip = _figures.RightGrip = null;
+                    Walk(0f, 0f, 1, moving: false, me: driver, hideMine: own);
+                    var b = Of(driver); var animator = b.Figure.Animator; animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    Transform Upper(HumanBodyBones h) => animator.GetBoneTransform(h);
+                    for (float until = Time.time + 0.7f; Time.time < until; ) { Walk(0f, 0f, 1, moving: false, me: driver, hideMine: own); yield return null; }
+                    var left = Upper(HumanBodyBones.LeftUpperArm).position + _bus.TransformVector(new Vector3(-0.03f, -0.1f, 0.28f));
+                    var right = Upper(HumanBodyBones.RightUpperArm).position + _bus.TransformVector(new Vector3(0.03f, -0.1f, 0.28f));
+                    _figures.LeftGrip = left; _figures.RightGrip = right;
+                    for (float until = Time.time + 0.5f; Time.time < until; ) { Walk(0f, 0f, 1, moving: false, me: driver, hideMine: own); yield return null; }
+                    float l = Vector3.Distance(DrawnHand(b, HumanBodyBones.LeftHand, bake), left), r = Vector3.Distance(DrawnHand(b, HumanBodyBones.RightHand, bake), right);
+                    if (l > 0.12f || r > 0.12f) off.Add($"{b.Figure.name} own={own} left {l:0.00} m right {r:0.00} m");
+                    // up from the wheel: the skin is the pose's again
+                    _view.Operators[(int)StationId.Driver] = 0;
+                    Walk(0f, 0f, 2, moving: false, me: driver, hideMine: own); yield return null; yield return null;
+                    Assert.IsFalse(b.Figure.GetComponentsInChildren<SkinnedMeshRenderer>(true).Any(k => k.sharedMesh.name.Contains("_grip")), b.Figure.name + " let go of the wheel");
+                }
+                Assert.IsEmpty(off, "drawn hands away from the grips: " + string.Join("; ", off));
+            }
+            finally { PassengerFigure.CullOffscreen = cull; Object.Destroy(bake); }
+        }
     }
 #endif
 }

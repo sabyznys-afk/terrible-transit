@@ -6,7 +6,7 @@ namespace TerribleTransit.Game
     /// <summary>
     /// Corrections on top of a crew figure's animation. Seen through its own eyes the figure loses its head, neck and chest
     /// (the toy proportions put them right under the eyes), leaving arms, belly and legs; and the driver's hands are put on the grips of
-    /// the turning steering wheel.
+    /// the turning steering wheel, skin included (see the mesh variants below).
     /// </summary>
     [DefaultExecutionOrder(50)]          // after the animator, before the worn cosmetics follow their bones
     public sealed class FigureRig : MonoBehaviour
@@ -51,7 +51,8 @@ namespace TerribleTransit.Game
         {
             Find();
             if (_head != null) _head.localScale = HeadHidden ? Vector3.zero : Vector3.one;
-            if (HeadHidden != _cut) Cut(HeadHidden);
+            bool gripping = LeftGrip.HasValue || RightGrip.HasValue;
+            if (HeadHidden != _own || gripping != _gripping) Swap(HeadHidden, gripping);
             if (_leftHand != null) _leftHand.localPosition = _leftRest;        // the clips may not write it, so undo the last stretch
             if (_rightHand != null) _rightHand.localPosition = _rightRest;
             if (LeftGrip.HasValue) Reach(_leftUpper, _leftLower, _leftHand, LeftGrip.Value);
@@ -60,33 +61,49 @@ namespace TerribleTransit.Game
 
         void LateUpdate() => Apply();
 
-        // ---- the own-eyes mesh: the same skinned mesh without the triangles that hang on the upper body
-        static readonly Dictionary<Mesh, Mesh> OwnEyes = new Dictionary<Mesh, Mesh>();
+        // ---- mesh variants of the same skin. "_own" (seen through its own eyes) lacks the triangles that hang on the upper body.
+        // "_grip" (arms reaching for something) has no "pose_*" movement on the arms: those shapes are made for the sitting clip's
+        // arm pose and would draw the hands in the lap while the bones hold the wheel.
+        static readonly Dictionary<(Mesh, bool, bool), Mesh> Variants = new Dictionary<(Mesh, bool, bool), Mesh>();
         readonly List<SkinnedMeshRenderer> _skins = new List<SkinnedMeshRenderer>();
         readonly List<Mesh> _whole = new List<Mesh>();
-        bool _cut;
+        bool _own, _gripping;
 
-        void Cut(bool on)
+        void Swap(bool own, bool gripping)
         {
-            _cut = on;
+            _own = own; _gripping = gripping;
             var animator = GetComponent<Animator>();
             if (_skins.Count == 0) foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { _skins.Add(r); _whole.Add(r.sharedMesh); }
             for (int i = 0; i < _skins.Count; i++)
-                if (_skins[i] != null) _skins[i].sharedMesh = on ? Trimmed(_whole[i], _skins[i].bones, animator) : _whole[i];
+                if (_skins[i] != null) _skins[i].sharedMesh = own || gripping ? Variant(_whole[i], _skins[i].bones, animator, own, gripping) : _whole[i];
         }
 
-        static Mesh Trimmed(Mesh whole, Transform[] bones, Animator animator)
+        static Mesh Variant(Mesh whole, Transform[] bones, Animator animator, bool own, bool gripping)
         {
             if (whole == null) return null;
-            if (OwnEyes.TryGetValue(whole, out var made) && made != null) return made;
+            if (Variants.TryGetValue((whole, own, gripping), out var made) && made != null) return made;
             if (!whole.isReadable || animator == null || !animator.isHuman) return whole;       // passenger stand-ins keep their mesh
-            var gone = new HashSet<Transform>();
+            made = Instantiate(whole); made.name = whole.name + (gripping ? "_grip" : "") + (own ? "_own" : "");
+            if (gripping) FreeArms(made, whole, bones, animator);
+            if (own) Trim(made, whole, bones, animator);
+            Variants[(whole, own, gripping)] = made;
+            return made;
+        }
+
+        static HashSet<Transform> Under(Animator animator, params HumanBodyBones[] tops)
+        {
+            var set = new HashSet<Transform>();
+            foreach (var b in tops)
+                if (animator.GetBoneTransform(b) is Transform t) foreach (var child in t.GetComponentsInChildren<Transform>(true)) set.Add(child);
+            return set;
+        }
+
+        static void Trim(Mesh made, Mesh whole, Transform[] bones, Animator animator)
+        {
+            var gone = Under(animator, HumanBodyBones.Head);
             foreach (var b in new[] { HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck })
                 if (animator.GetBoneTransform(b) is Transform t) gone.Add(t);
-            var head = animator.GetBoneTransform(HumanBodyBones.Head);
-            if (head != null) foreach (var t in head.GetComponentsInChildren<Transform>(true)) gone.Add(t);
             var weights = whole.boneWeights;
-            made = Instantiate(whole); made.name = whole.name + "_own";
             var kept = new List<int>();
             for (int s = 0; s < whole.subMeshCount; s++)
             {
@@ -99,8 +116,34 @@ namespace TerribleTransit.Game
                 }
                 made.SetTriangles(kept, s);
             }
-            OwnEyes[whole] = made;
-            return made;
+        }
+
+        /// <summary>Take the arm vertices out of every "pose_*" shape, in proportion to how much they hang on the arm bones.
+        /// Shape order is kept, so weights set by index still mean the same shape.</summary>
+        static void FreeArms(Mesh made, Mesh whole, Transform[] bones, Animator animator)
+        {
+            var weights = whole.boneWeights;
+            if (whole.blendShapeCount == 0 || weights.Length == 0) return;
+            var arms = Under(animator, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm);
+            float On(int bone, float w) => arms.Contains(bones[bone]) ? w : 0f;
+            var keep = new float[weights.Length];
+            for (int v = 0; v < weights.Length; v++)
+            {
+                var w = weights[v];
+                keep[v] = Mathf.Clamp01(1f - On(w.boneIndex0, w.weight0) - On(w.boneIndex1, w.weight1) - On(w.boneIndex2, w.weight2) - On(w.boneIndex3, w.weight3));
+            }
+            var move = new Vector3[weights.Length]; var normal = new Vector3[weights.Length]; var tangent = new Vector3[weights.Length];
+            made.ClearBlendShapes();
+            for (int s = 0; s < whole.blendShapeCount; s++)
+            {
+                var name = whole.GetBlendShapeName(s); bool pose = name.Contains("pose_");
+                for (int f = 0; f < whole.GetBlendShapeFrameCount(s); f++)
+                {
+                    whole.GetBlendShapeFrameVertices(s, f, move, normal, tangent);
+                    if (pose) for (int v = 0; v < keep.Length; v++) { move[v] *= keep[v]; normal[v] *= keep[v]; tangent[v] *= keep[v]; }
+                    made.AddBlendShapeFrame(name, whole.GetBlendShapeFrameWeight(s, f), move, normal, tangent);
+                }
+            }
         }
 
         /// <summary>Two-bone reach: bend the elbow to the right distance, then swing the whole arm onto the target.</summary>
