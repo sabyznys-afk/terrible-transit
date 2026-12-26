@@ -147,7 +147,8 @@ namespace TerribleTransit.Game.PlayModeTests
             for (int i = 0; i < 600 && order.Count < leavers.Count; i++)
             {
                 Show(s);
-                foreach (var r in leavers) if (_crowd.Of(r.Id) == null && !order.Contains(r.Id)) order.Add(r.Id);
+                // off the bus is what counts: how long somebody then takes to walk away down the pavement depends on their pace
+                foreach (var r in leavers) if ((_crowd.Of(r.Id) == null || !r.Aboard) && !order.Contains(r.Id)) order.Add(r.Id);
             }
             Assert.AreEqual(expected, order, "they leave in the order of their distance to the door");
         }
