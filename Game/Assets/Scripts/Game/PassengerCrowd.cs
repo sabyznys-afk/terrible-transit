@@ -1,7 +1,5 @@
-// PROPOSED REPLACEMENT for Game/Assets/Scripts/Game/PassengerCrowd.cs (whole file, so it is coherent; unchanged methods are copied verbatim).
-// Not compiled: written against the sources as read, verified by reasoning only. Presentation only: no networking, no ShiftView/wire change.
-// Changed/new: Rider (extra fields), ctor, Tick, Board, Decide/TrySeat/Reconcile (replace Claim + MoveToSeat), Spot, Walk (speed arg), Leave,
-//              new CrowdPlaces class, BusSeats (Doors list + Pockets()).
+// The passenger models doing what the simulation says: queueing at the stop, stepping aboard, finding a place, reacting, leaving.
+// Presentation only: nothing here is networked, host and client run the same code on the same ShiftView.
 using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Passengers;
@@ -32,11 +30,14 @@ namespace TerribleTransit.Game
             public int Id; public PassengerFigure Figure; public Transform Root;
             /// <summary>The simulation's archetype id (replicated as PassengerSight.Archetype).</summary>
             public string Archetype;
+            /// <summary>How this kind of passenger carries themselves.</summary>
+            public PassengerGait Gait = PassengerGait.For(null);
             public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
             public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
             // new
             internal bool Deciding, LastAngry, LeaveQueued; internal float Unseen, LeaveDelay;
+            internal bool Placed, Stepping; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
             public bool Walking => Path.Count > 0;
             /// <summary>Aboard and without a seat or a standing place: the bus is over its places (waits just inside the door).</summary>
             public bool Unplaced => Aboard && !Leaving && Seat < 0 && Standing < 0;
@@ -87,6 +88,7 @@ namespace TerribleTransit.Game
             r.Figure.Dress(a.Id);
             string arch = ShiftView.ArchetypeName(a.Archetype);
             r.Archetype = arch;
+            r.Gait = r.Figure.Gait = PassengerGait.For(arch);
             PassengerCostume.Wear(r.Figure, arch);
             r.Brace = (arch == "carl" ? 1.35f : arch == "gertrude" ? 0.75f : 1f) * (0.95f + 0.1f * ((a.Id * 37) % 11) / 10f);
             r.Delay = 0.05f + 0.2f * ((a.Id * 53) % 7) / 6f;
@@ -107,7 +109,7 @@ namespace TerribleTransit.Game
                 {
                     queue.TryGetValue(a.Stop, out int place); queue[a.Stop] = place + 1;
                     var p = waitingSpot(a.Stop, place);
-                    r.Root.SetPositionAndRotation(p.position, p.rotation); r.Figure.Tick(dt); r.Figure.Set(PassengerPose.idle);
+                    r.Figure.Tick(dt); Queue(r, p, world, dt);
                     // the queue for the next stop already holds its places; a queue for a stop that is done (refused, waiting for the ramp) gives them
                     // back, but not while somebody is still on the way through the door: the stop counts as done before they are inside
                     if (a.Stop == view.NextStop) r.Standing = _places.ReserveStanding(a.Id);
@@ -141,6 +143,33 @@ namespace TerribleTransit.Game
             }
         }
         readonly Dictionary<int, int> _queue = new Dictionary<int, int>();
+
+        /// <summary>Further than this from their place at the stop they are put there (first sight, or the world moved under them).</summary>
+        public const float QueueSnap = 6f;
+
+        /// <summary>Stand at the place in the queue, or walk up to it when the queue has moved.</summary>
+        void Queue(Rider r, in Pose place, Transform world, float dt)
+        {
+            var target = world.InverseTransformPoint(place.position);
+            var step = target - r.Root.localPosition;
+            float speed = WalkSpeed * r.Gait.Pace;
+            if (!r.Placed || step.magnitude > QueueSnap || step.magnitude <= speed * dt)
+            {
+                bool arriving = r.Placed && step.magnitude > 0.02f && step.magnitude <= QueueSnap;
+                r.Placed = true; r.Root.SetPositionAndRotation(place.position, place.rotation);
+                if (!arriving) r.Figure.Set(PassengerPose.idle);
+                return;
+            }
+            r.Root.localPosition += step.normalized * (speed * dt);
+            Face(r, step);
+            r.Figure.Set(PassengerPose.walk); r.Figure.Stride(speed);
+        }
+
+        static void Face(Rider r, Vector3 step)
+        {
+            var flat = new Vector3(step.x, 0f, step.z);
+            if (flat.sqrMagnitude > 1e-6f) r.Root.localRotation = Quaternion.LookRotation(flat.normalized);
+        }
 
         public const float VipMarkerHeight = 2.3f;
         TextMesh _vip;
@@ -265,6 +294,7 @@ namespace TerribleTransit.Game
             if (a.HoldsSeat && r.Seat < 0) { if (TrySeat(r, a)) { RouteTo(r, _seats.Seats[r.Seat]); return; } }
             else if (!a.HoldsSeat && r.Seat >= 0)
             {
+                if (r.SatDown) r.Figure.Play(PassengerPose.stand_up, 0.8f);
                 _places.ReleaseSeat(r.Id); r.Seat = -1; r.SatDown = false; r.Standing = _places.ReserveStanding(r.Id);
                 if (r.Standing >= 0) RouteTo(r, _places.StandingSpot(r.Standing));
                 return;
@@ -294,14 +324,75 @@ namespace TerribleTransit.Game
             AppendRoute(r, target);
         }
 
+        /// <summary>A change of height this large between two points of a path is a step (in or out of the bus).</summary>
+        public const float StepHeight = 0.2f, StepSeconds = 1f;
+        /// <summary>A walker stops behind another one this close ahead. Somebody crossing or coming the other way is squeezed past
+        /// after <see cref="Patience"/> seconds; a queue going the same way waits its turn (up to <see cref="QueuePatience"/>, against a knot).</summary>
+        public const float WalkerGap = 0.55f, Beside = 0.35f, Patience = 1.5f, QueuePatience = 10f;
+        public const float FallSeconds = 1.4f, GetUpSeconds = 1.33f;
+
+        /// <summary>One frame of the way they have left. True while there is a way left, whether or not they moved.</summary>
         bool Walk(Rider r, float dt, float speed = WalkSpeed)
         {
             if (r.Path.Count == 0) return false;
+            var f = r.Figure;
+            if (r.Stepping) { StepOn(r, dt); return true; }
+            if (f.Busy) return true;                                   // getting up, sitting down, falling: stay where you are until it is over
+            if (f.Pose == PassengerPose.fall) { f.Play(PassengerPose.get_up, GetUpSeconds); return true; }
+
             var to = r.Path.Peek(); var from = r.Root.localPosition; var step = to - from;
+            speed *= r.Gait.Pace;
+            if (Mathf.Abs(step.y) > StepHeight)
+            {
+                r.Stepping = true; r.StepTime = 0f; r.StepFrom = from; Face(r, step);
+                f.Play(step.y > 0f ? PassengerPose.board_step : PassengerPose.exit_step, StepSeconds);
+                return true;
+            }
+            var heading = new Vector3(step.x, 0f, step.z);
+            r.Heading = heading.sqrMagnitude > 1e-6f ? heading.normalized : Vector3.zero;
+            var ahead = SomebodyAhead(r);
+            if (ahead != null)
+            {
+                r.Blocked += dt;
+                float patience = Vector3.Dot(ahead.Heading, r.Heading) > 0.5f ? QueuePatience : Patience;
+                if (r.Blocked < patience) { f.Set(PassengerPose.idle_hold_rail); return true; }
+            }
+            else r.Blocked = 0f;
             if (step.magnitude <= speed * dt) { r.Root.localPosition = to; r.Path.Dequeue(); }
-            else { r.Root.localPosition = from + step.normalized * (speed * dt); r.Root.localRotation = Quaternion.LookRotation(new Vector3(step.x, 0f, step.z).normalized + Vector3.forward * 1e-4f); }
-            r.Figure.Set(PassengerPose.walk);
+            else { r.Root.localPosition = from + step.normalized * (speed * dt); Face(r, step); }
+            f.Set(PassengerPose.walk); f.Stride(speed);
             return true;
+        }
+
+        void StepOn(Rider r, float dt)
+        {
+            r.StepTime += dt;
+            float t = Mathf.Clamp01(r.StepTime / StepSeconds);
+            r.Root.localPosition = Vector3.Lerp(r.StepFrom, r.Path.Peek(), Mathf.SmoothStep(0f, 1f, t));
+            if (t >= 1f) { r.Stepping = false; r.Path.Dequeue(); }
+        }
+
+        /// <summary>The walker this one has to wait for, or null. When two would wait for each other, the lower number goes.</summary>
+        Rider SomebodyAhead(Rider r)
+        {
+            if (r.Heading == Vector3.zero) return null;
+            foreach (var o in _riders.Values)
+            {
+                if (o == r || !o.Aboard || o.Root == null || !o.Walking || o.Stepping) continue;
+                if (InTheWayOf(r, o) && !(o.Id > r.Id && InTheWayOf(o, r))) return o;
+            }
+            return null;
+        }
+
+        /// <summary>Whether the other one is just ahead of this walker, or shoulder to shoulder with them.</summary>
+        static bool InTheWayOf(Rider walker, Rider other)
+        {
+            var d = other.Root.localPosition - walker.Root.localPosition; d.y = 0f;
+            float far = d.magnitude;
+            if (far >= WalkerGap) return false;
+            if (far < 0.05f) return other.Id < walker.Id;                       // on top of each other: the lower number goes first
+            float inFront = Vector3.Dot(d / far, walker.Heading);
+            return inFront > 0.5f || (far < Beside && inFront > -0.3f && other.Id < walker.Id);
         }
 
         void Ride(Rider r, in PassengerSight a, float dt, float lurch, TerribleTransit.Stations.EntertainerMode music)
@@ -330,8 +421,8 @@ namespace TerribleTransit.Game
                 r.Cool -= dt; float hard = Mathf.Abs(lurch) / r.Brace;
                 r.Pending = hard >= LurchMps2 ? r.Pending + dt : 0f;
                 bool jolt = r.Pending >= r.Delay;
-                if (!f.Busy && jolt && hard >= FallMps2 && r.Cool <= 0f) { r.Gesture = 2.6f; r.Cool = FallCooldown; Falls++; if (Tumble(r, lurch)) Tumbles++; else f.Play(PassengerPose.fall, 1.4f); }
-                else if (!f.Busy && f.Pose == PassengerPose.fall) f.Play(PassengerPose.get_up, 1.3f);
+                if (!f.Busy && jolt && hard >= FallMps2 && r.Cool <= 0f) { r.Gesture = 2.6f; r.Cool = FallCooldown; Falls++; if (Tumble(r, lurch)) Tumbles++; else f.Play(PassengerPose.fall, FallSeconds); }
+                else if (!f.Busy && f.Pose == PassengerPose.fall) f.Play(PassengerPose.get_up, GetUpSeconds);
                 else if (!f.Busy && jolt && hard >= LurchMps2 && r.Gesture <= 0f) { f.Play(PassengerPose.react_lurch, 0.9f); r.Gesture = 2f; }
                 else if (!f.Busy && angry && !r.WasAngry) f.Play(PassengerPose.react_complain, 1.6f);
                 else if (!f.Busy && r.Gesture <= 0f && music == TerribleTransit.Stations.EntertainerMode.Karaoke && a.Mood > 0.75f) { f.Play(PassengerPose.react_cheer, 1.2f); r.Gesture = 5f + (a.Id % 5); }
@@ -347,7 +438,7 @@ namespace TerribleTransit.Game
         public bool Knock(int id, Vector3 velocity)
         {
             if (!_riders.TryGetValue(id, out var r) || r.Root == null || !r.Aboard || r.Leaving || r.Cool > 0f) return false;
-            if (r.Tumble != null && r.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll) return false;
+            if (r.Stepping || (r.Tumble != null && r.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll)) return false;
             var f = r.Figure; r.Cool = FallCooldown; r.Gesture = 2.6f;
             if (r.SatDown && r.Seat >= 0) { f.Play(PassengerPose.react_complain, 1.6f); return true; }
             Falls++;
