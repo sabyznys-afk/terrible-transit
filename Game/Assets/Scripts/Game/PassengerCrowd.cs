@@ -108,9 +108,10 @@ namespace TerribleTransit.Game
                     queue.TryGetValue(a.Stop, out int place); queue[a.Stop] = place + 1;
                     var p = waitingSpot(a.Stop, place);
                     r.Root.SetPositionAndRotation(p.position, p.rotation); r.Figure.Tick(dt); r.Figure.Set(PassengerPose.idle);
-                    // the queue for the next stop already holds its places; a queue for a stop that is done (refused, waiting for the ramp) gives them back
+                    // the queue for the next stop already holds its places; a queue for a stop that is done (refused, waiting for the ramp) gives them
+                    // back, but not while somebody is still on the way through the door: the stop counts as done before they are inside
                     if (a.Stop == view.NextStop) r.Standing = _places.ReserveStanding(a.Id);
-                    else { _places.Release(a.Id); r.Standing = -1; }
+                    else if (!view.Boarding) { _places.Release(a.Id); r.Standing = -1; }
                     continue;
                 }
                 if (!r.Aboard) Board(r, a, bus);
