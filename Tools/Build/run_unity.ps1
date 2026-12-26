@@ -1,5 +1,6 @@
 param([ValidateSet('compile','editmode','playmode','build','execute','bake-routes')][string]$Mode = 'compile', [string]$Project = "$PSScriptRoot\..\..\Game", [string]$UnityExe = $env:UNITY_EXE,
       [string]$ExecuteMethod = '')
+# editmode/playmode: exit 6 when the results XML is missing or no test passed (needs python on PATH: Tools/Validation/check_test_results.py).
 # execute: runs -ExecuteMethod <Namespace.Class.Method> headless. bake-routes (K01): runs RouteTool.BakeSamples and checks that 3 baked sample chunks were (re)written.
 # UNITY_EXE must be set on the runner (path to Unity.exe). No licence data is stored in the repo.
 # Unity.exe is a GUI-subsystem program: calling it with & returns immediately, so we use Start-Process and wait on the process to get the real exit code.
@@ -9,10 +10,15 @@ $log = Join-Path $reports "unity_$Mode.log"
 $projectFull = (Resolve-Path $Project).Path
 $q = { param($v) '"' + $v + '"' }
 $common = @('-batchmode', '-projectPath', (& $q $projectFull), '-logFile', (& $q $log))
+$results = if ($Mode -in 'editmode', 'playmode') { Join-Path $reports "$Mode.xml" }
+# outputs of an earlier run must not be read as this run's
+foreach ($old in @($log, $results)) {
+  if ($old -and (Test-Path $old)) { Remove-Item -Force $old; if (Test-Path $old) { Write-Error "cannot remove the old $old"; exit 3 } }
+}
 switch ($Mode) {
   'compile'  { $args = $common + @('-nographics', '-quit') }
-  'editmode' { $args = $common + @('-nographics', '-runTests', '-testPlatform', 'EditMode', '-testResults', (& $q (Join-Path $reports 'editmode.xml'))) }
-  'playmode' { $args = $common + @('-runTests', '-testPlatform', 'PlayMode', '-testResults', (& $q (Join-Path $reports 'playmode.xml'))) }
+  'editmode' { $args = $common + @('-nographics', '-runTests', '-testPlatform', 'EditMode', '-testResults', (& $q $results)) }
+  'playmode' { $args = $common + @('-runTests', '-testPlatform', 'PlayMode', '-testResults', (& $q $results)) }
   'execute'  { if (-not $ExecuteMethod) { Write-Error '-ExecuteMethod is required for -Mode execute'; exit 3 }; $args = $common + @('-nographics', '-quit', '-executeMethod', $ExecuteMethod) }
   'bake-routes' { $args = $common + @('-nographics', '-quit', '-executeMethod', 'TerribleTransit.Routes.Editor.RouteTool.BakeSamples') }
   'build'    { $args = $common + @('-nographics', '-quit', '-executeMethod', 'TerribleTransit.Build.BuildScript.BuildWindows64') }
@@ -30,5 +36,14 @@ if ($Mode -eq 'bake-routes') {
   $baked = @(Get-ChildItem -Path (Join-Path $projectFull 'Assets\Routes\Samples\baked') -Filter '*.chunk.yaml' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $started.AddSeconds(-2) })
   Write-Host "Baked sample chunks written this run: $($baked.Count) (expected 3)"
   if ($baked.Count -ne 3 -and $code -eq 0) { $code = 5 }
+}
+if ($results) {
+  # fails closed: no python, no results file or nothing passed is a failed run even when Unity says 0
+  $checked = $false
+  if (Get-Command python -ErrorAction SilentlyContinue) {
+    & python "$PSScriptRoot\..\Validation\check_test_results.py" $results
+    $checked = $LASTEXITCODE -eq 0
+  } else { Write-Host 'python not found: the test results cannot be checked' }
+  if (-not $checked -and $code -eq 0) { $code = 6 }
 }
 exit $code

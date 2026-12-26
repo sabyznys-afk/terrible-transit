@@ -73,5 +73,6 @@ for n, a in (("asset-licence-selftest", ["check_asset_licence_log.py", "--self-t
              ("j13-soak-selftest", ["check_j13_soak_log.py", "--self-test"]), ("rc-report-selftest", ["rc_report.py", "--self-test"]),
              ("crew-rig-selftest", ["check_crew_rig.py", "--self-test"]), ("crew-rig", ["check_crew_rig.py"])):  # J13 (the real soak log needs a player run), J07/J08
     run(n, [sys.executable, str(V/a[0])] + a[1:])
+run("test-results-selftest", [sys.executable, str(V/"check_test_results.py"), "--self-test"])  # J01 (run_unity.ps1 uses it)
 for n, ok, last in res: print(f"{'PASS' if ok else 'SKIP' if ok is None else 'FAIL'}  {n}  {last[0] if last else ''}")
 sys.exit(0 if all(ok is not False for _, ok, _ in res) else 1)
