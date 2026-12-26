@@ -17,8 +17,6 @@ namespace TerribleTransit.Game
         public const float SeatedEyesBack = -0.08f;
         /// <summary>The driver's own body also sits this much lower, so the arms run below the view instead of across it.</summary>
         public const float SeatedEyesDrop = 0.14f;
-        /// <summary>How fast the walk clip carries the feet (measured on the shared animation set): faster walkers play it faster.</summary>
-        public const float WalkClipSpeed = 1.35f;
         /// <summary>From the wrist bone to the middle of the palm.</summary>
         const float Palm = 0.06f;
         public const float MaxStretch = 0.22f;

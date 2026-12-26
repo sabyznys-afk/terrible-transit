@@ -390,7 +390,7 @@ namespace TerribleTransit.Game
             f.Root.rotation = ownEyes ? Quaternion.Euler(0f, yaw, 0f) : Quaternion.Slerp(f.Root.rotation, Quaternion.Euler(0f, yaw, 0f), 1f - Mathf.Exp(-14f * dt));
             f.Body.Tick(dt); f.Body.Set(moving ? PassengerPose.walk : PassengerPose.idle);
             // the hall is crossed at a jog: the walk clip plays faster, capped before it looks frantic
-            if (f.Body.Animator != null) f.Body.Animator.speed = moving ? Mathf.Min(2f, DepotWorld.WalkSpeed / FigureRig.WalkClipSpeed) : 1f;
+            if (moving && f.Body.Animator != null) { f.Body.Stride(DepotWorld.WalkSpeed); f.Body.Animator.speed = Mathf.Min(2f, f.Body.Animator.speed); }
             if (cam != null) f.Tag.transform.rotation = cam.transform.rotation;
             string name = NameOf(id); if (f.Tag.text != name) f.Tag.text = name;
         }

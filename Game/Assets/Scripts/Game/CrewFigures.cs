@@ -17,6 +17,7 @@ namespace TerribleTransit.Game
         {
             public Transform Root; public PassengerFigure Figure; public TextMesh Tag; public Transform Ring;
             public FigureRig Rig; public StationId? Station; internal Renderer RingRenderer;
+            internal Vector3 Travel; internal float Turn;      // smoothed bus-local velocity of the drawn body, and how far it has turned to face it
         }
 
         static readonly Color Nobody = new Color(0.55f, 0.55f, 0.58f);
@@ -66,7 +67,8 @@ namespace TerribleTransit.Game
                 bool wheel = station == StationId.Driver && !s.Moving;
                 b.Figure.transform.localPosition = !ownEyes ? Vector3.zero
                     : wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack);
-                if (b.Figure.Animator != null) b.Figure.Animator.speed = s.Moving ? _world.Tuning.WalkSpeed / FigureRig.WalkClipSpeed : 1f;
+                if (s.Moving) b.Figure.Stride(Mathf.Clamp(b.Travel.magnitude, _world.Tuning.WalkSpeed * 0.35f, _world.Tuning.WalkSpeed * 1.5f));
+                Face(b, s, ownEyes, dt);
                 b.Rig.LeftGrip = wheel ? LeftGrip : null; b.Rig.RightGrip = wheel ? RightGrip : null;
                 if (camera != null) b.Tag.transform.rotation = camera.transform.rotation;
             }
@@ -107,7 +109,23 @@ namespace TerribleTransit.Game
             // a climb or a recovery is a jump, walking is eased between messages
             bool jump = (want - now).sqrMagnitude > 1f;
             b.Root.localPosition = jump ? want : Vector3.Lerp(now, want, 1f - Mathf.Exp(-20f * dt));
+            var step = b.Root.localPosition - now; step.y = 0f;
+            b.Travel = jump || dt <= 0f ? Vector3.zero : Vector3.Lerp(b.Travel, step / dt, 1f - Mathf.Exp(-10f * dt));
             b.Root.localRotation = Quaternion.Slerp(b.Root.localRotation, Quaternion.Euler(0f, s.Yaw, 0f), 1f - Mathf.Exp(-12f * dt));
+        }
+
+        /// <summary>There is one walk clip and it goes forward, so a body that others see turns to the way it travels when that is not the
+        /// way the player looks. Your own body in first person never does: it has to stay under the eyes.</summary>
+        static void Face(Body b, in CrewSight s, bool ownEyes, float dt)
+        {
+            float want = 0f;
+            if (!ownEyes && s.Moving && b.Travel.sqrMagnitude > 0.09f)
+            {
+                float off = Mathf.DeltaAngle(s.Yaw, Mathf.Atan2(b.Travel.x, b.Travel.z) * Mathf.Rad2Deg);
+                if (Mathf.Abs(off) > 45f) want = off;
+            }
+            b.Turn = ownEyes ? 0f : Mathf.LerpAngle(b.Turn, want, 1f - Mathf.Exp(-12f * dt));
+            b.Figure.transform.localRotation = Quaternion.Euler(0f, b.Turn, 0f);
         }
 
         void Wear(Body b, StationId? station)
