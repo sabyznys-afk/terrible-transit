@@ -1275,6 +1275,16 @@ namespace TerribleTransit.Game
                 t.rotation = BusVisual.rotation * Quaternion.Euler(_lookPitch, _lookYaw, 0f);
                 return;
             }
+            // the roof is always on: someone walking the deck in third person is followed from under the ceiling
+            if (Station != StationId.Driver && View.TryCrew(Me.Value, out var crew) && crew.Level == CrewLevel.Cabin && Figures.Of(Me) is CrewFigures.Body own && own.Root != null)
+            {
+                var layout = CrewWorld.Layout; var feet = BusVisual.InverseTransformPoint(own.Root.position);
+                float side = layout.halfWidth - 0.5f, end = layout.halfLength - 0.35f;
+                var eye = new Vector3(Mathf.Clamp(feet.x, -side, side), Mathf.Min(layout.floorY + 2.05f, layout.roofY - 0.45f), Mathf.Clamp(feet.z - 2.6f, -end, end));
+                t.position = BusVisual.TransformPoint(eye);                // fixed to the bus: a lag would push it through a wall
+                t.rotation = Quaternion.LookRotation(BusVisual.TransformPoint(new Vector3(feet.x, layout.floorY + 0.9f, feet.z + 0.8f)) - t.position, BusVisual.up);
+                return;
+            }
             float back = Mathf.Lerp(1f, LengthScale, 0.7f);             // a shorter bus is followed from closer
             var want = BusVisual.position + BusVisual.rotation * new Vector3(0f, 7f, -15f) * back;
             t.position = snap || Settings.SteadyCamera || Settings.ReducedMotion ? want : Vector3.Lerp(t.position, want, 1f - Mathf.Exp(-6f * Time.deltaTime));

@@ -50,6 +50,8 @@ namespace TerribleTransit.Game.PlayModeTests
             _game = Object.FindFirstObjectByType<DemoGame>();
             _game.SpawnBus(new Idle());
             yield return Sim(0.3f);
+            // after a slow loading frame the simulated time above is over at once: the rigs still need their own LateUpdate
+            yield return null; yield return null;
         }
 
         static IEnumerator Sim(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
@@ -146,6 +148,23 @@ namespace TerribleTransit.Game.PlayModeTests
             _game.SetFirstPerson(true); yield return null; yield return null;
             Assert.IsTrue(_game.FirstPerson);
             Assert.Less(Vector3.Distance(_game.Camera.transform.position, _game.BusVisual.position), 8f, "inside the bus again");
+        }
+
+        // with the roof always on, the chase camera cannot see in: away from the wheel it follows from inside
+        [UnityTest] public IEnumerator Third_Person_Away_From_The_Wheel_Watches_From_Inside_The_Bus()
+        {
+            yield return Load();
+            _game.SetFirstPerson(false);
+            _game.TakeStation(StationId.Conductor); yield return Sim(0.3f); yield return null;
+            var layout = _game.CrewWorld.Layout;
+            var eye = _game.BusVisual.InverseTransformPoint(_game.Camera.transform.position);
+            Assert.Less(Mathf.Abs(eye.x), layout.halfWidth, "between the walls");
+            Assert.Less(Mathf.Abs(eye.z), layout.halfLength, "between the ends");
+            Assert.That(eye.y, Is.InRange(layout.floorY + 1f, layout.roofY - 0.25f), "under the ceiling");
+            var seen = _game.Camera.WorldToViewportPoint(_game.Figures.Of(_game.Me).Root.position + _game.BusVisual.up * 0.9f);
+            Assert.IsTrue(seen.z > 0f && seen.x > 0f && seen.x < 1f && seen.y > 0f && seen.y < 1f, "your own figure is in view " + seen);
+            _game.TakeStation(StationId.Driver); yield return Sim(0.3f); yield return null;
+            Assert.Greater(Vector3.Distance(_game.Camera.transform.position, _game.BusVisual.position), 8f, "the driver is followed from outside");
         }
 
         [UnityTest] public IEnumerator The_Driver_Sees_Two_Hands_On_The_Wheel_And_Nobody_Else_Does()
