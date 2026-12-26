@@ -58,7 +58,7 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Automated runs (batch mode, any -tt argument, or -mute) never make a sound: the owner's speakers stay quiet during checks.</summary>
-        public static bool AutomatedRun => IsAutomated(System.Environment.GetCommandLineArgs(), Application.isBatchMode);
+        public static bool AutomatedRun => DemoGame.UnderTestRunner || IsAutomated(System.Environment.GetCommandLineArgs(), Application.isBatchMode);
 
         /// <summary>The mute rule as a pure function: batch mode, -mute or any -tt argument. A normal launch (no such argument) is never muted.</summary>
         public static bool IsAutomated(string[] args, bool batchMode)

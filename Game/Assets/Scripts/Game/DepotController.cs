@@ -54,8 +54,7 @@ namespace TerribleTransit.Game
         {
             Game = game; _loc = loc;
             var args = Environment.GetCommandLineArgs();
-            bool unattended = Application.isBatchMode || args.Any(DemoGame.IsAutomatedArg);
-            Enabled = !unattended || args.Contains("-ttDepot");
+            Enabled = !DemoGame.Unattended || args.Contains("-ttDepot");
             Screen.Build(transform); Screen.Show(false);
         }
 

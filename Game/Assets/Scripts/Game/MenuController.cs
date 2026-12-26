@@ -88,7 +88,7 @@ namespace TerribleTransit.Game
             _game = game; _loc = loc;
             _raw = new MenuKeys(); _keys = new UiInput(_raw, DemoGame.LocalPlayer);
             // automated runs (tests, network check, measurement) go straight into the game
-            _unattended = Application.isBatchMode || Environment.GetCommandLineArgs().Any(DemoGame.IsAutomatedArg);
+            _unattended = DemoGame.Unattended;
             Flow = new MenuFlow();
             _joinDefaults = Flow.ItemsOf(Screen.Join).ToList();
             _resultsDefaults = Flow.ItemsOf(Screen.Results).ToList();

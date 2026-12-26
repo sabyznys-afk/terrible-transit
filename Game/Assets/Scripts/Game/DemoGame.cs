@@ -178,6 +178,13 @@ namespace TerribleTransit.Game
         /// <summary>Command-line switches of the measuring and screenshot runs. -ttSmoke is not one: it drives the game a player gets.</summary>
         public static bool IsAutomatedArg(string a) => a.StartsWith("-tt") && a != SmokeRun.Switch;
 
+        /// <summary>A PlayMode test run from the editor's Test Runner window: not batch mode, yet nobody is playing.</summary>
+        public static bool UnderTestRunner => Application.isEditor && UnityEngine.SceneManagement.SceneManager.sceneCount > 0
+            && UnityEngine.SceneManagement.SceneManager.GetSceneAt(0).name.StartsWith("InitTestScene", System.StringComparison.Ordinal);
+
+        /// <summary>Batch mode, a -tt argument or the Test Runner: no title menu, no depot, no sound, no grabbed cursor.</summary>
+        public static bool Unattended => Application.isBatchMode || UnderTestRunner || System.Environment.GetCommandLineArgs().Any(IsAutomatedArg);
+
         void Start()
         {
             var specs = RouteChunks.Where(t => t != null).OrderBy(t => t.name, System.StringComparer.Ordinal).Select(t => t.text);
@@ -235,7 +242,7 @@ namespace TerribleTransit.Game
             Weather = ToyboxWeather.CreateRuntime(transform, sun, Camera, ToyboxSkyMaterial, ToyboxRainMaterial, ToyboxSplashMaterial, ToyboxGradeProfile, ToyboxWeather.Requested());
             Clouds = ToyboxClouds.Create(transform, Weather, Camera != null ? Camera.transform : null);
             // a played shift has a moving sun: one day in DayMinutes (not for tests, screenshots or any -tt run, which keep their chosen look)
-            if (!Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(x => x.StartsWith("-tt")) && DayMinutes > 0f) Weather.StartDay(DayMinutes * 60f, 0.36f);
+            if (!Application.isBatchMode && !UnderTestRunner && !System.Environment.GetCommandLineArgs().Any(x => x.StartsWith("-tt")) && DayMinutes > 0f) Weather.StartDay(DayMinutes * 60f, 0.36f);
 
             Hud = DriverHudView.Create(_loc);
             Hud.Compact = true;      // the shift panels show the next stop
@@ -1254,7 +1261,7 @@ namespace TerribleTransit.Game
 
         void UpdateCursor()
         {
-            if (Application.isBatchMode) return;
+            if (Application.isBatchMode || UnderTestRunner) return;
             bool lockIt = WantsCursorLock;
             var mode = lockIt ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != mode) Cursor.lockState = mode;

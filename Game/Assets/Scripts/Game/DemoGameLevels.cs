@@ -248,7 +248,7 @@ namespace TerribleTransit.Game
             if (!_levelWeather) return;
             _levelWeather = false;
             Weather.Apply(ToyboxWeather.Requested());
-            if (!Application.isBatchMode && DayMinutes > 0f) Weather.StartDay(DayMinutes * 60f, 0.36f);
+            if (!Application.isBatchMode && !UnderTestRunner && DayMinutes > 0f) Weather.StartDay(DayMinutes * 60f, 0.36f);
         }
 
         // ------------------------------------------------------------ playing
