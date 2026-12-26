@@ -37,7 +37,7 @@ namespace TerribleTransit.Game
             public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
             // new
             internal bool Deciding, LastAngry, LeaveQueued; internal float Unseen, LeaveDelay;
-            internal bool Placed, Stepping; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
+            internal bool Placed, Stepping, Departing; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
             public bool Walking => Path.Count > 0;
             /// <summary>Aboard and without a seat or a standing place: the bus is over its places (waits just inside the door).</summary>
             public bool Unplaced => Aboard && !Leaving && Seat < 0 && Standing < 0;
@@ -105,6 +105,7 @@ namespace TerribleTransit.Game
             {
                 if (a.State == PassengerState.Alighted) continue;
                 var r = Get(a, a.Stop < 0 ? bus : world); seen.Add(a.Id); r.Unseen = 0f;
+                if (r.Departing) { r.Departing = false; r.Path.Clear(); }
                 if (a.Stop >= 0)
                 {
                     queue.TryGetValue(a.Stop, out int place); queue[a.Stop] = place + 1;
@@ -126,7 +127,12 @@ namespace TerribleTransit.Game
             foreach (var k in _gone)
             {
                 var r = _riders[k];
-                if (r.Root != null && !r.Aboard)            // stood at a stop, not listed now: the sim has them in the door queue, or the bus drove off. Keep the model so they walk in from the kerb.
+                if (r.Root != null && r.Departing)          // off the bus and walking away along the pavement
+                {
+                    r.Figure.Tick(dt); Walk(r, dt);
+                    if (r.Walking) continue;
+                }
+                else if (r.Root != null && !r.Aboard)       // stood at a stop, not listed now: the sim has them in the door queue, or the bus drove off. Keep the model so they walk in from the kerb.
                 {
                     r.Unseen += dt;
                     if (r.Unseen < PendingGrace) { r.Figure.Tick(dt); continue; }
@@ -135,7 +141,9 @@ namespace TerribleTransit.Game
                 if (r.Root != null && r.Aboard)
                 {
                     Leave(r, dt);
-                    if (!r.Leaving || r.Walking || r.Figure.Busy) continue;
+                    if (!r.Leaving || r.Walking) continue;
+                    Depart(r, bus, world);                  // at once on touchdown: the step's clip plays out where they stand
+                    continue;
                 }
                 if (r.Root != null) Object.Destroy(r.Root.gameObject);
                 _places.Release(k);
@@ -350,7 +358,7 @@ namespace TerribleTransit.Game
             }
             var heading = new Vector3(step.x, 0f, step.z);
             r.Heading = heading.sqrMagnitude > 1e-6f ? heading.normalized : Vector3.zero;
-            var ahead = SomebodyAhead(r);
+            var ahead = r.Departing ? null : SomebodyAhead(r);   // on the pavement nobody shares their coordinates
             if (ahead != null)
             {
                 r.Blocked += dt;
@@ -518,6 +526,21 @@ namespace TerribleTransit.Game
             }
             Look(f, r.LastAngry ? PassengerFace.Angry : PassengerFace.Calm);
             Walk(r, dt, r.LastAngry ? WalkSpeed * AngrySpeed : WalkSpeed);
+        }
+
+        /// <summary>How far out from the door and how far past it a passenger walks before going; the pavement's height.</summary>
+        public const float WalkOffOut = 2.3f, WalkOffAlong = 4.5f, PavementHeight = 0.15f;
+
+        /// <summary>Down on the road: they belong to the street now (the bus may drive off) and walk on along the pavement, past the stop's board.</summary>
+        void Depart(Rider r, Transform bus, Transform world)
+        {
+            var door = _seats.Door;
+            r.Root.SetParent(world, true);
+            r.Aboard = false; r.Leaving = false; r.Departing = true; r.Blocked = 0f; r.Stepping = false;
+            _places.Release(r.Id);
+            r.Path.Clear();
+            r.Path.Enqueue(world.InverseTransformPoint(bus.TransformPoint(new Vector3(door.x + WalkOffOut, PavementHeight, door.z + 0.8f))));
+            r.Path.Enqueue(world.InverseTransformPoint(bus.TransformPoint(new Vector3(door.x + WalkOffOut, PavementHeight, door.z + WalkOffAlong))));
         }
 
         /// <summary>The seat or place of somebody who is walking out is given up once they have stepped away from it, not before (a newcomer would walk into them).</summary>
