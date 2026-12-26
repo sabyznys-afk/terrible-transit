@@ -32,6 +32,18 @@ namespace TerribleTransit.Levels.Tests
             Assert.IsTrue(DemoEdition.Allows(true, DemoFeature.Settings));
         }
 
+        [Test] public void A_Demo_Drops_The_Automation_Hooks_From_The_Command_Line()
+        {
+            var args = new[] { "game.exe", "-demo", "-ttNet", "host", "-ttPort", "7777", "-ttPerf", "r.json", "-screen-width", "800" };
+            CollectionAssert.AreEqual(new[] { "game.exe", "-demo", "host", "7777", "r.json", "-screen-width", "800" }, DemoEdition.CommandLine(true, args));
+        }
+
+        [Test] public void A_Full_Game_Keeps_Every_Argument()
+        {
+            var args = new[] { "game.exe", "-ttNet", "join", "-ttSmoke", "out" };
+            CollectionAssert.AreEqual(args, DemoEdition.CommandLine(false, args));
+        }
+
         [Test] public void Every_Feature_Has_Exactly_One_Rule_With_A_Reason()
         {
             var seen = new System.Collections.Generic.HashSet<DemoFeature>();

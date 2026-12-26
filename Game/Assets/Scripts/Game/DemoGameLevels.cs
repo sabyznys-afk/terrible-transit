@@ -242,7 +242,7 @@ namespace TerribleTransit.Game
 
         void ApplyLevelWeather()
         {
-            if (Weather == null || Environment.GetCommandLineArgs().Contains("-ttWeather")) return;
+            if (Weather == null || Args.Contains("-ttWeather")) return;
             int level = ActiveLevel;
             if (level > 0 || Run != null) { Weather.Apply(LevelTable.PresetName(level > 0 ? LevelTable.Get(level).Sky : Run.Rules.Spec.Sky)); _levelWeather = true; return; }
             if (!_levelWeather) return;

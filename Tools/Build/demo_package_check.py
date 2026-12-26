@@ -50,6 +50,11 @@ def repo_checks():
     check("gate-level-count", has(lv, r"LevelCount\s*=>\s*DemoMode\s*\?\s*DemoPlan\.Shifts"))
     check("gate-select-level", has(lv, r"DemoMode\s*&&\s*\(level\s*<\s*1\s*\|\|\s*level\s*>\s*LevelCount\)"))
     check("gate-demo-save-folder", has(SCRIPTS / "Game/DemoGame.cs", r"DemoMode\s*\?\s*CompanyStorage\.ForDemo\(\)"), "the demo keeps its own company folder, so a full save is not touched")
+    game = SCRIPTS / "Game/DemoGame.cs"
+    # -tt hooks are dropped in a demo: the game reads the command line through DemoEdition.CommandLine
+    check("gate-tt-hooks-game", has(game, r"DemoEdition\.CommandLine\(") and not has(game, r"GetCommandLineArgs\(\)\.(Any|Contains)"), "DemoGame must not read raw -tt arguments")
+    check("gate-tt-hooks-rigs", has(game, r"if\s*\(!DemoMode\)\s*AttachAutomationRigs\(") and has(game, r"DemoMode\s*\?\s*null\s*:\s*SmokeRun\.RequestedFolder\(\)"), "shot, measurement and smoke rigs are not attached in a demo")
+    check("gate-tt-hooks-net", has(SCRIPTS / "Game/NetPlay.cs", r"void Automate\(float dt\)\s*\{\s*if\s*\(Game\.DemoMode\)\s*return;"), "-ttNet host|join is ignored in a demo")
     # policy file and its tests
     ed = SCRIPTS / "Levels/DemoEdition.cs"
     check("demo-edition-policy", ed.exists())

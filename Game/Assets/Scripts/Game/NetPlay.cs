@@ -204,6 +204,7 @@ namespace TerribleTransit.Game
 
         void Automate(float dt)
         {
+            if (Game.DemoMode) return;      // K08: a demo is played alone, -ttNet is not obeyed
             if (_args == null) _args = Arguments();
             if (_done || !_args.TryGetValue("Net", out var role) || Game.Bus == null) return;
             _automated = true;

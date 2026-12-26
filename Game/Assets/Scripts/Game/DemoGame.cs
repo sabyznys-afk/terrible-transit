@@ -178,12 +178,22 @@ namespace TerribleTransit.Game
         /// <summary>Command-line switches of the measuring and screenshot runs. -ttSmoke is not one: it drives the game a player gets.</summary>
         public static bool IsAutomatedArg(string a) => a.StartsWith("-tt") && a != SmokeRun.Switch;
 
+        /// <summary>The command line the game obeys: a demo player drops the -tt hooks (K08).</summary>
+        public static string[] Args
+        {
+            get
+            {
+                var all = System.Environment.GetCommandLineArgs();
+                return TerribleTransit.Levels.DemoEdition.CommandLine(TerribleTransit.Levels.DemoPlan.Requested(all), all);
+            }
+        }
+
         /// <summary>A PlayMode test run from the editor's Test Runner window: not batch mode, yet nobody is playing.</summary>
         public static bool UnderTestRunner => Application.isEditor && UnityEngine.SceneManagement.SceneManager.sceneCount > 0
             && UnityEngine.SceneManagement.SceneManager.GetSceneAt(0).name.StartsWith("InitTestScene", System.StringComparison.Ordinal);
 
         /// <summary>Batch mode, a -tt argument or the Test Runner: no title menu, no depot, no sound, no grabbed cursor.</summary>
-        public static bool Unattended => Application.isBatchMode || UnderTestRunner || System.Environment.GetCommandLineArgs().Any(IsAutomatedArg);
+        public static bool Unattended => Application.isBatchMode || UnderTestRunner || Args.Any(IsAutomatedArg);
 
         void Start()
         {
@@ -197,9 +207,10 @@ namespace TerribleTransit.Game
 
             Settings = GameSettings.Load();
             FirstPerson = !Settings.ThirdPerson;          // first person is the default for every station; camera.mode 'third' or V gives the chase view
-            var smoke = SmokeRun.RequestedFolder();
             DemoMode = TerribleTransit.Levels.DemoPlan.Requested(System.Environment.GetCommandLineArgs());      // K08, off by default
-            KeepProgress = !Application.isBatchMode && !System.Environment.GetCommandLineArgs().Any(a => IsAutomatedArg(a) && a != "-ttWeather")
+            var args = Args;
+            var smoke = DemoMode ? null : SmokeRun.RequestedFolder();
+            KeepProgress = !Application.isBatchMode && !args.Any(a => IsAutomatedArg(a) && a != "-ttWeather")
                 // a scene added on top of another one is a test run (also in the editor's test runner): no real save there
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
             // the same rule for the live systems: automated runs switch on what they test
@@ -207,7 +218,7 @@ namespace TerribleTransit.Game
             FreeRoam = KeepProgress;                      // a played game drives anywhere; automated runs ask for it
             DriverlessStops = KeepProgress;               // a bus nobody drives waits at the next stop
             CrewPlanning = StationHuds = TutorialOn = ProfilePages = KeepProgress;
-            VfxPhases = System.Environment.GetCommandLineArgs().Contains(VfxPhasesArg);
+            VfxPhases = args.Contains(VfxPhasesArg);
             MusicCandidates = Settings.MusicCandidates; SoundCandidates = Settings.SoundCandidates;      // A07: the crew planner, the station HUDs, the tutorial and the profile pages are part of a played game, not of the automated runs
             _levelsOn = KeepProgress;                     // levels are how a player plays; automated runs ask for them
             AllLevelsOpen = DirectStart = KeepProgress;
@@ -242,7 +253,7 @@ namespace TerribleTransit.Game
             Weather = ToyboxWeather.CreateRuntime(transform, sun, Camera, ToyboxSkyMaterial, ToyboxRainMaterial, ToyboxSplashMaterial, ToyboxGradeProfile, ToyboxWeather.Requested());
             Clouds = ToyboxClouds.Create(transform, Weather, Camera != null ? Camera.transform : null);
             // a played shift has a moving sun: one day in DayMinutes (not for tests, screenshots or any -tt run, which keep their chosen look)
-            if (!Application.isBatchMode && !UnderTestRunner && !System.Environment.GetCommandLineArgs().Any(x => x.StartsWith("-tt")) && DayMinutes > 0f) Weather.StartDay(DayMinutes * 60f, 0.36f);
+            if (!Application.isBatchMode && !UnderTestRunner && !args.Any(x => x.StartsWith("-tt")) && DayMinutes > 0f) Weather.StartDay(DayMinutes * 60f, 0.36f);
 
             Hud = DriverHudView.Create(_loc);
             Hud.Compact = true;      // the shift panels show the next stop
@@ -257,6 +268,12 @@ namespace TerribleTransit.Game
             Depot = gameObject.AddComponent<DepotController>(); Depot.Init(this, _loc);
             Menu = gameObject.AddComponent<MenuController>(); Menu.Init(this, _loc);
             if (_city != null) _city.Target = Camera;
+            if (!DemoMode) AttachAutomationRigs(smoke);
+        }
+
+        // the screenshot, measurement and smoke runs asked for on the command line; a demo has none (K08)
+        void AttachAutomationRigs(string smoke)
+        {
             var shots = CityShots.RequestedFolder();
             if (shots != null && _city != null) { var rig = gameObject.AddComponent<CityShots>(); rig.Game = this; rig.World = _city; rig.Folder = shots; }
             var depotShots = DepotShots.RequestedFolder();

@@ -52,6 +52,13 @@ namespace TerribleTransit.Levels
         /// <summary>A full build (demo off) allows everything; the demo allows what its rule says.</summary>
         public static bool Allows(bool demo, DemoFeature f) => !demo || RuleOf(f).InDemo;
 
+        /// <summary>
+        /// The command line the game may obey. A demo drops every -tt argument (the automation hooks: they would open multiplayer,
+        /// the locked campaign and the measuring rigs); a full build keeps them all.
+        /// </summary>
+        public static string[] CommandLine(bool demo, string[] args) =>
+            demo ? Array.FindAll(args, a => !a.StartsWith("-tt", StringComparison.Ordinal)) : args;
+
         /// <summary>True when <paramref name="level"/> (1-based) can be played: any level of the table in the full build, the first <see cref="LevelCount"/> in the demo.</summary>
         public static bool LevelAllowed(bool demo, int level) => level >= 1 && (demo ? level <= LevelCount : level <= LevelTable.Count);
     }
