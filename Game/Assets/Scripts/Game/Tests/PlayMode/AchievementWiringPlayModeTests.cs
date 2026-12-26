@@ -106,6 +106,47 @@ namespace TerribleTransit.Game.PlayModeTests
                 Assert.AreEqual(1, fired.TryGetValue(id, out int n) ? n : 0, id);
         }
 
+        // E08: the two facts whose producers are a player's own actions count in a game started without any switch
+        [UnityTest] public IEnumerator Buying_An_Upgrade_Unlocks_At_The_Purchase_And_Is_Saved()
+        {
+            yield return LoadGame();
+            _game.ShopOpen = true;                 // as in every game that keeps progress
+            _game.Economy.Rank = 10;
+            Assert.IsTrue(_game.Economy.Award("test:upgrade-money", Currency.Cash, 100000).IsOk);
+            Assert.IsFalse(_game.Achievements.IsUnlocked("first_upgrade"));
+
+            Assert.IsNull(_game.TryBuyUpgrade(TerribleTransit.Meta.UpgradeKind.Tyres), "the purchase was not refused");
+            Assert.AreEqual(1, TerribleTransit.Meta.BusUpgrades.Level(_game.Shop, TerribleTransit.Meta.UpgradeKind.Tyres), "the upgrade is fitted");
+            Assert.IsTrue(_game.Achievements.IsUnlocked("first_upgrade"));
+            Assert.IsFalse(_game.Achievements.IsUnlocked("upgrades_10"));
+
+            _game.LoadCompany();
+            Assert.IsTrue(_game.Achievements.IsUnlocked("first_upgrade"), "the unlock is in the save");
+        }
+
+        [UnityTest] public IEnumerator Delivering_The_Vip_Unlocks_Once_And_Is_Saved()
+        {
+            yield return LoadGame();
+            int fired = 0; _game.Achievements.Unlocked += d => { if (d.Id == "vip_first") fired++; };
+            _game.SpawnBus(new Idle()); _game.WalkControls = () => default(CrewInput);
+            yield return new WaitForSeconds(0.2f);
+            // the shift itself boards and drops the passengers; the bus is only put at the VIP's stop and then at the end of the line,
+            // so it has room for them however many were waiting earlier
+            var shift = _game.Shift; int at = -1;
+            foreach (var p in _game.View.Passengers) if (p.Id == shift.VipId) at = p.Stop;
+            Assert.GreaterOrEqual(at, 0, "the VIP waits at a stop");
+            foreach (int stop in new[] { at, _game.Stops.Count - 1 })
+                for (int i = 0; i < 2000; i++) shift.Tick(0.02f, shift.StopDistance(stop), 0f, null);
+            Assert.AreEqual(1, shift.VipsDelivered, "the VIP reached the end of the line");
+            _game.Shift.EndShift();
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsTrue(_game.Achievements.IsUnlocked("vip_first"));
+            Assert.AreEqual(1, fired, "exactly once");
+
+            _game.LoadCompany();
+            Assert.IsTrue(_game.Achievements.IsUnlocked("vip_first"), "the unlock is in the save");
+        }
+
         [UnityTest] public IEnumerator A_Blown_Fuse_Shows_Its_Effect_Only_When_Asked_For()
         {
             yield return LoadGame();
