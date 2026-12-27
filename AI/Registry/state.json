@@ -329,7 +329,7 @@
   "status": "todo"
  },
  "G03": {
-  "evidence": "2026-12-20: crew figures use the 8 crew models (candidates) in bus and depot; own body visible in first person (head, neck and chest cut away), driver hands on the turning wheel, walk clip speed matched to walking speed. Checked on screenshots by the agent; EditMode 1971/1972 (1 skipped), PlayMode 359/359, run_all green. Missing: owner visual approval, 15 animation clips exist (the plan gives no count for the core set), no standalone rig validation script (the prefab builder rejects an invalid humanoid), retarget library.",
+  "evidence": "2026-12-20: crew figures use the 8 crew models (candidates) in bus and depot; own body visible in first person (head, neck and chest cut away), driver hands on the turning wheel, walk clip speed matched to walking speed. Checked on screenshots by the agent; EditMode 1971/1972 (1 skipped), PlayMode 359/359, run_all green. Missing: owner visual approval, 15 animation clips exist (the plan gives no count for the core set), no standalone rig validation script (the prefab builder rejects an invalid humanoid), retarget library. 2026-12-27: see Documentation/Characters/G03_G07_REPORT.md (fixes, measured results, open points). Still in progress; awaiting owner approval.",
   "status": "in_progress"
  },
  "G04": {
@@ -347,7 +347,7 @@
   "status": "in_progress"
  },
  "G07": {
-  "evidence": "2026-12-20: all 12 launch archetypes have their own model (ron, tina, ian, sid added; candidates). Silhouette and animation-import tests in PassengerArchetypeModelTests (measured closest: brad-chad 0.196 true size, carl-karen 0.146 equal height). EditMode 1976/1977 (1 skipped), PlayMode 359/359, run_all green. Missing: owner visual approval; per-archetype animations (all 12 share the 15 retargeted clips); Rhonda is still a code-built companion.",
+  "evidence": "2026-12-20: all 12 launch archetypes have their own model (ron, tina, ian, sid added; candidates). Silhouette and animation-import tests in PassengerArchetypeModelTests (measured closest: brad-chad 0.196 true size, carl-karen 0.146 equal height). EditMode 1976/1977 (1 skipped), PlayMode 359/359, run_all green. Missing: owner visual approval; per-archetype animations (all 12 share the 15 retargeted clips); Rhonda is still a code-built companion. 2026-12-27: see Documentation/Characters/G03_G07_REPORT.md (fixes, measured results, open points). Still in progress; awaiting owner approval.",
   "status": "in_progress"
  },
  "G08": {
