@@ -50,6 +50,7 @@ def repo_checks():
     check("gate-level-count", has(lv, r"LevelCount\s*=>\s*DemoMode\s*\?\s*DemoPlan\.Shifts"))
     check("gate-select-level", has(lv, r"DemoMode\s*&&\s*\(level\s*<\s*1\s*\|\|\s*level\s*>\s*LevelCount\)"))
     check("gate-demo-save-folder", has(SCRIPTS / "Game/DemoGame.cs", r"DemoMode\s*\?\s*CompanyStorage\.ForDemo\(\)"), "the demo keeps its own company folder, so a full save is not touched")
+    check("demo-player-runs-the-smoke", has(SCRIPTS / "Game/DemoGame.cs", r"var smoke = SmokeRun\.RequestedFolder\(\);"), "the nightly demo-build job starts the demo with -ttSmoke; if the game ignores it the player never quits")
     # policy file and its tests
     ed = SCRIPTS / "Levels/DemoEdition.cs"
     check("demo-edition-policy", ed.exists())

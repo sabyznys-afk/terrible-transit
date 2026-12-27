@@ -1,8 +1,10 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using TerribleTransit.Contracts;
 using TerribleTransit.Levels;
 using TerribleTransit.Meta;
+using TerribleTransit.Stations;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -14,6 +16,7 @@ namespace TerribleTransit.Game.PlayModeTests
     public class DemoGatesPlayModeTests
     {
         Scene _previous, _isolated;
+        DemoGame _game;
 
         [SetUp] public void SetUp()
         {
@@ -59,6 +62,59 @@ namespace TerribleTransit.Game.PlayModeTests
             string before = game.Shop.Write();
             game.TryBuyUpgrade(default(UpgradeKind));
             Assert.AreEqual(before, game.Shop.Write(), "nothing bought");
+        }
+
+        IEnumerator LoadDemoEdition()
+        {
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+            yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            yield return null; yield return null;
+            _game = Object.FindFirstObjectByType<DemoGame>();
+            _game.DemoMode = true;
+        }
+
+        [UnityTest] public IEnumerator Passing_The_Last_Demo_Shift_Does_Not_Offer_The_Sixth()
+        {
+            yield return LoadDemoEdition();
+            _game.LevelsOn = true; _game.AllLevelsOpen = true;
+            Assert.IsTrue(_game.SelectLevel(_game.LevelCount));
+            _game.SpawnBus(new Idle());
+            yield return new WaitForFixedUpdate();
+            typeof(LevelRun).GetProperty(nameof(LevelRun.Status)).SetValue(_game.Run, LevelStatus.Passed);
+            typeof(DemoGame).GetMethod("FinishLevel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(_game, null);
+            Assert.AreEqual(_game.LevelCount, _game.SelectedLevel, "restart must replay a demo shift, not level " + (_game.LevelCount + 1));
+        }
+
+        [UnityTest, Timeout(400000)] public IEnumerator The_Smoke_Run_Also_Passes_On_The_Demo_Edition()
+        {
+            yield return LoadDemoEdition();
+            var folder = System.IO.Path.Combine(Application.temporaryCachePath, "demo_smoke_" + System.Guid.NewGuid().ToString("N"));
+            try
+            {
+                _game.Storage = SmokeRun.Storage(folder);
+                _game.LevelsOn = true; _game.AllLevelsOpen = true; _game.DirectStart = true; _game.FreeRoam = true;
+                _game.Menu.Reshape();
+                var run = _game.gameObject.AddComponent<SmokeRun>();
+                run.Game = _game; run.Folder = folder; run.QuitWhenDone = false;
+                float end = Time.realtimeSinceStartup + SmokeRun.LimitSeconds + 20f;
+                while (!run.Done && Time.realtimeSinceStartup < end) yield return null;
+                Assert.IsTrue(run.Succeeded, run.Report);
+                Assert.AreEqual(_game.LevelCount, _game.ActiveLevel);
+            }
+            finally
+            {
+                GameKeys.Reset();
+                if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true);
+            }
+        }
+
+        sealed class Idle : IInputService, IAxisInputSource
+        {
+            public bool Pressed(string a, PlayerId p) => false; public string GlyphFor(string a) => a;
+            public float Axis(string a, PlayerId p) => 0f;
         }
     }
 }

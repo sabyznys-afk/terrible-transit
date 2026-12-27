@@ -25,9 +25,9 @@ Labels: MEASURED = observed by a tool run; MODEL = campaign simulator output (st
 | Garage, other four buses | no | `MenuController`, depot bus bay, `TryTakeBus`, `ApplySelection` |
 | Bus upgrades | no | `MenuController`, `TryBuyUpgrade`, not fitted to the shift |
 | Settings, tutorial, cosmetics, depot yard | yes | unchanged |
-| `-tt...` command line hooks | ignored | `DemoEdition.CommandLine` (`DemoGame.Args`), `NetPlay.Automate` |
+| `-tt...` command line hooks | ignored, except `-ttSmoke` (the nightly check of the demo build) | `DemoEdition.CommandLine` (`DemoGame.Args`), `NetPlay.Automate` |
 
-`DemoGatesPlayModeTests` covers the menu gates; it needs Unity and has not been run. `demo_package_check.py` does not check the
+`DemoGatesPlayModeTests` covers the menu gates, the last demo shift and the smoke run; MEASURED 2026-12-27: passed, and `player_smoke.py` passed on a demo build. `demo_package_check.py` does not check the
 contract board, route, bus, upgrade or `-tt` gates, and the gap text its `known-gaps-listed-in-doc` row prints predates them.
 No demo build has been made or played, so none of this is confirmed in a player.
 Not wired: the weather switches read by the art code (`-ttWeather`, `-ttDayCycle`, `-ttTimeOfDay`) and the `-tt` mute rule still

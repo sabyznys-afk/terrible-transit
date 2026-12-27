@@ -209,7 +209,7 @@ namespace TerribleTransit.Game
             FirstPerson = !Settings.ThirdPerson;          // first person is the default for every station; camera.mode 'third' or V gives the chase view
             DemoMode = TerribleTransit.Levels.DemoPlan.Requested(System.Environment.GetCommandLineArgs());      // K08, off by default
             var args = Args;
-            var smoke = DemoMode ? null : SmokeRun.RequestedFolder();
+            var smoke = SmokeRun.RequestedFolder();
             KeepProgress = !Application.isBatchMode && !args.Any(a => IsAutomatedArg(a) && a != "-ttWeather")
                 // a scene added on top of another one is a test run (also in the editor's test runner): no real save there
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
@@ -268,11 +268,13 @@ namespace TerribleTransit.Game
             Depot = gameObject.AddComponent<DepotController>(); Depot.Init(this, _loc);
             Menu = gameObject.AddComponent<MenuController>(); Menu.Init(this, _loc);
             if (_city != null) _city.Target = Camera;
-            if (!DemoMode) AttachAutomationRigs(smoke);
+            if (!DemoMode) AttachAutomationRigs();
+            // the smoke run drives what a player gets, so a demo has it too: the nightly demo build is judged by it
+            if (smoke != null) { var run = gameObject.AddComponent<SmokeRun>(); run.Game = this; run.Folder = smoke; }
         }
 
-        // the screenshot, measurement and smoke runs asked for on the command line; a demo has none (K08)
-        void AttachAutomationRigs(string smoke)
+        // the screenshot and measurement runs asked for on the command line; a demo has none (K08)
+        void AttachAutomationRigs()
         {
             var shots = CityShots.RequestedFolder();
             if (shots != null && _city != null) { var rig = gameObject.AddComponent<CityShots>(); rig.Game = this; rig.World = _city; rig.Folder = shots; }
@@ -280,7 +282,6 @@ namespace TerribleTransit.Game
             if (depotShots != null) { var rig = gameObject.AddComponent<DepotShots>(); rig.Game = this; rig.Folder = depotShots; }
             var report = PerfProbe.RequestedReport();
             if (report != null) { var probe = gameObject.AddComponent<PerfProbe>(); probe.Game = this; probe.ReportPath = report; }
-            if (smoke != null) { var run = gameObject.AddComponent<SmokeRun>(); run.Game = this; run.Folder = smoke; }
         }
 
         /// <summary>(Re)creates the bus at the route start with this player at the wheel. Tests pass their own input service.</summary>

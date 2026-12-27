@@ -378,7 +378,7 @@ namespace TerribleTransit.Game
             SaveCompany();
             IssueReceipt(_runContract == null ? ReceiptKind.Level : ReceiptKind.Contract, passed, stats);
             StopDirector();
-            if (passed && _runContract == null && Run.Rules.Spec.Number < LevelTable.Count) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby and the day card offer the next one
+            if (passed && _runContract == null && Run.Rules.Spec.Number < LevelCount) SelectedLevel = Run.Rules.Spec.Number + 1;      // the lobby and the day card offer the next one
             Audio.Play(passed ? GameSound.StopChime : GameSound.Bump, passed ? "sfx.level.pass" : TerribleTransit.Audio.AudioActionIds.LevelFail(Run.Reason.ToString()));
             Menu?.Reshape();
         }
