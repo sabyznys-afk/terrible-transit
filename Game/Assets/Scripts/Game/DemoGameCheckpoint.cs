@@ -101,7 +101,7 @@ namespace TerribleTransit.Game
 
         void Prepare(ShiftCheckpoint c)
         {
-            _resume = c; _netLevel = 0; SelectedContract = null;
+            _resume = c; _netLevel = 0; SelectedContract = null; NightShift = false;
             SelectedLevel = Mathf.Clamp(c.Level, 0, TerribleTransit.Levels.LevelTable.Count);
             ApplySelection(c.Bus, c.Route);
         }

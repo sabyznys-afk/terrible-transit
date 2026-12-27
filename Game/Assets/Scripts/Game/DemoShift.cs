@@ -123,23 +123,74 @@ namespace TerribleTransit.Game
         /// <summary>Passenger id of the first unresolved fare dispute, or -1.</summary>
         public int OpenDispute { get { foreach (var t in Conductor.Queue) if (t.Dispute == DisputeState.Open) return t.PassengerId; return -1; } }
         public bool Served(int stop) => _done[stop];
+        /// <summary>Set on a night shift, else null.</summary>
+        public NightRules Night { get; private set; }
+        /// <summary>Night shift: visits where somebody got on or off.</summary>
+        public int Calls { get; private set; }
+        /// <summary>Night shift: every stop has been served at least once.</summary>
+        public bool EveryStopServed => Array.IndexOf(_everServed, false) < 0;
         /// <summary>Every stop has been served or passed.</summary>
-        public bool Finished => NextStop < 0;
+        public bool Finished => Night == null ? NextStop < 0 : _ended;
         public int DisputesLost => Conductor.Escalations + _restoredDisputes;
         /// <summary>First stop that is neither served nor passed, or -1.</summary>
         public int NextStop { get { for (int i = 0; i < _done.Length; i++) if (!_done[i]) return i; return -1; } }
         public int Aboard { get { int n = 0; foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) n++; return n; } }
         public int Angry { get { int n = 0; foreach (var a in Sim.Agents) if (a.State == PassengerState.Agitated) n++; return n; } }
 
+        // ------------------------------------------------------------ night: fewer people, and a served stop fills again
+        const ulong NightDraw = 0x4E494748544CUL;      // its own draw: a day shift's random sequence stays as it was
+        readonly DeterministicRng _night;
+        readonly int _minWaiting, _maxWaiting;
+        readonly float[] _reopenIn;
+        readonly bool[] _called, _everServed;
+        bool _ended;
+
+        int Thinned(int people)
+        {
+            int kept = 0;
+            for (int k = 0; k < people; k++) if (_night.NextFloat() < Night.Density) kept++;
+            return kept;
+        }
+
+        void StayQuiet(int stop)
+        {
+            _everServed[stop] = true;
+            _reopenIn[stop] = Night.QuietMinSec + _night.NextFloat() * (Night.QuietMaxSec - Night.QuietMinSec);
+        }
+
+        // one call per visit, however many get on and off
+        void CountCall(int stop)
+        {
+            if (Night == null || stop < 0 || _called[stop]) return;
+            _called[stop] = true; Calls++;
+        }
+
+        // the stop the bus stands at waits: a parked bus must not farm it
+        void ReopenStops(float dt)
+        {
+            if (Night == null || _ended) return;
+            for (int i = 0; i < _done.Length; i++)
+            {
+                if (!_done[i] || i == DockedStop) continue;
+                _reopenIn[i] -= dt;
+                if (_reopenIn[i] > 0f) continue;
+                _done[i] = false; _called[i] = false;
+                int people = Thinned(_minWaiting + (int)(_night.NextFloat() * (_maxWaiting - _minWaiting + 1)));
+                AddCrowdAt(i, Math.Min(people, _maxWaiting - _waiting[i].Count), _night);
+            }
+        }
+
         public DemoShift(IReadOnlyList<float> stopDistances, ulong seed = 1, bool archetypeCards = false, int minWaiting = MinWaiting, int maxWaiting = MaxWaiting,
-            int seats = Seats, int capacity = Capacity, int prioritySeats = PrioritySeats)
+            int seats = Seats, int capacity = Capacity, int prioritySeats = PrioritySeats, NightRules night = null)
         {
             SeatCount = seats; MaxAboard = capacity; _priority = prioritySeats;
             _archetypeCards = archetypeCards;
+            Night = night; _minWaiting = minWaiting; _maxWaiting = maxWaiting; _night = new DeterministicRng(seed ^ NightDraw);
             if (stopDistances == null || stopDistances.Count == 0) throw new ArgumentException("a shift needs stops", nameof(stopDistances));
             _stops = new float[stopDistances.Count]; for (int i = 0; i < _stops.Length; i++) _stops[i] = stopDistances[i];
             Array.Sort(_stops);
             _done = new bool[_stops.Length]; _waiting = new List<PassengerAgent>[_stops.Length];
+            _reopenIn = new float[_stops.Length]; _called = new bool[_stops.Length]; _everServed = new bool[_stops.Length];
             _rng = new DeterministicRng(seed);
             Sim = new PassengerSimulation(Bodies, seed);
             Sim.SetLayout(seats, prioritySeats, capacity);
@@ -160,6 +211,7 @@ namespace TerribleTransit.Game
                 _waiting[s] = new List<PassengerAgent>();
                 if (s == _stops.Length - 1) continue;            // terminus: nobody boards
                 int n = minWaiting + (int)(_rng.NextFloat() * (maxWaiting - minWaiting + 1)); n = Math.Min(n, maxWaiting);
+                if (night != null) n = Thinned(n);
                 for (int k = 0; k < n; k++)
                 {
                     string arch = ids[Math.Min(ids.Count - 1, (int)(_rng.NextFloat() * ids.Count))];
@@ -370,7 +422,7 @@ namespace TerribleTransit.Game
         public int DoneCount { get { int n = 0; foreach (var d in _done) if (d) n++; return n; } }
 
         /// <summary>The shift is over: every stop still open counts as missed.</summary>
-        public void EndShift() { for (int i = 0; i < _done.Length; i++) if (!_done[i]) { _done[i] = true; Missed++; } }
+        public void EndShift() { _ended = true; for (int i = 0; i < _done.Length; i++) if (!_done[i]) { _done[i] = true; if (Night == null) Missed++; } }
 
         float Metres(Float3 at, int stop) { float x = at.X - StopSpots[stop].X, z = at.Z - StopSpots[stop].Z; return (float)Math.Sqrt(x * x + z * z); }
 
@@ -379,12 +431,18 @@ namespace TerribleTransit.Game
         {
             if (StopSpots == null) return NextStop;
             int best = -1; float near = float.MaxValue;
-            for (int i = 0; i < _stops.Length - 1; i++)
+            // at night riders without a stop of their own would pile up, so the terminus counts like any stop while somebody rides
+            int choice = Night != null && Aboard > 0 ? _stops.Length : _stops.Length - 1;
+            for (int i = 0; i < choice; i++)
             {
                 if (_done[i]) continue;
                 float d = Metres(from, i); if (d < near) { near = d; best = i; }
             }
-            return best >= 0 ? best : NextStop;
+            if (best >= 0) return best;
+            if (Night == null || _ended || NextStop >= 0) return NextStop;
+            // a quiet night with every stop closed: head for the one that opens first
+            for (int i = 0; i < _stops.Length; i++) if (best < 0 || _reopenIn[i] < _reopenIn[best]) best = i;
+            return best;
         }
 
         // the stop the bus is standing at: the one it is already docked at, else the nearest open one, else the nearest
@@ -419,10 +477,11 @@ namespace TerribleTransit.Game
                 _pending.Clear();
             }
             DockedStop = docked;
-            if (!places)
+            ReopenStops(dt);
+            if (!places && Night == null)
                 for (int i = 0; i < _stops.Length; i++)
                     if (!_done[i] && busDistanceM > _stops[i] + DockDistanceM) { _done[i] = true; Missed++; }
-            if (places && !float.IsNaN(AutoAtM) && !float.IsNaN(_autoWasAt))
+            if (places && Night == null && !float.IsNaN(AutoAtM) && !float.IsNaN(_autoWasAt))
             {
                 for (int i = 0; i < _stops.Length; i++)
                 {
@@ -480,6 +539,7 @@ namespace TerribleTransit.Game
         void Board(PassengerAgent a)
         {
             if (!Sim.Add(a).IsOk) return;
+            CountCall(DockedStop);
             Boardings.Move(a.Id, Berth.Aboard, -1);
             if (a.Id == VipId) VipBoarded?.Invoke();
             if (_rng.NextFloat() < LuggageChance) Roof.Load(new Luggage { Id = a.Id, MassKg = 8f + 12f * _rng.NextFloat(), HeightM = 0.3f + 0.4f * _rng.NextFloat() });
@@ -490,19 +550,23 @@ namespace TerribleTransit.Game
         void Serve(int stop, IBusState bus)
         {
             _done[stop] = true; Supervisor.NewStop();
+            if (Night != null) StayQuiet(stop);
             if (stop == _stops.Length - 1)
             {
-                if (StopSpots != null) EndShift();        // free driving: the last stop ends the shift, whatever is left is missed
+                if (StopSpots != null && Night == null) EndShift();        // free driving: the last stop ends the shift, whatever is left is missed
                 var all = new List<int>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) all.Add(a.Id);
                 foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) _deliveredTypes.Add(a.ArchetypeId);
                 var last = ContentVip();
                 foreach (var id in all) Sim.Alight(id);
                 CountVip(last);
+                if (all.Count > 0) CountCall(stop);
                 Delivered += all.Count; return;
             }
             var aboard = new List<PassengerAgent>(); foreach (var a in Sim.Agents) if (a.State != PassengerState.Alighted) aboard.Add(a);
             var vip = ContentVip();
-            Delivered += Sim.ArriveAtStop(stop, _world, bus);
+            int off = Sim.ArriveAtStop(stop, _world, bus);
+            if (off > 0) CountCall(stop);
+            Delivered += off;
             CountVip(vip);
             foreach (var a in aboard) if (a.State == PassengerState.Alighted) _deliveredTypes.Add(a.ArchetypeId);
 

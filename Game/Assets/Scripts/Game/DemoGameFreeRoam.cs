@@ -117,7 +117,7 @@ namespace TerribleTransit.Game
         void WarnAtTerminus()
         {
             int last = Shift.StopCount - 1;
-            if (Shift.Finished || Shift.Served(last)) return;
+            if (Shift.Night != null || Shift.Finished || Shift.Served(last)) return;
             int open = Shift.StopCount - Shift.DoneCount - 1;
             var p = Bus.Controller.Bus.Position; var s = Shift.StopSpots[last];
             float d = Mathf.Sqrt((p.X - s.X) * (p.X - s.X) + (p.Z - s.Z) * (p.Z - s.Z));

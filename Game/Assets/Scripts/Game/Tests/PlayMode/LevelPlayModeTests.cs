@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using NUnit.Framework;
 using TerribleTransit.Contracts;
@@ -329,8 +330,10 @@ namespace TerribleTransit.Game.PlayModeTests
                 // the settings page applies the language; the menu's own row does that for a player
                 yield return ApplyLanguage(menu, language);
                 _game.Progress.HighestPassed = LevelTable.Count;
+                _game.FreeRoam = true; menu.Reshape();      // the fullest page: free drive, night shift and the contract board
                 menu.Flow.ShowFromSession(Screen.Levels); yield return null; yield return null;
-                foreach (var id in new[] { "level.1", "level.20", "level.free" })
+                CheckRowsStayOnThePanel(problems, language, menu.Canvas);
+                foreach (var id in new[] { "level.1", "level.20", "level.free", "level.night" })
                 {
                     Assert.IsTrue(menu.Flow.Navigator.SetFocus(id).IsOk);
                     yield return new WaitForSecondsRealtime(0.15f);
@@ -359,6 +362,16 @@ namespace TerribleTransit.Game.PlayModeTests
         }
 
         // every label wraps and truncates, so text that does not fit shows up as characters the generator left out
+        static void CheckRowsStayOnThePanel(List<string> problems, string where, Canvas canvas)
+        {
+            Canvas.ForceUpdateCanvases();
+            var back = canvas.GetComponentsInChildren<RectTransform>(false).FirstOrDefault(r => r.name == "back");
+            if (back == null) { problems.Add(where + ": no back row"); return; }
+            var row = new Vector3[4]; var panel = new Vector3[4];
+            back.GetWorldCorners(row); ((RectTransform)back.parent).GetWorldCorners(panel);
+            if (row[0].y < panel[0].y - 0.5f) problems.Add(where + ": Back hangs " + (panel[0].y - row[0].y) + " below the panel");
+        }
+
         static void Check(List<string> problems, string where, Canvas canvas)
         {
             Canvas.ForceUpdateCanvases();

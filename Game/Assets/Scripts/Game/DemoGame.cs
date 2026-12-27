@@ -309,7 +309,9 @@ namespace TerribleTransit.Game
             SupervisorStation = sim.AddComponent<SupervisorStation>(); SupervisorStation.Init(registry);
             _others.Clear();
             foreach (var st in new StationBase[] { DoorStation, ConductorStation, MechanicStation, EntertainerStation, NavigatorStation, RoofStation, SupervisorStation }) _others[st.Id] = st;
-            Shift = NewShift(); Shift.VipBoarded += OnVipBoarded; Shift.VipArrived += OnVipArrived; Lurch = 0f; _speed = 0f; View = new ShiftView { AwaitingHost = Replica };
+            bool wasNight = Shift?.Night != null;
+            Shift = NewShift(); if (wasNight || Shift.Night != null) Menu?.Reshape();      // the pause menu of a night shift has an End shift row
+            Shift.VipBoarded += OnVipBoarded; Shift.VipArrived += OnVipArrived; Lurch = 0f; _speed = 0f; View = new ShiftView { AwaitingHost = Replica };
             Events = new ShiftEvents(ShiftSeed, _stopDistances, Run != null ? Run.Rules.Spec.HazardIntensity : -1f); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
             NewShiftSystems();
             NewRoam();
@@ -546,7 +548,7 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>What the finished route is judged on. Whoever is still aboard did not get where they were going.</summary>
-        public ShiftStats Stats() => new ShiftStats
+        public ShiftStats Stats() => Shift.Night != null ? NightRules.Stats(Shift) : new ShiftStats
         {
             Stops = Shift.StopCount, Missed = Shift.Missed, Delivered = Shift.Delivered, LeftAngry = Shift.LeftAngry + Shift.Aboard,
             Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled + Shift.RestoredMistakes
@@ -558,14 +560,20 @@ namespace TerribleTransit.Game
         {
             var stats = Stats();
             _judgedCases = StowedCases;
-            ShiftStars = Progression.Stars(stats); ShiftCash = Progression.Cash(Company.Stage, stats) + StowTip + VipTip;
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
-            _promoted = Company.Record(ShiftStars, ShiftCash);
-            BookEconomy();
+            // a night shift on which nobody was carried pays nothing and leaves no record
+            if (Shift.Night != null && Shift.Calls == 0) { ShiftStars = 1; ShiftCash = 0; return; }
+            int pay = Progression.Cash(Company.Stage, stats);
+            if (Shift.Night != null) pay = NightRules.Pay(pay, Shift.Calls, Shift.StopCount);
+            ShiftStars = Progression.Stars(stats); ShiftCash = pay + StowTip + VipTip;
+            // a short night shift pays its fares, but stars, reputation, company progress and achievements need a route's worth of calls
+            bool counts = Shift.Night == null || NightRules.CountsAsShift(Shift.Calls, Shift.StopCount);
+            if (counts) _promoted = Company.Record(ShiftStars, ShiftCash);
+            BookEconomy(counts);
             if (VipTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? VipLine(Vips) + "\n" + ShiftHud.Extra : VipLine(Vips);
             if (StowTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? StowLine() + "\n" + ShiftHud.Extra : StowLine();
             TellStowed();
-            ReportAchievementFacts(stats, false);
+            if (counts) ReportAchievementFacts(stats, false);
             SaveCompany();
             IssueReceipt(ReceiptKind.Shift, true, stats);
         }

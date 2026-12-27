@@ -192,12 +192,15 @@ namespace TerribleTransit.Game
 
         // ------------------------------------------------------------ E02 / E05 wallet and garage
         /// <summary>Book a finished shift into the wallet: cash plus Chaos Bonus, reputation, stars and rank.</summary>
-        void BookEconomy()
+        void BookEconomy(bool counts = true)
         {
             double before = Economy.Get(Currency.Cash);
             Economy.AwardFare("shift:" + _shiftId, ShiftCash, _bonus.For(ShiftCash));
-            Economy.Award("rep:" + _shiftId, Currency.Reputation, Ranks.ReputationForShift(ShiftStars));
-            Economy.RecordStars(_shiftId, ShiftStars);
+            if (counts)
+            {
+                Economy.Award("rep:" + _shiftId, Currency.Reputation, Ranks.ReputationForShift(ShiftStars));
+                Economy.RecordStars(_shiftId, ShiftStars);
+            }
             Economy.Rank = Ranks.For(Economy.Get(Currency.Reputation));
             if (!ShopOpen) return;
             double bonus = Economy.Get(Currency.Cash) - before - ShiftCash;

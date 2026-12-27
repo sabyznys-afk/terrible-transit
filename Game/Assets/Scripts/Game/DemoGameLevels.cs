@@ -156,7 +156,7 @@ namespace TerribleTransit.Game
         {
             if (DemoMode && (level < 1 || level > LevelCount)) return false;
             if (level == 0 ? !Progress.FreeModeUnlocked && !AllLevelsOpen : !Progress.CanPlay(level)) return false;
-            SelectedLevel = level; SelectedContract = null;
+            SelectedLevel = level; SelectedContract = null; NightShift = false;
             return true;
         }
 
@@ -180,7 +180,7 @@ namespace TerribleTransit.Game
             if (!CanStartOver) return false;
             AbandonLevel();
             Progress = DayPlan.Fresh(Progress);
-            SelectedContract = null;
+            SelectedContract = null; NightShift = false;
             SelectedLevel = 1;
             SaveCompany();
             Menu?.Reshape();
@@ -240,13 +240,14 @@ namespace TerribleTransit.Game
 
         DemoShift BuildShift()
         {
-            if (Run == null) return new DemoShift(_stopDistances, archetypeCards: ArchetypeCards, seats: BusSeatCount, capacity: BusCapacity, prioritySeats: BusPrioritySeats);
+            if (Run == null) return new DemoShift(_stopDistances, archetypeCards: ArchetypeCards, seats: BusSeatCount, capacity: BusCapacity, prioritySeats: BusPrioritySeats, night: NightRulesNow);
             return new DemoShift(_stopDistances, AttemptSeed, ArchetypeCards, Run.Rules.MinWaiting, Run.Rules.MaxWaiting, BusSeatCount, BusCapacity, BusPrioritySeats) { AutoCools = true };
         }
 
         void ApplyLevelWeather()
         {
             if (Weather == null || Args.Contains("-ttWeather")) return;
+            if (Shift != null && Shift.Night != null) { Weather.Apply("night"); _levelWeather = true; return; }
             int level = ActiveLevel;
             if (level > 0 || Run != null) { Weather.Apply(LevelTable.PresetName(level > 0 ? LevelTable.Get(level).Sky : Run.Rules.Spec.Sky)); _levelWeather = true; return; }
             if (!_levelWeather) return;

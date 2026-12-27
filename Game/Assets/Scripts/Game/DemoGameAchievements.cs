@@ -148,7 +148,7 @@ namespace TerribleTransit.Game
         {
             if (Achievements == null || _achievementsUnreadable) return;
             if (_shiftsCompleted < 1000000) _shiftsCompleted++;
-            var b = CompanyFacts(ShiftStars, stats.Delivered, stats.LeftAngry, ShiftCash, stats.Missed == 0,
+            var b = CompanyFacts(ShiftStars, stats.Delivered, stats.LeftAngry, ShiftCash, stats.Missed == 0 && (Shift.Night == null || Shift.EveryStopServed),
                 Net != null && Net.Session != null ? Net.Session.Players.Count : 1, level);
             TrackDelivered();
             if (_careerUnreadable == null) b.Set(FactId.VipDelivered, _career.Vips);
