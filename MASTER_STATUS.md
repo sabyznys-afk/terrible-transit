@@ -21,6 +21,9 @@ Open, known:
 - New UI strings in seven languages are not reviewed by a speaker.
 - The owner's PC holds uncommitted Steamworks start-up code that is not on this branch; achievements, stats and cloud in it are local only.
 
+## Characters (2026-12-27, branches `agent/G/G07-passenger-characters` and `agent/G/G03-crew-characters`, local only)
+G03 and G07 stay IN PROGRESS. Results and open points: [character report](Documentation/Characters/G03_G07_REPORT.md).
+
 ## Test evidence
 | Check | Result | Where recorded |
 |---|---|---|

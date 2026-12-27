@@ -17,6 +17,9 @@ namespace TerribleTransit.Game
         public Renderer[] Body;
         public Material PaletteA, PaletteB, PaletteUpset;
 
+        /// <summary>Posture on top of the shared clips; all zero leaves the clips as they are.</summary>
+        [System.NonSerialized] public PassengerGait Gait;
+
         public PassengerPose Pose { get; private set; }
         public PassengerFace Face { get; private set; }
         public int Variant { get; private set; }
@@ -61,19 +64,25 @@ namespace TerribleTransit.Game
         {
             if (Busy || pose == Pose) return;
             Pose = pose;
-            if (Animator != null && Animator.isActiveAndEnabled) Animator.CrossFadeInFixedTime(Clip(pose), 0.15f, 0);
+            if (Animator != null && Animator.isActiveAndEnabled) { Animator.speed = 1f; Animator.CrossFadeInFixedTime(Clip(pose), 0.15f, 0); }
         }
 
         /// <summary>Play a gesture that must finish before anything else.</summary>
         public void Play(PassengerPose pose, float seconds)
         {
-            _hold = 0f; Pose = pose; _hold = seconds;
-            if (Animator != null && Animator.isActiveAndEnabled) Animator.CrossFadeInFixedTime(Clip(pose), 0.1f, 0, 0f);
+            Pose = pose; _hold = seconds;
+            if (Animator != null && Animator.isActiveAndEnabled) { Animator.speed = 1f; Animator.CrossFadeInFixedTime(Clip(pose), 0.1f, 0, 0f); }
         }
 
         public void Tick(float dt) { if (_hold > 0f) _hold -= dt; }
 
-        // ---- corrective shapes: figures whose meshes carry blend shapes named "pose_*" (so far only gertrude)
+        /// <summary>While walking: play the walk at the pace that keeps the feet from skating at this ground speed (m/s).</summary>
+        public void Stride(float groundSpeed)
+        {
+            if (Pose == PassengerPose.walk && Animator != null) Animator.speed = groundSpeed / (PassengerGait.ClipGroundSpeed(Animator) * Mathf.Max(0.01f, transform.localScale.y));
+        }
+
+        // ---- corrective shapes: figures whose meshes carry blend shapes named "pose_*"
         /// <summary>Height of the Hips bone above the figure's root on a seat, the height the seated shapes are made for.</summary>
         const float SeatedHipHeight = 0.575f;
 
@@ -97,7 +106,7 @@ namespace TerribleTransit.Game
             _shapes = found.ToArray();
             // the prefab animates always; nobody needs the bones of a figure the camera cannot see
             if (CullOffscreen && Animator != null && Animator.cullingMode == AnimatorCullingMode.AlwaysAnimate) Animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-            if (_shapes.Length > 0 && Animator != null && Animator.isHuman) _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
+            if (Animator != null && Animator.isHuman) FindBones();
         }
 
         static string ShapeFor(PassengerPose pose)
@@ -113,13 +122,58 @@ namespace TerribleTransit.Game
             }
         }
 
+        // ---- corrections on top of the clips: posture. Seated legs are left to the meshes' own "pose_*" shapes, which put the feet down
+        enum Bone { Spine, Head, ArmL, ArmR }
+        static readonly HumanBodyBones[] Human =
+        {
+            HumanBodyBones.Spine, HumanBodyBones.Head, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm,
+        };
+        Transform[] _bones; Quaternion[] _clip, _shown; bool _corrected;
+
+        void FindBones()
+        {
+            _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
+            _bones = new Transform[Human.Length]; _clip = new Quaternion[Human.Length]; _shown = new Quaternion[Human.Length];
+            for (int i = 0; i < Human.Length; i++) _bones[i] = Animator.GetBoneTransform(Human[i]);
+        }
+
+        /// <summary>Back to what the clip wrote: a bone the animator skipped this frame still carries last frame's correction.</summary>
+        void Uncorrect()
+        {
+            if (!_corrected) return;
+            _corrected = false;
+            for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null && _bones[i].localRotation == _shown[i]) _bones[i].localRotation = _clip[i];
+        }
+
+        void Turn(Bone b, float degrees, Vector3 axis)
+        {
+            var t = _bones[(int)b];
+            if (t != null && degrees != 0f) t.rotation = Quaternion.AngleAxis(degrees, axis) * t.rotation;
+        }
+
+        void Correct()
+        {
+            for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _clip[i] = _bones[i].localRotation;
+            bool upright = Pose != PassengerPose.fall && Pose != PassengerPose.get_up;
+            if (upright)
+            {
+                float weight = 1f - 0.6f * _seated;
+                Turn(Bone.Spine, Gait.Lean * weight, transform.right);
+                Turn(Bone.Head, Gait.HeadTilt - Gait.Lean * 0.5f * weight, transform.right);      // the eyes stay forward
+                Turn(Bone.ArmL, -Gait.ArmsOut * weight, transform.forward);
+                Turn(Bone.ArmR, Gait.ArmsOut * weight, transform.forward);
+            }
+            for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _shown[i] = _bones[i].localRotation;
+            _corrected = true;
+        }
+
         void LateUpdate()
         {
-            if (_shapes.Length == 0) return;
+            if (_bones == null) return;
             bool animated = Animator != null && Animator.isActiveAndEnabled;        // off while the ragdoll has the body
             bool sitting = animated && (Pose == PassengerPose.sit_idle || Pose == PassengerPose.sleep);
-            // nobody sees the figure: no shape or hips work; the moment it is seen again the shapes jump to where they would be
-            bool hidden = CullOffscreen && !_shapes[0].Renderer.isVisible;
+            // nobody sees the figure: no work; the moment it is seen again everything jumps to where it would be
+            bool hidden = CullOffscreen && Body != null && Body.Length > 0 && Body[0] != null && !Seen();
             if (hidden) { _hidden = true; return; }
             bool snap = _hidden; _hidden = false;
             var wanted = animated ? ShapeFor(Pose) : null;
@@ -131,11 +185,22 @@ namespace TerribleTransit.Game
                 if (next != now) s.Renderer.SetBlendShapeWeight(s.Index, next);
             }
             _seated = Mathf.MoveTowards(_seated, sitting ? 1f : 0f, snap ? 1f : 4f * Time.deltaTime);
-            if (!animated || _seated <= 0f || _hips == null) return;
-            // Humanoid retargeting scales the clip's hip height by body size; the seat does not, so the hips are put where the shapes expect them.
-            // An absolute target, so it cannot drift when the animator skips a frame.
-            var height = transform.InverseTransformPoint(_hips.position).y;
-            _hips.position += transform.TransformVector(new Vector3(0f, (SeatedHipHeight / transform.localScale.y - height) * _seated, 0f));
+            Uncorrect();
+            if (!animated) return;
+            // Humanoid retargeting scales the clip's hip height by body size; the seat does not, so figures with seated shapes have the
+            // hips put where the shapes expect them. An absolute target, so it cannot drift when the animator skips a frame.
+            if (_shapes.Length > 0 && _seated > 0f && _hips != null)
+            {
+                var height = transform.InverseTransformPoint(_hips.position).y;
+                _hips.position += transform.TransformVector(new Vector3(0f, (SeatedHipHeight / transform.localScale.y - height) * _seated, 0f));
+            }
+            Correct();
+        }
+
+        bool Seen()
+        {
+            foreach (var r in Body) if (r != null && r.isVisible) return true;
+            return false;
         }
 
         void OnEnable() { if (Animator != null) Animator.Play(Clip(Pose), 0); }

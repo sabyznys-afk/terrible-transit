@@ -17,6 +17,7 @@ namespace TerribleTransit.Game
         {
             public Transform Root; public PassengerFigure Figure; public TextMesh Tag; public Transform Ring;
             public FigureRig Rig; public StationId? Station; internal Renderer RingRenderer;
+            internal Vector3 Travel; internal float Turn;      // smoothed bus-local velocity of the drawn body, and how far it has turned to face it
         }
 
         static readonly Color Nobody = new Color(0.55f, 0.55f, 0.58f);
@@ -47,7 +48,7 @@ namespace TerribleTransit.Game
 
         static string NumberOf(StationId? station) => station.HasValue ? (System.Array.IndexOf(ShiftHud.Order, station.Value) + 1).ToString() : "-";
 
-        public void Tick(float dt, ShiftView view, Transform bus, PlayerId me, bool hideMine, Camera camera)
+        public void Tick(float dt, ShiftView view, Transform bus, PlayerId me, bool hideMine, Camera camera, float? eyesYaw = null)
         {
             foreach (var s in view.Crew)
             {
@@ -64,9 +65,11 @@ namespace TerribleTransit.Game
                 if (b.Tag.gameObject.activeSelf == ownEyes) b.Tag.gameObject.SetActive(!ownEyes);
                 b.Rig.HeadHidden = ownEyes;
                 bool wheel = station == StationId.Driver && !s.Moving;
-                b.Figure.transform.localPosition = !ownEyes ? Vector3.zero
-                    : wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack);
-                if (b.Figure.Animator != null) b.Figure.Animator.speed = s.Moving ? _world.Tuning.WalkSpeed / FigureRig.WalkClipSpeed : 1f;
+                if (s.Moving) b.Figure.Stride(Mathf.Clamp(b.Travel.magnitude, _world.Tuning.WalkSpeed * 0.35f, _world.Tuning.WalkSpeed * 1.5f));
+                Face(b, s, ownEyes, wheel, eyesYaw, dt);
+                // behind the eyes, along the way the body faces
+                b.Figure.transform.localPosition = !ownEyes ? Vector3.zero : b.Figure.transform.localRotation
+                    * (wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack));
                 b.Rig.LeftGrip = wheel ? LeftGrip : null; b.Rig.RightGrip = wheel ? RightGrip : null;
                 if (camera != null) b.Tag.transform.rotation = camera.transform.rotation;
             }
@@ -107,7 +110,30 @@ namespace TerribleTransit.Game
             // a climb or a recovery is a jump, walking is eased between messages
             bool jump = (want - now).sqrMagnitude > 1f;
             b.Root.localPosition = jump ? want : Vector3.Lerp(now, want, 1f - Mathf.Exp(-20f * dt));
+            var step = b.Root.localPosition - now; step.y = 0f;
+            b.Travel = jump || dt <= 0f ? Vector3.zero : Vector3.Lerp(b.Travel, step / dt, 1f - Mathf.Exp(-10f * dt));
             b.Root.localRotation = Quaternion.Slerp(b.Root.localRotation, Quaternion.Euler(0f, s.Yaw, 0f), 1f - Mathf.Exp(-12f * dt));
+        }
+
+        /// <summary>Which way the drawn body faces. At the wheel it faces the road. Your own body in first person faces where you look, so it
+        /// stays under the eyes even walking backwards. There is one walk clip and it goes forward, so a body that others see turns to the way
+        /// it travels when that is far from the way the player is heading.</summary>
+        static void Face(Body b, in CrewSight s, bool ownEyes, bool wheel, float? eyesYaw, float dt)
+        {
+            float root = b.Root.localEulerAngles.y;
+            if (wheel) b.Turn = Mathf.DeltaAngle(root, 0f);
+            else if (ownEyes) b.Turn = Mathf.DeltaAngle(root, eyesYaw ?? s.Yaw);
+            else
+            {
+                float want = 0f;
+                if (s.Moving && b.Travel.sqrMagnitude > 0.09f)
+                {
+                    float off = Mathf.DeltaAngle(s.Yaw, Mathf.Atan2(b.Travel.x, b.Travel.z) * Mathf.Rad2Deg);
+                    if (Mathf.Abs(off) > 45f) want = off;
+                }
+                b.Turn = Mathf.LerpAngle(b.Turn, want, 1f - Mathf.Exp(-12f * dt));
+            }
+            b.Figure.transform.localRotation = Quaternion.Euler(0f, b.Turn, 0f);
         }
 
         void Wear(Body b, StationId? station)

@@ -12,6 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
+      # check_crew_rig.py reads the character models and textures themselves: fetch those LFS files only, not all 360 MB.
+      # The job's read-only token is handed to this one command and is not saved in the checkout.
+      - run: |
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" lfs pull --include="Game/Assets/Art/WN/Crew/**,Game/Assets/Art/WN/Passengers/**"
+        env: { GH_TOKEN: '${{ github.token }}' }
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
       - uses: actions/setup-python@v5

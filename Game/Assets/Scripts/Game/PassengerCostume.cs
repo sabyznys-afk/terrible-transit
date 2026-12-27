@@ -48,7 +48,7 @@ namespace TerribleTransit.Game
         public int Triangles => _built.Triangles;
         public readonly List<MeshRenderer> Renderers = new List<MeshRenderer>();
 
-        Built _built; PassengerFigure _figure; Transform _hips, _chair, _chairSeat, _companion, _legsUp, _legsSat; float _standingHips;
+        Built _built; PassengerFigure _figure; Transform _hips, _chair, _chairSeat, _companion, _legsUp, _legsSat, _legLeft, _legRight; float _standingHips;
 
         /// <summary>
         /// Dress a freshly spawned figure as this archetype. Call it before the animator first moves the bones: the parts are measured against the
@@ -121,6 +121,8 @@ namespace TerribleTransit.Game
                 case "chairSeat": Holder("chair", root); return Child(ref _chairSeat, "Seat", _chair);
                 case "comp": return Child(ref _companion, "Companion", root);
                 case "compUp": Holder("comp", root); return Child(ref _legsUp, "LegsStanding", _companion);
+                case "compUpL": Holder("compUp", root); return Child(ref _legLeft, "LegLeft", _legsUp);
+                case "compUpR": Holder("compUp", root); return Child(ref _legRight, "LegRight", _legsUp);
                 case "compSat":
                     Holder("comp", root); Child(ref _legsSat, "LegsSitting", _companion); _legsSat.gameObject.SetActive(false); return _legsSat;
                 default: return root;
@@ -144,10 +146,23 @@ namespace TerribleTransit.Game
                 bool sat = hips.y < _standingHips - 0.15f;
                 if (_legsUp != null && _legsUp.gameObject.activeSelf == sat) _legsUp.gameObject.SetActive(!sat);
                 if (_legsSat != null && _legsSat.gameObject.activeSelf != sat) _legsSat.gameObject.SetActive(sat);
+                Step(sat);
             }
         }
 
-        const float ChairSeat = 0.48f, ChairSeatDrop = 0.11f, CompanionHips = 0.8f;
+        /// <summary>Her legs are not skinned: they swing about the hip in time with his walk cycle, so she does not glide.</summary>
+        void Step(bool sat)
+        {
+            if (_legLeft == null || _legRight == null) return;
+            bool stepping = !sat && (_figure.Pose == PassengerPose.walk || _figure.Pose == PassengerPose.board_step || _figure.Pose == PassengerPose.exit_step);
+            float swing = stepping ? LegSwing * Mathf.Sin(_figure.Animator.GetCurrentAnimatorStateInfo(0).normalizedTime * 2f * Mathf.PI) : 0f;
+            var hip = new Vector3(0f, CompanionHips, 0f);
+            var forward = Quaternion.Euler(swing, 0f, 0f); var back = Quaternion.Euler(-swing, 0f, 0f);
+            _legLeft.localRotation = forward; _legLeft.localPosition = hip - forward * hip;
+            _legRight.localRotation = back; _legRight.localPosition = hip - back * hip;
+        }
+
+        const float ChairSeat = 0.48f, ChairSeatDrop = 0.11f, CompanionHips = 0.8f, LegSwing = 24f;
 
         // ------------------------------------------------------------ colours, one shared material
         enum Ink { Black, Charcoal, Grey, Silver, White, Cream, Red, Pink, Orange, Yellow, Green, Teal, Blue, Navy, Purple, Lilac, Brown, Tan, Skin, Blonde, Ginger }
@@ -501,7 +516,7 @@ namespace TerribleTransit.Game
             {
                 m.Rod(side + new Vector3(k * 0.19f, h + 0.40f, 0f), side + new Vector3(k * 0.21f, h + 0.02f, 0.02f), 0.05f, 0.038f, Ink.Green, 6);
                 float legX = x + k * 0.075f;
-                m.On("compUp").Rod(new Vector3(legX, h, 0f), new Vector3(legX, 0.02f, 0f), 0.072f, 0.05f, Ink.Blue);
+                m.On(k < 0 ? "compUpL" : "compUpR").Rod(new Vector3(legX, h, 0f), new Vector3(legX, 0.02f, 0f), 0.072f, 0.05f, Ink.Blue);
                 m.On("compSat").Rod(new Vector3(legX, h, 0f), new Vector3(legX, h, 0.36f), 0.072f, 0.06f, Ink.Blue);
                 m.Rod(new Vector3(legX, h, 0.36f), new Vector3(legX, h - 0.54f, 0.38f), 0.058f, 0.048f, Ink.Blue);
                 m.On("comp");
