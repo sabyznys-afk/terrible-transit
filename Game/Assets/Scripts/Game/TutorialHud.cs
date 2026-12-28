@@ -1,4 +1,3 @@
-using System;
 using TerribleTransit.UI;
 using TerribleTransit.UI.Runtime;
 using UnityEngine;
@@ -6,23 +5,31 @@ using UnityEngine.UI;
 
 namespace TerribleTransit.Game
 {
-    /// <summary>A07 / F04: the tutorial's prompt card under the crew list. Candidate look (UiTokens only), 1280x800 reference, every string through the translate function.</summary>
+    /// <summary>A07 / F04: the tutorial's prompt card under the crew list, on the HUD's sign card. 1280x800 reference, every string through the translate function.</summary>
     public sealed class TutorialHud : MonoBehaviour
     {
-        public static readonly HudRect Plate = new HudRect(856, 268, 360, 148);     // the right column, under the crew list
+        public static readonly HudRect Plate = new HudRect(856, 268, 360, 188);     // the right column, under the crew list
         public Canvas Canvas { get; private set; }
         public Text Prompt { get; private set; }
-        Text _progress, _next, _skip;
+        Text _progress, _next, _skip, _title;
+        RectTransform _plate, _shadow;
 
         public static TutorialHud Create(Transform parent)
         {
             var root = HudUi.CreateCanvas("TutorialHud", parent, true, 9, out var canvas);
             var v = root.gameObject.AddComponent<TutorialHud>(); v.Canvas = canvas;
-            HudUi.PlaceRight(HudUi.AddPlate(root, "Plate", Plate, UiTokens.Surface).rectTransform, Plate);
-            v.Prompt = Line(root, "Prompt", new HudRect(868, 274, 336, 90), 2, UiTokens.Text, TextAnchor.UpperLeft);
-            v._skip = Line(root, "SkipHint", new HudRect(868, 366, 336, 22), 1, UiTokens.TextMuted, TextAnchor.MiddleLeft);
-            v._progress = Line(root, "Progress", new HudRect(868, 390, 100, 22), 1, UiTokens.TextMuted, TextAnchor.MiddleLeft);
-            v._next = Line(root, "Next", new HudRect(972, 390, 232, 22), 1, UiTokens.Accent, TextAnchor.MiddleRight);
+            float right = HudUi.Reference.x - Plate.X - Plate.W;
+            v._plate = HudKit.Card(root, "Plate", UiKit.TopRight, new Vector2(-right, -Plate.Y), new Vector2(Plate.W, Plate.H));
+            v._shadow = HudKit.ShadowOf(v._plate);
+            HudKit.SignBand(v._plate, UiIcon.Info);
+            v._title = HudKit.BandText(v._plate, 200f);
+            v._progress = Line(root, "Progress", new HudRect(1110, 273, 94, 26), 1, UiTokens.Text, TextAnchor.MiddleRight);
+            v.Prompt = Line(root, "Prompt", new HudRect(868, 308, 336, 92), 2, UiTokens.Text, TextAnchor.UpperLeft);
+            v.Prompt.resizeTextMinSize = 14;
+            v._skip = Line(root, "SkipHint", new HudRect(868, 402, 336, 22), 1, UiTokens.TextMuted, TextAnchor.MiddleLeft);
+            v._next = Line(root, "Next", new HudRect(868, 426, 336, 22), 1, UiTokens.Accent, TextAnchor.MiddleLeft);
+            UiFontSet.Set(v._next, UiFace.Bold);
+            HudKit.Coverable(root.gameObject);
             canvas.enabled = false;
             return v;
         }
@@ -40,13 +47,35 @@ namespace TerribleTransit.Game
 
         public void Show(string prompt, string progress, string next, string skip)
         {
-            if (_skip.text != (skip ?? "")) _skip.text = skip ?? "";
+            bool changed = false;
+            if (_skip.text != (skip ?? "")) { _skip.text = skip ?? ""; changed = true; }
             Canvas.enabled = !string.IsNullOrEmpty(prompt);
-            if (Prompt.text != prompt) Prompt.text = prompt ?? "";
+            if (Prompt.text != (prompt ?? "")) { Prompt.text = prompt ?? ""; changed = true; }
             if (_progress.text != progress) _progress.text = progress ?? "";
-            if (_next.text != next) _next.text = next ?? "";
+            if (_next.text != next) { _next.text = next ?? ""; changed = true; }
+            string heading = HudKit.Translate != null ? HudKit.Translate("menu.title.tutorial") : "";
+            if (_title.text != heading) _title.text = heading;
+            if (changed) Lay();
+            HudKit.RightColumnBottom = Canvas.enabled ? Plate.Y + _plate.sizeDelta.y : 0f;
         }
 
-        public void Hide() { if (Canvas != null) Canvas.enabled = false; }
+        /// <summary>The card is as tall as the prompt and whichever of the two key lines it has.</summary>
+        void Lay()
+        {
+            var prompt = Prompt.rectTransform;
+            float height = Mathf.Clamp(HudKit.Height(Prompt, 336f), 22f, 132f), y = Plate.Y + 40f;
+            prompt.sizeDelta = new Vector2(336f, height);
+            y += height + 4f;
+            foreach (var line in new[] { _skip, _next })
+            {
+                if (line.text.Length == 0) continue;
+                var rt = line.rectTransform; rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, -y);
+                y += rt.sizeDelta.y + 2f;
+            }
+            _plate.sizeDelta = new Vector2(Plate.W, y + 8f - Plate.Y);
+            UiKit.FitShadow(_shadow, _plate);
+        }
+
+        public void Hide() { if (Canvas != null) Canvas.enabled = false; HudKit.RightColumnBottom = 0f; }
     }
 }

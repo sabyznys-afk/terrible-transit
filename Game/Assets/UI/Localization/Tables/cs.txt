@@ -1056,3 +1056,30 @@ economy.item.up.fuel.3 = Úspornější motor III
 economy.item.up.doors.1 = Rychlejší dveře I
 economy.item.up.doors.2 = Rychlejší dveře II
 economy.item.up.doors.3 = Rychlejší dveře III
+# F09 menu
+menu.lobby.free_seat = Volné místo
+menu.hint.move = Pohyb
+menu.hint.select = Vybrat
+# F09 flow
+menu.pause.paused = Směna stojí
+menu.pause.live = Směna běží
+# F09 hud
+hud.route.next = Příští zastávka
+hud.route.distance = {0} m
+hud.route.aboard = Uvnitř
+hud.route.delivered = Dovezeno
+hud.route.fares = Jízdné
+hud.speed.unit = km/h
+# F09 garage
+garage.spec.seats = Sedadla
+garage.spec.riders = Cestující
+garage.spec.stations = Stanoviště
+garage.spec.speed = Max. rychlost
+garage.spec.accel = Zrychlení
+garage.spec.brakes = Brzdění
+garage.spec.mps2 = {0} m/s²
+garage.owned = V garáži
+garage.turn = Otočit autobus
+garage.worn = Nasazeno
+garage.here = Zde
+settings.tab.general = Obecné

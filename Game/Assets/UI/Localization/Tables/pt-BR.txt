@@ -1050,3 +1050,30 @@ economy.item.up.fuel.3 = Motor mais econômico III
 economy.item.up.doors.1 = Porta mais rápida I
 economy.item.up.doors.2 = Porta mais rápida II
 economy.item.up.doors.3 = Porta mais rápida III
+# F09 menu
+menu.lobby.free_seat = Vaga livre
+menu.hint.move = Mover
+menu.hint.select = Escolher
+# F09 flow
+menu.pause.paused = Turno pausado
+menu.pause.live = Turno em andamento
+# F09 hud
+hud.route.next = Próxima parada
+hud.route.distance = {0} m
+hud.route.aboard = A bordo
+hud.route.delivered = Entregues
+hud.route.fares = Passagens
+hud.speed.unit = km/h
+# F09 garage
+garage.spec.seats = Assentos
+garage.spec.riders = Passageiros
+garage.spec.stations = Postos
+garage.spec.speed = Vel. máxima
+garage.spec.accel = Aceleração
+garage.spec.brakes = Frenagem
+garage.spec.mps2 = {0} m/s²
+garage.owned = Na garagem
+garage.turn = Girar o ônibus
+garage.worn = Usando
+garage.here = Aqui
+settings.tab.general = Geral

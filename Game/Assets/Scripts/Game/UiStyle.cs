@@ -1,44 +1,31 @@
 using System.Collections.Generic;
 using TerribleTransit.UI;
+using TerribleTransit.UI.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// G07 "Toybox Transit" interface style, shared by MenuController and ShiftHud: 9-slice rounded sprites generated at run
-    /// time (panels, buttons, plates, soft shadow, ring, role glyphs), plus small builders so a screen does not hand-roll them.
-    /// Colours and sizes come from UiTokens; this class has no text of its own.
+    /// G07 "Toybox Transit" style as the older screens use it. The design system itself is <see cref="UiKit"/>, <see cref="UiArt"/>
+    /// and <see cref="UiPalette"/> (Documentation/UI_DESIGN_SYSTEM.md); this class keeps the names the game code and tests use.
     /// </summary>
     public static class UiStyle
     {
-        // Toybox palette (ink, paper, and the warm accent of the bus); UiTokens stays the source for text and danger colours.
-        public const uint Ink = 0xFF15222B, Panel = 0xF21A2B36, PanelSoft = 0xE01A2B36, Button = 0xFF2B4A5A, ButtonFocus = 0xFFFAA614, Paper = 0xFFF5F1E6, Lip = 0xFF0F1A21, Good = ColorVisionPalette.Good;
-        public const int RadiusSmall = 8, RadiusMedium = 14, RadiusLarge = 24;
+        public const uint Ink = UiPalette.Ink, Panel = 0xF215222Bu, PanelSoft = 0xE015222Bu, Button = UiPalette.InkRaised, ButtonFocus = UiPalette.Amber,
+            Paper = UiPalette.Cream, Lip = UiPalette.InkSunken, Good = ColorVisionPalette.Good;
+        public const int RadiusSmall = 6, RadiusMedium = UiMetrics.RadiusMedium, RadiusLarge = UiMetrics.RadiusLarge;
 
-        static readonly Dictionary<int, Sprite> Rounded = new Dictionary<int, Sprite>();
-        static readonly Dictionary<int, Sprite> Soft = new Dictionary<int, Sprite>();
         static readonly Dictionary<int, Sprite> Glyphs = new Dictionary<int, Sprite>();
-        static Sprite _donut, _disc;
+        static Sprite _donut;
 
         public static Color Tok(uint c) { c = ColorVisionPalette.Apply(c); return new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, (byte)(c >> 24)); }   // F05: the colour-blind mode remaps the status colours here
 
         /// <summary>A white 9-slice rounded rectangle; tint it with Image.color.</summary>
-        public static Sprite RoundedSprite(int radius)
-        {
-            if (Rounded.TryGetValue(radius, out var s) && s != null) return s;
-            int size = radius * 2 + 4;
-            return Rounded[radius] = Make(size, (x, y) => UiShapes.RoundedBox(x + 0.5f, y + 0.5f, size, size, radius), new Vector4(radius + 1, radius + 1, radius + 1, radius + 1));
-        }
+        public static Sprite RoundedSprite(int radius) => UiArt.Rounded(radius);
 
         /// <summary>A blurred rounded rectangle for a soft drop shadow; the image should be larger than its card by blur px each side.</summary>
-        public static Sprite SoftSprite(int radius, int blur)
-        {
-            int key = radius * 100 + blur;
-            if (Soft.TryGetValue(key, out var s) && s != null) return s;
-            int size = (radius + blur) * 2 + 4; float b = blur;
-            return Soft[key] = Make(size, (x, y) => UiShapes.SoftBox(x + 0.5f, y + 0.5f, size, size, radius, b), new Vector4(radius + blur + 1, radius + blur + 1, radius + blur + 1, radius + blur + 1));
-        }
+        public static Sprite SoftSprite(int radius, int blur) => UiArt.Soft(radius, blur);
 
         public static Sprite Donut() => _donut != null ? _donut : (_donut = Make(64, (x, y) =>
         {
@@ -46,11 +33,7 @@ namespace TerribleTransit.Game
             return Mathf.Clamp01(32f - d) * Mathf.Clamp01(d - 21f);
         }, Vector4.zero));
 
-        public static Sprite Disc() => _disc != null ? _disc : (_disc = Make(48, (x, y) =>
-        {
-            float d = Mathf.Sqrt((x - 23.5f) * (x - 23.5f) + (y - 23.5f) * (y - 23.5f));
-            return Mathf.Clamp01(24f - d);
-        }, Vector4.zero));
+        public static Sprite Disc() => UiArt.Disc();
 
         /// <summary>The glyph of one station (0..7 in ShiftHud.Order), white on transparent, 96 px.</summary>
         public static Sprite RoleGlyph(int icon)
@@ -119,7 +102,7 @@ namespace TerribleTransit.Game
         {
             var go = new GameObject("text", typeof(RectTransform)); var rt = (RectTransform)go.transform; rt.SetParent(parent, false);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1); rt.anchoredPosition = at; rt.sizeDelta = size;
-            var t = go.AddComponent<Text>(); t.font = UiFonts.Current; t.fontSize = font; t.color = Tok(colour); t.alignment = align;
+            var t = go.AddComponent<Text>(); UiFontSet.Set(t, UiFace.Regular); t.fontSize = font; t.color = Tok(colour); t.alignment = align;
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false;
             t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Max(12, font - 6); t.resizeTextMaxSize = font;      // longer languages shrink instead of being cut
             return t;

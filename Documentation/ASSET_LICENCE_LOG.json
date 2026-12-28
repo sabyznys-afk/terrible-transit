@@ -375,6 +375,57 @@
    "stage": "must not exist in the repo",
    "from_tracker_table": false,
    "notes": "Name-pattern guard only. The six sounds are logged as kept outside the project."
+  },
+  {
+   "id": "font.rubik",
+   "path_globs": [
+    "UI/Fonts/Resources/TTFonts/TTRubik-*.ttf"
+   ],
+   "source": "Rubik variable font from github.com/google/fonts/tree/main/ofl/rubik",
+   "tools": [
+    "fontTools"
+   ],
+   "licence": "SIL Open Font License 1.1 (text beside the files: OFL-Rubik.txt)",
+   "third_party_content": "Copyright 2015 The Rubik Project Authors",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "F09 candidate",
+   "from_tracker_table": false,
+   "notes": "static weights 420, 650, 800 cut with fontTools and renamed TT Rubik"
+  },
+  {
+   "id": "font.sofia_sans_xc",
+   "path_globs": [
+    "UI/Fonts/Resources/TTFonts/TTSign-*.ttf"
+   ],
+   "source": "Sofia Sans Extra Condensed variable font from github.com/google/fonts/tree/main/ofl/sofiasansextracondensed",
+   "tools": [
+    "fontTools"
+   ],
+   "licence": "SIL Open Font License 1.1 (text beside the files: OFL-SofiaSans.txt)",
+   "third_party_content": "Copyright 2019 The Sofia Sans Project Authors",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "F09 candidate",
+   "from_tracker_table": false,
+   "notes": "static weights 650, 850 cut with fontTools and renamed TT Sign"
+  },
+  {
+   "id": "font.noto_sans_sc",
+   "path_globs": [
+    "UI/Fonts/Resources/TTFonts/TTNotoSC-*.ttf"
+   ],
+   "source": "Noto Sans SC variable font from github.com/google/fonts/tree/main/ofl/notosanssc",
+   "tools": [
+    "fontTools"
+   ],
+   "licence": "SIL Open Font License 1.1 (text beside the files: OFL-NotoSansSC.txt)",
+   "third_party_content": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "F09 candidate",
+   "from_tracker_table": false,
+   "notes": "static weights 400, 700, subset to the game tables, ASCII, CJK punctuation and GB2312, renamed TT Noto SC (no reserved name used)"
   }
  ]
 }

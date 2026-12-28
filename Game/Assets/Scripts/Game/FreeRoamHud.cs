@@ -13,22 +13,25 @@ namespace TerribleTransit.Game
 {
     /// <summary>
     /// Navigation for free driving: an arrow with the distance to the next stop and a north-up minimap around the bus (roads,
-    /// buildings, water, the route as a recommendation, stops, the edge of the map). CANDIDATE look.
+    /// buildings, water, the route as a recommendation, stops, the edge of the map). The map is a printed transit map on a sign
+    /// card, the arrow a destination sign.
     /// </summary>
     public sealed class FreeRoamHud : MonoBehaviour
     {
         /// <summary>Metres one pixel of the map picture covers, and metres of city the minimap shows side to side.</summary>
         const float PixelM = 3f, ViewM = 480f, MarginM = 260f;
-        const float MapSize = 190f, SmallMapSize = 150f, MapBottom = 150f;        // bottom left, above the speed card
+        const float MapSize = 190f, SmallMapSize = 150f, LeastMapSize = 84f, MapBottom = 180f;        // bottom left, above the speed card
+        const float CardEdge = 12f, CardHead = 42f, ArrowMax = 340f, ArrowMin = 260f;
 
         public Canvas Canvas { get; private set; }
         ILocalization _loc;
-        RectTransform _root, _box, _map, _bus, _arrow, _arrowBox;
+        RectTransform _root, _box, _shadow, _band, _map, _bus, _arrow, _arrowBox, _arrowShadow;
         RawImage _picture;
-        Text _distance, _keys;
-        readonly List<Image> _dots = new List<Image>();
+        Text _distance, _keys, _title;
+        readonly List<Image> _dots = new List<Image>(), _faces = new List<Image>();
         Texture2D _city, _withLine;
-        float _x0, _z0;
+        float _x0, _z0, _size = -1f, _bottom = -1f, _head, _arrowWidth = -1f;
+        string _keyWords, _distanceWords; int _metres = int.MinValue;
         Sprite _triangle;
 
         public static FreeRoamHud Create(ILocalization loc, RoamWorld world, CityPlan plan, Transform parent)
@@ -41,6 +44,7 @@ namespace TerribleTransit.Game
             hud._root = (RectTransform)go.transform;
             hud.Build();
             hud.Paint(world, plan);
+            HudKit.Coverable(go);
             hud.Show(false);                  // until the shift screen is up
             return hud;
         }
@@ -51,8 +55,23 @@ namespace TerribleTransit.Game
             set
             {
                 if (_keys.gameObject.activeSelf == value) return;
-                _keys.gameObject.SetActive(value); _arrowBox.sizeDelta = new Vector2(290f, value ? 88f : 52f);
+                _keys.gameObject.SetActive(value); _arrowWidth = -1f;          // laid out again by the next Render
+                LayArrow(_root.rect.width);
             }
+        }
+
+        /// <summary>The arrow sign keeps between the side columns and is as tall as its key help.</summary>
+        void LayArrow(float canvasWidth)
+        {
+            float width = Mathf.Clamp(canvasWidth - 824f, ArrowMin, ArrowMax);
+            if (width == _arrowWidth) return;
+            _arrowWidth = width;
+            _keys.rectTransform.sizeDelta = new Vector2(width - 12f, 100f);
+            float keys = _keys.gameObject.activeSelf && _keys.text.Length > 0 ? Mathf.Max(40f, HudKit.Height(_keys, width - 12f) + 2f) : 40f;
+            _keys.rectTransform.sizeDelta = new Vector2(width - 12f, keys);
+            _distance.rectTransform.sizeDelta = new Vector2(width - 68f, 40f);
+            _arrowBox.sizeDelta = new Vector2(width, _keys.gameObject.activeSelf ? 52f + keys + 4f : 52f);
+            UiKit.FitShadow(_arrowShadow, _arrowBox);
         }
 
         /// <summary>The map sits small at the bottom edge, to leave the left column to a station HUD and the side board.</summary>
@@ -63,20 +82,26 @@ namespace TerribleTransit.Game
         void Build()
         {
             _triangle = Triangle();
-            _box = UiStyle.Card(_root, "Map", new Vector2(0, 0), new Vector2(64f, MapBottom), new Vector2(MapSize + 8f, MapSize + 8f), UiStyle.PanelSoft, UiStyle.RadiusMedium);
+            _box = HudKit.Card(_root, "Map", UiKit.BottomLeft, new Vector2(64f, MapBottom), new Vector2(MapSize + CardEdge, MapSize + CardHead));
+            _shadow = HudKit.ShadowOf(_box);
+            _band = HudKit.SignBand(_box, UiIcon.Route);
+            _title = HudKit.BandText(_box, MapSize + CardEdge);
             var view = new GameObject("View", typeof(RectTransform), typeof(RectMask2D));
             _map = (RectTransform)view.transform; _map.SetParent(_box, false);
-            _map.anchorMin = _map.anchorMax = _map.pivot = new Vector2(0.5f, 0.5f); _map.sizeDelta = new Vector2(MapSize, MapSize);
+            _map.anchorMin = _map.anchorMax = _map.pivot = new Vector2(0.5f, 0f); _map.anchoredPosition = new Vector2(0f, CardEdge / 2f); _map.sizeDelta = new Vector2(MapSize, MapSize);
             _picture = new GameObject("Picture", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
             var rt = _picture.rectTransform; rt.SetParent(_map, false); rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
             _picture.raycastTarget = false;
-            _bus = Mark(_map, "Bus", 18f, Color.white, _triangle);
+            // the bus: a dark arrow head with a light edge, readable on roads, water and ground
+            _bus = Mark(_map, "Bus", 24f, UiStyle.Tok(UiPalette.Ink), _triangle);
+            Mark(_bus, "face", 15f, UiStyle.Tok(UiPalette.Amber), _triangle).anchoredPosition = new Vector2(0f, -1f);
 
-            _arrowBox = UiStyle.Card(_root, "Arrow", new Vector2(0.5f, 0f), new Vector2(0f, 154f), new Vector2(290f, 88f), UiStyle.PanelSoft, UiStyle.RadiusMedium);
-            _arrow = Mark(_arrowBox, "Needle", 36f, UiStyle.Tok(UiStyle.ButtonFocus), _triangle);
-            _arrow.anchorMin = _arrow.anchorMax = new Vector2(0f, 1f); _arrow.anchoredPosition = new Vector2(30f, -26f);
-            _distance = Label(_arrowBox, "Distance", new Vector2(0f, 1f), new Vector2(58f, -6f), new Vector2(222f, 40f), 21, UiTokens.Text, TextAnchor.MiddleLeft);
-            _keys = Label(_arrowBox, "Keys", new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(278f, 38f), 13, UiTokens.TextMuted, TextAnchor.MiddleCenter);
+            _arrowBox = HudKit.Card(_root, "Arrow", UiKit.Bottom, new Vector2(0f, 154f), new Vector2(ArrowMax, 96f));
+            _arrowShadow = HudKit.ShadowOf(_arrowBox);
+            var disc = UiKit.Disc(_arrowBox, UiKit.TopLeft, new Vector2(8f, -6f), 40f, UiPalette.Amber, "needleDisc");
+            _arrow = Mark(disc.rectTransform, "Needle", 30f, UiStyle.Tok(UiPalette.Ink), _triangle);
+            _distance = Label(_arrowBox, "Distance", new Vector2(0f, 1f), new Vector2(58f, -6f), new Vector2(ArrowMax - 68f, 40f), UiFace.Sign, 26, UiPalette.Cream, TextAnchor.MiddleLeft);
+            _keys = Label(_arrowBox, "Keys", new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(ArrowMax - 12f, 40f), UiFace.Regular, 14, UiPalette.Muted, TextAnchor.MiddleCenter);
         }
 
         static RectTransform Mark(RectTransform parent, string name, float size, Color color, Sprite sprite)
@@ -88,13 +113,10 @@ namespace TerribleTransit.Game
             return rt;
         }
 
-        static Text Label(RectTransform parent, string name, Vector2 anchor, Vector2 at, Vector2 size, int font, uint color, TextAnchor align)
+        static Text Label(RectTransform parent, string name, Vector2 anchor, Vector2 at, Vector2 size, UiFace face, int font, uint color, TextAnchor align)
         {
-            var text = new GameObject(name, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-            var rt = text.rectTransform; rt.SetParent(parent, false); rt.anchorMin = rt.anchorMax = rt.pivot = anchor; rt.anchoredPosition = at; rt.sizeDelta = size;
-            text.font = UiFonts.Current; text.fontSize = font; text.color = UiStyle.Tok(color); text.alignment = align; text.raycastTarget = false;
-            text.resizeTextForBestFit = true; text.resizeTextMaxSize = font; text.resizeTextMinSize = 11;
-            var shadow = text.gameObject.AddComponent<Shadow>(); shadow.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            var text = UiKit.Text(parent, anchor, at, size, face, font, color, align, true, name);
+            text.resizeTextMinSize = 12;
             return text;
         }
 
@@ -125,8 +147,9 @@ namespace TerribleTransit.Game
             // the longest road runs a little past the city's north edge
             int w = Mathf.CeilToInt((maxX - minX + 2 * MarginM) / PixelM), h = Mathf.CeilToInt((Mathf.Max(maxZ, 2700f) - minZ + 2 * MarginM) / PixelM);
             var px = new Color32[w * h];
-            Color32 outside = new Color32(14, 20, 24, 255), ground = new Color32(52, 70, 62, 255), water = new Color32(44, 92, 130, 255),
-                solid = new Color32(112, 118, 122, 255), road = new Color32(190, 188, 176, 255), edge = new Color32(220, 80, 60, 255);
+            // printed on paper: pale ground, white streets, blue water; the line of the shift is drawn in the company's teal
+            Color32 outside = new Color32(182, 176, 160, 255), ground = new Color32(226, 222, 204, 255), water = new Color32(132, 182, 208, 255),
+                solid = new Color32(192, 182, 160, 255), road = new Color32(255, 254, 248, 255), edge = new Color32(190, 66, 48, 255);
             for (int j = 0; j < h; j++)
                 for (int i = 0; i < w; i++)
                 {
@@ -161,7 +184,7 @@ namespace TerribleTransit.Game
         {
             var px = _city.GetPixels32(); int w = _city.width, h = _city.height;
             var line = CityWorld.RouteLine(route);
-            var accent = new Color32(250, 166, 20, 255);
+            var accent = new Color32(5, 117, 127, 255);
             for (int i = 0; i + 1 < line.Count; i++) Line(px, w, h, (float)line[i].X, (float)line[i].Z, (float)line[i + 1].X, (float)line[i + 1].Z, 2, accent);
             _withLine.SetPixels32(px); _withLine.Apply(false);
             _picture.texture = _withLine;
@@ -172,7 +195,7 @@ namespace TerribleTransit.Game
             int cx = (int)((x - _x0) / PixelM), cz = (int)((z - _z0) / PixelM);
             for (int j = cz - r; j <= cz + r; j++)
                 for (int i = cx - r; i <= cx + r; i++)
-                    if (i > 1 && j > 1 && i < w - 2 && j < h - 2) px[j * w + i] = c;       // the border stays dark: the clamped edge shows it
+                    if (i > 1 && j > 1 && i < w - 2 && j < h - 2) px[j * w + i] = c;       // the border keeps the outside colour: the clamped edge shows it
         }
 
         void Line(Color32[] px, int w, int h, float ax, float az, float bx, float bz, int r, Color32 c)
@@ -185,14 +208,40 @@ namespace TerribleTransit.Game
 
         // ------------------------------------------------------------ every frame
 
+        /// <summary>The map keeps below the left column (route card, side board, station plate): smaller, or not drawn at all.</summary>
+        void Place()
+        {
+            var canvas = _root.rect;
+            float bottom = Lowered ? 40f : MapBottom;
+            float most = !Lowered && canvas.width >= 1200f ? MapSize : SmallMapSize;
+            float head = HudKit.MapTitleTaken ? CardEdge : CardHead;
+            float room = canvas.height - HudKit.LeftColumnBottom - bottom - head - 12f;
+            float size = Mathf.Floor(Mathf.Min(most, Mathf.Max(LeastMapSize, room)));
+            bool fits = room >= LeastMapSize;
+            HudKit.Visible(_box, fits); HudKit.Visible(_shadow, fits);
+            if (size == _size && bottom == _bottom && head == _head) return;
+            _size = size; _bottom = bottom; _head = head;
+            HudKit.Active(_band, head == CardHead); HudKit.Active(_title, head == CardHead);
+            _box.anchoredPosition = new Vector2(64f, bottom);
+            _map.sizeDelta = new Vector2(size, size); _box.sizeDelta = new Vector2(size + CardEdge, size + head);
+            _title.rectTransform.sizeDelta = new Vector2(size + CardEdge - 46f, HudKit.Band - 6f);
+            UiKit.FitShadow(_shadow, _box);
+        }
+
         public void Render(DemoShift shift, ShiftView view, Transform bus, Camera camera)
         {
-            // a narrow canvas (large interface size): a smaller map
-            float size = !Lowered && _root.rect.width >= 1200f ? MapSize : SmallMapSize;
-            _box.anchoredPosition = new Vector2(64f, Lowered ? 40f : MapBottom);
-            _map.sizeDelta = new Vector2(size, size); _box.sizeDelta = new Vector2(size + 8f, size + 8f);
+            Place();
+            float size = _size;
             string keys = _loc.T("hud.free.map_help");
-            if (_keys.text != keys) { _keys.font = UiFonts.Current; _distance.font = UiFonts.Current; _keys.text = keys; }
+            if (!ReferenceEquals(keys, _keyWords))
+            {
+                _keyWords = keys; _title.text = _loc.T("hud.map.title");
+                if (_keys.text != keys) { _keys.text = keys; _arrowWidth = -1f; }
+            }
+            LayArrow(_root.rect.width);
+            float lift = Mathf.Max(154f, HudKit.StationTop + 10f);          // a plate with a second row of words stands taller
+            if (_arrowBox.anchoredPosition.y != lift) { _arrowBox.anchoredPosition = new Vector2(0f, lift); UiKit.FitShadow(_arrowShadow, _arrowBox); }
+            HudKit.ArrowTop = _arrowBox.gameObject.activeSelf && Canvas.enabled ? lift + _arrowBox.sizeDelta.y : 0f;
 
             var at = bus.position;
             float texW = _withLine.width * PixelM, texH = _withLine.height * PixelM;
@@ -201,7 +250,10 @@ namespace TerribleTransit.Game
 
             float scale = size / ViewM;
             while (_dots.Count < shift.StopCount)
-                _dots.Add(Mark(_map, "Stop", 10f, Color.white, UiStyle.Disc()).GetComponent<Image>());
+            {
+                var stop = Mark(_map, "Stop", 11f, Color.white, UiStyle.Disc());
+                _dots.Add(stop.GetComponent<Image>()); _faces.Add(Mark(stop, "face", 5f, Color.white, UiStyle.Disc()).GetComponent<Image>());
+            }
             _bus.SetAsLastSibling();
             for (int i = 0; i < _dots.Count; i++)
             {
@@ -211,22 +263,28 @@ namespace TerribleTransit.Game
                 if (!used) continue;
                 var p = shift.StopSpots[i];
                 var off = new Vector2(p.X - at.x, p.Z - at.z) * scale;
-                bool target = i == view.NextStop;
-                if (target) off = new Vector2(Mathf.Clamp(off.x, -size * 0.5f + 8f, size * 0.5f - 8f), Mathf.Clamp(off.y, -size * 0.5f + 8f, size * 0.5f - 8f));
+                bool target = i == view.NextStop, served = shift.Served(i);
+                if (target) off = new Vector2(Mathf.Clamp(off.x, -size * 0.5f + 10f, size * 0.5f - 10f), Mathf.Clamp(off.y, -size * 0.5f + 10f, size * 0.5f - 10f));
                 dot.rectTransform.anchoredPosition = off;
-                dot.rectTransform.sizeDelta = Vector2.one * (target ? 15f : 10f);
-                dot.color = shift.Served(i) ? UiStyle.Tok(0xFF7C8890) : target ? Color.white : UiStyle.Tok(UiStyle.Good);
+                // size and ring tell them apart, not the colour alone: the next stop is large, a served one a small plain dot
+                dot.rectTransform.sizeDelta = Vector2.one * (served ? 8f : target ? 18f : 11f);
+                dot.color = UiStyle.Tok(served ? UiPalette.MutedOnCream : UiPalette.Ink);
+                _faces[i].enabled = !served;
+                _faces[i].rectTransform.sizeDelta = Vector2.one * (target ? 11f : 5f);
+                _faces[i].color = UiStyle.Tok(target ? UiPalette.Amber : UiPalette.Cream);
             }
 
             int next = view.NextStop;
             bool has = next >= 0 && next < shift.StopCount && shift.StopSpots != null;
-            _arrowBox.gameObject.SetActive(has);
+            if (_arrowBox.gameObject.activeSelf != has) { _arrowBox.gameObject.SetActive(has); _arrowShadow.gameObject.SetActive(has); }
             if (!has) return;
             var spot = shift.StopSpots[next];
             var to = new Vector3(spot.X - at.x, 0f, spot.Z - at.z);
             var ahead = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
             _arrow.localRotation = Quaternion.Euler(0f, 0f, -Vector3.SignedAngle(ahead, to, Vector3.up));
-            _distance.text = string.Format(_loc.T("hud.free.next"), Mathf.RoundToInt(view.NextStopDistance));
+            string words = _loc.T("hud.free.next");
+            int metres = Mathf.RoundToInt(view.NextStopDistance);
+            if (metres != _metres || !ReferenceEquals(words, _distanceWords)) { _metres = metres; _distanceWords = words; _distance.text = string.Format(words, metres); }
         }
     }
 }

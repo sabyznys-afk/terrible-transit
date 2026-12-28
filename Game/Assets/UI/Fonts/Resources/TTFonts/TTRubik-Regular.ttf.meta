@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: 97bf66d948e85565af224d13528b1e66
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 32
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - TTRubik Regular
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: a74d857dd5035bfdb46fbe84cf70270c, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
