@@ -23,7 +23,7 @@ Source: repository and GitHub read on 2026-12-27, plus code-reading audits. "Unv
 | Priority | ID | Task | Depends on | Accept when | Status |
 |---|---|---|---|---|---|
 | 1 | - | Integrate PR #3 | owner | CI green, owner merges | waiting for owner |
-| 2 | NS01 | Night Shift, one player | PR #3 | own menu entry; night; about 40 % of the passengers; no end at the terminus; stops fill again; ending by hand pays once | branch `agent/K/NS01-night-shift`: full EditMode 2800 passed, 4 skipped; full PlayMode after the review fixes not finished yet |
+| 2 | NS01 | Night Shift, one player | PR #3 | own menu entry; night; about 40 % of the passengers; no end at the terminus; stops fill again; ending by hand pays once | branch `agent/K/NS01-night-shift`: full EditMode 2800 passed, 4 skipped; full PlayMode 393 of 401 passed, the 8 failures are screenshot baselines of Settings, Accessibility (a page this branch does not change); not played by hand |
 | 3 | NS02 | Night Shift co-op (host decides, clients see the same) | NS01, wire change (decision record) | two-PC test | branch `agent/A/NS02-night-shift-coop`: written without a wire change (DR-0019 proposes one), not yet compiled or run in Unity |
 | 4 | D06+ | Passenger destinations relative to the boarding stop, then per-person looks (seeded) | PR #3 | nobody rides past their stop; same seed, same person | branch `agent/D/D02-passenger-variety`: written, not yet run in Unity, looks not seen; riders now leave along the route, so level balance moves |
 | 5 | E04a | Director events in network shifts, sized to the crew | owner: wire change | tests for crews 1 to 8 | blocked (first audit finding was wrong, corrected 2026-12-28) |
