@@ -127,6 +127,7 @@ namespace TerribleTransit.Game
         void ReportRejoinedFinish()
         {
             if (!_rejoinedThisShift || !View.Finished || View.Stars <= 0 || !Tracking || _achievementsUnreadable) return;
+            if (_netNight && !_netCounted) return;          // a short night is not a finished shift
             _rejoinedThisShift = false;
             Achievements.Consume(new FactBatch().Set(FactId.ShiftFinishedAfterRecovery, 1).Set(FactId.ShiftStars, View.Stars));
             SaveCompany();

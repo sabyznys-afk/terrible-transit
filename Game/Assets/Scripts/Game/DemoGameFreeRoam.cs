@@ -47,14 +47,18 @@ namespace TerribleTransit.Game
         {
             _progress = 0f; _seenReturns = _seenAutoReturns = 0; _warnedTerminus = false;
             _markers = null;                       // they belonged to the old bus world
-            if (!FreeRoam || Replica) { if (RoamHud != null) RoamHud.Show(false); return; }
+            if (!FreeRoam || Replica)
+            {
+                if (RoamHud != null) RoamHud.Show(false);
+                if (Replica && _netNight) MakeMarkers(StopPoints());      // a resync built the world again
+                return;
+            }
             EnsureRoamWorld();
             var bus = Bus.Controller.Bus;
             bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, RoamHalfWidthM);
             Bus.SyncPose();
 
-            var spots = new Float3[_stopDistances.Count];
-            for (int i = 0; i < spots.Length; i++) spots[i] = PointAt(_stopDistances[i]);
+            var spots = StopPoints();
             Shift.StopSpots = spots;
 
             if (RoamHud == null)
@@ -64,6 +68,13 @@ namespace TerribleTransit.Game
             }
             RoamHud.SetLine(_route);
             MakeMarkers(spots);
+        }
+
+        Float3[] StopPoints()
+        {
+            var spots = new Float3[_stopDistances.Count];
+            for (int i = 0; i < spots.Length; i++) spots[i] = PointAt(_stopDistances[i]);
+            return spots;
         }
 
         Float3 PointAt(float distance)
@@ -161,8 +172,16 @@ namespace TerribleTransit.Game
             View.NextStopDistance = target < 0 ? 0f : Vector2.Distance(new Vector2(bus.Position.X, bus.Position.Z), new Vector2(Shift.StopSpots[target].X, Shift.StopSpots[target].Z));
         }
 
+        // client, night shift: stops close and open again, and the markers follow what the host sends (MarkedFromView)
+        void UpdateClientMarkers()
+        {
+            if (!Replica || !_netNight || _markers == null || View.AwaitingHost) return;
+            for (int i = 0; i < _markers.transform.childCount; i++) _markers.transform.GetChild(i).gameObject.SetActive(MarkedFromView(View, i));
+        }
+
         void UpdateRoamHud()
         {
+            UpdateClientMarkers();
             if (RoamHud == null) return;
             bool roaming = Roaming;
             bool show = roaming && !OnTitle && (Menu == null || !Menu.Open) && !Shift.Finished && !LevelOver;

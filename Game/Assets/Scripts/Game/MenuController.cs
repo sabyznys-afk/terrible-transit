@@ -144,7 +144,7 @@ namespace TerribleTransit.Game
             ShapeGarage();
             var lines = new List<MenuFlow.Item>();
             // choosing a line by hand is free mode
-            for (int i = 0; i < _game.Lines.Count; i++) { int at = i; lines.Add(MenuFlow.A("line." + i, _game.Lines[i].NameKey, () => { if (_game.LevelsOn) _game.SelectLevel(0); Choose(ChosenBus, at); }, true)); }
+            for (int i = 0; i < _game.Lines.Count; i++) { int at = i; lines.Add(MenuFlow.A("line." + i, _game.Lines[i].NameKey, () => ChooseLine(at), true)); }
             lines.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.RouteSelect, lines.ToArray());
             ShapeJoin(false);
@@ -294,7 +294,24 @@ namespace TerribleTransit.Game
         void PickNight()
         {
             _dirty = true;
-            if (_game.SelectNightShift()) StartChosen();
+            if (!_game.SelectNightShift()) return;
+            var session = _game.Net.Session;
+            if (session != null)          // the host's choice for the lobby; the shift starts with the crew, as for a level
+            {
+                Flow.GoBack(); _depotMenu = false;
+                ShapeLobby(session.IsHost);
+                return;
+            }
+            StartChosen();
+        }
+
+        // a line chosen by hand is free mode; in a lobby the host's night shift stays chosen on the new line
+        void ChooseLine(int line)
+        {
+            bool night = _game.Net.Session != null && _game.NightChosen;
+            if (_game.LevelsOn) _game.SelectLevel(0);
+            if (night) _game.SelectNightShift();
+            Choose(ChosenBus, line);
         }
 
         // alone: what was picked starts at once (or is what the depot's boards show)
@@ -692,9 +709,10 @@ namespace TerribleTransit.Game
         void ShapeShift(bool networked, bool host)
         {
             var items = new List<MenuFlow.Item> { MenuFlow.A("resume", "menu.shift.resume", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; }) };
-            if (!networked && _game.Shift?.Night != null && !_game.Shift.Finished)      // a night shift ends when its driver says so
+            // a night shift ends when its driver says so, in a session when the host does: first the results, for everybody
+            if ((!networked || host) && _game.Shift?.Night != null && !_game.Shift.Finished)
                 items.Add(MenuFlow.A("endnight", "menu.shift.end", () => { _game.EndNightShift(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
-            if (networked && host) items.Add(_endShift);       // the host ends the shift for everybody: results, then the lobby
+            else if (networked && host) items.Add(_endShift);       // the host ends the shift for everybody: results, then the lobby
             if (!networked) items.Add(MenuFlow.A("restart", "menu.shift.restart", () => { _game.Restart(); Paused = false; _closedFrame = Time.frameCount; _dirty = true; }));
             if (!networked && _game.Depot != null) items.Add(MenuFlow.A("depot", "menu.shift.depot", () => { Paused = false; _closedFrame = Time.frameCount; _dirty = true; _game.Depot.EnterSolo(); }));
             if (!networked && _game.LevelsOn) items.Add(MenuFlow.I("levels", "menu.shift.levels", Screen.Levels));
@@ -711,7 +729,7 @@ namespace TerribleTransit.Game
             var removing = new List<MenuFlow.Item>();
             if (_removing && CrewItems(removing, () => ShapeLobby(host))) { Flow.Define(Screen.Lobby, removing.ToArray()); return; }
             foreach (var id in ShiftHud.Order) { var station = id; items.Add(MenuFlow.A("station." + (int)id, "hud.role." + ShiftHud.Keys[Array.IndexOf(ShiftHud.Order, id)], () => { _game.Net.Lobby?.Pick(station); })); }
-            if (host && _game.LevelsOn) items.Add(MenuFlow.I("level", _game.SelectedLevel > 0 ? "menu.lobby.level" : "menu.lobby.free", Screen.Levels));
+            if (host && _game.LevelsOn) items.Add(MenuFlow.I("level", _game.SelectedLevel > 0 ? "menu.lobby.level" : _game.NightChosen ? "level.night" : "menu.lobby.free", Screen.Levels));
             if (host && (!_game.LevelsOn || _game.SelectedLevel == 0)) items.Add(MenuFlow.I("route", "menu.lobby.route", Screen.RouteSelect));
             if (_game.Depot != null) items.Add(MenuFlow.A("depot", "menu.lobby.depot", () => { _depotMenu = false; _dirty = true; }));
             items.Add(host ? MenuFlow.A("start", "menu.lobby.start", () => _game.Net.StartShift()) : MenuFlow.A("ready", "menu.lobby.ready", ToggleReady));
@@ -1230,7 +1248,7 @@ namespace TerribleTransit.Game
                     return string.Format(label, int.Parse(x.Substring(9)) + 1, _game.ContractBoard()[int.Parse(x.Substring(9))].Reward);
                 case string x when x.StartsWith("char."): return string.Format(label, x.Substring(5));
                 case "name": return label + ": " + s.Name;
-                case "level.free": return _game.SelectedLevel == 0 && !(_game.NightShift && _game.NightShiftOffered) ? label + "  " + T("depot.chosen") : label;
+                case "level.free": return _game.SelectedLevel == 0 && !_game.NightChosen ? label + "  " + T("depot.chosen") : label;
                 case "level.night": return _game.NightShift ? label + "  " + T("depot.chosen") : label;
                 case string x when x.StartsWith("level."):
                     int n = int.Parse(x.Substring(6));

@@ -205,7 +205,8 @@ namespace TerribleTransit.Game
                 Stars = (byte)ShiftStars, Crew = (byte)Mathf.Clamp(aboard.Count, 1, 8), Cash = ShiftCash,
                 Bonus = (int)System.Math.Round(System.Math.Min(_bonus.For(ShiftCash), ShiftCash * EconomyConstants.ChaosBonusCap)),
                 TimeSec = Run != null ? Run.ElapsedSec : 0f, Angry = Run != null ? Run.Angry : 0,
-                Delivered = stats.Delivered, Lost = stats.LeftAngry, Missed = stats.Missed, Vips = (byte)Mathf.Min(255, Vips)
+                Delivered = stats.Delivered, Lost = stats.LeftAngry, // at night no stop is missed for the stars, but a flawless shift needs every stop served once
+                Missed = kind == ReceiptKind.Shift && Shift.Night != null ? Shift.NeverServed : stats.Missed, Vips = (byte)Mathf.Min(255, Vips)
             };
             SendReceipts();
         }
@@ -225,13 +226,15 @@ namespace TerribleTransit.Game
         public void BookReceipt(in ShiftReceipt receipt)
         {
             if (!Replica) return;
+            bool shortShift = receipt.Kind == ReceiptKind.Shift && !receipt.Passed;      // a short night: fares only
+            if (receipt.Kind == ReceiptKind.Shift) _netCounted = receipt.Passed;
             if (receipt.Book(Economy, Company, Progress))
             {
-                ReportClientFacts(receipt);
+                if (!shortShift) ReportClientFacts(receipt);
                 SaveCompany();
             }
             if (!receipt.Pay) return;
-            _netVips = receipt.Passed ? receipt.Vips : 0;
+            _netVips = receipt.Passed || shortShift ? receipt.Vips : 0;
             if (!ShopOpen) { ShowClientExtra(); return; }
             _netWallet = string.Format(_loc.T("game.result.wallet"), System.Math.Round(Economy.Get(Currency.Cash)), receipt.Bonus, Economy.StarsRolling.ToString("0.0")) + "\n" + RankLine();
             ShowClientExtra();
