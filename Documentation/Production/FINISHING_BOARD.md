@@ -16,7 +16,7 @@ Source: repository and GitHub read on 2026-12-27, plus code-reading audits. "Unv
 |---|---|---|---|
 | Night Shift | free roam (`DemoGameFreeRoam`, `FreeRoamCity`), night preset, lamps and windows | `FreeRoamShiftTests`, `FreeRoamPlayModeTests` | the mode itself, road headlights, night passengers and sound, co-op |
 | Passenger variety | 16 archetypes, 12 models, fixed costumes, needs board | `PassengerSimulationTests`, `PassengerArchetypeModelTests`, `PassengerCostumePlayModeTests`, `PassengerLifecyclePlayModeTests` | modular clothing, per-person looks and behaviour |
-| Crew roles | 8 stations, planner for 1 to 8, swaps, Hot-Seat | `AssignmentPlannerTests`, `CrewMatrixTests`, `StationLogicTests` | events see a crew of 2 (`DemoGameLive.cs:37,132`), events ask for stations on auto, simulator mans other stations than the game |
+| Crew roles | 8 stations, planner for 1 to 8, swaps, Hot-Seat | `AssignmentPlannerTests`, `CrewMatrixTests`, `StationLogicTests` | the 36 director events run only offline with one player (`DemoGameLive.cs:89`); network shifts use the older road events, which ignore crew size; simulator mans other stations than the game |
 | Graphics | URP, weather, procedural city, bus suspension | `CityWorldPlayModeTests`, `BusSuspensionTests`, `DayCyclePlayModeTests` | HUD cleanup, cabin light, headlights, skyline haze |
 
 ## Task board
@@ -26,7 +26,7 @@ Source: repository and GitHub read on 2026-12-27, plus code-reading audits. "Unv
 | 2 | NS01 | Night Shift, one player | PR #3 | own menu entry; night; about 40 % of the passengers; no end at the terminus; stops fill again; ending by hand pays once | in progress |
 | 3 | NS02 | Night Shift co-op (host decides, clients see the same) | NS01, wire change (decision record) | two-PC test | not started |
 | 4 | D06+ | Passenger destinations relative to the boarding stop, then per-person looks (seeded) | PR #3 | nobody rides past their stop; same seed, same person | not started |
-| 5 | C05 | Real crew size to events; only reachable stations | - | tests for crews 1 to 8 | not started |
+| 5 | E04a | Director events in network shifts, sized to the crew | owner: wire change | tests for crews 1 to 8 | blocked (first audit finding was wrong, corrected 2026-12-28) |
 | 6 | G | HUD cleanup, cabin light, road headlights | PR #3 | before and after shots; player-build frame time | not started |
 | 7 | J | Menu screenshot baselines, two-PC and build smoke | owner | decisions recorded | not started |
 
@@ -35,6 +35,7 @@ Night Shift as built (all numbers provisional): 40 % of the passengers, stops re
 NS01 and NS02 are not in `Documentation/Production/data/v3_schedule.json`, so `task_registry.py` cannot claim them.
 
 ## Open questions
+- Events in co-op: approve a wire change so network shifts use the event director? (Unchecked: road events may break a fuse or tyre when the crew plan seats no Mechanic.)
 - Night Shift: should leaving or restarting book the night by itself?
 - Night Shift: should it pay the same as day driving, unlock later, appear in the demo, or have its own events?
 - Passenger variety: what is the art budget for clothing pieces?
