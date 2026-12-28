@@ -6,6 +6,12 @@ using TerribleTransit.Passengers;
 namespace TerribleTransit.Game
 {
     /// <summary>One passenger on the replicated Needs Board: only what the board shows, their unmet needs as indices into <see cref="ShiftView.NeedKeys"/>.</summary>
+    /// <summary>One of the host's incidents as a client is told of it.</summary>
+    public struct IncidentSight
+    {
+        public TerribleTransit.Passengers.IncidentKind Kind; public int PassengerId; public byte SecondsLeft; public bool Urgent;
+    }
+
     public sealed class BoardRow
     {
         public int Id; public byte Archetype; public PassengerState State; public float Mood;
@@ -26,6 +32,9 @@ namespace TerribleTransit.Game
         public int HealthPct = 100, WearPct, NoisePct, MoodPct = 100, DoorWaiting;
         // ---- things the host announces once; a client announces when the count rises
         public int LevelFaults, RecoveryCount, RecoveryFine, PeeveCount; public byte RecoveryStep, RecoveryReason, PeeveArchetype;
+        // ---- trouble on board: what is open, and how many were settled so far (a client says so when the count moves)
+        public readonly List<IncidentSight> IncidentSights = new List<IncidentSight>();
+        public byte IncidentsDone; public TerribleTransit.Passengers.IncidentKind LastDoneKind;
         // ---- seats
         public byte HotSeat, HotSeatLeft; public bool SwapOpen;
         // ---- level (LevelNumber 0: no level or contract on the road)
@@ -49,6 +58,14 @@ namespace TerribleTransit.Game
                 w.U8((byte)((Unlocked ? 1 : 0) | (FreeUnlocked ? 2 : 0)));
             }
             else w.U8(0);
+            int open = System.Math.Min(IncidentSights.Count, TerribleTransit.Passengers.IncidentBoard.MaxOpen);
+            w.U8((byte)open);
+            for (int i = 0; i < open; i++)
+            {
+                var it = IncidentSights[i];
+                w.U8((byte)it.Kind); w.I32(it.PassengerId); w.U8(it.SecondsLeft); w.U8((byte)(it.Urgent ? 1 : 0));
+            }
+            w.U8(IncidentsDone); w.U8((byte)LastDoneKind);
             return w.ToArray();
         }
 
@@ -70,6 +87,17 @@ namespace TerribleTransit.Game
                 if (legs < 1 || leg >= legs || state > (int)Levels.LevelStatus.Failed || fail > (int)Levels.LevelFailReason.Abandoned) return false;
                 if (!Finite(elapsed) || !Finite(limit) || elapsed < 0f || limit < 0f || angry < 0 || maxAngry < 0 || missed < 0 || maxMissed < 0 || brokenLeft < -1 || delivered < 0 || fares < 0 || progress > 100 || flags > 3) return false;
             }
+            int open = r.U8();
+            if (open > TerribleTransit.Passengers.IncidentBoard.MaxOpen) return false;
+            var sights = new List<IncidentSight>(open);
+            for (int i = 0; i < open; i++)
+            {
+                int kind = r.U8(), id = r.I32(), left = r.U8(), urgent = r.U8();
+                if (kind > (int)TerribleTransit.Passengers.IncidentKind.NeedsHelp || urgent > 1) return false;
+                sights.Add(new IncidentSight { Kind = (TerribleTransit.Passengers.IncidentKind)kind, PassengerId = id, SecondsLeft = (byte)left, Urgent = urgent == 1 });
+            }
+            int done = r.U8(), lastDone = r.U8();
+            if (lastDone > (int)TerribleTransit.Passengers.IncidentKind.NeedsHelp) return false;
             if (!r.Ok || !r.AtEnd) return false;
             if (health > 100 || wear > 100 || noise > 100 || mood > 100 || swap > 1 || fine < 0) return false;
             if (hot > (int)Stations.HotSeatState.Cancelled || step > (int)Recovery.RecoveryStep.NightQuiet || reason > (int)Recovery.RecoveryReason.NightPressure || level > Levels.LevelTable.Count) return false;
@@ -79,6 +107,8 @@ namespace TerribleTransit.Game
             LevelNumber = level; Legs = legs; Leg = leg; LevelState = state; FailReason = fail; ElapsedSec = elapsed; LimitSec = limit;
             LevelAngry = angry; MaxAngry = maxAngry; MissedStops = missed; MaxMissedStops = maxMissed; BrokenLeft = brokenLeft; ProgressPct = progress;
             LevelDelivered = delivered; LevelFares = fares; Unlocked = (flags & 1) != 0; FreeUnlocked = (flags & 2) != 0;
+            IncidentSights.Clear(); IncidentSights.AddRange(sights);
+            IncidentsDone = (byte)done; LastDoneKind = (TerribleTransit.Passengers.IncidentKind)lastDone;
             StatusReceived = true;
             return true;
         }

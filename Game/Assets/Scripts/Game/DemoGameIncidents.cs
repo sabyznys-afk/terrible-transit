@@ -9,7 +9,7 @@ namespace TerribleTransit.Game
 {
     /// <summary>
     /// The trouble on board (<see cref="IncidentBoard"/>) in the running game. A crew member on foot walks up, presses the action button
-    /// and stays until it is done. Offline only for now: clients cannot see incidents yet, so a session does not start any.
+    /// and stays until it is done. The host runs them; clients are told in the status message and their button works through the host.
     /// All numbers here are PROVISIONAL, not tuned by anybody playing.
     /// </summary>
     public sealed partial class DemoGame
@@ -55,11 +55,11 @@ namespace TerribleTransit.Game
 
         void StepIncidents(float dt)
         {
-            if (Shift == null || Link != null) return;
+            if (Shift == null || Replica) return;
             if (!ReferenceEquals(_incidentShift, Shift))
             {
                 _incidentShift = Shift; IncidentBoard = new IncidentBoard(unchecked((ulong)ShiftSeed));
-                _attending.Clear(); _incidentLines.Clear(); IncidentsSettled = 0;
+                _attending.Clear(); _incidentLines.Clear(); IncidentsSettled = 0; _lastSettled = default;
             }
             IncidentBoard.PatienceScale = Roster != null && Roster.Players().Count > 1 ? 1f : SoloPatience;
             _incidentNews.Clear();
@@ -107,7 +107,7 @@ namespace TerribleTransit.Game
             var agents = Shift.Sim.Agents;
             if (settled)
             {
-                IncidentsSettled++;
+                IncidentsSettled++; _lastSettled = news.Kind;
                 for (int i = 0; i < agents.Count; i++) Shift.Sim.AdjustMood(agents[i].Id, SettledRelief);
             }
             else
@@ -117,6 +117,39 @@ namespace TerribleTransit.Game
                 else for (int i = 0; i < agents.Count; i++) if (agents[i].Id != news.PassengerId) Shift.Sim.Upset(agents[i].Id, rule.IgnoredMoodHit);
             }
             Notify(string.Format(_loc.T(settled ? "incident.settled" : "incident.ignored"), _loc.T(IncidentNameKey(news.Kind))));
+        }
+
+        IncidentKind _lastSettled;
+        readonly Dictionary<int, bool> _told = new Dictionary<int, bool>(), _telling = new Dictionary<int, bool>();     // client: passenger -> urgent
+        int _doneHeard = -1;
+
+        // host: what the clients are to show
+        void FillNetIncidents(ShiftView v)
+        {
+            v.IncidentSights.Clear();
+            v.IncidentsDone = (byte)IncidentsSettled; v.LastDoneKind = _lastSettled;
+            if (IncidentBoard == null) return;
+            foreach (var i in IncidentBoard.Open)
+                v.IncidentSights.Add(new IncidentSight { Kind = i.Kind, PassengerId = i.PassengerId, SecondsLeft = (byte)Mathf.Clamp(Mathf.CeilToInt(IncidentBoard.SecondsLeft(i)), 0, 255), Urgent = i.Overdue });
+        }
+
+        // client: the same lines as the host's, and the same news when something changes
+        void ReadNetIncidents(ShiftView v)
+        {
+            _incidentLines.Clear(); _telling.Clear();
+            foreach (var i in v.IncidentSights)
+            {
+                _incidentLines.Add(new IncidentLine(IncidentNameKey(i.Kind), IncidentActionKey(i.Kind), i.SecondsLeft, IncidentRules.For(i.Kind).Best, i.Urgent));
+                bool known = _told.TryGetValue(i.PassengerId, out bool wasUrgent);
+                if (!known) Notify(string.Format(_loc.T("incident.started"), _loc.T(IncidentNameKey(i.Kind))));
+                else if (i.Urgent && !wasUrgent) Notify(string.Format(_loc.T("incident.ignored"), _loc.T(IncidentNameKey(i.Kind))));
+                _telling[i.PassengerId] = i.Urgent;
+            }
+            _told.Clear(); foreach (var pair in _telling) _told[pair.Key] = pair.Value;
+            // a new shift starts counting again from zero, which is not news
+            if (_doneHeard >= 0 && v.IncidentsDone != (byte)_doneHeard && v.IncidentsDone != 0)
+                Notify(string.Format(_loc.T("incident.settled"), _loc.T(IncidentNameKey(v.LastDoneKind))));
+            _doneHeard = v.IncidentsDone;
         }
 
         bool Riding(int passengerId)

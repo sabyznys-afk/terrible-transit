@@ -45,6 +45,7 @@ namespace TerribleTransit.Game
             if (Replica || Shift == null) return;
             var v = View;
             FillReadouts(v);
+            FillNetIncidents(v);
             v.Broken = Shift.BrokenMask;
             v.HealthPct = Percent(BusHealth01);
             v.LevelFaults = _faultsDone.Count;
@@ -302,6 +303,7 @@ namespace TerribleTransit.Game
         public void OnNetStatus()
         {
             var v = View;
+            ReadNetIncidents(v);
             if (!ReferenceEquals(v, _announcedView))
             {
                 _announcedView = v;                              // joining, or a new leg: start quietly
