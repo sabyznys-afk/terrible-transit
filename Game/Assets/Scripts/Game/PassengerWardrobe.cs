@@ -10,6 +10,7 @@ namespace TerribleTransit.Game
     public static class PassengerWardrobe
     {
         const int Grid = 16;
+        const string Painted = "_BaseMap";
         // Cells of the generated palette (ASSET_PIPELINE_RECIPES/passengers_g01), counted from the bottom left as the UVs are.
         // Tops are the cells that differ between palette A and B; trousers are the cells skinned to the leg bones: main, then its shade.
         static readonly int[] TopCells = { 0, 26, 34, 55, 56, 57, 72, 78, 93, 100, 110, 121, 135, 142, 152, 162, 172, 177, 187, 190, 199, 203, 213, 214, 228 };
@@ -32,8 +33,8 @@ namespace TerribleTransit.Game
         {
             if (palette == null || (top == 0 && legs == 0)) return palette;
             var key = (palette, top, legs);
-            if (Outfits.TryGetValue(key, out var made) && made != null && made.mainTexture != null) return made;
-            var source = palette.mainTexture as Texture2D;
+            if (Outfits.TryGetValue(key, out var made) && made != null && made.GetTexture(Painted) != null) return made;
+            var source = palette.GetTexture(Painted) as Texture2D;       // not mainTexture: the shader has no _MainTex, and a build keeps none
             if (source == null || !source.isReadable) return palette;
 
             var pixels = source.GetPixels32(); int width = source.width, cell = width / Grid;
@@ -50,7 +51,7 @@ namespace TerribleTransit.Game
             { name = source.name + "_" + top + legs, filterMode = source.filterMode, wrapMode = source.wrapMode, hideFlags = HideFlags.HideAndDontSave };
             texture.SetPixels32(pixels); texture.Apply();
             made = new Material(palette) { name = palette.name + "_" + top + legs, hideFlags = HideFlags.HideAndDontSave };
-            made.mainTexture = texture; if (made.HasProperty("_BaseMap")) made.SetTexture("_BaseMap", texture);
+            made.SetTexture(Painted, texture);
             return Outfits[key] = made;
         }
 

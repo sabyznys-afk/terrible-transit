@@ -42,7 +42,7 @@ namespace TerribleTransit.Game.PlayModeTests
         const int Trousers = 19, Top = 0;
         static Color32 Cell(PassengerFigure f, int cell)
         {
-            var texture = (Texture2D)f.Body[0].sharedMaterial.mainTexture;
+            var texture = (Texture2D)f.Body[0].sharedMaterial.GetTexture("_BaseMap");       // what the shader samples
             return texture.GetPixel(cell % 16 * 16 + 8, cell / 16 * 16 + 8);
         }
 
@@ -58,6 +58,18 @@ namespace TerribleTransit.Game.PlayModeTests
             var calm = Cell(other, Trousers);
             other.SetFace(PassengerFace.Angry);
             Assert.AreEqual(calm, Cell(other, Trousers), "the same trousers when angry");
+        }
+
+        [Test] public void Clothes_Are_Painted_From_What_The_Shader_Samples()
+        {
+            // a player build keeps only the shader's own properties: there is no _MainTex to fall back on, as the editor has
+            var palette = (Texture2D)Spawn("carl").Body[0].sharedMaterial.GetTexture("_BaseMap");
+            var bare = new Material(Shader.Find("TerribleTransit/Toybox"));
+            bare.SetTexture("_BaseMap", palette);
+            var dressed = PassengerWardrobe.Dressed(bare, 1, 1);
+            Assert.AreNotSame(bare, dressed);
+            Assert.AreNotSame(palette, dressed.GetTexture("_BaseMap"));
+            Object.DestroyImmediate(bare);
         }
 
         [Test] public void Two_Of_A_Kind_Share_One_Outfit_Material()
