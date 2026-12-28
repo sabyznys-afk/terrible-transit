@@ -79,6 +79,22 @@ worktree, and are not committed. `UiGalleryPlayModeTests` regenerates them (set 
 - **Fixed on the way:** Chinese paragraphs shrank to tiny text (Unity best fit); the speed number vanished in Chinese
   (taller line than its box); cut text on contracts, wardrobe, title notice and garage rows at some sizes.
 
+## 6. Test results
+
+Measured on 2026-12-28 on a copy of the committed code, this PC, Unity 6000.4.0f1, headless.
+
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| EditMode | 2827 | 2823 | 0 | 4 |
+| PlayMode | 418 | 413 | 1 | 4 |
+| `Tools/Validation/run_all.py` (includes the .NET test projects) | 75 checks | 75 | 0 | 0 |
+
+- The one PlayMode failure, `PlayableEnglishPlayModeTests.The_Smoke_Run_Plays_Level_15_Off_The_Route_And_Back` ("the bus did
+  not get off the route"), passed 3 of 3 when run alone on the same code. It also passed in an earlier full run that
+  day, before the last changes. Other Unity jobs ran on the PC during the failing run; that load is the likely cause, not a proven one.
+- Skips: two measurement/gallery classes that need an environment variable, and EditMode cases the repository already skips.
+- The Windows development build succeeded with 0 errors and passed the licence gate (271 MB). It was not launched.
+
 ## 7. Performance
 
 Measured in the editor on this PC with `UiCostPlayModeTests` (600 frames per state), same test on old and new code.
