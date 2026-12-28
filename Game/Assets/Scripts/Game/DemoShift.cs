@@ -539,12 +539,22 @@ namespace TerribleTransit.Game
         void Board(PassengerAgent a)
         {
             if (!Sim.Add(a).IsOk) return;
+            a.Destination = DestinationFrom(a, DockedStop);
             CountCall(DockedStop);
             Boardings.Move(a.Id, Berth.Aboard, -1);
             if (a.Id == VipId) VipBoarded?.Invoke();
             if (_rng.NextFloat() < LuggageChance) Roof.Load(new Luggage { Id = a.Id, MassKg = 8f + 12f * _rng.NextFloat(), HeightM = 0.3f + 0.4f * _rng.NextFloat() });
             bool disputes = _rng.NextFloat() < DisputeChance;
             Conductor.Enqueue(new FareTicket { PassengerId = a.Id, Fare = Fare, Disputes = disputes, HasPass = !disputes && _rng.NextFloat() < PassChance });
+        }
+
+        // where somebody who got on at this stop is bound: further along the line. On a day shift a served stop stays closed, so
+        // it is the next one still open (the last stop lets everybody off anyway); at night stops open again and are waited for.
+        int DestinationFrom(PassengerAgent a, int stop)
+        {
+            int to = PassengerBehaviours.DestinationFor(a.Behaviour.PreferredStop, stop, _stops.Length);
+            if (Night == null) while (to >= 0 && to < _stops.Length - 1 && _done[to]) to++;
+            return to;
         }
 
         void Serve(int stop, IBusState bus)

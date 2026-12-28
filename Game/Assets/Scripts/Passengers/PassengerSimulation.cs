@@ -161,7 +161,10 @@ namespace TerribleTransit.Passengers
             for (int i = 0; i < _agents.Count; i++)
             {
                 var a = _agents[i]; if (a.State == PassengerState.Alighted || a.State == PassengerState.Boarding) continue;
-                if (a.Behaviour.WantsToAlight(stopIndex, env)) { Alight(a.Id); n++; }
+                // the behaviour judges the stop as if the rider's destination were its preferred stop (Sally still dozes one past it)
+                int own = a.Behaviour.PreferredStop;
+                int asked = a.Destination >= 0 && own >= 0 ? stopIndex - a.Destination + own : stopIndex;
+                if (a.Behaviour.WantsToAlight(asked, env)) { Alight(a.Id); n++; }
             }
             return n;
         }

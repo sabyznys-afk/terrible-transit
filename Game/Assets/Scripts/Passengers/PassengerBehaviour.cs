@@ -71,8 +71,10 @@ namespace TerribleTransit.Passengers
         float CrowdMoodRate(in PassengerEnvironment env);
         /// <summary>What an AGITATED passenger does after angrySeconds of being agitated (complain, block door, leave early, call supervisor).</summary>
         EscalationAction Escalate(float mood, float angrySeconds, in PassengerEnvironment env);
-        /// <summary>Stop index this passenger prefers to get off at, or -1 for none.</summary>
+        /// <summary>Stop index this passenger prefers to get off at, or -1 for none. Somebody who boards at or past it rides that many stops instead
+        /// (see <see cref="PassengerBehaviours.DestinationFor"/>).</summary>
         int PreferredStop { get; }
+        /// <summary>stopIndex is judged against <see cref="PreferredStop"/>: for a rider with a destination of their own the simulation shifts it, so that PreferredStop stands for that destination.</summary>
         bool WantsToAlight(int stopIndex, in PassengerEnvironment env);
     }
 
@@ -101,8 +103,18 @@ namespace TerribleTransit.Passengers
         public static IPassengerBehaviour For(string archetypeId) => archetypeId != null && Map.TryGetValue(archetypeId, out var b) ? b : Neutral;
         public static bool IsKnown(string archetypeId) => archetypeId != null && Map.ContainsKey(archetypeId);
 
-        /// <summary>Where somebody boarding at <paramref name="boardStop"/> of a line of <paramref name="stopCount"/> stops gets off.</summary>
-        public static int DestinationFor(int preferredStop, int boardStop, int stopCount) => preferredStop;
+        /// <summary>
+        /// Where somebody boarding at <paramref name="boardStop"/> of a line of <paramref name="stopCount"/> stops gets off: always a later stop.
+        /// A preferred stop still ahead is kept (one beyond the line means its end). At or past it, the preferred index is the length of the
+        /// trip instead, counted round the stops still ahead. -1 = no stop of their own, or nothing ahead. No random numbers.
+        /// </summary>
+        public static int DestinationFor(int preferredStop, int boardStop, int stopCount)
+        {
+            int last = stopCount - 1, ahead = last - boardStop;
+            if (preferredStop < 0 || boardStop < 0 || ahead <= 0) return -1;
+            if (preferredStop > boardStop) return Math.Min(preferredStop, last);
+            return boardStop + 1 + Math.Max(0, preferredStop - 1) % ahead;
+        }
 
         static Dictionary<string, IPassengerBehaviour> Build()
         {
