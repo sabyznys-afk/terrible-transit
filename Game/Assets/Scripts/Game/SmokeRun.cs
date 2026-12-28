@@ -199,6 +199,17 @@ namespace TerribleTransit.Game
                 + ",\"level\":" + Game.ActiveLevel + "}");
         }
 
+        // what the game was doing when a run failed: a stopped clock, an open menu or a bus that never moved look the same from outside
+        string State()
+        {
+            var menu = Game.Menu; bool bus = Game.Bus != null;
+            return "{\"seconds\":" + N(Time.realtimeSinceStartup - _began) + ",\"gameSeconds\":" + N(Time.time) + ",\"timeScale\":" + N(Time.timeScale)
+                + ",\"focused\":" + (Application.isFocused ? "true" : "false") + ",\"menuOpen\":" + (menu != null && menu.Open ? "true" : "false")
+                + ",\"focus\":" + Quoted(menu != null && menu.Flow != null && menu.Open ? menu.Flow.Navigator.FocusedId : "")
+                + (bus ? ",\"x\":" + N(Bus.Position.X) + ",\"z\":" + N(Bus.Position.Z) + ",\"kph\":" + N(Bus.SpeedKph) + ",\"offRouteM\":" + N(Bus.OffRoadM)
+                    + ",\"drivenM\":" + N(Bus.OdometerM) + ",\"returns\":" + Bus.Returns : "") + "}";
+        }
+
         void Finish(string failure)
         {
             if (Done) return;
@@ -208,7 +219,7 @@ namespace TerribleTransit.Game
             Report = "{\"ok\":" + (Succeeded ? "true" : "false") + ",\"failure\":" + (_failure == null ? "null" : Quoted(_failure))
                 + ",\"language\":" + Quoted(Game.Settings.EffectiveLanguage) + ",\"level\":" + Game.ActiveLevel
                 + ",\"steps\":[" + string.Join(",", _steps) + "],\"pictures\":[" + string.Join(",", _pictures.Select(Quoted)) + "]"
-                + ",\"errors\":[" + string.Join(",", _errors.Select(Quoted)) + "]}";
+                + ",\"errors\":[" + string.Join(",", _errors.Select(Quoted)) + "]" + (_failure == null ? "" : ",\"state\":" + State()) + "}";
             try { File.WriteAllText(Path.Combine(Folder, "smoke.json"), Report); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Succeeded = false; Debug.LogWarning("ttSmoke could not write: " + e.Message); }
             Debug.Log("ttSmoke " + Report);
