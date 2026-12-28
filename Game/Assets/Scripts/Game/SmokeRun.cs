@@ -52,14 +52,23 @@ namespace TerribleTransit.Game
             new CompanyStorage(new CompanySaveStore(Path.Combine(folder, "save_" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture))), () => "");
 
         void Awake() { Application.runInBackground = true; Application.logMessageReceived += OnLog; }
-        void OnDestroy() { Application.logMessageReceived -= OnLog; GameKeys.Reset(); }
+        void OnDestroy() { Application.logMessageReceived -= OnLog; Application.quitting -= Closing; GameKeys.Reset(); }
 
         void OnLog(string message, string trace, LogType type)
         {
             if ((type == LogType.Error || type == LogType.Exception || type == LogType.Assert) && _errors.Count < 50) _errors.Add(type + ": " + message);
         }
 
-        void Start() { _began = Time.realtimeSinceStartup; Directory.CreateDirectory(Folder); StartCoroutine(Run()); }
+        void Start() { _began = Time.realtimeSinceStartup; Directory.CreateDirectory(Folder); Application.quitting += Closing; StartCoroutine(Run()); }
+
+        /// <summary>The game is going away although the run has not finished: say where it was, so it is not a run that left nothing.</summary>
+        public void Closing()
+        {
+            if (Done || _began <= 0f) return;
+            bool menu = Game != null && Game.Menu != null && Game.Menu.Flow != null && Game.Menu.Flow.QuitRequested;
+            QuitWhenDone = false;                       // it is quitting already
+            Finish((menu ? "quit from the menu" : "closed from outside") + " during step " + _step);
+        }
 
         void Update()
         {

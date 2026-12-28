@@ -117,6 +117,28 @@ namespace TerribleTransit.Game.PlayModeTests
             }
         }
 
+        [UnityTest] public IEnumerator A_Smoke_Run_That_Is_Closed_Part_Way_Still_Says_So()
+        {
+            yield return LoadDemoEdition();
+            var folder = System.IO.Path.Combine(Application.temporaryCachePath, "smoke_closed_" + System.DateTime.Now.Ticks);
+            try
+            {
+                _game.Storage = SmokeRun.Storage(folder);
+                var run = _game.gameObject.AddComponent<SmokeRun>();
+                run.Game = _game; run.Folder = folder; run.QuitWhenDone = false;
+                yield return null; yield return null;
+                run.Closing();                                   // what Application.quitting calls
+                Assert.IsTrue(run.Done);
+                var report = System.IO.File.ReadAllText(System.IO.Path.Combine(folder, "smoke.json"));
+                StringAssert.Contains("closed from outside during step title", report);
+            }
+            finally
+            {
+                GameKeys.Reset();
+                if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true);
+            }
+        }
+
         sealed class Idle : IInputService, IAxisInputSource
         {
             public bool Pressed(string a, PlayerId p) => false; public string GlyphFor(string a) => a;
