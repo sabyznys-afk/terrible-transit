@@ -298,7 +298,7 @@ namespace TerribleTransit.Game
             var t = new GameObject("Text").AddComponent<TextMesh>(); t.transform.SetParent(Root, false);
             t.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
             t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.fontSize = 64; t.characterSize = size; t.fontStyle = FontStyle.Bold; t.color = colour; t.text = text;
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.font = font; t.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            var font = UiFonts.Current; t.font = font; t.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             return t;
         }
 

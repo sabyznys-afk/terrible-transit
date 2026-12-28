@@ -411,7 +411,7 @@ namespace TerribleTransit.Game
             tag.anchor = TextAnchor.MiddleCenter; tag.alignment = TextAlignment.Center; tag.fontSize = 48; tag.characterSize = 0.05f; tag.fontStyle = FontStyle.Bold;
             uint c = ShiftHud.RoleColours[(int)(id % (ulong)ShiftHud.RoleColours.Length)];
             tag.color = new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, 255);
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); tag.font = font; tag.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            var font = UiFonts.Current; tag.font = font; tag.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             return new Figure { Root = root, Body = body, Tag = tag };
         }
 

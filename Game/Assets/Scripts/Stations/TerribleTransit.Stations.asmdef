@@ -1,7 +1,7 @@
 {
   "name": "TerribleTransit.Stations",
   "rootNamespace": "TerribleTransit.Stations",
-  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Sim", "TerribleTransit.UI", "UnityEngine.UI" ],
+  "references": [ "TerribleTransit.Contracts", "TerribleTransit.Sim", "TerribleTransit.UI", "TerribleTransit.UI.Runtime", "UnityEngine.UI" ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

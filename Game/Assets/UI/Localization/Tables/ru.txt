@@ -1070,3 +1070,30 @@ economy.item.up.fuel.3 = Экономичный двигатель III
 economy.item.up.doors.1 = Быстрая дверь I
 economy.item.up.doors.2 = Быстрая дверь II
 economy.item.up.doors.3 = Быстрая дверь III
+# F09 menu
+menu.lobby.free_seat = Место свободно
+menu.hint.move = Перемещение
+menu.hint.select = Выбрать
+# F09 flow
+menu.pause.paused = Смена на паузе
+menu.pause.live = Смена идёт
+# F09 hud
+hud.route.next = Следующая остановка
+hud.route.distance = {0} м
+hud.route.aboard = В салоне
+hud.route.delivered = Доставлено
+hud.route.fares = Оплаты
+hud.speed.unit = км/ч
+# F09 garage
+garage.spec.seats = Сиденья
+garage.spec.riders = Пассажиры
+garage.spec.stations = Посты экипажа
+garage.spec.speed = Макс. скорость
+garage.spec.accel = Разгон
+garage.spec.brakes = Тормоза
+garage.spec.mps2 = {0} м/с²
+garage.owned = В гараже
+garage.turn = Повернуть
+garage.worn = Надето
+garage.here = Здесь
+settings.tab.general = Общие

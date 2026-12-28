@@ -1076,3 +1076,30 @@ economy.item.up.fuel.3 = Leaner engine III
 economy.item.up.doors.1 = Faster door I
 economy.item.up.doors.2 = Faster door II
 economy.item.up.doors.3 = Faster door III
+# F09 menu
+menu.lobby.free_seat = Seat free
+menu.hint.move = Move
+menu.hint.select = Choose
+# F09 flow
+menu.pause.paused = Shift paused
+menu.pause.live = Shift is live
+# F09 hud
+hud.route.next = Next stop
+hud.route.distance = {0} m
+hud.route.aboard = Aboard
+hud.route.delivered = Delivered
+hud.route.fares = Fares
+hud.speed.unit = km/h
+# F09 garage
+garage.spec.seats = Seats
+garage.spec.riders = Passengers
+garage.spec.stations = Crew stations
+garage.spec.speed = Top speed
+garage.spec.accel = Acceleration
+garage.spec.brakes = Braking
+garage.spec.mps2 = {0} m/s²
+garage.owned = In the garage
+garage.turn = Turn the bus
+garage.worn = Wearing
+garage.here = Here
+settings.tab.general = General

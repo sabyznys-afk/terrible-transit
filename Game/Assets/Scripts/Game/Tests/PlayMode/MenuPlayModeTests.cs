@@ -122,6 +122,32 @@ namespace TerribleTransit.Game.PlayModeTests
             host.Net.Leave();
         }
 
+        static IEnumerator Tap(KeyCode key) { GameKeys.Press(key); yield return null; yield return null; }
+
+        [UnityTest] public IEnumerator Left_And_Right_Set_The_Focused_Setting()
+        {
+            yield return Load(1);
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            var menu = game.Menu; var s = game.Settings;
+            int volume = s.Volumes[0]; bool captions = s.Captions;
+            menu.Flow.ShowFromSession(Screen.SettingsAudio); yield return null; yield return null;
+            s.Volumes[0] = 5;
+            Assert.IsTrue(menu.Flow.Navigator.SetFocus("volume.0").IsOk); yield return null;
+            yield return Tap(KeyCode.RightArrow); Assert.AreEqual(6, s.Volumes[0]);
+            yield return Tap(KeyCode.LeftArrow); yield return Tap(KeyCode.LeftArrow); Assert.AreEqual(4, s.Volumes[0]);
+            Assert.AreEqual(4, GameSettings.Load().Volumes[0], "the change is kept");
+            Assert.AreEqual("volume.0", menu.Flow.Navigator.FocusedId, "the focus stays on the row");
+
+            menu.Flow.ShowFromSession(Screen.SettingsAccessibility); yield return null; yield return null;
+            s = game.Settings;
+            Assert.IsTrue(menu.Flow.Navigator.SetFocus("captions").IsOk); yield return null;
+            yield return Tap(KeyCode.RightArrow); Assert.IsTrue(s.Captions, "right is on");
+            yield return Tap(KeyCode.RightArrow); Assert.IsTrue(s.Captions, "right again stays on");
+            yield return Tap(KeyCode.LeftArrow); Assert.IsFalse(s.Captions, "left is off");
+
+            s = GameSettings.Load(); s.Volumes[0] = volume; s.Captions = captions; s.Save();
+        }
+
         [UnityTest] public IEnumerator Joining_Nobody_Ends_On_The_Error_Screen()
         {
             yield return Load(1);

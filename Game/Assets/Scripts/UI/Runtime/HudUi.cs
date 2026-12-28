@@ -46,7 +46,7 @@ namespace TerribleTransit.UI.Runtime
         public static Text AddText(Transform parent, string name, HudRect r, int font, uint argb, TextAnchor align)
         {
             var go = new GameObject(name, typeof(RectTransform)); go.transform.SetParent(parent, false); Place((RectTransform)go.transform, r);
-            var t = go.AddComponent<Text>(); t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = font; t.color = Tok(argb); t.alignment = align;
+            var t = go.AddComponent<Text>(); UiFontSet.Set(t, UiFace.Regular); t.fontSize = font; t.color = Tok(argb); t.alignment = align;
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false; return t;
         }
 

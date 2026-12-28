@@ -4,12 +4,13 @@ using TerribleTransit.Contracts;
 
 namespace TerribleTransit.UI
 {
-    /// <summary>Design tokens. Placeholder palette/scale until G01 (style bible) lands; screens must read these, never literals.</summary>
+    /// <summary>Design tokens of "Toybox Transit" (Documentation/UI_DESIGN_SYSTEM.md). The wider palette is <see cref="UiPalette"/>.</summary>
     public static class UiTokens
     {
-        public const uint Background = 0xFF1B1B2F, Surface = 0xFF2A2A45, Accent = 0xFFFFC857, Text = 0xFFF5F5F5, TextMuted = 0xFFB8B8C8, Danger = 0xFFE4572E;
+        // literal values: Tools/Validation/check_station_hud.py reads them from this line (the same colours as UiPalette Ink, Attention, Cream, Muted)
+        public const uint Background = 0xFF15222B, Surface = 0xFF15222B, Accent = 0xFFFFB21F, Text = 0xFFF5F1E6, TextMuted = 0xFFB7C3CB, Danger = 0xFFFF6B5E;
         public static readonly int[] Spacing = { 0, 4, 8, 12, 16, 24, 32, 48 };       // px scale
-        public static readonly int[] FontSizes = { 12, 14, 16, 20, 28, 40 };
+        public static readonly int[] FontSizes = { 12, 14, 16, 20, 28, 40 };         // the indexed scale of HudCatalogue
         public const float MinTouchTargetPx = 44f, FocusRingPx = 3f;
     }
 
@@ -18,7 +19,9 @@ namespace TerribleTransit.UI
     /// <summary>Maps UI actions onto IInputService action ids; one set of ids serves controller and keyboard+mouse (the input service binds both).</summary>
     public sealed class UiInput
     {
-        public static string ActionId(UiAction a) => "ui." + a.ToString().ToLowerInvariant();
+        // built once: the menu asks every frame, and building the string each time allocated on every one (same order as UiAction)
+        static readonly string[] Ids = { "ui.up", "ui.down", "ui.left", "ui.right", "ui.confirm", "ui.back" };
+        public static string ActionId(UiAction a) => Ids[(int)a];
         readonly IInputService _input; readonly PlayerId _player;
         readonly Dictionary<UiAction, bool> _held = new Dictionary<UiAction, bool>();
         public UiInput(IInputService input, PlayerId player) { _input = input ?? throw new ArgumentNullException(nameof(input)); _player = player; }

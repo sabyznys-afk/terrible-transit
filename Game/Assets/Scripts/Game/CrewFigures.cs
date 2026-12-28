@@ -94,7 +94,7 @@ namespace TerribleTransit.Game
             var tag = new GameObject("Number").AddComponent<TextMesh>(); tag.transform.SetParent(root, false);
             tag.transform.localPosition = new Vector3(0f, 2.05f, 0f);
             tag.anchor = TextAnchor.MiddleCenter; tag.alignment = TextAlignment.Center; tag.fontSize = 64; tag.characterSize = 0.06f; tag.fontStyle = FontStyle.Bold;
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); tag.font = font; tag.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            var font = UiFonts.Current; tag.font = font; tag.GetComponent<MeshRenderer>().sharedMaterial = font.material;
 
             root.localPosition = new Vector3(s.X, Height(s), s.Z); root.localRotation = Quaternion.Euler(0f, s.Yaw, 0f);
             var rig = figure.gameObject.AddComponent<FigureRig>();

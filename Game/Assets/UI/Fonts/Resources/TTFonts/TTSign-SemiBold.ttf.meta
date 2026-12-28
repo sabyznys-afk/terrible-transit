@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: 6893945a778d5c11b22d6dae19a215a0
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 32
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - TTSign SemiBold
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: e4c97afe33925cd88272aadb4831c8ca, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

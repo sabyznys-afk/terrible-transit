@@ -354,6 +354,8 @@ namespace TerribleTransit.UI.PlayModeTests
             foreach (var page in Pictured)
             {
                 flow.ShowFromSession(page); yield return null; yield return null; yield return null;
+                // a page fades in as it arrives: the picture is of the page as it stays, however fast the frames come
+                yield return new WaitForSecondsRealtime(UiMetrics.MotionFast * 3f);
                 var shot = Render(_d.Menu.Canvas, out var png);
                 // a picture of nothing would make any baseline pass
                 Assert.Greater(UiDiff.Share(shot, Enumerable.Repeat(shot[0], shot.Length).ToArray(), Width, Height), 0.02f, page + ": the menu is in the picture");

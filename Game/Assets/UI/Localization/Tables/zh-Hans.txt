@@ -1070,3 +1070,30 @@ economy.item.up.fuel.3 = 节油发动机 III
 economy.item.up.doors.1 = 快速车门 I
 economy.item.up.doors.2 = 快速车门 II
 economy.item.up.doors.3 = 快速车门 III
+# F09 menu
+menu.lobby.free_seat = 空位
+menu.hint.move = 移动
+menu.hint.select = 选择
+# F09 flow
+menu.pause.paused = 班次已暂停
+menu.pause.live = 班次进行中
+# F09 hud
+hud.route.next = 下一站
+hud.route.distance = {0} 米
+hud.route.aboard = 车上
+hud.route.delivered = 已送达
+hud.route.fares = 车费
+hud.speed.unit = km/h
+# F09 garage
+garage.spec.seats = 座位
+garage.spec.riders = 载客量
+garage.spec.stations = 乘务岗位
+garage.spec.speed = 最高时速
+garage.spec.accel = 加速
+garage.spec.brakes = 制动
+garage.spec.mps2 = {0} 米/秒²
+garage.owned = 车库中
+garage.turn = 转动巴士
+garage.worn = 佩戴中
+garage.here = 此处
+settings.tab.general = 常规

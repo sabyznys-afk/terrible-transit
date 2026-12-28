@@ -133,7 +133,7 @@ Added 2026-12-10. "Not reviewed" means exactly that. **No item here is cleared f
 | Universal Render Pipeline | 17.4.0 | Unity Companion License | allowed with Unity projects | package licence files not re-read here |
 | Netcode for GameObjects | 2.10.0 | declared in manifest; licence file not read | not determined here | read before release |
 | Input System, Localization, Test Framework | 1.19.0, 1.5.8, 1.6.0 | Unity packages; licence files not read | test framework does not ship | read before release |
-| Built-in font used by the demo HUD | engine default | not reviewed | not determined | replace with an OFL font (style spec section 9) |
+| Built-in font (formerly the demo HUD text) | engine default | not reviewed | not determined | F09 replaced it with the packaged OFL fonts below; kept only as the fallback when a font file is missing |
 | Transitive Unity packages | see `Game/Packages/packages-lock.json` | not audited | not determined | audit before release |
 
 ### 8.3 Development and test only
@@ -141,3 +141,19 @@ Added 2026-12-10. "Not reviewed" means exactly that. **No item here is cleared f
 |---|---|---|
 | NUnit 3.14, NUnit3TestAdapter 4.5, Microsoft.NET.Test.Sdk 17.9 | MIT (as declared by the packages; not re-read) | no |
 | Rust, Node, Chromium, Playwright, w64devkit | sections 3, 4 and 6 | no |
+
+## Fonts shipped with the game (F09, added 2026-12-28)
+
+The interface ships these font files (`Game/Assets/UI/Fonts/Resources/TTFonts/`), each under the SIL Open Font License 1.1,
+which allows bundling and sale with software. The licence texts ship beside the files. This is an engineering reading, not
+legal advice. Sources: `github.com/google/fonts`, `ofl/` folder.
+
+| Shipped files | Upstream family | Copyright | What was changed |
+|---|---|---|---|
+| `TTRubik-{Regular,Bold,Black}.ttf` | Rubik | 2015 The Rubik Project Authors | static weights cut from the variable font, renamed |
+| `TTSign-{SemiBold,Black}.ttf` | Sofia Sans Extra Condensed | 2019 The Sofia Sans Project Authors | static weights cut, renamed |
+| `TTNotoSC-{Regular,Bold}.ttf` | Noto Sans SC | 2014-2021 Adobe, Reserved Font Name 'Source' | static weights cut, subset (GB2312 and the game's strings), renamed without the reserved name |
+
+The licence texts sit in the same `Resources` folder, so a player build packs them with the fonts (checked in the asset list of the
+build log of a Windows development build on 2026-12-28: all three texts are listed). Open before release: the OFL notices are not yet shown to the
+player anywhere, for example in credits.
