@@ -10,7 +10,7 @@ namespace TerribleTransit.Game
     /// widths in ASSET_PIPELINE_RECIPES/passengers_g01 and not yet checked by eye. Presentation only.
     /// Meshes are built once per archetype and shared; all costumes use one material with a small colour strip as its palette.
     /// </summary>
-    public sealed class PassengerCostume : MonoBehaviour
+    public sealed partial class PassengerCostume : MonoBehaviour
     {
         public sealed class Look
         {
@@ -67,17 +67,10 @@ namespace TerribleTransit.Game
         void Dress(PassengerFigure figure, Look look)
         {
             Id = look.Id; _figure = figure;
-            var root = figure.transform; var animator = figure.Animator;
-            var bones = new Dictionary<string, Transform>
-            {
-                { "hips", animator.GetBoneTransform(HumanBodyBones.Hips) }, { "spine", animator.GetBoneTransform(HumanBodyBones.Spine) },
-                { "chest", animator.GetBoneTransform(HumanBodyBones.Chest) }, { "head", animator.GetBoneTransform(HumanBodyBones.Head) },
-                { "lArm", animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) }, { "rArm", animator.GetBoneTransform(HumanBodyBones.RightUpperArm) },
-                { "lHand", animator.GetBoneTransform(HumanBodyBones.LeftHand) }, { "rHand", animator.GetBoneTransform(HumanBodyBones.RightHand) },
-            };
+            var root = figure.transform; var bones = Bones(figure.Animator);
             _hips = bones["hips"];
             _standingHips = _hips != null ? root.InverseTransformPoint(_hips.position).y : 0.85f;
-            _built = Build(look, figure.Archetype, root, bones);
+            _built = Build(look.Id + "/" + figure.Archetype, figure.Archetype, root, bones, m => Recipe(look.Id, m));
 
             var material = CostumeMaterial(figure.PaletteA);
             foreach (var piece in _built.Pieces)
@@ -92,20 +85,31 @@ namespace TerribleTransit.Game
                 Renderers.Add(renderer);
             }
             // culled together with the body
-            var group = figure.GetComponent<LODGroup>();
-            if (group != null)
-            {
-                var lods = group.GetLODs();
-                for (int i = 0; i < lods.Length; i++)
-                {
-                    var list = new List<Renderer>(lods[i].renderers); list.AddRange(Renderers); lods[i].renderers = list.ToArray();
-                }
-                group.SetLODs(lods);
-            }
+            CullWithBody(figure, Renderers.ConvertAll(r => (Renderer)r));
             if (look.Head != 1f && bones["head"] != null) bones["head"].localScale *= look.Head;
             if (look.Arms != 1f) foreach (var key in new[] { "lArm", "rArm" }) if (bones[key] != null) bones[key].localScale *= look.Arms;
             root.localScale = Vector3.one * look.Scale;                     // uniform: a stretched skeleton would upset the ragdoll joints
             if (look.Wheelchair) figure.StaySeated();
+        }
+
+        static Dictionary<string, Transform> Bones(Animator animator) => new Dictionary<string, Transform>
+        {
+            { "hips", animator.GetBoneTransform(HumanBodyBones.Hips) }, { "spine", animator.GetBoneTransform(HumanBodyBones.Spine) },
+            { "chest", animator.GetBoneTransform(HumanBodyBones.Chest) }, { "head", animator.GetBoneTransform(HumanBodyBones.Head) },
+            { "lArm", animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) }, { "rArm", animator.GetBoneTransform(HumanBodyBones.RightUpperArm) },
+            { "lHand", animator.GetBoneTransform(HumanBodyBones.LeftHand) }, { "rHand", animator.GetBoneTransform(HumanBodyBones.RightHand) },
+        };
+
+        static void CullWithBody(PassengerFigure figure, List<Renderer> renderers)
+        {
+            var group = figure.GetComponent<LODGroup>();
+            if (group == null) return;
+            var lods = group.GetLODs();
+            for (int i = 0; i < lods.Length; i++)
+            {
+                var list = new List<Renderer>(lods[i].renderers); list.AddRange(renderers); lods[i].renderers = list.ToArray();
+            }
+            group.SetLODs(lods);
         }
 
         Transform Holder(string bucket, Transform root)
@@ -192,12 +196,11 @@ namespace TerribleTransit.Game
         sealed class Built { public readonly List<Piece> Pieces = new List<Piece>(); public readonly List<string> Parts = new List<string>(); public Bounds Bounds; public int Triangles; }
         static readonly Dictionary<string, Built> Cache = new Dictionary<string, Built>();
 
-        static Built Build(Look look, string model, Transform root, Dictionary<string, Transform> bones)
+        static Built Build(string key, string model, Transform root, Dictionary<string, Transform> bones, System.Action<Maker> recipe)
         {
-            var key = look.Id + "/" + model;
             if (Cache.TryGetValue(key, out var done) && (done.Pieces.Count == 0 || done.Pieces[0].Mesh != null)) return done;
             var maker = new Maker(model, root, bones);
-            Recipe(look.Id, maker);
+            recipe(maker);
             done = new Built(); bool any = false;
             foreach (var pair in maker.Buckets)
             {
@@ -206,7 +209,7 @@ namespace TerribleTransit.Game
                 if (bones.TryGetValue(pair.Key, out var bone) && bone != null)
                     for (int i = 0; i < verts.Count; i++) verts[i] = bone.InverseTransformPoint(root.TransformPoint(verts[i]));
                 var tris = new int[verts.Count]; for (int i = 0; i < tris.Length; i++) tris[i] = i;       // flat shaded: no shared corners
-                var mesh = new Mesh { name = "costume_" + look.Id + "_" + pair.Key, hideFlags = HideFlags.HideAndDontSave };
+                var mesh = new Mesh { name = "costume_" + key + "_" + pair.Key, hideFlags = HideFlags.HideAndDontSave };
                 mesh.SetVertices(verts); mesh.SetUVs(0, pair.Value.Uvs); mesh.triangles = tris; mesh.RecalculateNormals(); mesh.RecalculateBounds();
                 done.Pieces.Add(new Piece { Bucket = pair.Key, Mesh = mesh }); done.Triangles += tris.Length / 3;
             }

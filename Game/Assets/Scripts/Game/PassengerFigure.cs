@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TerribleTransit.Passengers;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -56,6 +57,7 @@ namespace TerribleTransit.Game
             foreach (var g in new[] { FaceCalm, FaceAngry, FaceAsleep, FaceDelighted, FaceScared })
                 if (g != null) g.SetActive(g == shown);
             var palette = face == PassengerFace.Angry ? PaletteUpset : (Variant & 2) == 0 ? PaletteA : PaletteB;
+            palette = PassengerWardrobe.Dressed(palette, face == PassengerFace.Angry ? 0 : _top, _legs);        // an angry top is red
             if (Body != null) foreach (var r in Body) if (r != null) r.sharedMaterial = palette;
         }
 
@@ -64,7 +66,13 @@ namespace TerribleTransit.Game
         {
             if (Busy || pose == Pose) return;
             Pose = pose;
-            if (Animator != null && Animator.isActiveAndEnabled) { Animator.speed = 1f; Animator.CrossFadeInFixedTime(Clip(pose), 0.15f, 0); }
+            if (Animator != null && Animator.isActiveAndEnabled)
+            {
+                // two people in one loop neither start it together nor keep step
+                bool loops = Loops(pose);
+                Animator.speed = loops ? _clipSpeed : 1f;
+                Animator.CrossFadeInFixedTime(Clip(pose), 0.15f, 0, loops ? _clipPhase * 2f : 0f);
+            }
         }
 
         /// <summary>Play a gesture that must finish before anything else.</summary>
@@ -75,6 +83,76 @@ namespace TerribleTransit.Game
         }
 
         public void Tick(float dt) { if (_hold > 0f) _hold -= dt; }
+
+        byte _top, _legs; float _clipPhase, _clipSpeed = 1f;
+        static bool Loops(PassengerPose p) =>
+            p == PassengerPose.idle || p == PassengerPose.idle_hold_rail || p == PassengerPose.sit_idle || p == PassengerPose.sleep || p == PassengerPose.angry_idle;
+
+        /// <summary>This person's clothes and timing (<see cref="PassengerLook"/>).</summary>
+        public void Individual(in PassengerLook look)
+        {
+            _top = look.Top; _legs = look.Legs; _clipPhase = look.ClipPhase; _clipSpeed = look.ClipSpeed;
+            SetFace(Face);
+        }
+
+        /// <summary>Has what <see cref="PassengerCostume.Extras"/> gave them.</summary>
+        [System.NonSerialized] public bool Accessorised;
+        [System.NonSerialized] public GameObject Phone, Book;
+        /// <summary>Carries something in the left hand, which is the one gestures use (the right one holds the rail).</summary>
+        [System.NonSerialized] public bool HandsFull;
+
+        // ---- something of one's own to do (IdleSchedule): bone poses over the clip, eased in and out
+        const float ActEase = 0.35f;
+        IdleAction _wanted, _acting; float _actFor, _actOf, _actSide, _actWeight;
+        public IdleAction Acting => _acting;
+
+        /// <summary>Say every frame what the person is doing; side is -1 or 1, where the window or the neighbour is.</summary>
+        public void Act(IdleAction action, float elapsed, float duration, float side)
+        {
+            // full hands cannot hold a phone or a book, and would lift their bag to their face
+            if (HandsFull && (action == IdleAction.Phone || action == IdleAction.Read || action == IdleAction.Watch || action == IdleAction.AdjustClothes)) action = IdleAction.LookAround;
+            _wanted = action;
+            if (action == IdleAction.None) return;       // what is being put down keeps its own timing
+            _actFor = elapsed; _actOf = duration; _actSide = side < 0f ? -1f : 1f;
+        }
+
+        void Ease(bool allowed)
+        {
+            float goal = 0f;
+            if (_wanted == _acting && _acting != IdleAction.None && allowed) goal = Mathf.Clamp01(Mathf.Min(_actFor, _actOf - _actFor) / ActEase);
+            _actWeight = Mathf.MoveTowards(_actWeight, goal, Time.deltaTime / ActEase);
+            if (_actWeight <= 0f && _wanted != _acting) _acting = _wanted;
+            bool phone = _actWeight > 0.4f && _acting == IdleAction.Phone, book = _actWeight > 0.4f && _acting == IdleAction.Read;
+            if (Phone != null && Phone.activeSelf != phone) Phone.SetActive(phone);
+            if (Book != null && Book.activeSelf != book) Book.SetActive(book);
+        }
+
+        // degrees about the figure's own axes; a negative pitch brings a hanging arm forward and up. One-handed gestures use the left
+        // arm: on the rail the right one is up on it.
+        void Gesture()
+        {
+            float w = _actWeight; if (w <= 0f) return;
+            Vector3 right = transform.right, up = transform.up, ahead = transform.forward;
+            float t = _actFor;
+            switch (_acting)
+            {
+                case IdleAction.LookAround: Turn(Bone.Head, 50f * w * Mathf.Sin(t * 1.9f), up); break;
+                case IdleAction.LookOutWindow: Turn(Bone.Spine, 12f * w * _actSide, up); Turn(Bone.Head, 55f * w * _actSide, up); break;
+                case IdleAction.Phone: Turn(Bone.ArmL, -20f * w, right); Turn(Bone.ForeL, -85f * w, right); Turn(Bone.Head, 18f * w, right); break;
+                case IdleAction.Watch: Turn(Bone.ArmL, -25f * w, right); Turn(Bone.ForeL, -80f * w, right); Turn(Bone.Head, 20f * w, right); Turn(Bone.Head, -12f * w, up); break;
+                case IdleAction.Read:
+                    Turn(Bone.ArmL, -25f * w, right); Turn(Bone.ForeL, -75f * w, right);
+                    if (Pose != PassengerPose.idle_hold_rail) { Turn(Bone.ArmR, -25f * w, right); Turn(Bone.ForeR, -75f * w, right); }
+                    Turn(Bone.Head, 22f * w, right);
+                    break;
+                case IdleAction.Talk:
+                    Turn(Bone.Head, 35f * w * _actSide, up); Turn(Bone.Head, 5f * w * Mathf.Sin(t * 4.3f), right);
+                    if (!HandsFull) Turn(Bone.ForeL, -(45f + 18f * Mathf.Sin(t * 5.7f)) * w, right);
+                    break;
+                case IdleAction.AdjustClothes: Turn(Bone.ArmL, -38f * w, right); Turn(Bone.ForeL, -(112f + 8f * Mathf.Sin(t * 9f)) * w, right); Turn(Bone.Head, 10f * w, right); break;
+                case IdleAction.ShiftWeight: Turn(Bone.Spine, 6f * w * Mathf.Sin(t * 2.4f), ahead); Turn(Bone.Head, -4f * w * Mathf.Sin(t * 2.4f), ahead); break;
+            }
+        }
 
         /// <summary>While walking: play the walk at the pace that keeps the feet from skating at this ground speed (m/s).</summary>
         public void Stride(float groundSpeed)
@@ -123,10 +201,11 @@ namespace TerribleTransit.Game
         }
 
         // ---- corrections on top of the clips: posture. Seated legs are left to the meshes' own "pose_*" shapes, which put the feet down
-        enum Bone { Spine, Head, ArmL, ArmR }
+        enum Bone { Spine, Head, ArmL, ArmR, ForeL, ForeR }
         static readonly HumanBodyBones[] Human =
         {
             HumanBodyBones.Spine, HumanBodyBones.Head, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm,
+            HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm,
         };
         Transform[] _bones; Quaternion[] _clip, _shown; bool _corrected;
 
@@ -162,6 +241,7 @@ namespace TerribleTransit.Game
                 Turn(Bone.Head, Gait.HeadTilt - Gait.Lean * 0.5f * weight, transform.right);      // the eyes stay forward
                 Turn(Bone.ArmL, -Gait.ArmsOut * weight, transform.forward);
                 Turn(Bone.ArmR, Gait.ArmsOut * weight, transform.forward);
+                Gesture();
             }
             for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _shown[i] = _bones[i].localRotation;
             _corrected = true;
@@ -186,6 +266,7 @@ namespace TerribleTransit.Game
             }
             _seated = Mathf.MoveTowards(_seated, sitting ? 1f : 0f, snap ? 1f : 4f * Time.deltaTime);
             Uncorrect();
+            Ease(animated && (Pose == PassengerPose.idle || Pose == PassengerPose.idle_hold_rail || Pose == PassengerPose.sit_idle));
             if (!animated) return;
             // Humanoid retargeting scales the clip's hip height by body size; the seat does not, so figures with seated shapes have the
             // hips put where the shapes expect them. An absolute target, so it cannot drift when the animator skips a frame.

@@ -39,6 +39,7 @@ namespace TerribleTransit.Game
             internal bool Deciding, LastAngry, LeaveQueued; internal float Unseen, LeaveDelay;
             internal bool Placed, Stepping, Departing; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
             public bool Walking => Path.Count > 0;
+            internal IdleSchedule Idle;
             /// <summary>Aboard and without a seat or a standing place: the bus is over its places (waits just inside the door).</summary>
             public bool Unplaced => Aboard && !Leaving && Seat < 0 && Standing < 0;
         }
@@ -88,8 +89,14 @@ namespace TerribleTransit.Game
             r.Figure.Dress(a.Id);
             string arch = ShiftView.ArchetypeName(a.Archetype);
             r.Archetype = arch;
-            r.Gait = r.Figure.Gait = PassengerGait.For(arch);
+            // the type's way of moving, and a little of this person's own
+            var person = PassengerLook.For(a.Id, arch); var kind = PassengerGait.For(arch);
+            r.Gait = r.Figure.Gait = new PassengerGait(kind.Pace * person.Pace, kind.Lean + person.Lean, kind.HeadTilt + person.HeadTilt, kind.ArmsOut + person.ArmsOut);
             PassengerCostume.Wear(r.Figure, arch);
+            r.Figure.Individual(person);
+            PassengerCostume.Extras(r.Figure, person);
+            PassengerCostume.Props(r.Figure);
+            r.Idle = new IdleSchedule(a.Id, arch);
             PassengerVariation.For(a.Id).Apply(r.Figure, arch);          // two of a type are not quite the same
             r.Brace = (arch == "carl" ? 1.35f : arch == "gertrude" ? 0.75f : 1f) * (0.95f + 0.1f * ((a.Id * 37) % 11) / 10f);
             r.Delay = 0.05f + 0.2f * ((a.Id * 53) % 7) / 6f;
@@ -166,9 +173,10 @@ namespace TerribleTransit.Game
             {
                 bool arriving = r.Placed && step.magnitude > 0.02f && step.magnitude <= QueueSnap;
                 r.Placed = true; r.Root.SetPositionAndRotation(place.position, place.rotation);
-                if (!arriving) r.Figure.Set(PassengerPose.idle);
+                if (!arriving) { r.Figure.Set(PassengerPose.idle); Pastime(r, dt, false, false, Window(r)); }
                 return;
             }
+            r.Figure.Act(IdleAction.None, 0f, 0f, 0f);
             r.Root.localPosition += step.normalized * (speed * dt);
             Face(r, step);
             r.Figure.Set(PassengerPose.walk); r.Figure.Stride(speed);
@@ -345,6 +353,7 @@ namespace TerribleTransit.Game
         {
             if (r.Path.Count == 0) return false;
             var f = r.Figure;
+            f.Act(IdleAction.None, 0f, 0f, 0f);
             if (r.Stepping) { StepOn(r, dt); return true; }
             if (f.Busy) return true;                                   // getting up, sitting down, falling: stay where you are until it is over
             if (f.Pose == PassengerPose.fall) { f.Play(PassengerPose.get_up, GetUpSeconds); return true; }
@@ -438,6 +447,27 @@ namespace TerribleTransit.Game
                 else f.Set(angry ? PassengerPose.angry_idle : PassengerPose.idle_hold_rail);
             }
             r.WasAngry = angry;
+            bool calm = !angry && !f.Busy && (f.Pose == PassengerPose.sit_idle || f.Pose == PassengerPose.idle_hold_rail);
+            if (!calm) { f.Act(IdleAction.None, 0f, 0f, 0f); return; }
+            var beside = Neighbour(r);
+            Pastime(r, dt, seated, beside != null, beside == null ? Window(r) : Mathf.Sign(beside.Root.localPosition.x - r.Root.localPosition.x));
+        }
+
+        static void Pastime(Rider r, float dt, bool seated, bool neighbour, float side)
+        {
+            var doing = r.Idle.Tick(dt, seated, neighbour);
+            r.Figure.Act(doing, r.Idle.Elapsed, r.Idle.Duration, side);
+        }
+
+        static float Window(Rider r) => r.Root.localPosition.x < 0f ? -1f : 1f;
+
+        /// <summary>How close somebody has to be to be talked to (m).</summary>
+        public const float TalkReach = 0.8f;
+        Rider Neighbour(Rider r)
+        {
+            foreach (var o in _riders.Values)
+                if (o != r && o.Aboard && o.Root != null && !o.Walking && (o.Root.localPosition - r.Root.localPosition).sqrMagnitude < TalkReach * TalkReach) return o;
+            return null;
         }
 
         /// <summary>
