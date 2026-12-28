@@ -29,6 +29,8 @@ namespace TerribleTransit.Passengers
         public bool BlockingDoor { get; internal set; }
         public int ComplaintCount { get; internal set; }
         public EscalationAction Escalation { get; internal set; }
+        /// <summary>The stop this rider gets off at. -1: nobody said, so the behaviour's own preferred stop counts.</summary>
+        public int Destination { get; set; } = -1;
         public int BoardIndex { get; internal set; } = -1;     // position in the last BoardingFlow.RunQueue, -1 = did not board
         internal float QueueKey;
         public PassengerAgent(int id, string archetypeId, IRuleCard card) : this(id, archetypeId, card, null) { }
@@ -159,7 +161,10 @@ namespace TerribleTransit.Passengers
             for (int i = 0; i < _agents.Count; i++)
             {
                 var a = _agents[i]; if (a.State == PassengerState.Alighted || a.State == PassengerState.Boarding) continue;
-                if (a.Behaviour.WantsToAlight(stopIndex, env)) { Alight(a.Id); n++; }
+                // the behaviour judges the stop as if the rider's destination were its preferred stop (Sally still dozes one past it)
+                int own = a.Behaviour.PreferredStop;
+                int asked = a.Destination >= 0 && own >= 0 ? stopIndex - a.Destination + own : stopIndex;
+                if (a.Behaviour.WantsToAlight(asked, env)) { Alight(a.Id); n++; }
             }
             return n;
         }

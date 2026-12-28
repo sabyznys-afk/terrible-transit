@@ -268,6 +268,41 @@ namespace TerribleTransit.Passengers.Tests
             Assert.AreEqual(0, sim.ArriveAtStop(-1, quiet));
         }
 
+        // ---------- destinations: always ahead of where they got on ----------
+
+        [Test] public void A_Destination_Is_Always_Ahead_Of_Where_The_Rider_Boards()
+        {
+            foreach (var id in Ids)
+            {
+                int preferred = PassengerBehaviours.For(id).PreferredStop; if (preferred < 0) continue;
+                for (int stops = 2; stops <= 24; stops++)
+                    for (int board = 0; board < stops - 1; board++)
+                        Assert.That(PassengerBehaviours.DestinationFor(preferred, board, stops), Is.InRange(board + 1, stops - 1), $"{id} boards at {board} of {stops}");
+            }
+        }
+
+        [Test] public void A_Preferred_Stop_Still_Ahead_Is_Kept_And_One_Behind_Becomes_The_Length_Of_The_Trip()
+        {
+            Assert.AreEqual(3, PassengerBehaviours.DestinationFor(3, 0, 16));
+            Assert.AreEqual(3, PassengerBehaviours.DestinationFor(3, 2, 16));
+            Assert.AreEqual(6, PassengerBehaviours.DestinationFor(3, 3, 16), "boards at the stop itself: rides three stops");
+            Assert.AreEqual(8, PassengerBehaviours.DestinationFor(3, 5, 16));
+            Assert.AreEqual(5, PassengerBehaviours.DestinationFor(10, 1, 6), "beyond the line: to the end of it");
+            Assert.AreEqual(14, PassengerBehaviours.DestinationFor(5, 13, 16), "fewer stops left than the trip: counted round those left");
+            Assert.AreEqual(-1, PassengerBehaviours.DestinationFor(-1, 5, 16), "no stop of their own");
+        }
+
+        [Test] public void A_Rider_Gets_Off_At_Their_Own_Destination_Instead_Of_The_Archetypes_Stop()
+        {
+            var sim = NewSim(); var carl = Agent(1, "carl"); var sally = Agent(2, "sally");
+            carl.Destination = 9; sally.Destination = 9; sim.Add(carl); sim.Add(sally); var quiet = World();
+            Run(sim, 3f, quiet);
+            Assert.AreEqual(0, sim.ArriveAtStop(3, quiet), "Carl is bound for 9, not 3");
+            Assert.AreEqual(0, sim.ArriveAtStop(7, quiet), "Sally is bound for 9 too, not 6 or 7");
+            Assert.AreEqual(1, sim.ArriveAtStop(9, quiet)); Assert.AreEqual(PassengerState.Alighted, carl.State);
+            Assert.AreEqual(1, sim.ArriveAtStop(10, quiet), "Sally still oversleeps by one stop when it is quiet");
+        }
+
         // ---------- determinism / invalid input / stress ----------
 
         static PassengerSimulation Mixed(int n, ulong seed)

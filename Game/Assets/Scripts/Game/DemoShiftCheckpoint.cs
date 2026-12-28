@@ -66,7 +66,9 @@ namespace TerribleTransit.Game
             // seats are handed out again the way boarding does it
             var queue = new List<PassengerAgent>(aboard);
             new BoardingFlow(SeatCount, Fare).RunQueue(queue, MaxAboard, AutoEfficiency, AutoEfficiency, true, _priority, _rng);
-            foreach (var a in aboard) if (Sim.Add(a).IsOk) Sim.AdjustMood(a.Id, moods[a.Id] - a.Mood);
+            // where the riders got on is not saved: they are bound onwards from the furthest stop served (the last one ends every ride)
+            int from = -1; for (int i = 0; i < _stops.Length - 1; i++) if (_done[i]) from = i;
+            foreach (var a in aboard) if (Sim.Add(a).IsOk) { Sim.AdjustMood(a.Id, moods[a.Id] - a.Mood); a.Destination = DestinationFrom(a, from); }
             foreach (var list in _waiting) foreach (var a in list) SetMood(a, moods[a.Id]);
             foreach (var a in aboard) if (owing.Contains(a.Id)) Conductor.Enqueue(new FareTicket { PassengerId = a.Id, Fare = Fare });
             foreach (var l in c.Luggage)

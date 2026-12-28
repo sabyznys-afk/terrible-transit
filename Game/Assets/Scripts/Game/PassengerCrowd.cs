@@ -90,6 +90,7 @@ namespace TerribleTransit.Game
             r.Archetype = arch;
             r.Gait = r.Figure.Gait = PassengerGait.For(arch);
             PassengerCostume.Wear(r.Figure, arch);
+            PassengerVariation.For(a.Id).Apply(r.Figure, arch);          // two of a type are not quite the same
             r.Brace = (arch == "carl" ? 1.35f : arch == "gertrude" ? 0.75f : 1f) * (0.95f + 0.1f * ((a.Id * 37) % 11) / 10f);
             r.Delay = 0.05f + 0.2f * ((a.Id * 53) % 7) / 6f;
             return _riders[a.Id] = r;
