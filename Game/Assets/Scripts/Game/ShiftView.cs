@@ -48,6 +48,8 @@ namespace TerribleTransit.Game
         /// <summary>Why the stars came out as they did: whole percent of stops served, passengers kept, care, and the total.</summary>
         public int PartServed, PartKept, PartCare, PartQuality;
         public int NextStop = -1, NextStopWaiting; public float NextStopDistance;
+        /// <summary>Which stops are served (closed) right now, by stop number.</summary>
+        public bool[] ServedStops = System.Array.Empty<bool>();
         /// <summary>Operator of each station, indexed by StationId; 0 = nobody.</summary>
         public readonly ulong[] Operators = new ulong[8];
         public readonly List<PassengerSight> Passengers = new List<PassengerSight>();
@@ -73,6 +75,8 @@ namespace TerribleTransit.Game
             ComplaintKph = Complaints > 0 ? shift.Complaints[0].SpeedKph : 0f; ComplaintLurch = Complaints > 0 ? shift.Complaints[0].Lurch : 0f;
             var m = shift.Mechanic; Heat = m.Heat; Fuel = m.Fuel; Tyres = m.TyreHealth; FuseBlown = m.FuseBlown; Overheating = m.Overheating;
             NextStop = shift.NextStop;
+            if (ServedStops.Length != shift.StopCount) ServedStops = new bool[shift.StopCount];
+            for (int s = 0; s < ServedStops.Length; s++) ServedStops[s] = shift.Served(s);
             VipId = shift.VipId;
             Broken = shift.BrokenMask;
             NextStopWaiting = NextStop >= 0 ? shift.Waiting(NextStop).Count : 0;
@@ -104,6 +108,13 @@ namespace TerribleTransit.Game
             w.I32(CashEarned); w.I32(CompanyShifts); w.I32(CompanyCash);
             w.I32(BagKnocks); w.I32(LastKnockId); w.I32(VipId);
             w.I32(RoadWarnings); w.I32(RoadHits); w.I32(RoadAvoids); w.U8(LastWarnKind); w.U8(LastHitKind);
+            // one bit for each stop, so every screen marks the same ones
+            w.I32(ServedStops.Length);
+            for (int i = 0; i < ServedStops.Length; i += 8)
+            {
+                int bits = 0; for (int b = 0; b < 8 && i + b < ServedStops.Length; b++) if (ServedStops[i + b]) bits |= 1 << b;
+                w.U8((byte)bits);
+            }
             return w.ToArray();
         }
 
@@ -121,12 +132,17 @@ namespace TerribleTransit.Game
             if (knocks < 0 || vip < -1) return false;
             int roadWarn = r.I32(), roadHit = r.I32(), roadAvoid = r.I32(), warnKind = r.U8(), hitKind = r.U8();
             if (roadWarn < 0 || roadHit < 0 || roadAvoid < 0 || warnKind > (int)ShiftEventKind.FlatTyre || hitKind > (int)ShiftEventKind.FlatTyre) return false;
+            int stopCount = r.I32();
+            if (stopCount < 0 || stopCount > TerribleTransit.Recovery.ShiftCheckpoint.MaxStops) return false;
+            var served = new bool[stopCount];
+            for (int i = 0; i < stopCount; i += 8) { int bits = r.U8(); for (int b = 0; b < 8 && i + b < stopCount; b++) served[i + b] = (bits & 1 << b) != 0; }
             if (stars > 5 || stage >= Progression.Stages.Length || good > Progression.Window || pServed > 100 || pKept > 100 || pCare > 100 || pQuality > 100) return false;
             if (!r.Ok || !r.AtEnd || !System.Enum.IsDefined(typeof(DoorState), (int)door) || !System.Enum.IsDefined(typeof(EntertainerMode), (int)music)) return false;
             foreach (var v in f) if (float.IsNaN(v) || float.IsInfinity(v)) return false;
             foreach (var v in g) if (float.IsNaN(v) || float.IsInfinity(v)) return false;
             BusPosition = new Vector3(f[0], f[1], f[2]); BusRotation = new Quaternion(f[3], f[4], f[5], f[6]); BusDistance = f[7]; SpeedKph = f[8]; Lurch = f[9];
             Door = (DoorState)door; Music = (EntertainerMode)music;
+            ServedStops = served;
             Boarding = (flags & 1) != 0; Docked = (flags & 2) != 0; Parked = (flags & 4) != 0; AtEnd = (flags & 8) != 0; Finished = (flags & 16) != 0; Dispute = (flags & 32) != 0; FuseBlown = (flags & 64) != 0; Overheating = (flags & 128) != 0;
             Delivered = n[0]; Fares = n[1]; Missed = n[2]; LeftAngry = n[3]; DisputesLost = n[4]; FareQueue = n[5]; RoofItems = n[6]; Unstrapped = n[7]; RoofLost = n[8]; Complaints = n[9]; Stamps = n[10]; Upheld = n[11]; Overruled = n[12]; NextStop = n[13]; NextStopWaiting = n[14];
             Heat = g[0]; Fuel = g[1]; Tyres = g[2]; ComplaintKph = g[3]; ComplaintLurch = g[4]; NextStopDistance = g[5];

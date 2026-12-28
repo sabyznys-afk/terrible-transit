@@ -1,29 +1,34 @@
-# DR-0019: night shift in co-op, and what would need a wire change
+# DR-0019: night shift in co-op, and the wire change it needed
 
-Date: 2026-12-28. Status: proposed (draft for the owner; the wire changes below are not made).
+Date: 2026-12-28. Status: wire changes made on the owner's instruction of 2026-12-28 ("decide and implement the required
+wire-format changes"); not yet tried between two computers.
 
-## In the build (NS02), no message changes shape
+## How a night shift travels
 
-- A night shift travels as `ShiftStartParams.Stage = -1` (levels use the same field, DR-0009). `WireFormat` stays 7.
+- `ShiftStartParams.Stage = -1` (levels use the same field, DR-0009).
 - The host alone ends and books the shift. A night too short to count goes out as a plain-shift receipt with `Passed` false.
 - The receipt's `Missed` carries, for a night shift, the stops never served.
-- A client marks the next stop and every stop somebody stands at.
-- The host sends no checkpoint on a night shift.
+
+## Changed with `WireFormat` 8
+
+1. The shift view's scalars end with the number of stops and one bit for each: served (closed) or open. A client marks the
+   open stops, exactly as the host's screen does, on a day free drive too.
+2. Checkpoint format 4 carries the night: calls, stops ever served, calls counted on this visit, the time until each closed
+   stop opens, and every rider's destination. A lost night shift is resumed like a day shift and booked to whoever resumes it,
+   under its own shift id, so it is paid once.
+3. A build with wire 7 or older is refused at joining (version mismatch).
+
+A checkpoint of a day shift cannot be restored into a night shift, nor the other way round.
+None of this touches `com.terribletransit.contracts`. Checkpoints live only in memory, so no saved file changes.
 
 ## Known limits
 
-- A client's markers differ from the host's: an open stop with nobody at it is marked only while it is the next one, and a served stop where somebody was left behind stays marked.
-- A lost host ends a night shift: nothing to resume, nobody is paid.
-- A build from before NS02 with wire 7 can still join a night host. It shows a daytime free drive and books a short night as a shift.
-
-## Proposed, needs a wire change
-
-1. A served-stop mask in the replicated scalars, so a client's markers match the host's.
-2. Night state in the checkpoint (calls, stops ever served, reopening clocks, the night draw), so a lost night shift can be resumed.
-3. `WireFormat` 8, which also keeps pre-NS02 builds out of a night lobby. This one could be taken alone.
-
-None of these touches `com.terribletransit.contracts`.
+- The night's random draw is not in the checkpoint: a resumed night rolls new crowds and quiet times for stops that close
+  from then on. Times already running are kept.
+- A checkpoint is sent after each call and every 5 seconds: up to a few seconds of a night can be lost with the host.
+- A rider still in the doorway when the checkpoint was taken is given a destination anew.
 
 ## Evidence
 
-`NightShiftCoopTests` (EditMode) and `NightShiftCoopPlayModeTests` (PlayMode, one process over loopback). Not seen on two PCs.
+`NightShiftCoopTests`, `NightShiftWireTests` (EditMode) and `NightShiftCoopPlayModeTests` (PlayMode: several games in one
+process over loopback UDP). Never run on two computers, so this is not evidence that night co-op works over a real network.

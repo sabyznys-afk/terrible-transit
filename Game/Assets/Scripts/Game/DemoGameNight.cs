@@ -28,23 +28,15 @@ namespace TerribleTransit.Game
         bool _netNight;          // client: the running shift is a night shift
         bool _netCounted;        // client: the host's receipt says the night was long enough to count
 
-        /// <summary>
-        /// Which stops a client marks on a night shift. The host does not send which are served, so a client marks the next
-        /// stop and every stop somebody stands at: an open stop with nobody at it is marked only while it is the next one.
-        /// </summary>
-        public static bool MarkedFromView(ShiftView view, int stop)
-        {
-            if (view.NextStop == stop) return true;
-            foreach (var p in view.Passengers) if (p.Stop == stop) return true;
-            return false;
-        }
+        /// <summary>Which stops a client marks: the open ones, as the host's screen does (DR-0019).</summary>
+        public static bool MarkedFromView(ShiftView view, int stop) => stop >= 0 && stop < view.ServedStops.Length && !view.ServedStops[stop];
 
         /// <summary>This screen shows the gold marker over the stop.</summary>
         public bool StopMarkerShown(int stop) =>
             _markers != null && stop >= 0 && stop < _markers.transform.childCount && _markers.transform.GetChild(stop).gameObject.activeSelf;
 
         // the rules of the shift being built, or null for anything but a night shift
-        NightRules NightRulesNow => (IsNetClient ? _netNight : NightChosen && Run == null) ? new NightRules() : null;
+        NightRules NightRulesNow => (IsNetClient ? _netNight : Resuming ? _resume.Night : NightChosen && Run == null) ? new NightRules() : null;
 
         /// <summary>The driver (in a session, the host) calls it a night: the shift is booked once.</summary>
         public void EndNightShift()

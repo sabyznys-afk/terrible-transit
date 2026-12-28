@@ -13,19 +13,21 @@ namespace TerribleTransit.Recovery
         /// <summary>The stop they wait at; -1 when aboard.</summary>
         public int Stop;
         public float Mood; public bool OwesFare;
+        /// <summary>An aboard rider's destination stop plus one; 0 when nobody gave them one.</summary>
+        public int Bound;
     }
 
     public struct CheckpointLuggage { public int Id; public float MassKg, HeightM; public bool Strapped; }
 
     /// <summary>
-    /// A08: what a client needs to finish a shift whose host is gone: the line, the clock, the bus's place, the stops served and
-    /// the people. Not in it: running road events, station cooldowns, crew fatigue, open disputes and complaints (they start
+    /// A08: what a client needs to finish a shift whose host is gone: the line, the clock, the bus's place, the stops served, the
+    /// night (DR-0019) and the people. Not in it: running road events, station cooldowns, crew fatigue, open disputes and complaints (they start
     /// again), and the host's company (the shift is booked to whoever resumes it). Encoded in the contracts'
     /// <see cref="SaveEnvelope"/>, so a damaged one is refused whole.
     /// </summary>
     public sealed class ShiftCheckpoint
     {
-        public const int FormatVersion = 3;
+        public const int FormatVersion = 4;
         public const int MaxStops = 256, MaxPeople = 1000, MaxLuggage = 64, MaxTypes = 128;
 
         /// <summary>The shift's reward id: kept on resume, so one shift is never paid twice.</summary>
@@ -51,6 +53,11 @@ namespace TerribleTransit.Recovery
         public int VipId = -1;
         // the shift
         public bool[] StopDone = Array.Empty<bool>();
+        // a night shift (empty and false by day): calls made, stops served at least once, calls counted on this visit, seconds until a stop opens again
+        public bool Night;
+        public int Calls;
+        public bool[] EverServed = Array.Empty<bool>(), Called = Array.Empty<bool>();
+        public float[] ReopenIn = Array.Empty<float>();
         public int Delivered, LeftAngry, Missed, Fares, DisputesLost, Mistakes;
         public float Heat = 60f, Fuel = 100f, Tyres = 100f;
         public bool FuseBlown;
@@ -74,7 +81,7 @@ namespace TerribleTransit.Recovery
                 w.Write(Heat); w.Write(Fuel); w.Write(Tyres); w.Write(FuseBlown);
                 foreach (var wear in Wear) w.Write(wear);
                 w.Write(Passengers.Count);
-                foreach (var p in Passengers) { w.Write(p.Id); w.Write(p.Archetype ?? ""); w.Write(p.Stop); w.Write(p.Mood); w.Write(p.OwesFare); }
+                foreach (var p in Passengers) { w.Write(p.Id); w.Write(p.Archetype ?? ""); w.Write(p.Stop); w.Write(p.Mood); w.Write(p.OwesFare); w.Write(p.Bound); }
                 w.Write(Luggage.Count);
                 foreach (var l in Luggage) { w.Write(l.Id); w.Write(l.MassKg); w.Write(l.HeightM); w.Write(l.Strapped); }
                 w.Write(DeliveredTypes.Count);
@@ -82,6 +89,12 @@ namespace TerribleTransit.Recovery
                 w.Write(EarlierStowed); w.Write(StowedBags.Count);
                 foreach (var id in StowedBags) w.Write(id);
                 w.Write(VipsDelivered); w.Write(EarlierVips); w.Write(VipId);
+                w.Write(Night);
+                if (Night)
+                {
+                    w.Write(Calls);
+                    for (int i = 0; i < StopDone.Length; i++) { w.Write(EverServed[i]); w.Write(Called[i]); w.Write(ReopenIn[i]); }
+                }
             }
             return SaveEnvelope.Encode(FormatVersion, Sequence, nowUnixMs, stream.ToArray());
         }
@@ -111,13 +124,26 @@ namespace TerribleTransit.Recovery
                     c.Heat = r.ReadSingle(); c.Fuel = r.ReadSingle(); c.Tyres = r.ReadSingle(); c.FuseBlown = r.ReadBoolean();
                     for (int i = 0; i < c.Wear.Length; i++) c.Wear[i] = r.ReadSingle();
                     for (int i = Count(r, MaxPeople); i > 0; i--)
-                        c.Passengers.Add(new CheckpointPassenger { Id = r.ReadInt32(), Archetype = r.ReadString(), Stop = r.ReadInt32(), Mood = r.ReadSingle(), OwesFare = r.ReadBoolean() });
+                        c.Passengers.Add(new CheckpointPassenger { Id = r.ReadInt32(), Archetype = r.ReadString(), Stop = r.ReadInt32(), Mood = r.ReadSingle(), OwesFare = r.ReadBoolean(), Bound = r.ReadInt32() });
                     for (int i = Count(r, MaxLuggage); i > 0; i--)
                         c.Luggage.Add(new CheckpointLuggage { Id = r.ReadInt32(), MassKg = r.ReadSingle(), HeightM = r.ReadSingle(), Strapped = r.ReadBoolean() });
                     for (int i = Count(r, MaxTypes); i > 0; i--) c.DeliveredTypes.Add(r.ReadString());
                     c.EarlierStowed = r.ReadInt32();
                     for (int i = Count(r, MaxLuggage); i > 0; i--) c.StowedBags.Add(r.ReadInt32());
                     c.VipsDelivered = r.ReadInt32(); c.EarlierVips = r.ReadInt32(); c.VipId = r.ReadInt32();
+                    c.Night = r.ReadBoolean();
+                    if (c.Night)
+                    {
+                        int stops = c.StopDone.Length;
+                        c.Calls = r.ReadInt32();
+                        c.EverServed = new bool[stops]; c.Called = new bool[stops]; c.ReopenIn = new float[stops];
+                        for (int i = 0; i < stops; i++)
+                        {
+                            c.EverServed[i] = r.ReadBoolean(); c.Called[i] = r.ReadBoolean(); c.ReopenIn[i] = r.ReadSingle();
+                            if (float.IsNaN(c.ReopenIn[i]) || float.IsInfinity(c.ReopenIn[i])) return false;      // that stop would never open
+                        }
+                        if (c.Calls < 0) return false;
+                    }
                     if (r.BaseStream.Position != r.BaseStream.Length) return false;
                     checkpoint = c;
                     return true;

@@ -6,7 +6,7 @@ using TerribleTransit.Meta;
 
 namespace TerribleTransit.Game.Tests
 {
-    /// <summary>The night shift in co-op, without a session: what a client marks and how its own company books the host's verdict.</summary>
+    /// <summary>The night shift in co-op, without a session: what was never served and how a client's company books the host's verdict.</summary>
     public class NightShiftCoopTests
     {
         const float Dt = 0.02f;
@@ -43,16 +43,6 @@ namespace TerribleTransit.Game.Tests
             Assert.AreEqual(2, shift.NeverServed);
             Stand(shift, 300f); Stand(shift, 500f);
             Assert.AreEqual(0, shift.NeverServed);
-        }
-
-        [Test] public void A_Client_Marks_The_Stops_With_People_Waiting_And_The_One_To_Head_For()
-        {
-            var view = new ShiftView { NextStop = 2 };
-            view.Passengers.Add(new PassengerSight { Id = 1, Stop = 1 });
-            view.Passengers.Add(new PassengerSight { Id = 2, Stop = -1 });        // aboard
-            Assert.IsFalse(DemoGame.MarkedFromView(view, 0));
-            Assert.IsTrue(DemoGame.MarkedFromView(view, 1));
-            Assert.IsTrue(DemoGame.MarkedFromView(view, 2));
         }
 
         [Test] public void A_Short_Nights_Receipt_Pays_The_Cash_Once_And_Books_No_Shift()

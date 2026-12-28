@@ -66,7 +66,7 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return null; yield return null;
             var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None);
             Assert.AreEqual(count, games.Length);
-            _host = games[0]; _client = games[1]; _again = count > 2 ? games[2] : null;
+            _host = games[0]; _client = count > 1 ? games[1] : null; _again = count > 2 ? games[2] : null;
             foreach (var game in games) { game.FreeRoam = true; game.RoadEvents = false; game.WalkControls = () => default; }
             _host.LevelsOn = true; _host.AllLevelsOpen = true; _host.Menu.Reshape();
         }
@@ -185,6 +185,7 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Until(() => !_host.Shift.Served(_served), "the stop opens again", 40f);
             yield return Until(() => _client.StopMarkerShown(_served) && _host.Shift.Waiting(_served).Count > 0
                 && _client.View.Passengers.Count(p => p.Stop == _served) == _host.Shift.Waiting(_served).Count, "the client marks it again, with its people");
+            yield return Until(() => Enumerable.Range(0, _host.Shift.StopCount).All(i => _client.StopMarkerShown(i) == _host.StopMarkerShown(i)), "both screens mark the same stops");
         }
 
         [UnityTest] public IEnumerator The_Host_Ending_It_Ends_It_For_Everyone_And_Pays_Each_Once()
@@ -297,16 +298,42 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(paid, _again.Economy.Get(Currency.Cash), "once");
         }
 
-        [UnityTest] public IEnumerator A_Lost_Host_Leaves_No_Night_To_Resume()
+        [UnityTest] public IEnumerator A_Lost_Hosts_Night_Is_Resumed_By_A_Client()
         {
             yield return Load("NightCoopLost");
             yield return StartNight(47919);
             yield return Serve();
-            yield return new WaitForSecondsRealtime(1f);         // long enough for a checkpoint after the stop, were one sent
+            yield return new WaitForSecondsRealtime(1f);         // long enough for the checkpoint after the stop
             _host.Net.Leave();
-            yield return Until(() => _client.Net.Session == null, "the host is gone");
-            Assert.IsFalse(_client.CanResumeShift, "a checkpoint cannot carry a night shift");
-            Assert.IsNull(_client.Shift.Night);
+            yield return Until(() => _client.Net.Session == null && _client.CanResumeShift, "the host is gone and the night is kept");
+            Assert.IsTrue(_client.ResumeAlone());
+            _client.Restart();
+            yield return Until(() => _client.Shift.Night != null && _client.Shift.Calls == 1, "the night goes on");
+            Assert.IsTrue(_client.Shift.Served(_served), "the served stop is still closed");
+            Assert.IsFalse(_client.Replica);
+            double wallet = _client.Economy.Get(Currency.Cash);
+            _client.EndNightShift();
+            Assert.Greater(_client.ShiftCash, 0);
+            Assert.AreEqual(wallet + _client.ShiftCash, _client.Economy.Get(Currency.Cash), 1e-9, "booked once, to whoever finished it");
+        }
+
+        [UnityTest] public IEnumerator A_Build_From_Before_This_Protocol_Is_Refused()
+        {
+            yield return Load("NightCoopOld", 1);
+            const int port = 47922;
+            Assert.IsTrue(_host.Net.Host(IPAddress.Loopback, port, "Anna"));
+            var transport = new TerribleTransit.Net.UdpTransport(0, IPAddress.Loopback);
+            try
+            {
+                var old = new TerribleTransit.Net.SessionService(transport, "Old", () => System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), 1UL);
+                old.SetBuildId("tt-demo-" + Application.version + "-w7");
+                Assert.IsTrue(old.Join(TerribleTransit.Net.UdpTransport.Address(IPAddress.Loopback, port).ToString()).IsOk);
+                float until = Time.realtimeSinceStartup + 10f;
+                while (old.LastLeaveReason != LeaveReason.VersionMismatch && old.State != SessionState.Lobby && Time.realtimeSinceStartup < until) { transport.Poll(); yield return null; }
+                Assert.AreEqual(LeaveReason.VersionMismatch, old.LastLeaveReason, "a wire 7 build is turned away");
+                Assert.AreEqual(1, _host.Net.Session.PlayerCount);
+            }
+            finally { transport.Shutdown(); }
         }
 
         [UnityTest] public IEnumerator A_Day_Shift_Chosen_After_All_Is_As_It_Was()

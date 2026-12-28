@@ -172,10 +172,10 @@ namespace TerribleTransit.Game
             View.NextStopDistance = target < 0 ? 0f : Vector2.Distance(new Vector2(bus.Position.X, bus.Position.Z), new Vector2(Shift.StopSpots[target].X, Shift.StopSpots[target].Z));
         }
 
-        // client, night shift: stops close and open again, and the markers follow what the host sends (MarkedFromView)
+        // client: the host says which stops are served, so both screens mark the same ones (by day and at night)
         void UpdateClientMarkers()
         {
-            if (!Replica || !_netNight || _markers == null || View.AwaitingHost) return;
+            if (!Replica || _markers == null || View.AwaitingHost || View.ServedStops.Length == 0) return;
             for (int i = 0; i < _markers.transform.childCount; i++) _markers.transform.GetChild(i).gameObject.SetActive(MarkedFromView(View, i));
         }
 

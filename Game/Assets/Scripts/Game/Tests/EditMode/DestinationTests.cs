@@ -35,6 +35,7 @@ namespace TerribleTransit.Game.Tests
         static void Set(DemoShift shift, bool[] done, int at, params string[] types)
         {
             var c = new ShiftCheckpoint { StopDone = done };
+            if (shift.Night != null) { c.Night = true; c.EverServed = new bool[Count]; c.Called = new bool[Count]; c.ReopenIn = new float[Count]; }
             for (int i = 0; i < types.Length; i++) c.Passengers.Add(new CheckpointPassenger { Id = First + i, Archetype = types[i], Stop = at, Mood = 0.9f });
             Assert.IsTrue(shift.Restore(c));
         }
