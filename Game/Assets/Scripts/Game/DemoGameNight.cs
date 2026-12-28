@@ -15,6 +15,16 @@ namespace TerribleTransit.Game
             return true;
         }
 
+        /// <summary>ShiftStartParams.Stage of a night shift.</summary>
+        public const int NightStage = -1;
+
+        /// <summary>Whether a client marks this stop. Stub.</summary>
+        public static bool MarkedFromView(ShiftView view, int stop) => true;
+
+        /// <summary>This screen shows the gold marker over the stop.</summary>
+        public bool StopMarkerShown(int stop) =>
+            _markers != null && stop >= 0 && stop < _markers.transform.childCount && _markers.transform.GetChild(stop).gameObject.activeSelf;
+
         // the rules of the shift being built, or null for anything but a night shift
         NightRules NightRulesNow => NightShift && Run == null && NightShiftOffered ? new NightRules() : null;
 

@@ -129,6 +129,8 @@ namespace TerribleTransit.Game
         public int Calls { get; private set; }
         /// <summary>Night shift: every stop has been served at least once.</summary>
         public bool EveryStopServed => Array.IndexOf(_everServed, false) < 0;
+        /// <summary>Night shift: stops never served. Stub.</summary>
+        public int NeverServed => 0;
         /// <summary>Every stop has been served or passed.</summary>
         public bool Finished => Night == null ? NextStop < 0 : _ended;
         public int DisputesLost => Conductor.Escalations + _restoredDisputes;
