@@ -124,6 +124,34 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsTrue(_host.NightShift);
         }
 
+        [UnityTest] public IEnumerator Choosing_It_In_The_Depot_Takes_The_Level_Off_The_Boards()
+        {
+            yield return Load("NightCoopDepot");
+            _host.Depot.Enabled = true;
+            Assert.IsTrue(_host.Net.Host(IPAddress.Loopback, 47921, "Anna"));
+            yield return Until(() => _host.InDepot, "the lobby is the depot");
+            // the boards are written once the depot knows who is in it and who hosts
+            yield return Until(() => _host.Depot.State.Count == 1 && _host.Depot.State.IsHost(_host.Net.Session.LocalPlayer.Value), "the depot knows its host");
+            // start from the boards of free mode, so choosing the level visibly rewrites one
+            Assert.IsTrue(_host.SelectLevel(0)); _host.Depot.LevelChosen();
+            yield return null; yield return null;
+            var boards = Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None);
+            var before = boards.ToDictionary(t => t, t => t.text);
+            Assert.IsTrue(_host.SelectLevel(1)); _host.Depot.LevelChosen();
+            yield return Until(() => boards.Any(t => t.text != before[t]), "a board shows the level, of " + boards.Length + " signs");
+            var board = boards.First(t => t.text != before[t]);
+            var withLevel = board.text;
+
+            var menu = _host.Menu;
+            menu.OpenLevelsOverDepot();
+            yield return null;
+            if (menu.Flow.Current == Screen.Lobby) { Assert.IsTrue(menu.Flow.Navigator.SetFocus("level").IsOk); menu.Handle(UiAction.Confirm); }
+            Assert.IsTrue(menu.Flow.Navigator.SetFocus("level.night").IsOk); menu.Handle(UiAction.Confirm);
+            Assert.IsTrue(_host.NightShift);
+            yield return null; yield return null;
+            Assert.AreNotEqual(withLevel, board.text, "the board still announces the level");
+        }
+
         [UnityTest] public IEnumerator A_Client_Sees_The_Same_Night()
         {
             yield return Load("NightCoopSee");

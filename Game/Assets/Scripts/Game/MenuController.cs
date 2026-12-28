@@ -298,6 +298,7 @@ namespace TerribleTransit.Game
             var session = _game.Net.Session;
             if (session != null)          // the host's choice for the lobby; the shift starts with the crew, as for a level
             {
+                if (_game.InDepot) _game.Depot.LevelChosen();
                 Flow.GoBack(); _depotMenu = false;
                 ShapeLobby(session.IsHost);
                 return;
