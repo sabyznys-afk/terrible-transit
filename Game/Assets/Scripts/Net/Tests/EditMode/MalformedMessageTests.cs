@@ -133,7 +133,7 @@ namespace TerribleTransit.Net.Tests
                 int got = 0; host.DataReceived += (p, ch, s) => got++;
                 using (var raw = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp))
                 {
-                    raw.SendTo(new byte[] { 0x54, 0x54, 1, 1 }, to);                                    // connect
+                    raw.SendTo(new byte[] { 0x54, 0x54, 1, 2 }, to);                                    // connect (protocol 2)
                     raw.SendTo(new byte[] { 0x54, 0x54, 4, 1, 0x40, 0x42, 0x0F, 0, 9 }, to);             // unordered, sequence 1 000 000
                     raw.SendTo(new byte[] { 0x54, 0x54, 4, 1, 2, 0, 0, 0, 9 }, to);                      // unordered, sequence 2
                     for (int i = 0; i < 100; i++) { host.Poll(); System.Threading.Thread.Sleep(2); }

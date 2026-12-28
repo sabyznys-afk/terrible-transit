@@ -319,6 +319,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             // C10: a network client has no simulated bus and no operator of its own, so its driver HUD reads the host's view
             presenter.UseReplicated = () => Replica;
+            presenter.Doors = () => View.Door; presenter.DoorKey = DoorKeyName;
             presenter.ReplicatedSpeedKph = () => Station == StationId.Driver ? PredictedSpeedKph ?? View.SpeedKph : (float?)null;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
@@ -535,6 +536,8 @@ namespace TerribleTransit.Game
             TickRoam();
             foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
             Shift.RefusingPassengers = KeepProgress; int refusals = Shift.RefusalJams;
+            Shift.AutoDoors = !DriverlessStops;            // a played game's doors move when somebody presses (DR-0022)
+            Shift.DoorwayOccupied ??= DoorwayBusy;
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             if (Shift.RefusalJams > refusals) Announce("hud.door_blocked");
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
@@ -950,6 +953,37 @@ namespace TerribleTransit.Game
             if (r.HasValue) SayFailed(r.Value);
         }
 
+        bool DoorwayBusy() => Crowd != null && Crowd.DoorwayOccupied;
+
+        /// <summary>The shift's clock stands while the sim is done boarding and the crew only waits for figures still walking through the
+        /// open door: the time limits count driving and serving, not that walk (DR-0022).</summary>
+        public bool ClockHeld => Shift != null && Shift.DockedStop >= 0 && Shift.Door.State != DoorState.Closed && Shift.Pending.Count == 0 && DoorwayBusy();
+
+        KeyCode _doorKeyFor; string _doorKeyText;
+        string DoorKeyName()       // the HUD asks every frame: spelt out only when the binding changed
+        {
+            var key = KeyBindings.Active.Primary(KeyBindings.Doors);
+            if (key != _doorKeyFor || _doorKeyText == null) { _doorKeyFor = key; _doorKeyText = KeyBindings.Active.Keys("/", KeyBindings.Doors); }
+            return _doorKeyText;
+        }
+
+        /// <summary>The door button, the driver's and the door operator's. Null when the player has neither station.</summary>
+        public Result? DoorButtonFor(PlayerId player)
+        {
+            var hats = HatsOf(player);
+            if (!hats.Contains(StationId.Driver) && !hats.Contains(StationId.DoorOperator)) return null;
+            return Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
+        }
+
+        public void DoorButton()
+        {
+            if (Replica) { Link.Send(CrewCommand.Doors); return; }
+            var r = DoorButtonFor(Me);
+            if (!r.HasValue) return;
+            string key = StationFeedback.Key(StationId.DoorOperator, r.Value);
+            if (key != null) { Notice = _loc.T(key); _noticeFor = NoticeSeconds; }
+        }
+
         // tell the player why nothing happened
         void SayFailed(Result result)
         {
@@ -1090,6 +1124,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.StationSecond)) StationSecondAction();
                 if (PadGearShift.Down(keys, KeyBindings.NextStation, BumpersShiftGears)) GoToStation(NextStation(Station));
                 if (keys.Down(KeyBindings.StationAction)) StationAction();
+                if (keys.Down(KeyBindings.Doors)) DoorButton();
                 if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
                 if (keys.Down(KeyBindings.Throw)) ThrowBag();
                 // extra station buttons: PA, genre (entertainer), rest call (supervisor)
@@ -1218,7 +1253,7 @@ namespace TerribleTransit.Game
                 BusVisual.SetPositionAndRotation(Vector3.Lerp(_prevPos, _curPos, a), Quaternion.Slerp(_prevRot, _curRot, a));
             }
             RideOnSprings();
-            BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening, Time.deltaTime);
+            BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening || View.Door == DoorState.Jammed, Time.deltaTime);   // jammed: held by whoever is in it
             BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
             BusArt.Damage.Set(BusHealth01);
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);

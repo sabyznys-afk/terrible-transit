@@ -37,7 +37,7 @@ namespace TerribleTransit.Game
             public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
             // new
             internal bool Deciding, LastAngry, LeaveQueued; internal float Unseen, LeaveDelay;
-            internal bool Placed, Stepping, Departing; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
+            internal bool Placed, Stepping, Departing, Entering; internal float DoorSeconds; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
             public bool Walking => Path.Count > 0;
             internal IdleSchedule Idle;
             /// <summary>Aboard and without a seat or a standing place: the bus is over its places (waits just inside the door).</summary>
@@ -114,6 +114,7 @@ namespace TerribleTransit.Game
                 if (a.State == PassengerState.Alighted) continue;
                 var r = Get(a, a.Stop < 0 ? bus : world); seen.Add(a.Id); r.Unseen = 0f;
                 if (r.Departing) { r.Departing = false; r.Stepping = false; r.Path.Clear(); }
+                if (r.Entering && r.Root.parent == bus && r.Root.localPosition.x <= _seats.Door.x + 0.05f) r.Entering = false;   // in
                 if (a.Stop >= 0)
                 {
                     queue.TryGetValue(a.Stop, out int place); queue[a.Stop] = place + 1;
@@ -128,6 +129,7 @@ namespace TerribleTransit.Game
                 if (!r.Aboard) Board(r, a, bus);
                 Ride(r, a, dt, Mathf.Abs(Lateral) > Mathf.Abs(view.Lurch) ? Lateral : view.Lurch, view.Music);
             }
+            foreach (var r in _riders.Values) if (r.Root != null && UsingDoor(r)) r.DoorSeconds += dt; else r.DoorSeconds = 0f;
             MarkVip(view.VipId);
             _gone.Clear();
             foreach (var pair in _riders) if (!seen.Contains(pair.Key)) _gone.Add(pair.Key);
@@ -159,6 +161,21 @@ namespace TerribleTransit.Game
             }
         }
         readonly Dictionary<int, int> _queue = new Dictionary<int, int>();
+
+        /// <summary>A figure that has not made it through the door in this long no longer holds it.</summary>
+        public const float DoorwayGiveUp = 30f;
+
+        /// <summary>Somebody is still on the way through the door, walking in from the kerb or getting off: the door waits for them (DR-0022).</summary>
+        public bool DoorwayOccupied
+        {
+            get
+            {
+                foreach (var r in _riders.Values) if (r.Root != null && r.DoorSeconds < DoorwayGiveUp && UsingDoor(r)) return true;
+                return false;
+            }
+        }
+
+        static bool UsingDoor(Rider r) => r.Aboard && r.Tumble == null && (r.Entering || r.Leaving || r.LeaveQueued);
 
         /// <summary>Further than this from their place at the stop they are put there (first sight, or the world moved under them).</summary>
         public const float QueueSnap = 6f;
@@ -281,6 +298,7 @@ namespace TerribleTransit.Game
             r.Stepping = false; r.Path.Clear();
             if (!fromStop) { r.Root.localPosition = new Vector3(door.x + 0.35f, door.y, door.z); r.Root.localRotation = Quaternion.Euler(0f, -90f, 0f); }
             var here = r.Root.localPosition;
+            r.Entering = fromStop; r.DoorSeconds = 0f;
             if (here.x > door.x + 1.3f || Mathf.Abs(here.z - door.z) > 0.6f) r.Path.Enqueue(new Vector3(door.x + 1.1f, 0f, door.z));
             r.Path.Enqueue(new Vector3(door.x + 0.35f, door.y, door.z));
             r.Path.Enqueue(Entry(r));

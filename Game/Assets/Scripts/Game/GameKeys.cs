@@ -20,20 +20,27 @@ namespace TerribleTransit.Game
         /// the "Pad DPad Y" axis and stands in for a pad button number that no common pad has.
         /// </summary>
         public const KeyCode PadDown = KeyCode.JoystickButton19;
+        /// <summary>D-pad up, read the same way.</summary>
+        public const KeyCode PadUp = KeyCode.JoystickButton18;
 
         static int _dpadFrame = -1;
-        static bool _dpadNow, _dpadWas, _dpadMissing;
+        static int _dpadNow, _dpadWas; static bool _dpadMissing;
 
         static void SampleDpad()
         {
             if (_dpadFrame == Time.frameCount) return;
             _dpadFrame = Time.frameCount; _dpadWas = _dpadNow;
             if (_dpadMissing) return;
-            try { _dpadNow = Input.GetAxisRaw("Pad DPad Y") < -0.5f; } catch (ArgumentException) { _dpadMissing = true; }
+            try { float y = Input.GetAxisRaw("Pad DPad Y"); _dpadNow = y < -0.5f ? -1 : y > 0.5f ? 1 : 0; } catch (ArgumentException) { _dpadMissing = true; }
         }
 
-        static bool DpadHeld(KeyCode key) { if (key != PadDown) return false; SampleDpad(); return _dpadNow; }
-        static bool DpadDown(KeyCode key) => DpadHeld(key) && !_dpadWas;
+        static bool DpadHeld(KeyCode key)
+        {
+            int way = key == PadDown ? -1 : key == PadUp ? 1 : 0;
+            if (way == 0) return false;
+            SampleDpad(); return _dpadNow == way;
+        }
+        static bool DpadDown(KeyCode key) => DpadHeld(key) && _dpadWas != _dpadNow;
 
         /// <summary>Key went down this frame (real keyboard or a test's <see cref="Press"/>).</summary>
         public static bool Down(KeyCode key) => Input.GetKeyDown(key) || IsInjected(key) || DpadDown(key);
@@ -98,7 +105,7 @@ namespace TerribleTransit.Game
         public const string StationAction = "station.action", StationSecond = "station.second", Seat = "station.seat",
             Grab = "bag.grab", Throw = "bag.throw", Pa = "station.pa", Genre = "station.genre", Rest = "station.rest",
             Help = "hud.help", Ping = "hud.ping", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch",
-            BackToRoad = "drive.back_to_road", Emote = "crew.emote";
+            BackToRoad = "drive.back_to_road", Emote = "crew.emote", Doors = "station.doors";
         public const string WalkForward = "walk.forward", WalkBack = "walk.back", WalkLeft = "walk.left", WalkRight = "walk.right",
             Throttle = "drive.throttle", Brake = "drive.brake", SteerLeft = "drive.left", SteerRight = "drive.right",
             NextStation = "station.next", Restart = "shift.restart", MenuOpen = "menu.open",
@@ -112,7 +119,7 @@ namespace TerribleTransit.Game
             StationAction, StationSecond, Seat, Grab, Throw, Pa, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch, BackToRoad,
             Throttle, Brake, SteerLeft, SteerRight, WalkForward, WalkBack, WalkLeft, WalkRight,
             "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8",
-            NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack, Ping, Emote
+            NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack, Ping, Emote, Doors
         };
 
         public struct Pair { public KeyCode Primary, Secondary; public Pair(KeyCode p, KeyCode s) { Primary = p; Secondary = s; } }
@@ -130,6 +137,7 @@ namespace TerribleTransit.Game
             { Help, new Pair(KeyCode.H, KeyCode.None) },
             { Ping, new Pair(KeyCode.O, KeyCode.None) },
             { Emote, new Pair(KeyCode.U, KeyCode.None) },
+            { Doors, new Pair(KeyCode.M, GameKeys.PadUp) },
             { View, new Pair(KeyCode.V, KeyCode.JoystickButton9) },
             { Climb, new Pair(KeyCode.C, KeyCode.JoystickButton4) },
             { ShiftUp, new Pair(KeyCode.X, KeyCode.None) },
@@ -328,6 +336,10 @@ namespace TerribleTransit.Game
             var emote = b.Get(Emote);
             if (emote.Primary == DefaultOf(Emote).Primary && b.UsedBy(emote.Primary, Emote) != null)
             { emote.Primary = KeyCode.None; b._map[Emote] = emote; }
+            // and the door button
+            var doors = b.Get(Doors);
+            if (doors.Primary == DefaultOf(Doors).Primary && b.UsedBy(doors.Primary, Doors) != null)
+            { doors.Primary = KeyCode.None; b._map[Doors] = doors; }
             // so did "back to the road"
             var home = b.Get(BackToRoad);
             if (home.Primary == DefaultOf(BackToRoad).Primary && b.UsedBy(home.Primary, BackToRoad) != null)
@@ -357,6 +369,7 @@ namespace TerribleTransit.Game
         {
             if (k == KeyCode.None) return "";
             if (k == GameKeys.PadDown) return "D-pad Down";
+            if (k == GameKeys.PadUp) return "D-pad Up";
             string s = k.ToString();
             if (s.StartsWith("JoystickButton", StringComparison.Ordinal)) return "Pad " + s.Substring(14);
             if (s.StartsWith("Alpha", StringComparison.Ordinal)) return s.Substring(5);

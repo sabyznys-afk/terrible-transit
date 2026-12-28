@@ -190,7 +190,8 @@ namespace TerribleTransit.Game.EditModeTests
         {
             Assert.IsTrue(CrewLink.TryCommand(new[] { (byte)CrewCommand.BackToRoad, (byte)StationId.Driver }, out var command, out var station));
             Assert.AreEqual(CrewCommand.BackToRoad, command); Assert.AreEqual(StationId.Driver, station);
-            Assert.IsFalse(CrewLink.TryCommand(new[] { (byte)((int)CrewCommand.BackToRoad + 1), (byte)0 }, out _, out _));
+            Assert.IsTrue(CrewLink.TryCommand(new[] { (byte)CrewCommand.Doors, (byte)0 }, out _, out _), "the door button (DR-0022)");
+            Assert.IsFalse(CrewLink.TryCommand(new[] { (byte)((int)CrewCommand.Doors + 1), (byte)0 }, out _, out _));
             Assert.IsFalse(CrewLink.TryCommand(new[] { (byte)CrewCommand.Take, (byte)((int)StationId.Supervisor + 1) }, out _, out _));
             Assert.IsFalse(CrewLink.TryCommand(new byte[1], out _, out _));
         }

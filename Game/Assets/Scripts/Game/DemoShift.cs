@@ -84,6 +84,11 @@ namespace TerribleTransit.Game
         public bool MechanicManned, EntertainerManned;
         /// <summary>Levels: an overheated engine counts as broken down, so Clunky Auto has to cool it like any other fault.</summary>
         public bool AutoCools;
+        /// <summary>Unmanned doors open and close themselves. On for automated runs and the simulator; off in a played game, where
+        /// somebody presses (DR-0022).</summary>
+        public bool AutoDoors = true;
+        /// <summary>Is anybody still on the way through the door? Then it does not shut on them.</summary>
+        public System.Func<bool> DoorwayOccupied;
         /// <summary>How hard the engine is being pushed, 0..1.</summary>
         public float Throttle01;
 
@@ -294,9 +299,14 @@ namespace TerribleTransit.Game
             return count;
         }
 
-        /// <summary>The manned door operator's button: open when closed, close when open. Closing on someone still boarding jams the door.</summary>
-        public Result DoorAction(float speedMps) =>
-            Door.State == DoorState.Open || Door.State == DoorState.Opening ? Door.Close() : Door.Open(speedMps);
+        /// <summary>The door button: open when closed, close when open. Closing on someone still boarding jams the door; with a figure
+        /// still on the way through it is refused.</summary>
+        public Result DoorAction(float speedMps)
+        {
+            if (Door.State != DoorState.Open && Door.State != DoorState.Opening) return Door.Open(speedMps);
+            if (DoorwayOccupied != null && DoorwayOccupied()) return Result.Fail(ErrorCode.InvalidState, "doorway");
+            return Door.Close();
+        }
 
         /// <summary>The manned conductor's button: settle an open dispute first, otherwise take the next fare.</summary>
         public Result ConductorAction()
@@ -526,16 +536,17 @@ namespace TerribleTransit.Game
             _autoWasAt = AutoAtM;
 
             float doorEfficiency = doorManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
-            if (!doorManned)
+            bool doorway = DoorwayOccupied != null && DoorwayOccupied();
+            if (!doorManned && AutoDoors)
             {
                 bool wanted = DockedStop >= 0 && (!_done[DockedStop] || _pending.Count > 0);
                 if (wanted && Door.State == DoorState.Closed) Door.Open(speedMps);
-                else if (!wanted && Door.State == DoorState.Open) Door.Close();
+                else if (!wanted && Door.State == DoorState.Open && !doorway) Door.Close();
             }
             Door.Stuck = Damage.IsFailed(BusSystem.Door);
             bool refused = RefusingPassengers && Door.State == DoorState.Closing && !Door.Stuck && _refusal.Obstructs(Sim.Agents);
             if (refused) RefusalJams++;
-            Door.Update(dt, _pending.Count > 0 || refused, doorEfficiency);
+            Door.Update(dt, _pending.Count > 0 || refused || doorway, doorEfficiency);
 
             if (Door.State == DoorState.Open && DockedStop >= 0)
             {

@@ -19,7 +19,7 @@ namespace TerribleTransit.Net
     {
         const byte Magic0 = 0x54, Magic1 = 0x54;
         enum Kind : byte { Connect = 1, Accept = 2, Reject = 3, Data = 4, Ack = 5, Ping = 6, Pong = 7, Bye = 8 }
-        const int ProtocolVersion = 1, ResendFloorMs = 60, PingEveryMs = 250, ConnectRetryMs = 200, MaxUnacked = 4096, MaxReorder = 4096;
+        const int ProtocolVersion = 2, ResendFloorMs = 60, PingEveryMs = 250, ConnectRetryMs = 200, MaxUnacked = 4096, MaxReorder = 4096;
         const int RateWindowMs = 1000, LossWindowPings = 40, LossMinPings = 20;
 
         sealed class Pending { public byte[] Packet; public long SentAt; }

@@ -12,6 +12,8 @@ namespace TerribleTransit.Stations
         public System.Func<bool> UseReplicated;
         /// <summary>On a client: the host's bus speed while the local player drives, null while they do not.</summary>
         public System.Func<float?> ReplicatedSpeedKph;
+        /// <summary>The bus doors as this screen sees them, and the key that moves them.</summary>
+        public System.Func<DoorState> Doors; public System.Func<string> DoorKey;
         SpeedState _lastSpeed; bool _lastDegraded;
 
         void Update() => Refresh();
@@ -28,6 +30,7 @@ namespace TerribleTransit.Stations
             // the client is not told whether the host fell back to Clunky Auto, so it shows no such warning
             if (replica) Model.UpdateSeen(seen.Value, Bus.Controller.Bus.HandlingProfileId, Bus.SpeedLimitMps);
             else { Model.Update(Bus.Controller.Bus, Bus.Route, Bus.SpeedLimitMps, Bus.Controller.Degraded); Model.UpdateGear(Bus.Controller); }
+            Model.UpdateDoor(Doors?.Invoke(), DoorKey?.Invoke());
             if (Model.SpeedState != _lastSpeed) { _lastSpeed = Model.SpeedState; Audio?.OnSpeedWarning(_lastSpeed == SpeedState.Over); }
             if (Model.DegradedInput != _lastDegraded) { _lastDegraded = Model.DegradedInput; Audio?.OnDegraded(_lastDegraded); }
             if (View != null) View.Render(Model);

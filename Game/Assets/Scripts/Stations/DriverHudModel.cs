@@ -48,6 +48,12 @@ namespace TerribleTransit.Stations
         /// <summary>Alert gear line (danger colour): the engine stalled, or the revs are at the limiter.</summary>
         public HudLine GearAlertLine => !ManualGearbox ? default : EngineStalled ? new HudLine("hud.gear.stalled") : AtRedline ? new HudLine("hud.gear", Gear) : default;
 
+        DoorState? _door; string _doorKey;
+        /// <summary>The state of the doors and the key that moves them; empty until told.</summary>
+        public HudLine DoorLine => !_door.HasValue ? default : new HudLine(_door == DoorState.Open ? "hud.door.open" : _door == DoorState.Closed ? "hud.door.closed"
+            : _door == DoorState.Jammed ? "hud.door.jammed" : "hud.door.moving", _doorKey);
+        public void UpdateDoor(DoorState? door, string keyGlyph) { _door = door; _doorKey = keyGlyph; }
+
         public void UpdateGear(bool manual, int gear, bool stalled, float rpm01)
         {
             ManualGearbox = manual; Gear = Math.Max(0, gear); EngineStalled = stalled; Rpm01 = Safe(rpm01);

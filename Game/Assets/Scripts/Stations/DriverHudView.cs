@@ -22,14 +22,14 @@ namespace TerribleTransit.Stations
         public const float CompactWarningStep = 68f;
         public sealed class Element { public Text Text; public Func<DriverHudModel, HudLine> Source; public HudLine Current; }
 
-        const int Speed = 0, Limit = 1, Profile = 2, NextStop = 3, Over = 4, Near = 5, Degraded = 6, Gear = 7, GearAlert = 8;
+        const int Speed = 0, Limit = 1, Profile = 2, NextStop = 3, Over = 4, Near = 5, Degraded = 6, Gear = 7, GearAlert = 8, Doors = 9;
         static readonly int[] Warnings = { Over, Near, Degraded, GearAlert };
         const float DialX = 92f, DialY = 92f, DialSize = 132f, ColumnX = 168f, ColumnW = 160f, SignSize = 60f;
         const float ArcSpan = 0.75f;          // 270 degrees, open at the bottom
 
         ILocalization _loc; readonly List<Element> _elements = new List<Element>();
-        readonly string[] _templates = new string[9]; readonly object[][] _args = new object[9][];
-        readonly Image[] _backs = new Image[9];
+        readonly string[] _templates = new string[10]; readonly object[][] _args = new object[10][];
+        readonly Image[] _backs = new Image[10];
         Image _arc, _card; RectTransform _tick, _sign; Text _unit; string _unitTemplate;
         int _speed = int.MinValue, _limit = int.MinValue; SpeedState _state = (SpeedState)(-1); ColorVisionMode _vision;
         public Canvas Canvas { get; private set; }
@@ -101,6 +101,10 @@ namespace TerribleTransit.Stations
             // the gear of a manual box in the dial's gap (calm), or the stall / redline alert with the warnings
             Add(root, UiKit.BottomLeft, new Vector2(DialX - 46f, 24f), new Vector2(92, 24), UiFace.Bold, f[2], UiTokens.Accent, TextAnchor.MiddleCenter, m => m.GearLine);
             Add(root, UiKit.BottomLeft, new Vector2(DialX - 46f, 24f), new Vector2(92, 24), UiFace.Bold, f[2], UiTokens.Danger, TextAnchor.MiddleCenter, m => m.GearAlertLine, UiTokens.Danger);
+            // the doors, along the bottom edge beside the instrument (the minimap stands above it), outlined so that it reads over the road
+            Add(root, UiKit.BottomLeft, new Vector2(InstrumentRect.xMax + 10f, 6f), new Vector2(420f, 26f), UiFace.Bold, f[2], UiTokens.Accent, TextAnchor.LowerLeft, m => m.DoorLine);
+            _elements[Doors].Text.verticalOverflow = VerticalWrapMode.Overflow;
+            _elements[Doors].Text.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.85f);
             PlaceSign(true); Scale(0, 0);
         }
 
