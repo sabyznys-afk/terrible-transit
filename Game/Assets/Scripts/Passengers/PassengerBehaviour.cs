@@ -71,7 +71,7 @@ namespace TerribleTransit.Passengers
         float CrowdMoodRate(in PassengerEnvironment env);
         /// <summary>What an AGITATED passenger does after angrySeconds of being agitated (complain, block door, leave early, call supervisor).</summary>
         EscalationAction Escalate(float mood, float angrySeconds, in PassengerEnvironment env);
-        /// <summary>Stop index this passenger prefers to get off at, or -1 for none. Somebody who boards at or past it rides that many stops instead
+        /// <summary>Stop index this passenger prefers to get off at, or -1 for none. At night, somebody who boards at or past it rides that many stops instead
         /// (see <see cref="PassengerBehaviours.DestinationFor"/>).</summary>
         int PreferredStop { get; }
         /// <summary>stopIndex is judged against <see cref="PreferredStop"/>: for a rider with a destination of their own the simulation shifts it, so that PreferredStop stands for that destination.</summary>

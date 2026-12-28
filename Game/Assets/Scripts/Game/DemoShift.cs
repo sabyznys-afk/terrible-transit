@@ -550,14 +550,10 @@ namespace TerribleTransit.Game
             Conductor.Enqueue(new FareTicket { PassengerId = a.Id, Fare = Fare, Disputes = disputes, HasPass = !disputes && _rng.NextFloat() < PassChance });
         }
 
-        // where somebody who got on at this stop is bound: further along the line. On a day shift a served stop stays closed, so
-        // it is the next one still open (the last stop lets everybody off anyway); at night stops open again and are waited for.
-        int DestinationFrom(PassengerAgent a, int stop)
-        {
-            int to = PassengerBehaviours.DestinationFor(a.Behaviour.PreferredStop, stop, _stops.Length);
-            if (Night == null) while (to >= 0 && to < _stops.Length - 1 && _done[to]) to++;
-            return to;
-        }
+        // where somebody who got on at this stop is bound, at night: further along the line. By day nobody is given one, the
+        // campaign levels are tuned to riders who get off at their archetype's own stop or at the end of the line.
+        int DestinationFrom(PassengerAgent a, int stop) =>
+            Night == null ? -1 : PassengerBehaviours.DestinationFor(a.Behaviour.PreferredStop, stop, _stops.Length);
 
         void Serve(int stop, IBusState bus)
         {
