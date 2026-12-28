@@ -9,6 +9,7 @@ using TerribleTransit.Save;
 using TerribleTransit.Stations;
 using TerribleTransit.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using Screen = TerribleTransit.UI.Screen;
 
 namespace TerribleTransit.Game
@@ -66,6 +67,7 @@ namespace TerribleTransit.Game
             if (!Done && _began > 0f && Time.realtimeSinceStartup - _began > LimitSeconds) Finish("timed out in step " + _step);
         }
 
+        BaseInputModule _pointer;
         Sim.BusRouteFollower Bus => Game.Bus.Controller.Bus;
         static KeyCode Key(string action) => KeyBindings.Active.Primary(action);
 
@@ -73,6 +75,10 @@ namespace TerribleTransit.Game
         {
             while (Game.Menu == null || Game.Bus == null) yield return null;
             var menu = Game.Menu;
+            // the run drives by injected keys. A mouse that merely rests over the window would move the menu focus under it.
+            var events = EventSystem.current;
+            _pointer = events != null ? events.GetComponent<BaseInputModule>() : null;
+            if (_pointer != null && _pointer.enabled) _pointer.enabled = false; else _pointer = null;
             // the demo has fewer levels than Level: it takes its last one
             int level = Math.Min(Level, Game.LevelCount);
 
@@ -214,6 +220,7 @@ namespace TerribleTransit.Game
         {
             if (Done) return;
             Done = true; _failure = failure;
+            if (_pointer != null) _pointer.enabled = true;
             GameKeys.Reset();
             Succeeded = _failure == null && _errors.Count == 0;
             Report = "{\"ok\":" + (Succeeded ? "true" : "false") + ",\"failure\":" + (_failure == null ? "null" : Quoted(_failure))

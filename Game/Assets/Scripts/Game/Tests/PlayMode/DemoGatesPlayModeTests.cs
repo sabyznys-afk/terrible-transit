@@ -100,8 +100,14 @@ namespace TerribleTransit.Game.PlayModeTests
                 var run = _game.gameObject.AddComponent<SmokeRun>();
                 run.Game = _game; run.Folder = folder; run.QuitWhenDone = false;
                 float end = Time.realtimeSinceStartup + SmokeRun.LimitSeconds + 20f;
+                // the person at the PC keeps their mouse: where it rests must not move the run's menu focus
+                for (int i = 0; i < 10; i++) yield return null;
+                var pointer = UnityEngine.EventSystems.EventSystem.current.GetComponent<UnityEngine.EventSystems.BaseInputModule>();
+                Assert.IsFalse(pointer.enabled, "the real pointer is off while the run drives");
                 while (!run.Done && Time.realtimeSinceStartup < end) yield return null;
                 Assert.IsTrue(run.Succeeded, run.Report);
+                yield return null;
+                Assert.IsTrue(pointer.enabled, "and back afterwards");
                 Assert.AreEqual(_game.LevelCount, _game.ActiveLevel);
             }
             finally
