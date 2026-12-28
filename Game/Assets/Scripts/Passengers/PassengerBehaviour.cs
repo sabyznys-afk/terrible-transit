@@ -101,6 +101,9 @@ namespace TerribleTransit.Passengers
         public static IPassengerBehaviour For(string archetypeId) => archetypeId != null && Map.TryGetValue(archetypeId, out var b) ? b : Neutral;
         public static bool IsKnown(string archetypeId) => archetypeId != null && Map.ContainsKey(archetypeId);
 
+        /// <summary>Where somebody boarding at <paramref name="boardStop"/> of a line of <paramref name="stopCount"/> stops gets off.</summary>
+        public static int DestinationFor(int preferredStop, int boardStop, int stopCount) => preferredStop;
+
         static Dictionary<string, IPassengerBehaviour> Build()
         {
             var m = new Dictionary<string, IPassengerBehaviour>();

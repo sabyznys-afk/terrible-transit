@@ -29,6 +29,8 @@ namespace TerribleTransit.Passengers
         public bool BlockingDoor { get; internal set; }
         public int ComplaintCount { get; internal set; }
         public EscalationAction Escalation { get; internal set; }
+        /// <summary>The stop this rider gets off at. -1: nobody said, so the behaviour's own preferred stop counts.</summary>
+        public int Destination { get; set; } = -1;
         public int BoardIndex { get; internal set; } = -1;     // position in the last BoardingFlow.RunQueue, -1 = did not board
         internal float QueueKey;
         public PassengerAgent(int id, string archetypeId, IRuleCard card) : this(id, archetypeId, card, null) { }
