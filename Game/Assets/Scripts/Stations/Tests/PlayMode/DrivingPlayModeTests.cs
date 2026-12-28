@@ -63,7 +63,7 @@ namespace TerribleTransit.Stations.PlayModeTests
         [UnityTest] public IEnumerator Stale_Input_Degrades_To_Clunky_Auto_And_Recovers()
         {
             var bus = Spawn(HandlingProfiles.City, Route()); bus.SpeedLimitMps = 10f; yield return Sim(2f, () => bus.PushInput(new DriverInput { Throttle = 1f })); Assert.IsFalse(bus.Controller.Degraded);
-            yield return Sim(2f); Assert.IsTrue(bus.Controller.Degraded, "no input for 2 s"); yield return Sim(8f); Assert.AreEqual(6f, bus.Controller.Bus.SpeedKph / 3.6f, 0.1f);
+            yield return Sim(2f); Assert.IsTrue(bus.Controller.Degraded, "no input for 2 s"); yield return Sim(8f); Assert.AreEqual(0f, bus.Controller.Bus.SpeedKph / 3.6f, 0.1f, "a silent driver's bus stands (DR-0021)");
             yield return Sim(0.5f, () => bus.PushInput(new DriverInput { Throttle = 1f })); Assert.IsFalse(bus.Controller.Degraded);
         }
 

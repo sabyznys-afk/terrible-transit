@@ -42,7 +42,7 @@ menu.shift.leave = Schicht verlassen
 hud.driver.limit = Limit: {0} km/h
 hud.driver.over_limit = Tempolimit überschritten!
 hud.driver.near_limit = Nahe am Tempolimit
-hud.driver.degraded = Fahrereingabe verloren - Holper-Autopilot
+hud.driver.degraded = Eingabe verloren - der Bus hält an
 hud.driver.no_stop = Keine Haltestelle voraus
 hud.driver.profile = Fahrverhalten: {0}
 hud.driver.profile.unknown = Unbekannt
@@ -1015,8 +1015,8 @@ hud.fail.pa_on_air = Gerade läuft eine Durchsage
 hud.fail.rest_nobody = Niemand ist müde
 hud.fail.rest_cooldown = Die nächste Pause ist noch nicht verfügbar
 # C10
-hud.unmanned.next_stop = Niemand am Steuer: Der Bus hält an der nächsten Haltestelle und wartet
-hud.unmanned.waiting = Der Bus wartet an der Haltestelle: Setz dich ans Steuer, um weiterzufahren
+hud.unmanned.next_stop = Niemand am Steuer: Der Bus hält an
+hud.unmanned.waiting = Niemand am Steuer: Der Bus steht, bis ihn jemand übernimmt
 # C02
 hud.bag_stow_hint = Verstau ihn ganz hinten im Gang, dafür gibt es Trinkgeld
 hud.bag_stowed = Koffer verstaut: {0} von {1}

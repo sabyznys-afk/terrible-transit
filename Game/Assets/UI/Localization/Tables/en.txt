@@ -42,7 +42,7 @@ menu.shift.leave = Leave shift
 hud.driver.limit = Limit: {0} km/h
 hud.driver.over_limit = Over the speed limit!
 hud.driver.near_limit = Approaching the speed limit
-hud.driver.degraded = Driver input lost - Clunky Auto
+hud.driver.degraded = Driver input lost - the bus is stopping
 hud.driver.no_stop = No stop ahead
 hud.driver.profile = Handling: {0}
 hud.driver.profile.unknown = Unknown
@@ -1021,8 +1021,8 @@ hud.fail.pa_on_air = An announcement is on air
 hud.fail.rest_nobody = Nobody is tired
 hud.fail.rest_cooldown = The next rest call is not ready yet
 # C10
-hud.unmanned.next_stop = Nobody at the wheel: the bus stops at the next stop and waits
-hud.unmanned.waiting = The bus is waiting at the stop: take the wheel to drive on
+hud.unmanned.next_stop = Nobody at the wheel: the bus is stopping
+hud.unmanned.waiting = Nobody at the wheel: the bus stands until somebody takes it
 # C02
 hud.bag_stow_hint = Stow it at the very back of the aisle for a tip
 hud.bag_stowed = Case stowed: {0} of {1}

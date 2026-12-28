@@ -77,9 +77,25 @@ namespace TerribleTransit.Stations.Tests
                 Assert.IsTrue(d.Degraded || float.IsNaN(c.Input.Throttle) == false || c.Valid, "bad commands are flagged"); 
                 Assert.LessOrEqual(SpeedMps(d), 50f); Assert.GreaterOrEqual(SpeedMps(d), 0f);
             }
-            var s = Make(BusType.CityBus); for (int i = 0; i < 60 * 30; i++) s.Tick(Dt, Cmd(1f, 0f, 1f, age: 3f), 10f, 1f); Assert.IsTrue(s.Degraded); Assert.AreEqual(6f, SpeedMps(s), 0.05f, "stale input => 60 percent of the 10 m/s limit"); Assert.AreEqual(0f, s.Bus.LateralOffsetM, 0.1f, "player steering ignored while degraded: the autopilot holds the centreline (was exact 0 on rails)");
+            var s = Make(BusType.CityBus); for (int i = 0; i < 60 * 30; i++) s.Tick(Dt, Cmd(1f, 0f, 1f, age: 3f), 10f, 1f); Assert.IsTrue(s.Degraded); Assert.AreEqual(0f, SpeedMps(s), 1e-4f, "somebody has the wheel and sends nothing usable: the bus stands");
             s.Tick(Dt, Cmd(0.5f), 10f, 1f); Assert.IsFalse(s.Degraded, "fresh command recovers control");
             var u = Make(BusType.CityBus); for (int i = 0; i < 60 * 30; i++) u.Tick(Dt, Cmd(1f), 10f, StationRules.ClunkyAutoEfficiency); Assert.IsFalse(u.Degraded, "unmanned is normal Clunky Auto, not a fault"); Assert.AreEqual(6f, SpeedMps(u), 0.05f);
+        }
+
+        // the owner's playtest: "the bus moved by itself". A driver who is silent (still loading, a lost connection) must not drive.
+        [Test] public void A_Driver_Who_Sends_Nothing_Never_Drives_The_Bus_Off_And_A_Moving_One_Stops_Gently()
+        {
+            var still = Make(BusType.CityBus, true);
+            for (int i = 0; i < 60 * 10; i++) still.Tick(Dt, default, 13.9f, 1f);
+            Assert.AreEqual(0f, SpeedMps(still), 1e-4f);
+
+            var moving = Make(BusType.CityBus, true);
+            for (int i = 0; i < 60 * 8; i++) moving.Tick(Dt, Cmd(1f), 13.9f, 1f);
+            float prev = SpeedMps(moving), hardest = 0f;
+            Assert.Greater(prev, 8f, "set-up: under way");
+            for (int i = 0; i < 60 * 12; i++) { moving.Tick(Dt, default, 13.9f, 1f); float v = SpeedMps(moving); hardest = Math.Max(hardest, (prev - v) / Dt); prev = v; }
+            Assert.AreEqual(0f, prev, 1e-4f, "it comes to a stand");
+            Assert.LessOrEqual(hardest, 2.5f, "without throwing anybody off their feet");
         }
 
         [Test] public void Scripted_Full_Route_Run_With_Chaotic_Commands_Keeps_State_Valid_And_Progress_Monotonic()

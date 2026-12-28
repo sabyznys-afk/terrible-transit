@@ -40,7 +40,7 @@ namespace TerribleTransit.Game
             {
                 // free driving: real metres count, and a stop dealt with out of order is progress too
                 Dt = dt, BusDistanceM = DrivenMetres, NextStop = Roaming && !Shift.Finished ? Shift.DoneCount : Shift.NextStop, Boarded = aboard + Shift.Delivered + Shift.LeftAngry,
-                Finished = Shift.Finished, Parked = Parked || StandsUnmanned, DriverManned = !Cockpit.Operator.IsNone, Docked = Shift.DockedStop >= 0,
+                Finished = Shift.Finished, Parked = Parked, DriverManned = !Cockpit.Operator.IsNone, Docked = Shift.DockedStop >= 0,
                 Night = Run != null ? Run.Rules.Spec.Sky == LevelSky.Night : Weather != null && Weather.Look.Night > 0.5f,
                 ActiveEvents = Runner != null ? Runner.Running.Count : 0, AverageMood = aboard > 0 ? mood / aboard : 1f, MaxFatigue = tired
             };
@@ -51,7 +51,7 @@ namespace TerribleTransit.Game
         /// Free driving: somebody sits at the wheel of a bus that could go and touches neither pedal. That is looking around, not
         /// being stuck: the watchdog's clock stands, so it neither takes the seat nor tows. A bus that cannot go is not excused.
         /// </summary>
-        public bool StandingByChoice => Roaming && Bus.Controller.StandsByChoice(!Cockpit.Operator.IsNone, BrokenDown || Shift.Damage.AnyFailed, Shift.Door);
+        public bool StandingByChoice => LeftStanding || Roaming && Bus.Controller.StandsByChoice(!Cockpit.Operator.IsNone, BrokenDown || Shift.Damage.AnyFailed, Shift.Door);
 
         void CarryOut(in RecoveryOrder order, float dt)
         {
@@ -67,7 +67,6 @@ namespace TerribleTransit.Game
             }
             // after the seats: getting up from a standing bus parks it, and Clunky Auto has to be able to drive off
             if (driverReleased || order.Step == RecoveryStep.WalkOfShame || order.Step == RecoveryStep.TowAndFine) Parked = false;
-            if (order.Step == RecoveryStep.WalkOfShame) Unmanned.DriveOn();
             if (order.Reason == RecoveryReason.Fatigue) Shift.RestCallAction();
             int fine = (int)Math.Min(Economy.Get(Currency.Cash), order.Fine);
             if (fine > 0 && Economy.TrySpend(Currency.Cash, fine, "recovery").IsOk) SaveCompany();

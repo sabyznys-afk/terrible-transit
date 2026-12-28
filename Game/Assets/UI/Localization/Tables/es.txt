@@ -42,7 +42,7 @@ menu.shift.leave = Abandonar turno
 hud.driver.limit = Límite: {0} km/h
 hud.driver.over_limit = ¡Por encima del límite de velocidad!
 hud.driver.near_limit = Cerca del límite de velocidad
-hud.driver.degraded = Control del conductor perdido - Piloto Torpe
+hud.driver.degraded = Sin control: el autobús se detiene
 hud.driver.no_stop = No hay parada por delante
 hud.driver.profile = Manejo: {0}
 hud.driver.profile.unknown = Desconocido
@@ -1015,8 +1015,8 @@ hud.fail.pa_on_air = Hay un aviso en el aire
 hud.fail.rest_nobody = Nadie está cansado
 hud.fail.rest_cooldown = El próximo descanso aún no está disponible
 # C10
-hud.unmanned.next_stop = Nadie al volante: el autobús parará en la próxima parada y esperará
-hud.unmanned.waiting = El autobús espera en la parada: toma el volante para seguir
+hud.unmanned.next_stop = Nadie al volante: el autobús se detiene
+hud.unmanned.waiting = Nadie al volante: el autobús espera a que alguien lo tome
 # C02
 hud.bag_stow_hint = Guárdala al fondo del pasillo para ganar propina
 hud.bag_stowed = Maleta guardada: {0} de {1}

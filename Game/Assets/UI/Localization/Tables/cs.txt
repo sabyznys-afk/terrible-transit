@@ -42,7 +42,7 @@ menu.shift.leave = Opustit směnu
 hud.driver.limit = Limit: {0} km/h
 hud.driver.over_limit = Překročena povolená rychlost!
 hud.driver.near_limit = Blížíte se k rychlostnímu limitu
-hud.driver.degraded = Ztráta ovládání - Rozvrzaný autopilot
+hud.driver.degraded = Ztráta ovládání - autobus zastavuje
 hud.driver.no_stop = Žádná zastávka před vámi
 hud.driver.profile = Řízení: {0}
 hud.driver.profile.unknown = Neznámé
@@ -1021,8 +1021,8 @@ hud.fail.pa_on_air = Právě běží hlášení
 hud.fail.rest_nobody = Nikdo není unavený
 hud.fail.rest_cooldown = Další přestávku zatím nelze vyhlásit
 # C10
-hud.unmanned.next_stop = Za volantem nikdo není: autobus zastaví na další zastávce a počká
-hud.unmanned.waiting = Autobus čeká na zastávce: sedněte za volant a jeďte dál
+hud.unmanned.next_stop = Za volantem nikdo není: autobus zastavuje
+hud.unmanned.waiting = Za volantem nikdo není: autobus stojí, dokud se ho někdo neujme
 # C02
 hud.bag_stow_hint = Uložte ho úplně vzadu v uličce a dostanete spropitné
 hud.bag_stowed = Kufr uložen: {0} z {1}

@@ -54,7 +54,7 @@ namespace TerribleTransit.Stations.Tests
         {
             var u = Make(TransmissionMode.Manual); Run(u, 30f, default, 10f, StationRules.ClunkyAutoEfficiency);
             Assert.AreEqual(6f, Speed(u), 0.05f, "Clunky Auto 60 percent of the limit, same as an automatic bus"); Assert.IsFalse(u.Stalled); Assert.GreaterOrEqual(u.Gear, 1); Assert.IsFalse(u.PlayerSteering);
-            var stale = Make(TransmissionMode.Manual); Run(stale, 30f, new DriverCommand { Input = new DriverInput { Throttle = 1f }, AgeSec = 3f, Valid = true }, 10f, 1f); Assert.IsTrue(stale.Degraded); Assert.AreEqual(6f, Speed(stale), 0.05f); Assert.IsFalse(stale.Stalled);
+            var stale = Make(TransmissionMode.Manual); Run(stale, 30f, new DriverCommand { Input = new DriverInput { Throttle = 1f }, AgeSec = 3f, Valid = true }, 10f, 1f); Assert.IsTrue(stale.Degraded); Assert.AreEqual(0f, Speed(stale), 0.05f, "a silent driver's bus stands (DR-0021)"); Assert.IsFalse(stale.Stalled);
         }
 
         [Test] public void Jolt_Reaches_The_Local_Acceleration()

@@ -1,34 +1,33 @@
+using TerribleTransit.Sim;
+using TerribleTransit.Stations;
+using UnityEngine;
+
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// A bus nobody drives (host and offline): it stops at the next stop and waits there (<see cref="UnmannedStop"/>). After the
-    /// recovery layer's usual wait for a parked bus (30 s, PROVISIONAL) Clunky Auto moves it on by one stop, so no shift can stick.
+    /// A bus nobody drives does not drive itself (DR-0021, the owner's playtest): it is brought to a gentle stand and held there
+    /// until somebody takes the wheel. Automated runs leave <see cref="DriverlessStops"/> off and let Clunky Auto drive whole routes.
     /// </summary>
     public sealed partial class DemoGame
     {
-        /// <summary>On for a played game; automated runs, which let Clunky Auto drive whole routes, ask for it.</summary>
+        /// <summary>On for a played game.</summary>
         public bool DriverlessStops { get; set; }
-        public UnmannedStop Unmanned { get; } = new UnmannedStop();
         bool _saidUnmanned, _saidWaiting;
 
         void TickUnmanned(float speedMps)
         {
-            if (!DriverlessStops || !Cockpit.Operator.IsNone)
-            {
-                Bus.Controller.AutoCapMps = float.PositiveInfinity; ResetUnmanned(); return;
-            }
-            var bus = Bus.Controller.Bus;
-            if (Parked) { Bus.Controller.AutoCapMps = 0f; return; }          // left standing by its driver: held already
-            Bus.Controller.AutoCapMps = Unmanned.Cap(Roaming ? bus.RouteDistanceM : BusDistance, speedMps, _stopDistances, Shift.Served, !Roaming || bus.OnRoad);
-            if (!_saidUnmanned && !Unmanned.Waiting) { _saidUnmanned = true; Announce("hud.unmanned.next_stop"); }
-            if (Unmanned.Waiting && !_saidWaiting) { _saidWaiting = true; Announce("hud.unmanned.waiting"); }
-            if (!Unmanned.Waiting) _saidWaiting = false;
+            bool empty = DriverlessStops && Cockpit.Operator.IsNone;
+            Bus.Controller.AutoCapMps = !empty ? float.PositiveInfinity
+                : Parked ? 0f : Mathf.Max(0f, speedMps - DrivingController.HoldBrakeMps2 * Time.fixedDeltaTime);
+            if (!empty) { ResetUnmanned(); return; }
+            bool stood = speedMps < DemoShift.DockSpeedMps;
+            if (!_saidUnmanned && !stood) { _saidUnmanned = true; Announce("hud.unmanned.next_stop"); }
+            if (stood && !_saidWaiting) { _saidWaiting = true; Announce("hud.unmanned.waiting"); }
         }
 
-        // every new bus (leg, shift, restart) starts with nothing chosen: the stop it was making for is on the old road
-        void ResetUnmanned() { Unmanned.Clear(); _saidUnmanned = _saidWaiting = false; }
+        void ResetUnmanned() { _saidUnmanned = _saidWaiting = false; }
 
-        /// <summary>The bus stands because nobody drives it: the recovery layer treats it as parked and sends Clunky Auto on.</summary>
-        bool StandsUnmanned => DriverlessStops && Cockpit.Operator.IsNone && Unmanned.Waiting;
+        /// <summary>Nobody at the wheel of a sound bus: it stands because the crew let it, and the recovery layer leaves it alone.</summary>
+        bool LeftStanding => DriverlessStops && Cockpit.Operator.IsNone && !BrokenDown && !Shift.Damage.AnyFailed;
     }
 }

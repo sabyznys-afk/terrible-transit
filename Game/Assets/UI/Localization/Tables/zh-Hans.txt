@@ -42,7 +42,7 @@ menu.shift.leave = 离开班次
 hud.driver.limit = 限速：{0} km/h
 hud.driver.over_limit = 超速了！
 hud.driver.near_limit = 接近限速
-hud.driver.degraded = 司机输入丢失 - 笨拙自动驾驶
+hud.driver.degraded = 驾驶输入丢失——公交车正在停下
 hud.driver.no_stop = 前方没有车站
 hud.driver.profile = 操控：{0}
 hud.driver.profile.unknown = 未知
@@ -1015,8 +1015,8 @@ hud.fail.pa_on_air = 正在播报通知
 hud.fail.rest_nobody = 没有人累
 hud.fail.rest_cooldown = 下一次休息提醒还没准备好
 # C10
-hud.unmanned.next_stop = 没人开车：公交车会在下一站停下等待
-hud.unmanned.waiting = 公交车正在站点等待：坐到驾驶座上继续开
+hud.unmanned.next_stop = 无人驾驶：公交车正在停下
+hud.unmanned.waiting = 无人驾驶：公交车原地等待有人接手
 # C02
 hud.bag_stow_hint = 把它放到过道最后面可以拿小费
 hud.bag_stowed = 行李箱已放好：{0}/{1}

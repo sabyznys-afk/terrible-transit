@@ -42,7 +42,7 @@ menu.shift.leave = Покинуть смену
 hud.driver.limit = Ограничение: {0} км/ч
 hud.driver.over_limit = Превышение скорости!
 hud.driver.near_limit = Почти на пределе скорости
-hud.driver.degraded = Управление водителя потеряно - Кривой автопилот
+hud.driver.degraded = Управление потеряно - автобус тормозит
 hud.driver.no_stop = Впереди нет остановок
 hud.driver.profile = Управляемость: {0}
 hud.driver.profile.unknown = Неизвестно
@@ -1015,8 +1015,8 @@ hud.fail.pa_on_air = Объявление уже в эфире
 hud.fail.rest_nobody = Никто не устал
 hud.fail.rest_cooldown = Следующий перерыв пока недоступен
 # C10
-hud.unmanned.next_stop = За рулём никого: автобус остановится на следующей остановке и будет ждать
-hud.unmanned.waiting = Автобус ждёт на остановке: сядьте за руль, чтобы ехать дальше
+hud.unmanned.next_stop = За рулём никого: автобус останавливается
+hud.unmanned.waiting = За рулём никого: автобус стоит, пока кто-нибудь не сядет
 # C02
 hud.bag_stow_hint = Уберите его в самый конец прохода и получите чаевые
 hud.bag_stowed = Чемодан убран: {0} из {1}

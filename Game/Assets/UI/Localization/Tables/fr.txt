@@ -42,7 +42,7 @@ menu.shift.leave = Quitter le service
 hud.driver.limit = Limite : {0} km/h
 hud.driver.over_limit = Limite de vitesse dépassée !
 hud.driver.near_limit = Proche de la limite de vitesse
-hud.driver.degraded = Commandes du conducteur perdues - Pilote Bancal
+hud.driver.degraded = Commande perdue : le bus s'arrête
 hud.driver.no_stop = Aucun arrêt en vue
 hud.driver.profile = Conduite : {0}
 hud.driver.profile.unknown = Inconnue
@@ -1015,8 +1015,8 @@ hud.fail.pa_on_air = Une annonce est en cours
 hud.fail.rest_nobody = Personne n'est fatigué
 hud.fail.rest_cooldown = La prochaine pause n'est pas encore prête
 # C10
-hud.unmanned.next_stop = Personne au volant : le bus s'arrête au prochain arrêt et attend
-hud.unmanned.waiting = Le bus attend à l'arrêt : prenez le volant pour repartir
+hud.unmanned.next_stop = Personne au volant : le bus s'arrête
+hud.unmanned.waiting = Personne au volant : le bus attend que quelqu'un le prenne
 # C02
 hud.bag_stow_hint = Rangez-la tout au fond de l'allée pour un pourboire
 hud.bag_stowed = Valise rangée : {0} sur {1}

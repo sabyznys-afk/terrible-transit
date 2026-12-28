@@ -10,7 +10,7 @@ namespace TerribleTransit.Stations
     /// <summary>
     /// C10: binds the Driver station to the bus. DriverLogic decides (speed + steer), BusRouteFollower (the only vehicle controller)
     /// executes through the active HandlingProfile. Missing, invalid or stale (older than StaleAfterSec) commands never reach the bus:
-    /// the station degrades to Clunky Auto (60 percent cruise, no steering) and Degraded is raised for HUD/diagnostics.
+    /// Degraded is raised for HUD/diagnostics and the bus is brought to a stand, the autopilot only holding it on the road.
     /// </summary>
     public sealed class DrivingController
     {
@@ -51,6 +51,8 @@ namespace TerribleTransit.Stations
         public event Action<int, int> Shifted;
         /// <summary>Slowdown while the drive is cut (stall, neutral, clutch out) so the bus coasts to a stop.</summary>
         public const float CoastDecelMps2 = 2.5f;
+        /// <summary>A bus nobody is in command of is brought to a stand with this: gentle enough to keep riders on their feet.</summary>
+        public const float HoldBrakeMps2 = 2f;
 
         public DrivingController(BusRouteFollower bus, HandlingProfile profile)
         {
@@ -102,7 +104,9 @@ namespace TerribleTransit.Stations
             Drive.Update(dt, new DriveTrainInput { Throttle01 = Num.Clamp01(inp.Throttle), Brake01 = Num.Clamp01(inp.Brake), WheelSpeedMps = Bus.SpeedKph / 3.6f, ClutchPedal01 = Num.Clamp01(inp.Clutch), ShiftUp = inp.ShiftUp, ShiftDown = inp.ShiftDown });
             Bus.AccelScale = Drive.TorqueFactor; Bus.ExtraLocalAccelZ = Drive.Jolt;
             if (Drive.ShiftCount != _seenShifts) { _seenShifts = Drive.ShiftCount; if (Drive.IsManual) Shifted?.Invoke(Drive.Gear, Drive.LastShiftDir); }
-            LastOutput = o; Bus.TargetSpeedMps = (PlayerSteering ? o.TargetSpeedMps : Math.Min(o.TargetSpeedMps, AutoCapMps)) * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = PlayerSteering && !(inp.Throttle > 0f) ? Num.Clamp01(inp.Brake) : 0f; Bus.Step(dt);
+            LastOutput = o; // somebody has the wheel but nothing usable comes from them (still loading, a lost connection): the bus never drives on for them
+            float auto = Degraded ? Math.Max(0f, Bus.SpeedKph / 3.6f - HoldBrakeMps2 * dt) : Math.Min(o.TargetSpeedMps, AutoCapMps);
+            Bus.TargetSpeedMps = (PlayerSteering ? o.TargetSpeedMps : auto) * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = PlayerSteering && !(inp.Throttle > 0f) ? Num.Clamp01(inp.Brake) : 0f; Bus.Step(dt);
         }
     }
 }
