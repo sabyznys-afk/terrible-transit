@@ -143,6 +143,8 @@ namespace TerribleTransit.Game
                 {
                     _rejoining = false; Game.NoteRejoined(now == SessionState.InShift);
                 }
+                // ending the session's shift ends a night shift too: book it first, while the crew is still in it
+                if (session.IsHost && was == SessionState.InShift && now == SessionState.Results) Game.EndNightShift();
                 if (session.IsHost && (now == SessionState.Results || now == SessionState.Lobby)) Game.AbandonLevel();      // the host ended the shift early
                 if (now == SessionState.HostLost)
                 {

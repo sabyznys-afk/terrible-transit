@@ -35,7 +35,8 @@ namespace TerribleTransit.Game
                 wallet.RecordStars(ShiftId, Stars);
                 wallet.Rank = Ranks.For(wallet.Get(Currency.Reputation));
             }
-            if (Kind == ReceiptKind.Shift) company.Record(Stars, Cash);
+            // a plain shift that did not pass is a night shift too short to count: its fares are paid above and no more
+            if (Kind == ReceiptKind.Shift) { if (Passed) company.Record(Stars, Cash); }
             else if (Kind == ReceiptKind.Level) levels.Credit(Level, Passed, TimeSec, Angry, Stars, Cash);
             return true;
         }

@@ -203,6 +203,7 @@ namespace TerribleTransit.Game
             if (ResumeShiftParams(ref p)) return p;
             p.Stage = 0;
             if (LevelsOn && SelectedLevel > 0) { p.Stage = SelectedLevel; p.RouteIndex = LineOf(LegsOf(SelectedLevel)[0]); }
+            else if (NightChosen) p.Stage = NightStage;
             return p;
         }
 

@@ -298,7 +298,7 @@ namespace TerribleTransit.Game
             var sim = new GameObject("BusSim"); sim.transform.SetParent(_world.transform);
             Bus = sim.AddComponent<BusDriveBehaviour>(); Bus.Init(_route, _profile); Bus.SpeedLimitMps = SpeedLimitMps;
             Bus.Controller.Bus.AssistLevel = LaneAssist;   // keyboard players cannot hold a curved road with the wheel alone; the player's own steering input overrides it
-            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false; ResetUnmanned(); _netStowed = 0; _netWallet = ""; _netVips = 0; _judgedCases = null;
+            var registry = new StationRegistry(); _registry = registry; ResetPlanner(); ClearTells(); Parked = false; ResetUnmanned(); _netStowed = 0; _netWallet = ""; _netVips = 0; _netCounted = false; _judgedCases = null;
             Cockpit = DriverCockpit.Create(sim.transform, registry, Bus, new Vector3(-0.7f, 0f, 4.5f * LengthScale));
             DoorStation = sim.AddComponent<DoorOperatorStation>(); DoorStation.Init(registry);
             ConductorStation = sim.AddComponent<ConductorStation>(); ConductorStation.Init(registry);
@@ -444,6 +444,7 @@ namespace TerribleTransit.Game
         public void ApplyShiftParams(ShiftStartParams p)
         {
             _netLevel = p.Stage >= 1 && p.Stage <= LevelTable.Count ? p.Stage : 0; _netLeg = 0;      // the level travels in the stage field
+            _netNight = p.Stage == NightStage;
             ApplySelection(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex);
         }
 
@@ -575,7 +576,7 @@ namespace TerribleTransit.Game
             TellStowed();
             if (counts) ReportAchievementFacts(stats, false);
             SaveCompany();
-            IssueReceipt(ReceiptKind.Shift, true, stats);
+            IssueReceipt(ReceiptKind.Shift, counts, stats);
         }
 
         /// <summary>Which doors the crew can walk through right now.</summary>

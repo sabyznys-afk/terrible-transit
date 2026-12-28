@@ -27,7 +27,7 @@ namespace TerribleTransit.Game
         void WatchNet()
         {
             Net.Created += WatchSession;
-            Net.Left += _ => { _resume = null; _resumeAlone = false; _sender = null; };
+            Net.Left += _ => { _resume = null; _resumeAlone = false; _sender = null; _netNight = false; };
         }
 
         void WatchSession(SessionService session)
@@ -51,7 +51,8 @@ namespace TerribleTransit.Game
             var session = Net != null ? Net.Session : null;
             if (_sender == null || session == null || !session.IsHost || session.State != SessionState.InShift
                 || Link == null || InDepot || Bus == null || Shift == null
-                || _advanceLeg) return;      // between two legs the finished one is already counted and still on the bus
+                || _advanceLeg               // between two legs the finished one is already counted and still on the bus
+                || Shift.Night != null) return;      // a checkpoint has no night in it: a night shift is not resumed
             _sender.Tick(dt, Shift.DoneCount + (ShiftStars > 0 ? 1000 : 0), CaptureCheckpoint);
         }
 
