@@ -14,13 +14,14 @@ namespace TerribleTransit.Levels.Simulation
         public bool Passed; public LevelFailReason Reason; public float ElapsedSec; public int Angry, Missed;
         /// <summary>What the finished shift is judged on for stars (Progression), summed over the legs; Stars is 0 for a failed attempt.</summary>
         public int Delivered, Stars; public float Quality;
+        public int IncidentsSettled, IncidentsIgnored;
     }
 
     /// <summary>
     /// One attempt at one level on a one-dimensional bus. The rules (<see cref="LevelRules"/>, <see cref="LevelRun"/>), stops, passengers,
-    /// boarding, stations, road events (the network-shift kind) and bus wear are the game's own code; the driving, the walking and the
+    /// boarding, stations, road events (the network-shift kind), incidents on board and bus wear are the game's own code; the driving, the walking and the
     /// players are stand-ins (<see cref="SkillModel"/>). Not modelled: curves, traffic, weather grip, loose bags in the aisle, walking
-    /// between stations, the solo event director. Stops are spread evenly along a route. The results are model output, not measurements.
+    /// between stations (apart from the time it takes to reach an incident; the way back is free), the solo event director. Stops are spread evenly along a route. The results are model output, not measurements.
     /// </summary>
     public static class CampaignSim
     {
@@ -60,13 +61,65 @@ namespace TerribleTransit.Levels.Simulation
             var faults = rules.PlanBreakdowns(seed);
             var faultsDone = new bool[faults.Count];
             var stats = new ShiftStats();
-            while (run.Status == LevelStatus.Running) DriveLeg(run, skill, form, manned, luck, seed + (ulong)run.Leg * 31UL, faults, faultsDone, load, ref stats);
+            var incidents = new int[2];                                                     // settled, ignored
+            while (run.Status == LevelStatus.Running) DriveLeg(run, skill, form, manned, luck, seed + (ulong)run.Leg * 31UL, faults, faultsDone, load, ref stats, incidents);
             bool passed = run.Status == LevelStatus.Passed;
             return new AttemptResult
             {
                 Passed = passed, Reason = run.Reason, ElapsedSec = run.ElapsedSec, Angry = run.Angry, Missed = run.MissedStops,
+                IncidentsSettled = incidents[0], IncidentsIgnored = incidents[1],
                 Delivered = stats.Delivered, Quality = Progression.Quality(stats), Stars = passed ? Progression.Stars(stats) : 0
             };
+        }
+
+        static bool Riding(DemoShift shift, int passengerId)
+        {
+            var agents = shift.Sim.Agents;
+            for (int i = 0; i < agents.Count; i++) if (agents[i].Id == passengerId) return agents[i].State != PassengerState.Alighted;
+            return false;
+        }
+
+        /// <summary>
+        /// The crew apart from the driver as people who can be sent to an incident: one each, the role that is quickest at it
+        /// first. While sent, that person does not do their station's work.
+        /// </summary>
+        sealed class Attendants
+        {
+            struct Hand { public StationId Station; public int Target; public float Walk; }
+            readonly Hand[] _hands;
+
+            public Attendants(HashSet<StationId> manned)
+            {
+                var list = new List<Hand>();
+                foreach (var station in SkillModel.StationOrder) if (manned.Contains(station)) list.Add(new Hand { Station = station, Target = -1 });
+                _hands = list.ToArray();
+            }
+
+            public bool Away(StationId station) { foreach (var h in _hands) if (h.Station == station) return h.Target >= 0; return false; }
+
+            public void Step(IncidentBoard board, float walkSeconds, List<IncidentNews> news)
+            {
+                for (int i = 0; i < _hands.Length; i++) if (_hands[i].Target >= 0 && !Open(board, _hands[i].Target)) _hands[i].Target = -1;
+                foreach (var incident in board.Open)
+                {
+                    if (Sent(incident.PassengerId)) continue;
+                    var best = IncidentRules.For(incident.Kind).Best;
+                    int pick = -1;
+                    for (int i = 0; i < _hands.Length; i++)
+                        if (_hands[i].Target < 0 && (pick < 0 || _hands[i].Station == best)) pick = i;
+                    if (pick < 0) continue;
+                    _hands[pick].Target = incident.PassengerId; _hands[pick].Walk = walkSeconds;
+                }
+                for (int i = 0; i < _hands.Length; i++)
+                {
+                    if (_hands[i].Target < 0) continue;
+                    if (_hands[i].Walk > 0f) _hands[i].Walk -= Dt;
+                    else board.Work(_hands[i].Target, _hands[i].Station, Dt, news);
+                }
+            }
+
+            bool Sent(int passengerId) { foreach (var h in _hands) if (h.Target == passengerId) return true; return false; }
+            static bool Open(IncidentBoard board, int passengerId) { foreach (var i in board.Open) if (i.PassengerId == passengerId) return true; return false; }
         }
 
         static HashSet<StationId> Stations(int crew, SkillModel skill, DeterministicRng luck)
@@ -82,7 +135,7 @@ namespace TerribleTransit.Levels.Simulation
         }
 
         static void DriveLeg(LevelRun run, SkillModel s, float form, HashSet<StationId> manned, DeterministicRng luck, ulong seed,
-                             List<PlannedBreakdown> faults, bool[] faultsDone, BusLoad load, ref ShiftStats stats)
+                             List<PlannedBreakdown> faults, bool[] faultsDone, BusLoad load, ref ShiftStats stats, int[] incidents)
         {
             var rules = run.Rules;
             int legIndex = run.Leg;
@@ -99,6 +152,10 @@ namespace TerribleTransit.Levels.Simulation
             float pothole = -1f;                                        // where a warned pothole the driver slows for is
             events.Warned += e => { if (e.Kind == ShiftEventKind.Pothole && luck.NextFloat() < s.PotholeSlowChance / form) pothole = e.At; };
             var wear = new Breakdowns(shift.Damage, seed, leg.LengthM, false);
+            var trouble = new IncidentBoard(seed);
+            var hands = new Attendants(manned);
+            var aboard = new List<IncidentCandidate>();
+            var news = new List<IncidentNews>();
             var bus = new Bus();
             if (entertainer && s.PaEverySec >= 0f) shift.Entertainer.SetMode(EntertainerMode.Radio);
 
@@ -150,7 +207,7 @@ namespace TerribleTransit.Levels.Simulation
                 shift.Throttle01 = target / DriverLogic.MaxSpeedMps;
 
                 // ---- the door
-                if (door)
+                if (door && !hands.Away(StationId.DoorOperator))
                 {
                     bool here = shift.DockedStop >= 0 && !shift.Served(shift.DockedStop);
                     if (here && !wasDocked) jamming = luck.NextFloat() < s.DoorJamChance * form;
@@ -163,21 +220,21 @@ namespace TerribleTransit.Levels.Simulation
                 }
 
                 // ---- conductor, supervisor, roof
-                if (conductor)
+                if (conductor && !hands.Away(StationId.Conductor))
                 {
                     bool arguing = shift.OpenDispute >= 0;
                     if (arguing) { if (dispute.Ready(true, s.DisputeSec * form)) shift.ConductorAction(); }
                     else if (fare.Ready(shift.Conductor.Next() != null, s.FareSec * form)) shift.ConductorAction();
                 }
-                if (supervisor && rule.Ready(shift.Complaints.Count > 0, s.RuleSec * form))
+                if (supervisor && !hands.Away(StationId.Supervisor) && rule.Ready(shift.Complaints.Count > 0, s.RuleSec * form))
                 {
                     bool genuine = shift.Complaints[0].Genuine;
                     shift.Rule(luck.NextFloat() < s.RuleCorrect ? genuine : !genuine);
                 }
-                if (roof && strap.Ready(shift.Unstrapped > 0, s.StrapSec * form)) shift.StrapLuggage();
+                if (roof && !hands.Away(StationId.RoofOperator) && strap.Ready(shift.Unstrapped > 0, s.StrapSec * form)) shift.StrapLuggage();
 
                 // ---- mechanic
-                if (mechanic)
+                if (mechanic && !hands.Away(StationId.Mechanic))
                 {
                     bool damaged = shift.Damage.AnyFailed && v <= BusDamage.RepairMaxSpeedMps;
                     bool wanted = m.FuseBlown || damaged || m.Heat > DemoShift.CoolAbove || (v <= DemoShift.DockSpeedMps && (m.TyreFlat || m.OutOfFuel || m.TyreHealth < DemoShift.ServiceBelow || m.Fuel < DemoShift.ServiceBelow));
@@ -185,7 +242,7 @@ namespace TerribleTransit.Levels.Simulation
                 }
 
                 // ---- entertainer
-                if (entertainer)
+                if (entertainer && !hands.Away(StationId.Entertainer))
                 {
                     if (s.FiddleSec > 0f && (fiddle += Dt) >= s.FiddleSec) { fiddle = 0f; shift.EntertainerAction(); }
                     if (s.PaEverySec > 0f && (pa += Dt) >= s.PaEverySec * form) { pa = 0f; shift.PaAction(); }
@@ -200,6 +257,20 @@ namespace TerribleTransit.Levels.Simulation
                 wear.Tick(Dt, d, accel, scraping, luck.NextFloat() < 0.5f ? -1 : 1, shift.Door.State);
                 shift.Damage.EngineStress(Dt, m.Overheating, false);
 
+                // ---- trouble on board: the same board, patience and consequences as the host runs
+                news.Clear();
+                foreach (var i in trouble.Open)
+                    if (!Riding(shift, i.PassengerId)) { trouble.Gone(i.PassengerId, news); break; }     // one a tick is enough
+                shift.FillIncidentCandidates(aboard);
+                trouble.Plan(Dt, rules.Spec.HazardIntensity, aboard);
+                hands.Step(trouble, s.IncidentSec * form, news);
+                trouble.Step(Dt, news);
+                foreach (var n in news)
+                {
+                    shift.ApplyIncident(n);
+                    if (n.Outcome == IncidentOutcome.Settled) incidents[0]++;
+                }
+
                 bool done = shift.Finished;
                 run.Step(new LevelInput
                 {
@@ -213,7 +284,8 @@ namespace TerribleTransit.Levels.Simulation
             // what the game's Stats() reports for the leg: whoever is still aboard did not get where they were going
             stats.Stops += shift.StopCount; stats.Missed += shift.Missed; stats.Delivered += shift.Delivered;
             stats.LeftAngry += shift.LeftAngry + shift.Aboard;
-            stats.Mistakes += shift.DisputesLost + shift.Roof.Lost + shift.Supervisor.Overruled;
+            incidents[1] += shift.IncidentsIgnored;
+            stats.Mistakes += shift.DisputesLost + shift.Roof.Lost + shift.Supervisor.Overruled + shift.IncidentsIgnored;
         }
     }
 }

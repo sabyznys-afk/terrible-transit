@@ -41,6 +41,9 @@ namespace TerribleTransit.Levels.Simulation
         public float RuleSec, RuleCorrect;
         /// <summary>Roof operator: seconds to strap one piece.</summary>
         public float StrapSec;
+        /// <summary>Incidents: seconds from the alert until the crew member sent is standing next to the person (noticing it,
+        /// leaving the station, walking the cabin). The work itself is in IncidentRules.</summary>
+        public float IncidentSec;
         /// <summary>Unskilled crews pick stations at random; others fill them in the order of <see cref="StationOrder"/>.</summary>
         public bool RandomStations;
 
@@ -63,7 +66,7 @@ namespace TerribleTransit.Levels.Simulation
         {
             CruiseMps = 10f, AccelMps2 = 2.6f, BrakeMps2 = 5.0f, OvershootChance = 0.05f, StopShortChance = 0.30f, DepartSec = 4f, StartSec = 25f,
             ScrapesPerKm = 1.2f, PotholeSlowChance = 0.2f, PotholeMps = 9f, DoorSec = 3f, DoorJamChance = 0.08f, FareSec = 2.2f, DisputeSec = 10f,
-            RepairSec = 20f, FiddleSec = 60f, PaEverySec = 60f, RuleSec = 10f, RuleCorrect = 0.5f, StrapSec = 10f, RandomStations = true,
+            RepairSec = 20f, FiddleSec = 60f, PaEverySec = 60f, RuleSec = 10f, RuleCorrect = 0.5f, StrapSec = 10f, IncidentSec = 15f, RandomStations = true,
         };
 
         /// <summary>A few evenings in: knows the stations, reacts in a couple of seconds, still makes mistakes. The pass aims are for this crew.</summary>
@@ -71,7 +74,7 @@ namespace TerribleTransit.Levels.Simulation
         {
             CruiseMps = 12.5f, AccelMps2 = 2.0f, BrakeMps2 = 3.0f, OvershootChance = 0.01f, StopShortChance = 0.15f, DepartSec = 2f, StartSec = 10f,
             ScrapesPerKm = 0.4f, PotholeSlowChance = 0.6f, PotholeMps = 8f, DoorSec = 1.2f, DoorJamChance = 0.02f, FareSec = 1.1f, DisputeSec = 4f,
-            RepairSec = 8f, FiddleSec = 0f, PaEverySec = 90f, RuleSec = 5f, RuleCorrect = 0.8f, StrapSec = 4f, RandomStations = false,
+            RepairSec = 8f, FiddleSec = 0f, PaEverySec = 90f, RuleSec = 5f, RuleCorrect = 0.8f, StrapSec = 4f, IncidentSec = 8f, RandomStations = false,
         };
 
         /// <summary>Knows the rules and talks to each other. Still human: no instant reactions.</summary>
@@ -79,7 +82,7 @@ namespace TerribleTransit.Levels.Simulation
         {
             CruiseMps = 13.9f, AccelMps2 = 1.9f, BrakeMps2 = 2.0f, OvershootChance = 0.001f, StopShortChance = 0.04f, DepartSec = 0.8f, StartSec = 3f,
             ScrapesPerKm = 0.05f, PotholeSlowChance = 0.9f, PotholeMps = 5f, DoorSec = 0.5f, DoorJamChance = 0.003f, FareSec = 0.6f, DisputeSec = 1.5f,
-            RepairSec = 3f, FiddleSec = 0f, PaEverySec = 0f, RuleSec = 2f, RuleCorrect = 0.95f, StrapSec = 1.5f, RandomStations = false,
+            RepairSec = 3f, FiddleSec = 0f, PaEverySec = 0f, RuleSec = 2f, RuleCorrect = 0.95f, StrapSec = 1.5f, IncidentSec = 4f, RandomStations = false,
         };
 
         public static SkillModel For(Cohort c) => c == Cohort.Unskilled ? Unskilled : c == Cohort.Average ? Average : Skilled;

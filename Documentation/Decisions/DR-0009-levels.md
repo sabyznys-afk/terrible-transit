@@ -95,9 +95,12 @@ Written before the levels were first run through the simulator. Numbers: `Game/A
 | Radio and PA | cycles the modes | radio, PA every 90 s | radio only |
 | Complaint ruling, s / correct | 10 / 50 % | 5 / 80 % | 2 / 95 % |
 | Stations taken | at random | by usefulness | by usefulness |
+| Reaching an incident, s (added 2026-12-28) | 15 | 8 | 4 |
 
 Reasons:
 - A player always drives: Clunky Auto does not stop at stops.
+- Incidents on board (added 2026-12-28, written before the first run with them): the game's own board, patience and consequences. Everybody but the driver can be sent to one, the quickest role first; reaching it takes the time in the table (the cabin is about 12 m), and meanwhile that station's work is not done. The walk back is not modelled.
+- With incidents in the simulator (model output): most level means fall by 0 to 4 points. Level 18, already at the top of its 0 to 5 % band, read 5.1 %; its hazard went from 0.92 to 0.94. Gate thresholds are unchanged.
 - A keyboard driver who lets go of the throttle brakes with the bus's full 5 m/s2, which is above the game's thresholds for brake wear (3.5) and rider complaints (2 to 5). Feathering it is learnt.
 - Manned stations are only as fast as the person: a newcomer can be slower than Clunky Auto.
 - The PA and karaoke are louder than several rule cards allow, so a crew that knows the cards leaves the radio on.

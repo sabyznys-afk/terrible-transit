@@ -97,6 +97,34 @@ namespace TerribleTransit.Game
         public int RefusalJams { get; private set; }
         /// <summary>Trouble on board that nobody dealt with: counted with the mistakes.</summary>
         public int IncidentsIgnored { get; internal set; }
+
+        /// <summary>Who on board could have something go wrong. The game and the balance simulator pick from the same people.</summary>
+        public void FillIncidentCandidates(List<IncidentCandidate> into)
+        {
+            into.Clear();
+            var agents = Sim.Agents;
+            for (int i = 0; i < agents.Count; i++)
+            {
+                var a = agents[i];
+                if (a.State != PassengerState.Alighted && a.State != PassengerState.Boarding) into.Add(new IncidentCandidate(a.Id, a.ArchetypeId, a.HoldsSeat));
+            }
+        }
+
+        /// <summary>What an incident's end does to the passengers and to the shift's record.</summary>
+        public void ApplyIncident(in IncidentNews news)
+        {
+            if (news.Outcome == IncidentOutcome.Left) return;
+            var agents = Sim.Agents;
+            if (news.Outcome == IncidentOutcome.Settled)
+            {
+                for (int i = 0; i < agents.Count; i++) Sim.AdjustMood(agents[i].Id, IncidentRules.SettledRelief);
+                return;
+            }
+            IncidentsIgnored++;
+            var rule = IncidentRules.For(news.Kind);
+            if (rule.SelfOnly) Sim.Upset(news.PassengerId, rule.IgnoredMoodHit);
+            else for (int i = 0; i < agents.Count; i++) if (agents[i].Id != news.PassengerId) Sim.Upset(agents[i].Id, rule.IgnoredMoodHit);
+        }
         readonly DoorRefusal _refusal = new DoorRefusal();
         public ConductorLogic Conductor { get; } = new ConductorLogic();
         public int StopCount => _stops.Length;

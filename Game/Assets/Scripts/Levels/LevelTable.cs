@@ -86,7 +86,7 @@ namespace TerribleTransit.Levels
                 new LevelSpec(15, 5,  8, 0.048f, 1, 1.07f, 4, 28f, 0.82f, LevelSky.Fog,        1100, e, d, e),
                 new LevelSpec(16, 5, 10, 0.038f, 0, 1.07f, 4, 26f, 0.85f, LevelSky.Night,      1300, f, e, d),
                 new LevelSpec(17, 5, 10, 0.036f, 0, 1.07f, 5, 24f, 0.88f, LevelSky.Night,      1450, f, e, c),
-                new LevelSpec(18, 5, 10, 0.034f, 0, 1.07f, 5, 22f, 0.92f, LevelSky.Night,      1600, f, d, e),
+                new LevelSpec(18, 5, 10, 0.034f, 0, 1.07f, 5, 22f, 0.94f, LevelSky.Night,      1600, f, d, e),
                 new LevelSpec(19, 5, 10, 0.034f, 0, 1.07f, 5, 21f, 0.96f, LevelSky.Night,      1800, f, e, f),
                 new LevelSpec(20, 6, 11, 0.034f, 0, 1.07f, 6, 20f, 1.00f, LevelSky.Night,      2000, f, e, d, f),
             };

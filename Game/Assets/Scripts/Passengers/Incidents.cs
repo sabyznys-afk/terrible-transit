@@ -24,6 +24,9 @@ namespace TerribleTransit.Passengers
     /// <summary>The numbers. All PROVISIONAL: design choices, not yet tuned by anybody playing.</summary>
     public static class IncidentRules
     {
+        /// <summary>Mood everybody aboard gets back when one is settled.</summary>
+        public const float SettledRelief = 0.05f;
+
         public static IncidentRule For(IncidentKind kind)
         {
             switch (kind)

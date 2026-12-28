@@ -16,7 +16,7 @@ namespace TerribleTransit.Game
     {
         /// <summary>How close a crew member has to stand (m, on the cabin floor).</summary>
         public const float IncidentReach = 1.4f;
-        const float SoloPatience = 2f, SettledRelief = 0.05f, NightHazard = 0.5f;
+        const float SoloPatience = 2f, NightHazard = 0.5f;
 
         /// <summary>Tests (and nothing else) say how rough the shift is; null: the level's own hazard in a played game, none otherwise.</summary>
         public float? IncidentHazard { get; set; }
@@ -70,13 +70,7 @@ namespace TerribleTransit.Game
             float hazard = Hazard;
             if (hazard > 0f)
             {
-                _incidentCandidates.Clear();
-                var agents = Shift.Sim.Agents;
-                for (int i = 0; i < agents.Count; i++)
-                {
-                    var a = agents[i];
-                    if (a.State != PassengerState.Alighted && a.State != PassengerState.Boarding) _incidentCandidates.Add(new IncidentCandidate(a.Id, a.ArchetypeId, a.HoldsSeat));
-                }
+                Shift.FillIncidentCandidates(_incidentCandidates);
                 if (IncidentBoard.Plan(dt, hazard, _incidentCandidates) is Incident started)
                     Notify(string.Format(_loc.T("incident.started"), _loc.T(IncidentNameKey(started.Kind))));
             }
@@ -102,20 +96,9 @@ namespace TerribleTransit.Game
         void Answer(in IncidentNews news)
         {
             if (news.Outcome == IncidentOutcome.Left) return;
-            var rule = IncidentRules.For(news.Kind);
             bool settled = news.Outcome == IncidentOutcome.Settled;
-            var agents = Shift.Sim.Agents;
-            if (settled)
-            {
-                IncidentsSettled++; _lastSettled = news.Kind;
-                for (int i = 0; i < agents.Count; i++) Shift.Sim.AdjustMood(agents[i].Id, SettledRelief);
-            }
-            else
-            {
-                Shift.IncidentsIgnored++;
-                if (rule.SelfOnly) Shift.Sim.Upset(news.PassengerId, rule.IgnoredMoodHit);
-                else for (int i = 0; i < agents.Count; i++) if (agents[i].Id != news.PassengerId) Shift.Sim.Upset(agents[i].Id, rule.IgnoredMoodHit);
-            }
+            if (settled) { IncidentsSettled++; _lastSettled = news.Kind; }
+            Shift.ApplyIncident(news);
             Notify(string.Format(_loc.T(settled ? "incident.settled" : "incident.ignored"), _loc.T(IncidentNameKey(news.Kind))));
         }
 
