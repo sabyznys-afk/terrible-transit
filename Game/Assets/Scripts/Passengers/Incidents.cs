@@ -65,7 +65,6 @@ namespace TerribleTransit.Passengers
         public float Age;          // s since it began
         public float Done;         // 0..1
         public bool Overdue;       // ignored past its patience; still to be settled
-        public float SecondsLeft => Math.Max(0f, IncidentRules.For(Kind).Patience - Age);
     }
 
     public readonly struct IncidentNews
@@ -98,6 +97,9 @@ namespace TerribleTransit.Passengers
         readonly DeterministicRng _rng;
         float _quiet, _draw = -1f;
         public IReadOnlyList<Incident> Open => _open;
+        /// <summary>Stretches every patience: somebody alone on board has to leave the wheel to answer.</summary>
+        public float PatienceScale { get; set; } = 1f;
+        public float SecondsLeft(in Incident i) => i.Overdue ? 0f : Math.Max(0f, IncidentRules.For(i.Kind).Patience * PatienceScale - i.Age);
 
         public IncidentBoard(ulong seed) => _rng = new DeterministicRng(seed);
 
@@ -138,7 +140,7 @@ namespace TerribleTransit.Passengers
             for (int i = 0; i < _open.Count; i++)
             {
                 var it = _open[i]; it.Age += dt;
-                if (!it.Overdue && it.Age >= IncidentRules.For(it.Kind).Patience)
+                if (!it.Overdue && it.Age >= IncidentRules.For(it.Kind).Patience * PatienceScale)
                 {
                     it.Overdue = true;
                     news.Add(new IncidentNews(it, IncidentOutcome.Ignored, default, IncidentRules.For(it.Kind).Fine));

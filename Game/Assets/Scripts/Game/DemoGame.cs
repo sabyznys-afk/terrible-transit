@@ -542,6 +542,7 @@ namespace TerribleTransit.Game
             TickPlanner();
             TrackStations(Time.fixedDeltaTime);
             TickShiftSystems(Time.fixedDeltaTime, speed, b);
+            StepIncidents(Time.fixedDeltaTime);
             StepCrew(Time.fixedDeltaTime, speed);
             if (Run != null) StepLevel(Time.fixedDeltaTime);
             else if (Shift.Finished && ShiftStars == 0) BookShift();
@@ -552,7 +553,7 @@ namespace TerribleTransit.Game
         public ShiftStats Stats() => Shift.Night != null ? NightRules.Stats(Shift) : new ShiftStats
         {
             Stops = Shift.StopCount, Missed = Shift.Missed, Delivered = Shift.Delivered, LeftAngry = Shift.LeftAngry + Shift.Aboard,
-            Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled + Shift.RestoredMistakes
+            Mistakes = Shift.DisputesLost + Shift.Roof.Lost + Shift.Supervisor.Overruled + Shift.RestoredMistakes + Shift.IncidentsIgnored
         };
 
         int _partServed, _partKept, _partCare, _partQuality;
@@ -977,6 +978,7 @@ namespace TerribleTransit.Game
         /// <summary>What the manned station's button did, or null when the player has no button.</summary>
         public Result? StationActionFor(PlayerId player)
         {
+            if (AttendIncident(player)) return Result.Ok;      // somebody in trouble within reach comes first
             var station = ActionStationOf(player);
             if (station == StationId.DoorOperator) return Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
             if (station == StationId.Conductor) return Shift.ConductorAction();

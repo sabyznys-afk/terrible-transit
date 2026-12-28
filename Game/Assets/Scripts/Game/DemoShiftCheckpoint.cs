@@ -20,7 +20,7 @@ namespace TerribleTransit.Game
             c.StopDone = (bool[])_done.Clone();
             c.VipsDelivered = VipsDelivered; c.VipId = VipId;
             c.Delivered = Delivered; c.LeftAngry = LeftAngry; c.Missed = Missed; c.Fares = Fares; c.DisputesLost = DisputesLost;
-            c.Mistakes = RestoredMistakes + Roof.Lost + Supervisor.Overruled;
+            c.Mistakes = RestoredMistakes + Roof.Lost + Supervisor.Overruled + IncidentsIgnored;
             c.Heat = Mechanic.Heat; c.Fuel = Mechanic.Fuel; c.Tyres = Mechanic.TyreHealth; c.FuseBlown = Mechanic.FuseBlown;
             for (int i = 0; i < BusDamage.SystemCount; i++) c.Wear[i] = Damage.Wear((BusSystem)i);
             var owing = new HashSet<int>(); foreach (var ticket in Conductor.Queue) owing.Add(ticket.PassengerId);

@@ -95,6 +95,8 @@ namespace TerribleTransit.Game
         public bool RefusingPassengers;
         /// <summary>How often a passenger has stood in the closing door on this shift or leg.</summary>
         public int RefusalJams { get; private set; }
+        /// <summary>Trouble on board that nobody dealt with: counted with the mistakes.</summary>
+        public int IncidentsIgnored { get; internal set; }
         readonly DoorRefusal _refusal = new DoorRefusal();
         public ConductorLogic Conductor { get; } = new ConductorLogic();
         public int StopCount => _stops.Length;

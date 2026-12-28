@@ -20,7 +20,7 @@ namespace TerribleTransit.Game
         public static ShiftStats Stats(DemoShift shift)
         {
             float routes = Math.Max(1f, shift.Calls / (float)shift.StopCount);
-            int mistakes = shift.DisputesLost + shift.Roof.Lost + shift.Supervisor.Overruled + shift.RestoredMistakes;
+            int mistakes = shift.DisputesLost + shift.Roof.Lost + shift.Supervisor.Overruled + shift.RestoredMistakes + shift.IncidentsIgnored;
             return new ShiftStats
             {
                 Stops = shift.Calls, Missed = 0, Delivered = shift.Delivered, LeftAngry = shift.LeftAngry,

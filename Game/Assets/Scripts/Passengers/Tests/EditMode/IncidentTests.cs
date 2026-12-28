@@ -54,6 +54,16 @@ namespace TerribleTransit.Passengers.Tests
             Assert.IsTrue(b.Open[0].Overdue);
         }
 
+        [Test] public void Somebody_Alone_Gets_Longer()
+        {
+            var b = Board(); b.PatienceScale = 2f; b.Start(IncidentKind.Smoking, 1);
+            float patience = IncidentRules.For(IncidentKind.Smoking).Patience;
+            Assert.IsEmpty(Run(b, patience * 1.5f));
+            Assert.AreEqual(patience * 0.5f, b.SecondsLeft(b.Open[0]), 0.6f);
+            Assert.AreEqual(IncidentOutcome.Ignored, Run(b, patience).Single().Outcome);
+            Assert.AreEqual(0f, b.SecondsLeft(b.Open[0]));
+        }
+
         [Test] public void Somebody_Who_Leaves_Takes_Their_Incident_With_Them()
         {
             var b = Board(); b.Start(IncidentKind.LoudTalker, 4);

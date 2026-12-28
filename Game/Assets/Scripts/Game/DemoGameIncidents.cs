@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using TerribleTransit.Contracts;
+using TerribleTransit.Crew;
+using TerribleTransit.Passengers;
+using UnityEngine;
+
+namespace TerribleTransit.Game
+{
+    /// <summary>
+    /// The trouble on board (<see cref="IncidentBoard"/>) in the running game. A crew member on foot walks up, presses the action button
+    /// and stays until it is done. Offline only for now: clients cannot see incidents yet, so a session does not start any.
+    /// All numbers here are PROVISIONAL, not tuned by anybody playing.
+    /// </summary>
+    public sealed partial class DemoGame
+    {
+        /// <summary>How close a crew member has to stand (m, on the cabin floor).</summary>
+        public const float IncidentReach = 1.4f;
+        const float SoloPatience = 2f, SettledRelief = 0.05f, NightHazard = 0.5f;
+
+        /// <summary>Tests (and nothing else) say how rough the shift is; null: the level's own hazard in a played game, none otherwise.</summary>
+        public float? IncidentHazard { get; set; }
+        /// <summary>Where a passenger is on the cabin floor (bus-local). Default: where the crowd draws them.</summary>
+        public Func<int, (bool ok, float x, float z)> PassengerPlace { get; set; }
+        public IncidentBoard IncidentBoard { get; private set; }
+        /// <summary>What is wrong right now, for the HUD. Empty when nothing is.</summary>
+        public IReadOnlyList<IncidentLine> Incidents => _incidentLines;
+        public int IncidentsSettled { get; private set; }
+
+        readonly List<IncidentLine> _incidentLines = new List<IncidentLine>();
+        readonly List<IncidentNews> _incidentNews = new List<IncidentNews>();
+        readonly List<IncidentCandidate> _incidentCandidates = new List<IncidentCandidate>();
+        readonly Dictionary<PlayerId, int> _attending = new Dictionary<PlayerId, int>();
+        readonly List<PlayerId> _doneAttending = new List<PlayerId>();
+        DemoShift _incidentShift;
+
+        float Hazard => IncidentHazard ?? (!KeepProgress ? 0f : Run != null ? Run.Rules.Spec.HazardIntensity : Shift.Night != null ? NightHazard : 0f);
+
+        public static string IncidentNameKey(IncidentKind kind) => "incident.name." + Word(kind);
+        public static string IncidentActionKey(IncidentKind kind) => "incident.do." + Word(kind);
+        static string Word(IncidentKind kind)
+        {
+            switch (kind)
+            {
+                case IncidentKind.LoudTalker: return "loud_talker";
+                case IncidentKind.Dozing: return "dozing";
+                case IncidentKind.Sick: return "sick";
+                case IncidentKind.Argument: return "argument";
+                case IncidentKind.TooMuch: return "too_much";
+                case IncidentKind.Smoking: return "smoking";
+                case IncidentKind.AisleBlock: return "aisle_block";
+                default: return "needs_help";
+            }
+        }
+
+        void StepIncidents(float dt)
+        {
+            if (Shift == null || Link != null) return;
+            if (!ReferenceEquals(_incidentShift, Shift))
+            {
+                _incidentShift = Shift; IncidentBoard = new IncidentBoard(unchecked((ulong)ShiftSeed));
+                _attending.Clear(); _incidentLines.Clear(); IncidentsSettled = 0;
+            }
+            IncidentBoard.PatienceScale = Roster != null && Roster.Players().Count > 1 ? 1f : SoloPatience;
+            _incidentNews.Clear();
+
+            for (int i = IncidentBoard.Open.Count - 1; i >= 0; i--)
+                if (!Riding(IncidentBoard.Open[i].PassengerId)) IncidentBoard.Gone(IncidentBoard.Open[i].PassengerId, _incidentNews);
+
+            float hazard = Hazard;
+            if (hazard > 0f)
+            {
+                _incidentCandidates.Clear();
+                var agents = Shift.Sim.Agents;
+                for (int i = 0; i < agents.Count; i++)
+                {
+                    var a = agents[i];
+                    if (a.State != PassengerState.Alighted && a.State != PassengerState.Boarding) _incidentCandidates.Add(new IncidentCandidate(a.Id, a.ArchetypeId, a.HoldsSeat));
+                }
+                if (IncidentBoard.Plan(dt, hazard, _incidentCandidates) is Incident started)
+                    Notify(string.Format(_loc.T("incident.started"), _loc.T(IncidentNameKey(started.Kind))));
+            }
+
+            _doneAttending.Clear();
+            foreach (var pair in _attending)
+            {
+                if (CanAttend(pair.Key, pair.Value)) IncidentBoard.Work(pair.Value, ActionStationOf(pair.Key) ?? StationId.Driver, dt, _incidentNews);   // Driver: nobody's speciality
+                else _doneAttending.Add(pair.Key);
+            }
+            foreach (var p in _doneAttending) _attending.Remove(p);
+
+            IncidentBoard.Step(dt, _incidentNews);
+            for (int i = 0; i < _incidentNews.Count; i++) Answer(_incidentNews[i]);
+
+            _incidentLines.Clear();
+            var open = IncidentBoard.Open;
+            for (int i = 0; i < open.Count; i++)
+                _incidentLines.Add(new IncidentLine(IncidentNameKey(open[i].Kind), IncidentActionKey(open[i].Kind),
+                    IncidentBoard.SecondsLeft(open[i]), IncidentRules.For(open[i].Kind).Best, open[i].Overdue));
+        }
+
+        void Answer(in IncidentNews news)
+        {
+            if (news.Outcome == IncidentOutcome.Left) return;
+            var rule = IncidentRules.For(news.Kind);
+            bool settled = news.Outcome == IncidentOutcome.Settled;
+            var agents = Shift.Sim.Agents;
+            if (settled)
+            {
+                IncidentsSettled++;
+                for (int i = 0; i < agents.Count; i++) Shift.Sim.AdjustMood(agents[i].Id, SettledRelief);
+            }
+            else
+            {
+                Shift.IncidentsIgnored++;
+                if (rule.SelfOnly) Shift.Sim.Upset(news.PassengerId, rule.IgnoredMoodHit);
+                else for (int i = 0; i < agents.Count; i++) if (agents[i].Id != news.PassengerId) Shift.Sim.Upset(agents[i].Id, rule.IgnoredMoodHit);
+            }
+            Notify(string.Format(_loc.T(settled ? "incident.settled" : "incident.ignored"), _loc.T(IncidentNameKey(news.Kind))));
+        }
+
+        bool Riding(int passengerId)
+        {
+            var agents = Shift.Sim.Agents;
+            for (int i = 0; i < agents.Count; i++) if (agents[i].Id == passengerId) return agents[i].State != PassengerState.Alighted;
+            return false;
+        }
+
+        (bool ok, float x, float z) WherePassenger(int id)
+        {
+            if (PassengerPlace != null) return PassengerPlace(id);
+            var r = Crowd?.Of(id);
+            if (r == null || !r.Aboard || r.Leaving || r.Root == null) return (false, 0f, 0f);
+            var p = r.Root.localPosition;
+            return (true, p.x, p.z);
+        }
+
+        // on foot in the cabin, not at the wheel, and close enough
+        bool CanAttend(PlayerId player, int passengerId) => Distance(player, passengerId) <= IncidentReach;
+
+        float Distance(PlayerId player, int passengerId)
+        {
+            if (StationOf(player) == StationId.Driver || Roster == null || !Roster.TryGet(player, out var body) || body.Level != CrewLevel.Cabin) return float.MaxValue;
+            var at = WherePassenger(passengerId);
+            if (!at.ok) return float.MaxValue;
+            float dx = at.x - body.X, dz = at.z - body.Z;
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// <summary>The action button next to somebody in trouble: go on dealing with them while in reach. False: nobody is.</summary>
+        bool AttendIncident(PlayerId player)
+        {
+            if (IncidentBoard == null || IncidentBoard.Open.Count == 0) return false;
+            int? who = null; float nearest = IncidentReach;
+            foreach (var i in IncidentBoard.Open)
+            {
+                float d = Distance(player, i.PassengerId);
+                if (d <= nearest) { nearest = d; who = i.PassengerId; }
+            }
+            if (who == null) return false;
+            _attending[player] = who.Value;
+            if (player == Me) Notify(_loc.T("incident.attending"));
+            return true;
+        }
+    }
+}
