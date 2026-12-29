@@ -138,9 +138,10 @@ namespace TerribleTransit.Game
             var entries = new Dictionary<string, CatalogEntry>(StringComparer.Ordinal);
             foreach (var e in LoadCatalog().Entries) entries[e.Name] = e;
 
-            var ground = new MeshData(); var water = new MeshData();
+            var ground = new MeshData(); var water = new MeshData(); var horizon = new MeshData();
             CityGround.Terrain(ground, water, Plan.Masterplan);
-            CityGround.Mountains(ground, water, Plan.Masterplan);
+            CityGround.Mountains(horizon, water, Plan.Masterplan, ground);
+            CommitHorizon(horizon);
             Parks.Ground(ground, water, Plan);
             Industry.Ground(ground, Plan);
             CityGen.Hubs.Ground(ground, Plan);
@@ -362,6 +363,47 @@ namespace TerribleTransit.Game
             renderer.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             return go;
         }
+
+        /// <summary>
+        /// The distant hills and mountains, smooth: welded, with blended normals and colours (<see cref="LandSmoothing"/>).
+        /// The Toybox shader takes their colour from the vertices (family 17) instead of the palette.
+        /// </summary>
+        void CommitHorizon(MeshData land)
+        {
+            if (land.VertexCount == 0) return;
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            var middle = new Vector2((float)(Plan.Masterplan.MinX + Plan.Masterplan.MaxX) * 0.5f, (float)(Plan.Masterplan.MinZ + Plan.Masterplan.MaxZ) * 0.5f);
+            var smooth = LandSmoothing.Of(land, index =>
+            {
+                var c = _palette.GetPixel(index, 0);
+                if (linear) c = c.linear;
+                return (c.r, c.g, c.b);
+            }, 2, (x, z) => (new Vector2(x, z) - middle).sqrMagnitude > 1900f * 1900f);
+            int n = smooth.VertexCount;
+            var positions = new Vector3[n]; var normals = new Vector3[n]; var colours = new Color[n]; var family = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                positions[i] = new Vector3(smooth.Positions[i * 3], smooth.Positions[i * 3 + 1], smooth.Positions[i * 3 + 2]);
+                normals[i] = new Vector3(smooth.Normals[i * 3], smooth.Normals[i * 3 + 1], smooth.Normals[i * 3 + 2]);
+                colours[i] = new Color(smooth.Colours[i * 3], smooth.Colours[i * 3 + 1], smooth.Colours[i * 3 + 2], 1f);
+                family[i] = new Vector2(HorizonFamily, smooth.Green[i]);
+            }
+            var mesh = new Mesh { name = "Horizon", indexFormat = n > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            mesh.vertices = positions; mesh.normals = normals; mesh.colors = colours; mesh.uv = new Vector2[n]; mesh.uv2 = family;
+            mesh.SetTriangles(smooth.Triangles, 0);
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(true);
+            var go = new GameObject("Horizon", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(transform, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            _meshes.Add(mesh);
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = _material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>The Toybox surface family of the smooth distant land.</summary>
+        const int HorizonFamily = 17;
 
         // ------------------------------------------------------------ level of detail
 

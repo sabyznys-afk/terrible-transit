@@ -62,6 +62,7 @@ Shader "TerribleTransit/Toybox"
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 float2 surface : TEXCOORD1;
+                half4 colour : COLOR;           // only the smooth distant land (family 17) is coloured by its vertices
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             struct Varyings
@@ -77,6 +78,8 @@ Shader "TerribleTransit/Toybox"
                 nointerpolation float3 anchor : TEXCOORD6;
                 // 0..1, one value per building: which plaster finish and tone its walls have
                 nointerpolation float finish : TEXCOORD7;
+                // xyz: the distant land's vertex colour, w: how much of it is grass or wood
+                half4 land : TEXCOORD8;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -94,6 +97,7 @@ Shader "TerribleTransit/Toybox"
                 // a water material (16) is water whatever its mesh says
                 o.family = _Family > 15.5 ? _Family : (input.surface.x > 0.5 ? round(input.surface.x) : _Family);
                 o.anchor = input.positionOS.xyz;
+                o.land = half4(input.colour.rgb, input.surface.y);
                 // A generated building carries its value in TEXCOORD1.y (CityWorld); a placed model has 0 there and takes
                 // one from where it stands.
                 float2 origin = float2(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m23);
@@ -254,6 +258,15 @@ Shader "TerribleTransit/Toybox"
                     s.albedo *= 0.86 + 0.28 * blot;
                     s.albedo *= lerp(half3(1, 1, 1), half3(1.14, 1.03, 0.78), saturate(dry * 2.0 - 1.0));
                 }
+                else if (family == 17)
+                {
+                    // Distant hills and mountains: the colour arrives blended across the mesh. Only broad, soft variation
+                    // here (finish carries how green the place is).
+                    s.smoothness = 0.04; s.porosity = 0.8; s.wrap = 0.18;
+                    float broad = TT_FilteredNoise(positionWS.xz * 0.019 + 31.7);
+                    float near2 = TT_FilteredNoise(positionWS.xz * 0.06);
+                    s.albedo *= 1.0 + finish * (0.16 * (broad - 0.5) + 0.12 * (near2 - 0.5));
+                }
                 else if (family == 13) { s.smoothness = 0.28; s.porosity = 0.05; s.wrap = 0.22; }
                 else if (family == 14) { s.smoothness = 0.38; s.porosity = 0.2; s.albedo *= 0.9 + 0.2 * TT_FilteredNoise(float2((positionOS.x + positionOS.z) * 55.0, positionOS.y * 8.0)); }
                 else if (family == 15)
@@ -343,7 +356,8 @@ Shader "TerribleTransit/Toybox"
                 if (family == 16) return Water(i);
                 float3 n = normalize(i.normalWS);
                 half4 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
-                Surf s = Surface(family, base.rgb, i.positionWS, i.positionOS, n, i.finish);
+                bool horizon = family == 17;
+                Surf s = Surface(family, horizon ? i.land.rgb : base.rgb, i.positionWS, i.positionOS, n, horizon ? i.land.a : i.finish);
                 s.smoothness = saturate(s.smoothness + _Smoothness);
                 float3 viewDir = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float dist = length(_WorldSpaceCameraPos - i.positionWS);
@@ -389,7 +403,7 @@ Shader "TerribleTransit/Toybox"
 
                 // moonlight must not flare off flat roofs
                 s.smoothness = min(s.smoothness, lerp(1.0, family == 15 || wet > 0.5 ? 0.8 : 0.35, _TT_Night));
-                if (family == 12) s.albedo *= 1.0 - 0.3 * _TT_Night;    // lawns and hills stay behind the lit town
+                if (family == 12 || family == 17) s.albedo *= 1.0 - 0.3 * _TT_Night;    // lawns and hills stay behind the lit town
 
                 InputData input = (InputData)0;
                 input.positionWS = i.positionWS;

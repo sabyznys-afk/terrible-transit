@@ -110,6 +110,10 @@ void TT_Air(float3 positionWS, out float amount, out float3 air)
     float thickness = TT_AirThickness(_WorldSpaceCameraPos.y, positionWS.y);
     amount = _TT_AirFar.a * (1.0 - exp(-_TT_AirNear.a * max(dist - _TT_AirParams.y, 0.0) * thickness));
     air = lerp(_TT_AirNear.rgb, _TT_AirFar.rgb, saturate(dist / 2500.0)) + TT_SunScatter(ray / max(dist, 1e-3));
+    // Aerial perspective: past the town, the ranges step back toward the colour of the sky's horizon, so each ridge
+    // is paler than the one before it and the last one melts into the sky.
+    float remote = smoothstep(1500.0, 4500.0, dist) * 0.38;
+    amount += remote * (1.0 - amount);
 }
 
 // Haze with a depth gradient; falls back to Unity's fog where no weather is set. Orthographic map views stay clear.

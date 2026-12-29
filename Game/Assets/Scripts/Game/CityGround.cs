@@ -27,8 +27,8 @@ namespace TerribleTransit.Game
 
         // ---- the landscape around the city. Its shape lives in CityGen.Landscape, which the forest shares.
 
-        const double HorizonReach = 2100, HorizonStep = 90;
-        const int HorizonRows = 44;
+        const double HorizonReach = 2100, HorizonStep = 45, HorizonOverlap = 90;
+        const int HorizonRows = 88;
 
         /// <summary>Flat inside the city; wooded hills rise beyond its edges, then two rings of mountains.</summary>
         public static float Height(Masterplan plan, double x, double z) => Landscape.Height(LandBounds.Of(plan), x, z);
@@ -46,10 +46,13 @@ namespace TerribleTransit.Game
         /// <summary>
         /// The horizon beyond <see cref="Terrain"/>: hills and two mountain rings out to about 4 km from the city's middle,
         /// the river running on between them. Adds to the given meshes (the terrain's own will do). The camera's far plane
-        /// has to reach about 6 km to show it from either end of the city.
+        /// has to reach about 6 km to show it from either end of the city. The land is meant to be drawn smooth
+        /// (<see cref="LandSmoothing"/>); the clumps of wood on it go to <paramref name="woods"/>, which keeps their facets
+        /// (the land's own mesh when null).
         /// </summary>
-        public static void Mountains(MeshData land, MeshData water, Masterplan plan)
+        public static void Mountains(MeshData land, MeshData water, Masterplan plan, MeshData woods = null)
         {
+            woods = woods ?? land;
             var bounds = LandBounds.Of(plan);
             double half = plan.RiverHalfWidth + 2;
             // The rectangle Terrain() covers; this mesh reaches a cell under it, a little lower, so no gap can open.
@@ -62,7 +65,7 @@ namespace TerribleTransit.Game
             for (int i = 0; i <= side0; i++) xs.Add(inX1 + i * HorizonStep);
 
             bool Under(double x, double z) => x > inX0 + 1 && x < inX1 - 1 && z > inZ0 + 1 && z < inZ1 - 1;
-            bool Deep(P3 p) => p.X > inX0 + HorizonStep && p.X < inX1 - HorizonStep && p.Z > inZ0 + HorizonStep && p.Z < inZ1 - HorizonStep;
+            bool Deep(P3 p) => p.X > inX0 + HorizonOverlap && p.X < inX1 - HorizonOverlap && p.Z > inZ0 + HorizonOverlap && p.Z < inZ1 - HorizonOverlap;
             P3 V(double x, double z) => new P3((float)x, Height(plan, x, z) - (Under(x, z) ? 3f : 0.04f), (float)z);
             var around = bounds;
             bool Beyond(P3 p) => Landscape.RingDistance(around, p.X, p.Z, out _, out _) > 4100;
@@ -83,8 +86,8 @@ namespace TerribleTransit.Game
                         if (Beyond(p00) && Beyond(p01) && Beyond(p10) && Beyond(p11)) continue;
                         Land(land, bounds, p00, p01, p11);
                         Land(land, bounds, p00, p11, p10);
-                        Countryside.FarWoods(land, bounds, p00, p01, p11, true);
-                        Countryside.FarWoods(land, bounds, p00, p11, p10, true);
+                        Countryside.FarWoods(woods, bounds, p00, p01, p11, true);
+                        Countryside.FarWoods(woods, bounds, p00, p11, p10, true);
                     }
                 }
                 if (!outsideX) continue;
