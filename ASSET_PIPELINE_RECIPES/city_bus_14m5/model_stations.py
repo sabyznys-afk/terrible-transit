@@ -6,7 +6,8 @@ from mathutils.geometry import tessellate_polygon
 
 import kit
 from kit import RX, RY, RZ, State, T, circle, lettering, rounded_rect
-from layout import CEIL, D, FLOOR, IN_W, SOLIDS, STATIONS, V
+from layout import CEIL, D, FINISH, FLOOR, IN_W, SOLIDS, STATIONS, V
+import model_city
 
 ROLE = {name: "role_" + name for name in kit.ROLE_COLOURS}
 
@@ -50,6 +51,9 @@ def mech_face():
 
 # ------------------------------------------------------------------ 1 driver
 def driver(parts):
+    if FINISH:
+        model_city.cab(parts)
+        return partition(parts)
     dash = parts["dashboard"]
     dd, dk = SOLIDS["dashboard_driver"], SOLIDS["dashboard_kerb"]
     x0, x1 = dd["x"] - dd["w"] / 2, dd["x"] + dd["w"] / 2
@@ -185,8 +189,11 @@ def driver(parts):
     wheel.lathe([(0, 0.026), (0.062, 0.028), (0.054, 0.052), (0, 0.060)], (0, 0, 0), "amber", sides=14, rot=tilt)
 
     driver_seat(parts["driver_seat"])
+    partition(parts)
 
-    # the partition behind the driver
+
+def partition(parts):
+    """The screen behind the driver."""
     part = parts["driver_partition"]
     pv = SOLIDS["driver_partition"]
     px0, px1, pz, ph = pv["x"] - pv["w"] / 2, pv["x"] + pv["w"] / 2, pv["z"], top("driver_partition")
@@ -204,6 +211,8 @@ def driver(parts):
         part.cyl(0.018, 0.05, (pv["x"] + sx, 1.54, pz), "metal", sides=8)
     part.cyl(0.021, 1.78, (px1, 1.27, pz), "yellow", sides=10)
     part.cyl(0.045, 0.016, (px1, FLOOR + 0.008, pz), "metal", sides=10)
+    if FINISH and State.lod == 0:
+        model_city.partition_kit(part, pz)
 
 
 def driver_seat(part):

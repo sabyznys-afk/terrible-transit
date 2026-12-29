@@ -69,6 +69,16 @@ VIEWS = {
     "door_close": ((4.6, 1.8, 8.4), (1.2, 1.4, 6.0), 38, (), (1200, 900)),
     "windscreen": ((0.9, 1.9, 11.0), (0.0, 1.8, 7.2), 24, (), (1600, 1000)),
     "windscreen_corner": ((2.2, 2.5, 8.9), (0.95, 2.2, 7.15), 26, (), (1200, 900)),
+    # review views (F12): the sides, the roof from two ends, the aisle, the cab, the ceiling
+    "side": ((18.0, 2.0, 0.0), (0.0, 1.7, 0.0), 27, (), (1600, 800)),
+    "side_left": ((-18.0, 2.0, 0.0), (0.0, 1.7, 0.0), 27, (), (1600, 800)),
+    "roof_front": ((5.5, 8.0, 10.0), (0.0, 2.9, 0.8), 45, (), (1600, 900)),
+    "roof_rear": ((-5.5, 8.0, -11.0), (0.0, 2.9, -2.0), 45, (), (1600, 900)),
+    "aisle_back": ((0.0, 2.0, 3.4), (0.0, 1.35, -2.0), 68, (), (1600, 900)),
+    "aisle_forward": ((0.0, 2.0, -3.9), (0.0, 1.45, 1.0), 68, (), (1600, 900)),
+    "driver_dash": ((-0.68, 1.62, 5.90), (-0.50, 0.90, 6.85), 72, (), (1600, 900)),
+    "ceiling_view": ((0.0, 1.75, 2.3), (0.0, 2.75, -0.6), 72, (), (1600, 900)),
+    "front_door_inside": ((-0.35, 2.05, 4.7), (1.2, 1.45, 6.4), 66, (), (1400, 900)),
 }
 
 
@@ -192,6 +202,7 @@ def main(fbx, palette, out_dir, *names):
             mine = 1 if obj.name.endswith("_LOD1") else 2 if obj.name.endswith("_LOD2") else 0
             gone = base.startswith(hidden) and not (hidden and base in KEPT)
             gone = gone or (level == 2 and base.startswith(verify.INTERIOR))
+            gone = gone or base.startswith("damage_")      # the game shows these only when the bus is hurt
             obj.hide_render = obj.name.startswith("UCX_") or mine != level or gone
         if target is None:                       # a plate proof: from the eye, turned to the plate and a little toward the control
             station = name[len("plate_"):]

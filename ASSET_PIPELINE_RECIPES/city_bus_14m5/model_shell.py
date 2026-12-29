@@ -6,7 +6,7 @@ from mathutils.geometry import delaunay_2d_cdt
 
 import kit
 from kit import State, T, rounded_rect
-from layout import (ARCH_R, AXLES, BELLY, CEIL, D, FLOOR, HALF_L, HALF_W, HATCH, IN_L, IN_W, LIFT, REAR_WINDOW, ROOF,
+from layout import (ARCH_R, AXLES, BELLY, CEIL, D, FINISH, FLOOR, HALF_L, HALF_W, HATCH, IN_L, IN_W, LIFT, REAR_WINDOW, ROOF,
                     V, WHEEL_R, WINDOW_Y, WINDOWS, WINDSCREEN)
 
 DOOR_TOP = FLOOR + D["doorHeight"]
@@ -446,25 +446,28 @@ def glazing(parts):
 
 
 def window_frames(parts):
+    import model_city                                        # late: model_city draws on this module
     band, lining = parts["body_window_band"], parts["interior_lining"]
+    side_seal = model_city.SIDE_SEAL if FINISH else [(0.045, -0.004, "metal"), (0.036, 0.030, "metal"), (0.008, 0.030, "rubber"), (0.002, -0.004, None)]
+    bar_colour = "rubber" if FINISH else "metal"
     for side in ("right", "left"):
         for z0, z1 in WINDOWS[side]:
-            surround(band, side, z0, z1, *WINDOW_Y, [(0.045, -0.004, "metal"), (0.036, 0.030, "metal"), (0.008, 0.030, "rubber"), (0.002, -0.004, None)], 0.09,
+            surround(band, side, z0, z1, *WINDOW_Y, side_seal, 0.07 if FINISH else 0.09,
                      steps=2)        # at every level: a one-step corner would cut inside the square corner of the hole
             if State.lod < 2:
                 if V.get("hopper", True):      # the bar of the hopper window: depth on a long row of panes
                     sx = 1 if side == "right" else -1
-                    band.box((0.034, 0.034, z1 - z0 - 0.01), (sx * (HALF_W - 0.026), 2.07, (z0 + z1) / 2), "metal", r=0)
+                    band.box((0.034, 0.034, z1 - z0 - 0.01), (sx * (HALF_W - 0.026), 2.07, (z0 + z1) / 2), bar_colour, r=0)
                     band.box((0.022, 0.034, 0.16), (sx * (HALF_W - 0.008), 2.035, (z0 + z1) / 2), "rubber", r=0)
                 frame(lining, INNER, side, z0, z1, *WINDOW_Y, "slate", 0.014, 0.0, grow=0.035, shrink=0.032, radius=0.14, inward=True)
     half, y0, y1 = WINDSCREEN
     # corner radius 0.12: the rounded loop still covers the square corners of the hole (0.12 * sqrt 2 < 0.12 + 0.058)
-    surround(band, "front", -half, half, y0, y1, [(0.058, -0.006, "metal"), (0.052, 0.024, "metal"), (0.038, 0.036, "metal"),
-                                                  (0.014, 0.036, "rubber"), (-0.004, 0.028, "rubber"), (-0.012, 0.010, "rubber"),
-                                                  (-0.012, -0.006, "rubber")], 0.12)
+    surround(band, "front", -half, half, y0, y1, model_city.SCREEN_SEAL if FINISH else
+             [(0.058, -0.006, "metal"), (0.052, 0.024, "metal"), (0.038, 0.036, "metal"), (0.014, 0.036, "rubber"),
+              (-0.004, 0.028, "rubber"), (-0.012, 0.010, "rubber"), (-0.012, -0.006, "rubber")], 0.12)
     half, y0, y1 = REAR_WINDOW
-    surround(band, "rear", -half, half, y0, y1, [(0.048, -0.004, "metal"), (0.040, 0.018, "metal"), (0.006, 0.018, "metal"),
-                                                 (0.002, 0.006, "rubber"), (0.002, -0.004, None)], 0.11)
+    surround(band, "rear", -half, half, y0, y1, model_city.REAR_SEAL if FINISH else
+             [(0.048, -0.004, "metal"), (0.040, 0.018, "metal"), (0.006, 0.018, "metal"), (0.002, 0.006, "rubber"), (0.002, -0.004, None)], 0.11)
     if State.lod < 2:
         frame(lining, INNER, "rear", -half, half, REAR_WINDOW[1], y1, "slate", 0.012, 0.006, grow=0.035, shrink=0.03, radius=0.15, inward=True)
 
@@ -481,6 +484,10 @@ def lining(parts):
         return 0.74 + 0.26 * min(1.0, max(0.0, (p.y - FLOOR) / 0.30))
 
     def paint(s, y):
+        if FINISH and 1.15 <= y:
+            (x, z), _ = INNER.point(s)
+            if z > IN_L - (0.62 if x < 0 else 0.34) and abs(x) > WINDSCREEN[0] - 0.06:     # the whole pillar beside the driver
+                return part, "slate", None
         if y < 0.50:
             return part, "slate_dark", shade
         if y < 1.09:
@@ -528,11 +535,15 @@ def lining(parts):
 
 
 def doors(parts):
+    import model_city
     x = HALF_W - 0.040
     top = DOOR_TOP
     for door in D["doors"]:
         half = door["width"] / 2
         for leaf, direction in (("a", 1), ("b", -1)):
+            if FINISH:
+                model_city.door_leaf(parts[f"door_{door['id']}_leaf_{leaf}"], door, leaf, direction)
+                continue
             name = f"door_{door['id']}_leaf_{leaf}"
             part = parts[name]
             zc = door["z"] + direction * half / 2
@@ -571,7 +582,9 @@ def doors(parts):
                     part.box((0.02, 0.045, 0.16), (x - 0.028, y, hinge - direction * 0.08), "metal_dark", r=0)
     # the drive above each door: housing, air cylinder, link rods and a status lamp
     band = parts["body_window_band"]
-    if State.lod < 2:
+    if State.lod < 2 and FINISH:
+        model_city.door_gear(band)
+    elif State.lod < 2:
         for door in D["doors"]:
             z, w = door["z"], door["width"]
             band.box((0.09, 0.11, w + 0.06), (IN_W - 0.047, DOOR_TOP + 0.085, z), "slate", r=0.028)

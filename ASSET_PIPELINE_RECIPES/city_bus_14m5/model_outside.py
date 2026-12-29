@@ -5,8 +5,9 @@ from mathutils import Matrix, Vector
 
 import kit
 from kit import RX, RY, RZ, State, T, circle, lettering, rounded_rect, text_width
-from layout import ARCH_R, AXLES, BELLY, D, FLOOR, HALF_L, HALF_W, HATCH, LIFT, ROOF, V, WHEEL_R
+from layout import ARCH_R, AXLES, BELLY, D, FINISH, FLOOR, HALF_L, HALF_W, HATCH, LIFT, ROOF, V, WHEEL_R
 from model_shell import OUTER, DOOR_TOP
+import model_city
 
 F, R = HALF_L, -HALF_L
 
@@ -507,7 +508,32 @@ def livery(parts):
                          solid=False, hint=lambda c, s=sx: (s, 0, 0))
 
 
+def door_tracks(parts):
+    for door in D["doors"]:
+        parts["body_window_band"].box((0.03, 0.065, door["width"] + 0.06), (HALF_W + 0.001, DOOR_TOP + 0.04, door["z"]), "rubber", r=0.01)
+        parts["body_lower"].box((0.03, 0.05, door["width"] + 0.02), (HALF_W - 0.006, FLOOR - 0.045, door["z"]), "metal_dark", r=0.008)
+
+
+def finished(parts):
+    """The city bus: the same street furniture in its finished form (model_city.py)."""
+    model_city.front(parts)
+    model_city.rear(parts)
+    plates(parts)
+    model_city.mirrors(parts)
+    wipers(parts)
+    model_city.arches(parts["wheel_arch_trims"])
+    model_city.side_sign(parts["body_upper"])
+    if State.lod < 2:
+        model_city.flanks(parts["body_lower"], parts["body_upper"])
+        model_city.roof_edge(parts["body_upper"])
+        door_tracks(parts)
+    model_city.wheels(parts)
+    model_city.roof(parts)
+
+
 def build(parts):
+    if FINISH:
+        return finished(parts)
     bumpers(parts)
     plates(parts)
     grilles(parts)

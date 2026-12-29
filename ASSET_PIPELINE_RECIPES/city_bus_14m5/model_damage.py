@@ -17,7 +17,7 @@ from mathutils import Vector
 
 import kit
 from kit import State
-from layout import AXLES, D, HALF_L, HALF_W, V, WINDOW_Y, WINDOWS, WINDSCREEN
+from layout import AXLES, D, FINISH, HALF_L, HALF_W, V, WINDOW_Y, WINDOWS, WINDSCREEN
 from model_shell import OUTER
 
 STATES = ("light", "heavy", "wrecked")
@@ -99,7 +99,12 @@ class Skin:
         if along.length < 1e-4:
             return
         side = n.cross(along).normalized() * (width / 2)
-        self._add([a - side, b - side, b + side, a + side], n, thickness, colour)
+        ring = [a - side, b - side, b + side, a + side]
+        if not FINISH:
+            return self._add(ring, n, thickness, colour)
+        # only the faces that are seen: the outer one, and on glass also the one seen from inside the cabin
+        for lift, facing in ((thickness, 1.0),) + (((0.0, -1.0),) if out < 0 else ()):
+            self.part.add([p + n * lift for p in ring], [[0, 1, 2, 3]], colour, solid=False, hint=lambda c, m=n * facing: tuple(m))
 
     def ridge(self, wall, c0, y0, c1, y1, width, height, out, colour):
         """A buckled seam: a low ridge along a line."""
@@ -231,6 +236,10 @@ def wrecked(part, rnd):
 def bumper(part, rear, droop, sag_from=0.25):
     """The bumper as bumpers() builds it, with the kerb-side end let down.  Nothing leaves the original's volume sideways."""
     from model_outside import sweep
+    if FINISH:
+        import model_city
+        model_city.bumper(part, rear)
+        return sag(part, rear, droop, sag_from)
     mid = OUTER.rear_mid if rear else 0.0
     n = 5 if State.lod == 0 else 3
     corner = OUTER.r * math.asin(min(1.0, (V["bumper_corner"] - OUTER.a) / OUTER.r))
@@ -238,9 +247,12 @@ def bumper(part, rear, droop, sag_from=0.25):
     values = [mid + o for o in offsets]
     section = [(-0.03, 0.31), (0.035, 0.30), (0.066, 0.35), (0.066, 0.60), (0.035, 0.655), (-0.03, 0.645)]
     sweep(part, values, section, "rubber")
-    first = len(part.verts)
     if State.lod == 0:
         sweep(part, values, [(0.060, 0.455), (0.074, 0.465), (0.074, 0.505), (0.060, 0.515)], "metal")
+    sag(part, rear, droop, sag_from)
+
+
+def sag(part, rear, droop, sag_from):
     reach = V["bumper_corner"]
     for v in part.verts:
         k = (abs(v.x) - sag_from) / max(0.01, reach - sag_from) if v.x * (1 if not rear else -1) > 0 else 0.0     # the kerb side (+x on the front, mirrored behind)
@@ -248,7 +260,6 @@ def bumper(part, rear, droop, sag_from=0.25):
         k = k * k * (3 - 2 * k)
         v.y -= droop * k
         v.z += (-1 if not rear else 1) * 0.35 * droop * k                                   # it swings in a little as it drops
-    del first
 
 
 def build(parts):

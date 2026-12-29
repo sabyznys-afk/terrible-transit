@@ -3,7 +3,8 @@ import math
 
 import kit
 from kit import RX, State, T, circle, rounded_rect
-from layout import (CEIL, D, FLOOR, HALF_W, HATCH, IN_L, IN_W, SOLIDS, V)
+from layout import (CEIL, D, FINISH, FLOOR, HALF_W, HATCH, IN_L, IN_W, SOLIDS, V)
+import model_city
 
 
 def breaks(lo, hi, step, extra=()):
@@ -39,7 +40,7 @@ def floor(parts):
             elif abs(xm) > 0.40:
                 colour = "metal_dark"
             elif any(abs(zm - j) < 0.014 for j in joints):
-                colour = "metal"
+                colour = "runner_dark" if FINISH else "metal"
             elif abs(xm) < 0.017 or 0.215 < abs(xm) < 0.245:
                 colour = "runner_dark"
             else:
@@ -167,11 +168,15 @@ def rails(parts):
         while z < z1 - 0.4:
             busy = any(abs(s["x"] - x) < 0.55 and abs(s["z"] - z) < 0.55 for s in D["stations"])
             busy = busy or any(abs(z - q) < 0.14 for q in posts)
-            if not busy:
+            if not busy and FINISH:
+                model_city.strap(part, x, y, z)
+            elif not busy:
                 part.box((0.062, 0.062, 0.05), (x, y, z), "rubber", r=0)
                 part.box((0.012, 0.13, 0.032), (x, y - 0.085, z), "slate_dark", r=0)
                 part.torus(0.056, 0.0135, (x, y - 0.20, z), "yellow", axis="x", sides=9, section=3)
             z += 1.15
+    if FINISH and State.lod == 0:
+        model_city.rail_details(part)
 
 
 def ceiling(parts):
@@ -219,6 +224,13 @@ def ceiling(parts):
 def build(parts, seat):
     floor(parts)
     housings(parts)
-    seat_prototype(seat)
+    (model_city.seat if FINISH else seat_prototype)(seat)
     rails(parts)
-    ceiling(parts)
+    if not FINISH:
+        return ceiling(parts)
+    model_city.ceiling(parts["ceiling_lights"])
+    model_city.saloon(parts["interior_lining"])
+    if State.lod < 2:
+        model_city.header(parts["interior_lining"])
+    if State.lod == 0:
+        model_city.floor_marks(parts["floor"])

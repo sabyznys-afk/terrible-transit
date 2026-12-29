@@ -195,3 +195,4 @@ WINDOW_Y = V.get("window_y", (1.25, 2.35))
 WINDSCREEN = V["windscreen"]
 REAR_WINDOW = V["rear_window"]
 ARCH_R = WHEEL_R + 0.07
+FINISH = V["asset"] == "TT_CityBus14"             # the finished-bus pass (model_city.py): the city bus only
