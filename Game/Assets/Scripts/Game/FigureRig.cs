@@ -26,7 +26,9 @@ namespace TerribleTransit.Game
         public Vector3? LeftGrip, RightGrip;
 
         Transform _head, _leftUpper, _leftLower, _leftHand, _rightUpper, _rightLower, _rightHand;
-        bool _found;
+        bool _found, _kept;
+        Animator _animator;
+        AnimatorCullingMode _culling;         // what the animator did before the arms were held
         Vector3 _leftRest, _rightRest;        // where the hands hang on their forearms before any stretch
 
         public Transform Head { get { Find(); return _head; } }
@@ -39,6 +41,7 @@ namespace TerribleTransit.Game
             var animator = GetComponent<Animator>();
             if (animator == null || !animator.isHuman) return;
             _found = true;
+            _animator = animator;
             _head = animator.GetBoneTransform(HumanBodyBones.Head);
             _leftUpper = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm); _rightUpper = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
             _leftLower = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm); _rightLower = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
@@ -53,6 +56,7 @@ namespace TerribleTransit.Game
             if (_head != null) _head.localScale = HeadHidden ? Vector3.zero : Vector3.one;
             bool gripping = LeftGrip.HasValue || RightGrip.HasValue;
             if (HeadHidden != _own || gripping != _gripping) Swap(HeadHidden, gripping);
+            KeepAnimated(gripping);
             if (_leftHand != null) _leftHand.localPosition = _leftRest;        // the clips may not write it, so undo the last stretch
             if (_rightHand != null) _rightHand.localPosition = _rightRest;
             if (LeftGrip.HasValue) Reach(_leftUpper, _leftLower, _leftHand, LeftGrip.Value);
@@ -60,6 +64,19 @@ namespace TerribleTransit.Game
         }
 
         void LateUpdate() => Apply();
+
+        // A culled animator writes its clip pose again when the figure comes back into view, which can be after the reach
+        // below: the hands then hang in the lap. The few figures that hold something are animated every frame instead.
+        void KeepAnimated(bool gripping)
+        {
+            if (_animator == null) return;
+            if (gripping && _animator.cullingMode != AnimatorCullingMode.AlwaysAnimate)
+            {
+                _culling = _animator.cullingMode; _kept = true;
+                _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            }
+            else if (!gripping && _kept) { _animator.cullingMode = _culling; _kept = false; }
+        }
 
         // ---- mesh variants of the same skin. "_own" (seen through its own eyes) lacks the triangles that hang on the upper body.
         // "_grip" (arms reaching for something) has no "pose_*" movement on the arms: those shapes are made for the sitting clip's

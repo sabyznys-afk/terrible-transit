@@ -109,6 +109,8 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsFalse(body.Tag.gameObject.activeSelf, "own number tag hidden");
             // the driver's hands hold the wheel
             Assert.IsTrue(body.Rig.LeftGrip.HasValue && body.Rig.RightGrip.HasValue, "the driver has grips");
+            // a culled animator can write its clip pose after the hands were put on the rim (they then hang in the lap)
+            Assert.AreEqual(AnimatorCullingMode.AlwaysAnimate, body.Figure.GetComponent<Animator>().cullingMode, "a gripping figure is animated every frame");
             Assert.Less(Vector3.Distance(body.Rig.LeftHand.position, body.Rig.LeftGrip.Value), 0.1f, "left hand at the rim");
             Assert.Less(Vector3.Distance(body.Rig.RightHand.position, body.Rig.RightGrip.Value), 0.1f, "right hand at the rim");
             // and the upper body is cut out of the own mesh, the arms and legs stay
