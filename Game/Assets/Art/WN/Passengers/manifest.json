@@ -4,38 +4,38 @@
  "files": [
   {
    "file": "brad.fbx",
-   "bytes": 732060,
-   "sha256": "047f019c4862032850cf1fc0ab9498601191ad90480c7e012204f7597b77f0bb"
+   "bytes": 728604,
+   "sha256": "55c29492ecce2720c95ba59b3ea33889b9cb3248fb8cef864878c6fd2e4094da"
   },
   {
    "file": "carl.fbx",
-   "bytes": 751596,
-   "sha256": "258a596346981cfdd5c3795e4b39207fd89259aa0921fa829feac75a956cd20d"
+   "bytes": 750332,
+   "sha256": "79ebbc2dc5aed0e2b036d11118fa7f0b540e865c919bdfb8630c2d65ca8effd7"
   },
   {
    "file": "chad.fbx",
-   "bytes": 729900,
-   "sha256": "3a98a56444cd8e1613138465c6667d2fc6b941961887715813be67ed210fb35f"
+   "bytes": 727036,
+   "sha256": "7849457e787c2fb80c12d031b420b82f760eff7366389812d24d942708e75e9d"
   },
   {
    "file": "gertrude.fbx",
-   "bytes": 832844,
-   "sha256": "98a6532212e1ac14e3a9a025c626d4ee642e47fcacd999d1f224cf4a17b34ab3"
+   "bytes": 828236,
+   "sha256": "5ab6993c237f27665e17091f6f350cd28cdecdf476013ef391d34291e723d023"
   },
   {
    "file": "ian.fbx",
-   "bytes": 630060,
-   "sha256": "65291830b9aee313de55cfd9d968deadd4f5715604e43b60b007f2c9d7469304"
+   "bytes": 633724,
+   "sha256": "97bf37e9ca69f575f69a7afd4aa072be547f72e5c412ff46fb8b307d2bc5b01e"
   },
   {
    "file": "karen.fbx",
-   "bytes": 715756,
-   "sha256": "b2ea9f1056b10d386f747f154a4ffd8ccc7396d140cbd959af2c6bf594b1d3e2"
+   "bytes": 710508,
+   "sha256": "ecd9d43832e890564eec60cb2aa56f1ef6ef16b4377ac3f6dd60bf9b7ae8c00e"
   },
   {
    "file": "passenger_anims.fbx",
-   "bytes": 2849004,
-   "sha256": "08371abb15e07e8985285c9eb2d636e239628717113e215b4c8bdeeb7f70e9fb"
+   "bytes": 2848940,
+   "sha256": "5a93231e5914be988e6d135273105ca01e04d6761021ceb9dd0b1c2b9a22d991"
   },
   {
    "file": "passenger_palette_a.png",
@@ -54,33 +54,33 @@
   },
   {
    "file": "ron.fbx",
-   "bytes": 629340,
-   "sha256": "f8fc7c286a46006ca8111142b4a5277de1f587595b4e14d4a1a3ec76a25af937"
+   "bytes": 629116,
+   "sha256": "d04649029915ea2d32e4ff497d68240de01af83adfac4906d45c3e0d9193dd09"
   },
   {
    "file": "sally.fbx",
-   "bytes": 705452,
-   "sha256": "d44c9b3258c977fd27803f41ff04d41256613f0ee922d71dbe901a99c35e07f2"
+   "bytes": 701196,
+   "sha256": "f5e79c0f1bc392254cc1dbe473a4ae4ea26f5f005496433771949744e8c574bb"
   },
   {
    "file": "sid.fbx",
-   "bytes": 631228,
-   "sha256": "4a38f3efbb4329bc6ffc479aed2a4f4e3486433d624332e78d51df9b94d15922"
+   "bytes": 626092,
+   "sha256": "eaec3cb6414ada4577925d7e355a1582380c8892d964c6768937224040ebeeea"
   },
   {
    "file": "stan.fbx",
-   "bytes": 715836,
-   "sha256": "d715c2fcb8f9db2542b1f95ba08da869136aa03bdeebdeca90a184d671a1baa1"
+   "bytes": 714540,
+   "sha256": "738052fcb31e7a8ecfebd00d3809a7c20582c7f4ab2466f3c248528ac5277440"
   },
   {
    "file": "tina.fbx",
-   "bytes": 716540,
-   "sha256": "865ff3c95bed555d1ea92d5c541311d4deacfcf7285f6c1a9a2ea3384de271cd"
+   "bytes": 717660,
+   "sha256": "47e842b1ba2f1cd845696d7a59c90ce4086bda04641770b057b4b931182f6214"
   },
   {
    "file": "zed.fbx",
-   "bytes": 700716,
-   "sha256": "c432f49333e3d91200e2f2de5bef272ad056b83a9965e60a2957da9189389567"
+   "bytes": 697308,
+   "sha256": "2662d95e7ff962cc75619070fcf4481bd53e1ee0726629e455cea88013e01830"
   }
  ],
  "units": "metres",
@@ -90,31 +90,31 @@
    "body_top_m": 1.76,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2362,
+    "body": 2328,
     "glasses": 136,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "face_calm": 160,
+    "face_angry": 166,
+    "face_asleep": 206,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 498,
     "hair_b": 426,
     "prop": 240,
-    "body_LOD1": 1044,
+    "body_LOD1": 1012,
     "glasses_LOD1": 102,
     "hair_a_LOD1": 166,
     "hair_b_LOD1": 166,
     "prop_LOD1": 66,
-    "body_LOD2": 458,
+    "body_LOD2": 438,
     "hair_a_LOD2": 40,
     "hair_b_LOD2": 40,
     "prop_LOD2": 54
    },
-   "triangles_shown": 3480,
+   "triangles_shown": 3454,
    "triangles_lod": [
-    3480,
-    1622,
-    552
+    3454,
+    1598,
+    532
    ],
    "shapes": [
     "pose_sit",
@@ -126,31 +126,31 @@
    "body_top_m": 1.55,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2424,
+    "body": 2334,
     "glasses": 248,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "face_calm": 164,
+    "face_angry": 166,
+    "face_asleep": 222,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 666,
     "hair_b": 744,
     "prop": 332,
-    "body_LOD1": 1119,
+    "body_LOD1": 1031,
     "glasses_LOD1": 150,
     "hair_a_LOD1": 272,
     "hair_b_LOD1": 266,
     "prop_LOD1": 152,
-    "body_LOD2": 492,
+    "body_LOD2": 454,
     "hair_a_LOD2": 64,
     "hair_b_LOD2": 108,
     "prop_LOD2": 90
    },
-   "triangles_shown": 3992,
+   "triangles_shown": 3910,
    "triangles_lod": [
-    3992,
-    1937,
-    690
+    3910,
+    1857,
+    652
    ],
    "shapes": [
     "pose_angry",
@@ -165,29 +165,29 @@
    "body_top_m": 1.93,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2586,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "body": 2516,
+    "face_calm": 158,
+    "face_angry": 166,
+    "face_asleep": 206,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 498,
     "hair_b": 584,
     "prop": 380,
-    "body_LOD1": 1132,
+    "body_LOD1": 1100,
     "hair_a_LOD1": 166,
     "hair_b_LOD1": 200,
     "prop_LOD1": 128,
-    "body_LOD2": 530,
+    "body_LOD2": 510,
     "hair_a_LOD2": 40,
     "hair_b_LOD2": 88,
     "prop_LOD2": 64
    },
-   "triangles_shown": 3794,
+   "triangles_shown": 3732,
    "triangles_lod": [
-    3794,
-    1704,
-    682
+    3732,
+    1680,
+    662
    ],
    "shapes": [
     "pose_sit",
@@ -199,29 +199,29 @@
    "body_top_m": 1.83,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2490,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "body": 2420,
+    "face_calm": 160,
+    "face_angry": 166,
+    "face_asleep": 206,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 434,
     "hair_b": 610,
     "prop": 240,
-    "body_LOD1": 1084,
+    "body_LOD1": 1052,
     "hair_a_LOD1": 224,
     "hair_b_LOD1": 246,
     "prop_LOD1": 66,
-    "body_LOD2": 522,
+    "body_LOD2": 502,
     "hair_a_LOD2": 110,
     "hair_b_LOD2": 88,
     "prop_LOD2": 54
    },
-   "triangles_shown": 3584,
+   "triangles_shown": 3522,
    "triangles_lod": [
-    3584,
-    1640,
-    686
+    3522,
+    1616,
+    666
    ],
    "shapes": [
     "pose_sit",
@@ -233,29 +233,29 @@
    "body_top_m": 1.68,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2526,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "body": 2498,
+    "face_calm": 158,
+    "face_angry": 166,
+    "face_asleep": 206,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 482,
     "hair_b": 352,
     "prop": 292,
-    "body_LOD1": 1148,
+    "body_LOD1": 1116,
     "hair_a_LOD1": 236,
     "hair_b_LOD1": 132,
     "prop_LOD1": 122,
-    "body_LOD2": 454,
+    "body_LOD2": 434,
     "hair_a_LOD2": 118,
     "hair_b_LOD2": 48,
     "prop_LOD2": 62
    },
-   "triangles_shown": 3544,
+   "triangles_shown": 3524,
    "triangles_lod": [
-    3544,
-    1750,
-    634
+    3524,
+    1726,
+    614
    ],
    "shapes": [
     "pose_sit",
@@ -267,29 +267,29 @@
    "body_top_m": 1.68,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2282,
-    "face_calm": 194,
-    "face_angry": 182,
-    "face_asleep": 260,
-    "face_delighted": 194,
-    "face_scared": 258,
-    "hair_a": 574,
+    "body": 2212,
+    "face_calm": 164,
+    "face_angry": 166,
+    "face_asleep": 222,
+    "face_delighted": 182,
+    "face_scared": 268,
+    "hair_a": 558,
     "hair_b": 420,
     "prop": 312,
-    "body_LOD1": 964,
+    "body_LOD1": 932,
     "hair_a_LOD1": 244,
     "hair_b_LOD1": 178,
     "prop_LOD1": 146,
-    "body_LOD2": 458,
+    "body_LOD2": 438,
     "hair_a_LOD2": 58,
     "hair_b_LOD2": 60,
     "prop_LOD2": 64
    },
-   "triangles_shown": 3428,
+   "triangles_shown": 3350,
    "triangles_lod": [
-    3428,
-    1614,
-    582
+    3350,
+    1590,
+    562
    ],
    "shapes": [
     "pose_sit",
@@ -301,29 +301,29 @@
    "body_top_m": 1.9,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2518,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "body": 2448,
+    "face_calm": 160,
+    "face_angry": 166,
+    "face_asleep": 206,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 540,
     "hair_b": 564,
     "prop": 180,
-    "body_LOD1": 1120,
+    "body_LOD1": 1088,
     "hair_a_LOD1": 224,
     "hair_b_LOD1": 224,
     "prop_LOD1": 108,
-    "body_LOD2": 490,
+    "body_LOD2": 470,
     "hair_a_LOD2": 40,
     "hair_b_LOD2": 40,
     "prop_LOD2": 78
    },
-   "triangles_shown": 3506,
+   "triangles_shown": 3444,
    "triangles_lod": [
-    3506,
-    1696,
-    608
+    3444,
+    1672,
+    588
    ],
    "shapes": [
     "pose_sit",
@@ -335,29 +335,29 @@
    "body_top_m": 1.7,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2776,
-    "face_calm": 194,
-    "face_angry": 182,
-    "face_asleep": 260,
-    "face_delighted": 194,
-    "face_scared": 258,
+    "body": 2682,
+    "face_calm": 166,
+    "face_angry": 166,
+    "face_asleep": 222,
+    "face_delighted": 182,
+    "face_scared": 268,
     "hair_a": 426,
     "hair_b": 450,
     "prop": 240,
-    "body_LOD1": 1132,
+    "body_LOD1": 1100,
     "hair_a_LOD1": 142,
     "hair_b_LOD1": 166,
     "prop_LOD1": 66,
-    "body_LOD2": 486,
+    "body_LOD2": 466,
     "hair_a_LOD2": 40,
     "hair_b_LOD2": 40,
     "prop_LOD2": 54
    },
-   "triangles_shown": 3726,
+   "triangles_shown": 3640,
    "triangles_lod": [
-    3726,
-    1624,
-    580
+    3640,
+    1600,
+    560
    ],
    "shapes": [
     "pose_sit",
@@ -369,26 +369,26 @@
    "body_top_m": 1.74,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2362,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "body": 2334,
+    "face_calm": 176,
+    "face_angry": 166,
+    "face_asleep": 222,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 708,
     "hair_b": 708,
-    "body_LOD1": 1008,
+    "body_LOD1": 976,
     "hair_a_LOD1": 242,
     "hair_b_LOD1": 242,
-    "body_LOD2": 506,
+    "body_LOD2": 486,
     "hair_a_LOD2": 112,
     "hair_b_LOD2": 112
    },
-   "triangles_shown": 3314,
+   "triangles_shown": 3294,
    "triangles_lod": [
-    3314,
-    1494,
-    618
+    3294,
+    1470,
+    598
    ],
    "shapes": [
     "pose_sit",
@@ -400,29 +400,29 @@
    "body_top_m": 1.54,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2402,
-    "face_calm": 194,
-    "face_angry": 182,
-    "face_asleep": 260,
-    "face_delighted": 194,
-    "face_scared": 258,
+    "body": 2418,
+    "face_calm": 182,
+    "face_angry": 166,
+    "face_asleep": 238,
+    "face_delighted": 182,
+    "face_scared": 268,
     "hair_a": 636,
     "hair_b": 636,
     "prop": 260,
-    "body_LOD1": 1048,
+    "body_LOD1": 1016,
     "hair_a_LOD1": 288,
     "hair_b_LOD1": 288,
     "prop_LOD1": 108,
-    "body_LOD2": 506,
+    "body_LOD2": 486,
     "hair_a_LOD2": 112,
     "hair_b_LOD2": 112,
     "prop_LOD2": 54
    },
-   "triangles_shown": 3558,
+   "triangles_shown": 3582,
    "triangles_lod": [
-    3558,
-    1704,
-    672
+    3582,
+    1680,
+    652
    ],
    "shapes": [
     "pose_sit",
@@ -434,26 +434,26 @@
    "body_top_m": 1.4,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2234,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "body": 2254,
+    "face_calm": 176,
+    "face_angry": 166,
+    "face_asleep": 222,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 1062,
     "hair_b": 990,
-    "body_LOD1": 928,
+    "body_LOD1": 932,
     "hair_a_LOD1": 330,
     "hair_b_LOD1": 310,
-    "body_LOD2": 458,
+    "body_LOD2": 438,
     "hair_a_LOD2": 184,
     "hair_b_LOD2": 168
    },
-   "triangles_shown": 3540,
+   "triangles_shown": 3568,
    "triangles_lod": [
-    3540,
-    1502,
-    642
+    3568,
+    1514,
+    622
    ],
    "shapes": [
     "pose_sit",
@@ -465,26 +465,26 @@
    "body_top_m": 1.86,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2418,
-    "face_calm": 178,
-    "face_angry": 182,
-    "face_asleep": 244,
-    "face_delighted": 178,
-    "face_scared": 242,
+    "body": 2324,
+    "face_calm": 158,
+    "face_angry": 166,
+    "face_asleep": 206,
+    "face_delighted": 166,
+    "face_scared": 252,
     "hair_a": 608,
     "hair_b": 608,
-    "body_LOD1": 1064,
+    "body_LOD1": 1032,
     "hair_a_LOD1": 260,
     "hair_b_LOD1": 260,
-    "body_LOD2": 502,
+    "body_LOD2": 482,
     "hair_a_LOD2": 144,
     "hair_b_LOD2": 144
    },
-   "triangles_shown": 3270,
+   "triangles_shown": 3184,
    "triangles_lod": [
-    3270,
-    1568,
-    646
+    3184,
+    1544,
+    626
    ],
    "shapes": [
     "pose_sit",

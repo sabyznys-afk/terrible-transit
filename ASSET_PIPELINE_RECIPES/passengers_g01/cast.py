@@ -50,14 +50,14 @@ def bow_tie(kit, T, spec, colour, knot, lod, size=1.0):
 
 def earrings(kit, c, head, colour, size=0.016, drop=-0.066):
     for k in (-1, 1):
-        x = head.rx * head.full(-0.3) * 1.03
+        x = head.halfwidth(-0.07) + 0.010
         kit.ellipsoid("body", head.c + Vector((k * x, 0.004, drop * head.f)), (size, size, size), 6, 4, colour, "Head")
 
 
 def hoops(kit, c, head, lod):
     if lod < 2:
         for k in (-1, 1):
-            x = head.rx * head.full(-0.35) * 1.06
+            x = head.halfwidth(-0.07) + 0.014
             kit.torus("body", head.c + Vector((k * x, -0.002, -0.084 * head.f)), (1, 0, 0), (0, 0, 1), 0.026, 0.030, 0.0065, 8 if lod == 0 else 5,
                       4 if lod == 0 else 3, c["brass"], "Head")
 
@@ -314,7 +314,8 @@ def sally_prop(kit, T, spec, c, j, head, lod):
 def sally_head(kit, c, head, lod):
     if lod == 0:          # night-shift eyes
         for k in (-1, 1):
-            stroke(kit, "body", head, g.curve(k * g.EYE_U - 0.028, k * g.EYE_U + 0.028, lambda s: -0.042 + 0.008 * s * s, 4), 0.007, c["eyebag"], 0.003, 0.002)
+            u, v = k * head.face["eye_u"], head.face["eye_v"]
+            stroke(kit, "body", head, g.curve(u - 0.020, u + 0.020, lambda s: v - 0.028 + 0.006 * s * s, 4), 0.0055, c["eyebag"], 0.0025, 0.0015)
 
 
 # ------------------------------------------------------------------ chad, the entitled one
@@ -433,6 +434,10 @@ def tina_clothes(kit, T, spec, c, j, lod):
     h, u = spec["h"], T.u
     p.collar(kit, T, spec, c, lod, c["white"], "band")
     p.band(kit, T, 0.462 * h, 0.480 * h, c["strap"], 0.010, (16, 10, 8)[lod])
+    if lod == 0:          # a sun printed on the T-shirt, and the hem
+        p.disc(kit, T, 0.0, 0.610 * h, 0.042 * u, c["straw"], 0.010, 10)
+        p.disc(kit, T, 0.0, 0.610 * h, 0.022 * u, c["mat"], 0.016, 8)
+        p.band(kit, T, 0.486 * h, 0.496 * h, c["trim"], 0.007, 16)
     if lod < 2:
         for k in (-1, 1):          # rucksack straps
             p.ribbon(kit, T, [(k * 0.085 * u, 0.560 * h), (k * 0.096 * u, 0.660 * h), (k * 0.090 * u, 0.745 * h)], 0.030 * u, c["strap"], lift=0.016)
@@ -446,7 +451,7 @@ def sun_hat(kit, c, group, head, lod):
         return [head.c + Vector((rx * math.sin(TAU * i / segs), 0.015 - ry * math.cos(TAU * i / segs), z)) for i in range(segs)]
 
     brim = head.rx * 2.55
-    z = head.rz * 0.56
+    z = head.rz * 0.64
     profile = [(brim * 0.55, z - 0.012), (brim, z - 0.050), (brim, z - 0.026), (head.rx * 1.30, z + 0.026), (head.rx * 1.22, z + 0.070),
                (head.rx * 1.08, head.rz * 1.14), (head.rx * 0.70, head.rz * 1.30)]
     if lod == 2:
@@ -490,6 +495,9 @@ def ian_clothes(kit, T, spec, c, j, lod):
     if lod < 2:
         p.vee(kit, T, spec, c["shirt"], 0.645 * h, 0.060, lift=0.010)
         p.collar(kit, T, spec, c, lod, c["shirt"], "points", gap=18, depth=0.035)
+        p.ribbon(kit, T, [(0, 0.492 * h), (0, 0.645 * h)], 0.022 * u, c["trim"], lift=0.008)
+        p.buttons(kit, T, 0.0, [0.620 * h, 0.570 * h, 0.520 * h], 0.012 * u, c["brass"], lod, lift=0.012)
+        p.patch(kit, T, 0.046 * u, 0.108 * u, 0.628 * h, 0.668 * h, c["trim"], lift=0.009)
     p.band(kit, T, 0.462 * h, 0.492 * h, c["trim"], 0.010, (16, 10, 8)[lod])
 
 
@@ -577,24 +585,24 @@ def P(rgb, family="fabric"):
 
 CAST = {
     "carl": dict(torso=(0.166, 0.168, 0.196, 0.222), depth=(0.126, 0.124, 0.138, 0.122), square=0.74, arm=0.062, leg=0.083, hem=0.438, neck=0.064,
-                 head=(0.95, 0.90), nose=(0.027, 0.028, 0.026), glasses="square", out=0.020,
-                 clothes=carl_clothes, hair_a=p.hair_side_part, hair_b=p.hair_tousled, prop=carl_prop,
+                 head=(0.95, 0.90), nose=(0.024, 0.030, 0.030), face=dict(jaw=1.05, chin=1.0, chin_w=1.12, cheek=0.012, square=0.80, brow_arch=0.005, mouth_w=0.034), glasses="square", out=0.020,
+                 belted="bagdark", clothes=carl_clothes, hair_a=p.hair_side_part, hair_b=p.hair_tousled, prop=carl_prop,
                  colours={"shirt": P((0.95, 0.94, 0.90)), "tie": P((0.90, 0.68, 0.14)), "shoe": P((0.36, 0.20, 0.11), "plastic"),
                           "bag": P((0.55, 0.33, 0.16), "plastic"), "bagdark": P((0.38, 0.21, 0.10), "plastic"), "button": P((0.20, 0.14, 0.10), "plastic"),
                           "frame": P((0.14, 0.11, 0.10), "plastic")}),
     "zed": dict(torso=(0.134, 0.132, 0.155, 0.188), depth=(0.102, 0.098, 0.112, 0.104), square=0.88, arm=0.057, leg=0.068, hem=0.468, neck=0.052,
-                head=(0.89, 0.87), nose=(0.022, 0.028, 0.030), shoes="sneaker", shoe_size=1.10, turnup=True,
+                head=(0.86, 0.87), nose=(0.019, 0.032, 0.040), face=dict(jaw=0.83, chin=1.15, chin_w=0.78, cheek=0.0, square=0.88, eye_u=0.047, lid=0.66, iris="lens", brow_arch=0.004, brow_slope=-0.005, mouth_w=0.030, smile=0.005), shoes="sneaker", shoe_size=1.10, turnup=True,
                 clothes=zed_clothes, hair_a=p.hair_fringe_long, hair_b=beanie, prop=zed_prop, brow=0.9,
                 hands={"L": (0.07, -0.27, 0.15), "R": (-0.07, -0.27, 0.15)},
                 colours={"shoe": P((0.62, 0.90, 0.16), "plastic"), "sole": P((0.95, 0.95, 0.92), "rubber"), "frame": P((0.10, 0.10, 0.12), "plastic"),
                          "hat": P((0.33, 0.22, 0.52)), "hatband": P((0.62, 0.90, 0.16)), "legtrim": P((0.24, 0.25, 0.30))}),
-    "brad": dict(torso=(0.150, 0.162, 0.252, 0.292), depth=(0.108, 0.108, 0.168, 0.138), square=0.80, arm=0.084, leg=0.079, hem=0.470, neck=0.090,
-                 head=(0.97, 0.91), nose=(0.034, 0.028, 0.024), hand=1.20, sleeves="short", shoes="sneaker", shoe_size=1.08,
+    "brad": dict(torso=(0.146, 0.148, 0.254, 0.292), depth=(0.108, 0.108, 0.168, 0.138), square=0.80, arm=0.084, leg=0.079, hem=0.470, neck=0.090,
+                 head=(1.01, 0.91), nose=(0.034, 0.028, 0.027), face=dict(jaw=1.28, chin=1.1, chin_w=1.50, cheek=0.008, square=0.72, eye_rv=0.0168, brow_gap=0.015, brow_slope=-0.003, mouth_w=0.042), hand=1.20, sleeves="short", shoes="sneaker", shoe_size=1.08,
                  clothes=brad_clothes, hair_a=brad_cap, hair_b=headband_hair, prop=brad_prop, brow=1.35, eye=0.92,
                  colours={"shoe": P((0.95, 0.95, 0.93), "plastic"), "sole": P((0.20, 0.22, 0.28), "rubber"), "cap": P((0.94, 0.94, 0.92)),
                           "capband": P((0.16, 0.18, 0.24)), "bag": P((0.10, 0.50, 0.56)), "bagdark": P((0.06, 0.30, 0.36)), "brass": P((0.96, 0.72, 0.22), "metal")}),
     "stan": dict(torso=(0.228, 0.222, 0.168, 0.164), depth=(0.150, 0.178, 0.128, 0.138), square=0.95, arm=0.055, leg=0.078, hem=0.440, neck=0.055,
-                 head=(0.96, 0.91), nose=(0.040, 0.038, 0.034), out=0.045, clothes=stan_clothes, hair_a=stan_flatcap, hair_b=p.hair_bald_sides,
+                 head=(0.96, 0.91), nose=(0.031, 0.040, 0.034), hand=0.96, face=dict(jaw=0.97, chin=0.82, cheek=0.045, square=0.90, eye_rv=0.0168, lid=0.70, brow_w=0.015, brow_slope=-0.004, mouth_w=0.031, smile=0.004, ball=True), out=0.045, clothes=stan_clothes, hair_a=stan_flatcap, hair_b=p.hair_bald_sides,
                  prop=stan_prop, head_extra=stan_head, brow=1.4, eye=0.86,
                  hands={"L": (0.11, -0.33, 0.20), "R": (-0.12, -0.24, 0.145)},
                  colours={"waistcoat": P((0.78, 0.55, 0.20)), "shirt": P((0.94, 0.92, 0.84)), "shoe": P((0.24, 0.13, 0.08), "plastic"),
@@ -602,40 +610,40 @@ CAST = {
                           "brolly": P((0.13, 0.15, 0.22)), "wood": P((0.55, 0.31, 0.13), "wood"), "paper": P((0.95, 0.93, 0.86), "matte"),
                           "ink": P((0.22, 0.24, 0.28), "matte"), "facehair": P((0.55, 0.52, 0.50), "hair")}),
     "sally": dict(torso=(0.162, 0.138, 0.162, 0.186), depth=(0.120, 0.108, 0.130, 0.108), square=0.92, arm=0.055, leg=0.073, hem=0.462, neck=0.050,
-                  head=(0.93, 0.89), nose=(0.022, 0.024, 0.022), sleeves="short", shoes="sneaker", lashes=True, out=0.022,
+                  head=(0.90, 0.89), nose=(0.019, 0.024, 0.025), hand=0.90, face=dict(jaw=0.89, chin=0.95, chin_w=0.88, cheek=0.022, square=0.90, lid=0.68, lips=True, brow_arch=0.008, brow_slope=-0.007, mouth_w=0.032, smile=0.010, up=0.3), sleeves="short", shoes="sneaker", lashes=True, out=0.022,
                   clothes=sally_clothes, hair_a=p.hair_ponytail, hair_b=p.hair_topknot, prop=sally_prop, head_extra=sally_head, brow=0.8,
                   hands={"R": (-0.10, -0.24, 0.20)},
                   colours={"shoe": P((0.95, 0.95, 0.93), "plastic"), "sole": P((0.45, 0.52, 0.62), "rubber"), "pillow": P((0.96, 0.80, 0.40)),
                            "lunch": P((0.96, 0.54, 0.34), "plastic"), "rim": P((0.95, 0.94, 0.90), "plastic"), "badge": P((0.25, 0.45, 0.85), "plastic"),
                            "hairtie": P((0.96, 0.80, 0.40)), "eyebag": P((0.66, 0.46, 0.44), "skin")}),
-    "chad": dict(torso=(0.152, 0.160, 0.228, 0.268), depth=(0.118, 0.116, 0.150, 0.128), square=0.78, arm=0.071, leg=0.080, hem=0.462, neck=0.078,
-                 head=(0.98, 0.91), nose=(0.026, 0.028, 0.030), hand=1.1, sleeves="short", shoe_size=1.06,
+    "chad": dict(torso=(0.150, 0.148, 0.230, 0.270), depth=(0.118, 0.116, 0.150, 0.128), square=0.78, arm=0.071, leg=0.080, hem=0.462, neck=0.078,
+                 head=(1.00, 0.91), nose=(0.022, 0.032, 0.033), face=dict(jaw=1.15, chin=1.28, chin_w=1.32, cheek=0.0, square=0.74, eye_rv=0.0172, tilt=0.11, iris="lens", brow_arch=0.006, brow_slope=0.005, mouth_w=0.044, smile=0.018), hand=1.1, sleeves="short", shoe_size=1.06,
                  clothes=chad_clothes, hair_a=chad_quiff, hair_b=chad_slick, prop=chad_prop, brow=1.1, eye=0.94,
                  hands={"L": (0.15, -0.28, 0.21), "R": (-0.15, -0.26, 0.19)},
                  colours={"gilet": P((0.14, 0.20, 0.38)), "shirt": P((0.96, 0.96, 0.94)), "shoe": P((0.45, 0.24, 0.12), "plastic"),
                           "belt": P((0.35, 0.22, 0.12), "plastic"), "rim": P((0.95, 0.94, 0.90), "plastic"), "cupwhite": P((0.96, 0.95, 0.90), "plastic"),
                           "sleeve": P((0.64, 0.45, 0.28), "matte"), "frame": P((0.10, 0.09, 0.09), "plastic"), "screen": P((0.45, 0.82, 0.96), "plastic"),
                           "lens": P((0.10, 0.12, 0.20), "plastic")}),
-    "karen": dict(torso=(0.180, 0.130, 0.164, 0.190), depth=(0.128, 0.104, 0.146, 0.106), square=0.85, arm=0.055, leg=0.075, hem=0.452, neck=0.048,
-                  head=(0.94, 0.89), nose=(0.020, 0.026, 0.022), lashes=True, out=0.040, turnup=False,
-                  clothes=karen_clothes, hair_a=p.hair_bob, hair_b=p.hair_spiky, prop=karen_prop, head_extra=karen_head, brow=0.85, eye=1.04,
+    "karen": dict(torso=(0.184, 0.124, 0.166, 0.188), depth=(0.128, 0.104, 0.146, 0.106), square=0.85, arm=0.055, leg=0.075, hem=0.452, neck=0.048,
+                  head=(0.90, 0.89), nose=(0.016, 0.029, 0.023), hand=0.90, face=dict(jaw=0.85, chin=1.15, chin_w=0.80, cheek=0.006, square=0.82, lips=True, tilt=0.15, iris="lens", brow_arch=0.014, brow_slope=0.011, mouth_w=0.032, smile=0.007, up=0.8), lashes=True, out=0.040, turnup=False,
+                  pockets=False, clothes=karen_clothes, hair_a=p.hair_bob, hair_b=p.hair_spiky, prop=karen_prop, head_extra=karen_head, brow=0.85, eye=1.04,
                   colours={"shirt": P((0.97, 0.96, 0.94)), "shoe": P((0.45, 0.20, 0.40), "plastic"), "bag": P((0.45, 0.20, 0.42), "plastic"),
                            "bagdark": P((0.30, 0.12, 0.30), "plastic")}),
     "ron": dict(torso=(0.262, 0.318, 0.275, 0.255), depth=(0.185, 0.295, 0.205, 0.160), square=0.90, arm=0.072, leg=0.096, hem=0.462, neck=0.084,
-                head=(1.02, 0.93), nose=(0.040, 0.038, 0.032), out=0.095, shoe_size=1.14, clothes=ron_clothes, hair_a=ron_hat_a, hair_b=ron_hat_b,
+                head=(1.07, 0.93), nose=(0.034, 0.036, 0.031), face=dict(jaw=1.22, chin=0.72, chin_w=1.25, cheek=0.10, square=0.95, eye_u=0.052, eye_ru=0.0215, eye_rv=0.0172, blush=True, mouth_w=0.040, smile=0.019, ball=True), out=0.095, shoe_size=1.14, clothes=ron_clothes, hair_a=ron_hat_a, hair_b=ron_hat_b,
                 head_extra=ron_head, brow=1.3, eye=0.9, hands={"L": (0.14, -0.30, 0.22), "R": (-0.14, -0.30, 0.22)},
                 colours={"white": P((0.95, 0.93, 0.86)), "shoe": P((0.30, 0.18, 0.10), "plastic"), "facehair": P((0.34, 0.20, 0.11), "hair")}),
     "tina": dict(torso=(0.165, 0.140, 0.154, 0.170), depth=(0.118, 0.108, 0.128, 0.106), square=0.86, arm=0.052, leg=0.070, hem=0.462, neck=0.048,
-                 head=(0.95, 0.90), nose=(0.022, 0.024, 0.022), sleeves="short", shoes="boot", shoe_size=1.12, lashes=True, out=0.022,
+                 head=(0.95, 0.90), nose=(0.019, 0.022, 0.021), hand=0.88, face=dict(jaw=0.95, chin=0.80, cheek=0.045, square=0.94, lips=True, blush=True, eye_rv=0.0205, brow_arch=0.012, mouth_w=0.034, smile=0.017, up=0.6), sleeves="short", shoes="boot", shoe_size=1.12, lashes=True, out=0.022, belted="strap",
                  clothes=tina_clothes, hair_a=tina_hat_a, hair_b=tina_hat_b, prop=tina_prop, brow=0.85, eye=1.06,
                  colours={"straw": P((0.97, 0.84, 0.48), "matte"), "strap": P((0.45, 0.27, 0.14), "plastic"), "mat": P((0.20, 0.45, 0.82)),
                           "shoe": P((0.45, 0.27, 0.14), "plastic")}),
     "ian": dict(torso=(0.140, 0.128, 0.142, 0.160), depth=(0.108, 0.100, 0.112, 0.100), square=0.90, arm=0.050, leg=0.066, hem=0.470, neck=0.046,
-                head=(1.02, 0.94), nose=(0.022, 0.024, 0.022), shoe_size=1.10, clothes=ian_clothes, hair_a=ian_mop, hair_b=ian_mop_b, brow=0.8, eye=1.12,
+                head=(1.02, 0.94), nose=(0.018, 0.022, 0.019), hand=0.86, face=dict(jaw=0.90, chin=0.62, cheek=0.062, square=0.93, eye_u=0.052, eye_ru=0.0250, eye_rv=0.0212, blush=True, iris="lens", brow_gap=0.022, brow_arch=0.012, mouth_w=0.028, up=1.0), shoe_size=1.10, belted="shoe", clothes=ian_clothes, hair_a=ian_mop, hair_b=ian_mop_b, brow=0.8, eye=1.12,
                 hands={"L": (0.05, -0.24, 0.20), "R": (-0.05, -0.24, 0.20)},
                 colours={"shirt": P((0.95, 0.93, 0.86)), "shoe": P((0.36, 0.20, 0.11), "plastic")}),
     "sid": dict(torso=(0.170, 0.162, 0.198, 0.232), depth=(0.122, 0.116, 0.140, 0.120), square=0.72, arm=0.064, leg=0.072, hem=0.488, neck=0.062,
-                head=(0.90, 0.88), nose=(0.026, 0.034, 0.038), out=0.060, shoe_size=1.08, clothes=sid_clothes, hair_a=sid_hat_a, hair_b=sid_hat_b,
+                head=(0.86, 0.88), nose=(0.021, 0.038, 0.046), face=dict(jaw=0.82, chin=1.55, chin_w=0.74, cheek=0.0, square=0.76, eye_u=0.046, lid=0.55, tilt=-0.05, brow_gap=0.014, brow_slope=0.010, mouth_w=0.035, smile=0.002, hook=0.012), out=0.060, shoe_size=1.08, pockets=False, clothes=sid_clothes, hair_a=sid_hat_a, hair_b=sid_hat_b,
                 brow=1.3, eye=0.8,
                 colours={"felt": P((0.16, 0.13, 0.11)), "button": P((0.10, 0.08, 0.07), "plastic"), "shoe": P((0.10, 0.08, 0.08), "plastic")}),
 }

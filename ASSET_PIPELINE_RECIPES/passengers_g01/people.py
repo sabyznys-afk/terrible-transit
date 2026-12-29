@@ -23,7 +23,7 @@ SEAT_FLOOR = 0.012          # the bus floor lies about 1 cm above a seat anchor
 ARM_FAT, LEG_FAT = 1.10, 1.14   # toy limbs: chunkier than the spec's base radii
 CUSHION = 0.452             # top of the seat cushion above the anchor: clothes are pressed flat onto it
 BASE_HAIRLINES = {
-    "short": [(0, 0.80), (30, 0.66), (55, 0.47), (75, 0.24), (90, 0.20), (108, -0.14), (140, -0.46), (180, -0.54)],
+    "short": [(0, 0.79), (22, 0.76), (38, 0.62), (55, 0.45), (68, 0.14), (78, -0.04), (86, 0.20), (100, 0.04), (118, -0.24), (140, -0.48), (180, -0.56)],
     "buzz": [(0, 0.74), (30, 0.66), (55, 0.45), (75, 0.22), (90, 0.20), (108, -0.08), (140, -0.34), (180, -0.40)],
     "long": [(0, 0.78), (28, 0.66), (48, 0.40), (66, -0.20), (90, -0.62), (130, -0.72), (180, -0.72)],
     "swept": [(0, 0.82), (30, 0.72), (55, 0.52), (75, 0.30), (90, 0.22), (108, -0.10), (140, -0.42), (180, -0.50)],
@@ -204,16 +204,16 @@ def arms_and_hands(kit, spec, c, j, lod):
         sx, ex, wx = (abs(j[f"{n}{s}"].x) for n in ("UpperArm", "LowerArm", "Hand"))
         sh, up, low, hand = f"Shoulder{s}", f"UpperArm{s}", f"LowerArm{s}", f"Hand{s}"
         rc = spec.get("cuff", 1.0)
-        path = [(sx - 0.085 * u, r0 * 0.40, {sh: 0.9, up: 0.1}), (sx - 0.045 * u, r0 * 0.74, {sh: 0.7, up: 0.3}), (sx + 0.004, r0 * 0.94, {sh: 0.3, up: 0.7}),
-                (sx + 0.066 * u, r0 * 1.00, up), (ex - 0.048 * u, r0 * 0.88, {up: 0.85, low: 0.15}), (ex, r0 * 0.86, {up: 0.5, low: 0.5}),
-                (ex + 0.048 * u, r0 * 0.86, {up: 0.15, low: 0.85}), (wx - 0.058 * u, r0 * 0.72, low), (wx - 0.055 * u, r0 * 0.94 * rc, low),
-                (wx - 0.006, r0 * 0.90 * rc, {low: 0.6, hand: 0.4}), (wx + 0.004, r0 * 0.50, {low: 0.5, hand: 0.5})]
+        path = [(sx - 0.085 * u, r0 * 0.40, {sh: 0.9, up: 0.1}), (sx - 0.045 * u, r0 * 0.76, {sh: 0.7, up: 0.3}), (sx + 0.004, r0 * 0.99, {sh: 0.3, up: 0.7}),
+                (sx + 0.066 * u, r0 * 1.03, up), (ex - 0.048 * u, r0 * 0.85, {up: 0.85, low: 0.15}), (ex, r0 * 0.79, {up: 0.5, low: 0.5}),
+                (ex + 0.048 * u, r0 * 0.92, {up: 0.15, low: 0.85}), (wx - 0.058 * u, r0 * 0.66, low), (wx - 0.055 * u, r0 * 0.92 * rc, low),
+                (wx - 0.006, r0 * 0.84 * rc, {low: 0.6, hand: 0.4}), (wx + 0.004, r0 * 0.48, {low: 0.5, hand: 0.5})]
         colours = ["top"] * 7 + ["cuff"] * 3
         if short == "short":
             path[4] = (ex - 0.070 * u, r0 * 0.98, {up: 0.85, low: 0.15})
             path[5] = (ex - 0.066 * u, r0 * 0.76, {up: 0.7, low: 0.3})
             colours = ["top"] * 4 + ["cuff"] + ["skin"] * 5
-            path[6:] = [(ex + 0.02 * u, r0 * 0.74, {up: 0.3, low: 0.7}), (wx - 0.10 * u, r0 * 0.68, low), (wx - 0.050 * u, r0 * 0.56, low),
+            path[6:] = [(ex + 0.03 * u, r0 * 0.81, {up: 0.3, low: 0.7}), (wx - 0.10 * u, r0 * 0.66, low), (wx - 0.050 * u, r0 * 0.51, low),
                         (wx - 0.006, r0 * 0.54, {low: 0.6, hand: 0.4}), (wx + 0.004, r0 * 0.36, {low: 0.5, hand: 0.5})]
         keep = (tuple(range(11)), (0, 2, 4, 6, 7, 8, 10), (0, 2, 5, 9))[lod]
         path = [path[i] for i in keep]
@@ -230,9 +230,8 @@ def arms_and_hands(kit, spec, c, j, lod):
         # mitten hand with a thumb that points forward
         hs = spec.get("hand", 1.0) * u
         centre = Vector((k * (wx + 0.048 * u), y, z + out_by - 0.002))
-        segs, rows = L["hand"]
         colour = c.get("glove", c["skin"])
-        kit.ellipsoid("body", centre, (0.064 * hs, 0.052 * hs, 0.040 * hs), segs, rows, colour, hand)
+        g.mitten(kit, centre, k, hs, lod, colour, hand)
         if lod == 0:
             kit.tube("body", [centre + Vector((-k * 0.030, -0.024, -0.004)) * hs, centre + Vector((-k * 0.004, -0.062, -0.012)) * hs,
                               centre + Vector((k * 0.022, -0.072, -0.014)) * hs], [0.022 * hs, 0.021 * hs, 0.017 * hs], 5, colour, hand)
@@ -241,8 +240,8 @@ def arms_and_hands(kit, spec, c, j, lod):
 
 # s along the leg (0 hip joint, 1 knee, 2 ankle), radius as a fraction of the thigh, weight key
 LEG_TUCK = {"h7": 1.15, "h2": 0.95, "u": 0.30}     # how much of the hip overhang each upper ring gives up
-LEG = [(-0.12, 0.74, "h7"), (0.14, 1.02, "h2"), (0.55, 0.93, "u"), (0.84, 0.80, "u8"), (1.00, 0.80, "k"), (1.16, 0.77, "l8"),
-       (1.50, 0.74, "l"), (1.80, 0.66, "l"), (1.83, 0.74, "l"), (1.96, 0.72, "a")]
+LEG = [(-0.12, 0.74, "h7"), (0.14, 1.04, "h2"), (0.55, 0.92, "u"), (0.84, 0.76, "u8"), (1.00, 0.74, "k"), (1.16, 0.73, "l8"),
+       (1.42, 0.79, "l"), (1.80, 0.58, "l"), (1.83, 0.70, "l"), (1.96, 0.66, "a")]
 
 
 def legs(kit, spec, c, j, lod):
@@ -295,8 +294,8 @@ def seated_leg(seat, j, s, spec, stations, r, n, inward=None):
     return rings, path(-0.20) + (inward[0] if inward else Vector()), path(2.0)
 
 
-# y, half width, height (of a shoe on a 1.75 m body)
-SHOE = [(0.078, 0.046, 0.090), (0.052, 0.072, 0.122), (-0.006, 0.080, 0.130), (-0.072, 0.086, 0.104), (-0.132, 0.082, 0.088), (-0.170, 0.052, 0.066)]
+# y, half width, height (of a shoe on a 1.75 m body): heel counter, ankle opening, instep, ball of the foot, rounded toe
+SHOE = [(0.082, 0.044, 0.096), (0.054, 0.069, 0.126), (0.000, 0.071, 0.128), (-0.064, 0.083, 0.094), (-0.128, 0.079, 0.079), (-0.176, 0.048, 0.054)]
 
 
 def shoes(kit, spec, c, j, lod):
@@ -306,13 +305,14 @@ def shoes(kit, spec, c, j, lod):
     for s, k in (("L", 1), ("R", -1)):
         x = j[f"UpperLeg{s}"].x
         foot = f"Foot{s}"
-        sole = 0.30 if style == "sneaker" else 0.22
-        half = [(0.0, 0.0), (0.86, 0.0), (1.02, 0.07), (1.02, sole), (0.94, sole + 0.04), (0.90, 0.68), (0.56, 0.94), (0.0, 1.0)]
-        flat = 3           # faces of the profile that belong to the sole
+        sole = 0.30 if style == "sneaker" else 0.23
+        # a sole that stands out from the upper all round
+        half = [(0.0, 0.0), (0.93, 0.0), (1.07, 0.05), (1.06, sole), (0.90, sole + 0.02), (0.85, 0.66), (0.52, 0.95), (0.0, 1.0)]
+        flat = 4           # faces of the profile that belong to the sole and its ledge
         if lod == 1:
-            half, flat = [(0.0, 0.0), (0.92, 0.0), (1.0, sole), (0.80, 0.82), (0.0, 1.0)], 2
+            half, flat = [(0.0, 0.0), (1.0, 0.0), (1.04, sole), (0.78, 0.80), (0.0, 1.0)], 2
         if lod == 2:
-            half, flat = [(0.0, 0.0), (0.92, 0.0), (0.80, 0.82), (0.0, 1.0)], 1
+            half, flat = [(0.0, 0.0), (0.98, 0.0), (0.78, 0.80), (0.0, 1.0)], 1
         shape = half + [(-a, b) for a, b in half[-2:0:-1]]
         stations = SHOE if lod == 0 else [SHOE[i] for i in ((0, 2, 4, 5) if lod == 1 else (0, 2, 5))]
         rings = [[Vector((x + a * w * size, y * size, b * h * size)) for a, b in shape] for y, w, h in stations]
@@ -349,11 +349,11 @@ def shoes(kit, spec, c, j, lod):
             place(bv, bf, [c["shoe"]] * n2 + [c["legtrim"]] * (2 * n2))
         if style == "sneaker" and lod == 0:      # laces
             lv, lf = [], []
-            for i, y in enumerate((-0.050, -0.080, -0.110)):
-                zz = 0.122 - 0.013 * i
+            for i, y in enumerate((-0.036, -0.064, -0.092)):
+                zz = lerp_table([(-v, h) for v, _, h in SHOE], -y) + 0.003
                 base = len(lv)
                 lv += [Vector((x + dx * size, (y + dy) * size, (zz + dz) * size)) for dx, dy, dz in
-                       ((-0.040, -0.008, -0.010), (0.040, -0.008, -0.010), (0.040, 0.008, -0.004), (-0.040, 0.008, -0.004))]
+                       ((-0.036, -0.008, -0.009), (0.036, -0.008, -0.009), (0.036, 0.008, -0.003), (-0.036, 0.008, -0.003))]
                 lf.append([base, base + 1, base + 2, base + 3])
             place(lv, lf, [c["sole"]] * len(lf))
 
@@ -363,9 +363,9 @@ class Head(g.Head):
     """Face parts are placed in Gertrude's measures and scaled to this head."""
 
     def __init__(self, spec, j):
-        g.Head.__init__(self, j)
+        g.Head.__init__(self, j, spec.get("face"))
         wide, deep = spec.get("head", (0.95, 0.90))
-        self.rx, self.ry = self.rz * wide, self.rz * deep
+        self.rx, self.ry = self.rz * wide * 0.94, self.rz * deep      # narrower than high: a face, not a ball
         self.f = self.rz / 0.155 * 1.10
         self.drop = 0.012
 
@@ -374,28 +374,20 @@ class Head(g.Head):
 
 
 def head_shape(kit, spec, c, head, j, lod):
-    L, u = SEG[lod], spec["h"] / 1.75
-    segs, rows = L["head"]
-    loops = [[head.at(math.pi * r / rows, TAU * i / segs) for i in range(segs)] for r in range(1, rows)]
-    kit.loft("body", loops, c["skin"], "Head", start=head.at(0, 0), end=head.at(math.pi, 0))
+    u = spec["h"] / 1.75
+    g.skull(kit, c, head, SEG[lod]["head"][0], lod)
     n = (9, 6, 4)[lod]
     cy = j["Neck"].y
     thick = spec.get("neck", 0.060) * u
     zs = (j["Neck"].z - 0.01, (j["Neck"].z + j["Head"].z) / 2 + 0.005, j["Head"].z + 0.03)
     ys = (cy, (cy + j["Head"].y) / 2, j["Head"].y)
-    neck = [[Vector((thick * math.cos(TAU * i / n), y + thick * math.sin(TAU * i / n), z)) for i in range(n)] for z, y in zip(zs, ys)]
+    neck = [[Vector((thick * k * math.cos(TAU * i / n), y + thick * k * math.sin(TAU * i / n), z)) for i in range(n)] for z, y, k in zip(zs, ys, (1.14, 0.95, 0.99))]
     kit.loft("body", neck, c["skin"], [{"Chest": 0.3, "Neck": 0.7}, "Neck", {"Neck": 0.4, "Head": 0.6}],
              start=Vector((0, cy, zs[0] - 0.01)), end=Vector((0, j["Head"].y, zs[-1] + 0.01)))
-    f = head.f
     for k in (-1, 1):
-        es, er = L["ear"]
-        x = head.rx * head.full(-0.07) * 0.99
-        kit.ellipsoid("body", head.c + Vector((k * x, 0.012, -0.016 * f)), (0.022 * f, 0.033 * f, 0.043 * f), es, er, c["skin"], "Head",
-                      rot=Quaternion(Z, math.radians(-k * 16)))
-        if lod == 0:
-            kit.ellipsoid("body", head.c + Vector((k * (x + 0.014 * f), 0.006, -0.016 * f)), (0.007 * f, 0.016 * f, 0.022 * f), 5, 3, c["lid"], "Head")
-    nx, ny, nz = spec.get("nose", (0.027, 0.028, 0.024))
-    kit.ellipsoid("body", head.on(0, -0.031, 0.008), (nx * f, ny * f, nz * f), (8, 6, 4)[lod], (5, 4, 3)[lod], c["nose"], "Head")
+        g.ear(kit, c, head, k, lod)
+    wide, project, tall = spec.get("nose", (0.024, 0.028, 0.026))
+    g.nose(kit, c, head, wide, project, tall, lod, c["nose"])
 
 
 def moustache(kit, c, head, lod, size=1.0, droop=0.016):
@@ -436,16 +428,17 @@ def freckles(kit, c, head, lod):
 def glasses(kit, c, head, lod, shape="round"):
     """An object of its own, so that the game can stop it casting streaks across the cheeks."""
     f = head.f
+    eye_u, eye_v = head.face["eye_u"], head.face["eye_v"]
     if lod == 2:
-        verts = [head.on(u, 0.040 + h, 0.020) for h in (-0.008, 0.008) for u in (-0.100, 0.0, 0.100)]
+        verts = [head.on(u, eye_v + 0.026 + h, 0.018) for h in (-0.007, 0.007) for u in (-0.092, 0.0, 0.092)]
         kit.add("body", verts, [(0, 1, 4, 3), (1, 2, 5, 4)], c["frame"], "Head", outward=lambda p: p - head.c)
         return
     segs, sides = (((10, 4), (8, 3)) if shape == "round" else ((4, 4), (4, 3)))[lod]
-    radius, thick = 0.046 * f, 0.0065
+    radius, thick = 0.0375 * f, 0.0056
     rims = {}
     for k in (-1, 1):
-        base = head.on(k * 0.056, 0.012)
-        normal = (head.on(k * 0.056, 0.012, 0.01) - base).normalized()
+        base = head.on(k * eye_u, eye_v)
+        normal = (head.on(k * eye_u, eye_v, 0.01) - base).normalized()
         facing = (normal * 0.4 - Y * 0.6).normalized()
         centre = base + facing * 0.031
         side = facing.cross(Z).normalized()
@@ -471,10 +464,11 @@ def glasses(kit, c, head, lod, shape="round"):
 # ------------------------------------------------------------------ hair
 def point_on_hair(head, theta, phi, scale):
     """Like head.at, but below the ears long hair hangs down instead of following the chin."""
-    theta_r, phi_r = math.radians(theta), math.radians(phi)
-    t = math.cos(theta_r)
-    s = math.sin(theta_r) if theta <= 90 else 1.0 - (theta - 90) * 0.0016
-    d = Vector((s * math.sin(phi_r) * head.rx * head.full(max(t, 0.0)), -s * math.cos(phi_r) * head.ry, t * head.rz))
+    if theta <= 90:
+        return head.at(math.radians(theta), math.radians(phi), scale)
+    s = 1.0 - (theta - 90) * 0.0016
+    x, y = head.round_of(math.radians(phi))
+    d = Vector((x * s * head.rx * head.full(0.0), y * s * head.ry, math.cos(math.radians(theta)) * head.rz))
     return head.c + d * scale
 
 
@@ -488,7 +482,7 @@ def shell(kit, c, group, head, lod, line, scale=1.09, top=0.0, lift=0.0, colour=
         for i in range(segs):
             phi = -180 + 360 * i / segs
             low = math.degrees(math.acos(max(-1.0, min(1.0, lerp_table(table, abs(phi))))))
-            jag = (5.5 if i % 2 else -2.5) if lod == 0 and abs(phi) > 25 and line != "buzz" else 0.0
+            jag = (3.4 if i % 2 else -1.6) if lod == 0 and abs(phi) > 25 and line != "buzz" else 0.0
             if r <= rows:
                 theta = top + (low - top) * r / rows
                 k = scale * (1.0 + wave * math.cos(math.radians(phi) * 6 + r * 2.1)) + lift * (1 - r / (rows + 1))
@@ -561,7 +555,7 @@ def hair_side_part(kit, c, group, head, lod):
     locks(kit, c, group, head, lod, [sweep(14 + 3 * i, -48 - 6 * i, 34 + 8 * i, 28 + 17 * i, 1.11, 1.09) for i in range(4)], 0.033, 0.015)
     locks(kit, c, group, head, lod, [sweep(20 + 8 * i, -56 - 5 * i, 46 + 14 * i, -88 - 8 * i, 1.11, 1.07) for i in range(3)], 0.028, 0.012)
     around(kit, c, group, head, lod, 30, 122, (-150, -120, 120, 150, 180), 6, 0.034, 0.012, 1.10, 1.06)
-    around(kit, c, group, head, lod, 55, 108, (-86, 86), 0, 0.022, 0.010)
+    around(kit, c, group, head, lod, 52, 90, (-84, 84), 0, 0.022, 0.010, 1.08, 1.05, bulge=0.01)
 
 
 def hair_tousled(kit, c, group, head, lod):
@@ -604,7 +598,7 @@ def hair_buzz(kit, c, group, head, lod):
 def hair_ponytail(kit, c, group, head, lod):
     shell(kit, c, group, head, lod, "short", 1.09)
     locks(kit, c, group, head, lod, [sweep(14, -10 - 8 * i, 44 + 7 * i, 30 + 16 * i, 1.12, 1.11) for i in range(3)], 0.034, 0.015)
-    locks(kit, c, group, head, lod, [[(48, s * 56, 1.10), (80, s * 66, 1.13), (108, s * 62, 1.12), (126, s * 54, 1.06)] for s in (-1, 1)], 0.022, 0.012)
+    locks(kit, c, group, head, lod, [[(48, s * 56, 1.10), (68, s * 66, 1.12), (88, s * 64, 1.09)] for s in (-1, 1)], 0.018, 0.010)
     around(kit, c, group, head, lod, 55, 92, (-150, -115, 115, 150, 180), 0, 0.028, 0.010)
     root = head.at(math.radians(66), math.pi, 1.14)
     for n, (dx, width) in enumerate(((0.0, 0.052), (-0.040, 0.034), (0.040, 0.034))):
@@ -950,6 +944,19 @@ def number_badge(kit, T, c, role, z, radius, side, lod, x=0.0, lift=0.018):
             kit.add("body", quad, [(0, 1, 2, 3)], c["digit"], T.weight(z), outward=T.outward)
 
 
+# ------------------------------------------------------------------ trousers
+def trouser_details(kit, T, spec, c, lod):
+    """Pocket openings in front and patch pockets behind, on the part of the torso loft that is trousers."""
+    h, u = spec["h"], T.u
+    hip = spec["torso"][0] * u
+    for k in (-1, 1):
+        ribbon(kit, T, [(k * hip * 0.30, 0.454 * h), (k * hip * 0.52, 0.440 * h), (k * hip * 0.78, 0.428 * h)], 0.010 * u, c["legtrim"], lift=0.006, step=0.2)
+        patch(kit, T, k * hip * 0.18, k * hip * 0.68, 0.421 * h, 0.449 * h, c["legtrim"], lift=0.006, side=1)
+    if "belted" in spec:
+        band(kit, T, 0.458 * h, 0.474 * h, c[spec["belted"]], 0.009, SEG[lod]["torso"])
+        patch(kit, T, -0.022 * u, 0.022 * u, 0.456 * h, 0.476 * h, c["brass"], lift=0.022)
+
+
 # ------------------------------------------------------------------ entry
 def build(body, joints, spec, c, lod, bones, pose, clips):
     shapes = g.poses(joints, bones, pose, clips)
@@ -969,6 +976,8 @@ def build(body, joints, spec, c, lod, bones, pose, clips):
     kit.torso = True
     torso_loft(kit, T, spec, c, lod)
     spec["clothes"](kit, T, spec, c, joints, lod)
+    if lod == 0 and spec.get("pockets", True):
+        trouser_details(kit, T, spec, c, lod)
     kit.torso = False
     head_shape(kit, spec, c, head, joints, lod)
     arms_and_hands(kit, spec, c, joints, lod)
@@ -982,7 +991,7 @@ def build(body, joints, spec, c, lod, bones, pose, clips):
         g.faces(kit, c, head, lashes=spec.get("lashes", False), brow=spec.get("brow", 1.0), eye=spec.get("eye", 1.0))
     if lod == 2:      # the far level has no face groups: two dots keep the figure from going blank
         for k in (-1, 1):
-            fan(kit, "body", head, oval(k * g.EYE_U, g.EYE_V, 0.021, 0.026, 5), c["pupil"], 0.012, 0.016)
+            fan(kit, "body", head, oval(k * head.face["eye_u"], head.face["eye_v"], 0.016, 0.017, 5), c["pupil"], 0.008, 0.012)
     spec["hair_a"](kit, c, "hair_a", head, lod)
     spec["hair_b"](kit, c, "hair_b", head, lod)
     if "prop" in spec:

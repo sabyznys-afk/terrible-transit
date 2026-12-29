@@ -428,8 +428,7 @@ def arms_and_hands(kit, c, j, lod):
                  start=Vector((k * 0.125, y, z)), end=Vector((k * 0.640, y, z + ARM_OUT)))
         # mitten hand with a thumb that points forward
         centre = Vector((k * 0.677, y, z + ARM_OUT - 0.002))
-        segs, ringsn = L["hand"]
-        kit.ellipsoid("body", centre, (0.062, 0.051, 0.038), segs, ringsn, c["skin"], hand)
+        mitten(kit, centre, k, 0.97, lod, c["skin"], hand)
         if lod == 0:
             kit.tube("body", [centre + Vector((-k * 0.030, -0.022, -0.004)), centre + Vector((-k * 0.004, -0.058, -0.012)),
                               centre + Vector((k * 0.020, -0.067, -0.014))], [0.022, 0.020, 0.017], 5, c["skin"], hand)
@@ -668,59 +667,173 @@ def walking_stick(kit, c, j, shapes, lod):
 
 
 # ------------------------------------------------------------------ head and face
-class Head:
-    """An egg with full cheeks; face parts are placed by (u = sideways, v = height from the centre, lift above the skin)."""
+# What makes one face differ from another.  Heights and widths are in Gertrude's measures (people.py scales them to each head).
+FACE = dict(jaw=1.0, chin=1.0, chin_w=1.0, cheek=0.025, square=0.86,         # shape of the head below the eyes
+            eye_u=0.050, eye_v=0.012, eye_ru=0.0238, eye_rv=0.0188, tilt=0.07, iris="frame", lid=1.0,
+            brow_gap=0.020, brow_arch=0.009, brow_slope=0.0, brow_w=0.0125,
+            mouth_w=0.036, smile=0.012, lips=False, blush=False, hook=0.0, up=0.0, ball=False, mouth_lift=0.0)
+GERTRUDE_FACE = dict(iris="leather", jaw=1.02, chin=0.85, cheek=0.055, square=0.92, eye_ru=0.0235, eye_rv=0.0180, tilt=0.0, lid=0.62,
+                     brow_arch=0.012, brow_slope=-0.006, brow_w=0.011, mouth_w=0.033, smile=0.014, lips=True, blush=True)
+# rings of the head from the crown down, as cosines of the angle from the crown; denser round the jaw than a plain sphere's
+HEAD_ROWS = ((0.93, 0.72, 0.44, 0.14, -0.14, -0.40, -0.62, -0.80, -0.93), (0.85, 0.50, 0.08, -0.36, -0.68, -0.91), (0.75, 0.10, -0.52, -0.89))
 
-    def __init__(self, j):
+
+class Head:
+    """A skull that is round above the eyes and has a face below them: flat front, cheeks, a jawline and a chin.  Face parts are
+    placed by (u = sideways, v = height from the centre, lift above the skin)."""
+
+    def __init__(self, j, face=None):
         self.rz = 0.5 * (j["HeadTop"].z - j["Head"].z)
         self.c = Vector((0, j["Head"].y, j["Head"].z + self.rz))
-        self.rx, self.ry = 0.155, 0.146
+        self.rx, self.ry = 0.147, 0.146
+        self.f = 1.0
+        self.face = dict(FACE, **(face or {}))
+        jaw, chin, cw = self.face["jaw"], self.face["chin"], self.face["chin_w"]
+        # t: (width, front depth, back depth) as factors on the sphere's sqrt(1 - t*t)
+        self.profile = [(-1.0, (cw, 1.0, 0.50)), (-0.93, (1.04 * cw, 1.0 + 0.48 * chin, 0.52)), (-0.80, (0.97 * (cw + jaw) / 2, 1.0 + 0.22 * chin, 0.56)),
+                        (-0.62, (0.955 * jaw, 1.0 + 0.085 * chin, 0.67)), (-0.40, (0.97 * (1.0 + (jaw - 1.0) * 0.5), 1.0 + 0.02 * chin, 0.82)),
+                        (-0.14, (0.99, 1.0, 0.96)), (0.0, (1.0, 1.0, 1.0))]
 
     def full(self, t):
-        return 1.0 + 0.095 * math.exp(-((t + 0.38) / 0.34) ** 2)
+        return 1.0 + self.face["cheek"] * math.exp(-((t + 0.36) / 0.30) ** 2)
+
+    def halfwidth(self, t):
+        return self.rx * math.sqrt(max(0.0, 1.0 - t * t)) * lerp_table(self.profile, t)[0] * self.full(t)
+
+    def round_of(self, phi):
+        """(x, y) factors of the cross-section: squarer in front than a circle."""
+        s, c = math.sin(phi), math.cos(phi)
+        e = self.face["square"] if c > 0 else 0.95
+        return math.copysign(abs(s) ** e, s), -math.copysign(abs(c) ** e, c)
 
     def at(self, theta, phi, scale=1.0):
         """theta from the crown, phi around from the front (-Y) towards +X."""
         t = math.cos(theta)
-        d = Vector((math.sin(theta) * math.sin(phi) * self.rx * self.full(t), -math.sin(theta) * math.cos(phi) * self.ry, t * self.rz))
+        wide, front, back = lerp_table(self.profile, t)
+        x, y = self.round_of(phi)
+        s = math.sin(theta)
+        d = Vector((x * s * self.rx * wide * self.full(t), y * s * self.ry * (front if y < 0 else back), t * self.rz))
         return self.c + d * scale
 
+    def depth(self, u, v):
+        """y (from the head's centre) of the front of the skin at (u, v)."""
+        t = max(-0.985, min(0.985, v / self.rz))
+        e = self.face["square"]
+        sine = min(0.985, abs(u) / max(1e-6, self.halfwidth(t))) ** (1.0 / e)
+        return -self.ry * math.sqrt(1.0 - t * t) * lerp_table(self.profile, t)[1] * (1.0 - sine * sine) ** (e / 2)
+
     def on(self, u, v, lift=0.0):
-        t = max(-0.999, min(0.999, v / self.rz))
-        rx = self.rx * self.full(t)
-        k = max(0.02, 1.0 - (u / rx) ** 2 - t ** 2)
-        p = Vector((u, -self.ry * math.sqrt(k), v))
-        normal = Vector((p.x / rx ** 2, p.y / self.ry ** 2, p.z / self.rz ** 2)).normalized()
-        return self.c + p + normal * lift
+        h = 0.004
+        du = max(-2.5, min(2.5, (self.depth(u + h, v) - self.depth(u - h, v)) / (2 * h)))
+        dv = max(-2.5, min(2.5, (self.depth(u, v + h) - self.depth(u, v - h)) / (2 * h)))
+        normal = Vector((du, -1.0, dv)).normalized()
+        return self.c + Vector((u, self.depth(u, v), v)) + normal * lift
+
+
+def skull(kit, c, head, segs, level):
+    """The head's skin: rings from the crown to the chin, closed by a nearly flat underside that makes the jawline."""
+    loops = [[head.at(math.acos(t), TAU * i / segs) for i in range(segs)] for t in HEAD_ROWS[level]]
+    kit.loft("body", loops, c["skin"], "Head", start=head.at(0, 0), end=head.c + Vector((0, -head.ry * 0.20, -head.rz * 0.975)))
+
+
+def ear(kit, c, head, k, lod):
+    """A rounded shell standing off the head: rim, fold and a darker hollow."""
+    f = head.f
+    centre = head.c + Vector((k * head.halfwidth(-0.07) * 0.975, 0.016, -0.014 * f))
+    outline = [(-0.45, -0.55), (-0.12, -0.98), (0.34, -0.82), (0.68, -0.12), (0.86, 0.52), (0.45, 0.98), (-0.12, 0.96), (-0.52, 0.45)]
+    if lod:
+        outline = [outline[i] for i in ((0, 1, 3, 5, 7) if lod == 1 else (1, 3, 5, 7))]
+    ey, ez, n = 0.028 * f, 0.040 * f, len(outline)
+
+    def ring(shrink, out, lean):
+        return [centre + Vector((k * (out + lean * y) * f, y * ey * shrink, z * ez * shrink)) for y, z in outline]
+
+    rings = [ring(0.80, -0.007, 0.0), ring(1.0, 0.014, 0.007)]
+    colours = [c["skin"]] * n
+    if lod == 0:
+        rings.append(ring(0.58, 0.008, 0.004))
+        colours += [c["skin"]] * n
+    verts = [p for r in rings for p in r] + [centre + Vector((k * 0.004 * f, 0.004 * f, -0.006 * f))]
+    last = (len(rings) - 1) * n
+    faces = [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for r in range(len(rings) - 1) for i in range(n)]
+    faces += [(last + i, last + (i + 1) % n, len(verts) - 1) for i in range(n)]
+    colours += [c["lid"]] * n
+    kit.add("body", verts, faces, colours, "Head", outward=lambda p: p - centre + Vector((k * 0.03, 0, 0)))
+
+
+def nose(kit, c, head, width, project, tall, lod, tip):
+    """A bridge from between the eyes, a blunt tip and two wings.  width/project/tall in Gertrude's measures; tip = its colour."""
+    st, f = head.face, head.f
+    project = project * 0.70
+    root, end = st["eye_v"] - 0.004, -0.032 + st["up"] * 0.008
+    low = end - tall * 0.60
+    R = head.on(0, root, 0.0015)
+    M = head.on(0, root * 0.40 + end * 0.60, (project * 0.44 + st["hook"]) * f)
+    B = head.on(0, low, 0.001)
+    wings = [head.on(k * width * 0.95, end - tall * 0.20, project * 0.36 * f) for k in (-1, 1)]
+    away = lambda p: p - head.c
+    if lod == 2:
+        T = head.on(0, end, project * 0.90 * f)
+        verts = [R, wings[0], T, wings[1], B]
+        kit.add("body", verts, [(0, 1, 2), (0, 2, 3), (2, 1, 4), (2, 4, 3)], c["skin"], "Head", outward=away)
+        return
+    tips = [head.on(k * width * 0.30, end - 0.001, project * 0.90 * f) for k in (-1, 1)]
+    verts = [R, M, B] + tips
+    faces, colours = [(1, 3, 4), (3, 2, 4)], [c["skin"], tip]
+    for k, wing, t in zip((-1, 1), wings, (3, 4)):
+        side = head.on(k * width * 0.50, (root + end) / 2, -0.001)
+        foot = head.on(k * width * 1.14, end - tall * 0.42, -0.002)
+        S, W, F = len(verts), len(verts) + 1, len(verts) + 2
+        verts += [side, wing, foot]
+        faces += [(0, S, 1), (1, S, W, t), (S, F, W), (t, W, 2), (W, F, 2)]
+        colours += [c["skin"], c["skin"], c["skin"], tip, c["skin"]]
+    kit.add("body", verts, faces, colours, "Head", outward=away)
+    if st["ball"] and lod == 0:
+        kit.ellipsoid("body", head.on(0, end - 0.004, project * 0.52 * f), (width * 0.70 * f, project * 0.55 * f, tall * 0.52 * f), 7, 4, tip, "Head")
+
+
+def mitten(kit, centre, k, size, lod, colour, weight):
+    """A flat hand with a narrow wrist, a palm and fingers curling towards the body."""
+    n = (8, 6, 5)[lod]
+    rows = [(-0.052, 0.030, 0.024, 0.0), (-0.018, 0.050, 0.031, 0.0), (0.030, 0.047, 0.026, -0.003), (0.056, 0.031, 0.017, -0.011)]
+    if lod:
+        rows = [rows[i] for i in ((0, 1, 2) if lod == 1 else (1, 2))]
+
+    def shaped(v):
+        return math.copysign(abs(v) ** 0.75, v)
+
+    rings = [[centre + Vector((k * x, ry * shaped(math.cos(TAU * i / n)), z + rz * shaped(math.sin(TAU * i / n)))) for i in range(n)]
+             for x, ry, rz, z in rows]
+    rings = [[centre + (p - centre) * size for p in ring] for ring in rings]
+    kit.loft("body", rings, colour, weight, start=centre + Vector((-k * 0.066, 0, 0)) * size, end=centre + Vector((k * 0.070, 0, -0.016)) * size)
 
 
 def head_shape(kit, c, head, lod):
-    segs, ringsn = LOD[lod]["head"]
-    loops = [[head.at(math.pi * r / ringsn, TAU * i / segs) for i in range(segs)] for r in range(1, ringsn)]
-    kit.loft("body", loops, c["skin"], "Head", start=head.at(0, 0), end=head.at(math.pi, 0))
+    segs, _ = LOD[lod]["head"]
+    skull(kit, c, head, segs, lod)
     n = (10, 6, 4)[lod]
-    neck = [[Vector((r * math.cos(TAU * i / n), -0.094 + r * math.sin(TAU * i / n), z)) for i in range(n)] for z, r in ((1.19, 0.068), (1.232, 0.066), (1.264, 0.066))]
+    neck = [[Vector((r * math.cos(TAU * i / n), -0.094 + r * math.sin(TAU * i / n), z)) for i in range(n)] for z, r in ((1.19, 0.070), (1.232, 0.060), (1.264, 0.063))]
     kit.loft("body", neck, c["skin"], [{"Chest": 0.3, "Neck": 0.7}, "Neck", {"Neck": 0.4, "Head": 0.6}])
     for k in (-1, 1):       # ears, with a pearl
-        kit.ellipsoid("body", head.c + Vector((k * 0.156, 0.012, -0.012)), (0.022, 0.032, 0.042), (7, 6, 4)[lod], (4, 4, 3)[lod], c["skin"], "Head",
-                      rot=Quaternion(Z, math.radians(-k * 14)))
+        ear(kit, c, head, k, lod)
         if lod == 0:
-            kit.ellipsoid("body", head.c + Vector((k * 0.167, 0.000, -0.058)), (0.0165, 0.0165, 0.0165), 6, 4, c["white"], "Head")
-    kit.ellipsoid("body", head.on(0, -0.030, 0.008), (0.027, 0.028, 0.024), (8, 6, 4)[lod], (5, 4, 3)[lod], c["skin"], "Head")
+            kit.ellipsoid("body", head.c + Vector((k * (head.halfwidth(-0.07) + 0.010), 0.000, -0.058)), (0.0165, 0.0165, 0.0165), 6, 4, c["white"], "Head")
+    nose(kit, c, head, 0.026, 0.028, 0.025, lod, c["skin"])
 
 
 def glasses(kit, c, head, lod):
     """An object of their own, so that the game can stop them casting streaks across her cheeks."""
+    eye_u, eye_v = head.face["eye_u"], head.face["eye_v"]
     if lod == 2:      # far away: one dark bar of two quads across the top of the eyes, part of the body
-        v = EYE_V + 0.028
-        verts = [head.on(u, v + h, 0.022) for h in (-0.008, 0.010) for u in (-0.106, 0.0, 0.106)]
+        v = eye_v + 0.024
+        verts = [head.on(u, v + h, 0.018) for h in (-0.007, 0.008) for u in (-0.092, 0.0, 0.092)]
         kit.add("body", verts, [(0, 1, 4, 3), (1, 2, 5, 4)], c["dark"], "Head", outward=lambda p: p - head.c)
         return
     segs, sides = ((11, 4), (8, 3))[lod]
     rims = {}
     for k in (-1, 1):
-        base = head.on(k * 0.056, 0.012)
-        normal = (head.on(k * 0.056, 0.012, 0.01) - base).normalized()
+        base = head.on(k * eye_u, eye_v)
+        normal = (head.on(k * eye_u, eye_v, 0.01) - base).normalized()
         facing = (normal * 0.45 - Y * 0.55).normalized()
         centre = base + facing * 0.030
         side = facing.cross(Z).normalized()
@@ -729,12 +842,12 @@ def glasses(kit, c, head, lod):
         upward = side.cross(facing).normalized()
         if upward.z < 0:
             upward = -upward
-        kit.torus("glasses", centre, side, upward, 0.047, 0.047, 0.0062, segs, sides, c["dark"], "Head")
+        kit.torus("glasses", centre, side, upward, 0.039, 0.037, 0.0055, segs, sides, c["dark"], "Head")
         rims[k] = (centre, side)
-    inner = [rims[k][0] - rims[k][1] * k * 0.045 + Vector((0, 0, 0.008)) for k in (-1, 1)]
+    inner = [rims[k][0] - rims[k][1] * k * 0.037 + Vector((0, 0, 0.008)) for k in (-1, 1)]
     kit.tube("glasses", [inner[0], (inner[0] + inner[1]) / 2 + Vector((0, -0.010, 0.008)), inner[1]], 0.0062, sides, c["dark"], "Head")
     for k in (-1, 1):
-        outer = rims[k][0] + rims[k][1] * k * 0.046 + Vector((0, 0, 0.006))
+        outer = rims[k][0] + rims[k][1] * k * 0.038 + Vector((0, 0, 0.006))
         kit.tube("glasses", [outer, head.c + Vector((k * 0.160, -0.050, 0.020)), head.c + Vector((k * 0.167, 0.028, 0.012))], 0.0062, sides, c["dark"], "Head")
 
 
@@ -768,107 +881,162 @@ def curve(u0, u1, f, n=6):
     return [(u0 + (u1 - u0) * i / n, f((i / n) * 2 - 1)) for i in range(n + 1)]
 
 
-EYE_U, EYE_V, EYE_RU, EYE_RV = 0.056, 0.012, 0.031, 0.035
+def almond(cu, cv, ru, rv, k, tilt, degrees):
+    """Points on an eye's outline: wider than high, flatter below, the outer corner raised by `tilt`."""
+    out = []
+    for d in degrees:
+        a = math.radians(d)
+        x, y = ru * math.cos(a), rv * math.sin(a) * (1.0 if math.sin(a) > 0 else 0.82)
+        out.append((cu + x, cv + y + x * k * tilt))
+    return out
 
 
-def open_eye(kit, c, group, head, k, ru=EYE_RU, rv=EYE_RV, pupil=(0.017, 0.020), look=(-0.004, -0.004)):
-    u = k * EYE_U
-    fan(kit, group, head, oval(u, EYE_V, ru, rv, 14), c["white"], 0.004, 0.010)
-    pu, pv = u + k * look[0], EYE_V + look[1]
-    fan(kit, group, head, oval(pu, pv, pupil[0], pupil[1], 10), c["pupil"], 0.0115, 0.0140)
-    fan(kit, group, head, oval(pu + 0.005, pv + 0.007, 0.0050, 0.0055, 6), c["white"], 0.0150, 0.0158)
-    return u
+def open_eye(kit, c, group, head, k, ru, rv, iris, look=(-0.0015, -0.001)):
+    st = head.face
+    u, v = k * st["eye_u"], st["eye_v"]
+    fan(kit, group, head, almond(u, v, ru, rv, k, st["tilt"], range(0, 360, 36)), c["white"], 0.0025, 0.0045)
+    pu, pv = u + k * look[0], v + look[1]
+    fan(kit, group, head, oval(pu, pv, iris, iris * 1.04, 8), c[st["iris"]], 0.0055, 0.0064)
+    fan(kit, group, head, oval(pu, pv, iris * 0.52, iris * 0.55, 6), c["pupil"], 0.0072, 0.0078)
+    fan(kit, group, head, oval(pu + iris * 0.36, pv + iris * 0.42, iris * 0.26, iris * 0.28, 4), c["white"], 0.0090, 0.0094)
 
 
-def lid(kit, c, group, head, k, inner, outer, ru=EYE_RU, rv=EYE_RV):
+def lid_line(kit, c, group, head, k, ru, rv, width):
+    st = head.face
+    path = almond(k * st["eye_u"], st["eye_v"], ru * 1.04, rv * 1.04, k, st["tilt"], (4, 40, 90, 140, 176))
+    stroke(kit, group, head, path, width, c["pupil"], 0.0085, 0.0018)
+
+
+def lid(kit, c, group, head, k, inner, outer, ru, rv, width=0.0070):
     """Upper lid down to a straight lash line; inner/outer are the line's height as a fraction of the eye (1 = fully open)."""
-    u = k * EYE_U
+    u, v = k * head.face["eye_u"], head.face["eye_v"]
     ru, rv = ru * 1.07, rv * 1.07
     left, right = (inner, outer) if k > 0 else (outer, inner)
     a0 = math.asin(max(-0.95, min(0.95, right)))
     a1 = math.pi - math.asin(max(-0.95, min(0.95, left)))
-    arc = [(u + ru * math.cos(a0 + (a1 - a0) * i / 8), EYE_V + rv * math.sin(a0 + (a1 - a0) * i / 8)) for i in range(9)]
-    fan(kit, group, head, arc, c["lid"], 0.0165, 0.0175)
-    stroke(kit, group, head, [arc[-1], ((arc[0][0] + arc[-1][0]) / 2, (arc[0][1] + arc[-1][1]) / 2), arc[0]], 0.0085, c["pupil"], 0.0180, 0.002)
+    arc = [(u + ru * math.cos(a0 + (a1 - a0) * i / 6), v + rv * math.sin(a0 + (a1 - a0) * i / 6)) for i in range(7)]
+    fan(kit, group, head, arc, c["lid"], 0.0100, 0.0110)
+    stroke(kit, group, head, [arc[-1], ((arc[0][0] + arc[-1][0]) / 2, (arc[0][1] + arc[-1][1]) / 2), arc[0]], width, c["pupil"], 0.0115, 0.0015)
 
 
-def brows(kit, c, group, head, inner, middle, outer, width=0.017):
+def brows(kit, c, group, head, inner, middle, outer, width):
+    """Offsets of the three points from the brow's resting height."""
+    st = head.face
+    rest = st["eye_v"] + st["eye_rv"] + st["brow_gap"]
     for k in (-1, 1):
-        stroke(kit, group, head, [(k * 0.022, inner), (k * 0.042, (inner + middle) / 2 + 0.002), (k * 0.060, middle), (k * 0.078, (middle + outer) / 2), (k * 0.096, outer)],
-               width, c["brow"], 0.006, 0.007)
+        u = st["eye_u"]
+        stroke(kit, group, head, [(k * (u - 0.027), rest + inner), (k * (u - 0.008), rest + (inner + middle) / 2 + 0.004),
+                                  (k * (u + 0.012), rest + middle), (k * (u + 0.034), rest + outer)], width, c["brow"], 0.0045, 0.0045)
 
 
 def cheeks(kit, c, group, head, v, ru, rv):
     for k in (-1, 1):
-        fan(kit, group, head, oval(k * 0.094, v, ru, rv, 10), c["cheek"], 0.0035, 0.0065)
+        fan(kit, group, head, oval(k * (head.face["eye_u"] + 0.040), v, ru, rv, 8), c["cheek"], 0.0022, 0.0040)
+
+
+class Raised:
+    """The head, `by` further out: where a beard stands, the mouth is drawn on top of it."""
+
+    def __init__(self, head, by):
+        self.head, self.by, self.c = head, by, head.c
+
+    def on(self, u, v, lift=0.0):
+        return self.head.on(u, v, lift + self.by)
 
 
 def faces(kit, c, head, lashes=False, brow=1.0, eye=1.0):
-    """The five expressions.  Made to read at bus distance: large eyes, heavy brows, big mouths."""
-    ru, rv = EYE_RU * 1.08 * eye, EYE_RV * 1.10 * eye
-    bw = 0.0215 * brow
+    """The five expressions.  Made to read at bus distance: dark lid lines, clear brows, mouths that change shape."""
+    st = head.face
+    eye_u, eye_v, m = st["eye_u"], st["eye_v"], st["mouth_w"]
+    ru, rv = st["eye_ru"] * eye, st["eye_rv"] * eye
+    iris = rv * 0.70
+    bw = st["brow_w"] * brow
+    lw = 0.0080 if lashes else 0.0066
+    arch, slope = st["brow_arch"], st["brow_slope"]
+    mv = -0.074
+    lips = Raised(head, st["mouth_lift"]) if st["mouth_lift"] else head
 
     def lash(group, k, v=0.0):
         if lashes:
-            u = k * EYE_U
-            stroke(kit, group, head, [(u + k * ru * 0.80, EYE_V + rv * 0.50 + v), (u + k * (ru + 0.012), EYE_V + rv * 0.72 + v),
-                                      (u + k * (ru + 0.022), EYE_V + rv * 1.04 + v)], 0.009, c["pupil"], 0.016, 0.002)
+            u = k * eye_u
+            stroke(kit, group, head, [(u + k * ru * 0.90, eye_v + rv * 0.34 + v), (u + k * (ru + 0.008), eye_v + rv * 0.66 + v),
+                                      (u + k * (ru + 0.013), eye_v + rv * 1.02 + v)], 0.0065, c["pupil"], 0.0095, 0.0015)
+
+    def smile(s):
+        return mv + st["smile"] * (s * s - 0.45)
 
     # calm: relaxed lids, soft arched brows, an easy smile
     for k in (-1, 1):
-        open_eye(kit, c, "face_calm", head, k, ru, rv, pupil=(0.020 * eye, 0.024 * eye))
-        lid(kit, c, "face_calm", head, k, 0.62, 0.62, ru, rv)
+        open_eye(kit, c, "face_calm", head, k, ru, rv, iris)
+        if st["lid"] < 0.95:
+            lid(kit, c, "face_calm", head, k, st["lid"], st["lid"], ru, rv, lw)
+        else:
+            lid_line(kit, c, "face_calm", head, k, ru, rv, lw)
         lash("face_calm", k)
-    brows(kit, c, "face_calm", head, 0.072, 0.087, 0.072, bw)
-    stroke(kit, "face_calm", head, curve(-0.047, 0.047, lambda s: -0.081 + 0.022 * s * s, 8), 0.016, c["lip"], 0.006)
-    cheeks(kit, c, "face_calm", head, -0.042, 0.022, 0.015)
+    brows(kit, c, "face_calm", head, -slope / 2, arch, slope / 2, bw)
+    if st["lips"]:          # a mouth line between an upper and a lower lip
+        line = curve(-m, m, smile, 6)
+        fan(kit, "face_calm", lips, line[::2] + [(m * 0.42, smile(0.4) + 0.0095), (0.0, smile(0.0) + 0.0060), (-m * 0.42, smile(0.4) + 0.0095)], c["lip"], 0.0035, 0.0055)
+        fan(kit, "face_calm", lips, line[::2] + [(m * 0.50, smile(0.5) - 0.0100), (0.0, smile(0.0) - 0.0145), (-m * 0.50, smile(0.5) - 0.0100)], c["lip"], 0.0035, 0.0065)
+        stroke(kit, "face_calm", lips, line, 0.0048, c["mouth"], 0.0075, 0.0010)
+    else:                   # one firm line and the shadow under the lower lip
+        stroke(kit, "face_calm", lips, curve(-m, m, smile, 8), 0.0082, c["lip"], 0.0040, 0.0030)
+        stroke(kit, "face_calm", lips, curve(-m * 0.45, m * 0.45, lambda s: smile(0.0) - 0.0155 + 0.003 * s * s, 4), 0.0055, c["lid"], 0.0030, 0.0020)
+    if st["blush"]:
+        cheeks(kit, c, "face_calm", head, -0.036, 0.016, 0.010)
 
     # angry: brows in a steep V, lids cutting down to the nose, bared teeth in a roaring frown
     for k in (-1, 1):
-        open_eye(kit, c, "face_angry", head, k, ru, rv, pupil=(0.015 * eye, 0.017 * eye), look=(-0.008, -0.010))
-        lid(kit, c, "face_angry", head, k, -0.05, 0.78, ru, rv)
-    brows(kit, c, "face_angry", head, 0.036, 0.070, 0.100, bw * 1.45)
-    top = [(u, -0.060 - 0.026 * (u / 0.058) ** 2) for u in (-0.058, -0.040, -0.020, 0.0, 0.020, 0.040, 0.058)]
-    bottom = [(0.044, -0.104), (0.0, -0.108), (-0.044, -0.104)]
-    fan(kit, "face_angry", head, top + bottom, c["mouth"], 0.005, 0.008)
-    fan(kit, "face_angry", head, [(-0.038, -0.071), (0.0, -0.064), (0.038, -0.071), (0.034, -0.078), (0.0, -0.075), (-0.034, -0.078)], c["white"], 0.010, 0.012)
-    stroke(kit, "face_angry", head, top + bottom + [top[0]], 0.010, c["lip"], 0.009, 0.003)
+        open_eye(kit, c, "face_angry", head, k, ru, rv, iris * 0.86, look=(-0.0045, -0.003))
+        lid(kit, c, "face_angry", head, k, -0.05, 0.72, ru, rv, lw * 1.2)
+    brows(kit, c, "face_angry", head, -0.022, -0.002, 0.018, bw * 1.45)
+    w = m * 1.20
+    top = [(w * s, mv + 0.010 - 0.022 * s * s) for s in (-1.0, -0.68, -0.34, 0.0, 0.34, 0.68, 1.0)]
+    bottom = [(w * 0.76, mv - 0.028), (0.0, mv - 0.032), (-w * 0.76, mv - 0.028)]
+    fan(kit, "face_angry", lips, top + bottom, c["mouth"], 0.0035, 0.0060)
+    fan(kit, "face_angry", lips, [(-w * 0.66, mv + 0.000), (0.0, mv + 0.008), (w * 0.66, mv + 0.000), (w * 0.58, mv - 0.007), (0.0, mv - 0.003), (-w * 0.58, mv - 0.007)],
+        c["white"], 0.0080, 0.0095)
+    stroke(kit, "face_angry", lips, top + bottom + [top[0]], 0.0075, c["lip"], 0.0070, 0.0020)
 
     # asleep: closed lids with a downward curve, low brows, a snoring mouth and a bubble
     for k in (-1, 1):
-        u = k * EYE_U
-        stroke(kit, "face_asleep", head, curve(u - ru * 1.05, u + ru * 1.05, lambda s: EYE_V - 0.022 + 0.022 * s * s, 6), 0.015, c["pupil"], 0.007, 0.004)
-        lash("face_asleep", k, -0.050)
-    brows(kit, c, "face_asleep", head, 0.060, 0.070, 0.056, bw * 0.9)
-    fan(kit, "face_asleep", head, oval(0.006, -0.080, 0.022, 0.026, 12), c["mouth"], 0.005, 0.007)
-    stroke(kit, "face_asleep", head, oval(0.006, -0.080, 0.025, 0.029, 12) + [(0.031, -0.080)], 0.009, c["lip"], 0.006, 0.003)
-    cheeks(kit, c, "face_asleep", head, -0.042, 0.024, 0.016)
-    bubble = head.on(0.040, -0.050, 0.050)
-    kit.ellipsoid("face_asleep", bubble, (0.034, 0.030, 0.034), 8, 5, c["sweat"], "Head")
-    kit.ellipsoid("face_asleep", bubble + Vector((-0.012, -0.029, 0.012)), (0.008, 0.004, 0.008), 5, 3, c["white"], "Head")
+        u = k * eye_u
+        stroke(kit, "face_asleep", head, curve(u - ru * 1.05, u + ru * 1.05, lambda s: eye_v - 0.011 + 0.012 * s * s, 6), 0.0090, c["pupil"], 0.0055, 0.0030)
+        lash("face_asleep", k, -0.024)
+    brows(kit, c, "face_asleep", head, -0.010, -0.002, -0.014, bw * 0.9)
+    fan(kit, "face_asleep", lips, oval(0.004, mv - 0.004, 0.015, 0.018, 10), c["mouth"], 0.0035, 0.0055)
+    stroke(kit, "face_asleep", lips, oval(0.004, mv - 0.004, 0.017, 0.020, 10) + [(0.021, mv - 0.004)], 0.0065, c["lip"], 0.0050, 0.0020)
+    if st["blush"]:
+        cheeks(kit, c, "face_asleep", head, -0.036, 0.017, 0.011)
+    bubble = head.on(0.050, mv + 0.004, 0.046 + st["mouth_lift"])
+    kit.ellipsoid("face_asleep", bubble, (0.030, 0.027, 0.030), 8, 5, c["sweat"], "Head")
+    kit.ellipsoid("face_asleep", bubble + Vector((-0.010, -0.026, 0.011)), (0.007, 0.004, 0.007), 5, 3, c["white"], "Head")
 
-    # delighted: happy arcs for eyes, high brows, a huge grin with teeth and tongue
+    # delighted: happy arcs for eyes, high brows, a wide grin with teeth and tongue
     for k in (-1, 1):
-        u = k * EYE_U
-        stroke(kit, "face_delighted", head, curve(u - ru * 1.05, u + ru * 1.05, lambda s: EYE_V + 0.020 - 0.040 * s * s, 8), 0.019, c["pupil"], 0.008, 0.005)
-        lash("face_delighted", k, -0.030)
-    brows(kit, c, "face_delighted", head, 0.080, 0.100, 0.084, bw)
-    upper = curve(-0.068, 0.068, lambda s: -0.066 + 0.012 * s * s, 6)
-    lower = [(0.068 * math.cos(a), -0.056 - 0.064 * math.sin(a)) for a in [math.pi * i / 8 for i in range(1, 8)]]
-    fan(kit, "face_delighted", head, upper + lower, c["mouth"], 0.005, 0.008)
-    fan(kit, "face_delighted", head, curve(-0.055, 0.055, lambda s: -0.068 + 0.009 * s * s, 4) + [(0.040, -0.083), (0.0, -0.086), (-0.040, -0.083)], c["white"], 0.010, 0.011)
-    fan(kit, "face_delighted", head, oval(0.0, -0.105, 0.028, 0.012, 8), c["tongue"], 0.010, 0.011)
-    stroke(kit, "face_delighted", head, [upper[-1]] + lower + [upper[0]], 0.011, c["lip"], 0.008, 0.003)
-    cheeks(kit, c, "face_delighted", head, -0.034, 0.030, 0.022)
+        u = k * eye_u
+        stroke(kit, "face_delighted", head, curve(u - ru * 1.10, u + ru * 1.10, lambda s: eye_v + 0.009 - 0.020 * s * s, 8), 0.0110, c["pupil"], 0.0060, 0.0035)
+        lash("face_delighted", k, -0.014)
+    brows(kit, c, "face_delighted", head, 0.006, 0.020, 0.008, bw)
+    w = m * 1.40
+    upper = curve(-w, w, lambda s: mv + 0.010 + 0.010 * s * s, 6)
+    lower = [(w * math.cos(a), mv + 0.020 - 0.046 * math.sin(a)) for a in [math.pi * i / 8 for i in range(1, 8)]]
+    fan(kit, "face_delighted", lips, upper + lower, c["mouth"], 0.0035, 0.0060)
+    fan(kit, "face_delighted", lips, curve(-w * 0.82, w * 0.82, lambda s: mv + 0.0085 + 0.0075 * s * s, 4) + [(w * 0.58, mv - 0.002), (0.0, mv - 0.004), (-w * 0.58, mv - 0.002)],
+        c["white"], 0.0080, 0.0090)
+    fan(kit, "face_delighted", lips, oval(0.0, mv - 0.019, 0.022, 0.009, 8), c["tongue"], 0.0080, 0.0090)
+    stroke(kit, "face_delighted", lips, [upper[-1]] + lower + [upper[0]], 0.0080, c["lip"], 0.0060, 0.0020)
+    cheeks(kit, c, "face_delighted", head, -0.030, 0.022, 0.015)
 
-    # scared: huge eyes with pin pupils and no lids, brows up in the middle, a tall open mouth, drops of sweat
+    # scared: wide eyes with pin pupils and no lids, brows up in the middle, a tall open mouth, drops of sweat
     for k in (-1, 1):
-        open_eye(kit, c, "face_scared", head, k, ru * 1.18, rv * 1.24, pupil=(0.0095, 0.0105), look=(-0.002, 0.0))
-        lash("face_scared", k, 0.012)
-    brows(kit, c, "face_scared", head, 0.106, 0.092, 0.066, bw)
-    fan(kit, "face_scared", head, oval(0.0, -0.090, 0.034, 0.042, 14), c["mouth"], 0.005, 0.009)
-    fan(kit, "face_scared", head, oval(0.0, -0.116, 0.020, 0.011, 8), c["tongue"], 0.010, 0.011)
-    stroke(kit, "face_scared", head, oval(0.0, -0.090, 0.037, 0.045, 14) + [(0.037, -0.090)], 0.010, c["lip"], 0.008, 0.003)
+        open_eye(kit, c, "face_scared", head, k, ru * 1.14, rv * 1.36, iris * 0.62, look=(-0.001, 0.0))
+        lid_line(kit, c, "face_scared", head, k, ru * 1.14, rv * 1.36, lw * 0.8)
+        lash("face_scared", k, 0.008)
+    brows(kit, c, "face_scared", head, 0.026, 0.012, -0.006, bw)
+    fan(kit, "face_scared", lips, oval(0.0, mv - 0.012, 0.023, 0.030, 12), c["mouth"], 0.0035, 0.0065)
+    fan(kit, "face_scared", lips, oval(0.0, mv - 0.030, 0.013, 0.008, 8), c["tongue"], 0.0080, 0.0090)
+    stroke(kit, "face_scared", lips, oval(0.0, mv - 0.012, 0.025, 0.032, 12) + [(0.025, mv - 0.012)], 0.0070, c["lip"], 0.0060, 0.0020)
     # drops of sweat flying off the temples, clear of hair and glasses
     for k, high, size in ((1, 0.55, 1.0), (-1, 0.30, 0.75)):
         centre = head.c + Vector((k * head.rx * 1.42, -head.ry * 0.45, head.rz * high))
@@ -1004,7 +1172,7 @@ def build(body, joints, c, lod, bones, pose, clips):
     seats = {name: (shapes[name], shapes[name].reaching(joints, "L", shapes[name].joint + HAND_ON_STICK)
                                   .reaching(joints, "R", shapes[name].joint + HAND_ON_BAG)) for name in ("pose_sit", "pose_sleep")}
     kit = Kit(body, seats)
-    head = Head(joints)
+    head = Head(joints, GERTRUDE_FACE)
     body_shape(kit, c, joints, lod)
     head_shape(kit, c, head, lod)
     clothes(kit, c, joints, lod)
@@ -1013,7 +1181,7 @@ def build(body, joints, c, lod, bones, pose, clips):
         faces(kit, c, head)
     if lod == 2:      # the far level has no face groups: two dots keep her from going blank
         for k in (-1, 1):
-            fan(kit, "body", head, oval(k * EYE_U, EYE_V, 0.020, 0.024, 6), c["pupil"], 0.012, 0.016)
+            fan(kit, "body", head, oval(k * head.face["eye_u"], head.face["eye_v"], 0.015, 0.015, 6), c["pupil"], 0.008, 0.012)
     bun_hair(kit, c, head, lod)
     hat_hair(kit, c, head, lod)
     handbag(kit, c, lod)
