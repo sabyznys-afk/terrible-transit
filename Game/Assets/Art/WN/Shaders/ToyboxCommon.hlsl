@@ -28,11 +28,16 @@ bool TT_Sheltered(float3 positionWS)
     return false;
 }
 
+// 0..1 for the whole-number cell that holds p. Integer arithmetic: it is as good far from the origin as at it. (A
+// frac(p * k) hash runs out of float bits a few hundred metres out, and the fine noise turns into stripes, then flat.)
 float TT_Hash(float2 p)
 {
-    p = frac(p * float2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return frac(p.x * p.y);
+    uint2 q = asuint(int2(floor(p)));
+    uint n = (q.x * 1597334673u) ^ (q.y * 3812015801u);
+    n ^= n >> 16; n *= 0x7feb352du;
+    n ^= n >> 15; n *= 0x846ca68bu;
+    n ^= n >> 16;
+    return float(n >> 8) * (1.0 / 16777216.0);
 }
 
 float TT_Noise(float2 p)

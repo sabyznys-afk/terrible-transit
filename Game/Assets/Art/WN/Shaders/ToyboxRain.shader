@@ -20,6 +20,7 @@ Shader "TerribleTransit/ToyboxRain"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #pragma target 3.5
             #include "ToyboxCommon.hlsl"
 
             CBUFFER_START(UnityPerMaterial)

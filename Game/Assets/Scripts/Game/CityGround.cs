@@ -9,6 +9,9 @@ namespace TerribleTransit.Game
     {
         const float WaterY = -1.65f, BedY = -4.4f, CopingY = -0.02f;
         public const float RoadHalfM = 3.8f, WalkWidthM = 4.5f;
+        /// <summary>The cobbled gutter at the carriageway's edge and the kerbstone on the pavement's, metres.</summary>
+        public const float GutterM = 0.3f, KerbStoneM = 0.2f;
+        const float KerbTopY = 0.158f, KerbChamferM = 0.025f;
         const double CourtInsetM = 16;
 
         static int GroundColor(DistrictType type, out int surface)
@@ -214,8 +217,11 @@ namespace TerribleTransit.Game
                 {
                     var a = path.At(path.Length * i / parts, out var da);
                     var b = path.At(path.Length * (i + 1) / parts, out var db);
-                    var seg = (b - a).Normalized.Right * halfW;
-                    Flat(m, a - seg, b - seg, b + seg, a + seg, y, Palette.Asphalt, Surface.Asphalt);
+                    // Each end is squared to the road's own direction there, which the next piece shares: no wedge-shaped
+                    // gaps or overlaps at the bends.
+                    P2 ra = da.Right * halfW, rb = db.Right * halfW;
+                    Flat(m, a - ra, b - rb, b + rb, a + ra, y, Palette.Asphalt, Surface.Asphalt);
+                    Edging(m, city, road, path, path.Length * i / parts, path.Length * (i + 1) / parts, halfW, y, street);
                     // A centre line on the wider streets, broken at the route's junction.
                     if (road.Width >= 10 && i % 2 == 0 && street.Distance(a) > 8)
                     {
@@ -225,6 +231,29 @@ namespace TerribleTransit.Game
                 }
             }
             Country(m, city.Masterplan);
+        }
+
+        // A line of kerbstones along both edges of a side street, level with it, left out wherever another street or the
+        // route's own pavement lies.
+        static void Edging(MeshData m, CityPlan city, Road road, Path2 path, double from, double to, float halfW, float y, Path2 route)
+        {
+            int pieces = Math.Max(1, (int)Math.Ceiling((to - from) / 2.0));
+            var a = path.At(from, out var da);
+            for (int i = 1; i <= pieces; i++)
+            {
+                var b = path.At(from + (to - from) * i / pieces, out var db);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    P2 a0 = a + da.Right * (side * halfW), a1 = a + da.Right * (side * (halfW + KerbStoneM));
+                    P2 b0 = b + db.Right * (side * halfW), b1 = b + db.Right * (side * (halfW + KerbStoneM));
+                    var mid = (a1 + b1) * 0.5;
+                    bool taken = route.Distance(mid) < RoadHalfM + WalkWidthM + 0.2;
+                    for (int r = 1; r < city.Roads.Count && !taken; r++)
+                        taken = city.Roads[r] != road && city.Roads[r].Class != RoadClass.Route && Near(city.Roads[r], mid, city.Roads[r].Width * 0.5 + 0.2);
+                    if (!taken) Flat(m, a0, b0, b1, a1, y, Palette.Ashlar, Surface.Concrete);
+                }
+                a = b; da = db;
+            }
         }
 
         // The arterials carried on into the valley, laid on the terrain's own triangles.
@@ -260,7 +289,7 @@ namespace TerribleTransit.Game
                 P2 B(double off) => at + dir.Right * off;
                 void Strip(double from, double to, float y, int color, int surface) => Flat(m, A(from), B(from), B(to), A(to), y, color, surface);
 
-                Strip(-RoadHalfM, RoadHalfM, 0.03f, Palette.Asphalt, Surface.Asphalt);
+                Strip(-(RoadHalfM - GutterM), RoadHalfM - GutterM, 0.03f, Palette.Asphalt, Surface.Asphalt);
                 if (i % 4 < 2) Strip(-0.09, 0.09, 0.042f, Palette.Cream, Surface.Plastic);
                 bool overRiver = Math.Abs(at.Z - Masterplan.RiverZ(at.X)) < plan.RiverHalfWidth + 2;
                 foreach (int side in new[] { -1, 1 })
@@ -271,12 +300,19 @@ namespace TerribleTransit.Game
                     bool junction = false;
                     for (int r = 1; r < city.Roads.Count && !junction; r++)
                         junction = city.Roads[r].Class != RoadClass.Route && Near(city.Roads[r], mid, city.Roads[r].Width * 0.5);
-                    Strip(inner, outer, junction ? 0.02f : 0.15f, junction ? Palette.Asphalt : Palette.Paving, junction ? Surface.Asphalt : Surface.Concrete);
-                    if (!junction)
+                    // Stone (family 9) lying flat at street level is drawn as cobbles: the gutter.
+                    Strip(side * (RoadHalfM - GutterM), inner, 0.03f, junction ? Palette.Asphalt : Palette.DarkStone, junction ? Surface.Asphalt : Surface.Stone);
+                    if (junction) Strip(inner, outer, 0.02f, Palette.Asphalt, Surface.Asphalt);
+                    else
                     {
-                        P3 k0 = P(A(inner), 0.03f), k1 = P(B(inner), 0.03f), k2 = P(B(inner), 0.15f), k3 = P(A(inner), 0.15f);
-                        if (side > 0) m.Quad(k1, k2, k3, k0, Palette.Ashlar, Surface.Stone);
-                        else m.Quad(k0, k3, k2, k1, Palette.Ashlar, Surface.Stone);
+                        // Kerbstone: face, a small chamfer that catches the light, its top, then the paving behind it.
+                        double lip = side * (RoadHalfM + KerbChamferM), back = side * (RoadHalfM + KerbStoneM);
+                        Strip(back, outer, 0.15f, Palette.Paving, Surface.Concrete);
+                        Strip(lip, back, KerbTopY, Palette.Ashlar, Surface.Concrete);
+                        P3 k0 = P(A(inner), 0.03f), k1 = P(B(inner), 0.03f), k2 = P(B(inner), KerbTopY - 0.02f), k3 = P(A(inner), KerbTopY - 0.02f);
+                        P3 c2 = P(B(lip), KerbTopY), c3 = P(A(lip), KerbTopY);
+                        if (side > 0) { m.Quad(k1, k2, k3, k0, Palette.Ashlar, Surface.Concrete); m.Quad(k2, c2, c3, k3, Palette.Ashlar, Surface.Concrete); }
+                        else { m.Quad(k0, k3, k2, k1, Palette.Ashlar, Surface.Concrete); m.Quad(k3, c3, c2, k2, Palette.Ashlar, Surface.Concrete); }
                         int color = GroundColor(plan.TypeAt(B(side * 20)), out int surface);
                         if (!overRiver) Strip(outer, side * (plan.CorridorHalfWidth + 1), -0.015f, color, surface);
                     }

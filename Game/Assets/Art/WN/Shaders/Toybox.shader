@@ -160,6 +160,16 @@ Shader "TerribleTransit/Toybox"
                     float height = 0.008 * TT_FilteredNoise3(positionWS * 0.9 + 11.3) + depth * grain2;
                     s.normal = TT_Bump(positionWS, n, height, 1.0);
                 }
+                else if (family == 3 && n.y > 0.97 && positionWS.y < 0.3)
+                {
+                    // road marking: matte paint laid thick, rubbed thin where the tyres and the stones are
+                    s.smoothness = 0.2; s.porosity = 0.3;
+                    float2 p = positionWS.xz;
+                    float stone = TT_FilteredNoise(p * 19.0 + 7.3);
+                    float wear = TT_FilteredNoise(p * 2.7) * 0.55 + stone * 0.45;
+                    s.albedo *= (0.95 + 0.08 * TT_FilteredNoise(p * 55.0)) * (1.0 - 0.3 * smoothstep(0.55, 0.8, wear));
+                    s.normal = TT_Bump(positionWS, n, stone, 0.0025);
+                }
                 else if (family == 3)
                 {
                     s.smoothness = 0.44; s.porosity = 0.1;
@@ -241,12 +251,24 @@ Shader "TerribleTransit/Toybox"
                 }
                 else if (family == 11)
                 {
+                    // Asphalt: bitumen with two sizes of stone in it, patchy over metres, with a few hair cracks. Every
+                    // layer fades to its average before it gets smaller than a pixel.
                     s.smoothness = 0.14; s.porosity = 0.9;
-                    float speck = TT_FilteredNoise(positionWS.xz * 36.0);
-                    float repair = TT_FilteredNoise(positionWS.xz * 0.13);
-                    s.albedo *= (0.88 + 0.18 * speck + 0.1 * TT_FilteredNoise(positionWS.xz * 0.7)) * (0.9 + 0.16 * repair);
-                    s.smoothness += 0.08 * (repair - 0.5);
-                    if (n.y > 0.9) s.normal = TT_Bump(positionWS, n, speck, 0.0025);
+                    float2 p = positionWS.xz;
+                    float grit = TT_FilteredNoise(p * 55.0);
+                    float stone = TT_FilteredNoise(p * 19.0 + 7.3);
+                    float patchy = TT_FilteredNoise(p * 0.7);
+                    float repair = TT_FilteredNoise(p * 0.13);
+                    float chip = smoothstep(0.66, 0.9, stone);
+                    s.albedo *= (0.9 + 0.12 * grit + 0.08 * stone + 0.1 * patchy) * (0.92 + 0.14 * repair);
+                    s.albedo *= 1.0 + 0.3 * chip;
+                    // cracks follow a contour of a slow noise, only in places, and only where a pixel can hold them
+                    float line2 = abs(TT_Noise(p * 0.6 + TT_Noise(p * 2.3) * 0.5) - 0.5);
+                    float fine = saturate(1.0 - max(fwidth(p.x), fwidth(p.y)) * 40.0);
+                    float crack = (1.0 - smoothstep(0.0, 0.016, line2)) * smoothstep(0.55, 0.75, TT_Noise(p * 0.21 + 9.0)) * fine;
+                    s.albedo *= 1.0 - 0.35 * crack;
+                    s.smoothness += 0.08 * (repair - 0.5) + 0.1 * chip;
+                    if (n.y > 0.9) s.normal = TT_Bump(positionWS, n, 0.004 * stone + 0.0015 * grit - 0.003 * crack, 1.0);
                 }
                 else if (family == 12)
                 {
