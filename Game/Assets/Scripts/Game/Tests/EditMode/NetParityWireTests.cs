@@ -17,13 +17,15 @@ namespace TerribleTransit.Game.EditModeTests
             Broken = 5, HealthPct = 63, WearPct = 41, NoisePct = 100, MoodPct = 12, DoorWaiting = 7, LevelFaults = 2, RecoveryCount = 3, RecoveryFine = 12000,
             RecoveryStep = 2, RecoveryReason = 1, PeeveCount = 9, PeeveArchetype = 3, HotSeat = 1, HotSeatLeft = 44, SwapOpen = true,
             LevelNumber = 4, Legs = 3, Leg = 2, LevelState = 2, FailReason = 5, ElapsedSec = 321.5f, LimitSec = 600f, LevelAngry = 2, MaxAngry = 6, MissedStops = 1,
-            MaxMissedStops = 3, BrokenLeft = 17, ProgressPct = 88, LevelDelivered = 31, LevelFares = 290, Unlocked = true, FreeUnlocked = true
+            MaxMissedStops = 3, BrokenLeft = 17, ProgressPct = 88, LevelDelivered = 31, LevelFares = 290, Unlocked = true, FreeUnlocked = true,
+            DueSec = 412, InTimeStops = 5, TimedStops = 7
         };
 
         static string Dump(ShiftView v) => string.Join("|", v.Broken, v.HealthPct, v.WearPct, v.NoisePct, v.MoodPct, v.DoorWaiting, v.LevelFaults, v.RecoveryCount,
             v.RecoveryFine, v.RecoveryStep, v.RecoveryReason, v.PeeveCount, v.PeeveArchetype, v.HotSeat, v.HotSeatLeft, v.SwapOpen, v.LevelNumber, v.Legs, v.Leg,
             v.LevelState, v.FailReason, v.ElapsedSec, v.LimitSec, v.LevelAngry, v.MaxAngry, v.MissedStops, v.MaxMissedStops, v.BrokenLeft, v.ProgressPct,
-            v.LevelDelivered, v.LevelFares, v.Unlocked, v.FreeUnlocked);
+            v.LevelDelivered, v.LevelFares, v.Unlocked, v.FreeUnlocked,
+            v.DueSec, v.InTimeStops, v.TimedStops);
 
         [Test] public void The_Status_Of_A_Level_Arrives_As_It_Was_Sent()
         {

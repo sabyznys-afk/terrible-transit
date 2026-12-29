@@ -43,6 +43,8 @@ namespace TerribleTransit.Game
         // ---- level (LevelNumber 0: no level or contract on the road)
         public int LevelNumber, Leg, Legs, LevelAngry, MaxAngry, MissedStops, MaxMissedStops, BrokenLeft = -1, ProgressPct, LevelDelivered, LevelFares;
         public byte LevelState, FailReason; public float ElapsedSec, LimitSec; public bool Unlocked, FreeUnlocked;
+        /// <summary>The timetable (DR-0028): seconds into the run by which the next stop is due (-1: none), stops reached in time, stops counted.</summary>
+        public int DueSec = -1; public byte InTimeStops, TimedStops;
 
         public byte[] EncodeStatus()
         {
@@ -60,6 +62,7 @@ namespace TerribleTransit.Game
                 w.I32(LevelAngry); w.I32(MaxAngry); w.I32(MissedStops); w.I32(MaxMissedStops);
                 w.I32(BrokenLeft); w.U8(Pct(ProgressPct)); w.I32(LevelDelivered); w.I32(LevelFares);
                 w.U8((byte)((Unlocked ? 1 : 0) | (FreeUnlocked ? 2 : 0)));
+                w.I32(DueSec); w.U8(InTimeStops); w.U8(TimedStops);
             }
             else w.U8(0);
             int open = System.Math.Min(IncidentSights.Count, TerribleTransit.Passengers.IncidentBoard.MaxOpen);
@@ -84,11 +87,14 @@ namespace TerribleTransit.Game
             int peeves = r.U8(); byte peeve = r.U8(), hot = r.U8(), hotLeft = r.U8(); int swap = r.U8();
             int level = r.U8(), legs = r.U8();
             int leg = 0, angry = 0, maxAngry = 0, missed = 0, maxMissed = 0, brokenLeft = -1, progress = 0, delivered = 0, fares = 0, flags = 0; byte state = 0, fail = 0; float elapsed = 0f, limit = 0f;
+            int due = -1, inTime = 0, timed = 0;
             if (level > 0 || legs > 0)
             {
                 leg = r.U8(); state = r.U8(); fail = r.U8(); elapsed = r.F32(); limit = r.F32();
                 angry = r.I32(); maxAngry = r.I32(); missed = r.I32(); maxMissed = r.I32();
                 brokenLeft = r.I32(); progress = r.U8(); delivered = r.I32(); fares = r.I32(); flags = r.U8();
+                due = r.I32(); inTime = r.U8(); timed = r.U8();
+                if (due < -1 || inTime > timed) return false;
                 if (legs < 1 || leg >= legs || state > (int)Levels.LevelStatus.Failed || fail > (int)Levels.LevelFailReason.Abandoned) return false;
                 if (!Finite(elapsed) || !Finite(limit) || elapsed < 0f || limit < 0f || angry < 0 || maxAngry < 0 || missed < 0 || maxMissed < 0 || brokenLeft < -1 || delivered < 0 || fares < 0 || progress > 100 || flags > 3) return false;
             }
@@ -112,6 +118,7 @@ namespace TerribleTransit.Game
             LevelNumber = level; Legs = legs; Leg = leg; LevelState = state; FailReason = fail; ElapsedSec = elapsed; LimitSec = limit;
             LevelAngry = angry; MaxAngry = maxAngry; MissedStops = missed; MaxMissedStops = maxMissed; BrokenLeft = brokenLeft; ProgressPct = progress;
             LevelDelivered = delivered; LevelFares = fares; Unlocked = (flags & 1) != 0; FreeUnlocked = (flags & 2) != 0;
+            DueSec = due; InTimeStops = (byte)inTime; TimedStops = (byte)timed;
             IncidentSights.Clear(); IncidentSights.AddRange(sights);
             IncidentsDone = (byte)done; LastDoneKind = (TerribleTransit.Passengers.IncidentKind)lastDone;
             StatusReceived = true;

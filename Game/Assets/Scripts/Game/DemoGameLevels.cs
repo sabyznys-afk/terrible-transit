@@ -213,6 +213,8 @@ namespace TerribleTransit.Game
         void PrepareLevel()
         {
             _advanceLeg = false;
+            _dueLeg = -1;
+            if (!_legChange) Punctual = new Punctuality();
             if (!_legChange)
             {
                 Run = null; Payout = default; _runContract = null; ContractCash = 0; _earlierLegs = default; _earlierFares = 0; _earlierStowed = 0; _earlierVips = 0; _faultsDone.Clear(); _plannedFaults.Clear();
@@ -230,7 +232,7 @@ namespace TerribleTransit.Game
                 }
                 ResumeLevel();
             }
-            if (ShiftHud != null) ShiftHud.LevelLine = ShiftHud.LevelLimits = ShiftHud.LevelAlert = ShiftHud.LevelTitle = ShiftHud.LevelResult = "";
+            if (ShiftHud != null) ShiftHud.LevelLine = ShiftHud.LevelLimits = ShiftHud.LevelTime = ShiftHud.LevelSchedule = ShiftHud.LevelAlert = ShiftHud.LevelTitle = ShiftHud.LevelResult = "";
             int level = ActiveLevel;
             if (level > 0) ApplySelection(ShiftBus, LineOf(LegsOf(level)[Mathf.Min(ActiveLeg, LegsOf(level).Count - 1)]));
             else if (Run != null) ApplySelection(ShiftBus, LineOf(Run.Rules.Legs[Mathf.Min(Run.Leg, Run.Rules.Legs.Count - 1)]));
@@ -270,8 +272,45 @@ namespace TerribleTransit.Game
             get { float total = 0f; for (int c = 0; c < _route.ChunkCount; c++) total += _route.GetChunk(c).Value.LengthMeters; return total; }
         }
 
+        // ------------------------------------------------------------ the timetable (DR-0028): it counts, it does not judge
+
+        /// <summary>Stops of this shift reached in time.</summary>
+        public Punctuality Punctual { get; private set; } = new Punctuality();
+        float[] _due; int _dueLeg = -1;
+
+        bool Timetabled => Run != null && ActiveContract == null;
+
+        void KeepTimetable()
+        {
+            if (!Timetabled || _advanceLeg) return;       // until the next leg's bus is there, the road is the old one
+            if (_dueLeg != Run.Leg)
+            {
+                _dueLeg = Run.Leg;
+                _due = Timetable.ForLeg(Run.Rules, Run.Leg, _stopDistances, Timetable.LegStartSec(Run.Rules, Run.Leg));
+                Punctual.StartLeg(Shift.StopCount, Shift.Served, Shift.Missed);
+            }
+            Punctual.Observe(Shift.Served, Shift.Missed, Run.ElapsedSec, _due);
+        }
+
+        int NextDueSec()
+        {
+            int next = View.NextStop;
+            return !Timetabled || _dueLeg != Run.Leg || next < 0 || next >= _due.Length ? -1 : Mathf.FloorToInt(_due[next]);
+        }
+
+        /// <summary>The time of day, and by when the next stop is due.</summary>
+        void WriteSchedule(ShiftHud hud, int level, float elapsedSec, int dueSec)
+        {
+            int start = Timetable.StartSecFor(LevelTable.Get(level).Sky);
+            hud.LevelTime = Timetable.Clock(start, elapsedSec);
+            if (dueSec < 0) return;
+            hud.LevelLate = !Timetable.OnTime(dueSec, elapsedSec);
+            hud.LevelSchedule = string.Format(_loc.T(hud.LevelLate ? "level.hud.schedule.late" : "level.hud.schedule"), Timetable.Clock(start, dueSec));
+        }
+
         void StepLevel(float dt)
         {
+            KeepTimetable();
             float progress = Mathf.Clamp01(BusDistance / RouteLength);
             for (int i = 0; i < _plannedFaults.Count; i++)
             {
@@ -415,7 +454,8 @@ namespace TerribleTransit.Game
             var hud = ShiftHud;
             int level = ActiveLevel;
             hud.LevelsMode = LevelsOn || level > 0 || Run != null;
-            hud.LevelLine = hud.LevelLimits = hud.LevelAlert = hud.LevelTitle = hud.LevelResult = "";
+            hud.LevelLine = hud.LevelLimits = hud.LevelTime = hud.LevelSchedule = hud.LevelAlert = hud.LevelTitle = hud.LevelResult = "";
+            hud.LevelLate = false;
             hud.HideSummary = false;
             if (IsNetClient) { WriteClientLevelHud(hud); return; }
             if (Run == null) return;
@@ -427,6 +467,7 @@ namespace TerribleTransit.Game
             hud.LevelLimits = string.Format(_loc.T("level.hud.limits"), Run.Angry, rules.MaxAngry, Run.MissedStops, rules.MaxMissedStops);
             if (!LevelOver)
             {
+                if (Timetabled) WriteSchedule(hud, level, Run.ElapsedSec, NextDueSec());
                 if (Run.BrokenDownSec > 0f) hud.LevelAlert = string.Format(_loc.T("level.hud.broken"), Mathf.CeilToInt(rules.BreakdownGraceSec - Run.BrokenDownSec));
                 return;
             }
@@ -435,6 +476,7 @@ namespace TerribleTransit.Game
             var lines = new List<string>();
             if (!passed) lines.Add(_loc.T("level.fail." + Run.Reason.ToString().ToLowerInvariant()));
             lines.Add(string.Format(_loc.T("level.result.time"), Clock(Run.ElapsedSec), Clock(rules.TimeLimitSec)));
+            if (Timetabled && Punctual.Timed > 0) lines.Add(string.Format(_loc.T("level.result.on_time"), Punctual.InTime, Punctual.Timed));
             lines.Add(hud.LevelLimits);
             lines.Add(string.Format(_loc.T("game.summary.delivered"), stats.Delivered));
             lines.Add(string.Format(_loc.T("game.summary.fares"), _earlierFares + Shift.Fares));

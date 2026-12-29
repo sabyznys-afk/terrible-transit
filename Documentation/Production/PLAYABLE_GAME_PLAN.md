@@ -83,7 +83,7 @@ Done before this phase: P-01 self-driving bus, P-03/P-04 manual doors and doorwa
 | 9 | Character heads, eyes, proportions | P-20 | Blender (parallel) | in progress |
 | 10 | Plaster, mountains, clouds, roads, sign lettering, pop-in | P-15 to P-18 | shaders and code (parallel) | in progress |
 | 11 | Performance: measure the Windows build, then fix | P-07 | measurement | open |
-| 12 | Morning Rush and scenario configuration; city inventory; roles; reports; final build | P-22 to P-24 | content | open |
+| 12 | Morning Rush and scenario configuration; city inventory; roles; reports; final build | P-22 to P-24 | content | partly (DR-0028): time of day and a due time for every stop, shown and counted only; times are a model; scenario configuration, city inventory, roles, reports and the final build are open |
 
 Decisions already taken as defaults are listed in the audit. Battery and snacks need consequences before they are built:
 a low battery weakens doors, lights and PA; missing snacks and supplies cost passenger mood on long legs.

@@ -126,6 +126,37 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsFalse(_game.SelectLevel(0), "so is free mode");
         }
 
+        // DR-0028: a sunny level is the morning rush, and every stop has a time to be there by
+        [UnityTest] public IEnumerator The_Shift_Reads_As_A_Time_Of_Day_And_Says_When_It_Is_Late()
+        {
+            yield return Load();
+            yield return Play(1);
+            int start = Timetable.StartSecFor(LevelSky.Sunny);
+            var due = Timetable.ForLeg(_game.Run.Rules, 0, _game.Stops, 0f);
+            int next = _game.Shift.NextStop;
+            string dueAt = Timetable.Clock(start, due[next]);
+            StringAssert.Contains(Timetable.Clock(start, _game.Run.ElapsedSec) + " · " + string.Format(_game.Text("level.hud.schedule"), dueAt), _game.ShiftHud.LevelText);
+            _game.Run.Step(new LevelInput { Dt = due[next] + Timetable.GraceSec + 5f - _game.Run.ElapsedSec, BusHealth01 = 1f });
+            yield return Settle();
+            StringAssert.Contains(Timetable.Clock(start, _game.Run.ElapsedSec) + " · " + string.Format(_game.Text("level.hud.schedule.late"), dueAt), _game.ShiftHud.LevelText);
+        }
+
+        [UnityTest] public IEnumerator The_Result_Counts_The_Stops_Reached_In_Time()
+        {
+            yield return Load();
+            yield return Play(1);
+            var due = Timetable.ForLeg(_game.Run.Rules, 0, _game.Stops, 0f);
+            int stops = _game.Shift.StopCount;
+            _game.Run.Step(new LevelInput { Dt = due[0] + Timetable.GraceSec + 5f, BusHealth01 = 1f });   // the first stop is now overdue
+            var field = typeof(DemoShift).GetField("_done", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            ((bool[])field.GetValue(_game.Shift))[0] = true;
+            yield return Settle();
+            EndLeg();
+            yield return Settle();
+            Assert.AreEqual(LevelStatus.Passed, _game.Run.Status);
+            StringAssert.Contains(string.Format(_game.Text("level.result.on_time"), stops - 1, stops), _game.Summary());
+        }
+
         [UnityTest] public IEnumerator Level_1_Is_Passed_By_Driving_It_And_Opens_Level_2()
         {
             yield return Load();

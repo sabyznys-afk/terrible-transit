@@ -56,6 +56,50 @@ namespace TerribleTransit.Levels.Tests
             Assert.AreEqual("00:01", Timetable.Clock(23 * 3600 + 59 * 60, 120f), "past midnight");
         }
 
+        [Test] public void Each_Leg_Starts_Where_Its_Share_Of_The_Clock_Does()
+        {
+            var rules = LevelRules.For(6, 4);
+            Assert.AreEqual(2, rules.Legs.Count);
+            Assert.AreEqual(0f, Timetable.LegStartSec(rules, 0));
+            float second = Timetable.LegStartSec(rules, 1);
+            Assert.Greater(second, 0f); Assert.Less(second, rules.TimeLimitSec);
+            float first = LevelRules.CleanLegSec(rules.Legs[0], 0f), other = LevelRules.CleanLegSec(rules.Legs[1], 0f);
+            Assert.AreEqual(first / (first + other), second / rules.TimeLimitSec, 0.05f, "in proportion to how long the legs take");
+        }
+
+        [Test] public void The_Time_Of_Day_Follows_The_Sky()
+        {
+            Assert.AreEqual(Timetable.MorningStartSec, Timetable.StartSecFor(LevelSky.Sunny));
+            Assert.AreEqual("22:00", Timetable.Clock(Timetable.StartSecFor(LevelSky.Night), 0f), "a night level does not start at six");
+            Assert.AreEqual("17:00", Timetable.Clock(Timetable.StartSecFor(LevelSky.GoldenHour), 0f));
+        }
+
+        [Test] public void A_Stop_Counts_Once_And_A_Missed_One_Is_Never_In_Time()
+        {
+            var due = new[] { 30f, 60f, 90f, 120f };
+            var done = new bool[4]; int missed = 0;
+            var p = new Punctuality();
+            p.StartLeg(4);
+            done[0] = true; p.Observe(i => done[i], missed, 10f, due);
+            p.Observe(i => done[i], missed, 11f, due);
+            Assert.AreEqual(1, p.Timed, "once"); Assert.AreEqual(1, p.InTime);
+            done[1] = true; p.Observe(i => done[i], missed, 60f + Timetable.GraceSec + 1f, due);
+            Assert.AreEqual(2, p.Timed); Assert.AreEqual(1, p.InTime, "late");
+            done[2] = true; missed = 1; p.Observe(i => done[i], missed, 70f, due);
+            Assert.AreEqual(3, p.Timed); Assert.AreEqual(1, p.InTime, "driven past, however early");
+            p.StartLeg(2);
+            done[0] = true; p.Observe(i => i == 0, 0, 5f, new[] { 30f, 60f });
+            Assert.AreEqual(4, p.Timed, "the next leg adds to the same shift"); Assert.AreEqual(2, p.InTime);
+        }
+
+        [Test] public void Stops_Already_Done_When_The_Leg_Is_Picked_Up_Are_Not_Counted()
+        {
+            var p = new Punctuality();
+            p.StartLeg(3, i => i == 0, 1);        // a resumed shift: one stop behind it, and it was missed
+            p.Observe(i => i <= 1, 1, 10f, new[] { 30f, 60f, 90f });
+            Assert.AreEqual(1, p.Timed); Assert.AreEqual(1, p.InTime);
+        }
+
         [Test] public void Late_Is_Only_Past_The_Grace()
         {
             Assert.IsTrue(Timetable.OnTime(100f, 100f + Timetable.GraceSec));

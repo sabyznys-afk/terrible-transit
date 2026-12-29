@@ -38,6 +38,33 @@ namespace TerribleTransit.Levels
             return Build(stopDistancesM, boarders, rules.TimeLimitSec / rules.CleanRunSec, startSec);
         }
 
+        /// <summary>Seconds into the run at which a leg is due to begin: the clock is shared out as the legs' drives are long.</summary>
+        public static float LegStartSec(LevelRules rules, int leg)
+        {
+            if (rules == null) throw new ArgumentNullException(nameof(rules));
+            float before = 0f, all = 0f;
+            for (int i = 0; i < rules.Legs.Count; i++)
+            {
+                float clean = LevelRules.CleanLegSec(rules.Legs[i], 0f);
+                all += clean; if (i < leg) before += clean;
+            }
+            return rules.TimeLimitSec * before / all;
+        }
+
+        /// <summary>The hour a level's shift begins, by its weather: a sunny level is the morning rush.</summary>
+        public static int StartSecFor(LevelSky sky)
+        {
+            switch (sky)
+            {
+                case LevelSky.Fog: return MorningStartSec - 30 * 60;
+                case LevelSky.Rain: return 7 * 3600;
+                case LevelSky.Overcast: return 8 * 3600;
+                case LevelSky.GoldenHour: return 17 * 3600;
+                case LevelSky.Night: return 22 * 3600;
+                default: return MorningStartSec;
+            }
+        }
+
         public static bool OnTime(float dueSec, float arrivedSec) => arrivedSec <= dueSec + GraceSec;
 
         /// <summary>Time of day as hours and minutes, the minute shown once it has begun.</summary>
@@ -45,6 +72,37 @@ namespace TerribleTransit.Levels
         {
             int minutes = (int)((startSec + Math.Max(0f, elapsedSec)) / 60f) % (24 * 60);
             return (minutes / 60).ToString("00") + ":" + (minutes % 60).ToString("00");
+        }
+    }
+
+    /// <summary>How many stops of a shift were reached in time. It only counts: nothing passes or fails on it.</summary>
+    public sealed class Punctuality
+    {
+        bool[] _seen = new bool[0]; int _missed;
+        public int Timed { get; private set; }
+        public int InTime { get; private set; }
+
+        /// <summary>Another road of the same shift; the counts carry on.</summary>
+        /// <param name="alreadyDone">Stops behind the bus when the leg is picked up (a resumed shift): they are not counted.</param>
+        public void StartLeg(int stops, Func<int, bool> alreadyDone = null, int missedAlready = 0)
+        {
+            _seen = new bool[Math.Max(0, stops)]; _missed = missedAlready;
+            for (int i = 0; alreadyDone != null && i < _seen.Length; i++) _seen[i] = alreadyDone(i);
+        }
+
+        /// <param name="done">Whether a stop of this leg is served or passed.</param>
+        /// <param name="missedThisLeg">Stops passed without serving on this leg so far.</param>
+        public void Observe(Func<int, bool> done, int missedThisLeg, float elapsedSec, IReadOnlyList<float> due)
+        {
+            int fresh = 0, inTime = 0;
+            for (int i = 0; i < _seen.Length && i < due.Count; i++)
+            {
+                if (_seen[i] || !done(i)) continue;
+                _seen[i] = true; fresh++;
+                if (Timetable.OnTime(due[i], elapsedSec)) inTime++;
+            }
+            int passed = Math.Max(0, missedThisLeg - _missed); _missed = missedThisLeg;
+            Timed += fresh; InTime += Math.Max(0, Math.Min(inTime, fresh - passed));
         }
     }
 }

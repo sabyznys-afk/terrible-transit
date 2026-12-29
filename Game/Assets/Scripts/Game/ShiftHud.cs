@@ -29,7 +29,7 @@ namespace TerribleTransit.Game
         const float RouteHeight = 144f, RouteLevelHeight = 188f, StationMax = 520f, StationMin = 340f, StationHeight = 104f, HelpMax = 340f;
 
         // route card
-        RectTransform _routeBox; Text _lineNumber, _distance, _nextCaption, _waiting, _routeEnd, _hint, _level, _limits;
+        RectTransform _routeBox; Text _lineNumber, _distance, _nextCaption, _waiting, _routeEnd, _hint, _level, _limits, _schedule, _timeOfDay;
         Image _lineIcon, _waitingIcon, _hintIcon; GameObject _levelGroup;
         readonly Text[] _statLabel = new Text[3], _statValue = new Text[3];
         string _route = "", _crowd = "";
@@ -92,10 +92,11 @@ namespace TerribleTransit.Game
         /// <summary>Station side board (extra keys, Needs Board, navigator map) set by DemoGame; empty hides it.</summary>
         public string Board = "";
         /// <summary>Level lines under the route (clock and limits), an urgent level warning, and the judged result (title, body). Set by DemoGame.</summary>
-        public string LevelLine = "", LevelLimits = "", LevelAlert = "", LevelTitle = "", LevelResult = "";
+        public bool LevelLate;
+        public string LevelLine = "", LevelLimits = "", LevelTime = "", LevelSchedule = "", LevelAlert = "", LevelTitle = "", LevelResult = "";
         /// <summary>Levels replace the four stages, so the end-of-shift card names no stage; HideSummary holds the card back between two legs.</summary>
         public bool LevelsMode, HideSummary;
-        public string LevelText => _level.text + "\n" + _limits.text;
+        public string LevelText => _level.text + "\n" + _limits.text + "\n" + _timeOfDay.text + (_schedule.text.Length > 0 ? " · " + _schedule.text : "");
         public string BoardText => _boardString;
         /// <summary>Where the side board goes while a station HUD plate has its place: under the plate, above the lowered map
         /// (1280x800 units from the top left; a shorter plate lets it move up). The height is the most it takes there.</summary>
@@ -192,6 +193,9 @@ namespace TerribleTransit.Game
             _level = Words(group, 36f, -4f, 334f, 21f, UiFace.Bold, 15, UiPalette.Cream);
             Mark(group, 13f, -26f, 16f, UiIcon.Flag, UiPalette.Muted);
             _limits = Words(group, 36f, -24f, 334f, 21f, UiFace.Regular, 15, UiPalette.Muted);
+            // a timetabled level: the time of day and the next stop's due time stand at the right of the two rows, the card keeps its height
+            _timeOfDay = Words(group, LevelRight - 46f, -4f, 46f, 21f, UiFace.Bold, 15, UiPalette.Amber, TextAnchor.MiddleRight);
+            _schedule = Words(group, LevelRight - DueWidth, -24f, DueWidth, 21f, UiFace.Regular, 15, UiPalette.Cream, TextAnchor.MiddleRight);
             _levelGroup.SetActive(false);
         }
 
@@ -360,9 +364,18 @@ namespace TerribleTransit.Game
 
             bool level = LevelLine.Length > 0;
             if (_levelGroup.activeSelf != level) _levelGroup.SetActive(level);
-            HudKit.Set(_level, LevelLine); HudKit.Set(_limits, LevelLimits);
+            HudKit.Set(_level, LevelLine); HudKit.Set(_limits, LevelLimits); HudKit.Set(_timeOfDay, LevelTime); HudKit.Set(_schedule, LevelSchedule);
+            _schedule.color = UiKit.Tok(LevelLate ? UiTokens.Accent : UiPalette.Cream);
+            Narrow(_level, LevelTime.Length > 0 ? 50f : 0f); Narrow(_limits, LevelSchedule.Length > 0 ? DueWidth + 4f : 0f);
             var size = new Vector2(RouteWidth, level ? RouteLevelHeight : RouteHeight);
             if (_routeBox.sizeDelta != size) { _routeBox.sizeDelta = size; UiKit.FitShadow(HudKit.ShadowOf(_routeBox), _routeBox); }
+        }
+
+        const float LevelLeft = 36f, LevelRight = 370f, DueWidth = 128f;
+        static void Narrow(Text t, float by)
+        {
+            var size = new Vector2(LevelRight - LevelLeft - by, t.rectTransform.sizeDelta.y);
+            if (t.rectTransform.sizeDelta != size) t.rectTransform.sizeDelta = size;
         }
 
         void RenderCrew(ShiftView v, PlayerId me, IReadOnlyDictionary<ulong, string> names)

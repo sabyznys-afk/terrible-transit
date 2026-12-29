@@ -64,6 +64,8 @@ namespace TerribleTransit.Game
             v.LevelDelivered = stats.Delivered; v.LevelFares = _earlierFares + Shift.Fares;
             v.Unlocked = LevelOver && Payout.Unlocked && rules.Spec.Number < LevelCount;
             v.FreeUnlocked = LevelOver && Payout.FreeModeJustUnlocked;
+            v.DueSec = NextDueSec();
+            v.InTimeStops = (byte)Mathf.Min(255, Punctual.InTime); v.TimedStops = (byte)Mathf.Min(255, Punctual.Timed);
         }
 
         /// <summary>Host, just before the board message is sent: Needs Board, crew fatigue and the navigator's list.</summary>
@@ -383,6 +385,7 @@ namespace TerribleTransit.Game
             var state = (LevelStatus)v.LevelState;
             if (state == LevelStatus.Running)
             {
+                WriteSchedule(hud, v.LevelNumber, v.ElapsedSec, v.DueSec);
                 if (v.BrokenLeft >= 0) hud.LevelAlert = string.Format(_loc.T("level.hud.broken"), v.BrokenLeft);
                 return;
             }
@@ -390,6 +393,7 @@ namespace TerribleTransit.Game
             var lines = new List<string>();
             if (!passed) lines.Add(_loc.T("level.fail." + ((LevelFailReason)v.FailReason).ToString().ToLowerInvariant()));
             lines.Add(string.Format(_loc.T("level.result.time"), Clock(v.ElapsedSec), Clock(v.LimitSec)));
+            if (v.TimedStops > 0) lines.Add(string.Format(_loc.T("level.result.on_time"), v.InTimeStops, v.TimedStops));
             lines.Add(hud.LevelLimits);
             lines.Add(string.Format(_loc.T("game.summary.delivered"), v.LevelDelivered));
             lines.Add(string.Format(_loc.T("game.summary.fares"), v.LevelFares));
