@@ -67,7 +67,17 @@ namespace TerribleTransit.Game
         Action<MeshData> _siteDone;
 
         /// <summary>The close-up meshes of one tile, before they are uploaded.</summary>
-        sealed class NearData { public MeshData Buildings, Signs, Details, Site; }
+        sealed class NearData { public MeshData Buildings, Signs, Details, Site; public List<byte> Finish; }
+
+        /// <summary>
+        /// One value per building for its wall finish and tone (Toybox family 2), written for the vertices added since the
+        /// last call. It comes from where the building stands, so both levels of detail of a building agree.
+        /// </summary>
+        static void Finish(List<byte> finish, MeshData data, BuildingSpec building)
+        {
+            byte value = (byte)(CityRandom.Id(building.Footprint.Center, 190) >> 32);
+            while (finish.Count < data.VertexCount) finish.Add(value);
+        }
 
         // ------------------------------------------------------------ what the plan is built from
 
@@ -326,7 +336,7 @@ namespace TerribleTransit.Game
             return tile;
         }
 
-        GameObject Commit(string name, MeshData data, Material material, Transform parent, bool shadows)
+        GameObject Commit(string name, MeshData data, Material material, Transform parent, bool shadows, List<byte> finish = null)
         {
             if (data.VertexCount == 0) return null;
             int n = data.VertexCount;
@@ -336,7 +346,7 @@ namespace TerribleTransit.Game
                 positions[i] = new Vector3(data.Positions[i * 3], data.Positions[i * 3 + 1], data.Positions[i * 3 + 2]);
                 normals[i] = new Vector3(data.Normals[i * 3], data.Normals[i * 3 + 1], data.Normals[i * 3 + 2]);
                 uv[i] = new Vector2((data.Attributes[i * 2] + 0.5f) / 32f, 0.5f);
-                family[i] = new Vector2(data.Attributes[i * 2 + 1], 0f);
+                family[i] = new Vector2(data.Attributes[i * 2 + 1], finish != null && i < finish.Count ? finish[i] / 256f : 0f);
             }
             var mesh = new Mesh { name = name, indexFormat = n > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.vertices = positions; mesh.normals = normals; mesh.uv = uv; mesh.uv2 = family;
@@ -355,9 +365,9 @@ namespace TerribleTransit.Game
 
         // ------------------------------------------------------------ level of detail
 
-        GameObject Upload(Tile tile, string name, MeshData data, bool shadows)
+        GameObject Upload(Tile tile, string name, MeshData data, bool shadows, List<byte> finish = null)
         {
-            var go = Commit(name, data, _material, tile.Root.transform, shadows);
+            var go = Commit(name, data, _material, tile.Root.transform, shadows, finish);
             if (go != null) go.SetActive(false);
             return go;
         }
@@ -366,9 +376,10 @@ namespace TerribleTransit.Game
         {
             if (buildings.Count == 0 && (trees == null || trees.Count == 0)) return null;
             var data = new MeshData();
-            foreach (var b in buildings) Arch.Build(data, b, lod);
+            var finish = new List<byte>();
+            foreach (var b in buildings) { Arch.Build(data, b, lod); Finish(finish, data, b); }
             if (trees != null) foreach (var t in trees) Tree(data, t, 0f);
-            return Upload(tile, name, data, false);
+            return Upload(tile, name, data, false, finish);
         }
 
         static MeshData SignData(List<SignSpec> signs, int lod)
@@ -484,15 +495,16 @@ namespace TerribleTransit.Game
                 for (int j = -1; j <= 1; j++)
                     if (_tiles.TryGetValue((tile.Key.Item1 + i, tile.Key.Item2 + j), out var t)) { around.AddRange(t.Generated); around.AddRange(t.Stands); }
             var buildings = new MeshData();
-            foreach (var b in tile.Generated) Arch.Build(buildings, b, 0, Arch.PartyWallsOf(b, around));
-            return new NearData { Buildings = buildings, Signs = SignData(tile.Signs, 0), Details = DetailData(tile.Details, 0, false), Site = SiteData(tile, 0) };
+            var finish = new List<byte>();
+            foreach (var b in tile.Generated) { Arch.Build(buildings, b, 0, Arch.PartyWallsOf(b, around)); Finish(finish, buildings, b); }
+            return new NearData { Buildings = buildings, Finish = finish, Signs = SignData(tile.Signs, 0), Details = DetailData(tile.Details, 0, false), Site = SiteData(tile, 0) };
         }
 
         static bool NeedsNear(Tile tile) => !tile.NearBuilt && (tile.Generated.Count > 0 || tile.Signs.Count > 0 || tile.Details.Count > 0 || tile.HasSites);
 
         void UploadNear(Tile tile, NearData data)
         {
-            if (tile.Gen0 == null) tile.Gen0 = Upload(tile, "Buildings", data.Buildings, true);
+            if (tile.Gen0 == null) tile.Gen0 = Upload(tile, "Buildings", data.Buildings, true, data.Finish);
             if (tile.Sign0 == null) tile.Sign0 = Upload(tile, "Signs", data.Signs, true);
             if (tile.Detail0 == null) tile.Detail0 = Upload(tile, "Street detail", data.Details, true);
             if (tile.Site[0] == null) tile.Site[0] = Upload(tile, "Sites", data.Site, true);

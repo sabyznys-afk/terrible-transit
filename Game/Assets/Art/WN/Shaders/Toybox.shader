@@ -75,6 +75,8 @@ Shader "TerribleTransit/Toybox"
                 float fog : TEXCOORD5;
                 // object position of the triangle's first vertex: the same for both halves of a window pane
                 nointerpolation float3 anchor : TEXCOORD6;
+                // 0..1, one value per building: which plaster finish and tone its walls have
+                nointerpolation float finish : TEXCOORD7;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -92,6 +94,10 @@ Shader "TerribleTransit/Toybox"
                 // a water material (16) is water whatever its mesh says
                 o.family = _Family > 15.5 ? _Family : (input.surface.x > 0.5 ? round(input.surface.x) : _Family);
                 o.anchor = input.positionOS.xyz;
+                // A generated building carries its value in TEXCOORD1.y (CityWorld); a placed model has 0 there and takes
+                // one from where it stands.
+                float2 origin = float2(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m23);
+                o.finish = frac(input.surface.y + (dot(origin, origin) > 0.01 ? TT_Hash(origin * 4.0) : 0.0));
                 o.fog = ComputeFogFactor(p.positionCS.z);
                 return o;
             }
@@ -104,7 +110,7 @@ Shader "TerribleTransit/Toybox"
             };
 
             // family numbers: see surfaces.py
-            Surf Surface(int family, half3 colour, float3 positionWS, float3 positionOS, float3 n)
+            Surf Surface(int family, half3 colour, float3 positionWS, float3 positionOS, float3 n, float finish)
             {
                 Surf s;
                 s.albedo = colour; s.smoothness = 0.22; s.metallic = 0; s.porosity = 0.35; s.wrap = 0; s.normal = n;
@@ -118,31 +124,36 @@ Shader "TerribleTransit/Toybox"
                 }
                 else if (family == 2)
                 {
-                    s.smoothness = 0.14 + 0.04 * (TT_FilteredNoise3(positionWS * 3.1) - 0.5);
+                    // Finished render. Each building has one of three hand finishes and its own slight shade of its paint.
+                    float tone = frac(finish * 17.77), warm = frac(finish * 31.31), kind = frac(finish * 7.13);
                     s.porosity = 0.7;
                     float mottle = TT_FilteredNoise3(positionWS * 2.2);
                     float blotch = TT_FilteredNoise3(positionWS * 0.23);
-                    s.albedo *= (0.95 + 0.1 * mottle) * (0.93 + 0.14 * blotch);
+                    s.albedo *= (0.975 + 0.05 * mottle) * (0.96 + 0.08 * blotch) * (0.95 + 0.1 * tone);
+                    s.albedo *= lerp(half3(1.02, 1.0, 0.97), half3(0.975, 1.0, 1.025), warm);
                     // walls are a little grubby where the street splashes them
                     float foot = saturate(1.0 - positionWS.y / 1.3) * (abs(n.y) < 0.5 ? 1.0 : 0.0);
-                    s.albedo *= 1.0 - foot * (0.1 + 0.08 * blotch);
-                    // relief in layers: the wall sways over metres, dents over decimetres, plaster grain on top
-                    float sway = TT_FilteredNoise3(positionWS * 0.9 + 11.3);
-                    float dent = TT_FilteredNoise3(positionWS * 3.4 + 4.1);
-                    float height = 0.045 * sway + 0.010 * dent + 0.0035 * TT_FilteredNoise3(positionWS * 14.0);
-                    // plaster has come off in patches: a recessed step with the brick showing, mostly low on the wall
-                    if (abs(n.y) < 0.5)
+                    s.albedo *= 1.0 - foot * (0.08 + 0.06 * blotch);
+                    // relief: the wall is barely out of true over metres, and the finish is millimetres deep
+                    float grain2;
+                    float depth;
+                    if (kind < 0.34)        // fine smooth stucco
                     {
-                        float patchNoise = TT_FilteredNoise3(positionWS * 1.25 + 7.7);
-                        float low = 0.55 + 0.45 * saturate(1.6 - positionWS.y / 5.0);
-                        float chip = smoothstep(0.7, 0.74, patchNoise * low + 0.02 * sway);
-                        float2 c = TT_Courses(TT_Planar(positionWS, n), float2(0.30, 0.10), 0.007);
-                        half3 brickShade = half3(0.55, 0.27, 0.2) * (0.8 + 0.4 * c.y);
-                        half3 under = lerp(brickShade * 0.55 + half3(0.22, 0.2, 0.18), brickShade, c.x);
-                        s.albedo = lerp(s.albedo, under, chip);
-                        s.smoothness = lerp(s.smoothness, 0.1, chip);
-                        height += chip * (-0.03 + 0.004 * c.x);
+                        s.smoothness = 0.18; depth = 0.0012;
+                        grain2 = TT_FilteredNoise3(positionWS * 38.0);
                     }
+                    else if (kind < 0.67)   // roughcast
+                    {
+                        s.smoothness = 0.1; depth = 0.004;
+                        grain2 = TT_FilteredNoise3(positionWS * 21.0);
+                    }
+                    else                    // floated, in shallow horizontal strokes
+                    {
+                        s.smoothness = 0.14; depth = 0.003;
+                        grain2 = TT_FilteredNoise3(positionWS * float3(5.0, 17.0, 5.0));
+                    }
+                    s.albedo *= 1.0 + (grain2 - 0.5) * depth * 12.0;
+                    float height = 0.008 * TT_FilteredNoise3(positionWS * 0.9 + 11.3) + depth * grain2;
                     s.normal = TT_Bump(positionWS, n, height, 1.0);
                 }
                 else if (family == 3)
@@ -332,7 +343,7 @@ Shader "TerribleTransit/Toybox"
                 if (family == 16) return Water(i);
                 float3 n = normalize(i.normalWS);
                 half4 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
-                Surf s = Surface(family, base.rgb, i.positionWS, i.positionOS, n);
+                Surf s = Surface(family, base.rgb, i.positionWS, i.positionOS, n, i.finish);
                 s.smoothness = saturate(s.smoothness + _Smoothness);
                 float3 viewDir = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float dist = length(_WorldSpaceCameraPos - i.positionWS);
