@@ -329,6 +329,8 @@ namespace TerribleTransit.UI.PlayModeTests
             foreach (var t in all) t.gameObject.layer = 5;
             var mode = canvas.renderMode;
             canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 1f;
+            Canvas.ForceUpdateCanvases();                                                       // the canvas takes the picture's scale
+            foreach (var text in canvas.GetComponentsInChildren<Text>(false)) text.SetAllDirty();   // and every text its letters at that scale
             Canvas.ForceUpdateCanvases(); cam.Render();
             var old = RenderTexture.active; RenderTexture.active = rt;
             var shot = new Texture2D(Width, Height, TextureFormat.RGB24, false); shot.ReadPixels(new Rect(0, 0, Width, Height), 0, 0); shot.Apply();
@@ -338,6 +340,28 @@ namespace TerribleTransit.UI.PlayModeTests
             var pixels = shot.GetPixels32(); png = shot.EncodeToPNG();
             cam.targetTexture = null; rt.Release(); Object.Destroy(rt); Object.Destroy(shot); Object.DestroyImmediate(go);
             return pixels;
+        }
+
+        /// <summary>A text keeps the letters it was last built with, so the same page could give two pictures: which letters a picture
+        /// showed hung on whether the shared font map happened to be rebuilt, and that hung on the tests run before.</summary>
+        [UnityTest] public IEnumerator A_Picture_Does_Not_Depend_On_The_Scale_Its_Text_Was_Last_Built_At()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) Assert.Ignore("no graphics device, no pictures");
+            yield return Load("de");
+            yield return _d.ToTitle();
+            _d.Menu.Flow.ShowFromSession(Screen.SettingsControls); yield return null; yield return null; yield return null;
+            yield return new WaitForSecondsRealtime(UiMetrics.MotionFast * 3f);
+            var canvas = _d.Menu.Canvas; var scaler = canvas.GetComponent<CanvasScaler>();
+            var first = Render(canvas, out _);
+
+            var reference = scaler.referenceResolution;
+            scaler.referenceResolution = reference * 2f; yield return null;                      // as in a window of another size
+            foreach (var t in canvas.GetComponentsInChildren<Text>(false)) t.SetAllDirty();
+            yield return null;
+            scaler.referenceResolution = reference; yield return null; yield return null;
+            var second = Render(canvas, out _);
+
+            Assert.Less(UiDiff.Share(first, second, Width, Height), UiDiff.AllowedShare, "one page, one picture");
         }
 
         static string Baseline(string language, string page) =>
