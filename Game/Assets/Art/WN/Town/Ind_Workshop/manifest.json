@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Ind_Workshop.fbx",
-   "bytes": 53180,
-   "sha256": "a12314f2252f7d9e6e2be563fba3fa6238955dddb48a8bc9a6be95f66ad2af2e"
+   "bytes": 53692,
+   "sha256": "9d5b1d0883d392013be390faf08bdf7ee2e3b613e299d28795d49a0949a27982"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 940,
-  "LOD1": 222,
+  "LOD1": 254,
   "LOD2": 8
  },
  "materials": [

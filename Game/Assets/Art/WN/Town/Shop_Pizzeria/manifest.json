@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_Pizzeria.fbx",
-   "bytes": 73356,
-   "sha256": "968b9c80b52d517b2511ef96b457ba42bc4916e56e1c3482d35a2c3fa1f0cbfb"
+   "bytes": 73484,
+   "sha256": "1809153801cac76ab2d20227122f14ca6a595d763b0bad72ad9649ae8b07fbf6"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1410,
-  "LOD1": 326,
+  "LOD1": 338,
   "LOD2": 38
  },
  "materials": [

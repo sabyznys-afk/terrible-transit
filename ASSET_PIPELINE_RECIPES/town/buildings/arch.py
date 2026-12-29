@@ -322,20 +322,6 @@ def _lines(text, height, stroke):
         u += (0.0 if ch == "I" else 2 * unit if ch == "1" else 4 * unit) + stroke + 1.2 * unit
 
 
-def _simplified(line, tolerance):
-    pts = [Vector(p) for p in line]
-    while len(pts) > 3:
-        def off(i):
-            a, b, p = pts[i - 1], pts[i + 1], pts[i]
-            ab = b - a
-            return (p - a).length if ab.length < 1e-6 else abs(ab.x * (p.y - a.y) - ab.y * (p.x - a.x)) / ab.length
-        best = min(range(1, len(pts) - 1), key=off)
-        if off(best) > tolerance:
-            break
-        del pts[best]
-    return pts
-
-
 def _ribbon(line, width):
     pts = [Vector(p) for p in line]
     closed = len(pts) > 3 and (pts[0] - pts[-1]).length < 1e-6
@@ -367,8 +353,8 @@ def letters(m, f, text, height, stroke, cu, cz, colour, d0, d1, fit=None, kind="
         k = min(1.0, fit / text_width(text, height, stroke))
         height, stroke = height * k, stroke * k
     for number, line in enumerate(_lines(text, height, stroke)):
-        if m.lod:
-            line = _simplified(line, height * 0.14)
+        # Every level keeps every point of every glyph: a letter with corners dropped changes shape and seems to change
+        # size as the level of detail switches. Far levels save by leaving off the side walls instead.
         left, right, closed = _ribbon(line, stroke)
         n = len(left)
         front = d1 + 0.0006 * (number % 3)

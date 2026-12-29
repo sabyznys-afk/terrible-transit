@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Res_VillaDetached.fbx",
-   "bytes": 63292,
-   "sha256": "ea9e491371d2ae06b08577196e4f7d16a5457cc4eeb4ca09e1c5b559e4b64a21"
+   "bytes": 63420,
+   "sha256": "8490338759d351a23a37590f93cf67cd0bd175b99172f047fdd2bd8439a06b54"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1417,
-  "LOD1": 276,
+  "LOD1": 288,
   "LOD2": 20
  },
  "materials": [

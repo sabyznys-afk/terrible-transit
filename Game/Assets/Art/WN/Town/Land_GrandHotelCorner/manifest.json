@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Land_GrandHotelCorner.fbx",
-   "bytes": 88572,
-   "sha256": "48d3b2eca28a75a31bab1caf675073b2669a8b6618b4634502a0932551cb0e9b"
+   "bytes": 88844,
+   "sha256": "580f1571c4adb293a490447184794f8b3129c3378d9e7fe6cbcf6bba32065ee5"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2669,
-  "LOD1": 504,
+  "LOD1": 524,
   "LOD2": 30
  },
  "materials": [

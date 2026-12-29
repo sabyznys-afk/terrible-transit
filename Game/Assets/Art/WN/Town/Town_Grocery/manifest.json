@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Town_Grocery.fbx",
-   "bytes": 106764,
-   "sha256": "c0a5b075d10ef157eda1db0264eb159ac5d8799c068306f0379191d0a0266263"
+   "bytes": 107244,
+   "sha256": "29a8b2883a373ab0304a31e43ad3327a5c6e797ad76239c325d0ff67a891916e"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2681,
-  "LOD1": 503,
+  "LOD1": 531,
   "LOD2": 22
  },
  "materials": [

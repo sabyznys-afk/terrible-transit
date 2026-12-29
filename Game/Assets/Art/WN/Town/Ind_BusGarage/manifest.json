@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Ind_BusGarage.fbx",
-   "bytes": 53516,
-   "sha256": "5fb3c2ed8c0ecbaa4c20eeb0e05ccc2845bb78bad457ee244e58275071dc822b"
+   "bytes": 53996,
+   "sha256": "cdd43cca5d32a81604a83e586e5e150995fefec2e422e1be4e9228d47fc73848"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1027,
-  "LOD1": 234,
+  "LOD1": 266,
   "LOD2": 20
  },
  "materials": [

@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Civic_FireStation.fbx",
-   "bytes": 55580,
-   "sha256": "5ed5f6f46046d578536364f46b505816e2c48aa240b357463a39e11c81e9c086"
+   "bytes": 55900,
+   "sha256": "b3074bfae48234006275bfc74cc8b43ca9cf0ee8eab77ece0527f2e5e711f358"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1110,
-  "LOD1": 216,
+  "LOD1": 240,
   "LOD2": 22
  },
  "materials": [

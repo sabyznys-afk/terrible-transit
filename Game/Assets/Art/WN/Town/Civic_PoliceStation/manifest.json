@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Civic_PoliceStation.fbx",
-   "bytes": 72668,
-   "sha256": "d40edf4a01bebf44a1b23e92852d0c3d3cd0c13eeda836caeeaf7df1c655f27d"
+   "bytes": 72892,
+   "sha256": "a01a4a66c0c72a500710b9c2c5ed2d5f8e5d1ea58cc4645464bdb640faf99d0e"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1713,
-  "LOD1": 346,
+  "LOD1": 362,
   "LOD2": 12
  },
  "materials": [

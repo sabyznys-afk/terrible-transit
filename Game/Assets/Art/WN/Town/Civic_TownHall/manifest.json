@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Civic_TownHall.fbx",
-   "bytes": 80124,
-   "sha256": "bbfdc065c2ce109373f9f3d29290fe8c146e9f20e67dd407528c19ca7138a451"
+   "bytes": 80236,
+   "sha256": "0558eb7c4ab577eaeca2b1acbe57d927fc8d0939fa7562c109165806b3aff3cc"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2143,
-  "LOD1": 422,
+  "LOD1": 432,
   "LOD2": 32
  },
  "materials": [

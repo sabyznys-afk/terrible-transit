@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Ind_WarehouseBrick.fbx",
-   "bytes": 53148,
-   "sha256": "54bbd93252d5a2bba0d83070c9a508661fd5bae28298dfaf0f23fed0243333a1"
+   "bytes": 53676,
+   "sha256": "2a590ff615f33d849f2b9b6255663f8bdc8a256ef743a2385c9c980479a0bd29"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 987,
-  "LOD1": 242,
+  "LOD1": 272,
   "LOD2": 8
  },
  "materials": [

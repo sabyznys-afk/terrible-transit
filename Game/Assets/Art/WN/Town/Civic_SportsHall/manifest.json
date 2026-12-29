@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Civic_SportsHall.fbx",
-   "bytes": 67660,
-   "sha256": "62d25a5b288001d64149258a1f8213b4adc7f7d78c999be43d3da21e2e43d9da"
+   "bytes": 68188,
+   "sha256": "300357d52c0c2a32e5a7694c83e718ec6742a9b6e62d9502f8f78ac8b375743e"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1565,
-  "LOD1": 328,
+  "LOD1": 366,
   "LOD2": 26
  },
  "materials": [

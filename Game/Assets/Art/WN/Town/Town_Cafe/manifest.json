@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Town_Cafe.fbx",
-   "bytes": 102588,
-   "sha256": "477fba3d7ec8524fcbdabe6042c433d824d82589a5727284a612fb46c9173b4a"
+   "bytes": 102668,
+   "sha256": "c8d34218c183dec19dd3ecfd9e9b9e17f7bc85be45f841c290489d53711fd5c4"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2632,
-  "LOD1": 480,
+  "LOD1": 488,
   "LOD2": 32
  },
  "materials": [

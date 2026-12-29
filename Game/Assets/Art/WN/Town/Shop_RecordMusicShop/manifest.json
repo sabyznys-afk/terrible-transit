@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_RecordMusicShop.fbx",
-   "bytes": 83164,
-   "sha256": "5900c1440fbb5f33aff3fee71b94c1bb2b8696e01b01fb9b72a25ce90359bd34"
+   "bytes": 83580,
+   "sha256": "a07f3252f9979a562d0d47a68e07b781d16db7749c77c4bf8a36a885aecbd80e"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1926,
-  "LOD1": 372,
+  "LOD1": 402,
   "LOD2": 16
  },
  "materials": [

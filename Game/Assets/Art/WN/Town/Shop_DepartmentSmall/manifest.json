@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_DepartmentSmall.fbx",
-   "bytes": 104812,
-   "sha256": "e705d49cde49227f36ee54d7bbee4482fe82151cbb6d4c85fda87baa3c7ecf09"
+   "bytes": 104972,
+   "sha256": "6e8a91a82242b9c7a5912563f93846c99aecbcb20d199ad8ef9051c5f295fe3a"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2992,
-  "LOD1": 474,
+  "LOD1": 486,
   "LOD2": 18
  },
  "materials": [

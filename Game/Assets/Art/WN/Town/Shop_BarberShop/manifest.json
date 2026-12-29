@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_BarberShop.fbx",
-   "bytes": 74812,
-   "sha256": "4bb9eff32fb353e0aff841dd1a6d398f4b903bbd27eebe97159103ce293a683c"
+   "bytes": 75132,
+   "sha256": "d584cdff11b4d553db778045c7d5532d57eb5412df00642b8e388625137ccc55"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1496,
-  "LOD1": 331,
+  "LOD1": 359,
   "LOD2": 26
  },
  "materials": [

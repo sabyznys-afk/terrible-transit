@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Res_TerraceModern.fbx",
-   "bytes": 55004,
-   "sha256": "36adc0a5604bbb60bbb7852577596558ed5796964e9beccee3760036ce3f61c0"
+   "bytes": 55148,
+   "sha256": "0ad3429a1a4a6a215f22bb4110961a1f5ab8a30b36e183cae921d985b17fb747"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1029,
-  "LOD1": 262,
+  "LOD1": 270,
   "LOD2": 16
  },
  "materials": [

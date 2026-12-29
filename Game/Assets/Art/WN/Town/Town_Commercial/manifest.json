@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Town_Commercial.fbx",
-   "bytes": 108332,
-   "sha256": "2d11e0918693829e3f84985b9f225cc4b96c2435b254c2ff50e6d020542a500a"
+   "bytes": 108364,
+   "sha256": "447233fb1efb2044a84a61ea35a44b3357b5e320a1d6a4cf1bf839d64575c058"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2903,
-  "LOD1": 634,
+  "LOD1": 640,
   "LOD2": 32
  },
  "materials": [

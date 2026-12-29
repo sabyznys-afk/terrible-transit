@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Ind_BakeryFactory.fbx",
-   "bytes": 57004,
-   "sha256": "e5ceae8ebebcb57fe024029af3e94fec3507e3a07c20329ae762047904fc7632"
+   "bytes": 57308,
+   "sha256": "330817ed3edfe365156635c691fb5894d5ca0ad4054414aaed307b38a3c37bd3"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1063,
-  "LOD1": 268,
+  "LOD1": 290,
   "LOD2": 8
  },
  "materials": [

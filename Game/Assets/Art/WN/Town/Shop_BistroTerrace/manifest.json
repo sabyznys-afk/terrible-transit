@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_BistroTerrace.fbx",
-   "bytes": 87420,
-   "sha256": "f0c666bdf1c345c2de489c4786bb2a70d7e57255ab477678b9203bd61af83b80"
+   "bytes": 87788,
+   "sha256": "c01017c4644a6e49ae24c5863186be4e3d4a4289fa0a31df30e66399ad6eca74"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2111,
-  "LOD1": 397,
+  "LOD1": 423,
   "LOD2": 28
  },
  "materials": [

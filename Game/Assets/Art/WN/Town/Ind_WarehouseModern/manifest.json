@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Ind_WarehouseModern.fbx",
-   "bytes": 52524,
-   "sha256": "f9627e1fa54a1f24bbf703289fb490244e7d139e2d641fb33d217400253ea8ea"
+   "bytes": 53148,
+   "sha256": "095708f4bd9e4647d30f3fa07f169ee5c12039559d9e6c64b2c9d51ab40d37bd"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 975,
-  "LOD1": 242,
+  "LOD1": 286,
   "LOD2": 8
  },
  "materials": [

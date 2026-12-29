@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Civic_Clinic.fbx",
-   "bytes": 70940,
-   "sha256": "7c101134d5abfaf441ce700999f3195f50cc7961cf1161fd3d418b5d6fd6d6d8"
+   "bytes": 71036,
+   "sha256": "61d8c4474dbefff9b7de03bc6074722a732b5513c7b7aed6a0aec131601b0d15"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1657,
-  "LOD1": 340,
+  "LOD1": 350,
   "LOD2": 12
  },
  "materials": [

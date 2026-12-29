@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Res_TerraceNarrowB.fbx",
-   "bytes": 51916,
-   "sha256": "0966ab8559d5691f64050298783e0cec4ef7932546cb27a4d8391bfedbaf9ee2"
+   "bytes": 52156,
+   "sha256": "09a27caa4372586ba83bc6a339ac0543f7158c01106a6121316c8a55bfe4240d"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 852,
-  "LOD1": 251,
+  "LOD1": 265,
   "LOD2": 24
  },
  "materials": [

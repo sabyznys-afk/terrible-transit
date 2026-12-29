@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_BakeryCorner.fbx",
-   "bytes": 102012,
-   "sha256": "0a5d6e8e68bb2baaf48bb7c7170052605e7ec0dbf7088f4008a26130b5875957"
+   "bytes": 102332,
+   "sha256": "c931b2fee38e8502ec4621ff953a821df3b8aa7f105340cdb8cf87491838e579"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2676,
-  "LOD1": 512,
+  "LOD1": 540,
   "LOD2": 24
  },
  "materials": [

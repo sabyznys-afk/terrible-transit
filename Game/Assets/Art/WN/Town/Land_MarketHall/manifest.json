@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Land_MarketHall.fbx",
-   "bytes": 70188,
-   "sha256": "ff47f842e8700daa43c3909e172e6bc4f53fe8eac05635e35260a51d600621d3"
+   "bytes": 70332,
+   "sha256": "aede2a461302acd47274abe94dd1183ebc150dd8e691952259efbf7a1c486336"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1475,
-  "LOD1": 246,
+  "LOD1": 258,
   "LOD2": 20
  },
  "materials": [

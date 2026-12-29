@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_Pharmacy.fbx",
-   "bytes": 85628,
-   "sha256": "707f573032c2372cbdbfd85b374d0147a6206a6ba073bba278a272fc77ad8698"
+   "bytes": 85964,
+   "sha256": "1c34b9dd34eaebb52d441188b7f30cc4ac46d97903334913912dc04431d71e0c"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2040,
-  "LOD1": 364,
+  "LOD1": 386,
   "LOD2": 16
  },
  "materials": [

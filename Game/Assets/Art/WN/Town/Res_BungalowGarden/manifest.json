@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Res_BungalowGarden.fbx",
-   "bytes": 48124,
-   "sha256": "46658f7fe6ca0559719f115c8b8ae5131dbac075c6a26818173fb35d0ef05464"
+   "bytes": 48220,
+   "sha256": "0d0fba2a9f0c40fe4ad13a8f54e1f5b31e79029baac00b6015a42b479e60feda"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 703,
-  "LOD1": 180,
+  "LOD1": 184,
   "LOD2": 18
  },
  "materials": [

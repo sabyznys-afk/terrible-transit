@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Ind_UtilitySubstation.fbx",
-   "bytes": 48524,
-   "sha256": "8583fd91735ea054d35da10ad50cbfafdada4a02d1908677b70e394a35e1588d"
+   "bytes": 48716,
+   "sha256": "5991103da244fc64370d1a141e441499325747c074e1075cda339bcfc02aac99"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 722,
-  "LOD1": 228,
+  "LOD1": 242,
   "LOD2": 8
  },
  "materials": [

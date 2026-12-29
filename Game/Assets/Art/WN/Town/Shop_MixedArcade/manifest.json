@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_MixedArcade.fbx",
-   "bytes": 94188,
-   "sha256": "887532143c084a5bac94d7cb92c44fee6ccc7669803ee3eea437928e827a66b3"
+   "bytes": 94492,
+   "sha256": "00f3620e063b567480aa716148cf9b52825304f44f1d4afd6e25bfe9d53383d5"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2435,
-  "LOD1": 443,
+  "LOD1": 461,
   "LOD2": 30
  },
  "materials": [

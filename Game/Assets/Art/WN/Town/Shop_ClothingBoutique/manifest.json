@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_ClothingBoutique.fbx",
-   "bytes": 87820,
-   "sha256": "296ae80abb1390c267fd758474913dceef606696cd9393b8a2a064a9b4d66296"
+   "bytes": 88092,
+   "sha256": "a9ffeaef74f923ef4e02ad500638706c5cf327d1e9623dab4fd5e21332a3d10a"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2131,
-  "LOD1": 405,
+  "LOD1": 433,
   "LOD2": 28
  },
  "materials": [

@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_Electronics.fbx",
-   "bytes": 74748,
-   "sha256": "0bb7c86c275be10ae06a9af80cf7084936497b951fdc42d5e4ef0da732bbb6b4"
+   "bytes": 75148,
+   "sha256": "d4e7825a5debcbe5b48024b98dd080a789014ba4b7cacb0a11d802220b3a364c"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1452,
-  "LOD1": 326,
+  "LOD1": 358,
   "LOD2": 16
  },
  "materials": [

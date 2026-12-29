@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Shop_CornerMiniMart.fbx",
-   "bytes": 88012,
-   "sha256": "5c43511abe5fddc1a7b9b6ea7ac15098ef1343ac4d8f83e3cfb90a19041352f5"
+   "bytes": 88204,
+   "sha256": "430dcde7a90a67a771f8ef38ceb5d8a854ba2983c7be2f6329240e7d851a6e57"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1974,
-  "LOD1": 432,
+  "LOD1": 448,
   "LOD2": 24
  },
  "materials": [

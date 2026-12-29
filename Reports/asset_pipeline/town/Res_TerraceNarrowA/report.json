@@ -3,7 +3,7 @@
  "blender": "5.3.0",
  "triangles": {
   "LOD0": 712,
-  "LOD1": 232,
+  "LOD1": 240,
   "LOD2": 32
  },
  "materials": [

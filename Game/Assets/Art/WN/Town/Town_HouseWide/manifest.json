@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Town_HouseWide.fbx",
-   "bytes": 94988,
-   "sha256": "64414830d8b79472ea77a8d55c3d3b98d31ca1d532bd29c30f5d83ffec09ebf1"
+   "bytes": 95052,
+   "sha256": "05acf13606d6d6a3ab0acc07abcdbf34fcf089cb142e5e0556e84f965fc3da33"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 2539,
-  "LOD1": 600,
+  "LOD1": 604,
   "LOD2": 24
  },
  "materials": [

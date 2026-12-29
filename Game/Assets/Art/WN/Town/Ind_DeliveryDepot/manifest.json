@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Ind_DeliveryDepot.fbx",
-   "bytes": 52108,
-   "sha256": "d3f6c279547995f4d2692962ab8c7f0b8e00d38467cb58772f44465f5a4674ca"
+   "bytes": 52508,
+   "sha256": "a552b4dfa8163019b9397d87ec75df9eb20b1f41345bff480828d5897eaf6b4d"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 961,
-  "LOD1": 248,
+  "LOD1": 278,
   "LOD2": 8
  },
  "materials": [

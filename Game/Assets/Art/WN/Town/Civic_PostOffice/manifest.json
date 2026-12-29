@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Civic_PostOffice.fbx",
-   "bytes": 61084,
-   "sha256": "d5feadb05caedae43c4e8cac60bde6ebf972146cdbb184c451461e5bbd8ec9d9"
+   "bytes": 61500,
+   "sha256": "7b4794f3a19c555de67489455a5661fdc510c7cb9c1397bfbb6c7f74811cfb82"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1255,
-  "LOD1": 298,
+  "LOD1": 330,
   "LOD2": 20
  },
  "materials": [

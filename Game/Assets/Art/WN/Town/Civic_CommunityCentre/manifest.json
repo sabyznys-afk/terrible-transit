@@ -5,8 +5,8 @@
  "files": [
   {
    "file": "Civic_CommunityCentre.fbx",
-   "bytes": 71100,
-   "sha256": "b6c7b00b96af90db0f946c59bc5b7acfcce08a0537f03ff5c0ad8d7647d491f9"
+   "bytes": 71276,
+   "sha256": "c378c8963e962aaa37053c8e59aedd2c092587916aa21bcaf3a0e8def6038c47"
   },
   {
    "file": "tt_toybox_palette.png",
@@ -16,7 +16,7 @@
  ],
  "triangles": {
   "LOD0": 1759,
-  "LOD1": 338,
+  "LOD1": 352,
   "LOD2": 24
  },
  "materials": [
