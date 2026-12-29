@@ -61,3 +61,29 @@ Order: B1, B2, B3, C1, C2, D, then E and F. Each stage is committed on its own a
   poorly in the game, authored clips are the next step.
 - No voice acting exists; reactions use sounds and captions.
 - The UI branch is not committed yet, so integration (E) waits for it.
+
+---
+
+## Completion phase (owner's directive of 2026-12-29: completion, graphics overhaul, Krea)
+
+Branch `agent/I/night-shift-2812`, start `1d4b8af`. Issue numbers are those of `PLAYTEST_AUDIT_2026-12-28.md`.
+
+Done before this phase: P-01 self-driving bus, P-03/P-04 manual doors and doorway (tests; not yet played by the owner).
+
+| Order | Item | Issues | Kind | Status |
+|------|------|--------|------|--------|
+| 1 | Manual gearbox with the Q selector (R, N, 1-5), entertainer PA to J | P-02 | game code | done (tests), not played by the owner |
+| 2 | Walking, sprint, stand up, board and leave the bus; no seat by E from afar | P-05 | game code, wire | open |
+| 3 | Garage preparation: choose, walk in, refuel, supplies, charge, roles, ready, depart | P-06 | game code, wire | open |
+| 4 | Mirrors and look back | P-08 | rendering | open |
+| 5 | Passenger transitions, idle life, recovery after falls | P-09 | animation | open |
+| 6 | Road graph, scenario routes, navigator | P-10, P-11 | city, roles | open |
+| 7 | Pedestrians and traffic | P-21 | city | open |
+| 8 | Bus exterior and interior | P-19 | Blender (parallel) | in progress |
+| 9 | Character heads, eyes, proportions | P-20 | Blender (parallel) | in progress |
+| 10 | Plaster, mountains, clouds, roads, sign lettering, pop-in | P-15 to P-18 | shaders and code (parallel) | in progress |
+| 11 | Performance: measure the Windows build, then fix | P-07 | measurement | open |
+| 12 | Morning Rush and scenario configuration; city inventory; roles; reports; final build | P-22 to P-24 | content | open |
+
+Decisions already taken as defaults are listed in the audit. Battery and snacks need consequences before they are built:
+a low battery weakens doors, lights and PA; missing snacks and supplies cost passenger mood on long legs.

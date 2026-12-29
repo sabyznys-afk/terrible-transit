@@ -44,7 +44,8 @@ namespace TerribleTransit.Game
             if (_root == null) return;
             if (_root.gameObject.activeSelf != show) _root.gameObject.SetActive(show);
             if (!show) return;
-            var (tx, tz) = GearGate.Angles(gear, gearCount); float step = GearGate.SpeedDegPerSec * Mathf.Max(0f, dt);
+            // reverse has its own corner, left of first
+            var (tx, tz) = gear == -1 ? (-GearGate.RowSpanDeg * 0.5f, -GearGate.MaxDeg) : GearGate.Angles(gear, gearCount); float step = GearGate.SpeedDegPerSec * Mathf.Max(0f, dt);
             _x = GearGate.Approach(_x, tx, step); _z = GearGate.Approach(_z, tz, step);
             _pivot.localRotation = Quaternion.Euler(_x, 0f, _z);
         }

@@ -17,6 +17,10 @@ namespace TerribleTransit.Game
             {
                 case "bus moving": return "hud.fail.bus_moving";
                 case "doorway": return "hud.fail.doorway";
+                case "gear fast": return "hud.fail.gear_fast";
+                case "gear slow": return "hud.fail.gear_slow";
+                case "gear moving": return "hud.fail.gear_moving";
+                case "gear busy": return "hud.fail.gear_busy";
                 case "stuck": return "hud.fail.door_stuck";
                 case "jammed": return "hud.fail.door_jammed";
                 case "dispute": return "hud.fail.dispute";

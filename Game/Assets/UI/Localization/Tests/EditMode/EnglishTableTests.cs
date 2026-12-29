@@ -38,7 +38,7 @@ namespace TerribleTransit.Localization.Tests
         // ids written like keys that are not looked up as text: key bindings, menu rows and HUD slots
         static readonly HashSet<string> NotKeys = new HashSet<string>(StringComparer.Ordinal)
         {
-            "hud.help", "hud.ping", "level.1", "level.contracts", "menu.back", "menu.confirm", "menu.down", "menu.move", "menu.open", "menu.up", "needs.empty", "station.doors", "needs.more", "needs.row", "needs.row0.main", "needs.row0.sub", "needs.row1.main", "needs.row1.sub", "needs.row2.main", "needs.row2.sub", "needs.title", "station.action", "station.genre", "station.go", "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8", "station.next", "station.pa", "station.rest", "station.seat", "station.second", "tutorial.start"
+            "hud.help", "hud.ping", "level.1", "level.contracts", "menu.back", "menu.confirm", "menu.down", "menu.move", "menu.open", "menu.up", "needs.empty", "station.doors", "drive.gears", "needs.more", "needs.row", "needs.row0.main", "needs.row0.sub", "needs.row1.main", "needs.row1.sub", "needs.row2.main", "needs.row2.sub", "needs.title", "station.action", "station.genre", "station.go", "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8", "station.next", "station.pa", "station.rest", "station.seat", "station.second", "tutorial.start"
         };
 
         [Test] public void Every_Key_Written_In_The_Code_Resolves()

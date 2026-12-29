@@ -28,6 +28,46 @@ namespace TerribleTransit.Stations.Tests
         static void ShiftUp(DrivingController d) { Run(d, 0.4f, Cmd(0f, 1f)); d.Tick(Dt, Cmd(0f, 1f, true), 40f, 1f); Run(d, 0.5f, Cmd(0f, 1f)); }
         static float Speed(DrivingController d) => d.Bus.SpeedKph / 3.6f;
 
+        /// <summary>A lever-mode bus standing on open ground, the way the played game drives (reverse exists only there).</summary>
+        static DrivingController Free()
+        {
+            var line = new List<(float X, float Z)>(); for (float z = 0f; z <= 600f; z += 4f) line.Add((0f, z));
+            var d = Make(TransmissionMode.Automatic);
+            d.Bus.EnableFreeRoam(new RoamWorld(-100f, 100f, -100f, 700f, line, null), 6f, 1.275f);
+            d.SetManual(true); Run(d, 0.1f, Cmd());
+            Assert.IsTrue(d.Bus.PlaceAt(0f, 100f, 0f));
+            return d;
+        }
+        static DriverCommand Pedals(float thr, float brake) => new DriverCommand { Input = new DriverInput { Throttle = thr, Brake = brake }, Valid = true };
+
+        [Test] public void In_Reverse_The_Throttle_Backs_The_Bus_Up_And_The_Brake_Stops_It()
+        {
+            var d = Free(); Assert.AreEqual(GearChoice.Selected, d.SelectGear(-1));
+            float z = d.Bus.Position.Z;
+            Run(d, 3f, Pedals(1f, 0f));
+            Assert.Less(d.Bus.Position.Z, z - 2f, "backwards"); Assert.Less(d.Bus.SignedSpeedMps, -1f);
+            Run(d, 1.5f, Pedals(0f, 1f));
+            Assert.AreEqual(0f, d.Bus.SpeedKph, 0.1f, "the brake is a brake in reverse");
+        }
+
+        [Test] public void With_A_Gearbox_The_Brake_Alone_Never_Reverses()
+        {
+            foreach (int gear in new[] { 0, 1 })
+            {
+                var d = Free(); if (gear != 0) d.SelectGear(gear);
+                float z = d.Bus.Position.Z;
+                Run(d, 3f, Pedals(0f, 1f));
+                Assert.AreEqual(z, d.Bus.Position.Z, 0.01f, "gear " + gear);
+            }
+        }
+
+        [Test] public void An_Automatic_Still_Reverses_On_The_Held_Brake()
+        {
+            var d = Free(); d.SetManual(false); float z = d.Bus.Position.Z;
+            Run(d, 3f, Pedals(0f, 1f));
+            Assert.Less(d.Bus.Position.Z, z - 1f);
+        }
+
         [Test] public void Automatic_Bus_Accelerates_Bit_Identically_To_A_Bare_Follower()
         {
             var d = Make(TransmissionMode.Automatic); var bare = new BusRouteFollower(Route()); bare.ApplyProfile(d.Profile); bare.AutoSteer = false; bare.TargetSpeedMps = 40f;

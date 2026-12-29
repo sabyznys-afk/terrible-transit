@@ -12,7 +12,7 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.AreEqual(KeyCode.Space, b.Primary(KeyBindings.StationAction)); Assert.AreEqual(KeyCode.JoystickButton2, b.Secondary(KeyBindings.StationAction));
             Assert.AreEqual(KeyCode.F, b.Primary(KeyBindings.StationSecond)); Assert.AreEqual(KeyCode.E, b.Primary(KeyBindings.Seat));
             Assert.AreEqual(KeyCode.G, b.Primary(KeyBindings.Grab)); Assert.AreEqual(KeyCode.T, b.Primary(KeyBindings.Throw));
-            Assert.AreEqual(KeyCode.Q, b.Primary(KeyBindings.Pa)); Assert.AreEqual(KeyCode.B, b.Primary(KeyBindings.Genre)); Assert.AreEqual(KeyCode.K, b.Primary(KeyBindings.Rest));
+            Assert.AreEqual(KeyCode.J, b.Primary(KeyBindings.Pa)); Assert.AreEqual(KeyCode.Q, b.Primary(KeyBindings.Gears)); Assert.AreEqual(KeyCode.B, b.Primary(KeyBindings.Genre)); Assert.AreEqual(KeyCode.K, b.Primary(KeyBindings.Rest));
             Assert.AreEqual(KeyCode.H, b.Primary(KeyBindings.Help)); Assert.AreEqual(KeyCode.V, b.Primary(KeyBindings.View)); Assert.AreEqual(KeyCode.C, b.Primary(KeyBindings.Climb));
             Assert.AreEqual(KeyCode.X, b.Primary(KeyBindings.ShiftUp)); Assert.AreEqual(KeyCode.Z, b.Primary(KeyBindings.ShiftDown)); Assert.AreEqual(KeyCode.LeftShift, b.Primary(KeyBindings.Clutch));
             Assert.IsEmpty(b.Conflicts());
@@ -39,7 +39,7 @@ namespace TerribleTransit.Game.EditModeTests
             var b = KeyBindings.Defaults();
             foreach (var k in new[] { KeyCode.Escape, KeyCode.Return, KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D, KeyCode.Alpha1, KeyCode.N, KeyCode.R, KeyCode.UpArrow, KeyCode.Mouse0 })
                 Assert.AreEqual(KeyBindings.BindResult.Reserved, b.TryBind(KeyBindings.Pa, false, k, out _), k.ToString());
-            Assert.AreEqual(KeyCode.Q, b.Primary(KeyBindings.Pa));
+            Assert.AreEqual(KeyCode.J, b.Primary(KeyBindings.Pa));
         }
 
         [Test] public void Reset_RestoresDefaults()
@@ -67,7 +67,7 @@ namespace TerribleTransit.Game.EditModeTests
             var b = KeyBindings.Parse("junk;nope.action=P,None;hud.help=NotAKey,None;station.pa=Escape,None;bag.throw=123");
             Assert.AreEqual("", b.Serialize(), "nothing usable: all defaults");
             var c = KeyBindings.Parse("station.pa=G,None");     // G is Grab's key
-            Assert.AreEqual(KeyCode.Q, c.Primary(KeyBindings.Pa)); Assert.IsEmpty(c.Conflicts());
+            Assert.AreEqual(KeyCode.J, c.Primary(KeyBindings.Pa)); Assert.IsEmpty(c.Conflicts());
             Assert.AreEqual("", KeyBindings.Parse(null).Serialize());
         }
 

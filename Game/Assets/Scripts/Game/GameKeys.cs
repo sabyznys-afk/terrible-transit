@@ -103,7 +103,7 @@ namespace TerribleTransit.Game
     public sealed class KeyBindings
     {
         public const string StationAction = "station.action", StationSecond = "station.second", Seat = "station.seat",
-            Grab = "bag.grab", Throw = "bag.throw", Pa = "station.pa", Genre = "station.genre", Rest = "station.rest",
+            Grab = "bag.grab", Throw = "bag.throw", Pa = "station.pa", Gears = "drive.gears", Genre = "station.genre", Rest = "station.rest",
             Help = "hud.help", Ping = "hud.ping", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch",
             BackToRoad = "drive.back_to_road", Emote = "crew.emote", Doors = "station.doors";
         public const string WalkForward = "walk.forward", WalkBack = "walk.back", WalkLeft = "walk.left", WalkRight = "walk.right",
@@ -116,7 +116,7 @@ namespace TerribleTransit.Game
         /// <summary>Every bindable action, in the order the Controls screen lists them.</summary>
         public static readonly string[] Actions =
         {
-            StationAction, StationSecond, Seat, Grab, Throw, Pa, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch, BackToRoad,
+            StationAction, StationSecond, Seat, Grab, Throw, Pa, Gears, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch, BackToRoad,
             Throttle, Brake, SteerLeft, SteerRight, WalkForward, WalkBack, WalkLeft, WalkRight,
             "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8",
             NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack, Ping, Emote, Doors
@@ -131,7 +131,8 @@ namespace TerribleTransit.Game
             { Seat, new Pair(KeyCode.E, KeyCode.JoystickButton0) },
             { Grab, new Pair(KeyCode.G, KeyCode.JoystickButton1) },
             { Throw, new Pair(KeyCode.T, KeyCode.JoystickButton8) },
-            { Pa, new Pair(KeyCode.Q, KeyCode.None) },
+            { Pa, new Pair(KeyCode.J, KeyCode.None) },
+            { Gears, new Pair(KeyCode.Q, KeyCode.None) },
             { Genre, new Pair(KeyCode.B, KeyCode.None) },
             { Rest, new Pair(KeyCode.K, KeyCode.None) },
             { Help, new Pair(KeyCode.H, KeyCode.None) },
@@ -328,6 +329,11 @@ namespace TerribleTransit.Game
                 if (keys.Length > 1 && TryKey(keys[1], out var k1)) p.Secondary = k1;
                 b._map[action] = p;
             }
+            // Q became the gear selector: a saved map still holding PA's old default moves PA to its new key
+            var pa = b.Get(Pa); var gears = b.Get(Gears);
+            if (pa.Primary == KeyCode.Q && gears.Primary == KeyCode.Q) { pa.Primary = b.UsedBy(DefaultOf(Pa).Primary, Pa) == null ? DefaultOf(Pa).Primary : KeyCode.None; b._map[Pa] = pa; }
+            if (gears.Primary == DefaultOf(Gears).Primary && b.UsedBy(gears.Primary, Gears) != null)
+            { gears.Primary = KeyCode.None; b._map[Gears] = gears; }
             // Tab became the next station key after saved maps could already hold it: the player's own binding keeps it
             var next = b.Get(NextStation);
             if (next.Primary == DefaultOf(NextStation).Primary && b.UsedBy(next.Primary, NextStation) != null)

@@ -319,7 +319,7 @@ namespace TerribleTransit.Game
             var presenter = sim.AddComponent<DriverHudPresenter>(); presenter.View = Hud; presenter.Bus = Bus; presenter.Station = Cockpit.Station; presenter.LocalPlayer = Me;
             // C10: a network client has no simulated bus and no operator of its own, so its driver HUD reads the host's view
             presenter.UseReplicated = () => Replica;
-            presenter.Doors = () => View.Door; presenter.DoorKey = DoorKeyName;
+            presenter.Doors = () => View.Door; presenter.DoorKey = DoorKeyName; presenter.ReplicatedGear = () => View.GearBox;
             presenter.ReplicatedSpeedKph = () => Station == StationId.Driver ? PredictedSpeedKph ?? View.SpeedKph : (float?)null;
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
@@ -662,7 +662,7 @@ namespace TerribleTransit.Game
         public void RemoveCrew(PlayerId player)
         {
             Roster?.Remove(player);
-            _planOrder.Remove(player); _planOptOut.Remove(player.Value);
+            _planOrder.Remove(player); _planOptOut.Remove(player.Value); _manualDrivers.Remove(player.Value);
             Replan();
         }
         public void WalkWishFor(PlayerId player, CrewInput input)
@@ -679,6 +679,7 @@ namespace TerribleTransit.Game
             FillRoamView();
             if (LevelOver) View.Finished = true;          // a failed level ends short of the terminus; clients are told it is over
             View.BusPosition = Bus.transform.position; View.BusRotation = Bus.transform.rotation;
+            View.GearBox = (byte)(GearShown - GearAuto);
             View.SpeedKph = Bus.Controller.Bus.SpeedKph; View.Lurch = Lurch; View.Parked = Parked; View.AtEnd = Bus.Controller.Bus.AtEnd;
             View.Operators[(int)StationId.Driver] = Cockpit.Operator.Value;
             foreach (var pair in _others) View.Operators[(int)pair.Key] = pair.Value.Operator.Value;
@@ -1125,6 +1126,7 @@ namespace TerribleTransit.Game
                 if (PadGearShift.Down(keys, KeyBindings.NextStation, BumpersShiftGears)) GoToStation(NextStation(Station));
                 if (keys.Down(KeyBindings.StationAction)) StationAction();
                 if (keys.Down(KeyBindings.Doors)) DoorButton();
+                if (keys.Down(KeyBindings.Gears)) ToggleGearSelector();
                 if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
                 if (keys.Down(KeyBindings.Throw)) ThrowBag();
                 // extra station buttons: PA, genre (entertainer), rest call (supervisor)
@@ -1322,7 +1324,7 @@ namespace TerribleTransit.Game
         public float EyeHeight(StationId? station) => CrewWorld.Layout.EyeOf(station?.ToString());
 
         /// <summary>The mouse is captured and hidden: first person, in the shift, no menu open, window focused; in the depot hall while walking in first person (DepotController decides).</summary>
-        public bool WantsCursorLock => InDepot ? Depot.WantsCursorLock : FirstPerson && Bus != null && (Menu == null || !Menu.Open) && Application.isFocused;
+        public bool WantsCursorLock => InDepot ? Depot.WantsCursorLock : FirstPerson && Bus != null && !GearSelectorOpen && (Menu == null || !Menu.Open) && Application.isFocused;
 
         void UpdateCursor()
         {

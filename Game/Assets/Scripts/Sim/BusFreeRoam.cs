@@ -19,6 +19,8 @@ namespace TerribleTransit.Sim
 
         public RoamWorld Roam { get; private set; }
         public bool FreeRoaming => Roam != null;
+        /// <summary>Road speed with its direction: negative while backing up.</summary>
+        public float SignedSpeedMps => Roam != null ? _v : _speed;
         public float BoxHalfLength { get; private set; } = 6f;
         public float BoxHalfWidth { get; private set; } = 1.275f;
         /// <summary>0..1 brake held by a player with the throttle released: at a standstill the bus backs up.</summary>

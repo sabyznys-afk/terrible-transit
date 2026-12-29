@@ -58,9 +58,9 @@ namespace TerribleTransit.Sim.Tests
         {
             var d = new DriveTrain(new TransmissionSpec()); float v = 0f;
             for (int i = 0; i < 60 * 12; i++) { v = Math.Min(13f, v + 2.6f * Dt); d.Update(Dt, In(0.3f, v)); }
-            while (v > 9.1f) { v -= 1f * Dt; d.Update(Dt, In(0.3f, v)); }
-            Run(d, 1f, In(0.3f, 9.1f)); Assert.AreEqual(3, d.Gear, "cruising in third at ~1000 rpm");
-            d.Update(Dt, In(1f, 9.1f)); Assert.AreEqual(2, d.Gear, "floor it: kick-down");
+            while (v > 5.8f) { v -= 1f * Dt; d.Update(Dt, In(0.3f, v)); }
+            Run(d, 1f, In(0.3f, 5.8f)); Assert.AreEqual(3, d.Gear, "cruising in third at ~1000 rpm");
+            d.Update(Dt, In(1f, 5.8f)); Assert.AreEqual(2, d.Gear, "floor it: kick-down");
         }
 
         [Test] public void Automatic_Up_Shifts_Take_Time()
@@ -133,12 +133,12 @@ namespace TerribleTransit.Sim.Tests
         {
             float Drop(float throttleBlip)
             {
-                var d = NewManual(); for (int i = 0; i < 3; i++) Shift(d, true, 10f); Shift(d, false, 10f, throttleBlip);      // 3 -> 2 at 10 m/s, clutch in
-                Run(d, 0.6f, In(throttleBlip, 10f, 1f)); float min = 0f;
-                for (int i = 0; i < 40; i++) { float pedal = Math.Max(0f, 1f - i * Dt / 0.15f); d.Update(Dt, In(throttleBlip, 10f, pedal)); min = Math.Min(min, d.Jolt); }
+                var d = NewManual(); for (int i = 0; i < 3; i++) Shift(d, true, 8f); Shift(d, false, 8f, throttleBlip);      // 3 -> 2 at 8 m/s, clutch in
+                Run(d, 0.6f, In(throttleBlip, 8f, 1f)); float min = 0f;
+                for (int i = 0; i < 40; i++) { float pedal = Math.Max(0f, 1f - i * Dt / 0.15f); d.Update(Dt, In(throttleBlip, 8f, pedal)); min = Math.Min(min, d.Jolt); }
                 return min;
             }
-            var d0 = NewManual(); float matched = (d0.WheelRpm(2, 10f) - d0.Spec.IdleRpm) / (0.9f * (d0.Spec.RedlineRpm - d0.Spec.IdleRpm));
+            var d0 = NewManual(); float matched = (d0.WheelRpm(2, 8f) - d0.Spec.IdleRpm) / (0.9f * (d0.Spec.RedlineRpm - d0.Spec.IdleRpm));
             float bad = Drop(0f), good = Drop(matched);
             Assert.Less(bad, -0.5f, "dropping the clutch at the wrong revs jerks the bus"); Assert.Greater(good, bad * 0.2f, "matched revs: close to no jolt"); Assert.Greater(good, -0.3f);
         }
@@ -171,7 +171,7 @@ namespace TerribleTransit.Sim.Tests
 
         [Test] public void Switching_Mode_At_Runtime_Resets_The_Gearbox()
         {
-            var spec = new TransmissionSpec(); var d = new DriveTrain(spec); Run(d, 0.2f, In(0.5f, 5f)); Assert.AreEqual(1, d.Gear); spec.Mode = TransmissionMode.Manual; d.Update(Dt, In(0f, 0f)); Assert.AreEqual(0, d.Gear, "manual starts in neutral");
+            var spec = new TransmissionSpec(); var d = new DriveTrain(spec); Run(d, 0.2f, In(0.5f, 4f)); Assert.AreEqual(1, d.Gear); spec.Mode = TransmissionMode.Manual; d.Update(Dt, In(0f, 0f)); Assert.AreEqual(0, d.Gear, "manual starts in neutral");
             spec.Mode = TransmissionMode.Automatic; d.Update(Dt, In(0f, 0f)); Assert.AreEqual(1, d.Gear);
         }
 
@@ -197,6 +197,60 @@ namespace TerribleTransit.Sim.Tests
         static DriveTrain NewLever() { var d = NewManual(); d.AutoClutch = true; return d; }
         static void Pulse(DriveTrain d, bool up, float v = 0f, float thr = 0f) { d.Update(Dt, In(thr, v, 0f, up, !up)); Run(d, 0.5f, In(thr, v, 0f)); }
 
+        // ---------------------------------------------------------------- the Q selector (DR-0023): straight to a gear
+        static DriveTrain Selector() { var d = NewManual(); d.AutoClutch = true; return d; }
+        static GearChoice Pick(DriveTrain d, int gear, float signedMps) { var r = d.SelectGear(gear, signedMps); Run(d, 0.5f, In(0f, Math.Abs(signedMps))); return r; }
+
+        [Test] public void The_City_Bus_Has_Five_Forward_Gears()
+        {
+            Assert.AreEqual(5, HandlingProfiles.City.Transmission.GearCount);
+        }
+
+        [Test] public void Every_Forward_Gear_Tops_Out_Inside_What_A_City_Bus_Can_Do()
+        {
+            var s = HandlingProfiles.City.Transmission; var d = new DriveTrain(s); float prev = 0f;
+            for (int g = 1; g <= s.GearCount; g++)
+            {
+                float top = s.RedlineRpm / d.WheelRpm(g, 1f);                 // m/s at the redline in this gear
+                Assert.Greater(top, prev + 2f, "gear " + g + " adds real speed"); Assert.LessOrEqual(top, HandlingProfiles.City.MaxSpeedMps * 1.05f, "gear " + g + " is reachable"); prev = top;
+            }
+        }
+
+        [Test] public void Selector_Goes_Straight_To_A_Gear_That_Fits_The_Speed()
+        {
+            var d = Selector();
+            Assert.AreEqual(GearChoice.Selected, Pick(d, 2, 0f)); Assert.AreEqual(2, d.Gear); Assert.AreEqual(GearChoice.Same, d.SelectGear(2, 0f));
+            Assert.AreEqual(GearChoice.Selected, Pick(d, 5, 15f)); Assert.AreEqual(5, d.Gear); Assert.AreEqual(1, d.LastShiftDir);
+            Assert.AreEqual(GearChoice.Selected, Pick(d, 0, 15f)); Assert.AreEqual(0, d.Gear); Assert.AreEqual(3, d.ShiftCount);
+        }
+
+        [Test] public void Selector_Refuses_A_Gear_The_Speed_Cannot_Take_And_Keeps_The_One_It_Had()
+        {
+            var d = Selector(); Pick(d, 1, 0f);
+            Assert.AreEqual(GearChoice.TooSlow, Pick(d, 3, 0f), "third from a standstill only stalls");
+            Assert.AreEqual(1, d.Gear);
+            Pick(d, 4, 15f);
+            Assert.AreEqual(GearChoice.TooFast, Pick(d, 1, 15f), "first at 54 km/h would wreck the engine");
+            Assert.AreEqual(4, d.Gear);
+            Assert.AreEqual(GearChoice.Unavailable, d.SelectGear(6, 15f)); Assert.AreEqual(GearChoice.Unavailable, d.SelectGear(-2, 15f));
+        }
+
+        [Test] public void Reverse_Goes_In_Only_Standing_And_A_Forward_Gear_Not_While_Rolling_Back()
+        {
+            var d = Selector();
+            Assert.AreEqual(GearChoice.Moving, Pick(d, -1, 3f)); Assert.AreEqual(0, d.Gear);
+            Assert.AreEqual(GearChoice.Selected, Pick(d, -1, 0f)); Assert.AreEqual(-1, d.Gear);
+            Run(d, 2f, In(1f, 2f)); Assert.IsFalse(d.Stalled); Assert.Greater(d.Rpm, d.Spec.IdleRpm);
+            Assert.AreEqual(GearChoice.Moving, Pick(d, 1, -2f)); Assert.AreEqual(-1, d.Gear);
+            Pulse(d, false); Assert.AreEqual(-1, d.Gear, "there is nothing below reverse");
+            Pulse(d, true); Assert.AreEqual(0, d.Gear, "up from reverse is neutral");
+        }
+
+        [Test] public void Selector_Does_Nothing_On_An_Automatic()
+        {
+            var d = new DriveTrain(new TransmissionSpec()); Assert.AreEqual(GearChoice.Unavailable, d.SelectGear(2, 0f)); Assert.AreEqual(1, d.Gear);
+        }
+
         [Test] public void Lever_Shift_Needs_No_Clutch() { var d = NewLever(); Pulse(d, true); Assert.AreEqual(1, d.Gear); Pulse(d, true, 3f); Assert.AreEqual(2, d.Gear); Assert.AreEqual(0, d.Grinds); }
         [Test] public void Lever_Ignores_The_Clutch_Pedal() { var d = NewLever(); Run(d, 0.5f, In(0f, 0f, 1f)); Assert.AreEqual(0f, d.Clutch01); d.Update(Dt, In(0f, 0f, 1f, true)); Assert.AreEqual(1, d.Gear); Assert.AreEqual(0, d.Grinds); }
         [Test] public void Lever_Never_Grinds_Or_Jolts()
@@ -214,7 +268,7 @@ namespace TerribleTransit.Sim.Tests
         [Test] public void Lever_Stall_Recovers_By_Itself()
         {
             var d = NewLever(); for (int k = 0; k < 4; k++) Pulse(d, true, 14f); Assert.AreEqual(4, d.Gear);
-            d.Update(Dt, In(0.5f, 0.3f)); Assert.IsTrue(d.Stalled, "fourth gear at a crawl lugs the engine to a stall"); Assert.AreEqual(1, d.Stalls);
+            Run(d, 0.1f, In(0.5f, 0.3f)); Assert.IsTrue(d.Stalled, "fourth gear at a crawl lugs the engine to a stall"); Assert.AreEqual(1, d.Stalls);
             Run(d, 1.2f, In(0f, 0f, 0f)); Assert.IsFalse(d.Stalled, "restarts without the clutch"); Assert.AreEqual(1, d.Stalls); Assert.AreEqual(d.Spec.IdleRpm, d.Rpm, 1f); Assert.AreEqual(0, d.Gear, "restarts in neutral, so it cannot stall again at once"); Run(d, 2f, In(0.5f, 0f)); Assert.AreEqual(1, d.Stalls); Pulse(d, true); Assert.AreEqual(1, d.Gear);
         }
         [Test] public void Pedal_Model_Stall_Still_Needs_The_Clutch_When_AutoClutch_Is_Off()
@@ -235,7 +289,7 @@ namespace TerribleTransit.Sim.Tests
             Pulse(d, false); Assert.AreEqual(0, d.ShiftCount, "down in neutral: nothing");
             Pulse(d, true); Assert.AreEqual(1, d.ShiftCount); Assert.AreEqual(1, d.LastShiftDir);
             Pulse(d, false); Assert.AreEqual(2, d.ShiftCount); Assert.AreEqual(-1, d.LastShiftDir); Assert.AreEqual(0, d.Gear);
-            for (int k = 0; k < 6; k++) Pulse(d, true, 14f); Assert.AreEqual(6, d.Gear); int n = d.ShiftCount; Pulse(d, true, 14f); Assert.AreEqual(n, d.ShiftCount, "up in the top gear: nothing");
+            for (int k = 0; k < 6; k++) Pulse(d, true, 14f); Assert.AreEqual(d.Spec.GearCount, d.Gear); int n = d.ShiftCount; Pulse(d, true, 14f); Assert.AreEqual(n, d.ShiftCount, "up in the top gear: nothing");
             d.Update(Dt, In(0f, 50f, 0f, false, true)); Assert.AreEqual(n, d.ShiftCount, "refused downshift: nothing");
         }
         [Test] public void ShiftCount_Also_Counts_Pedal_Model_Shifts() { var d = NewManual(); d.Update(Dt, In(0f, 0f, 0f, true)); Assert.AreEqual(1, d.Grinds); Assert.AreEqual(0, d.ShiftCount, "a grind is not a shift"); Shift(d, true, 0f); Assert.AreEqual(1, d.ShiftCount); Assert.AreEqual(1, d.LastShiftDir); }

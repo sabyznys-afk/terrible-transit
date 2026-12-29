@@ -44,7 +44,7 @@ namespace TerribleTransit.Stations
         public float Rpm01 { get; private set; }
         public bool AtRedline => ManualGearbox && !EngineStalled && Rpm01 > RedlineRpm01 && Gear >= 1;
         /// <summary>Calm gear line: neutral or the gear. Empty in automatic, while stalled, and at the redline (the alert line takes over).</summary>
-        public HudLine GearLine => !ManualGearbox || EngineStalled || AtRedline ? default : Gear < 1 ? new HudLine("hud.gear.neutral") : new HudLine("hud.gear", Gear);
+        public HudLine GearLine => !ManualGearbox || EngineStalled || AtRedline ? default : Gear == -1 ? new HudLine("hud.gear.reverse") : Gear < 1 ? new HudLine("hud.gear.neutral") : new HudLine("hud.gear", Gear);
         /// <summary>Alert gear line (danger colour): the engine stalled, or the revs are at the limiter.</summary>
         public HudLine GearAlertLine => !ManualGearbox ? default : EngineStalled ? new HudLine("hud.gear.stalled") : AtRedline ? new HudLine("hud.gear", Gear) : default;
 
@@ -56,7 +56,7 @@ namespace TerribleTransit.Stations
 
         public void UpdateGear(bool manual, int gear, bool stalled, float rpm01)
         {
-            ManualGearbox = manual; Gear = Math.Max(0, gear); EngineStalled = stalled; Rpm01 = Safe(rpm01);
+            ManualGearbox = manual; Gear = gear == -1 ? -1 : Math.Max(0, gear); EngineStalled = stalled; Rpm01 = Safe(rpm01);
         }
         public void UpdateGear(DrivingController c) { if (c == null) UpdateGear(false, 0, false, 0f); else UpdateGear(c.IsManual, c.Gear, c.Stalled, c.Rpm01); }
 

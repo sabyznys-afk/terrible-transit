@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TerribleTransit.Game
 {
-    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3, Pa = 4, Genre = 5, Rest = 6, HotSeat = 7, Swap = 8, BackToRoad = 9, Doors = 10 }
+    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3, Pa = 4, Genre = 5, Rest = 6, HotSeat = 7, Swap = 8, BackToRoad = 9, Doors = 10, Gear = 11 }
 
     /// <summary>
     /// Carries one shift over a session (host authoritative). Clients send only what they want to do: a station to take or swap,
@@ -142,7 +142,9 @@ namespace TerribleTransit.Game
             command = default; station = default;
             if (payload.Count != 2) return false;
             byte c = payload.Array[payload.Offset], s = payload.Array[payload.Offset + 1];
-            if (c > (byte)CrewCommand.Doors || s > (byte)StationId.Supervisor) return false;
+            // the second byte is a station, except for the gear selector, where it is the gear (DR-0023)
+            int most = c == (byte)CrewCommand.Gear ? ShiftView.GearBoxMax : (byte)StationId.Supervisor;
+            if (c > (byte)CrewCommand.Gear || s > most) return false;
             command = (CrewCommand)c; station = (StationId)s;
             return true;
         }
@@ -164,6 +166,7 @@ namespace TerribleTransit.Game
                 case CrewCommand.Swap: _game.RequestSwap(from, station); break;
                 case CrewCommand.BackToRoad: _game.ReturnToRoadFor(from); break;
                 case CrewCommand.Doors: Answer(from, _game.DoorButtonFor(from)); break;
+                case CrewCommand.Gear: Answer(from, _game.SelectGearFor(from, (int)station + DemoGame.GearAuto)); break;
             }
             CommandsAccepted++;
         }

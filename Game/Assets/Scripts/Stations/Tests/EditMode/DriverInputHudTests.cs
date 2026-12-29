@@ -167,6 +167,7 @@ namespace TerribleTransit.Stations.Tests
         {
             var m = new DriverHudModel(); m.UpdateGear(true, 3, false, 0.4f); Assert.AreEqual("hud.gear", m.GearLine.Key); Assert.AreEqual(3, m.GearLine.Args[0]); Assert.IsTrue(m.GearAlertLine.IsEmpty);
             m.UpdateGear(true, 0, false, 0.1f); Assert.AreEqual("hud.gear.neutral", m.GearLine.Key); Assert.IsTrue(m.GearAlertLine.IsEmpty);
+            m.UpdateGear(true, -1, false, 0.1f); Assert.AreEqual("hud.gear.reverse", m.GearLine.Key);
             m.UpdateGear(true, -4, false, 0.1f); Assert.AreEqual("hud.gear.neutral", m.GearLine.Key, "a negative gear is neutral");
         }
 

@@ -3,6 +3,9 @@
 Status: implemented as a pure model; the player option "Manual gearbox" (lever mode) is wired into settings, HUD, cab lever and shift sounds for the local driver. Engine sound from rpm and the network are not (see "Open wiring").
 All numbers are SIMULATED and ASSUMED (placeholders for playtest tuning), not measured.
 
+Since DR-0023 the driver also has a selector on Q (D, R, N, forward gears), the city bus has five gears, and a remote driver can use the selector.
+Where the text below says otherwise (six city-bus ratios, no reverse, local driver only), DR-0023 wins.
+
 ## Steering (context)
 
 The bus is a kinematic bicycle model (`Sim/BusRouteFollower.cs`, `BicycleModel`): front wheel angle follows the input with a speed-sensitive lock

@@ -59,6 +59,9 @@ namespace TerribleTransit.Stations
             Bus = bus ?? throw new ArgumentNullException(nameof(bus)); SetProfile(profile ?? throw new ArgumentNullException(nameof(profile)));
         }
 
+        /// <summary>The gear selector (DR-0023). Works on a lever-mode box only; DemoGame switches the box over first.</summary>
+        public GearChoice SelectGear(int gear) => !ManualGearbox || !ManualAllowed ? GearChoice.Unavailable : Drive.SelectGear(gear, Bus.SignedSpeedMps);
+
         public void SetProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); Profile = p; Bus.ApplyProfile(p); BuildDrive(0f); Bus.CoastDecelMps2 = CoastDecelMps2; }
 
         // the spec is a per-controller clone: the shared HandlingProfiles objects are never mutated
@@ -105,8 +108,13 @@ namespace TerribleTransit.Stations
             Bus.AccelScale = Drive.TorqueFactor; Bus.ExtraLocalAccelZ = Drive.Jolt;
             if (Drive.ShiftCount != _seenShifts) { _seenShifts = Drive.ShiftCount; if (Drive.IsManual) Shifted?.Invoke(Drive.Gear, Drive.LastShiftDir); }
             LastOutput = o; // somebody has the wheel but nothing usable comes from them (still loading, a lost connection): the bus never drives on for them
+            // with a gearbox the bus backs up in R on the throttle; an automatic backs up on the held brake
+            bool box = PlayerSteering && Drive.IsManual, backing = box && Drive.Gear < 0;
+            float reverse = !PlayerSteering ? 0f
+                : backing ? (inp.Brake > 0f || !(Power > 0f) ? 0f : Num.Clamp01(inp.Throttle))
+                : box || inp.Throttle > 0f ? 0f : Num.Clamp01(inp.Brake);
             float auto = Degraded ? Math.Max(0f, Bus.SpeedKph / 3.6f - HoldBrakeMps2 * dt) : Math.Min(o.TargetSpeedMps, AutoCapMps);
-            Bus.TargetSpeedMps = (PlayerSteering ? o.TargetSpeedMps : auto) * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = PlayerSteering && !(inp.Throttle > 0f) ? Num.Clamp01(inp.Brake) : 0f; Bus.Step(dt);
+            Bus.TargetSpeedMps = (PlayerSteering ? (backing ? 0f : o.TargetSpeedMps) : auto) * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = reverse; Bus.Step(dt);
         }
     }
 }

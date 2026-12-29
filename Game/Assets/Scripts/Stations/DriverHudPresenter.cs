@@ -14,6 +14,8 @@ namespace TerribleTransit.Stations
         public System.Func<float?> ReplicatedSpeedKph;
         /// <summary>The bus doors as this screen sees them, and the key that moves them.</summary>
         public System.Func<DoorState> Doors; public System.Func<string> DoorKey;
+        /// <summary>A client is told the host's gearbox as one byte: 0 automatic, else the gear + 2.</summary>
+        public System.Func<byte> ReplicatedGear;
         SpeedState _lastSpeed; bool _lastDegraded;
 
         void Update() => Refresh();
@@ -28,7 +30,11 @@ namespace TerribleTransit.Stations
             if (View != null) View.gameObject.SetActive(show);
             if (!show) return;
             // the client is not told whether the host fell back to Clunky Auto, so it shows no such warning
-            if (replica) Model.UpdateSeen(seen.Value, Bus.Controller.Bus.HandlingProfileId, Bus.SpeedLimitMps);
+            if (replica)
+            {
+                Model.UpdateSeen(seen.Value, Bus.Controller.Bus.HandlingProfileId, Bus.SpeedLimitMps);
+                byte box = ReplicatedGear?.Invoke() ?? 0; Model.UpdateGear(box > 0, box - 2, false, 0f);
+            }
             else { Model.Update(Bus.Controller.Bus, Bus.Route, Bus.SpeedLimitMps, Bus.Controller.Degraded); Model.UpdateGear(Bus.Controller); }
             Model.UpdateDoor(Doors?.Invoke(), DoorKey?.Invoke());
             if (Model.SpeedState != _lastSpeed) { _lastSpeed = Model.SpeedState; Audio?.OnSpeedWarning(_lastSpeed == SpeedState.Over); }

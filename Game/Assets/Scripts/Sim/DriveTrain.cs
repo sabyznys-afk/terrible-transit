@@ -4,6 +4,9 @@ namespace TerribleTransit.Sim
 {
     public enum TransmissionMode { Automatic, Manual }
 
+    /// <summary>What became of picking a gear on the selector (DR-0023). Anything but Selected and Same leaves the box as it was.</summary>
+    public enum GearChoice { Selected, Same, Busy, TooFast, TooSlow, Moving, Unavailable }
+
     /// <summary>
     /// Mechanical description of one bus type's drivetrain (data only, see Documentation/GEARBOX.md). Lives on <see cref="HandlingProfile.Transmission"/>.
     /// Every bus ships as Automatic; flipping Mode to Manual is the only switch needed to get clutch, stall and shift inputs.
@@ -12,8 +15,8 @@ namespace TerribleTransit.Sim
     public sealed class TransmissionSpec
     {
         public TransmissionMode Mode = TransmissionMode.Automatic;
-        /// <summary>Forward gear ratios, gear 1 first (highest ratio). Final drive is separate.</summary>
-        public float[] GearRatios = { 3.6f, 2.1f, 1.4f, 1.0f, 0.8f, 0.65f };
+        /// <summary>Forward gear ratios, gear 1 first (highest ratio). Final drive is separate. Reverse uses the first ratio.</summary>
+        public float[] GearRatios = { 5.5f, 3.5f, 2.2f, 1.7f, 1.38f };
         public float FinalDrive = 4.1f;
         public float WheelRadiusM = 0.5f;
         public float IdleRpm = 700f, RedlineRpm = 2400f, StallRpm = 420f;
@@ -25,7 +28,9 @@ namespace TerribleTransit.Sim
         public float AutoUpshift01 = 0.82f, AutoDownshift01 = 0.38f;
 
         public int GearCount => GearRatios == null ? 0 : GearRatios.Length;
-        public float TotalRatio(int gear) => gear < 1 || gear > GearCount ? 0f : GearRatios[gear - 1] * FinalDrive;
+        /// <summary>-1 is reverse, 0 (neutral) has none.</summary>
+        public float TotalRatio(int gear) => gear == -1 && GearCount > 0 ? GearRatios[0] * FinalDrive : gear < 1 || gear > GearCount ? 0f : GearRatios[gear - 1] * FinalDrive;
+
 
         public TransmissionSpec Clone() { var c = (TransmissionSpec)MemberwiseClone(); c.GearRatios = GearRatios == null ? null : (float[])GearRatios.Clone(); return c; }
 
@@ -56,9 +61,11 @@ namespace TerribleTransit.Sim
         public const float ClutchRateSec = 0.15f, RestartDelayS = 0.8f, GrindClutchLimit = 0.6f, RestartClutchMin = 0.8f, OverRevRefuse = 1.10f;
         /// <summary>AutoClutch: road speed (m/s) below which gears 1 and 2 slip the virtual clutch.</summary>
         public const float LaunchSlipMps = 1.5f;
+        /// <summary>The selector counts a bus slower than this (m/s) as standing.</summary>
+        public const float StandstillMps = 0.5f;
 
         public TransmissionSpec Spec { get; }
-        public int Gear { get; private set; }            // 0 = neutral, 1..GearCount
+        public int Gear { get; private set; }            // -1 = reverse, 0 = neutral, 1..GearCount
         public float Rpm { get; private set; }
         public float Clutch01 { get; private set; }      // 0 = engaged, 1 = fully disengaged (smoothed pedal)
         public bool Stalled { get; private set; }
@@ -135,6 +142,28 @@ namespace TerribleTransit.Sim
             OverRev = Rpm > Spec.RedlineRpm * 1.001f;
         }
 
+        /// <summary>
+        /// The selector: straight to a gear (-1 reverse, 0 neutral, 1..GearCount), if the road speed can take it.
+        /// Manual mode only. A refusal changes nothing and says why.
+        /// </summary>
+        public GearChoice SelectGear(int gear, float signedSpeedMps)
+        {
+            if (Spec.Mode != TransmissionMode.Manual || gear < -1 || gear > Spec.GearCount) return GearChoice.Unavailable;
+            if (gear == Gear) return GearChoice.Same;
+            if (_shiftTimer > 0f || (Stalled && gear != 0)) return GearChoice.Busy;
+            float v = float.IsNaN(signedSpeedMps) ? 0f : signedSpeedMps;
+            if (gear == -1 && Math.Abs(v) > StandstillMps) return GearChoice.Moving;
+            if (gear > 0)
+            {
+                if (v < -StandstillMps) return GearChoice.Moving;
+                float wheel = WheelRpm(gear, v);
+                if (wheel > Spec.RedlineRpm * OverRevRefuse) { RefusedDownshifts++; return GearChoice.TooFast; }
+                if (gear > 2 && wheel < Spec.StallRpm) return GearChoice.TooSlow;      // third and up only stall from here
+            }
+            LastShiftDir = gear > Gear ? 1 : -1; Gear = gear; _shiftTimer = Spec.ShiftTimeS; ShiftCount++;
+            return GearChoice.Selected;
+        }
+
         // ------------------------------------------------------------------ automatic
         void UpdateAutomatic(float dt, float thr, float v)
         {
@@ -175,7 +204,7 @@ namespace TerribleTransit.Sim
                 if (!AutoClutch && Clutch01 < GrindClutchLimit) { Grinds++; Jolt = Math.Min(Jolt, -1.5f); }
                 else
                 {
-                    int n = Spec.GearCount, ng = up ? Math.Min(n, Gear + 1) : Math.Max(0, Gear - 1);
+                    int n = Spec.GearCount, ng = up ? Math.Min(n, Gear + 1) : Math.Max(Math.Min(0, Gear), Gear - 1);
                     if (ng != Gear)
                     {
                         if (!up && ng >= 1 && WheelRpm(ng, v) > red * OverRevRefuse) RefusedDownshifts++;      // money-shift protection is for DOWNshifts only (GEARBOX.md); selecting a gear from neutral or going up never raises the revs
@@ -185,8 +214,8 @@ namespace TerribleTransit.Sim
             }
 
             float free = idle + thr * 0.9f * (red - idle);          // revs with nothing attached
-            bool inGear = Gear >= 1 && _shiftTimer <= 0f;
-            float wheel = Gear >= 1 ? WheelRpm(Gear, v) : 0f;
+            bool inGear = Gear != 0 && _shiftTimer <= 0f;
+            float wheel = Gear != 0 ? WheelRpm(Gear, v) : 0f;
             float prevEngage = _prevEngage; _prevEngage = engage;
             if (!inGear)
             {

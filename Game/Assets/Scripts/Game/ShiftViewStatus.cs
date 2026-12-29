@@ -30,6 +30,9 @@ namespace TerribleTransit.Game
         public bool StatusReceived;
         // ---- station plates and bus
         public int HealthPct = 100, WearPct, NoisePct, MoodPct = 100, DoorWaiting;
+        /// <summary>The driver's gearbox (DR-0023): 0 automatic, else the gear + 2 (1 reverse, 2 neutral, 3 first).</summary>
+        public byte GearBox;
+        public const int GearBoxMax = 10;
         // ---- things the host announces once; a client announces when the count rises
         public int LevelFaults, RecoveryCount, RecoveryFine, PeeveCount; public byte RecoveryStep, RecoveryReason, PeeveArchetype;
         // ---- trouble on board: what is open, and how many were settled so far (a client says so when the count moves)
@@ -45,6 +48,7 @@ namespace TerribleTransit.Game
         {
             var w = new ByteWriter();
             w.U8(Broken); w.U8(Pct(HealthPct)); w.U8(Pct(WearPct)); w.U8(Pct(NoisePct)); w.U8(Pct(MoodPct)); w.U8(Byte(DoorWaiting));
+            w.U8(GearBox);
             w.U8(Byte(LevelFaults)); w.U8(Byte(RecoveryCount)); w.U8(RecoveryStep); w.U8(RecoveryReason); w.I32(RecoveryFine);
             w.U8(Byte(PeeveCount)); w.U8(PeeveArchetype);
             w.U8(HotSeat); w.U8(HotSeatLeft); w.U8((byte)(SwapOpen ? 1 : 0));
@@ -75,6 +79,7 @@ namespace TerribleTransit.Game
             if (data == null || data.Length > StatusLimit) return false;
             var r = new ByteReader(data);
             byte broken = r.U8(); int health = r.U8(), wear = r.U8(), noise = r.U8(), mood = r.U8(), door = r.U8();
+            byte gearBox = r.U8(); if (gearBox > GearBoxMax) return false;
             int faults = r.U8(), recoveries = r.U8(); byte step = r.U8(), reason = r.U8(); int fine = r.I32();
             int peeves = r.U8(); byte peeve = r.U8(), hot = r.U8(), hotLeft = r.U8(); int swap = r.U8();
             int level = r.U8(), legs = r.U8();
@@ -101,7 +106,7 @@ namespace TerribleTransit.Game
             if (!r.Ok || !r.AtEnd) return false;
             if (health > 100 || wear > 100 || noise > 100 || mood > 100 || swap > 1 || fine < 0) return false;
             if (hot > (int)Stations.HotSeatState.Cancelled || step > (int)Recovery.RecoveryStep.NightQuiet || reason > (int)Recovery.RecoveryReason.NightPressure || level > Levels.LevelTable.Count) return false;
-            Broken = broken; HealthPct = health; WearPct = wear; NoisePct = noise; MoodPct = mood; DoorWaiting = door;
+            Broken = broken; HealthPct = health; WearPct = wear; NoisePct = noise; MoodPct = mood; DoorWaiting = door; GearBox = gearBox;
             LevelFaults = faults; RecoveryCount = recoveries; RecoveryStep = step; RecoveryReason = reason; RecoveryFine = fine;
             PeeveCount = peeves; PeeveArchetype = peeve; HotSeat = hot; HotSeatLeft = hotLeft; SwapOpen = swap != 0;
             LevelNumber = level; Legs = legs; Leg = leg; LevelState = state; FailReason = fail; ElapsedSec = elapsed; LimitSec = limit;
