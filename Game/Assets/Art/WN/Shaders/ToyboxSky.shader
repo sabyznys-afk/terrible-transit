@@ -171,7 +171,7 @@ Shader "TerribleTransit/ToyboxSky"
                 {
                     float2 uv = TT_CloudUV(d);
                     // thin high wisps
-                    float wisp = TT_CloudNoise(uv * float2(0.55, 2.4) + 40.0);
+                    float wisp = TT_WispNoise(uv * float2(0.55, 2.4) + 40.0);
                     sky = lerp(sky, _CloudColour.rgb, smoothstep(0.56, 0.86, wisp) * 0.3 * saturate(d.y * 5.0) * (0.3 + _Clouds));
                     // heaped clouds: brighter on the side that faces the sun, darker in the thick middle, a light rim around it
                     float n = TT_CloudNoise(uv);

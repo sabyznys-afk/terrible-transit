@@ -5,8 +5,10 @@ using UnityEngine.Rendering;
 namespace TerribleTransit.WN
 {
     /// <summary>
-    /// Clouds as real low-poly meshes (made in Blender, Art/WN/Clouds) that drift with the wind over a ring around the viewer, so the sky
-    /// is never empty and never ends. Colour and cover follow the weather look (and so the time of day). Presentation only.
+    /// Clouds as low-poly meshes (made in Blender, Art/WN/Clouds) that drift over a ring around the viewer. Retired: the
+    /// faceted shapes looked artificial next to the clouds TerribleTransit/ToyboxSky paints, and two layers at once read
+    /// worse still, so the painted sky is the only one now and <see cref="Create"/> makes nothing. The type stays for the
+    /// game and depot code that holds a reference and already copes with none.
     /// </summary>
     public sealed class ToyboxClouds : MonoBehaviour
     {
@@ -29,9 +31,16 @@ namespace TerribleTransit.WN
         public int Visible { get; private set; }
         public int Total => _clouds.Count;
 
-        /// <summary>Builds the cloud layer from the meshes in Resources/Clouds; null when they are not in this build.</summary>
+        /// <summary>Whether the mesh cloud layer is made at all. False: the sky shader's clouds are the only ones.</summary>
+        public static bool MeshLayer = false;
+
+        /// <summary>
+        /// Builds the cloud layer from the meshes in Resources/Clouds; null when <see cref="MeshLayer"/> is off (the
+        /// default) or the meshes are not in this build.
+        /// </summary>
         public static ToyboxClouds Create(Transform parent, ToyboxWeather weather, Transform follow)
         {
+            if (!MeshLayer) return null;
             var meshes = Resources.LoadAll<GameObject>("Clouds");
             var material = Resources.Load<Material>("Clouds/TT_Cloud");
             if (meshes.Length == 0 || material == null) { Debug.LogWarning("clouds: Resources/Clouds is not in this build"); return null; }

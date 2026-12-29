@@ -49,8 +49,15 @@ float TT_Noise3(float3 p)
 }
 
 // The cloud deck. The sky draws it and the sun shafts are cut by it, so both must use these.
+float TT_WispNoise(float2 uv)
+{
+    return TT_Noise(uv) * 0.52 + TT_Noise(uv * 2.3 + 5.1) * 0.27 + TT_Noise(uv * 5.1 + 11.7) * 0.14 + TT_Noise(uv * 11.3 + 2.9) * 0.07;
+}
+
 float TT_CloudNoise(float2 uv)
 {
+    // the heaps are drawn on a bent sheet: ragged, billowing edges instead of soft round smudges
+    uv += (float2(TT_Noise(uv * 2.6 + 3.7), TT_Noise(uv * 2.6 + 17.2)) - 0.5) * 0.28;
     return TT_Noise(uv) * 0.52 + TT_Noise(uv * 2.3 + 5.1) * 0.27 + TT_Noise(uv * 5.1 + 11.7) * 0.14 + TT_Noise(uv * 11.3 + 2.9) * 0.07;
 }
 
