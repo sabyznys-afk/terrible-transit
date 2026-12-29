@@ -30,7 +30,7 @@ import model_party
 import model_shell
 import model_stations
 import verify
-from layout import AXLES, D, FLOOR, HALF_W, LIFT, ROOF, V, WHEEL_R
+from layout import AXLES, D, FINISH, FLOOR, HALF_W, LIFT, ROOF, V, WHEEL_R
 sys.path.append(str(Path(__file__).resolve().parents[1] / "benchmarks" / "common"))
 import surfaces  # noqa: E402
 
@@ -73,7 +73,7 @@ def origins():
         for leaf, direction in (("a", 1), ("b", -1)):
             out[f"door_{door['id']}_leaf_{leaf}"] = (x, FLOOR, door["z"] + direction * half)
     del top
-    out["ramp_middle"] = (D["halfWidth"] - 0.01 if V["asset"] != "TT_CityBus14" else 1.17, FLOOR, D["doors"][1]["z"])
+    out["ramp_middle"] = (D["halfWidth"] - 0.01 if not FINISH else 1.17, FLOOR, D["doors"][1]["z"])
     for axle, z in AXLES.items():
         for side, sx in (("l", -1), ("r", 1)):
             for p in ("tyre", "rim"):
@@ -374,6 +374,18 @@ def select(objects):
         o.select_set(True)
 
 
+def save_source(asset, atlas):
+    """The editable .blend beside the recipe, with the palette packed into it and no path of this machine."""
+    source = Path(__file__).resolve().parent / "source"
+    source.mkdir(exist_ok=True)
+    atlas.pack()
+    atlas.filepath_raw = f"//{asset}_tt_palette.png"
+    for packed in atlas.packed_files:
+        packed.filepath = atlas.filepath_raw      # the packed copy keeps a path of its own
+    # the scene alone: a full save also stores this machine's folders (file browser, last export)
+    bpy.data.libraries.write(str(source / f"{asset}.blend"), {bpy.context.scene}, path_remap="NONE", compress=False)
+
+
 def main(ucx_path, out_dir, report_dir):
     out_dir, report_dir = Path(out_dir).resolve(), Path(report_dir).resolve()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -406,6 +418,10 @@ def main(ucx_path, out_dir, report_dir):
             visible[level].append(link(f"{name}_LOD{level}", mesh, location))
     bpy.context.view_layer.update()
     hulls = colliders(ucx_path, objects)
+
+    if V.get("r2"):
+        save_source(asset, atlas)      # before the exports: they leave their output path in the scene
+        atlas.filepath_raw = str(textures / f"{asset}_tt_palette.png")
 
     everything = [o for group in visible for o in group] + hulls
     select(everything)

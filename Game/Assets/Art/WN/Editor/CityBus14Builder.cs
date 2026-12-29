@@ -38,6 +38,53 @@ namespace TerribleTransit.WN.Editor
         /// <summary>True for parts hidden in roof-off views.  The ladder is inside the cabin and stays, despite its "roof_" prefix.</summary>
         public static bool HiddenWithRoof(string name) => !name.StartsWith("roof_access_ladder") && OnTheRoof.Any(name.StartsWith);
 
+        /// <summary>The moquette on the city bus's passenger seats (DR-0031): the palette material once more, with a pattern over its fabric.</summary>
+        public const string SeatFabric = "Assets/Art/Krea/tt_seat_fabric.png";
+        /// <summary>One repeat of the pattern covers this much cloth (m, chosen by eye).</summary>
+        const float SeatFabricSize = 0.45f, SeatFabricStrength = 0.85f;
+
+        /// <summary>Only the seats, without rebuilding the prefab from the model.</summary>
+        [MenuItem("Terrible Transit/Dress the bus seats")]
+        public static void DressSeats()
+        {
+            var root = PrefabUtility.LoadPrefabContents(Prefab);
+            try { Dress(root); PrefabUtility.SaveAsPrefabAsset(root, Prefab); }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            AssetDatabase.SaveAssets();
+        }
+
+        static void Dress(GameObject root, string folder = Folder)
+        {
+            var import = (TextureImporter)AssetImporter.GetAtPath(SeatFabric);
+            var plain = AssetDatabase.LoadAssetAtPath<Material>(folder + "/Materials/tt_palette.mat");
+            if (import == null || plain == null) throw new InvalidOperationException("seat fabric or palette material missing");
+            // the shader reads the pattern's average colour from the smallest mip, so the mips have to be there
+            import.mipmapEnabled = true; import.sRGBTexture = true; import.wrapMode = TextureWrapMode.Repeat; import.anisoLevel = 4; import.maxTextureSize = 1024;
+            import.SaveAndReimport();
+
+            string path = folder + "/Materials/tt_palette_seats.mat";
+            // a clone, not CopyPropertiesFromMaterial: after that call the fabric values of an older material were never written
+            var dressed = new Material(plain) { name = "tt_palette_seats" };
+            dressed.SetTexture("_FabricMap", AssetDatabase.LoadAssetAtPath<Texture2D>(SeatFabric));
+            dressed.SetFloat("_FabricRepeat", 1f / SeatFabricSize);
+            dressed.SetFloat("_FabricStrength", SeatFabricStrength);
+            var seats = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (seats == null) { AssetDatabase.CreateAsset(dressed, path); seats = dressed; }
+            else { EditorUtility.CopySerialized(dressed, seats); Object.DestroyImmediate(dressed); }
+            EditorUtility.SetDirty(seats);
+            AssetDatabase.SaveAssetIfDirty(seats);
+
+            foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                // by the object's name: Unity names an imported mesh after its object, not after the mesh in the model file
+                if (!filter.name.StartsWith("seat_p_")) continue;
+                var renderer = filter.GetComponent<MeshRenderer>();
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(m => m == plain ? seats : m).ToArray();
+                // the renderer belongs to the model inside the prefab: without this the override is not saved
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+        }
+
         [MenuItem("Terrible Transit/Build the bus prefabs")]
         public static void Build()
         {
@@ -45,7 +92,8 @@ namespace TerribleTransit.WN.Editor
             foreach (var bus in Bodies) Build("Assets/Art/WN/" + bus.name, "TT_" + bus.name, PrefabOf(bus.name), LayoutPath(bus.layout));
         }
 
-        static void Build(string folder, string asset, string prefab, string layout)
+        /// <summary>One bus from its model. <paramref name="glass"/> replaces the usual pane tint; <paramref name="seatFabric"/> dresses the seats of a second city bus.</summary>
+        internal static void Build(string folder, string asset, string prefab, string layout, Color? glass = null, bool seatFabric = false)
         {
             string fbx = folder + "/" + asset + ".fbx", palette = folder + "/" + asset + "_textures/" + asset + "_tt_palette.png";
             var texture = (TextureImporter)AssetImporter.GetAtPath(palette);
@@ -58,7 +106,7 @@ namespace TerribleTransit.WN.Editor
             WNProofBuilder.ConfigureModel(fbx);
             WNProofBuilder.RemapMaterials(fbx, folder + "/Materials", m =>
             {
-                if (m.name.StartsWith("tt_glass")) return new WNProofBuilder.MatSpec { Toybox = true, Srgb = new Color(0.55f, 0.72f, 0.80f, 0.22f), Transparent = true };
+                if (m.name.StartsWith("tt_glass")) return new WNProofBuilder.MatSpec { Toybox = true, Srgb = glass ?? new Color(0.55f, 0.72f, 0.80f, 0.22f), Transparent = true };
                 bool glow = m.name.Contains("glow");
                 return new WNProofBuilder.MatSpec { Toybox = true, Srgb = Color.white, BaseMap = map, Emission = glow ? Color.white * 0.6f : Color.black };
             });
@@ -79,6 +127,7 @@ namespace TerribleTransit.WN.Editor
             foreach (var t in instance.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("damage_")) t.gameObject.SetActive(false);       // the damage models wait until BusDamageView shows them
             AddAnchors(instance, JObject.Parse(File.ReadAllText(layout)));
+            if (folder == Folder || seatFabric) Dress(instance, folder);
             PrefabUtility.SaveAsPrefabAsset(instance, prefab);
             Object.DestroyImmediate(instance);
             AssetDatabase.SaveAssets();

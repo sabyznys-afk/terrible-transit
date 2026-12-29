@@ -1,6 +1,8 @@
 """Rebuild a bus (the 14.5 m city bus, the minibus, a coach or the party bus): layout JSON -> colliders (Sculta, Hullyeah) + model (Blender, make.py) -> FBX + manifest.
 
-python ASSET_PIPELINE_RECIPES/city_bus_14m5/build.py [city|minibus|regional|highway|party]
+python ASSET_PIPELINE_RECIPES/city_bus_14m5/build.py [city|city_r2|minibus|regional|highway|party]
+
+"city_r2" is the city bus with a second detail pass (model_r2.py); it writes CityBus14R2 and leaves CityBus14 alone.
 """
 import hashlib
 import json
@@ -48,6 +50,10 @@ def main():
     fbx = OUT / (V["asset"] + ".fbx")
     run([sys.executable, REPO / "Tools" / "AssetPipeline" / "scrub_local_paths.py", fbx])      # before the checksums are written
     run(blender + [HERE.parent / "bus" / "combine.py", "--", "--verify", fbx, REPORTS / "fbx_verify.json"])
+
+    if "baseline" in V:          # a variant: verify.py holds it to the FBX of the bus it stands in for, as that file is now
+        (REPORTS / "baseline").mkdir(exist_ok=True)
+        run(blender + [HERE.parent / "bus" / "combine.py", "--", "--verify", OUT.parent / V["baseline"], REPORTS / "baseline/fbx_verify.json"])
 
     nodes = json.loads((REPORTS / "fbx_verify.json").read_text(encoding="utf-8"))["nodes"]
     visible = [x for x in nodes if not x["name"].startswith("UCX_")]

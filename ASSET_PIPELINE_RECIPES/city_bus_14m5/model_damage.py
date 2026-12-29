@@ -17,7 +17,7 @@ from mathutils import Vector
 
 import kit
 from kit import State
-from layout import AXLES, D, FINISH, HALF_L, HALF_W, V, WINDOW_Y, WINDOWS, WINDSCREEN
+from layout import AXLES, D, FINISH, HALF_L, HALF_W, R2, V, WINDOW_Y, WINDOWS, WINDSCREEN
 from model_shell import OUTER
 
 STATES = ("light", "heavy", "wrecked")
@@ -229,7 +229,7 @@ def wrecked(part, rnd):
             skin.star(side, c, 1.62 + 0.2 * rnd.random(), 0.34, rnd, 8, -0.040, extent=(1.0, 0.8))
             if k == 1:
                 skin.blob(side, c + 0.2 * half, 1.9, 0.22, 0.17, -0.040, 0.006, "ink", rnd, sides=7)
-    skin.blob("rear", 0.0, 1.05, 0.62, 0.30, 0.004, 0.012, "ink", rnd, sides=8)    # smoke from the engine
+    skin.blob("rear", 0.0, 1.05, 0.62, 0.30, 0.030 if R2 else 0.004, 0.012, "ink", rnd, sides=8)    # smoke from the engine
     skin.blob("rear", -0.95, 0.52, 0.22, 0.12, 0.004, 0.010, "slate_dark", rnd)
 
 
@@ -263,7 +263,7 @@ def sag(part, rear, droop, sag_from):
 
 
 def build(parts):
-    rnd = random.Random(zlib.crc32(V["asset"].encode()))
+    rnd = random.Random(zlib.crc32(V.get("damage_seed", V["asset"]).encode()))
     # the same numbers are drawn at every level of detail, so the three levels show the same damage
     light(parts["damage_light"], rnd)
     heavy(parts["damage_heavy"], rnd)

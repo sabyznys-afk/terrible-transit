@@ -1,10 +1,11 @@
 """Review renders of the exported FBX (what Unity receives), with the lighting of the other benchmarks.
 
 blender --background --factory-startup --python-exit-code 1 --python render.py -- MODEL.fbx PALETTE.png OUT_DIR
-        [--game | --emit] [--softer] [--lod1 | --lod2] [view ...]
+        [--game | --emit] [--softer] [--pathtrace] [--lod1 | --lod2] [view ...]
 
 --game approximates the Unity test lighting (calibrated against reference/bus14_interior.png); otherwise the shared review studio.
 --emit is --game plus the emission of tt_palette_glow that the CityBus14Builder patch switches on (emulated, not a Unity capture).
+--pathtrace (not "--cycles", which Cycles reads itself) path-traces the studio review materials (on the graphics card where there is one); it says which device it used.
 --softer (with --emit) tries the suggested test-scene light, ambient (0.52, 0.55, 0.62) and sun 0.8, so white keeps its shape.
 The plates view set ("plate_<Station>") looks at each plate from that station's eye point, 75 degrees vertical.
 Camera positions are in Unity bus-local axes, like the layout file.
@@ -174,15 +175,40 @@ def load(fbx, palette, game=False, emit_glow=False, softer=False):
             obj.hide_render = True
 
 
+def path_trace(scene):
+    scene.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        prefs.refresh_devices()
+        if any(d.type == kind for d in prefs.devices):
+            break
+    for device in prefs.devices:
+        device.use = device.type != "CPU"
+    cards = [d.name for d in prefs.devices if d.use]
+    scene.cycles.device = "GPU" if cards else "CPU"
+    scene.cycles.samples = 128
+    scene.cycles.use_denoising = True
+    print("cycles device:", scene.cycles.device, cards)
+
+
 def main(fbx, palette, out_dir, *names):
     emit_glow = "--emit" in names
     softer = "--softer" in names
     game = emit_glow or "--game" in names
-    names = [n for n in names if n not in ("--game", "--emit", "--softer")]
+    cycles = "--pathtrace" in names
+    if cycles and game:
+        raise SystemExit("--pathtrace renders the studio materials: leave out --game and --emit")
+    names = [n for n in names if n not in ("--game", "--emit", "--softer", "--pathtrace")]
     load(fbx, palette, game, emit_glow, softer)
     toybox.studio()
     scene = bpy.context.scene
     scene.eevee.taa_render_samples = 12 if game else 32      # the game shaders are flat: samples only smooth edges
+    if cycles:
+        path_trace(scene)
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     if game:
@@ -228,7 +254,7 @@ def main(fbx, palette, out_dir, *names):
             turn = math.degrees(math.atan2(cam.location.x, -cam.location.y)) - 25.0     # the sun behind the viewer
         sun.rotation_euler = (math.radians(46), 0, math.radians(turn))
         scene.render.resolution_x, scene.render.resolution_y = size
-        scene.render.filepath = str(out / f"{'suggested_light_' if softer else 'game_emit_' if emit_glow else 'game_light_' if game else ''}{name}{'' if level == 0 else f'_lod{level}'}.png")
+        scene.render.filepath = str(out / f"{'cycles_' if cycles else 'suggested_light_' if softer else 'game_emit_' if emit_glow else 'game_light_' if game else ''}{name}{'' if level == 0 else f'_lod{level}'}.png")
         bpy.ops.render.render(write_still=True)
 
 

@@ -47,7 +47,8 @@ Gameplay work continues throughout. Demo scenes keep their current art until a f
 ## 4. Rules for every asset
 
 - Made by a script in `ASSET_PIPELINE_RECIPES/`; rebuilding it gives the same geometry.
-- No external models, textures, fonts or motion capture; no AI-generated images or models.
+- No external models, textures, fonts or motion capture; no AI-generated images or models. One exception, approved by the owner:
+  tiling surface textures made in Krea (`Decisions/DR-0031-krea-textures.md`).
 - Manifest with SHA-256 and a licence row in the tracker.
 - Passes `python Tools/AssetPipeline/validate_assets.py` and the Unity checks, then a picture from a gameplay camera,
   then the owner. A pass of the automated checks means "tested", never "approved".

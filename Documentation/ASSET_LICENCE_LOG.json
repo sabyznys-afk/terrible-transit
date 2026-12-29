@@ -77,7 +77,8 @@
   {
    "id": "art.citybus14",
    "path_globs": [
-    "Art/WN/CityBus14/**"
+    "Art/WN/CityBus14/**",
+    "Art/WN/CityBus14R2/**"
    ],
    "source": "ASSET_PIPELINE_RECIPES/city_bus_14m5",
    "tools": [
@@ -312,6 +313,24 @@
    "from_tracker_table": true,
    "notes": "Files are in the repo; remove before RC unless the owner clears them.",
    "recipe": "ASSET_PIPELINE_RECIPES/potemkin"
+  },
+  {
+   "id": "art.krea_textures",
+   "path_globs": [
+    "Art/Krea/**"
+   ],
+   "source": "Images generated on krea.ai in the built-in browser, session \"Red Brick Wall Texture\", 2026-12-29. tt_seat_fabric.png: prompt \"seamless tileable city bus seat moquette fabric, dense woven pile, dark teal with a small repeating geometric pattern in mustard and coral, flat top-down view, even light, no shadows, no text, no logos\"; 2048x2048 download (sha256 13061439fd85a621e503c869f34c558751bd7cddeed0dbb38f4b6f7057458592) resized to 1024x1024.",
+   "tools": [
+    "Krea (hosted), model Flux 2 Klein",
+    "Pillow (resize)"
+   ],
+   "licence": "FLUX.2 [klein] 4B is published under Apache-2.0; Krea lists a commercial licence for the plan used and its terms claim no ownership of output (engineering reading, not legal advice). See Documentation/Decisions/DR-0031-krea-textures.md",
+   "third_party_content": "none intended; AI-generated, so a resemblance to an existing design cannot be ruled out",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "candidate",
+   "from_tracker_table": false,
+   "notes": "Owner approved on 2026-12-29 (DR-0031)."
   },
   {
    "id": "audio.candidates_procedural",

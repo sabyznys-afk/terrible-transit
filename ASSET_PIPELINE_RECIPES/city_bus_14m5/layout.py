@@ -1,6 +1,7 @@
 """The one source of every position that matters to play: Game/Assets/Layout/<bus>_layout.json.
 
-The recipe builds five buses.  TT_BUS selects one ("city" by default, "minibus", "regional", "highway", "party"); positions that the layout file does not
+The recipe builds five buses and one variant.  TT_BUS selects one ("city" by default, "city_r2", "minibus", "regional", "highway",
+"party"); positions that the layout file does not
 carry (axles, windows, trim) are in BUSES below.  The city values are the literal numbers the model was first built with,
 so its output does not change.
 """
@@ -156,7 +157,16 @@ PARTY = dict(
     seat_back=0.08,
 )
 
-BUSES = {"city": CITY, "minibus": MINIBUS, "regional": REGIONAL, "highway": HIGHWAY, "party": PARTY}
+# The city bus with a second detail pass (model_r2.py): the same layout, colliders, node names and pivots, so the game plays it as "city".
+CITY_R2 = dict(
+    CITY,
+    asset="TT_CityBus14R2", folder="CityBus14R2", reports="city_bus_14r2",
+    r2=True,
+    damage_seed="TT_CityBus14",                         # the same scratches and cracks as the city bus
+    baseline="CityBus14/TT_CityBus14.fbx",              # verify.py compares nodes, pivots and colliders with the city bus's FBX
+)
+
+BUSES = {"city": CITY, "city_r2": CITY_R2, "minibus": MINIBUS, "regional": REGIONAL, "highway": HIGHWAY, "party": PARTY}
 V = BUSES[os.environ.get("TT_BUS") or "city"]
 LAYOUT_FILE = REPO / "Game/Assets/Layout" / V["layout"]
 REAL = json.loads(LAYOUT_FILE.read_text(encoding="utf-8"))        # the layout as the game plays it
@@ -195,4 +205,5 @@ WINDOW_Y = V.get("window_y", (1.25, 2.35))
 WINDSCREEN = V["windscreen"]
 REAR_WINDOW = V["rear_window"]
 ARCH_R = WHEEL_R + 0.07
-FINISH = V["asset"] == "TT_CityBus14"             # the finished-bus pass (model_city.py): the city bus only
+R2 = V.get("r2", False)                           # the second detail pass (model_r2.py): "city_r2" only
+FINISH = V["asset"] == "TT_CityBus14" or R2       # the finished-bus pass (model_city.py): the two city buses only

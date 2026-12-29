@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-from layout import LAYOUT_FILE, LIFT, V  # noqa: E402
+from layout import LAYOUT_FILE, LIFT, R2, V  # noqa: E402
 
 REPORTS = REPO / "Reports/asset_pipeline" / V["reports"]
 FBX = REPO / "Game/Assets/Art/WN" / V["folder"] / (V["asset"] + ".fbx")
@@ -55,6 +55,8 @@ def inside():
     # interior parts have no LOD2 node: CityBus14Builder never shows them at that distance
     dropped = {n for n in old if n.endswith("_LOD2") and n.startswith(INTERIOR)}
     out["missing_nodes"] = sorted(set(old) - set(new) - dropped)
+    if R2 and (not baseline.exists() or set(new) - set(old)):      # the variant only adds geometry to the city bus's nodes
+        failures.append("no city bus export to compare with, or nodes the city bus does not have")
     stray = sorted(n for n in new if n.endswith("_LOD2") and n.startswith(INTERIOR))
     if stray:
         failures.append("interior LOD2 meshes exported: " + ", ".join(stray[:4]))

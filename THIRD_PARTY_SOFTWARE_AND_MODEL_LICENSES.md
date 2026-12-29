@@ -70,7 +70,7 @@ Rule: none of the tools below is bundled in the game. Only produced assets (FBX,
 Packages that declare a licence but ship no licence file: `@rolldown/binding-win32-x64-msvc`; in potemkin3D also `guid-typescript`, `onnxruntime-common`, `onnxruntime-node`, `onnxruntime-web`, `robot3`.
 The `sculta`, `hullyeah`, `caulker` npm wrappers declare no dependencies; Fast-SDF-AO has no lockfile.
 
-## 5. AI models (none downloaded or used by this audit; none approved)
+## 5. AI models (none downloaded or used by this audit; one later exception, marked in its row)
 
 | Model | Licence | Commercial / EU | Verified from | Status |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ The `sculta`, `hullyeah`, `caulker` npm wrappers declare no dependencies; Fast-S
 | FLUX.1 [dev] | FLUX.1 [dev] Non-Commercial v1.1.1 | Model not for commercial or production use; outputs clause is more permissive | official model `LICENSE.md` | **BLOCKED** |
 | FLUX.1 Kontext [dev] | same family | same | model card | **BLOCKED** |
 | FLUX.1 [schnell] | Apache-2.0 | Commercial allowed | model card | BLOCKED (not adopted) |
-| FLUX.2 [klein] 4B | Apache-2.0 | Commercial allowed | model card | BLOCKED (not adopted) |
+| FLUX.2 [klein] 4B | Apache-2.0 | Commercial allowed | model card | Allowed for tiling surface textures made in Krea ([DR-0031](Documentation/Decisions/DR-0031-krea-textures.md)); blocked otherwise |
 | FLUX.2 [klein] 9B | FLUX Non-Commercial | Not commercial | model card | **BLOCKED** |
 | FLUX 3 / FLUX 3 Klein (hosted), `flux1-klein-edit` weights name in potemkin3D | **unverified** | unverified | not checked | **BLOCKED** |
 | SDXL base 1.0 | CreativeML Open RAIL++-M | No commercial ban or EU exclusion in text; use restrictions apply | official `LICENSE.md` | BLOCKED (not adopted) |

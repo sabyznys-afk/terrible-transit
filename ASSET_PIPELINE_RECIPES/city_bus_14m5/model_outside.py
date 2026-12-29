@@ -5,9 +5,10 @@ from mathutils import Matrix, Vector
 
 import kit
 from kit import RX, RY, RZ, State, T, circle, lettering, rounded_rect, text_width
-from layout import ARCH_R, AXLES, BELLY, D, FINISH, FLOOR, HALF_L, HALF_W, HATCH, LIFT, ROOF, V, WHEEL_R
+from layout import ARCH_R, AXLES, BELLY, D, FINISH, FLOOR, HALF_L, HALF_W, HATCH, LIFT, R2, ROOF, V, WHEEL_R
 from model_shell import OUTER, DOOR_TOP
 import model_city
+import model_r2
 
 F, R = HALF_L, -HALF_L
 
@@ -529,6 +530,8 @@ def finished(parts):
         door_tracks(parts)
     model_city.wheels(parts)
     model_city.roof(parts)
+    if R2:
+        model_r2.build(parts)
 
 
 def build(parts):

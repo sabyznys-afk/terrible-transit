@@ -12,6 +12,8 @@ import bmesh
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from layout import R2
+
 # parts the game or the review views take away together (DemoArt.cs, CityBus14Builder.HiddenWithRoof)
 LID = ("body_upper", "interior_lining", "roof_", "ceiling_", "destination_sign_front", "route_number_rear")
 CUT = ("body_window_band", "glass_", "mirror_")
@@ -223,6 +225,8 @@ OUTSIDE = ("body_", "bumper_", "mirror_", "door_front_", "door_middle_", "headli
 def family_of(part, colour, kind):
     if kind == "glow":
         return "lamp"
+    if R2 and colour == "metal" and part.startswith("wheel_"):
+        return "paint_vehicle"      # as metal the rims came out black in Unity: they have little to reflect
     if part.startswith("roof_bag_"):
         return "rubber" if colour == "rubber" else "metal" if colour == "metal" else "fabric"
     if colour in BY_COLOUR:

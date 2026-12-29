@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 
 import kit
 from kit import RX, RY, State, T, lettering, rounded_rect
-from layout import (ARCH_R, AXLES, BELLY, CEIL, D, FLOOR, HALF_L, HALF_W, HATCH, IN_L, IN_W, ROOF, STATIONS, V,
+from layout import (ARCH_R, AXLES, BELLY, CEIL, D, FLOOR, HALF_L, HALF_W, HATCH, IN_L, IN_W, R2, ROOF, STATIONS, V,
                     WHEEL_R, WINDOWS)
 
 F, R = HALF_L, -HALF_L
@@ -279,7 +279,7 @@ def bumper_detail(part, rear):
 
 
 def front(parts):
-    for side, x in (("left", -V["lamp_x"]), ("right", V["lamp_x"])):
+    for side, x in () if R2 else (("left", -V["lamp_x"]), ("right", V["lamp_x"])):      # R2: model_r2.headlights
         head = parts[f"headlight_{side}"]
         out = 1 if x > 0 else -1
         head.prism(rounded_rect(x - 0.228, x + 0.228, 0.735, 0.955, 0.075, 3 if State.lod == 0 else 1), F - 0.012, F + 0.026,
@@ -336,7 +336,7 @@ def rear(parts):
         for y0, y1, colour in ((0.79, 0.99, "red"), (1.02, 1.14, "lamp_amber"), (1.17, 1.24, "lamp")):
             tail.box((0.12, y1 - y0, 0.014), (tx, (y0 + y1) / 2, R - 0.038), colour, r=0, kind="glow" if colour != "lamp" else None)
         tail.cyl(0.040, 0.012, (tx, 1.305, R - 0.038), "red", axis="z", sides=12, bevel=0, kind="glow")
-        if State.lod < 2:                                # half of the high brake light, so it lights with the rest
+        if State.lod < 2 and not R2:                     # half of the high brake light, so it lights with the rest
             out = 1 if x > 0 else -1
             a, b = sorted((out * 0.004, out * 0.30))
             zface(tail, R - 0.004, a - 0.012 * (out < 0), b + 0.012 * (out > 0), 2.503, 2.535, "rubber", -1)
@@ -383,31 +383,34 @@ def flanks(lower, upper):
     """Shut lines between the body panels, the service flaps, the marker lamps and the fuel flap."""
     doors = [(d["z"] - d["width"] / 2 - 0.06, d["z"] + d["width"] / 2 + 0.06) for d in D["doors"]]
     clear = lambda sx, z, m: not any(abs(z - a) < ARCH_R + m for a in AXLES.values()) and not (sx > 0 and any(a < z < b for a, b in doors))
+    seam, seam_half, roof_seam = ("ink", 0.006, "panel_dark") if R2 else ("teal_dark", 0.004, "panel")
     for side, sx in (("right", 1), ("left", -1)):
         x = sx * (HALF_W + 0.0025)
         for z in panel_gaps()[side]:
             if clear(sx, z, 0.10):
-                xface(lower, x, z - 0.004, z + 0.004, 0.31, 0.975, "teal_dark", sx)
-            xface(upper, x, z - 0.003, z + 0.003, 2.45, 2.70, "panel", sx)
+                xface(lower, x, z - seam_half, z + seam_half, 0.31, 0.975, seam, sx)
+            xface(upper, x, z - 0.003, z + 0.003, 2.45, 2.70, roof_seam, sx)
         start = -V["skirt_z"]                            # the skirt panels' upper shut line
         gaps = sorted([(a - ARCH_R - 0.11, a + ARCH_R + 0.11) for a in AXLES.values()] + (doors if sx > 0 else []))
         for a, b in gaps + [(V["skirt_z"], 99.0)]:
             if a - start > 0.15:
-                xface(lower, x, start, a, 0.462, 0.470, "teal_dark", sx)
+                xface(lower, x, start, a, 0.462, 0.470, seam, sx)
                 lower.box((0.014, 0.042, a - start), (sx * (HALF_W + 0.002), 0.56, (a + start) / 2), "rubber", r=0)
             start = max(start, b)
-    for sx, z0, z1 in V["hatches"]:                      # flush service flaps: a shut line and a small latch
+    for sx, z0, z1 in () if R2 else V["hatches"]:        # flush service flaps: a shut line and a small latch (R2: model_r2)
         x = sx * (HALF_W + 0.001)
         lower.ring(rounded_rect(z0, z1, 0.63, 0.90, 0.035, 1), rounded_rect(z0 + 0.010, z1 - 0.010, 0.640, 0.890, 0.028, 1),
                    0.0, 0.003, "teal_dark", chamfer=0, mapping=lambda p, d, x=x, s=sx: (x + s * d, p[1], p[0]))
         lower.box((0.010, 0.022, 0.09), (x + sx * 0.003, 0.855, (z0 + z1) / 2), "slate_dark", r=0)
-    for sx in (-1, 1):
+    for sx in () if R2 else (-1, 1):
         for z in V["marker_z"]:
             lower.box((0.010, 0.038, 0.105), (sx * (HALF_W + 0.003), 0.70, z), "rubber", r=0)
             xface(lower, sx * (HALF_W + 0.009), z - 0.038, z + 0.038, 0.689, 0.711, "lamp_amber", sx, kind="glow")
     lower.cyl(0.075, 0.008, (-HALF_W - 0.002, 0.76, V["filler_z"]), "teal_dark", axis="x", sides=14, bevel=0)
     lower.cyl(0.058, 0.010, (-HALF_W - 0.004, 0.76, V["filler_z"]), "teal", axis="x", sides=14, bevel=0)
 
+    if R2:
+        return                                           # model_r2.rear_wall has the rear's own joints
     for x in (-0.87, 0.87):                              # the rear wall's panel joints
         zface(upper, R - 0.002, x - 0.004, x + 0.004, 1.10, 2.72, "panel", -1)
     zface(upper, R - 0.002, -0.87, 0.87, 1.735, 1.743, "panel", -1)
@@ -778,6 +781,10 @@ def floor_marks(part):
     yface(part, y, cx - 0.018, cx + 0.100, cz - 0.050, cz - 0.014, "paper", 1)                        # seat
     face(part, [(cx + 0.030 * math.cos(2 * math.pi * i / 8), y, cz + 0.145 + 0.030 * math.sin(2 * math.pi * i / 8)) for i in range(8)],
          "paper", (0, 1, 0))
+    if R2:                                               # the leg and foot: without them it reads as something else from behind
+        face(part, [(cx + 0.066, y, cz - 0.030), (cx + 0.096, y, cz - 0.016), (cx + 0.132, y, cz - 0.118), (cx + 0.102, y, cz - 0.132)],
+             "paper", (0, 1, 0))
+        yface(part, y + 0.0002, cx + 0.102, cx + 0.148, cz - 0.160, cz - 0.128, "paper", 1)
 
 
 def partition_kit(part, pz):

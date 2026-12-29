@@ -12,6 +12,9 @@ Shader "TerribleTransit/Toybox"
         _Smoothness ("Smoothness offset", Range(-0.5, 0.5)) = 0
         _Family ("Family when the mesh has none", Float) = 0
         _Rim ("Toy rim light", Range(0, 1)) = 0.25
+        _FabricMap ("Fabric pattern", 2D) = "grey" {}
+        _FabricRepeat ("Fabric repeats per metre", Float) = 2
+        _FabricStrength ("Fabric pattern strength", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -23,7 +26,7 @@ Shader "TerribleTransit/Toybox"
             float4 _BaseMap_ST;
             half4 _BaseColor;
             half4 _EmissionColor;
-            float _Smoothness, _Family, _Rim;
+            float _Smoothness, _Family, _Rim, _FabricRepeat, _FabricStrength;
         CBUFFER_END
         ENDHLSL
 
@@ -52,6 +55,7 @@ Shader "TerribleTransit/Toybox"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
+            TEXTURE2D(_FabricMap); SAMPLER(sampler_FabricMap);
             // pools of light under the street lamps, painted by CityWorld; rect = origin x, z and 1/size (0 = no map)
             TEXTURE2D(_TT_LampMap); SAMPLER(sampler_TT_LampMap);
             float4 _TT_LampRect;
@@ -210,6 +214,18 @@ Shader "TerribleTransit/Toybox"
                 {
                     s.smoothness = 0.05; s.porosity = 0.9; s.wrap = 0.12;
                     s.albedo *= 0.93 + 0.14 * TT_FilteredNoise3(positionOS * 70.0);
+                    if (_FabricStrength > 0.0)
+                    {
+                        // a woven pattern from three sides of the object (DR-0031). The palette colour stays the hue: the
+                        // pattern is divided by its own average (its smallest mip), so from far off the cloth is as before.
+                        float3 side = abs(TransformWorldToObjectNormal(n)); side /= side.x + side.y + side.z;
+                        float3 p = positionOS * _FabricRepeat;
+                        half3 weave = SAMPLE_TEXTURE2D(_FabricMap, sampler_FabricMap, p.zy).rgb * side.x
+                                    + SAMPLE_TEXTURE2D(_FabricMap, sampler_FabricMap, p.xz).rgb * side.y
+                                    + SAMPLE_TEXTURE2D(_FabricMap, sampler_FabricMap, p.xy).rgb * side.z;
+                        half3 average = SAMPLE_TEXTURE2D_LOD(_FabricMap, sampler_FabricMap, float2(0.5, 0.5), 16).rgb;
+                        s.albedo *= lerp(half3(1, 1, 1), min(weave / max(average, 0.01), 4.0), _FabricStrength);
+                    }
                 }
                 else if (family == 7)
                 {
