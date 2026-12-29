@@ -359,7 +359,12 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreNotEqual(client.Text("event.pothole.hit"), client.Notice);
         }
 
-        [UnityTest] public IEnumerator A_Thrown_Case_Knocks_A_Passenger_Over_On_Host_And_Client()
+        static string Seen(PassengerCrowd.Rider c) => c == null || c.Root == null ? "no figure" : "aboard " + c.Aboard + ", leaving " + c.Leaving + ", walking " + c.Walking + ", seat " + c.Seat + ", pose " + c.Figure.Pose + ", at " + c.Root.localPosition.ToString("F2");
+
+        static readonly bool[] MidStep = { false, true };
+
+        /// <summary>midStep: the client's own figure is half way down a step when it hears of the hit, and cannot fall that instant.</summary>
+        [UnityTest] public IEnumerator A_Thrown_Case_Knocks_A_Passenger_Over_On_Host_And_Client([ValueSource(nameof(MidStep))] bool midStep)
         {
             _previous = SceneManager.GetActiveScene();
             _isolated = SceneManager.CreateScene("NetTestKnock", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
@@ -388,17 +393,27 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Until(() => host.Crowd.Of(id)?.Aboard == true && client.Crowd.Of(id)?.Aboard == true, "both screens have them aboard");
             var rider = host.Crowd.Of(id);
             float mood = host.Shift.Sim.Agents[0].Mood; int hostFalls = host.Crowd.Falls, clientFalls = client.Crowd.Falls;
+            if (midStep)
+            {
+                var figure = client.Crowd.Of(id);
+                yield return Until(() => figure.Walking && figure.Figure.Pose == PassengerPose.walk, "their figure on the client is walking");
+                figure.Root.localPosition += Vector3.up * (PassengerCrowd.StepHeight * 2f);        // the next point is now a step down
+                yield return null;
+                Assert.AreEqual(PassengerPose.exit_step, figure.Figure.Pose, "and is now stepping down to it");
+            }
             rider.Root.localPosition = new Vector3(0f, rider.Root.localPosition.y, 1.5f);        // stand them in the aisle
             var bag = host.Bags.Spawn(0f, 1.2f); bag.Y = 1f; bag.VZ = LooseBags.ThrowSpeed; bag.VY = LooseBags.ThrowLift; bag.Airborne = true;
             yield return Until(() => host.View.BagKnocks == 1, "the host counts the hit", 2f);
             Assert.AreEqual(id, host.View.LastKnockId);
             Assert.AreEqual(hostFalls + 1, host.Crowd.Falls, "the passenger goes down");
             Assert.Less(host.Shift.Sim.Agents[0].Mood, mood - DemoGame.BagHitUpset * 0.5f, "and is not happy about it");
+            string told = null;                                             // the client's rider on the frame the client heard of the hit
             for (float end = Time.realtimeSinceStartup + 10f; !(client.View.BagKnocks == 1 && client.Crowd.Falls > clientFalls); )
             {
                 var c = client.Crowd.Of(id);
+                if (told == null && client.View.BagKnocks == 1) told = Seen(c);
                 Assert.Less(Time.realtimeSinceStartup, end, "timed out: the client sees the same passenger go down (knocks " + client.View.BagKnocks + ", falls " + client.Crowd.Falls + " from " + clientFalls
-                    + ", aboard " + c?.Aboard + ", leaving " + c?.Leaving + ", walking " + c?.Walking + ", seat " + c?.Seat + ", pose " + c?.Figure.Pose + ", at " + c?.Root.localPosition + ")");
+                    + ", now " + Seen(c) + "; when told " + (told ?? "never") + ")");
                 yield return null;
             }
             yield return Until(() => client.Notice.Length > 0, "and says so");

@@ -231,6 +231,8 @@ namespace TerribleTransit.Game
             Settings = GameSettings.Load();
             FirstPerson = !Settings.ThirdPerson;          // first person is the default for every station; camera.mode 'third' or V gives the chase view
             DemoMode = TerribleTransit.Levels.DemoPlan.Requested(System.Environment.GetCommandLineArgs());      // K08, off by default
+            // a measurement (-ttPerf) uses the default settings, so two PCs and two days measure the same thing; nothing is saved
+            if (!DemoMode && PerfProbe.RequestedReport() != null) { Settings = new GameSettings(); FirstPerson = true; }
             var args = Args;
             var smoke = SmokeRun.RequestedFolder();
             KeepProgress = !Application.isBatchMode && !args.Any(a => IsAutomatedArg(a) && a != "-ttWeather")
@@ -348,7 +350,7 @@ namespace TerribleTransit.Game
             Cockpit.Interact(Me);
             Roster = new CrewRoster(CrewWorld); Roster.Place(Me, StationId.Driver);
             Bags = new LooseBags(CrewWorld); if (!Replica) SpawnBags(); _landings = 0; _bagSeen = false;
-            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1; _seenKnocks = -1; _seenWarn = _seenHit = _seenAvoid = -1;
+            ShiftStars = 0; ShiftCash = 0; _promoted = false; _partServed = _partKept = _partCare = _partQuality = 0; _heading = null; _noticeFor = 0f; Notice = ""; _roofLost = -1; _seenKnocks = -1; _knockFor = 0f; _seenWarn = _seenHit = _seenAvoid = -1;
             _lastForward = sim.transform.forward; _yawRate = 0f;
             _replicaPose.Reset();                                                    // a restart, new shift or rejoin starts a fresh pose buffer
             Suspension.Reset(); _tilt = Quaternion.identity; _seenForward = sim.transform.forward; _seenYawRate = 0f; _seenVLat = 0f; _seenALat = 0f; _seenPos = Bus.transform.position; LateralAccel = 0f;
@@ -909,7 +911,9 @@ namespace TerribleTransit.Game
 
         /// <summary>How much a suitcase to the body spoils a passenger's mood (assumed, not tuned by play).</summary>
         public const float BagHitUpset = 0.25f;
-        int _seenKnocks = -1;
+        /// <summary>How long a client keeps a hit its figure cannot play yet: it may be half way down a step (s).</summary>
+        const float KnockKeptFor = PassengerCrowd.StepSeconds + 0.5f;
+        int _seenKnocks = -1, _knockId; float _knockFor;
 
         /// <summary>Host: flying and sliding cases run into whoever is in their way.</summary>
         void StrikeRidersWithBags()
@@ -927,7 +931,15 @@ namespace TerribleTransit.Game
         /// <summary>A client is told who was hit and plays it: the fall starts away from the nearest case.</summary>
         void ShowBagKnocksFromView()
         {
-            if (_seenKnocks >= 0 && View.BagKnocks > _seenKnocks && Crowd.Of(View.LastKnockId) is PassengerCrowd.Rider r && r.Root != null)
+            if (_seenKnocks >= 0 && View.BagKnocks > _seenKnocks)
+            {
+                _knockId = View.LastKnockId; _knockFor = KnockKeptFor;
+                Announce("hud.bag_hit", GameSound.Bump);
+            }
+            _seenKnocks = View.BagKnocks;
+            if (_knockFor <= 0f) return;
+            _knockFor -= Time.deltaTime;
+            if (Crowd.Of(_knockId) is PassengerCrowd.Rider r && r.Root != null)
             {
                 var away = Vector3.forward; float best = float.MaxValue;
                 foreach (var b in Bags.All)
@@ -935,10 +947,8 @@ namespace TerribleTransit.Game
                     var d = r.Root.localPosition - new Vector3(b.X, r.Root.localPosition.y, b.Z);
                     if (b.Carrier == 0 && d.sqrMagnitude < best) { best = d.sqrMagnitude; away = d; }
                 }
-                Crowd.Knock(View.LastKnockId, away);
-                Announce("hud.bag_hit", GameSound.Bump);
+                if (Crowd.Knock(_knockId, away)) _knockFor = 0f;
             }
-            _seenKnocks = View.BagKnocks;
         }
 
         /// <summary>Host: somebody (the host's own player or a client's intent) presses G.</summary>
@@ -1148,7 +1158,7 @@ namespace TerribleTransit.Game
             if (Bus == null || InDepot) return;
             if (_advanceLeg) AdvanceLeg();
             var keys = KeyBindings.Active;       // F05: every action below follows the player's key map
-            if ((Menu == null || !Menu.Blocking) && Time.frameCount != _depotLeftFrame)
+            if (!HandsOff && (Menu == null || !Menu.Blocking) && Time.frameCount != _depotLeftFrame)
             {
                 if (keys.Down(KeyBindings.Seat)) ToggleSeat();
                 for (int i = 0; i < ShiftHud.Order.Length; i++) if (keys.Down(KeyBindings.GoStations[i])) GoToStation(ShiftHud.Order[i]);
@@ -1372,7 +1382,9 @@ namespace TerribleTransit.Game
         public float EyeHeight(StationId? station) => CrewWorld.Layout.EyeOf(station?.ToString());
 
         /// <summary>The mouse is captured and hidden: first person, in the shift, no menu open, window focused; in the depot hall while walking in first person (DepotController decides).</summary>
-        public bool WantsCursorLock => InDepot ? Depot.WantsCursorLock : FirstPerson && Bus != null && !GearSelectorOpen && (Menu == null || !Menu.Open) && Application.isFocused;
+        public bool WantsCursorLock => InDepot ? Depot.WantsCursorLock : !HandsOff && FirstPerson && Bus != null && !GearSelectorOpen && (Menu == null || !Menu.Open) && Application.isFocused;
+        /// <summary>A measurement drives by itself (PerfProbe): no key, mouse or pad reaches the game and the cursor stays free.</summary>
+        public bool HandsOff { get; set; }
 
         void UpdateCursor()
         {
