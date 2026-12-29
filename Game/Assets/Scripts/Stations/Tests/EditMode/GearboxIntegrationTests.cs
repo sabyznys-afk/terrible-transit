@@ -61,6 +61,16 @@ namespace TerribleTransit.Stations.Tests
             }
         }
 
+        // doors open or parked: the bus is told to stand (BusDriveBehaviour.Hold), which must not touch the driver's gear
+        [Test] public void A_Held_Bus_With_Its_Driver_Seated_Keeps_The_Gear()
+        {
+            var d = Free(); Assert.AreEqual(GearChoice.Selected, d.SelectGear(-1));
+            d.KeepGear = true; Run(d, 3f, default, 0f, StationRules.ClunkyAutoEfficiency);
+            Assert.AreEqual(-1, d.Gear); Assert.IsTrue(d.IsManual); Assert.AreEqual(0f, d.Bus.SpeedKph, 0.01f);
+            d.KeepGear = false; Run(d, 1f, default, 0f, StationRules.ClunkyAutoEfficiency);
+            Assert.AreNotEqual(-1, d.Gear, "nobody at the wheel: the automatic takes over, as before");
+        }
+
         [Test] public void An_Automatic_Still_Reverses_On_The_Held_Brake()
         {
             var d = Free(); d.SetManual(false); float z = d.Bus.Position.Z;

@@ -105,11 +105,11 @@ namespace TerribleTransit.Crew.Tests
             }
             else
             {
-                if (s.X < -hw + min) return "left wall";
-                if (s.X <= hw && (s.Z < -hl + min || s.Z > hl - min)) return "end wall";
-                if (s.X > hw + t + World.Tuning.KerbDepth - min) return "beyond the kerb";
-                if (s.X > hw && !doors.BusStopped) return "outside a moving bus";
-                if (s.X > hw + t && !Array.Exists(L.doors, d => Math.Abs(s.Z - d.z) <= d.width / 2f + World.Tuning.KerbMargin - min)) return "beside the kerb";
+                float strip = t + World.Tuning.KerbDepth - min;
+                if (Math.Abs(s.X) > hw + strip || Math.Abs(s.Z) > hl + strip) return "beyond the strip round the bus";
+                if ((Math.Abs(s.X) > hw + t / 2f || Math.Abs(s.Z) > hl + t / 2f) && !doors.BusStopped) return "outside a moving bus";
+                if (Distance(s.X, s.Z, -(hw + t), -hw, -hl, hl) < min) return "left wall";
+                if (Distance(s.X, s.Z, -(hw + t), hw + t, -(hl + t), -hl) < min || Distance(s.X, s.Z, -(hw + t), hw + t, hl, hl + t) < min) return "end wall";
                 // The right wall is everything except the passable door gaps.
                 var gaps = new List<float[]>();
                 for (int d = 0; d < L.doors.Length; d++)

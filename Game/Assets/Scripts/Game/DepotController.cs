@@ -211,7 +211,7 @@ namespace TerribleTransit.Game
                     float r = _lookYaw * Mathf.Deg2Rad, sin = Mathf.Sin(r), cos = Mathf.Cos(r);
                     move = new Vector2(move.x * cos + move.y * sin, -move.x * sin + move.y * cos);       // forward is where you look
                 }
-                _local = World.Step(_local, move.x, move.y, dt);
+                _local = World.Step(_local, move.x, move.y, dt, KeyBindings.Active.Held(KeyBindings.Sprint));
                 if (eyes) _local.Yaw = _lookYaw;
             }
             else if (_local.Moving) _local.Moving = false;

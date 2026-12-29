@@ -106,7 +106,7 @@ namespace TerribleTransit.Game
             Grab = "bag.grab", Throw = "bag.throw", Pa = "station.pa", Gears = "drive.gears", Genre = "station.genre", Rest = "station.rest",
             Help = "hud.help", Ping = "hud.ping", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch",
             BackToRoad = "drive.back_to_road", Emote = "crew.emote", Doors = "station.doors";
-        public const string WalkForward = "walk.forward", WalkBack = "walk.back", WalkLeft = "walk.left", WalkRight = "walk.right",
+        public const string WalkForward = "walk.forward", WalkBack = "walk.back", WalkLeft = "walk.left", WalkRight = "walk.right", Sprint = "walk.sprint",
             Throttle = "drive.throttle", Brake = "drive.brake", SteerLeft = "drive.left", SteerRight = "drive.right",
             NextStation = "station.next", Restart = "shift.restart", MenuOpen = "menu.open",
             MenuUp = "menu.up", MenuDown = "menu.down", MenuConfirm = "menu.confirm", MenuBack = "menu.back";
@@ -117,7 +117,7 @@ namespace TerribleTransit.Game
         public static readonly string[] Actions =
         {
             StationAction, StationSecond, Seat, Grab, Throw, Pa, Gears, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch, BackToRoad,
-            Throttle, Brake, SteerLeft, SteerRight, WalkForward, WalkBack, WalkLeft, WalkRight,
+            Throttle, Brake, SteerLeft, SteerRight, WalkForward, WalkBack, WalkLeft, WalkRight, Sprint,
             "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8",
             NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack, Ping, Emote, Doors
         };
@@ -153,6 +153,7 @@ namespace TerribleTransit.Game
             { WalkBack, new Pair(KeyCode.S, KeyCode.DownArrow) },
             { WalkLeft, new Pair(KeyCode.A, KeyCode.LeftArrow) },
             { WalkRight, new Pair(KeyCode.D, KeyCode.RightArrow) },
+            { Sprint, new Pair(KeyCode.LeftShift, KeyCode.None) },
             { "station.go1", new Pair(KeyCode.Alpha1, KeyCode.None) },
             { "station.go2", new Pair(KeyCode.Alpha2, KeyCode.None) },
             { "station.go3", new Pair(KeyCode.Alpha3, KeyCode.None) },

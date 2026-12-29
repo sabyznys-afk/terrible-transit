@@ -540,7 +540,10 @@ namespace TerribleTransit.Game
             Shift.DoorwayOccupied ??= DoorwayBusy;
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             if (Shift.RefusalJams > refusals) Announce("hud.door_blocked");
-            Bus.Hold = Parked || Shift.Door.State != DoorState.Closed;
+            bool outside = Roster != null && Roster.AnyOutside;
+            Bus.Hold = Parked || Shift.Door.State != DoorState.Closed || outside;
+            // shut doors and somebody on the pavement: say why the bus will not move, for as long as it lasts
+            if (outside && Shift.Door.State == DoorState.Closed && _noticeFor <= 0f) Announce("hud.crew_outside");
             TickUnmanned(speed);
             TickPlanner();
             TrackStations(Time.fixedDeltaTime);
@@ -630,7 +633,8 @@ namespace TerribleTransit.Game
                 var walk = PlayerAxes.Walk(KeyBindings.Active);
                 var move = new Vector3(walk.x, 0f, walk.y);
                 if (FirstPerson) move = Quaternion.Euler(0f, _lookYaw, 0f) * move;   // forward is where you look
-                input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = PadGearShift.Held(KeyBindings.Active, KeyBindings.Climb, BumpersShiftGears) };
+                input = new CrewInput { MoveX = move.x, MoveZ = move.z, Climb = PadGearShift.Held(KeyBindings.Active, KeyBindings.Climb, BumpersShiftGears),
+                    Sprint = KeyBindings.Active.Held(KeyBindings.Sprint) };
             }
             if (Station == StationId.Driver) { input.MoveX = 0f; input.MoveZ = 0f; }
             return input;
@@ -701,11 +705,11 @@ namespace TerribleTransit.Game
         public void ToggleSeat()
         {
             if (Station.HasValue) { TakeStation(null); return; }
-            // the station you are standing at, else walk to the wheel
+            // only the station you are standing at: E never carries you across the bus
             if (View.TryCrew(Me.Value, out var c))
                 foreach (var id in ShiftHud.Order)
                     if (CrewWorld.CanUseStation(new CrewState { Active = true, Level = c.Level, X = c.X, Z = c.Z }, id) && View.Operators[(int)id] == 0) { GoToStation(id); return; }
-            GoToStation(StationId.Driver);
+            Notice = _loc.T("hud.no_seat_here"); _noticeFor = NoticeSeconds;
         }
 
         /// <summary>Walk to a station and man it on arrival (the number keys).</summary>

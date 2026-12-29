@@ -42,29 +42,28 @@ namespace TerribleTransit.Crew
             Radius = layout.crewRadius;
             if (!(Radius > 0f) || layout.doors.Length > 31) throw new ArgumentException("bad layout");
 
-            float hw = layout.halfWidth, hl = layout.halfLength, t = Tuning.WallThickness, kerb = hw + t + Tuning.KerbDepth;
+            float hw = layout.halfWidth, hl = layout.halfLength, t = Tuning.WallThickness;
+            float side = hw + t + Tuning.KerbDepth, end = hl + t + Tuning.KerbDepth;
 
+            // The hull, and a strip of ground all the way round it that one can walk on while the bus stands (DR-0024).
             var cabin = new List<Rect>
             {
-                new Rect(-Far, -hw, -Far, Far),            // left wall
-                new Rect(-Far, hw + t, -Far, -hl),         // rear wall
-                new Rect(-Far, hw + t, hl, Far),           // front wall
-                new Rect(kerb, Far, -Far, Far)             // outer edge of the kerb
+                new Rect(-(hw + t), -hw, -hl, hl),                  // left wall
+                new Rect(-(hw + t), hw + t, -(hl + t), -hl),        // rear wall
+                new Rect(-(hw + t), hw + t, hl, hl + t),            // front wall
+                new Rect(-Far, -side, -Far, Far), new Rect(side, Far, -Far, Far),       // outer edge of the strip
+                new Rect(-Far, Far, -Far, -end), new Rect(-Far, Far, end, Far)
             };
-            // Right wall between the door gaps, and everything outside it that is not kerb in front of a door.
+            // Right wall between the door gaps.
             var doors = (CrewLayout.Door[])layout.doors.Clone();
             Array.Sort(doors, (a, b) => a.z.CompareTo(b.z));
-            float wallFrom = -hl, padFrom = -Far;
+            float wallFrom = -hl;
             foreach (var d in doors)
             {
                 cabin.Add(new Rect(hw, hw + t, wallFrom, d.z - d.width / 2f));
                 wallFrom = d.z + d.width / 2f;
-                float padStart = d.z - d.width / 2f - Tuning.KerbMargin;
-                if (padStart > padFrom) cabin.Add(new Rect(hw + t, Far, padFrom, padStart));
-                padFrom = Math.Max(padFrom, d.z + d.width / 2f + Tuning.KerbMargin);
             }
             cabin.Add(new Rect(hw, hw + t, wallFrom, hl));
-            cabin.Add(new Rect(hw + t, Far, padFrom, Far));
             AddSolids(cabin, layout.solids, layout.floorY);
             foreach (var s in layout.seats)
                 cabin.Add(new Rect(s.x - layout.seatWidth / 2f, s.x + layout.seatWidth / 2f, s.z - layout.seatLength / 2f, s.z + layout.seatLength / 2f));
@@ -96,15 +95,9 @@ namespace TerribleTransit.Crew
                 _stationLevel[i] = s.y < (layout.floorY + layout.roofY) / 2f ? CrewLevel.Cabin : CrewLevel.Roof;
             }
 
-            float zMin = -hl, zMax = hl;
-            foreach (var d in layout.doors)
-            {
-                zMin = Math.Min(zMin, d.z - d.width / 2f - Tuning.KerbMargin);
-                zMax = Math.Max(zMax, d.z + d.width / 2f + Tuning.KerbMargin);
-            }
-            GridX = -hw; GridZ = zMin;
-            Columns = (int)Math.Ceiling((kerb + hw) / Cell) + 1;
-            Rows = (int)Math.Ceiling((zMax - zMin) / Cell) + 1;
+            GridX = -side; GridZ = -end;
+            Columns = (int)Math.Ceiling(2f * side / Cell) + 1;
+            Rows = (int)Math.Ceiling(2f * end / Cell) + 1;
             for (int level = 0; level < 2; level++)
             {
                 Free[level] = new bool[Columns * Rows];
@@ -171,7 +164,8 @@ namespace TerribleTransit.Crew
             return (step + rise) / risers;
         }
 
-        public bool IsOutside(in CrewState s) => s.Level == CrewLevel.Cabin && s.X > Layout.halfWidth + Tuning.WallThickness / 2f;
+        public bool IsOutside(in CrewState s) => s.Level == CrewLevel.Cabin
+            && (Math.Abs(s.X) > Layout.halfWidth + Tuning.WallThickness / 2f || Math.Abs(s.Z) > Layout.halfLength + Tuning.WallThickness / 2f);
 
         bool Within(in CrewState s, CrewLevel level, float x, float z, float reach)
         {
@@ -286,7 +280,7 @@ namespace TerribleTransit.Crew
             }
 
             // Sub-steps of at most a quarter radius, so nothing can be jumped over.
-            int steps = Math.Max(1, (int)MathF.Ceiling((Tuning.WalkSpeed + Tuning.MaxPushSpeed) * dt / (Radius * 0.25f)));
+            int steps = Math.Max(1, (int)MathF.Ceiling((Math.Max(Tuning.WalkSpeed, Tuning.SprintSpeed) + Tuning.MaxPushSpeed) * dt / (Radius * 0.25f)));
             float h = dt / steps, keep = MathF.Exp(-Tuning.StumbleDamping * h);
             for (int step = 0; step < steps; step++)
                 for (int i = 0; i < count; i++)
@@ -312,7 +306,7 @@ namespace TerribleTransit.Crew
             float mx = Finite(input.MoveX) ? Clamp(input.MoveX, -1f, 1f) : 0f, mz = Finite(input.MoveZ) ? Clamp(input.MoveZ, -1f, 1f) : 0f;
             float length = MathF.Sqrt(mx * mx + mz * mz);
             if (length > 1f) { mx /= length; mz /= length; }
-            float walk = Tuning.WalkSpeed;
+            float walk = input.Sprint ? Tuning.SprintSpeed : Tuning.WalkSpeed;
             if (px * px + pz * pz > Tuning.StumblingSpeed * Tuning.StumblingSpeed) walk *= Tuning.StumblingControl;
 
             float dx = (mx * walk + px) * h, dz = (mz * walk + pz) * h;
@@ -410,7 +404,7 @@ namespace TerribleTransit.Crew
             if (badLevel) s.Level = CrewLevel.Cabin;
             if (!Finite(s.PushX) || !Finite(s.PushZ)) { s.PushX = 0f; s.PushZ = 0f; }
 
-            bool valid = !badLevel && IsWalkable(s.Level, s.X, s.Z, doors) && (s.Level == CrewLevel.Roof || doors.BusStopped || s.X <= Layout.halfWidth);
+            bool valid = !badLevel && IsWalkable(s.Level, s.X, s.Z, doors) && (s.Level == CrewLevel.Roof || doors.BusStopped || !IsOutside(s));
             // Of an overlapping pair only the higher index moves.
             if (valid && (s.Squeezing || ClearOfCrew(crew, i, -1, s.Level, s.X, s.Z))) return;
 
@@ -434,9 +428,9 @@ namespace TerribleTransit.Crew
         {
             ref var s = ref crew[i];
             var level = s.Level;
-            float inside = Layout.halfWidth - Radius;
+            float inside = Layout.halfWidth - Radius, ends = Layout.halfLength - Radius;
             float fromX = Finite(s.X) ? s.X : Layout.hatch.x, fromZ = Finite(s.Z) ? s.Z : Layout.hatch.z;
-            float x = Math.Min(fromX, inside), z = fromZ;
+            float x = Clamp(fromX, -inside, inside), z = Clamp(fromZ, -ends, ends);
             if (!ClearOfFixed(level, x, z) || !ClearOfCrew(crew, count, i, level, x, z))
             {
                 float best = float.MaxValue;
@@ -446,7 +440,7 @@ namespace TerribleTransit.Crew
                     if (!free[c]) continue;
                     float cx = CellX(c), cz = CellZ(c), d2 = (cx - fromX) * (cx - fromX) + (cz - fromZ) * (cz - fromZ);
                     // A state billions of metres away makes every d2 equal; any free cell will do then.
-                    if ((d2 >= best && best != float.MaxValue) || cx > inside + Tolerance || !ClearOfCrew(crew, count, i, level, cx, cz)) continue;
+                    if ((d2 >= best && best != float.MaxValue) || Math.Abs(cx) > inside + Tolerance || Math.Abs(cz) > ends + Tolerance || !ClearOfCrew(crew, count, i, level, cx, cz)) continue;
                     best = Math.Min(d2, 1e30f); x = cx; z = cz;
                 }
                 if (best == float.MaxValue) return false;

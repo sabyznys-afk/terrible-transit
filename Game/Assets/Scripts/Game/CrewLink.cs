@@ -337,11 +337,11 @@ namespace TerribleTransit.Game
             var bytes = new byte[payload.Count]; Buffer.BlockCopy(payload.Array, payload.Offset, bytes, 0, payload.Count);
             var r = new ByteReader(bytes);
             uint sequence = unchecked((uint)r.I32());
-            float throttle = r.F32(), brake = r.F32(), steer = r.F32(), moveX = r.F32(), moveZ = r.F32(); byte climb = r.U8();
+            float throttle = r.F32(), brake = r.F32(), steer = r.F32(), moveX = r.F32(), moveZ = r.F32(); byte keys = r.U8();
             if (!r.Ok || !r.AtEnd) return;
             _walkAge[from.Value] = 0f;
             if (_seats.Heard(from) && _seats.TryTakeBack(from, out var back)) _game.TakeStationFor(from, back);
-            _game.WalkWishFor(from, new TerribleTransit.Crew.CrewInput { MoveX = DriverInputAdapter.Sanitize(moveX), MoveZ = DriverInputAdapter.Sanitize(moveZ), Climb = climb != 0 });
+            _game.WalkWishFor(from, new TerribleTransit.Crew.CrewInput { MoveX = DriverInputAdapter.Sanitize(moveX), MoveZ = DriverInputAdapter.Sanitize(moveZ), Climb = (keys & 1) != 0, Sprint = (keys & 2) != 0 });
             if (!_drivers.TryGetValue(from.Value, out var d))
             {
                 d = new RemoteDriver();
@@ -473,7 +473,7 @@ namespace TerribleTransit.Game
             float throttle = axes?.Axis(DriverActions.Throttle, _session.LocalPlayer) ?? 0f, brake = axes?.Axis(DriverActions.Brake, _session.LocalPlayer) ?? 0f, steer = axes?.Axis(DriverActions.Steer, _session.LocalPlayer) ?? 0f;
             _game.OnNetInputSent(++_inputNumber, throttle, brake, steer);
             w.I32(unchecked((int)_inputNumber)); w.F32(throttle); w.F32(brake); w.F32(steer);
-            w.F32(walk.MoveX); w.F32(walk.MoveZ); w.U8((byte)(walk.Climb ? 1 : 0));
+            w.F32(walk.MoveX); w.F32(walk.MoveZ); w.U8((byte)((walk.Climb ? 1 : 0) | (walk.Sprint ? 2 : 0)));
             _session.Send(PlayerId.None, NetMessageKind.PlayerInput, NetChannel.UnreliableSequenced, w.ToArray());
         }
     }

@@ -288,7 +288,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsTrue(_game.CrewWorld.CanUseStation(Of(_game.Me), StationId.Driver), "the seated driver was not pushed");
         }
 
-        [UnityTest] public IEnumerator Doors_Let_Crew_Out_Only_While_Open_And_A_Departing_Bus_Has_Them_Back_Inside()
+        [UnityTest] public IEnumerator Doors_Let_Crew_Out_Only_While_Open_And_The_Bus_Waits_For_Them()
         {
             yield return Load();
             var layout = _game.CrewWorld.Layout;
@@ -320,10 +320,19 @@ namespace TerribleTransit.Game.PlayModeTests
 
             _game.StationAction();
             yield return Until(() => _game.Shift.Door.State == DoorState.Closed, "doors close", 20f);
+            _game.TakeStation(StationId.Driver); _drive.Brake = 0f; _drive.Throttle = 1f;
+            yield return Sim(3f);
+            Assert.AreEqual(0f, _game.View.SpeedKph, 0.1f, "the bus does not leave without them (DR-0024)");
+            Assert.IsTrue(_game.CrewWorld.IsOutside(Of(Mate)), "and they stay where they are");
+
+            _drive.Throttle = 0f; _game.TakeStation(StationId.DoorOperator); _game.StationAction();
+            yield return Until(() => _game.Shift.Door.State == DoorState.Open, "doors open again", 10f);
+            yield return Walk(0.1f, door.z, 8f);
+            AssertInsideBus(Of(Mate), "back through the door");
+            _game.StationAction();
+            yield return Until(() => _game.Shift.Door.State == DoorState.Closed, "doors close", 20f);
             _game.TakeStation(StationId.Driver); _drive.Throttle = 1f;
-            yield return Until(() => !_game.CrewWorld.IsOutside(Of(Mate)), "back inside once the bus leaves", 15f);
-            yield return Sim(0.5f);
-            AssertInsideBus(Of(Mate), "after the bus left");
+            yield return Until(() => _game.View.SpeedKph > 5f, "with everybody aboard the bus leaves", 15f);
         }
 
         [UnityTest] public IEnumerator The_Ladder_Leads_To_The_Roof_And_Back_And_First_Person_Sits_At_The_Eyes()

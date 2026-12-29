@@ -75,8 +75,8 @@ namespace TerribleTransit.Game.PlayModeTests
 
             var moods = new float[_game.Shift.Sim.Agents.Count];
             for (int i = 0; i < moods.Length; i++) moods[i] = _game.Shift.Sim.Agents[i].Mood;
-            yield return Press(KeyCode.Q);
-            Assert.AreEqual(EntertainerMode.PA, _game.Shift.Entertainer.Mode, "Q: PA on air");
+            yield return Press(KeyCode.J);
+            Assert.AreEqual(EntertainerMode.PA, _game.Shift.Entertainer.Mode, "J: PA on air");
             for (int i = 0; i < moods.Length && i < _game.Shift.Sim.Agents.Count; i++)
                 Assert.GreaterOrEqual(_game.Shift.Sim.Agents[i].Mood, moods[i], "the PA does not lower anyone's mood");
             Assert.IsFalse(_game.Shift.PaAction().IsOk, "the PA is cooling down after the key");

@@ -59,7 +59,7 @@ namespace TerribleTransit.Game
         {
             int count = 1;
             _state[0] = new CrewState { Active = true, Level = _shown.Level, X = _shown.X, Z = _shown.Z };
-            _inputs[0] = new CrewInput { MoveX = input.MoveX, MoveZ = input.MoveZ };
+            _inputs[0] = new CrewInput { MoveX = input.MoveX, MoveZ = input.MoveZ, Sprint = input.Sprint };
             if (_shown.Level == CrewLevel.Cabin)        // the same rule as the host's, so the picture does not walk through people
                 CrowdBump.Filter(ref _inputs[0].MoveX, ref _inputs[0].MoveZ, _shown.X, _shown.Z, riders, ref _leaning, dt);
             for (int i = 0; i < crew.Count && count < _state.Length; i++)

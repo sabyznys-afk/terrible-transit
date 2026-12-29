@@ -18,7 +18,7 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class DepotWorld
     {
-        public const float Radius = 0.35f, WalkSpeed = 3.6f, TurnPerSecond = 720f;
+        public const float Radius = 0.35f, WalkSpeed = 3.6f, SprintSpeed = 6f, TurnPerSecond = 720f;
 
         struct Box { public float X0, Z0, X1, Z1; }
 
@@ -108,12 +108,13 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Walk for dt seconds with a stick (x east, z north, any length up to 1). Slides along walls and boxes.</summary>
-        public DepotBody Step(DepotBody body, float moveX, float moveZ, float dt)
+        public DepotBody Step(DepotBody body, float moveX, float moveZ, float dt, bool sprint = false)
         {
             float len = (float)Math.Sqrt(moveX * moveX + moveZ * moveZ);
             if (len > 1f) { moveX /= len; moveZ /= len; len = 1f; }
             if (len < 0.05f || dt <= 0f) { body.Moving = false; return body; }
-            float nx = body.X + moveX * WalkSpeed * dt, nz = body.Z + moveZ * WalkSpeed * dt;
+            float pace = sprint ? SprintSpeed : WalkSpeed;
+            float nx = body.X + moveX * pace * dt, nz = body.Z + moveZ * pace * dt;
             float ox = body.X, oz = body.Z;
             if (IsFree(nx, nz)) { body.X = nx; body.Z = nz; }
             else if (IsFree(nx, oz)) body.X = nx;

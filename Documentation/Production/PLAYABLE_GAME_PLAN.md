@@ -73,7 +73,7 @@ Done before this phase: P-01 self-driving bus, P-03/P-04 manual doors and doorwa
 | Order | Item | Issues | Kind | Status |
 |------|------|--------|------|--------|
 | 1 | Manual gearbox with the Q selector (R, N, 1-5), entertainer PA to J | P-02 | game code | done (tests), not played by the owner |
-| 2 | Walking, sprint, stand up, board and leave the bus; no seat by E from afar | P-05 | game code, wire | open |
+| 2 | Walking, sprint, stand up, board and leave the bus; no seat by E from afar | P-05 | game code, wire | done (tests, DR-0024), not played by the owner |
 | 3 | Garage preparation: choose, walk in, refuel, supplies, charge, roles, ready, depart | P-06 | game code, wire | open |
 | 4 | Mirrors and look back | P-08 | rendering | open |
 | 5 | Passenger transitions, idle life, recovery after falls | P-09 | animation | open |

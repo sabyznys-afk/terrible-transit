@@ -42,6 +42,8 @@ namespace TerribleTransit.Stations
         public bool ManualGearbox { get; private set; }
         /// <summary>False for a remote driver or a replica: they cannot send shift pulses, so the box is forced automatic (no network change). Set by the game each frame/hand-over.</summary>
         public bool ManualAllowed { get; set; } = true;
+        /// <summary>A seated driver whose bus is held (doors open, parked): the box stays in the gear they chose.</summary>
+        public bool KeepGear { get; set; }
         /// <summary>True while a manual box is actually in use (option on, allowed, and a player is steering).</summary>
         public bool IsManual => Drive.IsManual;
         public bool Shifting => Drive.Shifting;
@@ -61,6 +63,13 @@ namespace TerribleTransit.Stations
 
         /// <summary>The gear selector (DR-0023). Works on a lever-mode box only; DemoGame switches the box over first.</summary>
         public GearChoice SelectGear(int gear) => !ManualGearbox || !ManualAllowed ? GearChoice.Unavailable : Drive.SelectGear(gear, Bus.SignedSpeedMps);
+
+        /// <summary>Takes over the box of the bus being copied: 0 automatic, else its gear + 2.</summary>
+        public void AdoptGearbox(int box)
+        {
+            ManualAllowed = box > 0; SetManual(box > 0);
+            if (box > 0) { Drive.ForceAutomatic = false; Drive.Adopt(box - 2); }
+        }
 
         public void SetProfile(HandlingProfile p) { if (p == null) throw new ArgumentNullException(nameof(p)); Profile = p; Bus.ApplyProfile(p); BuildDrive(0f); Bus.CoastDecelMps2 = CoastDecelMps2; }
 
@@ -102,9 +111,9 @@ namespace TerribleTransit.Stations
             var o = Driver.Compute(usable ? cmd.Input : default, speedLimitMps, eff, dt);
             PlayerSteering = usable && eff >= 0.999f;
             // gearbox: an unmanned or degraded driver shifts automatically and never stalls
-            Drive.ForceAutomatic = !PlayerSteering || !ManualAllowed;
+            Drive.ForceAutomatic = (!PlayerSteering && !KeepGear) || !ManualAllowed;
             var inp = usable ? cmd.Input : default;
-            Drive.Update(dt, new DriveTrainInput { Throttle01 = Num.Clamp01(inp.Throttle), Brake01 = Num.Clamp01(inp.Brake), WheelSpeedMps = Bus.SpeedKph / 3.6f, ClutchPedal01 = Num.Clamp01(inp.Clutch), ShiftUp = inp.ShiftUp, ShiftDown = inp.ShiftDown });
+            if (PlayerSteering || !KeepGear) Drive.Update(dt, new DriveTrainInput { Throttle01 = Num.Clamp01(inp.Throttle), Brake01 = Num.Clamp01(inp.Brake), WheelSpeedMps = Bus.SpeedKph / 3.6f, ClutchPedal01 = Num.Clamp01(inp.Clutch), ShiftUp = inp.ShiftUp, ShiftDown = inp.ShiftDown });
             Bus.AccelScale = Drive.TorqueFactor; Bus.ExtraLocalAccelZ = Drive.Jolt;
             if (Drive.ShiftCount != _seenShifts) { _seenShifts = Drive.ShiftCount; if (Drive.IsManual) Shifted?.Invoke(Drive.Gear, Drive.LastShiftDir); }
             LastOutput = o; // somebody has the wheel but nothing usable comes from them (still loading, a lost connection): the bus never drives on for them

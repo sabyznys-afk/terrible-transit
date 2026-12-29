@@ -16,13 +16,16 @@ namespace TerribleTransit.Game
         public uint Sequence;
         public float HeldSeconds, Power, SteerBias, BrakeFactor;
         public bool Hold;
+        /// <summary>The host's gearbox, as ShiftViewStatus.GearBox: 0 automatic, else the gear + 2.</summary>
+        public byte GearBox;
+        public const int GearBoxMax = 10;
         public BusPredictionState Bus;
 
         public byte[] Encode()
         {
             var w = new ByteWriter();
             w.I32(unchecked((int)Sequence)); w.F32(HeldSeconds); w.F32(Power); w.F32(SteerBias); w.F32(BrakeFactor);
-            w.U8((byte)((Hold ? 1 : 0) | (Bus.Free ? 2 : 0) | (Bus.AtEnd ? 4 : 0)));
+            w.U8((byte)((Hold ? 1 : 0) | (Bus.Free ? 2 : 0) | (Bus.AtEnd ? 4 : 0) | (GearBox << 3)));
             w.I32(Bus.Chunk);
             foreach (var v in new[] { Bus.DistInChunk, Bus.Speed, Bus.Heading, Bus.Steer, Bus.Lateral, Bus.X, Bus.Z, Bus.Velocity, Bus.BrakeHeld, Bus.RouteDistance }) w.F32(v);
             return w.ToArray();
@@ -36,12 +39,12 @@ namespace TerribleTransit.Game
             float held = r.F32(), power = r.F32(), bias = r.F32(), brake = r.F32();
             int flags = r.U8(), chunk = r.I32();
             var f = new float[10]; for (int i = 0; i < f.Length; i++) f[i] = r.F32();
-            if (!r.Ok || !r.AtEnd || flags > 7 || chunk < 0) return false;
+            if (!r.Ok || !r.AtEnd || flags >> 3 > GearBoxMax || chunk < 0) return false;
             foreach (var v in f) if (float.IsNaN(v) || float.IsInfinity(v)) return false;
             if (!(held >= 0f && held <= 60f) || !(power >= 0f && power <= 1f) || !(bias >= -1f && bias <= 1f) || !(brake >= 0f && brake <= 2f)) return false;
             ack = new DriverAck
             {
-                Sequence = seq, HeldSeconds = held, Power = power, SteerBias = bias, BrakeFactor = brake, Hold = (flags & 1) != 0,
+                Sequence = seq, HeldSeconds = held, Power = power, SteerBias = bias, BrakeFactor = brake, Hold = (flags & 1) != 0, GearBox = (byte)(flags >> 3),
                 Bus = new BusPredictionState
                 {
                     Free = (flags & 2) != 0, AtEnd = (flags & 4) != 0, Chunk = chunk, DistInChunk = f[0], Speed = f[1], Heading = f[2], Steer = f[3],
@@ -93,7 +96,7 @@ namespace TerribleTransit.Game
             _controller = controller ?? throw new ArgumentNullException(nameof(controller));
             _profile = profile ?? throw new ArgumentNullException(nameof(profile));
             _speedLimit = speedLimitMps;
-            _controller.ManualAllowed = false;              // the host drives a remote driver's bus with the automatic box
+            _controller.ManualAllowed = false;              // automatic until the host says which box this driver has
         }
 
         /// <summary>The input that has just been sent to the host under this sequence number.</summary>
@@ -133,6 +136,7 @@ namespace TerribleTransit.Game
             if (!_controller.Bus.Restore(ack.Bus)) return false;
             _acked = ack.Sequence; _hasAck = true; _hold = ack.Hold;
             _controller.Power = ack.Power; _controller.SteerBias = ack.SteerBias;
+            _controller.AdoptGearbox(ack.GearBox);
             _controller.Bus.MaxBrakeMps2 = _profile.MaxBrakeMps2 * ack.BrakeFactor;
 
             // every step before the acked input, and as many steps on it as the host has already had, are part of the state now

@@ -156,10 +156,12 @@ namespace TerribleTransit.Crew.Tests
             Assert.IsTrue(World.IsOutside(Crew[0]), "out through the open door");
             Assert.AreEqual(0f, World.FeetY(Crew[0]));
             Assert.AreEqual(L.halfWidth + World.Tuning.WallThickness + World.Tuning.KerbDepth - r, Crew[0].X, 0.001f, "kerb is small");
-            Move(0, 0f, 1f); Run(3f, open);
-            Assert.AreEqual(z + L.doors[door].width / 2f + World.Tuning.KerbMargin - r, Crew[0].Z, 0.001f, "kerb end");
-            Move(0, 0f, -1f); Run(5f, open);
-            Assert.AreEqual(z - L.doors[door].width / 2f - World.Tuning.KerbMargin + r, Crew[0].Z, 0.001f, "other kerb end");
+            // past the door the ground goes on, all the way to the ends of the strip round the bus (DR-0024)
+            float stripEnd = L.halfLength + World.Tuning.WallThickness + World.Tuning.KerbDepth - r;
+            Move(0, 0f, 1f); Run(10f, open);
+            Assert.AreEqual(stripEnd, Crew[0].Z, 0.001f, "front end of the strip");
+            Move(0, 0f, -1f); Run(12f, open);
+            Assert.AreEqual(-stripEnd, Crew[0].Z, 0.001f, "rear end of the strip");
 
             Put(0, 1.9f, z); Move(0, -1f, 0f); Run(2f, CrewDoors.Stopped());
             Assert.AreEqual(L.halfWidth + World.Tuning.WallThickness + r, Crew[0].X, 0.001f, "locked out while the door is shut");

@@ -29,7 +29,7 @@ namespace TerribleTransit.Crew
     public struct CrewInput
     {
         public float MoveX, MoveZ;
-        public bool Climb;
+        public bool Climb, Sprint;
     }
 
     /// <summary>Door and motion state of the bus. Bit i of OpenMask is layout.doors[i] (0 front, 1 middle).</summary>
@@ -50,6 +50,7 @@ namespace TerribleTransit.Crew
     public sealed class CrewTuning
     {
         public float WalkSpeed = 1.8f;            // m/s
+        public float SprintSpeed = 3.2f;          // m/s
         public float StumbleThreshold = 2.5f;     // m/s^2 of bus acceleration that a standing person absorbs
         public float StumbleGain = 0.8f;          // share of the excess acceleration that becomes push
         public float StumbleDamping = 4f;         // 1/s, how fast the push dies away
@@ -59,7 +60,6 @@ namespace TerribleTransit.Crew
         public float MaxBusAcceleration = 15f;    // m/s^2 per axis, larger values are clipped
         public float MaxDt = 1f;                  // s, longer steps are cut to this
         public float WallThickness = 0.08f;       // as in the greybox; the layout file has no value
-        public float KerbDepth = 1.2f;            // walkable strip outside a door, from the outer wall face
-        public float KerbMargin = 0.5f;           // extra kerb length on each side of a door gap
+        public float KerbDepth = 1.2f;            // walkable strip round the outside of the bus, from the outer wall face
     }
 }

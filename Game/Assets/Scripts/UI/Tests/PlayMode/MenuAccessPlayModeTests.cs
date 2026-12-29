@@ -95,14 +95,14 @@ namespace TerribleTransit.UI.PlayModeTests
             Assert.AreEqual(bound, KeyBindings.Active.Primary(KeyBindings.View), "pad Start cancels, nothing changes");
 
             yield return _d.Pick("bind." + KeyBindings.View, MenuDrive.PadSubmit);
-            yield return MenuDrive.Press(KeyCode.J);
-            Assert.AreEqual(KeyCode.J, KeyBindings.Active.Primary(KeyBindings.View));
+            yield return MenuDrive.Press(KeyCode.I);
+            Assert.AreEqual(KeyCode.I, KeyBindings.Active.Primary(KeyBindings.View));
 
             yield return _d.ToTitle();
             yield return _d.Pick("solo", MenuDrive.PadSubmit);
             yield return null; yield return null;
             bool first = game.FirstPerson;
-            yield return MenuDrive.Press(KeyCode.J);
+            yield return MenuDrive.Press(KeyCode.I);
             Assert.AreNotEqual(first, game.FirstPerson, "the new key changes the view");
             yield return MenuDrive.Press(KeyCode.V);
             Assert.AreNotEqual(first, game.FirstPerson, "the old key no longer does");

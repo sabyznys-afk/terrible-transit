@@ -164,6 +164,9 @@ namespace TerribleTransit.Sim
             return GearChoice.Selected;
         }
 
+        /// <summary>A copy of somebody else's gearbox takes over their gear, whatever the speed (client prediction).</summary>
+        public void Adopt(int gear) { if (Spec.Mode == TransmissionMode.Manual) Gear = gear < -1 ? -1 : gear > Spec.GearCount ? Spec.GearCount : gear; }
+
         // ------------------------------------------------------------------ automatic
         void UpdateAutomatic(float dt, float thr, float v)
         {

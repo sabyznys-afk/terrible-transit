@@ -65,7 +65,7 @@ namespace TerribleTransit.Game
                 if (b.Tag.gameObject.activeSelf == ownEyes) b.Tag.gameObject.SetActive(!ownEyes);
                 b.Rig.HeadHidden = ownEyes;
                 bool wheel = station == StationId.Driver && !s.Moving;
-                if (s.Moving) b.Figure.Stride(Mathf.Clamp(b.Travel.magnitude, _world.Tuning.WalkSpeed * 0.35f, _world.Tuning.WalkSpeed * 1.5f));
+                if (s.Moving) b.Figure.Stride(Mathf.Clamp(b.Travel.magnitude, _world.Tuning.WalkSpeed * 0.35f, _world.Tuning.SprintSpeed));
                 Face(b, s, ownEyes, wheel, eyesYaw, dt);
                 // behind the eyes, along the way the body faces
                 b.Figure.transform.localPosition = !ownEyes ? Vector3.zero : b.Figure.transform.localRotation

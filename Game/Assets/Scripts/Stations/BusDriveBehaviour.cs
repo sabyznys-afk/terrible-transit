@@ -33,6 +33,7 @@ namespace TerribleTransit.Stations
         {
             if (Controller == null) return;
             _cmd.AgeSec += Time.fixedDeltaTime;
+            Controller.KeepGear = Hold && Station != null && Station.IsManned;      // doors open: a seated driver keeps their gear
             if (Hold) { Controller.Tick(Time.fixedDeltaTime, default, 0f, StationRules.ClunkyAutoEfficiency); Apply(); return; }
             Controller.Tick(Time.fixedDeltaTime, _cmd, SpeedLimitMps, Station != null ? Station.Efficiency : StationEfficiency); _latchUp = _latchDown = false; _cmd.Input.ShiftUp = _cmd.Input.ShiftDown = false; Apply();
         }

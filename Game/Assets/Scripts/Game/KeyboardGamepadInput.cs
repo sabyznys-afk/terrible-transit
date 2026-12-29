@@ -113,7 +113,7 @@ namespace TerribleTransit.Game
             { KeyBindings.Restart, "keyboard only: restarting a shift is a deliberate, confirmed action (R twice); the menu offers it to a pad" },
             { KeyBindings.MenuOpen, "pad: Start and Back open the menu (fixed)" },
             { KeyBindings.MenuUp, FixedMenu }, { KeyBindings.MenuDown, FixedMenu }, { KeyBindings.MenuConfirm, FixedMenu }, { KeyBindings.MenuBack, FixedMenu },
-            { KeyBindings.Pa, Gap }, { KeyBindings.Gears, "pad: the bumpers shift while the manual gearbox is on; the selector needs the mouse" }, { KeyBindings.Genre, Gap }, { KeyBindings.Rest, Gap }, { KeyBindings.Help, Gap }, { KeyBindings.Ping, Gap }, { KeyBindings.Emote, Gap },
+            { KeyBindings.Pa, Gap }, { KeyBindings.Sprint, Gap }, { KeyBindings.Gears, "pad: the bumpers shift while the manual gearbox is on; the selector needs the mouse" }, { KeyBindings.Genre, Gap }, { KeyBindings.Rest, Gap }, { KeyBindings.Help, Gap }, { KeyBindings.Ping, Gap }, { KeyBindings.Emote, Gap },
         };
     }
 

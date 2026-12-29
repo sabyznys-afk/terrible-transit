@@ -72,7 +72,8 @@ namespace TerribleTransit.Game.EditModeTests
             public DriverAck Ack() => new DriverAck
             {
                 Sequence = Sequence, HeldSeconds = Held, Power = Car.Power, SteerBias = Car.SteerBias,
-                BrakeFactor = Car.Bus.MaxBrakeMps2 / HandlingProfiles.City.MaxBrakeMps2, Bus = Car.Bus.Capture()
+                BrakeFactor = Car.Bus.MaxBrakeMps2 / HandlingProfiles.City.MaxBrakeMps2, Bus = Car.Bus.Capture(),
+                GearBox = (byte)(Car.IsManual ? Car.Gear + 2 : 0)
             };
         }
 
@@ -111,6 +112,19 @@ namespace TerribleTransit.Game.EditModeTests
         }
 
         static (float, float, float) Weave(int k) => (k < 600 ? 0.6f : 0f, k >= 600 && k < 700 ? 0.8f : 0f, (float)Math.Sin(k / 45.0) * 0.5f);
+
+        [Test] public void A_Host_In_Neutral_Keeps_The_Predicted_Bus_Standing()
+        {
+            var host = new Host(); host.Car.ManualAllowed = true; host.Car.SetManual(true);
+            var client = new DriverPredictor(NewController(), HandlingProfiles.City, Limit);
+            for (int i = 0; i < 180; i++)
+            {
+                client.Sent((uint)i, 1f, 0f, 0f); client.Advance(Dt);
+                host.Hear((uint)i, 1f, 0f, 0f); host.Step();
+                if (i % 6 == 0) Assert.IsTrue(DriverAck.TryDecode(host.Ack().Encode(), out var ack) && client.Reconcile(ack));
+            }
+            Assert.AreEqual(0f, client.Bus.SpeedKph, 0.5f, "no drive in neutral, on either side");
+        }
 
         [Test] public void The_Client_Drives_What_The_Host_Will_Drive()
         {

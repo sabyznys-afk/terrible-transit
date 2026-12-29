@@ -73,7 +73,7 @@ namespace TerribleTransit.Crew.Tests
             var door = l.doors[0];
             float x = l.halfWidth - 0.2f, previous = world.FeetY(new CrewState { Level = CrewLevel.Cabin, X = x, Z = door.z });
             Assert.Less(previous, l.floorY, "inside the stair");
-            for (float z = door.z; z <= door.z + 2f; z += 0.002f)
+            for (float z = door.z; z <= Math.Min(door.z + 2f, l.halfLength); z += 0.002f)      // past the end wall is outside the bus
             {
                 float y = world.FeetY(new CrewState { Level = CrewLevel.Cabin, X = x, Z = z });
                 Assert.AreEqual(previous, y, 0.02f, "z " + z);

@@ -51,7 +51,7 @@ namespace TerribleTransit.Game
         /// Free driving: somebody sits at the wheel of a bus that could go and touches neither pedal. That is looking around, not
         /// being stuck: the watchdog's clock stands, so it neither takes the seat nor tows. A bus that cannot go is not excused.
         /// </summary>
-        public bool StandingByChoice => LeftStanding || Roaming && Bus.Controller.StandsByChoice(!Cockpit.Operator.IsNone, BrokenDown || Shift.Damage.AnyFailed, Shift.Door);
+        public bool StandingByChoice => LeftStanding || Roster != null && Roster.AnyOutside || Roaming && Bus.Controller.StandsByChoice(!Cockpit.Operator.IsNone, BrokenDown || Shift.Damage.AnyFailed, Shift.Door);
 
         void CarryOut(in RecoveryOrder order, float dt)
         {
