@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- P-10/P-11 (DR-0029): road graph, seeded scenario routes and turn instructions, without Unity. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
+    <Compile Include="../../Game/Assets/Routes/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/CityGen/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/FreeRoam.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusFreeRoam.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusRouteFollower.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/HandlingProfiles.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/DriveTrain.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/FreeRoamCity.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/CityGround.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/RoadScenarioDrive.cs" />
+    <Compile Include="*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+  </ItemGroup>
+</Project>

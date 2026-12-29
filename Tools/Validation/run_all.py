@@ -39,7 +39,7 @@ else: res.append(("level-balance-sim", None, ["SKIPPED: dotnet not installed"]))
 if shutil.which("dotnet"): run("recovery-dotnet", ["dotnet", "test", str(R/"Tests/Recovery.DotNet/Recovery.Tests.csproj"), "--nologo", "-v", "q"], limit=900)  # E09, J06 (1000 bot shifts, ~10 s)
 else: res.append(("recovery-dotnet", None, ["SKIPPED: dotnet not installed"]))
 # E02/E03/E05: economy property tests (1e6 shifts) and meta gate tables
-for n, proj in (("economy-dotnet", "Tests/Economy.DotNet"), ("meta-dotnet", "Tests/Meta.DotNet"), ("events-dotnet", "Tests/Events.DotNet")):
+for n, proj in (("economy-dotnet", "Tests/Economy.DotNet"), ("meta-dotnet", "Tests/Meta.DotNet"), ("events-dotnet", "Tests/Events.DotNet"), ("roadgraph-dotnet", "Tests/RoadGraph.DotNet")):  # DR-0029
     if shutil.which("dotnet"): run(n, ["dotnet", "test", str(R/proj), "--nologo", "-v", "q"])
     else: res.append((n, None, ["SKIPPED: dotnet not installed"]))
 # Integrated 2026-12-17 (a07-rejoin): pure-Python checks first, then the dotnet projects. All run on ubuntu with Python 3.11 / .NET 8.
