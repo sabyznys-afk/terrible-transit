@@ -189,7 +189,9 @@ namespace TerribleTransit.WN.Editor
                 // Slightly tighter LOD thresholds for Town modules keep distant city triangle counts low
                 var lod1H = module.Category == "building" && module.PrefabDir == Prefabs ? Mathf.Min(module.Lod1, 0.34f) : module.Lod1;
                 var lod2H = module.Category == "building" && module.PrefabDir == Prefabs ? Mathf.Min(module.Lod2, 0.11f) : module.Lod2;
-                var cullH = module.PrefabDir == Prefabs && module.Category == "prop" ? Mathf.Max(module.Cull, 0.018f) : module.Cull;
+                // Props used to be culled below 1.8 % of the screen, which took benches and planters away in plain view;
+                // CityWorld holds the prefabs built that way to the same 0.5 % at run time.
+                var cullH = module.PrefabDir == Prefabs && module.Category == "prop" ? Mathf.Min(module.Cull, 0.005f) : module.Cull;
                 var levels = new List<LOD> { new LOD(lod1H, Level(0)) };
                 if (Level(2).Length > 0) { levels.Add(new LOD(lod2H, Level(1))); levels.Add(new LOD(cullH, Level(2))); }
                 else levels.Add(new LOD(cullH, Level(1)));

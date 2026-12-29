@@ -20,6 +20,10 @@ namespace TerribleTransit.Game
     public sealed class CityWorld : MonoBehaviour
     {
         const float TileM = 128f, NearM = 120f, MidM = 360f, KeepM = 620f, HysteresisM = 30f, Every = 0.2f;
+        /// <summary>Close-up meshes of tiles this near are built before they are wanted, so they are there when the tile turns near.</summary>
+        const float PrefetchM = 240f;
+        /// <summary>Screen height below which a placed model is dropped altogether: inside the near ring, never.</summary>
+        const float CullHeight = 0.005f;
 
         public CityPlan Plan { get; private set; }
         public IReadOnlyList<SignSpec> Signs => _signs;
@@ -45,6 +49,9 @@ namespace TerribleTransit.Game
             public WoodsBlock WoodsBlock;
             public bool HasSites => Parks.Count > 0 || Industry.Count > 0 || Woodland.Count > 0 || Hubs.Count > 0;
             public readonly List<Prop> Trees = new List<Prop>();
+            /// <summary>Lamps, benches, planters, bushes and parked cars: boxes stand in for them in the mid ring.</summary>
+            public readonly List<Prop> Furniture = new List<Prop>();
+            public GameObject Furniture1;
             public readonly List<SignSpec> Signs = new List<SignSpec>();
             public readonly List<DetailSpec> Details = new List<DetailSpec>();
             public (int, int) Key;
@@ -169,7 +176,7 @@ namespace TerribleTransit.Game
                     var rotation = Quaternion.Euler(0f, (float)building.Footprint.Yaw + 180f, 0f);   // authored fronts face +z
                     var pivot = entries.TryGetValue(building.Prefab, out var e) ? new Vector3((float)e.PivotX, 0f, (float)e.PivotZ) : Vector3.zero;
                     var centre = new Vector3((float)building.Footprint.Center.X, 0.12f, (float)building.Footprint.Center.Z);
-                    RouteScenery.Spawn(prefab, centre - rotation * pivot, rotation, tile.Near.transform);
+                    KeepVisible(RouteScenery.Spawn(prefab, centre - rotation * pivot, rotation, tile.Near.transform));
                 }
                 else tile.Generated.Add(building);
             }
@@ -183,11 +190,13 @@ namespace TerribleTransit.Game
             {
                 var tile = TileAt(prop.At);
                 if (prop.Kind == PropKind.TreeRound || prop.Kind == PropKind.TreeTall || prop.Kind == PropKind.TreeSmall) tile.Trees.Add(prop);
+                if (PropProxies.Has(prop.Kind)) tile.Furniture.Add(prop);
                 if (byName.TryGetValue(PrefabFor(prop), out var prefab))
                 {
                     var spawned = RouteScenery.Spawn(prefab, new Vector3((float)prop.At.X, prop.Kind == PropKind.Car ? 0.02f : 0.14f, (float)prop.At.Z),
                         Quaternion.Euler(0f, (float)prop.Yaw, 0f), tile.Near.transform);
                     spawned.transform.localScale *= (float)prop.Scale;
+                    KeepVisible(spawned);
                 }
             }
 
@@ -241,10 +250,25 @@ namespace TerribleTransit.Game
                 case PropKind.Bench: return "Street_Bench";
                 case PropKind.Planter: return "Veg_Planter";
                 case PropKind.Bush: return "Veg_Bush";
-                case PropKind.Car:
-                    int pick = (int)(CityRandom.Id(prop.At) % 4);
-                    return pick == 0 ? "Car_Classic" : pick == 1 ? "Car_Hatch" : pick == 2 ? "Car_Saloon" : "Van_Delivery";
+                case PropKind.Car: return PropProxies.CarModels[PropProxies.CarModel(prop)];
                 default: return "";
+            }
+        }
+
+        /// <summary>
+        /// Lowers a model's last LOD threshold. The prefabs were built to vanish at under 1.8 % of the screen, which for a
+        /// bench or a planter is well inside the near ring, in plain view.
+        /// </summary>
+        static void KeepVisible(GameObject model)
+        {
+            foreach (var group in model.GetComponentsInChildren<LODGroup>(true))
+            {
+                var levels = group.GetLODs();
+                int last = levels.Length - 1;
+                if (last < 0 || levels[last].screenRelativeTransitionHeight <= CullHeight) continue;
+                if (last > 0 && levels[last - 1].screenRelativeTransitionHeight <= CullHeight) continue;     // thresholds must keep falling
+                levels[last].screenRelativeTransitionHeight = CullHeight;
+                group.SetLODs(levels);
             }
         }
 
@@ -428,6 +452,13 @@ namespace TerribleTransit.Game
         {
             var data = new MeshData();
             foreach (var s in signs) Signage.Build(data, s, lod);
+            return data;
+        }
+
+        static MeshData FurnitureData(List<Prop> props)
+        {
+            var data = new MeshData();
+            foreach (var p in props) PropProxies.Build(data, p);
             return data;
         }
 
@@ -625,7 +656,8 @@ namespace TerribleTransit.Game
                 float near = tile.Level == 0 ? NearM + HysteresisM : NearM, mid = tile.Level >= 0 && tile.Level <= 1 ? MidM + HysteresisM : MidM;
                 int level = d <= near ? 0 : d <= mid ? 1 : 2;
 
-                if (level == 0 && NeedsNear(tile))
+                // Nearest first: the tiles that are near now, and when the worker has nothing to do for those, the next ones.
+                if (NeedsNear(tile) && (level == 0 || (!wait && d <= PrefetchM)))
                 {
                     if (wait) UploadNear(tile, BuildNear(tile));
                     else if (_pending == null) { _pendingTile = tile; var job = tile; _pending = Task.Run(() => BuildNear(job)); }
@@ -639,6 +671,7 @@ namespace TerribleTransit.Game
                 if (!close && tile.Stand1 == null) tile.Stand1 = Mesh(tile, "Stand-ins far", tile.Stands, null, 1);
                 if ((level == 1 || (close && !signs)) && !tile.Sign1Built) { tile.Sign1 = Upload(tile, "Signs far", SignData(tile.Signs, 1), false); tile.Sign1Built = true; }
                 if ((level == 1 || (close && !details)) && !tile.Detail1Built) { tile.Detail1 = Upload(tile, "Street detail far", DetailData(tile.Details, 1, false), false); tile.Detail1Built = true; }
+                if (level == 1 && tile.Furniture1 == null && tile.Furniture.Count > 0) tile.Furniture1 = Upload(tile, "Street furniture far", FurnitureData(tile.Furniture), false);
                 if (level < 2 && !tile.PaintBuilt) { tile.Paint = Upload(tile, "Road paint", DetailData(tile.Details, 0, true), false); tile.PaintBuilt = true; }
 
                 bool sites = close && tile.Site[0] != null;
@@ -659,6 +692,7 @@ namespace TerribleTransit.Game
                 Show(tile.Paint, level < 2 && vis);
                 Show(tile.Near, close);
                 Show(tile.Woods, !close && vis);
+                Show(tile.Furniture1, level == 1 && vis);
                 Show(tile.Stand1, !close && vis);
                 if (level == 0) nearCount++;
                 else if (level == 1) midCount++;
