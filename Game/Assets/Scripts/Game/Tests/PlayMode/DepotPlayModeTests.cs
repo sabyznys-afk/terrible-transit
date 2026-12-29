@@ -75,6 +75,40 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(16, game.Stops.Count, "the default shift is the full line");
         }
 
+        /// <summary>Directive 8: a day of a played game begins in the garage; free driving still begins at the wheel.</summary>
+        [UnityTest] public IEnumerator A_Day_Starts_In_The_Depot_And_Free_Drive_At_The_Wheel()
+        {
+            yield return Load(1);
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            game.Depot.Enabled = true; game.LevelsOn = true; game.AllLevelsOpen = true; game.DirectStart = true;
+            game.Menu.Reshape();
+            game.Menu.Flow.ShowFromSession(Screen.Day); yield return null;
+            Choose(game, "day.start"); yield return null; yield return null;
+
+            Assert.IsTrue(game.InDepot, "the day begins in the garage");
+            Assert.AreEqual(game.LineOf(game.LegsOf(1)[0]), game.Depot.State.Route, "the boards show the day's line");
+            Prepare(game);
+            Assert.IsTrue(game.Depot.StartShift()); yield return null; yield return null;
+            Assert.IsFalse(game.InDepot); Assert.AreEqual(1, game.Run.Rules.Spec.Number, "and it is the day that was picked");
+
+            game.Menu.Flow.ShowFromSession(Screen.Levels); yield return null;
+            Choose(game, "level.free"); yield return null; yield return null;
+            Assert.IsFalse(game.InDepot, "free driving needs no preparation"); Assert.IsFalse(game.Menu.Open);
+
+            // the next day, taken from the results card, begins in the garage as well
+            game.Menu.Flow.ShowFromSession(Screen.Levels); yield return null;
+            Choose(game, "level.1"); yield return null; yield return null;
+            Assert.IsTrue(game.InDepot); Prepare(game);
+            Assert.IsTrue(game.Depot.StartShift()); yield return null; yield return null;
+            game.Menu.ShowResultsAfterShift = true;
+            var done = (bool[])typeof(DemoShift).GetField("_done", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(game.Shift);
+            for (int i = 0; i < done.Length; i++) done[i] = true;
+            yield return Until(() => game.Menu.Flow.Current == Screen.Results, "the results card", 20f);
+            yield return null;
+            Choose(game, "next"); yield return null; yield return null;
+            Assert.IsTrue(game.InDepot, "the next day begins in the garage");
+        }
+
         [UnityTest] public IEnumerator Solo_Walks_The_Yard_Chooses_Bus_And_Line_And_Starts()
         {
             yield return Load(1);
@@ -279,7 +313,7 @@ namespace TerribleTransit.Game.PlayModeTests
             const int port = 47822;
             Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna"));
             Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben")); client.Menu.Bridge.ExpectJoin();
-            yield return Until(() => host.Depot.State.Count == 2 && client.Depot.State.Count == 2, "two in the depot");
+            yield return Until(() => client.InDepot && host.Depot.State.Count == 2 && client.Depot.State.Count == 2, "two in the depot");
 
             client.Depot.StandAt(DepotSpotKind.Dispatch);
             yield return Until(() => host.Depot.Link.Others.Count == 1, "the host hears where the client is");

@@ -14,6 +14,10 @@ Directive 8, §P-06: Start Day 1 → crew in the garage → prepare (refuel, res
 - The host is the authority. A client asks to have a job counted; the host accepts only if it last heard that client within reach of the job.
 - A shift started from the depot starts on foot: the crew stands on the pavement at the open front door of the chosen bus and boards (DR-0024 walking). The bus does not move until everybody is aboard and the doors are shut. The timetable is held until then. Automated runs and restarts that skip the depot are unchanged.
 
+## Where a shift starts (2026-12-29)
+
+In a played game a level, a contract or a night shift picked alone opens the depot, and so does "next level" on the results card. Free drive, the tutorial and "try again" start at the wheel. This replaces rule 4 of DR-0014 for jobs. Runs without the depot (automated) are unchanged.
+
 ## Wire and save compatibility
 
 - Depot state message: one extra byte at the end (the jobs done). Depot messages are only exchanged between peers of the same build.

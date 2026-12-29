@@ -217,11 +217,14 @@ namespace TerribleTransit.Game
             Flow.ShowFromSession(Screen.InShift);
         }
 
-        // DR-0014: a played game starts in the driver's seat; otherwise the depot yard comes first
+        // DR-0014: a played game starts free driving in the driver's seat; a day, a contract or a night shift starts in the
+        // depot, where the bus is prepared first (without the depot everything starts at the wheel, or in the yard)
         void PlayAlone()
         {
             StartAlone();
-            if (_game.DirectStart) _game.ShowStartHint(); else _game.Depot.EnterSolo();
+            bool job = _game.SelectedLevel > 0 || _game.SelectedContract != null || _game.NightChosen;
+            if (_game.DirectStart && !(job && _game.Depot != null && _game.Depot.Enabled)) { _game.ShowStartHint(); return; }
+            _game.Depot.EnterSolo(); _game.Depot.LevelChosen();
         }
 
         // ------------------------------------------------------------ DR-0009 level select
@@ -588,7 +591,7 @@ namespace TerribleTransit.Game
             int played = run != null ? run.Rules.Spec.Number : 0;
             var again = MenuFlow.A("again", run == null ? "menu.results.again" : passed ? "menu.results.replay" : "menu.results.retry", () => { if (played > 0) _game.SelectLevel(played); PlayOn(); });
             if (!passed) items.Add(again);
-            if (onward > 0) items.Add(MenuFlow.A("next", "menu.results.next", () => { _game.SelectLevel(onward); PlayOn(); }));
+            if (onward > 0) items.Add(MenuFlow.A("next", "menu.results.next", () => { _game.SelectLevel(onward); PlayAlone(); }));
             if (passed) items.Add(again);
             if (run != null || _game.AllLevelsOpen && _game.LevelsOn) items.Add(MenuFlow.I("levels", "menu.shift.levels", Screen.Levels));
             if (_game.Depot != null && _game.Depot.Enabled)
@@ -640,7 +643,7 @@ namespace TerribleTransit.Game
             var tut = _game.Tutorial;
             var rows = new List<MenuFlow.Item>
             {
-                MenuFlow.A("tutorial.start", "menu.tutorial.start", () => { _game.BeginTutorial(); PlayAlone(); }),
+                MenuFlow.A("tutorial.start", "menu.tutorial.start", () => { _game.BeginTutorial(); if (_game.DirectStart) PlayOn(); else PlayAlone(); }),
             };
             if (tut != null && (tut.State == TerribleTransit.Tutorial.TutorialState.Active || tut.State == TerribleTransit.Tutorial.TutorialState.NotStarted)) rows.Add(MenuFlow.A("tutorial.skip", TerribleTransit.Tutorial.TutorialKeys.Skip, () => { _game.SkipTutorial(); _dirty = true; Reshape(); }));
             rows.Add(MenuFlow.Bk("back", "menu.common.back"));
