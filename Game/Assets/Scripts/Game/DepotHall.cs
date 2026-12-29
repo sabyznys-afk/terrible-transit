@@ -30,6 +30,9 @@ namespace TerribleTransit.Game
         public int DrawGroups { get; private set; }
         public bool Inside { get; private set; }
         public TextMesh RouteText { get; private set; }
+        public TextMesh FuelText { get; private set; }
+        public TextMesh SuppliesText { get; private set; }
+        public TextMesh ChargerText { get; private set; }
         public TextMesh BusText { get; private set; }
         public TextMesh DispatchText { get; private set; }
         public TextMesh CrewText { get; private set; }
@@ -61,6 +64,13 @@ namespace TerribleTransit.Game
             w.AddSpot(DepotSpotKind.BusBay, cx - 9f, z0 + 5.4f, 1.9f, 180f);
             w.AddSpot(DepotSpotKind.Dispatch, cx + 12f, z0 + 5.4f, 1.9f, 180f);
             w.AddSpot(DepotSpotKind.CrewBoard, cx - 26.6f, z0 + 12f, 2.2f, -90f);
+            // the three jobs on the bus, along the south wall (DR-0025)
+            w.AddSpot(DepotSpotKind.Fuel, cx - 2f, z0 + 5.4f, 1.9f, 180f);
+            w.AddSpot(DepotSpotKind.Supplies, cx + 4f, z0 + 5.4f, 1.9f, 180f);
+            w.AddSpot(DepotSpotKind.Charger, cx + 19f, z0 + 5.4f, 1.9f, 180f);
+            w.AddBox(cx - 2f, z0 + 3.2f, 1.4f, 1.0f);               // fuel pump
+            w.AddBox(cx + 4f, z0 + 3.2f, 2.6f, 1.0f);               // supplies shelf
+            w.AddBox(cx + 19f, z0 + 3.2f, 1.2f, 1.0f);              // charger
             w.AddBox(cx - 12f, z0 + 3.2f, 10.4f, 1.4f);             // desk
             w.AddBox(cx + 12f, z0 + 3.0f, 3.4f, 1.8f);              // dispatch window
             w.AddBox(cx - 29.3f, z0 + 12f, 0.8f, 3.8f);             // crew board
@@ -188,6 +198,23 @@ namespace TerribleTransit.Game
             m.Box(new Vector3(cx + 12f, f + 1.6f, z0 + 2.3f), new Vector3(3.4f, 3.2f, 0.12f), Board);
             m.Box(new Vector3(cx + 12f, f + 1.75f, z0 + 3.4f), new Vector3(1.5f, 0.9f, 0.06f), Board);
             m.Box(new Vector3(cx + 12f, f + 3.3f, z0 + 3.0f), new Vector3(3.6f, 0.12f, 1.8f), Yellow);
+            // fuel pump: column, dial, hose
+            m.Box(new Vector3(cx - 2f, f + 0.85f, z0 + 3.2f), new Vector3(1.1f, 1.7f, 0.7f), Red);
+            m.Box(new Vector3(cx - 2f, f + 1.25f, z0 + 3.57f), new Vector3(0.7f, 0.45f, 0.04f), Board);
+            m.Octagon(new Vector3(cx - 1.35f, f + 0.8f, z0 + 3.45f), 0.55f, 0.1f, Quaternion.Euler(90f, 0f, 0f), Rubber);
+            m.Box(new Vector3(cx - 2f, f + 0.08f, z0 + 3.2f), new Vector3(1.5f, 0.16f, 1.0f), Steel);
+            // supplies shelf: uprights, two boards, crates and bottles
+            for (int s = -1; s <= 1; s += 2) m.Box(new Vector3(cx + 4f + s * 1.25f, f + 0.9f, z0 + 3.0f), new Vector3(0.1f, 1.8f, 0.6f), Steel);
+            for (int k = 0; k < 2; k++)
+            {
+                float y = 0.55f + k * 0.75f;
+                m.Box(new Vector3(cx + 4f, f + y, z0 + 3.0f), new Vector3(2.5f, 0.06f, 0.65f), Wood);
+                for (int b = 0; b < 3; b++) m.Box(new Vector3(cx + 3.2f + b * 0.8f, f + y + 0.25f, z0 + 3.0f), new Vector3(0.55f, 0.4f, 0.45f), (b + k) % 2 == 0 ? Crate : Blue);
+            }
+            // charger: cabinet with a yellow band and a coiled cable
+            m.Box(new Vector3(cx + 19f, f + 0.8f, z0 + 3.1f), new Vector3(1.0f, 1.6f, 0.6f), Blue);
+            m.Box(new Vector3(cx + 19f, f + 1.35f, z0 + 3.42f), new Vector3(1.02f, 0.14f, 0.04f), Yellow);
+            m.Octagon(new Vector3(cx + 19f, f + 0.75f, z0 + 3.45f), 0.5f, 0.1f, Quaternion.Euler(90f, 0f, 0f), Rubber);
             // crew board on the west wall
             m.Box(new Vector3(cx - Width * 0.5f + 0.1f, f + 2.3f, z0 + 12f), new Vector3(0.1f, 1.7f, 3.6f), Board);
 
@@ -244,6 +271,9 @@ namespace TerribleTransit.Game
             RouteText = Sign(new Vector3(cx - 15f, f + 1.9f, z0 + 3.16f), "", 0.075f, Color.white, 180f);
             BusText = Sign(new Vector3(cx - 9f, f + 1.9f, z0 + 3.16f), "", 0.075f, Color.white, 180f);
             DispatchText = Sign(new Vector3(cx + 12f, f + 1.75f, z0 + 3.45f), "", 0.08f, Color.white, 180f);
+            FuelText = Sign(new Vector3(cx - 2f, f + 2.1f, z0 + 3.2f), "", 0.075f, Color.white, 180f);
+            SuppliesText = Sign(new Vector3(cx + 4f, f + 2.1f, z0 + 3.2f), "", 0.075f, Color.white, 180f);
+            ChargerText = Sign(new Vector3(cx + 19f, f + 2.1f, z0 + 3.2f), "", 0.075f, Color.white, 180f);
             CrewText = Sign(new Vector3(cx - Width * 0.5f + 0.17f, f + 2.3f, z0 + 12f), "", 0.16f, Color.white, -90f);
             for (int b = 0; b < BayX.Length; b++)
                 Sign(new Vector3(cx + BayX[b], f + DoorHeight + 0.9f, z0 + Depth - 0.05f), string.Format(t("depot.hall.bay"), b + 1), 0.3f, Yellow, 0f);

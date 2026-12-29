@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TerribleTransit.Game
 {
-    public enum DepotSpotKind { RouteBoard, BusBay, CrewBoard, Dispatch }
+    public enum DepotSpotKind { RouteBoard, BusBay, CrewBoard, Dispatch, Fuel, Supplies, Charger }
 
     /// <summary>A place in the yard where a player can press the use key.</summary>
     public struct DepotSpot { public DepotSpotKind Kind; public float X, Z, Radius; /// <summary>Look yaw (degrees, 0 = north) that faces the thing.</summary>
@@ -49,7 +49,13 @@ namespace TerribleTransit.Game
             world.AddSpot(DepotSpotKind.BusBay, cx + 6f, z0 + 12.2f, 3.2f);
             world.AddSpot(DepotSpotKind.CrewBoard, cx + 26f, z0 + 14f, 2.6f);
             world.AddSpot(DepotSpotKind.Dispatch, cx + 40f, z0 + 14f, 2.6f);
+            world.AddSpot(DepotSpotKind.Fuel, cx - 14f, z0 + 14f, 2.6f);
+            world.AddSpot(DepotSpotKind.Supplies, cx - 4f, z0 + 14f, 2.6f);
+            world.AddSpot(DepotSpotKind.Charger, cx + 16f, z0 + 14f, 2.6f);
             // the things themselves: two board posts each, the bus in its bay
+            world.AddBox(cx - 14f, z0 + 16f, 1.4f, 1.0f);
+            world.AddBox(cx - 4f, z0 + 16f, 2.2f, 1.0f);
+            world.AddBox(cx + 16f, z0 + 16f, 1.2f, 1.0f);
             world.AddBox(cx - 24f, z0 + 16f, 3.4f, 0.7f);
             world.AddBox(cx + 6f, z0 + 17f, 12.4f, 2.7f);
             world.AddBox(cx + 26f, z0 + 16f, 3.4f, 0.7f);

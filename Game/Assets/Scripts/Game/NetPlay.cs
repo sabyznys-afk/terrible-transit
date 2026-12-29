@@ -188,10 +188,12 @@ namespace TerribleTransit.Game
         {
             Link?.Dispose(); Link = null;       // the previous shift's link must not go on answering beside the new one
             Game.ApplyShiftParams(Session.LastShift);        // the bus and the line the host chose in the depot (a default shift: city bus, full line)
+            bool fromDepot = Game.Depot != null && Game.Depot.Active;
             Game.Depot?.Exit();
             Game.Restart();
             Link = new CrewLink(Session, Game);
             if (Session.IsHost) Game.AssignStations(Lobby.Picks);
+            if (Session.IsHost && fromDepot) Game.BoardFromDepot();        // the picks are where to walk to
         }
 
         public void Leave() { GiveUpSeat(); _rejoining = _fromSaved = false; Close(false); }

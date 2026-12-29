@@ -15,6 +15,7 @@ namespace TerribleTransit.Game
     public sealed class DepotLink : IDisposable
     {
         public const byte ReadyTag = 0xD1;
+        const byte PrepareTag = 0xD3;      // second byte: the DepotTask that is finished
         public const float SightInterval = 1f / 15f, StateRepeat = 1f;
 
         readonly SessionService _session; readonly DepotState _state; readonly DepotWorld _world;
@@ -61,11 +62,37 @@ namespace TerribleTransit.Game
             _session.SetReady(ready);
         }
 
+        /// <summary>This player has finished a job on the bus. The host believes it only of somebody standing there.</summary>
+        public void AskPrepare(DepotTask job)
+        {
+            if (_session.IsHost) { _state.Prepare(_session.LocalPlayer.Value, job); return; }
+            _session.Send(PlayerId.None, NetMessageKind.StationOperate, NetChannel.ReliableOrdered, new[] { PrepareTag, (byte)job });
+        }
+
+        bool StandsAt(ulong player, DepotTask job)
+        {
+            if (!_seen.TryGetValue(player, out var at)) return false;
+            foreach (var spot in _world.Spots)
+                if (DepotController.TaskOf(spot.Kind) == job)
+                {
+                    float dx = at.X - spot.X, dz = at.Z - spot.Z, reach = spot.Radius + 1f;      // the last position heard is a moment old
+                    return dx * dx + dz * dz <= reach * reach;
+                }
+            return false;
+        }
+
         void OnLeft(PlayerId player, LeaveReason reason) { _state.Remove(player.Value); _seen.Remove(player.Value); }
 
         void OnAsk(PlayerId from, in NetEnvelope header, ArraySegment<byte> payload)
         {
-            if (payload.Count != 2 || payload.Array[payload.Offset] != ReadyTag || !_state.Has(from.Value)) return;
+            if (payload.Count != 2 || !_state.Has(from.Value)) return;
+            if (payload.Array[payload.Offset] == PrepareTag)
+            {
+                var job = (DepotTask)payload.Array[payload.Offset + 1];
+                if (job != DepotTask.None && StandsAt(from.Value, job)) _state.Prepare(from.Value, job);
+                return;
+            }
+            if (payload.Array[payload.Offset] != ReadyTag) return;
             byte v = payload.Array[payload.Offset + 1]; if (v > 1) return;
             _state.SetReady(from.Value, v == 1); ReadyAsksAccepted++;
         }

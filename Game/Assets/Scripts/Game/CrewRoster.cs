@@ -94,6 +94,19 @@ namespace TerribleTransit.Game
             _members[i].Goal = null; _members[i].Yaw = 0f;
         }
 
+        /// <summary>Stands a player on the pavement beside the front door, the n-th one a step further back.</summary>
+        public void PlaceOutside(PlayerId player, int n)
+        {
+            int i = Index(player);
+            if (i < 0) return;
+            var layout = World.Layout;
+            float x = layout.halfWidth + World.Tuning.WallThickness + World.Tuning.KerbDepth * 0.5f, door = 0f;
+            foreach (var d in layout.doors) if (d.z > door) door = d.z;
+            _state[i] = new CrewState { Active = true, Level = CrewLevel.Cabin, X = x, Z = door - 0.75f * n };
+            _members[i].Goal = null; _members[i].Yaw = -90f;
+            _members[i].PrevX = _state[i].X; _members[i].PrevZ = _state[i].Z;
+        }
+
         /// <summary>Set what the player's controls say. Moving by hand cancels a walk that was under way.</summary>
         public void Wish(PlayerId player, CrewInput input)
         {

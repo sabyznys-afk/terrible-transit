@@ -74,11 +74,11 @@ Done before this phase: P-01 self-driving bus, P-03/P-04 manual doors and doorwa
 |------|------|--------|------|--------|
 | 1 | Manual gearbox with the Q selector (R, N, 1-5), entertainer PA to J | P-02 | game code | done (tests), not played by the owner |
 | 2 | Walking, sprint, stand up, board and leave the bus; no seat by E from afar | P-05 | game code, wire | done (tests, DR-0024), not played by the owner |
-| 3 | Garage preparation: choose, walk in, refuel, supplies, charge, roles, ready, depart | P-06 | game code, wire | open |
-| 4 | Mirrors and look back | P-08 | rendering | open |
-| 5 | Passenger transitions, idle life, recovery after falls | P-09 | animation | open |
+| 3 | Garage preparation: choose, walk in, refuel, supplies, charge, roles, ready, depart | P-06 | game code, wire | partly (DR-0025): jobs gate the start, crew boards on foot at the line start; bus not inside the hall, supplies and battery have no effect in the shift |
+| 4 | Mirrors and look back | P-08 | rendering | implemented (DR-0026), not seen or measured |
+| 5 | Passenger transitions, idle life, recovery after falls | P-09 | animation | partly (DR-0026): sway, no falls on a service brake; no walk back after a fall |
 | 6 | Road graph, scenario routes, navigator | P-10, P-11 | city, roles | open |
-| 7 | Pedestrians and traffic | P-21 | city | open |
+| 7 | Pedestrians and traffic | P-21 | city | partly (DR-0027): walkers and oncoming cars as pictures, no collisions, not measured |
 | 8 | Bus exterior and interior | P-19 | Blender (parallel) | in progress |
 | 9 | Character heads, eyes, proportions | P-20 | Blender (parallel) | in progress |
 | 10 | Plaster, mountains, clouds, roads, sign lettering, pop-in | P-15 to P-18 | shaders and code (parallel) | in progress |

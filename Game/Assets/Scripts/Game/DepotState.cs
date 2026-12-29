@@ -96,7 +96,10 @@ namespace TerribleTransit.Game
         }
     }
 
-    public enum StartCheck { Ok, NoHost, NotReady, NoChoice }
+    public enum StartCheck { Ok, NoHost, NotReady, NoChoice, NotPrepared }
+
+    /// <summary>What has to be done to the bus before it leaves the depot (DR-0025).</summary>
+    [Flags] public enum DepotTask : byte { None = 0, Fuel = 1, Supplies = 2, Battery = 4, All = 7 }
 
     /// <summary>
     /// What the crew has decided in the depot, as one model: the bus and the route (set by the host only), who is here and whether
@@ -112,6 +115,9 @@ namespace TerribleTransit.Game
         public IReadOnlyList<DepotBus> Buses { get; }
         public IReadOnlyList<DepotRoute> Routes { get; }
         public int Bus { get; private set; }
+        /// <summary>A played depot: the dispatcher waits until the three jobs are done.</summary>
+        public bool NeedsPreparation;
+        public DepotTask Prepared { get; private set; }
         public int Route { get; private set; }
         /// <summary>Counts every change, so a sender knows when to publish.</summary>
         public int Version { get; private set; }
@@ -160,7 +166,7 @@ namespace TerribleTransit.Game
         {
             if (!IsHost(by) || index < 0 || index >= Buses.Count) return false;
             if (index == Bus) return true;
-            Bus = index; ResetReady(); Touch(); return true;
+            Bus = index; Prepared = DepotTask.None; ResetReady(); Touch(); return true;
         }
 
         public bool SelectRoute(ulong by, int index)
@@ -168,6 +174,14 @@ namespace TerribleTransit.Game
             if (!IsHost(by) || index < 0 || index >= Routes.Count) return false;
             if (index == Route) return true;
             Route = index; ResetReady(); Touch(); return true;
+        }
+
+        /// <summary>One job on the bus is finished, by anybody who is in the depot.</summary>
+        public bool Prepare(ulong by, DepotTask task)
+        {
+            if (Find(by) == null || task != DepotTask.Fuel && task != DepotTask.Supplies && task != DepotTask.Battery) return false;
+            if ((Prepared & task) == 0) { Prepared |= task; Touch(); }
+            return true;
         }
 
         // a changed choice has to be seen again before anybody is ready for it
@@ -180,6 +194,7 @@ namespace TerribleTransit.Game
             get
             {
                 if (Host == 0) return StartCheck.NoHost;
+                if (NeedsPreparation && Prepared != DepotTask.All) return StartCheck.NotPrepared;
                 foreach (var p in _players) if (!p.Host && !p.Ready) return StartCheck.NotReady;
                 return StartCheck.Ok;
             }
@@ -198,6 +213,7 @@ namespace TerribleTransit.Game
             {
                 w.Write(Tag); w.Write((byte)Bus); w.Write((byte)Route); w.Write((byte)_players.Count);
                 foreach (var p in _players) { w.Write(p.Id); w.Write((byte)((p.Ready ? 1 : 0) | (p.Host ? 2 : 0))); }
+                w.Write((byte)Prepared);
                 w.Flush(); return m.ToArray();
             }
         }
@@ -205,11 +221,11 @@ namespace TerribleTransit.Game
         /// <summary>Replace this copy with what the host sent. A message that does not fit changes nothing.</summary>
         public bool Decode(byte[] data)
         {
-            if (data == null || data.Length < 4 || data[0] != Tag) return false;
-            int bus = data[1], route = data[2], n = data[3];
-            if (bus >= Buses.Count || route >= Routes.Count || n > MaxPlayers || data.Length != 4 + n * 9) return false;
+            if (data == null || data.Length < 5 || data[0] != Tag) return false;
+            int bus = data[1], route = data[2], n = data[3], done = data[data.Length - 1];
+            if (bus >= Buses.Count || route >= Routes.Count || n > MaxPlayers || done > (int)DepotTask.All || data.Length != 5 + n * 9) return false;
             var next = new List<Entry>(); var seen = new HashSet<ulong>(); int hosts = 0;
-            using (var r = new BinaryReader(new MemoryStream(data, 4, data.Length - 4)))
+            using (var r = new BinaryReader(new MemoryStream(data, 4, data.Length - 5)))
                 for (int i = 0; i < n; i++)
                 {
                     ulong id = r.ReadUInt64(); byte f = r.ReadByte();
@@ -218,10 +234,10 @@ namespace TerribleTransit.Game
                     next.Add(new Entry { Id = id, Ready = (f & 1) != 0, Host = (f & 2) != 0 });
                 }
             if (hosts > 1) return false;
-            bool same = bus == Bus && route == Route && next.Count == _players.Count;
+            bool same = bus == Bus && route == Route && done == (int)Prepared && next.Count == _players.Count;
             for (int i = 0; same && i < next.Count; i++) same = next[i].Id == _players[i].Id && next[i].Ready == _players[i].Ready && next[i].Host == _players[i].Host;
             if (same) return true;
-            Bus = bus; Route = route; _players.Clear(); _players.AddRange(next); Touch(); return true;
+            Bus = bus; Route = route; Prepared = (DepotTask)done; _players.Clear(); _players.AddRange(next); Touch(); return true;
         }
     }
 

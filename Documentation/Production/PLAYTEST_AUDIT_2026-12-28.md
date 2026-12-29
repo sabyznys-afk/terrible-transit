@@ -15,15 +15,15 @@ Status: `open`, `in progress`, `done (tests)`, `done (seen in game)`. Severity: 
 | P-03 | S1 | Doors open by themselves | Clunky Auto opens and closes an unmanned door (`DemoShift.cs:528-534`) | `Game/DemoShift.cs`, `Game/DemoGame.cs`, `Game/GameKeys.cs` | No automatic doors in played games; a door key for driver and door operator (wire bump) | done (tests) |
 | P-04 | S1 | Passengers can pass a shut door | A boarder's figure starts walking after the simulation has boarded them; the walk never checks the door *(inferred)* | `Game/PassengerCrowd.cs:276-289, 352-391` | Doorway-busy time in the simulation; figures never cross the door plane while it is not open | done (tests) |
 | P-05 | S1 | No exiting the bus, no sprint, stuck in seats | Outside is only a kerb strip; no sprint exists; E with nothing near walks you to the driver seat (`DemoGame.cs:697-706`) | `Crew/CrewWorld.cs`, `Game/CrewRoster.cs`, `Game/DemoGame.cs` | E only sits where you stand; stand-up prompt; sprint; walkable ground at stops while parked | done (tests): walk round the standing bus, sprint, E only at a station, bus waits (DR-0024); not played by the owner |
-| P-06 | S1 | Start Day 1 puts you straight in a seat | Solo skips the walkable hall (`MenuController.cs:221-225`); departure teleports (`DemoGame.cs:787-800`); parked buses are solid boxes | `Game/Depot*.cs`, `NetPlay.cs` | Stage in the existing hall (it is already the multiplayer lobby): walk into the bus, prepare, ready, depart with no teleport | open |
+| P-06 | S1 | Start Day 1 puts you straight in a seat | Solo skips the walkable hall (`MenuController.cs:221-225`); departure teleports (`DemoGame.cs:787-800`); parked buses are solid boxes | `Game/Depot*.cs`, `NetPlay.cs` | Stage in the existing hall (it is already the multiplayer lobby): walk into the bus, prepare, ready, depart with no teleport | partly (DR-0025): preparation and boarding on foot, not yet inside the hall |
 | P-07 | S2 | Lag in quiet play | *(hypotheses, unmeasured)* vsync judder at 180 Hz; main-thread city streaming; day-cycle updates every 0.1 s and reflections every 4 s; MSAA 4x, 4096 shadows, full-res SSAO; about 4.0M triangles against a 1.5M budget | `Game/CityWorld.cs`, `Art/WN/Runtime/ToyboxWeather.cs`, `Settings/UniversalRP.asset` | Measure first (`-ttPerf -ttPerfDay` on the player build, three runs), then change one thing at a time | open |
 
 ## Priority 2: core driving
 
 | ID | Sev | Issue | Cause / state | Fix | Status |
 |----|-----|-------|---------------|-----|--------|
-| P-08 | S1 | No rear view | One camera, no mirrors; mirror heads are modelled but dead | Two mirror render textures (driver seat only, alternating, 100 m, no shadows); hold-to-look-back | open |
-| P-09 | S2 | Passengers fall out of nowhere, abrupt transitions | No sway between standing and falling; falls at 4.2 m/s² while the bus brakes at 5; after a ragdoll nobody walks back; instant turns (`PassengerCrowd.cs:185-189, 439-447, 520-525`) | Lean with acceleration, stumble before falling, fall only on hard hits, walk back afterwards, ramp speed and turns, face the arriving bus | open |
+| P-08 | S1 | No rear view | One camera, no mirrors; mirror heads are modelled but dead | Two mirror render textures (driver seat only, alternating, 100 m, no shadows); hold-to-look-back | implemented (DR-0026), not seen or measured |
+| P-09 | S2 | Passengers fall out of nowhere, abrupt transitions | No sway between standing and falling; falls at 4.2 m/s² while the bus brakes at 5; after a ragdoll nobody walks back; instant turns (`PassengerCrowd.cs:185-189, 439-447, 520-525`) | Lean with acceleration, stumble before falling, fall only on hard hits, walk back afterwards, ramp speed and turns, face the arriving bus | partly (DR-0026): sway and fall limit; walk back and turns open |
 | P-10 | S1 | Stops along one line; no real network | Each scenario rebuilds the city around its own polyline; the city itself already has arterials and junctions | One fixed city; scenarios as paths through its road graph, stops on different streets | open |
 | P-11 | S2 | Navigator does nothing; clients get no map | The navigator has no action; `FreeRoamHud` is never created on a client; tutorial step `nav_route` cannot complete | Map only for the navigator (solo: a map key at the front); route and detour choice; ping turns to the driver | open |
 
@@ -50,7 +50,7 @@ Status: `open`, `in progress`, `done (tests)`, `done (seen in game)`. Severity: 
 
 | ID | Sev | Issue | State | Fix | Status |
 |----|-----|-------|-------|-----|--------|
-| P-21 | S2 | City feels empty | Parked cars and queuing passengers only | Pooled lane traffic and pavement walkers with distance budgets | open |
+| P-21 | S2 | City feels empty | Parked cars and queuing passengers only | Pooled lane traffic and pavement walkers with distance budgets | partly (DR-0027): walkers and oncoming cars, pictures only |
 | P-22 | S2 | Scenarios (morning rush) | One overall time limit per level | Scenario overlay: start time, per-stop due times, punctuality score | open |
 | P-23 | S2 | Vague roles | Navigator empty, entertainer blind, conductor and supervisor overlap | Role specification; keep the eight station ids | open |
 | P-24 | S3 | City inventory with screenshots | 14 districts, 23 landmarks and named zones exist in data; `-ttCityShots` can photograph them | Capture and document | open |

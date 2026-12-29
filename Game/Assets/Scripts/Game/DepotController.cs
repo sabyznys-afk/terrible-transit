@@ -43,7 +43,11 @@ namespace TerribleTransit.Game
         public bool Walking => Active && !Screen.Modal && (Game.Menu == null || Game.Menu.DepotWalking);
 
         LocalizationService _loc; DepotBody _local;
-        Transform _root; TextMesh _routeText, _busText, _dispatchText, _crewText;
+        Transform _root; TextMesh _routeText, _busText, _dispatchText, _crewText, _fuelText, _suppliesText, _chargerText;
+
+        /// <summary>How long one job on the bus takes, standing at it.</summary>
+        public const float JobSeconds = 3f;
+        DepotTask _job; float _jobLeft;
         float _lookYaw, _lookPitch;
         readonly Dictionary<ulong, Figure> _figures = new Dictionary<ulong, Figure>();
         readonly List<ulong> _gone = new List<ulong>();
@@ -88,7 +92,8 @@ namespace TerribleTransit.Game
         {
             if (Active) Exit();
             Me = me;
-            State = new DepotState(DepotCatalog.Buses, Game.Lines);
+            State = new DepotState(DepotCatalog.Buses, Game.Lines) { NeedsPreparation = true };
+            _job = DepotTask.None;
             BuildScene();
             var spawn = World.Spawn(0);
             _local = new DepotBody { X = spawn.x, Z = spawn.z, Yaw = 0f };
@@ -136,6 +141,7 @@ namespace TerribleTransit.Game
             Game.ApplySelection(State.Bus, State.Route);
             Exit();
             Game.Restart();
+            Game.BoardFromDepot();
             return true;
         }
 
@@ -146,6 +152,7 @@ namespace TerribleTransit.Game
                 case StartCheck.NotReady: return "depot.why.not_ready";
                 case StartCheck.NoHost: return "depot.why.no_host";
                 case StartCheck.NoChoice: return "depot.why.no_choice";
+                case StartCheck.NotPrepared: return "depot.why.not_prepared";
                 default: return "depot.why.ok";
             }
         }
@@ -160,7 +167,7 @@ namespace TerribleTransit.Game
             _root = new GameObject("DepotYard").transform; _root.SetParent(transform, false);
             Hall = new DepotHall { OwnModel = type => Game.BodyOf(type)?.Prefab };
             Hall.Build(_root, DepotCatalog.Buses, Game.RoadMaterial, Game.BusPrefab, T);
-            _routeText = Hall.RouteText; _busText = Hall.BusText; _dispatchText = Hall.DispatchText; _crewText = Hall.CrewText;
+            _routeText = Hall.RouteText; _busText = Hall.BusText; _dispatchText = Hall.DispatchText; _crewText = Hall.CrewText; _fuelText = Hall.FuelText; _suppliesText = Hall.SuppliesText; _chargerText = Hall.ChargerText;
             UiFonts.Apply(_root);
             _root.gameObject.SetActive(false);
         }
@@ -180,6 +187,9 @@ namespace TerribleTransit.Game
                 : T("depot.board.route") + "\n" + T(route.NameKey) + "\n" + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM));
             _busText.text = T(bus.NameKey) + (bus.Placeholder ? "\n" + T("depot.placeholder") : "");
             _crewText.text = T("depot.board.crew") + "\n" + T("depot.board.crew2");
+            _fuelText.text = T("depot.job.fuel") + "\n" + T((State.Prepared & DepotTask.Fuel) != 0 ? "depot.job.ready" : "depot.job.open");
+            _suppliesText.text = T("depot.job.supplies") + "\n" + T((State.Prepared & DepotTask.Supplies) != 0 ? "depot.job.ready" : "depot.job.open");
+            _chargerText.text = T("depot.job.battery") + "\n" + T((State.Prepared & DepotTask.Battery) != 0 ? "depot.job.ready" : "depot.job.open");
             _dispatchText.text = T("depot.board.dispatch") + "\n" + string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count);
             Hall.ShowChosen(State.Bus);
             _shownVersion = State.Version;
@@ -216,12 +226,13 @@ namespace TerribleTransit.Game
             }
             else if (_local.Moving) _local.Moving = false;
             Link?.Tick(dt, _local);
+            TickJob(dt);
             UpdateFigures(dt);
             if (menuUp) return;
 
             Screen.Tick(dt);
             if (World.TryNearest(_local.X, _local.Z, out var spot)) Near = spot; else Near = null;
-            Screen.SetPrompt(Near.HasValue && Walking ? "[" + KeyBindings.KeyName(KeyBindings.Active.Primary(KeyBindings.Seat)) + "]  " + T(PromptKey(Near.Value.Kind)) : null);
+            Screen.SetPrompt(Near.HasValue && Walking ? Prompt(Near.Value.Kind) : null);
 
             if (Screen.Modal) { ModalKeys(dt); }
             else
@@ -265,8 +276,51 @@ namespace TerribleTransit.Game
             if (State.Count > 1) lines.Add(string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count));
             // nobody's choices have arrived: the host is still on the results page (or the first update is on its way)
             if (Link != null && State.Count == 0) lines.Add(T("menu.results.wait_host"));
+            lines.Add(Checklist());
             lines.Add(T("depot.hint"));
             return string.Join("\n", lines);
+        }
+
+        public static DepotTask TaskOf(DepotSpotKind kind) =>
+            kind == DepotSpotKind.Fuel ? DepotTask.Fuel : kind == DepotSpotKind.Supplies ? DepotTask.Supplies : kind == DepotSpotKind.Charger ? DepotTask.Battery : DepotTask.None;
+
+        static DepotSpotKind SpotOfTask(DepotTask job) => job == DepotTask.Fuel ? DepotSpotKind.Fuel : job == DepotTask.Supplies ? DepotSpotKind.Supplies : DepotSpotKind.Charger;
+
+        static string JobKey(DepotTask job) => job == DepotTask.Fuel ? "depot.job.fuel" : job == DepotTask.Supplies ? "depot.job.supplies" : "depot.job.battery";
+
+        /// <summary>The job being done just now, or none.</summary>
+        public DepotTask Job => _job;
+
+        // a job goes on while its worker stands at it; walking away drops it
+        void TickJob(float dt)
+        {
+            if (_job == DepotTask.None) return;
+            var spot = World.SpotOf(SpotOfTask(_job));
+            float dx = _local.X - spot.X, dz = _local.Z - spot.Z;
+            if (dx * dx + dz * dz > spot.Radius * spot.Radius) { _job = DepotTask.None; return; }
+            _jobLeft -= dt;
+            if (_jobLeft > 0f) return;
+            if (Link != null) Link.AskPrepare(_job); else State.Prepare(Me, _job);
+            _job = DepotTask.None;
+        }
+
+        string Prompt(DepotSpotKind kind)
+        {
+            var job = TaskOf(kind);
+            if (job != DepotTask.None)
+            {
+                if ((State.Prepared & job) != 0) return T(JobKey(job)) + ": " + T("depot.job.ready");
+                if (_job == job) return T(JobKey(job)) + "  " + Mathf.RoundToInt(100f * (1f - _jobLeft / JobSeconds)) + " %";
+            }
+            return "[" + KeyBindings.KeyName(KeyBindings.Active.Primary(KeyBindings.Seat)) + "]  " + T(PromptKey(kind));
+        }
+
+        string Checklist()
+        {
+            var parts = new List<string>();
+            foreach (var job in new[] { DepotTask.Fuel, DepotTask.Supplies, DepotTask.Battery })
+                parts.Add(T(JobKey(job)) + ": " + T((State.Prepared & job) != 0 ? "depot.job.ready" : "depot.job.open"));
+            return string.Join("\n", parts);
         }
 
         static string PromptKey(DepotSpotKind kind)
@@ -276,6 +330,9 @@ namespace TerribleTransit.Game
                 case DepotSpotKind.RouteBoard: return "depot.prompt.route";
                 case DepotSpotKind.BusBay: return "depot.prompt.bus";
                 case DepotSpotKind.CrewBoard: return "depot.prompt.crew";
+                case DepotSpotKind.Fuel: return "depot.prompt.fuel";
+                case DepotSpotKind.Supplies: return "depot.prompt.supplies";
+                case DepotSpotKind.Charger: return "depot.prompt.charger";
                 default: return "depot.prompt.dispatch";
             }
         }
@@ -286,6 +343,13 @@ namespace TerribleTransit.Game
         {
             if (!Active) return;
             if (kind == DepotSpotKind.RouteBoard && HostLevel > 0) { Game.Menu.OpenLevelsOverDepot(); return; }      // levels set the road
+            var job = TaskOf(kind);
+            if (job != DepotTask.None)
+            {
+                if ((State.Prepared & job) != 0) { Screen.Say(T("depot.job.done_already"), 3f); return; }
+                if (_job != job) { _job = job; _jobLeft = JobSeconds; }
+                return;
+            }
             if (kind == DepotSpotKind.CrewBoard)
             {
                 if (Game.Net.Session == null) { Screen.Say(T("depot.crew.solo"), 5f); return; }
@@ -364,6 +428,7 @@ namespace TerribleTransit.Game
             var lines = new List<string> { string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count), "" };
             foreach (var id in State.Players)
                 lines.Add(NameOf(id) + "  -  " + (State.IsHost(id) ? T("menu.lobby.host") : T(State.IsReady(id) ? "menu.lobby.is_ready" : "menu.lobby.waiting")));
+            lines.Add(""); lines.Add(Checklist());
             lines.Add(""); lines.Add(T(WhyKey(State.Check)));
             return string.Join("\n", lines);
         }

@@ -105,7 +105,7 @@ namespace TerribleTransit.Game
         public const string StationAction = "station.action", StationSecond = "station.second", Seat = "station.seat",
             Grab = "bag.grab", Throw = "bag.throw", Pa = "station.pa", Gears = "drive.gears", Genre = "station.genre", Rest = "station.rest",
             Help = "hud.help", Ping = "hud.ping", View = "camera.view", Climb = "crew.climb", ShiftUp = "drive.shift_up", ShiftDown = "drive.shift_down", Clutch = "drive.clutch",
-            BackToRoad = "drive.back_to_road", Emote = "crew.emote", Doors = "station.doors";
+            BackToRoad = "drive.back_to_road", Emote = "crew.emote", Doors = "station.doors", LookBack = "view.back";
         public const string WalkForward = "walk.forward", WalkBack = "walk.back", WalkLeft = "walk.left", WalkRight = "walk.right", Sprint = "walk.sprint",
             Throttle = "drive.throttle", Brake = "drive.brake", SteerLeft = "drive.left", SteerRight = "drive.right",
             NextStation = "station.next", Restart = "shift.restart", MenuOpen = "menu.open",
@@ -119,7 +119,7 @@ namespace TerribleTransit.Game
             StationAction, StationSecond, Seat, Grab, Throw, Pa, Gears, Genre, Rest, Help, View, Climb, ShiftUp, ShiftDown, Clutch, BackToRoad,
             Throttle, Brake, SteerLeft, SteerRight, WalkForward, WalkBack, WalkLeft, WalkRight, Sprint,
             "station.go1", "station.go2", "station.go3", "station.go4", "station.go5", "station.go6", "station.go7", "station.go8",
-            NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack, Ping, Emote, Doors
+            NextStation, Restart, MenuOpen, MenuUp, MenuDown, MenuConfirm, MenuBack, Ping, Emote, Doors, LookBack
         };
 
         public struct Pair { public KeyCode Primary, Secondary; public Pair(KeyCode p, KeyCode s) { Primary = p; Secondary = s; } }
@@ -140,6 +140,7 @@ namespace TerribleTransit.Game
             { Emote, new Pair(KeyCode.U, KeyCode.None) },
             { Doors, new Pair(KeyCode.M, GameKeys.PadUp) },
             { View, new Pair(KeyCode.V, KeyCode.JoystickButton9) },
+            { LookBack, new Pair(KeyCode.LeftControl, KeyCode.None) },
             { Climb, new Pair(KeyCode.C, KeyCode.JoystickButton4) },
             { ShiftUp, new Pair(KeyCode.X, KeyCode.None) },
             { ShiftDown, new Pair(KeyCode.Z, KeyCode.None) },
@@ -347,6 +348,10 @@ namespace TerribleTransit.Game
             var doors = b.Get(Doors);
             if (doors.Primary == DefaultOf(Doors).Primary && b.UsedBy(doors.Primary, Doors) != null)
             { doors.Primary = KeyCode.None; b._map[Doors] = doors; }
+            // and the look-back key
+            var rear = b.Get(LookBack);
+            if (rear.Primary == DefaultOf(LookBack).Primary && b.UsedBy(rear.Primary, LookBack) != null)
+            { rear.Primary = KeyCode.None; b._map[LookBack] = rear; }
             // so did "back to the road"
             var home = b.Get(BackToRoad);
             if (home.Primary == DefaultOf(BackToRoad).Primary && b.UsedBy(home.Primary, BackToRoad) != null)

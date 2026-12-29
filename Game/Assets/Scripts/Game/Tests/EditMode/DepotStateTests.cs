@@ -45,6 +45,38 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.AreEqual(8, all.Count); Assert.AreEqual(16, passed);
         }
 
+        [Test] public void The_Dispatcher_Waits_For_The_Bus_To_Be_Prepared()
+        {
+            var s = Make(); s.NeedsPreparation = true; s.Add(Host, true); s.Add(Mate, false); s.SetReady(Mate, true);
+            Assert.AreEqual(StartCheck.NotPrepared, s.Check);
+            Assert.IsTrue(s.Prepare(Mate, DepotTask.Fuel), "anybody in the depot can lend a hand");
+            Assert.IsTrue(s.Prepare(Host, DepotTask.Supplies));
+            Assert.AreEqual(StartCheck.NotPrepared, s.Check, "the battery is still flat");
+            Assert.IsTrue(s.Prepare(Host, DepotTask.Battery));
+            Assert.AreEqual(StartCheck.Ok, s.Check); Assert.AreEqual(DepotTask.All, s.Prepared);
+            Assert.IsFalse(s.Prepare(Third, DepotTask.Fuel), "a stranger");
+            Assert.IsFalse(s.Prepare(Host, DepotTask.All), "one job at a time");
+            Assert.IsFalse(s.Prepare(Host, (DepotTask)8), "no such job");
+        }
+
+        [Test] public void Another_Bus_Has_To_Be_Prepared_Afresh()
+        {
+            var s = Make(); s.NeedsPreparation = true; s.Add(Host, true);
+            s.Prepare(Host, DepotTask.Fuel); s.SelectRoute(Host, 1);
+            Assert.AreEqual(DepotTask.Fuel, s.Prepared, "the line has nothing to do with the tank");
+            s.SelectBus(Host, 1);
+            Assert.AreEqual(DepotTask.None, s.Prepared);
+        }
+
+        [Test] public void Preparation_Arrives_Over_The_Wire()
+        {
+            var host = Make(); host.NeedsPreparation = true; host.Add(Host, true); host.Add(Mate, false); host.Prepare(Mate, DepotTask.Battery);
+            var client = Make(); client.NeedsPreparation = true;
+            Assert.IsTrue(client.Decode(host.Encode())); Assert.AreEqual(DepotTask.Battery, client.Prepared);
+            var bad = host.Encode(); bad[bad.Length - 1] = 8;
+            Assert.IsFalse(client.Decode(bad), "a job that does not exist"); Assert.AreEqual(DepotTask.Battery, client.Prepared);
+        }
+
         [Test] public void Only_The_Host_Chooses()
         {
             var s = Make(); s.Add(Host, true); s.Add(Mate, false);

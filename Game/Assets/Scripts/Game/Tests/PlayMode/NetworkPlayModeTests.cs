@@ -394,7 +394,13 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(id, host.View.LastKnockId);
             Assert.AreEqual(hostFalls + 1, host.Crowd.Falls, "the passenger goes down");
             Assert.Less(host.Shift.Sim.Agents[0].Mood, mood - DemoGame.BagHitUpset * 0.5f, "and is not happy about it");
-            yield return Until(() => client.View.BagKnocks == 1 && client.Crowd.Falls > clientFalls, "the client sees the same passenger go down");
+            for (float end = Time.realtimeSinceStartup + 10f; !(client.View.BagKnocks == 1 && client.Crowd.Falls > clientFalls); )
+            {
+                var c = client.Crowd.Of(id);
+                Assert.Less(Time.realtimeSinceStartup, end, "timed out: the client sees the same passenger go down (knocks " + client.View.BagKnocks + ", falls " + client.Crowd.Falls + " from " + clientFalls
+                    + ", aboard " + c?.Aboard + ", leaving " + c?.Leaving + ", walking " + c?.Walking + ", seat " + c?.Seat + ", pose " + c?.Figure.Pose + ", at " + c?.Root.localPosition + ")");
+                yield return null;
+            }
             yield return Until(() => client.Notice.Length > 0, "and says so");
             yield return new WaitForSecondsRealtime(1f);
             Assert.AreEqual(1, host.View.BagKnocks, "one throw, one hit");

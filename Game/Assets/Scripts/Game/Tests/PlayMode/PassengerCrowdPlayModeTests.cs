@@ -160,6 +160,36 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.That(one.Figure.Pose, Is.EqualTo(PassengerPose.idle_hold_rail).Or.EqualTo(PassengerPose.angry_idle));
         }
 
+        [UnityTest] public IEnumerator A_Full_Service_Brake_Makes_Them_Stumble_Not_Fall()
+        {
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 24; i++) s.Sim.Add(new PassengerAgent(900 + i, "sally", new RuleCardData { CardId = "b" + i, ArchetypeId = "sally" }));
+            Run(s, 200f, 45f); yield return null;
+            var standing = _crowd.Riders.Where(r => r.Aboard && r.Seat < 0 && !r.Walking).ToList();
+            Assert.Greater(standing.Count, 0);
+            int falls = _crowd.Falls;
+            bool stumbled = false;
+            for (int i = 0; i < 8; i++) { Run(s, 200f, 0.25f, -TerribleTransit.Sim.HandlingProfiles.City.MaxBrakeMps2); stumbled |= standing[0].Figure.Pose == PassengerPose.react_lurch; }
+            Assert.IsTrue(stumbled, "they feel it");
+            Assert.AreEqual(falls, _crowd.Falls, "the brake the bus has every day throws nobody down");
+        }
+
+        [UnityTest] public IEnumerator Standing_Passengers_Sway_With_The_Bus_And_Straighten_Again()
+        {
+            var s = new DemoShift(Stops);
+            for (int i = 0; i < 24; i++) s.Sim.Add(new PassengerAgent(900 + i, "carl", new RuleCardData { CardId = "w" + i, ArchetypeId = "carl" }));
+            Run(s, 200f, 45f); yield return null;
+            var one = _crowd.Riders.First(r => r.Aboard && r.Seat < 0 && !r.Walking);
+            Run(s, 200f, 1f, -2f);
+            var up = _bus.InverseTransformDirection(one.Root.up);
+            Assert.Greater(up.z, 0.02f, "braking tips them forward");
+            Assert.Less(Vector3.Angle(up, Vector3.up), PassengerCrowd.LeanMax + 0.5f, "a sway, not a fall");
+            _crowd.Lateral = 2f; Run(s, 200f, 1f);
+            Assert.Less(_bus.InverseTransformDirection(one.Root.up).x, -0.02f, "and out of a bend");
+            _crowd.Lateral = 0f; Run(s, 200f, 1f);
+            Assert.Less(Vector3.Angle(_bus.InverseTransformDirection(one.Root.up), Vector3.up), 0.5f, "upright again");
+        }
+
         // 3 m/s2 of braking is above the flinch level for most riders (2.5) but thick-skinned Carl keeps his balance 1.3 times better (PassengerCrowd.Rider.Brace)
         IEnumerator Brake(string who, System.Action<PassengerCrowd.Rider> check)
         {

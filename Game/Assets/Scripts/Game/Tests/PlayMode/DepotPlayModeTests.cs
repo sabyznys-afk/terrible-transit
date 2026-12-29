@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using NUnit.Framework;
 using TerribleTransit.Contracts;
+using TerribleTransit.Stations;
 using TerribleTransit.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -37,6 +38,12 @@ namespace TerribleTransit.Game.PlayModeTests
 #endif
             }
             yield return null; yield return null;
+        }
+
+        /// <summary>The three jobs on the bus, taken as done: what they take to do is tested on its own.</summary>
+        internal static void Prepare(DemoGame game)
+        {
+            foreach (var job in new[] { DepotTask.Fuel, DepotTask.Supplies, DepotTask.Battery }) Assert.IsTrue(game.Depot.State.Prepare(game.Depot.Me, job), job.ToString());
         }
 
         static void Choose(DemoGame game, string item)
@@ -77,7 +84,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Choose(game, "solo"); yield return null; yield return null;
 
             var depot = game.Depot;
-            Assert.IsTrue(game.InDepot); Assert.IsFalse(game.Menu.Open, "no menu in the yard"); Assert.AreEqual(1, depot.State.Count); Assert.IsTrue(depot.State.CanStart, "alone the ready check is trivial");
+            Assert.IsTrue(game.InDepot); Assert.IsFalse(game.Menu.Open, "no menu in the yard"); Assert.AreEqual(1, depot.State.Count); Assert.AreEqual(StartCheck.NotPrepared, depot.State.Check, "alone the ready check is trivial, the empty tank is not");
             Assert.IsFalse(game.BusVisual.gameObject.activeInHierarchy, "the shift world waits behind the depot");
             Assert.IsFalse(game.ShiftHud.Canvas.enabled, "no shift HUD in the yard");
             Assert.AreEqual(3, game.Catalog.Count);
@@ -103,7 +110,8 @@ namespace TerribleTransit.Game.PlayModeTests
             foreach (var item in depot.Screen.Items) StringAssert.DoesNotContain("*", item.Label, "every bus has its own body");
             depot.Screen.Close();
 
-            // the dispatcher starts the shift with what was chosen
+            // the dispatcher starts the shift with what was chosen, once the chosen bus is ready for the road
+            Prepare(game);
             depot.StandAt(DepotSpotKind.Dispatch); depot.Open(DepotSpotKind.Dispatch);
             depot.Screen.Move(0); Assert.IsTrue(depot.Screen.Items[0].Enabled); depot.Screen.Confirm();
             yield return null; yield return null;
@@ -131,6 +139,7 @@ namespace TerribleTransit.Game.PlayModeTests
             game.Menu.Flow.ShowFromSession(Screen.Title); yield return null;
             Choose(game, "solo"); yield return null; yield return null;
             Pick(game, DepotSpotKind.RouteBoard, 1); game.Depot.Screen.Close();
+            Prepare(game);
             Assert.IsTrue(game.Depot.StartShift()); yield return null; yield return null;
             Assert.IsFalse(game.InDepot);
             Assert.AreEqual(900f, game.Route.TotalLengthMeters, 1f); Assert.AreEqual(game.Catalog[1].Stops, game.Stops.Count);
@@ -178,8 +187,9 @@ namespace TerribleTransit.Game.PlayModeTests
             Pick(host, DepotSpotKind.RouteBoard, 2); host.Depot.Screen.Close();
             yield return Until(() => client.Depot.State.Route == 2, "the client sees the host's line");
 
-            // the host cannot start until the client says ready
-            Assert.IsFalse(host.Depot.State.CanStart); Assert.IsFalse(host.Depot.StartShift()); yield return null;
+            // the host cannot start until the client says ready, though the bus is ready for the road
+            Prepare(host);
+            Assert.AreEqual(StartCheck.NotReady, host.Depot.State.Check); Assert.IsFalse(host.Depot.StartShift()); yield return null;
             Assert.IsTrue(host.InDepot, "no start before everybody is ready");
             client.Depot.Open(DepotSpotKind.Dispatch); client.Depot.Screen.Move(-client.Depot.Screen.Focus); client.Depot.Screen.Confirm(); client.Depot.Screen.Close();
             yield return Until(() => host.Depot.State.CanStart && client.Depot.State.IsReady(cid), "the client is ready");
@@ -187,6 +197,8 @@ namespace TerribleTransit.Game.PlayModeTests
             Pick(host, DepotSpotKind.BusBay, 2); host.Depot.Screen.Close();
             yield return Until(() => !host.Depot.State.CanStart && !client.Depot.State.IsReady(cid) && client.Depot.State.Bus == 2, "a new choice must be seen again");
             client.Depot.Link.AskReady(true);
+            Assert.AreEqual(DepotTask.None, host.Depot.State.Prepared, "another bus has its own empty tank");
+            Prepare(host);
             yield return Until(() => host.Depot.State.CanStart, "ready again");
 
             Picture(host, "depot_host");
@@ -211,9 +223,74 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Until(() => host.Depot.State.Count == 2, "two in the depot");
             Assert.IsFalse(host.Depot.State.CanStart);
             client.Net.Leave();
+            Prepare(host);
             yield return Until(() => host.Depot.State.Count == 1 && host.Depot.State.CanStart, "the host can go alone");
             Assert.IsFalse(client.InDepot, "the one who left is out of the depot");
             host.Net.Leave();
+        }
+
+        /// <summary>Walks up to a job and works at it until it is done, as a player does.</summary>
+        static IEnumerator Work(DemoGame game, DepotSpotKind place, DepotState seenBy)
+        {
+            var job = DepotController.TaskOf(place);
+            game.Depot.StandAt(place); game.Depot.Open(place);
+            Assert.AreEqual(job, game.Depot.Job, "the work has begun at " + place);
+            yield return Until(() => (seenBy.Prepared & job) != 0, job + " done", DepotController.JobSeconds + 5f);
+        }
+
+        [UnityTest] public IEnumerator Solo_Prepares_The_Bus_Before_The_Dispatcher_Lets_It_Go()
+        {
+            yield return Load(1);
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            yield return Solo(game);
+            var depot = game.Depot;
+            Assert.AreEqual(StartCheck.NotPrepared, depot.State.Check);
+            Assert.IsFalse(depot.StartShift(), "an empty tank goes nowhere"); Assert.IsTrue(game.InDepot);
+
+            // walking off drops the job
+            depot.StandAt(DepotSpotKind.Fuel); depot.Open(DepotSpotKind.Fuel);
+            depot.StandAt(DepotSpotKind.Dispatch);
+            float away = Time.realtimeSinceStartup + DepotController.JobSeconds + 1f;
+            while (Time.realtimeSinceStartup < away) yield return null;
+            Assert.AreEqual(DepotTask.None, depot.State.Prepared, "nobody refuels from across the hall");
+
+            yield return Work(game, DepotSpotKind.Fuel, depot.State);
+            yield return Work(game, DepotSpotKind.Supplies, depot.State);
+            Assert.IsFalse(depot.StartShift(), "the battery is still flat");
+            yield return Work(game, DepotSpotKind.Charger, depot.State);
+            Assert.AreEqual(StartCheck.Ok, depot.State.Check);
+            Picture(game, "depot_prepared");
+            Assert.IsTrue(depot.StartShift()); yield return null; yield return null;
+
+            // nobody is beamed into a seat: the crew is at the open door, the bus waits
+            Assert.IsTrue(game.Roster.TryGet(game.Me, out var me));
+            Assert.IsTrue(game.CrewWorld.IsOutside(me), "on the pavement at x " + me.X + " z " + me.Z);
+            Assert.IsNull(game.Station);
+            yield return Until(() => game.Shift.Door.State == DoorState.Open, "the front door opens for the crew");
+            Assert.IsTrue(game.CrewBoarding); Assert.IsTrue(game.ClockHeld, "the timetable waits for the crew");
+        }
+
+        [UnityTest] public IEnumerator The_Host_Believes_A_Client_Only_Standing_At_The_Job()
+        {
+            yield return Load(2);
+            var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None);
+            var host = games[0]; var client = games[1];
+            host.Depot.Enabled = true; client.Depot.Enabled = true;
+            const int port = 47822;
+            Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna"));
+            Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben")); client.Menu.Bridge.ExpectJoin();
+            yield return Until(() => host.Depot.State.Count == 2 && client.Depot.State.Count == 2, "two in the depot");
+
+            client.Depot.StandAt(DepotSpotKind.Dispatch);
+            yield return Until(() => host.Depot.Link.Others.Count == 1, "the host hears where the client is");
+            client.Depot.Link.AskPrepare(DepotTask.Fuel);
+            float wait = Time.realtimeSinceStartup + 1f;
+            while (Time.realtimeSinceStartup < wait) yield return null;
+            Assert.AreEqual(DepotTask.None, host.Depot.State.Prepared, "asked from across the hall");
+
+            yield return Work(client, DepotSpotKind.Fuel, host.Depot.State);
+            yield return Until(() => (client.Depot.State.Prepared & DepotTask.Fuel) != 0, "the client sees it too");
+            client.Net.Leave(); host.Net.Leave();
         }
 
         static IEnumerator Solo(DemoGame game)
@@ -335,6 +412,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(DepotHall.IndoorFarPlane, game.Camera.farClipPlane, 0.01f);
             Assert.IsTrue(game.Depot.Hall.Inside);
 
+            Prepare(game);
             Assert.IsTrue(game.Depot.StartShift()); yield return null; yield return null;
             Assert.IsFalse(game.InDepot); Assert.IsFalse(game.Depot.Hall.Inside);
             if (game.Weather != null && game.Weather.Sun != null) Assert.AreEqual(sunBefore, game.Weather.Sun.enabled, "the sun is back");

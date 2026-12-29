@@ -55,11 +55,20 @@ namespace TerribleTransit.Game.EditModeTests
         {
             var b = KeyBindings.Defaults();
             Assert.AreEqual(KeyBindings.BindResult.Ok, b.TryBind(KeyBindings.Help, false, KeyCode.F1, out _));
-            Assert.AreEqual(KeyBindings.BindResult.Ok, b.TryBind(KeyBindings.StationAction, false, KeyCode.LeftControl, out _));
+            Assert.AreEqual(KeyBindings.BindResult.Ok, b.TryBind(KeyBindings.StationAction, false, KeyCode.RightControl, out _));
             Assert.AreEqual(KeyBindings.BindResult.Ok, b.TryBind(KeyBindings.Throw, true, KeyCode.None, out _));
             var back = KeyBindings.Parse(b.Serialize());
             foreach (var a in KeyBindings.Actions) { Assert.AreEqual(b.Primary(a), back.Primary(a), a); Assert.AreEqual(b.Secondary(a), back.Secondary(a), a); }
             Assert.AreEqual(b.Serialize(), back.Serialize());
+        }
+
+        // Left Ctrl became the look-back key after saved maps could already hold it for something else
+        [Test] public void A_Saved_Key_On_Left_Control_Stays_The_Players_Own()
+        {
+            var b = KeyBindings.Parse("station.action=LeftControl,None;hud.help=F1,None");
+            Assert.AreEqual(KeyCode.LeftControl, b.Primary(KeyBindings.StationAction), "the player's own binding keeps the key");
+            Assert.AreEqual(KeyCode.F1, b.Primary(KeyBindings.Help), "and the rest of the map is not thrown away");
+            Assert.AreEqual(KeyCode.None, b.Primary(KeyBindings.LookBack), "looking back is left to bind by hand");
         }
 
         [Test] public void Parse_IgnoresGarbage_AndFallsBackOnConflict()

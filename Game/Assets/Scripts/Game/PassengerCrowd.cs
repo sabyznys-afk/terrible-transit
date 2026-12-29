@@ -9,7 +9,9 @@ namespace TerribleTransit.Game
 {
     public sealed class PassengerCrowd
     {
-        public const float WalkSpeed = 1.6f, LurchMps2 = 2.5f, FallMps2 = 4.2f, SleepAfter = 6f, FallCooldown = 4f;
+        public const float WalkSpeed = 1.6f, LurchMps2 = 2.5f, FallMps2 = 5.35f, SleepAfter = 6f, FallCooldown = 4f;
+        /// <summary>How far a standing rider sways: degrees per m/s2, the most, and how fast the body follows.</summary>
+        public const float LeanPerMps2 = 1.2f, LeanMax = 8f, LeanDegreesPerSec = 25f;
         /// <summary>Seconds a rider who stood at a stop and is no longer listed (boarding, or the bus drove off) is kept before the model is dropped.</summary>
         public const float PendingGrace = 20f;
         /// <summary>Leavers set off this far apart (s), nearest the door first; an angry leaver counts as AngryHeadStart metres closer and walks faster.</summary>
@@ -34,7 +36,7 @@ namespace TerribleTransit.Game
             public PassengerGait Gait = PassengerGait.For(null);
             public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
-            public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending;
+            public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending; internal Vector2 Lean;
             // new
             internal bool Deciding, LastAngry, LeaveQueued; internal float Unseen, LeaveDelay;
             internal bool Placed, Stepping, Departing, Entering; internal float DoorSeconds; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
@@ -439,8 +441,8 @@ namespace TerribleTransit.Game
             r.LastAngry = angry;                                       // remembered for the walk out (WasAngry only follows frames that were not spent walking)
             Reconcile(r, a);
             if (Walk(r, dt)) { Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm); return; }
-            r.Root.localRotation = Quaternion.identity;
             bool seated = r.Seat >= 0;
+            Sway(r, seated || f.Pose == PassengerPose.fall || f.Pose == PassengerPose.get_up, dt);
             r.Gesture -= dt;
             if (seated)
             {
@@ -457,7 +459,7 @@ namespace TerribleTransit.Game
                 r.Cool -= dt; float hard = Mathf.Abs(lurch) / r.Brace;
                 r.Pending = hard >= LurchMps2 ? r.Pending + dt : 0f;
                 bool jolt = r.Pending >= r.Delay;
-                if (!f.Busy && jolt && hard >= FallMps2 && r.Cool <= 0f) { r.Gesture = 2.6f; r.Cool = FallCooldown; Falls++; if (Tumble(r, lurch)) Tumbles++; else f.Play(PassengerPose.fall, FallSeconds); }
+                if (!f.Busy && jolt && Mathf.Abs(lurch) / (0.5f + 0.5f * r.Brace) >= FallMps2 && r.Cool <= 0f) { r.Gesture = 2.6f; r.Cool = FallCooldown; Falls++; if (Tumble(r, lurch)) Tumbles++; else f.Play(PassengerPose.fall, FallSeconds); }
                 else if (!f.Busy && f.Pose == PassengerPose.fall) f.Play(PassengerPose.get_up, GetUpSeconds);
                 else if (!f.Busy && jolt && hard >= LurchMps2 && r.Gesture <= 0f) { f.Play(PassengerPose.react_lurch, 0.9f); r.Gesture = 2f; }
                 else if (!f.Busy && angry && !r.WasAngry) f.Play(PassengerPose.react_complain, 1.6f);
@@ -469,6 +471,14 @@ namespace TerribleTransit.Game
             if (!calm) { f.Act(IdleAction.None, 0f, 0f, 0f); return; }
             var beside = Neighbour(r);
             Pastime(r, dt, seated, beside != null, beside == null ? Window(r) : Mathf.Sign(beside.Root.localPosition.x - r.Root.localPosition.x));
+        }
+
+        // a body on its feet gives against the bus: forward when it brakes, out of a bend; braced people less
+        void Sway(Rider r, bool held, float dt)
+        {
+            var want = held ? Vector2.zero : Vector2.ClampMagnitude(new Vector2(-_viewLurch, Lateral) * (LeanPerMps2 / r.Brace), LeanMax);
+            r.Lean = held ? Vector2.zero : Vector2.MoveTowards(r.Lean, want, LeanDegreesPerSec * dt);
+            r.Root.localRotation = Quaternion.Euler(r.Lean.x, 0f, r.Lean.y);
         }
 
         static void Pastime(Rider r, float dt, bool seated, bool neighbour, float side)

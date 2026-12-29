@@ -91,7 +91,7 @@
    "legal_review": "none",
    "stage": "in demo",
    "from_tracker_table": true,
-   "notes": "",
+   "notes": "Regenerated 2026-12-29 (F12, commit 8bcae53) by the own Blender recipe (model_city.py); no third-party or AI content. Previous files: git commit 1a7f0e4.",
    "recipe": "ASSET_PIPELINE_RECIPES/city_bus_14m5"
   },
   {
@@ -133,7 +133,7 @@
    "legal_review": "none",
    "stage": "in demo",
    "from_tracker_table": true,
-   "notes": "",
+   "notes": "Regenerated 2026-12-29 (F13, commit 2fad0ce): smaller, more detailed heads from the own Blender scripts; no third-party or AI content. Previous files: git commit 1a7f0e4.",
    "recipe": "ASSET_PIPELINE_RECIPES/passengers_g01"
   },
   {
@@ -152,7 +152,7 @@
    "legal_review": "none",
    "stage": "candidate, showcase only",
    "from_tracker_table": true,
-   "notes": "",
+   "notes": "Regenerated 2026-12-29 (F13, commit 2fad0ce) by the own Blender scripts; no third-party or AI content. Previous files: git commit 1a7f0e4.",
    "recipe": "ASSET_PIPELINE_RECIPES/crew_g01"
   },
   {
@@ -191,7 +191,7 @@
    "legal_review": "none",
    "stage": "candidate",
    "from_tracker_table": true,
-   "notes": "",
+   "notes": "Regenerated 2026-12-29 (F14, cherry-picks 89c4cc8..b6ecfa3): sign lettering kept in full at distance; own scripts, no third-party or AI content. Previous files: git commit 1a7f0e4.",
    "recipe": "ASSET_PIPELINE_RECIPES/town"
   },
   {

@@ -109,6 +109,29 @@ namespace TerribleTransit.Game
         public CrewFigures Figures { get; private set; }
         /// <summary>Replaces the walking keys; for tests.</summary>
         public System.Func<CrewInput> WalkControls { get; set; }
+        /// <summary>Tests hold "look back" here; a player holds the key.</summary>
+        public System.Func<bool> LookBackControl { get; set; }
+        /// <summary>The seated driver is looking over the shoulder.</summary>
+        public bool LookingBack { get; private set; }
+        public DriverMirrors Mirrors { get; private set; }
+        /// <summary>People on the pavements and cars in the other lane. A played game has them; automated runs stay as they were.</summary>
+        public bool CityLifeOn { get => _cityLifeOn ?? !Unattended; set => _cityLifeOn = value; }
+        bool? _cityLifeOn;
+        public CityLife Life { get; private set; }
+
+        void TickCityLife()
+        {
+            if (!CityLifeOn || _city == null) { if (Life != null) DestroyImmediate(Life.gameObject); Life = null; return; }
+            if (!_city.gameObject.activeInHierarchy) return;
+            if (Life == null)
+            {
+                Life = new GameObject("CityLife").AddComponent<CityLife>();
+                Life.transform.SetParent(_city.transform, false);           // goes when the street goes
+                Life.Init(PassengerPrefabs, TownPrefabs);
+            }
+            Life.Tick(Time.deltaTime, _route, View.BusDistance);
+        }
+        public const float LookBackLean = 0.45f;
         /// <summary>Camera through your own eyes instead of the one following the bus.</summary>
         public bool FirstPerson { get; private set; }
         FirstPersonHands _hands; GearLeverView _lever;
@@ -288,6 +311,7 @@ namespace TerribleTransit.Game
         public void SpawnBus(IInputService input)
         {
             if (!_legChange) AbandonLevel();             // throwing a running level away is a failed attempt
+            _boarding = false;
             if (_world != null) DestroyImmediate(_world);
             PrepareLevel();
             UseBusBody();
@@ -541,6 +565,7 @@ namespace TerribleTransit.Game
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             if (Shift.RefusalJams > refusals) Announce("hud.door_blocked");
             bool outside = Roster != null && Roster.AnyOutside;
+            if (_boarding && !outside && Shift.Door.State == DoorState.Closed) _boarding = false;
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed || outside;
             // shut doors and somebody on the pavement: say why the bus will not move, for as long as it lasts
             if (outside && Shift.Door.State == DoorState.Closed && _noticeFor <= 0f) Announce("hud.crew_outside");
@@ -791,6 +816,20 @@ namespace TerribleTransit.Game
             if (wanted.HasValue) Link.Send(CrewCommand.Take, wanted.Value); else Link.Send(CrewCommand.Release);
         }
 
+        /// <summary>Host: a shift that starts from the depot starts on foot. Everybody stands at the open front door and boards (DR-0025).</summary>
+        public void BoardFromDepot()
+        {
+            if (Replica || Roster == null) return;
+            int n = 0;
+            foreach (var p in Roster.Players()) { TakeStationFor(p, null); Roster.PlaceOutside(p, n++); }
+            Shift.Door.Open(0f);
+            Parked = false; _boarding = true;
+        }
+        bool _boarding;
+
+        /// <summary>The crew is still getting on at the depot: the level's time limits have not begun.</summary>
+        public bool CrewBoarding => _boarding;
+
         /// <summary>Host, at the start of a network shift: seat everybody as chosen in the lobby. With no choice the host drives.</summary>
         public void AssignStations(ulong[] picks)
         {
@@ -962,7 +1001,7 @@ namespace TerribleTransit.Game
 
         /// <summary>The shift's clock stands while the sim is done boarding and the crew only waits for figures still walking through the
         /// open door: the time limits count driving and serving, not that walk (DR-0022).</summary>
-        public bool ClockHeld => Shift != null && Shift.DockedStop >= 0 && Shift.Door.State != DoorState.Closed && Shift.Pending.Count == 0 && DoorwayBusy();
+        public bool ClockHeld => _boarding || Shift != null && Shift.DockedStop >= 0 && Shift.Door.State != DoorState.Closed && Shift.Pending.Count == 0 && DoorwayBusy();
 
         KeyCode _doorKeyFor; string _doorKeyText;
         string DoorKeyName()       // the HUD asks every frame: spelt out only when the binding changed
@@ -1290,6 +1329,11 @@ namespace TerribleTransit.Game
             Audio.Tick(View, BusVisual, Me, Time.deltaTime, Menu == null || Menu.OnShiftScreen, CrewWorld.Layout.floorY);
             ShowLuggage();
             _hands?.Tick(eyes && Station == StationId.Driver);
+            bool atWheel = eyes && Station == StationId.Driver;
+            LookingBack = atWheel && (Menu == null || !Menu.Open) && (LookBackControl != null ? LookBackControl() : KeyBindings.Active.Held(KeyBindings.LookBack));
+            if (Mirrors == null) Mirrors = gameObject.AddComponent<DriverMirrors>();
+            Mirrors.Tick(Camera, BusVisual, CrewWorld.Layout.halfWidth, CrewWorld.Layout.halfLength, atWheel);
+            TickCityLife();
             ApplyLens();
             if (!OnTitle) PlaceCamera(false);
             UpdateRoamHud();
@@ -1348,6 +1392,14 @@ namespace TerribleTransit.Game
             {
                 t.position = body.Root.position + BusVisual.up * EyeHeight(Station);
                 t.rotation = BusVisual.rotation * Quaternion.Euler(_lookPitch, _lookYaw, 0f);
+                if (LookingBack)
+                {
+                    // lean into the aisle, past the seat back, and look down the bus
+                    var local = BusVisual.InverseTransformPoint(t.position);
+                    local.x = Mathf.MoveTowards(local.x, 0f, LookBackLean);
+                    t.position = BusVisual.TransformPoint(local);
+                    t.rotation = BusVisual.rotation * Quaternion.Euler(FirstPersonPitch, 180f, 0f);
+                }
                 return;
             }
             // the roof is always on: someone walking the deck in third person is followed from under the ceiling
