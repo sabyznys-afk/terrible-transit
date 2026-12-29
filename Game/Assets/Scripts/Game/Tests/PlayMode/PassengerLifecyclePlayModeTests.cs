@@ -38,7 +38,7 @@ namespace TerribleTransit.Game.PlayModeTests
         static GameObject Load(string path) { var g = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path); Assert.IsNotNull(g, path); return g; }
         Pose Spot(int stop, int place) => new Pose(new Vector3(6f, 0.15f, stop * 40f - place + _queueShift), Quaternion.identity);
         readonly ShiftView _view = new ShiftView();
-        void Show(DemoShift s, float lurch = 0f) { _view.Read(s, 0f); _view.Lurch = lurch; _crowd.Tick(Step, _view, _bus, _world, Spot); }
+        void Show(DemoShift s, float lurch = 0f) { s.DoorwayOccupied ??= () => _crowd.DoorwayOccupied; _view.Read(s, 0f); _view.Lurch = lurch; _crowd.Tick(Step, _view, _bus, _world, Spot); }
 
         /// <summary>Stop 0 with the door open until the first rider is inside.</summary>
         PassengerCrowd.Rider FirstAboard(DemoShift s)

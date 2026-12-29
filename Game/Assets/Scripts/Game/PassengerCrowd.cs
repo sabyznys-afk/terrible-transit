@@ -12,6 +12,14 @@ namespace TerribleTransit.Game
         public const float WalkSpeed = 1.6f, LurchMps2 = 2.5f, FallMps2 = 5.35f, SleepAfter = 6f, FallCooldown = 4f;
         /// <summary>How far a standing rider sways: degrees per m/s2, the most, and how fast the body follows.</summary>
         public const float LeanPerMps2 = 1.2f, LeanMax = 8f, LeanDegreesPerSec = 25f;
+        /// <summary>How fast somebody turns: on the move, and while waiting at a stop (degrees per second).</summary>
+        public const float TurnDegreesPerSec = 360f, WatchTurnDegreesPerSec = 150f;
+        /// <summary>How near the bus's front door has to be for somebody at a stop to turn to it (m); some look up a few metres later.</summary>
+        public const float NoticeBus = 35f;
+        /// <summary>Somebody who gets up further than this from their place walks back to it (m).</summary>
+        public const float BackWithin = 0.15f;
+        /// <summary>Above this speed (km/h) the bus has driven off: somebody still outside its shut door is put inside, not towed along.</summary>
+        public const float LeftBehindKph = 2f;
         /// <summary>Seconds a rider who stood at a stop and is no longer listed (boarding, or the bus drove off) is kept before the model is dropped.</summary>
         public const float PendingGrace = 20f;
         /// <summary>Leavers set off this far apart (s), nearest the door first; an angry leaver counts as AngryHeadStart metres closer and walks faster.</summary>
@@ -24,7 +32,7 @@ namespace TerribleTransit.Game
         public const int RagdollRootIdBase = 3000000;
         public int Tumbles { get; private set; }
         public int TumblingNow { get { int n = 0; foreach (var r in _riders.Values) if (r.Tumble != null && r.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll) n++; return n; } }
-        Transform _bus, _world; bool _doorOpen; float _viewLurch;
+        Transform _bus, _world; bool _doorOpen; float _viewLurch, _busKph; TerribleTransit.Stations.DoorState _door;
         public int WaitedAtDoor { get; private set; }
 
         public sealed class Rider
@@ -38,7 +46,7 @@ namespace TerribleTransit.Game
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
             public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay, Pending; internal Vector2 Lean;
             // new
-            internal bool Deciding, LastAngry, LeaveQueued; internal float Unseen, LeaveDelay;
+            internal bool Deciding, LastAngry, LeaveQueued, Down; internal float Unseen, LeaveDelay;
             internal bool Placed, Stepping, Departing, Entering; internal float DoorSeconds; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
             public bool Walking => Path.Count > 0;
             internal IdleSchedule Idle;
@@ -109,6 +117,7 @@ namespace TerribleTransit.Game
         public void Tick(float dt, ShiftView view, Transform bus, Transform world, System.Func<int, int, Pose> waitingSpot)
         {
             _viewLurch = view.Lurch; _bus = bus; _world = world; _doorOpen = view.Door == TerribleTransit.Stations.DoorState.Open;
+            _door = view.Door; _busKph = view.SpeedKph;
             var seen = _seen; seen.Clear();
             var queue = _queue; queue.Clear();
             foreach (var a in view.Passengers)
@@ -177,7 +186,7 @@ namespace TerribleTransit.Game
             }
         }
 
-        static bool UsingDoor(Rider r) => r.Aboard && r.Tumble == null && (r.Entering || r.Leaving || r.LeaveQueued);
+        static bool UsingDoor(Rider r) => r.Aboard && (r.Tumble == null || r.Tumble.Current != SkeletonRagdoll.Phase.Ragdoll) && (r.Entering || r.Leaving || r.LeaveQueued);
 
         /// <summary>Further than this from their place at the stop they are put there (first sight, or the world moved under them).</summary>
         public const float QueueSnap = 6f;
@@ -190,21 +199,37 @@ namespace TerribleTransit.Game
             float speed = WalkSpeed * r.Gait.Pace;
             if (!r.Placed || step.magnitude > QueueSnap || step.magnitude <= speed * dt)
             {
-                bool arriving = r.Placed && step.magnitude > 0.02f && step.magnitude <= QueueSnap;
-                r.Placed = true; r.Root.SetPositionAndRotation(place.position, place.rotation);
-                if (!arriving) { r.Figure.Set(PassengerPose.idle); Pastime(r, dt, false, false, Window(r)); }
+                bool appearing = !r.Placed || step.magnitude > QueueSnap;
+                bool arriving = !appearing && step.magnitude > 0.02f;
+                bool watching = SeesBus(r, place, out var toBus);
+                var turned = appearing ? place.rotation : Quaternion.RotateTowards(r.Root.rotation, toBus, WatchTurnDegreesPerSec * dt);
+                r.Placed = true; r.Root.SetPositionAndRotation(place.position, turned);
+                if (arriving) return;
+                r.Figure.Set(PassengerPose.idle);
+                if (watching) r.Figure.Act(IdleAction.None, 0f, 0f, 0f);       // whatever they were doing, they look up
+                else Pastime(r, dt, false, false, Window(r));
                 return;
             }
             r.Figure.Act(IdleAction.None, 0f, 0f, 0f);
             r.Root.localPosition += step.normalized * (speed * dt);
-            Face(r, step);
+            Face(r, step, dt);
             r.Figure.Set(PassengerPose.walk); r.Figure.Stride(speed);
         }
 
-        static void Face(Rider r, Vector3 step)
+        // the way somebody at this place turns: to the front door of a bus that has come near, else the way the place has them
+        bool SeesBus(Rider r, in Pose place, out Quaternion facing)
+        {
+            var to = _bus.TransformPoint(_seats.Door) - place.position; to.y = 0f;
+            float reach = NoticeBus - 2f * (((r.Id % 5) + 5) % 5);      // not every head at the same moment
+            bool sees = to.sqrMagnitude > 0.01f && to.sqrMagnitude <= reach * reach;
+            facing = sees ? Quaternion.LookRotation(to) : place.rotation;
+            return sees;
+        }
+
+        static void Face(Rider r, Vector3 step, float dt)
         {
             var flat = new Vector3(step.x, 0f, step.z);
-            if (flat.sqrMagnitude > 1e-6f) r.Root.localRotation = Quaternion.LookRotation(flat.normalized);
+            if (flat.sqrMagnitude > 1e-6f) r.Root.localRotation = Quaternion.RotateTowards(r.Root.localRotation, Quaternion.LookRotation(flat.normalized), TurnDegreesPerSec * dt);
         }
 
         public const float VipMarkerHeight = 2.3f;
@@ -374,6 +399,7 @@ namespace TerribleTransit.Game
             if (r.Path.Count == 0) return false;
             var f = r.Figure;
             f.Act(IdleAction.None, 0f, 0f, 0f);
+            r.Lean = Vector2.zero;
             if (r.Stepping) { StepOn(r, dt); return true; }
             if (f.Busy) return true;                                   // getting up, sitting down, falling: stay where you are until it is over
             if (f.Pose == PassengerPose.fall) { f.Play(PassengerPose.get_up, GetUpSeconds); return true; }
@@ -382,7 +408,7 @@ namespace TerribleTransit.Game
             speed *= r.Gait.Pace;
             if (Mathf.Abs(step.y) > StepHeight)
             {
-                r.Stepping = true; r.StepTime = 0f; r.StepFrom = from; Face(r, step);
+                r.Stepping = true; r.StepTime = 0f; r.StepFrom = from; Face(r, step, dt);
                 f.Play(step.y > 0f ? PassengerPose.board_step : PassengerPose.exit_step, StepSeconds);
                 return true;
             }
@@ -397,7 +423,7 @@ namespace TerribleTransit.Game
             }
             else r.Blocked = 0f;
             if (step.magnitude <= speed * dt) { r.Root.localPosition = to; r.Path.Dequeue(); }
-            else { r.Root.localPosition = from + step.normalized * (speed * dt); Face(r, step); }
+            else { r.Root.localPosition = from + step.normalized * (speed * dt); Face(r, step, dt); }
             f.Set(PassengerPose.walk); f.Stride(speed);
             return true;
         }
@@ -406,6 +432,7 @@ namespace TerribleTransit.Game
         {
             r.StepTime += dt;
             float t = Mathf.Clamp01(r.StepTime / StepSeconds);
+            Face(r, r.Path.Peek() - r.StepFrom, dt);
             r.Root.localPosition = Vector3.Lerp(r.StepFrom, r.Path.Peek(), Mathf.SmoothStep(0f, 1f, t));
             if (t >= 1f) { r.Stepping = false; r.Path.Dequeue(); }
         }
@@ -440,6 +467,10 @@ namespace TerribleTransit.Game
             bool angry = a.State == PassengerState.Agitated;
             r.LastAngry = angry;                                       // remembered for the walk out (WasAngry only follows frames that were not spent walking)
             Reconcile(r, a);
+            // down, or getting up: once that is over they go back to where they were
+            if (f.Pose == PassengerPose.fall || f.Pose == PassengerPose.get_up) r.Down = true;
+            if (r.Down && !f.Busy && f.Pose != PassengerPose.fall) { r.Down = false; BackToPlace(r); }
+            if (ShutOut(r)) { f.Act(IdleAction.None, 0f, 0f, 0f); f.Set(PassengerPose.idle); Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm); return; }
             if (Walk(r, dt)) { Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm); return; }
             bool seated = r.Seat >= 0;
             Sway(r, seated || f.Pose == PassengerPose.fall || f.Pose == PassengerPose.get_up, dt);
@@ -467,10 +498,26 @@ namespace TerribleTransit.Game
                 else f.Set(angry ? PassengerPose.angry_idle : PassengerPose.idle_hold_rail);
             }
             r.WasAngry = angry;
-            bool calm = !angry && !f.Busy && (f.Pose == PassengerPose.sit_idle || f.Pose == PassengerPose.idle_hold_rail);
+            bool calm = !angry && !f.Busy && Mathf.Abs(lurch) < LurchMps2 && (f.Pose == PassengerPose.sit_idle || f.Pose == PassengerPose.idle_hold_rail);
             if (!calm) { f.Act(IdleAction.None, 0f, 0f, 0f); return; }
             var beside = Neighbour(r);
             Pastime(r, dt, seated, beside != null, beside == null ? Window(r) : Mathf.Sign(beside.Root.localPosition.x - r.Root.localPosition.x));
+        }
+
+        // somebody still outside does not walk through a shut door: true while they wait there
+        bool ShutOut(Rider r)
+        {
+            if (!r.Entering || r.Stepping || r.Path.Count == 0) return false;
+            var at = r.Root.localPosition; var door = _seats.Door;
+            if (at.x <= door.x + 0.05f || r.Path.Peek().y < door.y - 0.05f) return false;      // in, or still on the way to the kerb
+            // up on the step already, a door that is only closing lets them by: a client's figures trail the host's by a moment
+            bool up = at.y >= door.y - 0.05f;
+            if (up ? _door != TerribleTransit.Stations.DoorState.Closed : _doorOpen) return false;
+            if (_busKph <= LeftBehindKph) return true;
+            // the bus has gone and the simulation has them aboard
+            r.Root.localPosition = Entry(r); r.Entering = false; r.Path.Clear();
+            if (!r.Deciding) AppendRoute(r, Spot(r));
+            return false;
         }
 
         // a body on its feet gives against the bus: forward when it brakes, out of a bend; braced people less
@@ -478,7 +525,24 @@ namespace TerribleTransit.Game
         {
             var want = held ? Vector2.zero : Vector2.ClampMagnitude(new Vector2(-_viewLurch, Lateral) * (LeanPerMps2 / r.Brace), LeanMax);
             r.Lean = held ? Vector2.zero : Vector2.MoveTowards(r.Lean, want, LeanDegreesPerSec * dt);
-            r.Root.localRotation = Quaternion.Euler(r.Lean.x, 0f, r.Lean.y);
+            // they come round to face the front of the bus; the lean is the bus's, whichever way they face
+            var ahead = r.Root.localRotation * Vector3.forward;
+            float yaw = Mathf.MoveTowardsAngle(Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg, 0f, TurnDegreesPerSec * dt);
+            r.Root.localRotation = Quaternion.Euler(r.Lean.x, 0f, r.Lean.y) * Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        /// <summary>
+        /// Back on their feet somewhere else (a tumbling body lands where it lands), or thrown off a way they had not finished:
+        /// into the aisle, along it, and to their seat or standing place.
+        /// </summary>
+        void BackToPlace(Rider r)
+        {
+            var off = r.Root.localPosition - Spot(r); off.y = 0f;
+            if (!r.Walking && off.sqrMagnitude <= BackWithin * BackWithin) return;
+            r.Path.Clear(); r.Stepping = false;
+            if (r.Deciding) { r.Path.Enqueue(Entry(r)); return; }       // still waiting inside the door for a place
+            r.Path.Enqueue(new Vector3(0f, _seats.Door.y, r.Root.localPosition.z));
+            AppendRoute(r, Spot(r));
         }
 
         static void Pastime(Rider r, float dt, bool seated, bool neighbour, float side)

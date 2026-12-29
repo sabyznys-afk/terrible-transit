@@ -41,7 +41,7 @@ namespace TerribleTransit.Game.PlayModeTests
 
         static Pose Spot(int stop, int place) => new Pose(new Vector3(6f, 0.15f, stop * 40f - place), Quaternion.identity);
         readonly ShiftView _view = new ShiftView();
-        void Show(DemoShift s, float lurch = 0f) { _view.Read(s, 0f); _view.Lurch = lurch; _crowd.Tick(Step, _view, _bus, _world, Spot); }
+        void Show(DemoShift s, float lurch = 0f) { s.DoorwayOccupied ??= () => _crowd.DoorwayOccupied; _view.Read(s, 0f); _view.Lurch = lurch; _crowd.Tick(Step, _view, _bus, _world, Spot); }
         void Run(DemoShift s, float at, float seconds, float lurch = 0f) { for (float t = 0; t < seconds; t += Step) { s.Tick(Step, at, 0f, null); Show(s, lurch); } }
 
         [Test] public void Every_Model_Is_A_Humanoid_With_Three_Levels_Of_Detail_Inside_The_Budget()

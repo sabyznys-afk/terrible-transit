@@ -37,7 +37,7 @@ namespace TerribleTransit.Game.PlayModeTests
         static GameObject Load(string path) { var g = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path); Assert.IsNotNull(g, path); return g; }
         static Pose Spot(int stop, int place) => new Pose(new Vector3(6f, 0.15f, stop * 40f - place), Quaternion.identity);
         readonly ShiftView _view = new ShiftView();
-        void Show(DemoShift s) { _view.Read(s, 0f); _crowd.Tick(Step, _view, _bus, _world, Spot); }
+        void Show(DemoShift s) { s.DoorwayOccupied ??= () => _crowd.DoorwayOccupied; _view.Read(s, 0f); _crowd.Tick(Step, _view, _bus, _world, Spot); }
         /// <summary>Between stops, everybody kept content (a crowded bus would otherwise lose upset riders before they are counted).</summary>
         void Run(DemoShift s, float seconds) { for (float t = 0; t < seconds; t += Step) { foreach (var a in s.Sim.Agents) s.Sim.AdjustMood(a.Id, 1f); s.Tick(Step, 200f, 0f, null); Show(s); } }
         static void AddPeople(DemoShift s, int firstId, int count) { for (int i = 0; i < count; i++) { var n = Names[(firstId + i) % Names.Length]; s.Sim.Add(new PassengerAgent(firstId + i, n, new RuleCardData { CardId = "c" + (firstId + i), ArchetypeId = n })); } }
