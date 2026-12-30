@@ -83,6 +83,8 @@ namespace TerribleTransit.Game
         public static List<ScenarioStop> Stops(RoadGraph graph, PlannedRoute route, RoamWorld world, float halfLength, float halfWidth)
         {
             var path = new Path2(route.Line);
+            // a line without a finite length would never reach its end: refuse it instead of looping
+            if (!(path.Length >= 0 && path.Length < 1e7)) throw new ArgumentException("route line has no finite length", nameof(route));
             var buses = new List<RoamBox>();
             for (double s = 0; ; s += 0.75)
             {
@@ -123,6 +125,8 @@ namespace TerribleTransit.Game
             {
                 if (line.Count < 2) return true;
                 var path = new Path2(line);
+                // a line without a finite length would never reach its end: it is not drivable
+                if (!(path.Length >= 0 && path.Length < 1e7)) return false;
                 for (double s = 0; ; s += 0.75)
                 {
                     double at = Math.Min(s, path.Length);
