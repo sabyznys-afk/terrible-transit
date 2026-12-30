@@ -275,7 +275,8 @@ namespace TerribleTransit.Game
                 if (_keys.text != keys) { _keys.text = keys; _arrowWidth = -1f; }
             }
             LayArrow(_root.rect.width);
-            float lift = Mathf.Max(154f, HudKit.StationTop + 10f);          // a plate with a second row of words stands taller
+            // above the station plate (one with a second row of words stands taller); at the bottom edge while the plate is put away
+            float lift = HudKit.StationTop > 0f ? Mathf.Max(154f, HudKit.StationTop + 10f) : 36f;
             if (_arrowBox.anchoredPosition.y != lift) { _arrowBox.anchoredPosition = new Vector2(0f, lift); UiKit.FitShadow(_arrowShadow, _arrowBox); }
             HudKit.ArrowTop = _arrowBox.gameObject.activeSelf && Canvas.enabled ? lift + _arrowBox.sizeDelta.y : 0f;
 

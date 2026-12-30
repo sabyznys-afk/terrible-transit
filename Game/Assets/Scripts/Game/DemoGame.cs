@@ -282,7 +282,7 @@ namespace TerribleTransit.Game
 
             Hud = DriverHudView.Create(_loc);
             Hud.Compact = true;      // the shift panels show the next stop
-            ShiftHud = ShiftHud.Create(_loc); ShiftHud.BackDriverHud(Hud); ShiftHud.ShowHelp(!TidyHud);
+            ShiftHud = ShiftHud.Create(_loc); ShiftHud.BackDriverHud(Hud); ShiftHud.ShowHelp(!TidyHud); ShiftHud.DeclutterDriver = TidyHud;
             Audio = GameAudio.Create(transform); Audio.Apply(Settings);
             Captions = CaptionHud.Create(key => _loc.T(key), DriverHudView.Reference); Captions.transform.SetParent(transform, false);
             Captions.Captions.Enabled = Settings.Captions;

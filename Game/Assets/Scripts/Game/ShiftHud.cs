@@ -43,6 +43,12 @@ namespace TerribleTransit.Game
         string _alertText = ""; int _alertLevel = -1; float _alertCanvas;
         // station plate
         RectTransform _stationBox; Image _plate, _plateGlyph, _sash, _ring; GameObject _ringRoot;
+        /// <summary>A driver on the move needs the road, not their own plate: it says the speed the dial already shows. Off unless set.</summary>
+        public bool DeclutterDriver;
+        /// <summary>The driver's plate is put away just now.</summary>
+        public bool StationQuiet { get; private set; }
+        /// <summary>km/h: the plate goes above the first and comes back under the second.</summary>
+        public const float QuietAboveKph = 8f, QuietUnderKph = 3f;
         Text _plateNumber, _plateName, _status, _prompt;
         readonly RectTransform[] _caps = new RectTransform[3]; readonly Text[] _capText = new Text[3];
         string _promptFull = "", _statusWords = ""; int _statusFrom = -1; float _stationWidth = -1f; bool _stationRing, _promptKeys;
@@ -332,7 +338,10 @@ namespace TerribleTransit.Game
             RenderAlerts(v);
             SyncDriverCards();
             RenderStation(v, you, doorOpen);
-            HudKit.StationTop = Top + _stationBox.sizeDelta.y;
+            StationQuiet = DeclutterDriver && you == StationId.Driver && !v.Parked && v.Door == DoorState.Closed
+                && v.SpeedKph > (StationQuiet ? QuietUnderKph : QuietAboveKph);
+            HudKit.Visible(_stationBox, !_covered && !StationQuiet); HudKit.Visible(HudKit.ShadowOf(_stationBox), !_covered && !StationQuiet);
+            HudKit.StationTop = StationQuiet ? 0f : Top + _stationBox.sizeDelta.y;
             RenderHelp(help);
             _boardString = Board ?? "";
             bool board = _boardString.Length > 0;

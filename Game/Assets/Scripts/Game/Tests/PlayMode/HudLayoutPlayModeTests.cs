@@ -74,6 +74,26 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsFalse(_game.PingHud.Canvas.transform.Find("Wheel").gameObject.activeSelf, "nobody holds the ping key");
         }
 
+        [UnityTest] public IEnumerator The_Drivers_Own_Plate_Is_Put_Away_While_Moving_And_Comes_Back()
+        {
+            yield return Start(true);
+            var hud = _game.ShiftHud; var view = _game.View;
+            hud.DeclutterDriver = true;
+            var plate = hud.Canvas.transform.Find("Station").GetComponent<RectTransform>();
+            float Shown(float kph, DoorState door = DoorState.Closed, StationId station = StationId.Driver)
+            {
+                view.SpeedKph = kph; view.Door = door;
+                hud.Render(view, _game.Me, station, null, DemoShift.Capacity, 0f, "");
+                var group = plate.GetComponent<CanvasGroup>(); return group == null ? 1f : group.alpha;
+            }
+            Assert.AreEqual(1f, Shown(0f), "standing");
+            Assert.AreEqual(0f, Shown(30f), "under way");
+            Assert.AreEqual(0f, Shown(5f), "slowing: it does not flicker back");
+            Assert.AreEqual(1f, Shown(1f), "all but stopped");
+            Assert.AreEqual(1f, Shown(30f, DoorState.Open), "an open door is worth saying");
+            Assert.AreEqual(1f, Shown(30f, station: StationId.Conductor), "other stations keep theirs");
+        }
+
         [UnityTest] public IEnumerator Solo_Player_Gets_No_Team_Layers_And_No_Overlapping_Panels()
         {
             yield return Start(true);

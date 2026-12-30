@@ -23,7 +23,7 @@ namespace TerribleTransit.Game
         /// The layout a player gets (default: on in a played game, off in automated runs): the old key help starts hidden (H shows it),
         /// one controls hint stands at a time, and the team layers (ping wheel, station plates, Needs Board) wait for a second player.
         /// </summary>
-        public bool TidyHud { get => _tidyHud; set { _tidyHud = value; if (ShiftHud != null) ShiftHud.ShowHelp(!value); } }
+        public bool TidyHud { get => _tidyHud; set { _tidyHud = value; if (ShiftHud != null) { ShiftHud.ShowHelp(!value); ShiftHud.DeclutterDriver = value; } } }
         /// <summary>The ping wheel, the plates and the board are for a crew; alone, the shift HUD already says it all.</summary>
         bool TeamHud => StationHuds && (!TidyHud || Net?.Session != null && Net.Session.PlayerCount > 1);
         readonly Dictionary<StationId, StationHudView> _stationViews = new Dictionary<StationId, StationHudView>();
