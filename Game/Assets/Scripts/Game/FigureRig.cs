@@ -24,9 +24,15 @@ namespace TerribleTransit.Game
         public bool HeadHidden;
         /// <summary>World positions the hands hold, or null to leave the arms to the animation.</summary>
         public Vector3? LeftGrip, RightGrip;
+        /// <summary>Metres each ankle is raised above where the clip has it; 0 leaves the legs alone. The driver's own body is sunk
+        /// below the eyes (<see cref="SeatedEyesDrop"/>), which put its feet through the floor.</summary>
+        public float FootLift;
 
         Transform _head, _leftUpper, _leftLower, _leftHand, _rightUpper, _rightLower, _rightHand;
-        bool _found, _kept;
+        bool _found, _kept, _lifted;
+        // thigh, shin and foot of the left leg, then of the right, as the clip wrote them and as the lift left them
+        readonly Transform[] _legs = new Transform[6];
+        readonly Quaternion[] _legWas = new Quaternion[6], _legSet = new Quaternion[6];
         Animator _animator;
         AnimatorCullingMode _culling;         // what the animator did before the arms were held
         Vector3 _leftRest, _rightRest;        // where the hands hang on their forearms before any stretch
@@ -48,6 +54,9 @@ namespace TerribleTransit.Game
             _leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand); _rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
             if (_leftHand != null) _leftRest = _leftHand.localPosition;
             if (_rightHand != null) _rightRest = _rightHand.localPosition;
+            var bones = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot,
+                                HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot };
+            for (int i = 0; i < bones.Length; i++) _legs[i] = animator.GetBoneTransform(bones[i]);
         }
 
         public void Apply()
@@ -61,6 +70,33 @@ namespace TerribleTransit.Game
             if (_rightHand != null) _rightHand.localPosition = _rightRest;
             if (LeftGrip.HasValue) Reach(_leftUpper, _leftLower, _leftHand, LeftGrip.Value);
             if (RightGrip.HasValue) Reach(_rightUpper, _rightLower, _rightHand, RightGrip.Value);
+            LiftFeet();
+        }
+
+        void LiftFeet()
+        {
+            // back to the clip's legs first: a bone the animator skipped this frame still carries the last lift
+            if (_lifted)
+                for (int i = 0; i < _legs.Length; i++)
+                    if (_legs[i] != null && _legs[i].localRotation == _legSet[i]) _legs[i].localRotation = _legWas[i];
+            _lifted = false;
+            if (FootLift <= 0f) return;
+            foreach (var bone in _legs) if (bone == null) return;
+            for (int i = 0; i < _legs.Length; i++) _legWas[i] = _legs[i].localRotation;
+            var up = transform.parent != null ? transform.parent.up : Vector3.up;
+            Raise(_legs[0], _legs[1], _legs[2], up * FootLift);
+            Raise(_legs[3], _legs[4], _legs[5], up * FootLift);
+            for (int i = 0; i < _legs.Length; i++) _legSet[i] = _legs[i].localRotation;
+            _lifted = true;
+        }
+
+        // the knee stays on the side the clip has it, and the sole keeps its angle
+        void Raise(Transform thigh, Transform shin, Transform foot, Vector3 by)
+        {
+            var sole = foot.rotation;
+            var knee = shin.position - thigh.position;
+            Solve(thigh, shin, foot, foot.position + by, knee, Vector3.Cross(foot.position - thigh.position, transform.forward).normalized, 0.05f);
+            foot.rotation = sole;
         }
 
         void LateUpdate() => Apply();

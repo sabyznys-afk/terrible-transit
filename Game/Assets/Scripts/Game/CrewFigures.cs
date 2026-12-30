@@ -75,6 +75,7 @@ namespace TerribleTransit.Game
                 b.Figure.transform.localPosition = !ownEyes ? Vector3.zero : b.Figure.transform.localRotation
                     * (wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack));
                 b.Rig.LeftGrip = wheel ? LeftGrip : null; b.Rig.RightGrip = wheel ? RightGrip : null;
+                b.Rig.FootLift = wheel && ownEyes ? FigureRig.SeatedEyesDrop : 0f;
                 if (camera != null) b.Tag.transform.rotation = camera.transform.rotation;
             }
             _gone.Clear();

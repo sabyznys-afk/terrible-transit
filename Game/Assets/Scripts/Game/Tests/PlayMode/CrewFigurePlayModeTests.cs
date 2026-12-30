@@ -121,6 +121,27 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator The_Drivers_Own_Feet_Are_No_Lower_Than_A_Team_Mate_Sees_Them()
+        {
+            bool cull = PassengerFigure.CullOffscreen; PassengerFigure.CullOffscreen = false;
+            try
+            {
+                _view.Operators[(int)StationId.Driver] = 3;
+                var ankles = new float[2, 2];
+                for (int own = 0; own < 2; own++)
+                {
+                    Walk(0f, 0f, 1, moving: false, me: 3, hideMine: own == 1);
+                    var animator = Of(3).Figure.Animator; animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    for (float until = Time.time + 0.7f; Time.time < until; ) { Walk(0f, 0f, 1, moving: false, me: 3, hideMine: own == 1); yield return null; }
+                    ankles[own, 0] = _bus.InverseTransformPoint(animator.GetBoneTransform(HumanBodyBones.LeftFoot).position).y;
+                    ankles[own, 1] = _bus.InverseTransformPoint(animator.GetBoneTransform(HumanBodyBones.RightFoot).position).y;
+                }
+                Assert.AreEqual(ankles[0, 0], ankles[1, 0], 0.03f, "left ankle");
+                Assert.AreEqual(ankles[0, 1], ankles[1, 1], 0.03f, "right ankle");
+            }
+            finally { PassengerFigure.CullOffscreen = cull; }
+        }
+
         /// <summary>Where the hand is DRAWN: the middle of the skin that hangs on the hand bone and its fingers. The pose shapes move
         /// the skin away from the skeleton, so the bone alone says nothing about what the player sees.</summary>
         static Vector3 DrawnHand(CrewFigures.Body b, HumanBodyBones which, Mesh bake)
