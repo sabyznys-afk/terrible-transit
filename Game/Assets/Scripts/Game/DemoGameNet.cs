@@ -444,7 +444,7 @@ namespace TerribleTransit.Game
         public bool RouteDiffers(in SyncStamp host)
         {
             if (!Replica || !host.OtherRoute(NetStamp())) return false;
-            Net.Fail(_loc.T("route.mismatch"));
+            Net.Fail(_loc.T("nav.mismatch"));
             return true;
         }
 

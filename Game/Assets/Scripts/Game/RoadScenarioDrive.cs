@@ -22,8 +22,12 @@ namespace TerribleTransit.Game
         public const float SideRoomM = 0.5f;
         /// <summary>Added to a layout's half length: the drawn body is a little longer than the cabin.</summary>
         public const float LengthSlackM = 0.14f;
-        /// <summary>Kept above the bus's tightest circle, and the radius a corner gets where there is room.</summary>
-        public const double RadiusSlackM = 0.2, ComfortRadiusM = 15, ComfortSlackM = 0.75;
+        /// <summary>
+        /// Kept above the bus's tightest circle, and the radius a corner gets where there is room. The comfort slack is the
+        /// steering a long bus keeps in hand to come back to the line: with 0.75 the highway coach met a building in one S-bend
+        /// on 6 of 30 routes. Only that coach is wide enough in its turn for the slack to count.
+        /// </summary>
+        public const double RadiusSlackM = 0.2, ComfortRadiusM = 15, ComfortSlackM = 2.5;
         /// <summary>How many seeds are tried before a line is refused for a bus.</summary>
         public const int SeedTries = 8;
         // half the width of the route's own street; a stop on a wider street has its shelter moved out with the kerb

@@ -106,7 +106,7 @@ namespace TerribleTransit.Game
 
         int NewRouteSeed() => FixedRouteSeed ?? (Guid.NewGuid().GetHashCode() & int.MaxValue) | 1;
 
-        string NoFit(int line) => string.Format(_loc.T("route.no_fit"), _loc.T(Lines[line].NameKey));
+        string NoFit(int line) => string.Format(_loc.T("nav.no_fit"), _loc.T(Lines[line].NameKey));
 
         /// <summary>A new shift on a line: picks the route seed. False, with <see cref="RouteRefused"/> said, when no route fits the bus.</summary>
         public bool PrepareRoute(int bus, int line)
@@ -140,7 +140,7 @@ namespace TerribleTransit.Game
                 Debug.LogWarning("No route of " + Lines[line].Id + " fits bus " + DepotCatalog.Buses[ShiftBus].Id + " from seed " + RouteSeed);
                 RouteRefused = NoFit(line);
                 // a client that cannot plan what the host planned has a different game
-                if (Net != null && Net.Session != null && !Net.Session.IsHost) Net.Fail(_loc.T("route.mismatch"));
+                if (Net != null && Net.Session != null && !Net.Session.IsHost) Net.Fail(_loc.T("nav.mismatch"));
                 return false;
             }
             Scenario = run;
