@@ -52,6 +52,7 @@ namespace TerribleTransit.Game
         {
             _services.Clear(); _serviceJobs.Clear();
             AddFuelPoints();
+            AddConditionPoints();
         }
 
         ServicePoint ServiceWith(byte code) { foreach (var p in _services) if (p.Code == code) return p; return null; }

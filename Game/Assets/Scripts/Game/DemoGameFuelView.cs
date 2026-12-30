@@ -111,6 +111,7 @@ namespace TerribleTransit.Game
                 case LedgerKind.Fuel: return "ledger.fuel";
                 case LedgerKind.Delivery: return "ledger.delivery";
                 case LedgerKind.Shop: return "ledger.shop";
+                case LedgerKind.Maintenance: return "ledger.maintenance";
                 default: return "ledger.fine";
             }
         }
@@ -152,15 +153,21 @@ namespace TerribleTransit.Game
                 bool atPump = Fuel.Point != 0 && FlatDistance(FuelPumpLocal(PumpShown), x, z) <= PanelNearMetres;
                 near = atPump || (NozzleOut && (Fuel.Holder == Me.Value || Fuel.Pumping || FlatDistance(FuelInletLocal, x, z) <= PanelNearMetres));
             }
+            string ready = !quiet && !near && !Station.HasValue ? ReadinessText() : null;
             // made on first need, in the world of this bus (gone with it)
             if (ServiceHud == null || ServiceHud.Canvas == null)
             {
-                if (prompt == null && !near) return;
+                if (prompt == null && !near && ready == null) return;
                 ServiceHud = ServiceHud.Create(_world.transform);
                 ApplyScaleToHudCanvas(ServiceHud.Canvas);
             }
             ServiceHud.ShowPrompt(prompt);
-            if (!near) { ServiceHud.HidePanel(); return; }
+            if (!near)
+            {
+                if (ready == null) ServiceHud.HidePanel();
+                else ServiceHud.ShowPanel(_loc.T("service.panel.title"), Readiness01, !Condition.Ready, ready);
+                return;
+            }
             var text = new StringBuilder();
             text.AppendFormat(_loc.T("fuel.panel.tank"), Mathf.RoundToInt(Fuel.Percent / 100f * Fuel.TankLitres), Mathf.RoundToInt(Fuel.TankLitres), Mathf.FloorToInt(Fuel.Percent)).Append('\n');
             text.AppendFormat(_loc.T("fuel.panel.visit"), Fuel.Litres.ToString("0.0"), Fuel.Cost).Append('\n');

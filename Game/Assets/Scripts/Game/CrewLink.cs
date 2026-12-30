@@ -212,6 +212,7 @@ namespace TerribleTransit.Game
         public int BoardsReceived { get; private set; }
         public int FuelStatesReceived { get; private set; }
         ushort _fuelNumber;
+        ushort _conditionNumber;
 
         static byte[] Copy(ArraySegment<byte> payload)
         {
@@ -231,6 +232,7 @@ namespace TerribleTransit.Game
                 case NetExtras.Status: if (_game.View.DecodeStatus(body)) { StatusesReceived++; _game.OnNetStatus(); } break;
                 case NetExtras.Board: if (_game.View.DecodeBoard(body)) BoardsReceived++; break;
                 case NetExtras.Fuel: if (_game.OnNetFuel(body)) FuelStatesReceived++; break;
+                case NetExtras.Condition: _game.OnNetCondition(body); break;
                 case NetExtras.Hash: if (SyncStamp.TryDecode(body, out var stamp)) CheckSync(stamp); break;
                 case NetExtras.Events: _game.OnNetNight(body); break;
                 case NetExtras.Driver: if (DriverAck.TryDecode(body, out var ack)) _game.OnNetDriverAck(ack); break;
@@ -310,6 +312,7 @@ namespace TerribleTransit.Game
             Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Status, ++_statusNumber, _game.View.EncodeStatus()));
             Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Board, ++_boardNumber, _game.View.EncodeBoard()));
             Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Fuel, ++_fuelNumber, _game.Fuel.Encode()));
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Condition, ++_conditionNumber, _game.Condition.Encode()));
             Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Events, ++_eventsNumber, _game.EncodeNight()));
             _looksTimer = LooksInterval;
         }
@@ -322,6 +325,7 @@ namespace TerribleTransit.Game
                 _statusTimer = 0f; _game.FillNetStatus();
                 _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Status, ++_statusNumber, _game.View.EncodeStatus()));
                 if (_game.Fuel.Metered) _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Fuel, ++_fuelNumber, _game.Fuel.Encode()));
+                if (_game.Condition.Active) _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Condition, ++_conditionNumber, _game.Condition.Encode()));
                 // events and the night incident: only when there is something, or it has just gone
                 var night = _game.EncodeNight();
                 if (night.Length > EmptyNight || _sentNight > EmptyNight)

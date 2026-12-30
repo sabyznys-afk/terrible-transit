@@ -92,7 +92,7 @@ namespace TerribleTransit.Game
         {
             if (Active) Exit();
             Me = me;
-            Game.LeaveFuelRun();       // the tank is written down; the next shift says for itself whether it buys fuel
+            Game.LeaveConditionRun(); Game.LeaveFuelRun();       // the tank is written down; the next shift says for itself whether it buys fuel
             State = new DepotState(DepotCatalog.Buses, Game.Lines) { NeedsPreparation = true };
             _job = DepotTask.None;
             BuildScene();

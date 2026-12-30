@@ -315,6 +315,7 @@ namespace TerribleTransit.Game
             if (!_legChange) AbandonLevel();             // throwing a running level away is a failed attempt
             _boarding = false;
             FuelBeforeRespawn();
+            ConditionBeforeRespawn();
             if (_world != null) DestroyImmediate(_world);
             PrepareLevel();
             UseBusBody();
@@ -381,6 +382,7 @@ namespace TerribleTransit.Game
             if (Replica) DrawOnly();                     // a client's own new leg: it still only draws
             if (!_legChange) ApplyResume();
             FuelAfterSpawn();
+            ConditionAfterSpawn();
         }
 
         /// <summary>The depot opens: the bus world is put away and the shift HUD is hidden until the shift starts.</summary>
@@ -582,6 +584,7 @@ namespace TerribleTransit.Game
             bool outside = Roster != null && Roster.AnyOutside;
             if (_boarding && !outside && Shift.Door.State == DoorState.Closed) _boarding = false;
             TickFuel(Time.fixedDeltaTime, speed);
+            TickCondition();
             Bus.Hold = Parked || Shift.Door.State != DoorState.Closed || outside || NozzleOut;
             // shut doors and somebody on the pavement: say why the bus will not move, for as long as it lasts
             if (outside && Shift.Door.State == DoorState.Closed && _noticeFor <= 0f) Announce("hud.crew_outside");
@@ -718,10 +721,22 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Host and offline: describe the shift as it is now.</summary>
+        // who is down on this screen goes into the view the crew receive
+        void MarkFallen()
+        {
+            if (Crowd == null) return;
+            for (int i = 0; i < View.Passengers.Count; i++)
+            {
+                var p = View.Passengers[i];
+                if (Crowd.Of(p.Id) is PassengerCrowd.Rider r && r.Down) { p.Down = true; View.Passengers[i] = p; }
+            }
+        }
+
         void FillView()
         {
             View.Read(Shift, BusDistance);
             FillRoamView();
+            MarkFallen();
             if (LevelOver) View.Finished = true;          // a failed level ends short of the terminus; clients are told it is over
             View.BusPosition = Bus.transform.position; View.BusRotation = Bus.transform.rotation;
             View.GearBox = (byte)(GearShown - GearAuto);
@@ -844,6 +859,7 @@ namespace TerribleTransit.Game
             Shift.Door.Open(0f);
             Parked = false; _boarding = true;
             FuelFromDepot();
+            ConditionFromDepot();
         }
         bool _boarding;
 
@@ -1341,7 +1357,9 @@ namespace TerribleTransit.Game
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
             if (Replica) SayBagChangesFromView();
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
+            DrawCondition();
             DrawFuel(Time.deltaTime);
+            Crowd.FollowFalls = Replica;
             Crowd.Lateral = LateralAccel; Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             GroundPeople();
             View.Tumbles = Crowd.Tumbles;

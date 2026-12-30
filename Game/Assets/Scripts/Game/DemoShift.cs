@@ -75,6 +75,9 @@ namespace TerribleTransit.Game
         public MechanicLogic Mechanic { get; } = new MechanicLogic();
         /// <summary>B06: what is broken on the bus. Its sources live in <see cref="Breakdowns"/>; the Mechanic repairs it.</summary>
         public BusDamage Damage { get; } = new BusDamage();
+        /// <summary>Pieces of litter lying in the cabin (DR-0035): each one wears riders' mood down a little.</summary>
+        public int Litter;
+        public const float LitterMoodPerSec = 0.0006f;       // PROVISIONAL: six pieces come close to a dark cabin
         /// <summary>Unmanned: Clunky Auto repairs one failure after this many seconds standing still (added up). PROVISIONAL.</summary>
         public const float AutoDamageRepairSec = StationDefaults.AutoDamageRepairSec;
         /// <summary>Mood lost per second by everyone aboard while the lights are out. PROVISIONAL.</summary>
@@ -577,6 +580,7 @@ namespace TerribleTransit.Game
             _world["bus.door_jammed"] = Door.State == DoorState.Jammed || Door.Stuck ? 1f : 0f;
             Sim.Step(dt, _world, bus);
             if (Damage.IsFailed(BusSystem.Lights)) { var dark = Sim.Agents; for (int i = 0; i < dark.Count; i++) Sim.AdjustMood(dark[i].Id, -DarkMoodPerSec * dt); }
+            if (Litter > 0) { var dirty = Sim.Agents; for (int i = 0; i < dirty.Count; i++) Sim.AdjustMood(dirty[i].Id, -LitterMoodPerSec * Litter * dt); }
             TickRoofAndSupervisor(dt, _world["bus.lurch"]);
         }
 

@@ -43,7 +43,7 @@ namespace TerribleTransit.Economy
         }
     }
 
-    public enum LedgerKind : byte { Fare = 1, Level = 2, Fuel = 3, Delivery = 4, Shop = 5, Fine = 6 }
+    public enum LedgerKind : byte { Fare = 1, Level = 2, Fuel = 3, Delivery = 4, Shop = 5, Fine = 6, Maintenance = 7 }
 
     public struct LedgerEntry
     {
@@ -87,7 +87,7 @@ namespace TerribleTransit.Economy
             {
                 var p = item.Split(':');
                 if (p.Length != 3 || p[2].Length > MostKey || result._entries.Count >= Most) return false;
-                if (!int.TryParse(p[0], NumberStyles.None, CultureInfo.InvariantCulture, out int kind) || kind < (int)LedgerKind.Fare || kind > (int)LedgerKind.Fine) return false;
+                if (!int.TryParse(p[0], NumberStyles.None, CultureInfo.InvariantCulture, out int kind) || kind < (int)LedgerKind.Fare || kind > (int)LedgerKind.Maintenance) return false;
                 if (!int.TryParse(p[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int amount) || amount < -MostAmount || amount > MostAmount) return false;
                 result._entries.Add(new LedgerEntry { Kind = (LedgerKind)kind, Amount = amount, Key = p[2] });
             }

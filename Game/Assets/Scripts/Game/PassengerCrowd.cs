@@ -1,5 +1,5 @@
 // The passenger models doing what the simulation says: queueing at the stop, stepping aboard, finding a place, reacting, leaving.
-// Presentation only: nothing here is networked, host and client run the same code on the same ShiftView.
+// Presentation only: host and client run the same code on the same ShiftView. Falls alone are the host's to decide (DR-0036).
 using System.Collections.Generic;
 using System.Linq;
 using TerribleTransit.Passengers;
@@ -50,6 +50,7 @@ namespace TerribleTransit.Game
             public RiderSupport Support { get; internal set; }
             public Vector2 Lean => Balance.Lean;
             // new
+            internal bool HostDown;
             internal bool Deciding, LastAngry, LeaveQueued, Down; internal float Unseen, LeaveDelay;
             internal bool Placed, Stepping, Departing, Entering; internal float DoorSeconds; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
             public bool Walking => Path.Count > 0;
@@ -471,6 +472,9 @@ namespace TerribleTransit.Game
             r.LastAngry = angry;                                       // remembered for the walk out (WasAngry only follows frames that were not spent walking)
             Reconcile(r, a);
             if (!r.Down) r.Cool -= dt;
+            // a client: this one went down on the host's screen just now
+            bool fell = FollowFalls && a.Down && !r.HostDown; r.HostDown = a.Down;
+            if (fell && !r.Down && r.Aboard) { Fall(r); return; }
             // down, or getting up: once that is over they go back to where they were
             if (f.Pose == PassengerPose.fall || f.Pose == PassengerPose.get_up) r.Down = true;
             if (r.Down)
@@ -486,7 +490,7 @@ namespace TerribleTransit.Game
             if (ShutOut(r)) { LetGo(r); f.Act(IdleAction.None, 0f, 0f, 0f); f.Set(PassengerPose.idle); Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm); return; }
             if (WalkingInside(r))
             {
-                if (Balance(r, dt, RiderPosture.Walking) == BalanceOutcome.Fall && r.Cool <= 0f) { Fall(r); return; }
+                if (Balance(r, dt, RiderPosture.Walking) == BalanceOutcome.Fall && !FollowFalls && r.Cool <= 0f) { Fall(r); return; }
             }
             else if (r.Walking) LetGo(r);
             if (Walk(r, dt)) { Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm); return; }
@@ -507,7 +511,7 @@ namespace TerribleTransit.Game
             else
             {
                 Look(f, angry ? PassengerFace.Angry : PassengerFace.Calm);
-                if (outcome == BalanceOutcome.Fall && Interruptible(f) && r.Cool <= 0f) { Fall(r); return; }
+                if (outcome == BalanceOutcome.Fall && !FollowFalls && Interruptible(f) && r.Cool <= 0f) { Fall(r); return; }
                 else if (!f.Busy && outcome == BalanceOutcome.Stumble && r.Gesture <= 0f) { f.Play(PassengerPose.react_lurch, 0.9f); r.Gesture = 2f; }
                 else if (!f.Busy && angry && !r.WasAngry) f.Play(PassengerPose.react_complain, 1.6f);
                 else if (!f.Busy && r.Gesture <= 0f && music == TerribleTransit.Stations.EntertainerMode.Karaoke && a.Mood > 0.75f) { f.Play(PassengerPose.react_cheer, 1.2f); r.Gesture = 5f + (a.Id % 5); }

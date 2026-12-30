@@ -11,6 +11,8 @@ namespace TerribleTransit.Game
     {
         /// <summary>The bus as it is drawn (BusMotionTracker), set every frame by the game. Null: taken from view.Lurch and Lateral.</summary>
         public BusMotion? Motion;
+        /// <summary>A client: nobody falls unless the host's view says so (DR-0036).</summary>
+        public bool FollowFalls;
         /// <summary>Poles, rails and the floor one can stand on; without it the layout of <see cref="Physics"/> is used.</summary>
         public CrewLayout Layout;
 

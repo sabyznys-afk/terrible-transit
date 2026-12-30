@@ -205,6 +205,35 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNotNull(one, "one of the last two stands: " + string.Join(",", _crowd.Riders.Where(r => r.Aboard && r.Seat < 0 && !r.Walking).Select(r => r.Id)));
             Run(s, 200f, 0.6f, -3f); check(one);
         }
+        [UnityTest] public IEnumerator A_Clients_Riders_Fall_Only_When_The_Host_Says_So()
+        {
+            _crowd.FollowFalls = true;
+            var s = new DemoShift(Stops);
+            Run(s, 0f, 1f); Run(s, 100f, 20f); Run(s, 200f, 45f); yield return null;
+            var rider = _crowd.Riders.First(r => r.Aboard && r.Seat < 0 && !r.Walking);
+            int falls = _crowd.Falls;
+            Run(s, 200f, 8f, -7f);
+            Assert.AreEqual(falls, _crowd.Falls, "the brake alone drops nobody on a client");
+            _view.Read(s, 0f); _view.Lurch = 0f;
+            for (int i = 0; i < _view.Passengers.Count; i++)
+                if (_view.Passengers[i].Id == rider.Id) { var p = _view.Passengers[i]; p.Down = true; _view.Passengers[i] = p; }
+            _crowd.Tick(Step, _view, _bus, _world, Spot);
+            Assert.AreEqual(falls + 1, _crowd.Falls);
+            _crowd.Tick(Step, _view, _bus, _world, Spot);
+            Assert.AreEqual(falls + 1, _crowd.Falls, "one fall for one fall of the host");
+        }
+
+        [Test] public void Who_Is_Down_Survives_The_Wire()
+        {
+            var host = new ShiftView(); var client = new ShiftView();
+            host.Passengers.Add(new PassengerSight { Id = 7, Stop = -1, State = PassengerState.Standing, HoldsSeat = true, Down = true, Mood = 1f });
+            host.Passengers.Add(new PassengerSight { Id = 8, Stop = -1, State = PassengerState.Agitated, Mood = 1f });
+            Assert.IsTrue(client.DecodePassengers(host.EncodePassengers()));
+            Assert.IsTrue(client.Passengers[0].Down); Assert.IsTrue(client.Passengers[0].HoldsSeat);
+            Assert.AreEqual(PassengerState.Standing, client.Passengers[0].State);
+            Assert.IsFalse(client.Passengers[1].Down); Assert.AreEqual(PassengerState.Agitated, client.Passengers[1].State);
+        }
+
         [UnityTest] public IEnumerator Thick_Skinned_Carl_Does_Not_Flinch_At_The_Same_Brake() => Brake("carl", r => Assert.AreNotEqual(PassengerPose.react_lurch, r.Figure.Pose));
 
         [UnityTest] public IEnumerator Nobody_Falls_Twice_In_A_Row_Under_A_Brake_That_Never_Lets_Up()

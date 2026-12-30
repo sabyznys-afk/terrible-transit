@@ -54,7 +54,7 @@ namespace TerribleTransit.Game
             for (int i = 0; i < count; i++)
             {
                 byte kind = r.U8(); int amount = r.I32();
-                if (kind < (byte)LedgerKind.Fare || kind > (byte)LedgerKind.Fine) return false;
+                if (kind < (byte)LedgerKind.Fare || kind > (byte)LedgerKind.Maintenance) return false;
                 lines.Add(new LedgerEntry { Kind = (LedgerKind)kind, Amount = amount });
             }
             if (!r.Ok || !r.AtEnd) return false;

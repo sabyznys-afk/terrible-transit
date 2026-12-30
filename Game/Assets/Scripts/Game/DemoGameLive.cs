@@ -295,6 +295,7 @@ namespace TerribleTransit.Game
             if (garage != null) { if (Garage.TryParse(garage.Replace(SavedBreak, '\n'), out var g)) Shop = g; else _garageUnreadable = true; }
             if (DemoAllows(DemoFeature.Upgrades)) Shift?.Equip(Shop);
             LoadFuelBooks();
+            LoadConditionBooks();
             LoadLevels();
             LoadAchievements();
             LoadProfile();
@@ -309,6 +310,7 @@ namespace TerribleTransit.Game
             if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
             if (!_levelsUnreadable && !_bestUnreadable) more[LevelBestField] = Progress.WriteBest();
             AddFuelFields(more);
+            AddConditionFields(more);
             AddAchievementFields(more);
             AddProfileFields(more);
             more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);
