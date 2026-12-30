@@ -479,11 +479,14 @@ namespace TerribleTransit.Game
             else NightAct(Me, action);
         }
 
-        void TickNightKeys(KeyBindings keys)
+        /// <summary>Every pad button is taken, so the D-pad answers an incident where it has no other job: away from the wheel and the doors.</summary>
+        bool PadAnswers => _nightShown != null && Station != StationId.Driver && Station != StationId.DoorOperator && MyNightActions().Count > 0;
+
+        void TickNightKeys(KeyBindings keys, bool pad)
         {
             if (_nightShown == null) return;
-            if (keys.Down(KeyBindings.IncidentNext)) ChooseNextNightAction();
-            if (keys.Down(KeyBindings.IncidentDo)) DoChosenNightAction();
+            if (keys.Down(KeyBindings.IncidentNext) || pad && GameKeys.Down(GameKeys.PadUp)) ChooseNextNightAction();
+            if (keys.Down(KeyBindings.IncidentDo) || pad && GameKeys.Down(GameKeys.PadDown)) DoChosenNightAction();
         }
 
         readonly StringBuilder _incidentText = new StringBuilder();
@@ -511,6 +514,8 @@ namespace TerribleTransit.Game
                     else sb.Append("\n<color=#8b93a0>  ").Append(_loc.T(ActionKey(a))).Append(" (").Append(_loc.T(WhoKey(a))).Append(")</color>");
                 }
                 sb.Append('\n').Append(KeyText.Expand(_loc.T("night.keys")));
+                // the pad's two, in the same order; their names are the same in every language
+                if (PadAnswers) sb.Append(" (D-pad Up, D-pad Down)");
             }
             var lines = Incidents;
             for (int i = 0; i < lines.Count; i++)

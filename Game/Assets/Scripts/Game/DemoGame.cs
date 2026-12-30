@@ -1213,7 +1213,8 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.StationSecond)) StationSecondAction();
                 if (PadGearShift.Down(keys, KeyBindings.NextStation, BumpersShiftGears)) GoToStation(NextStation(Station));
                 if (keys.Down(KeyBindings.StationAction)) StationAction();
-                if (keys.Down(KeyBindings.Doors)) DoorButton();
+                bool padAnswers = PadAnswers;       // the D-pad is then the incident's, not the doors' or the way back to the road
+                if (keys.Down(KeyBindings.Doors) && !(padAnswers && GameKeys.Down(GameKeys.PadUp))) DoorButton();
                 if (keys.Down(KeyBindings.Gears)) ToggleGearSelector();
                 if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
                 if (keys.Down(KeyBindings.Throw)) ThrowBag();
@@ -1221,10 +1222,10 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.Pa)) StationExtraAction(ExtraButton.Pa);
                 if (keys.Down(KeyBindings.Genre)) StationExtraAction(ExtraButton.Genre);
                 if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
-                TickNightKeys(keys);
+                TickNightKeys(keys, padAnswers);
                 if (keys.Down(KeyBindings.Help)) ShiftHud.ToggleHelp();
                 if (keys.Down(KeyBindings.Emote)) PlayEmote();
-                if (keys.Down(KeyBindings.BackToRoad)) ReturnToRoad();
+                if (keys.Down(KeyBindings.BackToRoad) && !(padAnswers && GameKeys.Down(GameKeys.PadDown))) ReturnToRoad();
                 if (keys.Down(KeyBindings.Restart) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();
             }
 

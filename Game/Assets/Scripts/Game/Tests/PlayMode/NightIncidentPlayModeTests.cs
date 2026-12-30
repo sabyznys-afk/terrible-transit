@@ -137,7 +137,8 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsTrue(game.StartNightIncident(NightKind.Aggressive, NightScenario.None, Rider));
             yield return Until(() => game.IncidentCard.Contains(game.Text("night.act.calm")), "the card lists the answers");
             Assert.AreEqual(NightAction.Calm, game.ChosenNightAction);
-            game.DoChosenNightAction();
+            StringAssert.Contains("D-pad Down", game.IncidentCard);
+            GameKeys.Press(GameKeys.PadDown); yield return null; yield return null;     // a pad player on foot answers with the D-pad
             Assert.Greater(game.NightIncident.TalkLeft, 0f);
             Assert.IsFalse(game.StartNightIncident(NightKind.Medical, NightScenario.None, Rider), "one serious thing at a time");
 

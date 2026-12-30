@@ -53,6 +53,7 @@ something to say and in a full resend. Client tag 4 (`NetExtras.IncidentAnswer`)
 - A serious incident is in the checkpoint since later on 2026-12-30 (checkpoint format 6): it goes on after a resume, and one that had ended
   is not dealt out again. Before that change the kept passenger's destination made a checkpoint taken during an incident unrestorable.
   Director events still start again after a resume.
-- No gamepad binding for choosing answers; a pad player can only talk (action button).
+- No pad button is free, so a pad chooses with D-pad up and gives the answer with D-pad down, only away from the driver's seat and the
+  door station, where the D-pad keeps its own job: a pad player there leaves the seat to answer. Not tried on a real pad.
 - Police and ambulance are boxes with a flashing light behind the bus: no crew figures, no road driving.
 - No added night lighting.
