@@ -36,7 +36,7 @@ namespace TerribleTransit.Game
             _markers != null && stop >= 0 && stop < _markers.transform.childCount && _markers.transform.GetChild(stop).gameObject.activeSelf;
 
         // the rules of the shift being built, or null for anything but a night shift
-        NightRules NightRulesNow => (IsNetClient ? _netNight : Resuming ? _resume.Night : NightChosen && Run == null) ? new NightRules() : null;
+        NightRules NightRulesNow => !OnScenario && (IsNetClient ? _netNight : Resuming ? _resume.Night : NightChosen && Run == null) ? new NightRules() : null;
 
         /// <summary>The driver (in a session, the host) calls it a night: the shift is booked once.</summary>
         public void EndNightShift()

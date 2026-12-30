@@ -27,7 +27,7 @@ namespace TerribleTransit.Recovery
     /// </summary>
     public sealed class ShiftCheckpoint
     {
-        public const int FormatVersion = 4;
+        public const int FormatVersion = 5;
         public const int MaxStops = 256, MaxPeople = 1000, MaxLuggage = 64, MaxTypes = 128;
 
         /// <summary>The shift's reward id: kept on resume, so one shift is never paid twice.</summary>
@@ -38,6 +38,9 @@ namespace TerribleTransit.Recovery
         public bool Finished;
         /// <summary>Indices of the depot's bus and line; level 0 is free mode.</summary>
         public int Bus, Route, Level, Leg;
+        /// <summary>A generated line (DR-0029): the seed its route was planned from and the route's hash; 0 and empty on other lines.</summary>
+        public int RouteSeed;
+        public string RouteHash = "";
         public float ChaosBonus;
         // the level clock and the legs already driven
         public float ElapsedSec, LegProgress01;
@@ -95,6 +98,7 @@ namespace TerribleTransit.Recovery
                     w.Write(Calls);
                     for (int i = 0; i < StopDone.Length; i++) { w.Write(EverServed[i]); w.Write(Called[i]); w.Write(ReopenIn[i]); }
                 }
+                w.Write(RouteSeed); w.Write(RouteHash ?? "");
             }
             return SaveEnvelope.Encode(FormatVersion, Sequence, nowUnixMs, stream.ToArray());
         }
@@ -144,6 +148,7 @@ namespace TerribleTransit.Recovery
                         }
                         if (c.Calls < 0) return false;
                     }
+                    c.RouteSeed = r.ReadInt32(); c.RouteHash = r.ReadString();
                     if (r.BaseStream.Position != r.BaseStream.Length) return false;
                     checkpoint = c;
                     return true;

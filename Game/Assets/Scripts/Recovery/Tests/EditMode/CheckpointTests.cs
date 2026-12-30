@@ -35,6 +35,14 @@ namespace TerribleTransit.Recovery.EditModeTests
             CollectionAssert.AreEqual(a.StopDone, b.StopDone);
         }
 
+        [Test] public void The_seed_and_hash_of_a_generated_route_survive()
+        {
+            var a = Sample(); a.RouteSeed = 123456789; a.RouteHash = "b18e041dc73877fe";
+            Assert.IsTrue(ShiftCheckpoint.TryDecode(a.Encode(1000), out var b));
+            Assert.AreEqual(123456789, b.RouteSeed);
+            Assert.AreEqual("b18e041dc73877fe", b.RouteHash);
+        }
+
         [Test] public void Stowed_cases_of_earlier_legs_and_of_this_one_survive()
         {
             var a = Sample(); a.EarlierStowed = 4; a.StowedBags.Add(1); a.StowedBags.Add(3);

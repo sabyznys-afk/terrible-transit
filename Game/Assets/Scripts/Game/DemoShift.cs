@@ -324,7 +324,7 @@ namespace TerribleTransit.Game
             if (Damage.AnyFailed && Math.Abs(speedMps) <= BusDamage.RepairMaxSpeedMps) return Mechanic.RepairSystem(Damage, FirstFailed(), speedMps);
             if (Mechanic.Heat > CoolAbove) return Mechanic.Cool(CoolAmount);
             if (Mechanic.TyreHealth < ServiceBelow) return Mechanic.ReplaceTyre(speedMps);
-            if (Mechanic.Fuel < ServiceBelow) return Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+            if (Mechanic.Fuel < ServiceBelow && !Mechanic.MeteredFuel) return Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);      // bought fuel goes in at a pump
             if (Damage.AnyFailed) return Result.Fail(ErrorCode.Denied, "bus moving");
             return Result.Fail(ErrorCode.InvalidState, "nothing to fix");
         }
@@ -370,14 +370,14 @@ namespace TerribleTransit.Game
             Mechanic.Update(dt, speedMps, Throttle01, MechanicManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
             if (MechanicManned || !Damage.AnyFailed) _damageTimer = 0f;
             else if (speedMps <= BusDamage.RepairMaxSpeedMps && (_damageTimer += dt) >= StationTuning.Active.AutoDamageRepairSec) { _damageTimer = 0f; Damage.Repair(FirstFailed(), speedMps); }
-            bool broken = Mechanic.FuseBlown || Mechanic.OutOfFuel || Mechanic.TyreFlat || (AutoCools && Mechanic.Overheating);
+            bool broken = Mechanic.FuseBlown || (Mechanic.OutOfFuel && !Mechanic.MeteredFuel) || Mechanic.TyreFlat || (AutoCools && Mechanic.Overheating);
             if (MechanicManned || !broken) { _repairTimer = 0f; return; }
             _repairTimer += dt;
             if (_repairTimer < StationTuning.Active.AutoRepairSec) return;      // nobody on board to fix it: Clunky Auto gets there eventually
             _repairTimer = 0f;
             if (Mechanic.FuseBlown) Mechanic.ReplaceFuse();
             if (Mechanic.TyreFlat) Mechanic.ReplaceTyre(speedMps);
-            if (Mechanic.OutOfFuel) Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+            if (Mechanic.OutOfFuel && !Mechanic.MeteredFuel) Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
             if (AutoCools && Mechanic.Overheating) Mechanic.Cool(CoolAmount);
         }
 
@@ -471,7 +471,7 @@ namespace TerribleTransit.Game
         /// <summary>The stop to head for from here: the nearest one still open, the last stop (it ends the shift) only when nothing else is. -1 when none is.</summary>
         public int TargetStop(Float3 from)
         {
-            if (StopSpots == null) return NextStop;
+            if (StopSpots == null || InOrder) return NextStop;
             int best = -1; float near = float.MaxValue;
             // at night riders without a stop of their own would pile up, so the terminus counts like any stop while somebody rides
             int choice = Night != null && Aboard > 0 ? _stops.Length : _stops.Length - 1;
@@ -509,7 +509,7 @@ namespace TerribleTransit.Game
             int docked = -1;
             if (speedMps < DockSpeedMps)
             {
-                if (places) docked = StopAt(bus.Position);
+                if (places) docked = InOrder ? StopInOrderAt(bus.Position, busDistanceM) : StopAt(bus.Position);
                 else for (int i = 0; i < _stops.Length; i++) if (Math.Abs(busDistanceM - _stops[i]) <= DockDistanceM) { docked = i; break; }
             }
             if (DockedStop >= 0 && docked != DockedStop)
@@ -534,6 +534,7 @@ namespace TerribleTransit.Game
                 }
             }
             _autoWasAt = AutoAtM;
+            if (places && InOrder) SkipPassed(busDistanceM);
 
             float doorEfficiency = doorManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
             bool doorway = DoorwayOccupied != null && DoorwayOccupied();

@@ -11,7 +11,12 @@ namespace TerribleTransit.Game
         public const float RoadHalfM = 3.8f, WalkWidthM = 4.5f;
         /// <summary>The cobbled gutter at the carriageway's edge and the kerbstone on the pavement's, metres.</summary>
         public const float GutterM = 0.3f, KerbStoneM = 0.2f;
-        const float KerbTopY = 0.158f, KerbChamferM = 0.025f;
+        public const float KerbTopY = 0.158f, KerbChamferM = 0.025f;
+        /// <summary>Heights of what lies on the ground, metres: the route's road and gutter, its pavement, the road that replaces
+        /// the pavement at a junction, the ground of the blocks and the strip between the pavement and them. <see cref="StreetGround"/>
+        /// answers from these.</summary>
+        public const float RoadTopY = 0.03f, PavementY = 0.15f, JunctionY = 0.02f, BlockY = -0.01f, VergeY = -0.015f;
+        public static float SideRoadY(RoadClass c) => c == RoadClass.Arterial ? 0.012f : c == RoadClass.Secondary ? 0.008f : 0.004f;
         const double CourtInsetM = 16;
 
         static int GroundColor(DistrictType type, out int surface)
@@ -189,7 +194,7 @@ namespace TerribleTransit.Game
                     int pick = (int)(CityRandom.Id(Poly.Centroid(block.Outline)) % 3);
                     color = pick == 0 ? Palette.Meadow : pick == 1 ? Palette.HillGrass : Palette.Sage;
                 }
-                Polygon(m, block.Outline, -0.01f, color, surface);
+                Polygon(m, block.Outline, BlockY, color, surface);
                 if (block.Use != BlockUse.Buildings) continue;
                 // Green courtyards behind the perimeter buildings.
                 if (block.District != DistrictType.Residential && block.District != DistrictType.Commercial && block.District != DistrictType.Waterfront) continue;
@@ -209,7 +214,7 @@ namespace TerribleTransit.Game
             foreach (var road in city.Roads)
             {
                 if (road.Class == RoadClass.Route) continue;
-                float y = road.Class == RoadClass.Arterial ? 0.012f : road.Class == RoadClass.Secondary ? 0.008f : 0.004f;
+                float y = SideRoadY(road.Class);
                 var path = new Path2(road.Points);
                 int parts = Math.Max(1, (int)Math.Ceiling(path.Length / 6.0));
                 float halfW = (float)(road.Width * 0.5);
@@ -289,32 +294,29 @@ namespace TerribleTransit.Game
                 P2 B(double off) => at + dir.Right * off;
                 void Strip(double from, double to, float y, int color, int surface) => Flat(m, A(from), B(from), B(to), A(to), y, color, surface);
 
-                Strip(-(RoadHalfM - GutterM), RoadHalfM - GutterM, 0.03f, Palette.Asphalt, Surface.Asphalt);
+                Strip(-(RoadHalfM - GutterM), RoadHalfM - GutterM, RoadTopY, Palette.Asphalt, Surface.Asphalt);
                 if (i % 4 < 2) Strip(-0.09, 0.09, 0.042f, Palette.Cream, Surface.Plastic);
                 bool overRiver = Math.Abs(at.Z - Masterplan.RiverZ(at.X)) < plan.RiverHalfWidth + 2;
                 foreach (int side in new[] { -1, 1 })
                 {
                     double inner = side * RoadHalfM, outer = side * (RoadHalfM + WalkWidthM);
                     // Pavements stop where another street joins.
-                    var mid = B((inner + outer) * 0.5);
-                    bool junction = false;
-                    for (int r = 1; r < city.Roads.Count && !junction; r++)
-                        junction = city.Roads[r].Class != RoadClass.Route && Near(city.Roads[r], mid, city.Roads[r].Width * 0.5);
+                    bool junction = Junction(city, B((inner + outer) * 0.5));
                     // Stone (family 9) lying flat at street level is drawn as cobbles: the gutter.
-                    Strip(side * (RoadHalfM - GutterM), inner, 0.03f, junction ? Palette.Asphalt : Palette.DarkStone, junction ? Surface.Asphalt : Surface.Stone);
-                    if (junction) Strip(inner, outer, 0.02f, Palette.Asphalt, Surface.Asphalt);
+                    Strip(side * (RoadHalfM - GutterM), inner, RoadTopY, junction ? Palette.Asphalt : Palette.DarkStone, junction ? Surface.Asphalt : Surface.Stone);
+                    if (junction) Strip(inner, outer, JunctionY, Palette.Asphalt, Surface.Asphalt);
                     else
                     {
                         // Kerbstone: face, a small chamfer that catches the light, its top, then the paving behind it.
                         double lip = side * (RoadHalfM + KerbChamferM), back = side * (RoadHalfM + KerbStoneM);
-                        Strip(back, outer, 0.15f, Palette.Paving, Surface.Concrete);
+                        Strip(back, outer, PavementY, Palette.Paving, Surface.Concrete);
                         Strip(lip, back, KerbTopY, Palette.Ashlar, Surface.Concrete);
-                        P3 k0 = P(A(inner), 0.03f), k1 = P(B(inner), 0.03f), k2 = P(B(inner), KerbTopY - 0.02f), k3 = P(A(inner), KerbTopY - 0.02f);
+                        P3 k0 = P(A(inner), RoadTopY), k1 = P(B(inner), RoadTopY), k2 = P(B(inner), KerbTopY - 0.02f), k3 = P(A(inner), KerbTopY - 0.02f);
                         P3 c2 = P(B(lip), KerbTopY), c3 = P(A(lip), KerbTopY);
                         if (side > 0) { m.Quad(k1, k2, k3, k0, Palette.Ashlar, Surface.Concrete); m.Quad(k2, c2, c3, k3, Palette.Ashlar, Surface.Concrete); }
                         else { m.Quad(k0, k3, k2, k1, Palette.Ashlar, Surface.Concrete); m.Quad(k3, c3, c2, k2, Palette.Ashlar, Surface.Concrete); }
                         int color = GroundColor(plan.TypeAt(B(side * 20)), out int surface);
-                        if (!overRiver) Strip(outer, side * (plan.CorridorHalfWidth + 1), -0.015f, color, surface);
+                        if (!overRiver) Strip(outer, side * (plan.CorridorHalfWidth + 1), VergeY, color, surface);
                     }
                     if (overRiver) Parapet(m, A(side * (RoadHalfM + WalkWidthM)), B(side * (RoadHalfM + WalkWidthM)));
                 }
@@ -323,6 +325,14 @@ namespace TerribleTransit.Game
         }
 
         static P3 P(P2 p, float y) => new P3((float)p.X, y, (float)p.Z);
+
+        /// <summary>Whether another street joins at this point of the route's pavement, so that road is drawn there instead.</summary>
+        internal static bool Junction(CityPlan city, P2 mid)
+        {
+            for (int r = 1; r < city.Roads.Count; r++)
+                if (city.Roads[r].Class != RoadClass.Route && Near(city.Roads[r], mid, city.Roads[r].Width * 0.5)) return true;
+            return false;
+        }
 
         static bool Near(Road road, P2 p, double within)
         {

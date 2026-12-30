@@ -22,7 +22,8 @@ namespace TerribleTransit.Recovery
                 damage.RepairAll(0f);
                 if (mechanic.FuseBlown) mechanic.ReplaceFuse();
                 mechanic.ReplaceTyre(0f);
-                mechanic.Refuel(MechanicLogic.FuelTank, 0f);
+                // a tow fills a free tank; bought fuel (DR-0033) gets only a splash, enough to move (a negative amount is refused)
+                mechanic.Refuel(mechanic.MeteredFuel ? mechanic.LowFuelAt - mechanic.Fuel : MechanicLogic.FuelTank, 0f);
                 if (mechanic.Heat > TowedHeat) mechanic.Cool(mechanic.Heat - TowedHeat);
                 door.Stuck = false;
                 door.SetRamp(false, 0f);        // a ramp left out keeps the door from ever closing

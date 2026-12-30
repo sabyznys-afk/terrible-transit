@@ -239,6 +239,12 @@ namespace TerribleTransit.Game
         public IReadOnlyList<StopSite> Sites { get; private set; }
         public IReadOnlyList<DetailSpec> Details { get; private set; }
 
+        /// <summary>The height of the drawn ground anywhere in this city, and the walkers' way along its pavements.</summary>
+        public StreetGround Ground => _ground ?? (_ground = new StreetGround(Plan));
+        public WalkLanes Lanes => _lanes ?? (_lanes = new WalkLanes(Ground.Street, WalkLanes.Obstacles(Plan, Sites, Details, _signs)));
+        StreetGround _ground;
+        WalkLanes _lanes;
+
         static string PrefabFor(Prop prop)
         {
             switch (prop.Kind)

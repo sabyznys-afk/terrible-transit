@@ -231,8 +231,10 @@ namespace TerribleTransit.Game
             if (!Replica) return;
             bool shortShift = receipt.Kind == ReceiptKind.Shift && !receipt.Passed;      // a short night: fares only
             if (receipt.Kind == ReceiptKind.Shift) _netCounted = receipt.Passed;
+            double cash = Economy.Get(Currency.Cash);
             if (receipt.Book(Economy, Company, Progress))
             {
+                NoteCash(receipt.Kind == ReceiptKind.Shift ? TerribleTransit.Economy.LedgerKind.Fare : TerribleTransit.Economy.LedgerKind.Level, cash);
                 if (!shortShift) ReportClientFacts(receipt);
                 SaveCompany();
             }
@@ -431,11 +433,22 @@ namespace TerribleTransit.Game
             return new SyncStamp
             {
                 Level = (byte)level, Leg = (byte)leg, Route = (byte)ShiftRoute, Bus = (byte)ShiftBus,
-                Content = SyncStamp.ContentOf(v, Mathf.Min(Bags.All.Count, LooseBags.MaxReplicated))
+                Content = SyncStamp.ContentOf(v, Mathf.Min(Bags.All.Count, LooseBags.MaxReplicated)),
+                Seed = OnScenario ? RouteSeed : 0, GraphHash = HashOf(Scenario?.GraphHash), RouteHash = HashOf(Scenario?.Planned.Hash)
             };
         }
 
-        /// <summary>Client: the host is resending everything. On the wrong level, leg, line or bus, the world is rebuilt first.</summary>
+        static ulong HashOf(string hex) => hex == null ? 0UL : ulong.Parse(hex, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>Client: the host drives another route than this game built from the same seed. An error, not something to resync.</summary>
+        public bool RouteDiffers(in SyncStamp host)
+        {
+            if (!Replica || !host.OtherRoute(NetStamp())) return false;
+            Net.Fail(_loc.T("route.mismatch"));
+            return true;
+        }
+
+        /// <summary>Client: the host is resending everything. On the wrong level, leg, line, bus or seed, the world is rebuilt first.</summary>
         public void OnNetResync(in SyncStamp host)
         {
             if (!Replica) return;
@@ -444,6 +457,7 @@ namespace TerribleTransit.Game
             if (host.SameRoad(mine)) return;
             _netLevel = host.Level; _netLeg = host.Leg; _netLegKnown = true; _netDistance = 0f;
             _legChange = true;                     // the same shift, not a new attempt
+            if (host.Seed != 0) RouteSeed = host.Seed;
             ApplySelection(host.Bus, host.Route);
             SpawnBus(LocalInput);
             _legChange = false;
@@ -493,6 +507,7 @@ namespace TerribleTransit.Game
             {
                 var follower = new BusRouteFollower(_route, _profile.Type, _profile.Id) { AssistLevel = LaneAssist };
                 var controller = new DrivingController(follower, _profile);
+                follower.Sequential = OnScenario;
                 if (ack.Bus.Free) { EnsureRoamWorld(); follower.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, RoamHalfWidthM); }
                 _predictor = new DriverPredictor(controller, _profile, SpeedLimitMps); _predictorFor = Bus;
                 _predictor.Sent(_inputSent, _sentThrottle, _sentBrake, _sentSteer);

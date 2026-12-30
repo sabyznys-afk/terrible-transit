@@ -151,7 +151,10 @@ namespace TerribleTransit.Game
                     int next = v.NextStop;
                     if (next < 0) { m.Hide(p + ".primary"); m.Hide(p + ".secondary"); break; }
                     m.Show(p + ".primary", Mathf.Max(0, Mathf.RoundToInt(v.NextStopDistance)));
-                    m.Show(p + ".secondary", (next + 1) + "/" + Shift.StopCount);
+                    // on a generated line a corner that is near takes the place of the stop count, and leaving the route warns
+                    bool corner = Guide != null && (Guide.Against || Guide.Next != null && Guide.Metres <= StationTurnM);
+                    m.Show(p + ".secondary", corner ? TurnWords() : (next + 1) + "/" + Shift.StopCount);
+                    if (Guide != null && Guide.Off) m.Show(p + ".warn"); else m.Hide(p + ".warn");
                     break;
                 }
                 case StationId.Conductor:

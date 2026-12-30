@@ -163,29 +163,40 @@ namespace TerribleTransit.Game
             }
         }
 
-        /// <summary>Two-bone reach: bend the elbow to the right distance, then swing the whole arm onto the target.</summary>
+        /// <summary>The arm: the palm on the grip, the elbow hanging down.</summary>
         static void Reach(Transform upper, Transform lower, Transform hand, Vector3 grip)
         {
             if (upper == null || lower == null || hand == null) return;
-            Vector3 a = upper.position, b = lower.position, c = hand.position;
-            var target = grip - (grip - a).normalized * Palm;
-            float ab = Vector3.Distance(a, b), bc = Vector3.Distance(b, c);
-            if (ab < 1e-4f || bc < 1e-4f) return;
-            float at = Mathf.Clamp(Vector3.Distance(a, target), Mathf.Abs(ab - bc) + 1e-3f, ab + bc - 1e-3f);
-            float want = Mathf.Acos(Mathf.Clamp((ab * ab + bc * bc - at * at) / (2f * ab * bc), -1f, 1f)) * Mathf.Rad2Deg;
-            var axis = Vector3.Cross(a - b, c - b);
-            if (axis.sqrMagnitude < 1e-8f) axis = upper.right;
-            lower.rotation = Quaternion.AngleAxis(want - Vector3.Angle(a - b, c - b), axis.normalized) * lower.rotation;
-            upper.rotation = Quaternion.FromToRotation(hand.position - a, target - a) * upper.rotation;
-            // swing the elbow round the shoulder-hand line until it hangs down
-            var line = (target - a).normalized;
-            var elbow = Vector3.ProjectOnPlane(lower.position - a, line);
-            var down = Vector3.ProjectOnPlane(-Vector3.up, line);
-            if (elbow.sqrMagnitude > 1e-6f && down.sqrMagnitude > 1e-6f)
-                upper.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(elbow, down, line), line) * upper.rotation;
+            var target = grip - (grip - upper.position).normalized * Palm;
+            if (!Solve(upper, lower, hand, target, -Vector3.up, upper.right)) return;
             // toy arms are short: a little short of the rim, the forearm stretches the rest of the way (the animator restores it next frame)
             var rest = target - hand.position;
             if (rest.magnitude < MaxStretch) hand.position = target;
+        }
+
+        /// <summary>
+        /// Two-bone reach, for an arm or a leg: bend the middle joint to the right distance, swing the whole limb onto the target,
+        /// then turn it about the line from root to end until the middle joint points along <paramref name="pole"/> (world).
+        /// <paramref name="flatAxis"/> is the axis to bend about when the limb is straight and has no plane of its own: bent by less
+        /// than <paramref name="minSine"/> (the sine of the angle at the middle joint) it counts as straight.
+        /// </summary>
+        public static bool Solve(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole, Vector3 flatAxis, float minSine = 0f)
+        {
+            Vector3 a = upper.position, b = lower.position, c = end.position;
+            float ab = Vector3.Distance(a, b), bc = Vector3.Distance(b, c);
+            if (ab < 1e-4f || bc < 1e-4f) return false;
+            float at = Mathf.Clamp(Vector3.Distance(a, target), Mathf.Abs(ab - bc) + 1e-3f, ab + bc - 1e-3f);
+            float want = Mathf.Acos(Mathf.Clamp((ab * ab + bc * bc - at * at) / (2f * ab * bc), -1f, 1f)) * Mathf.Rad2Deg;
+            var axis = Vector3.Cross(a - b, c - b);
+            if (axis.sqrMagnitude < Mathf.Max(1e-8f, minSine * minSine * ab * ab * bc * bc)) axis = flatAxis;
+            lower.rotation = Quaternion.AngleAxis(want - Vector3.Angle(a - b, c - b), axis.normalized) * lower.rotation;
+            upper.rotation = Quaternion.FromToRotation(end.position - a, target - a) * upper.rotation;
+            var line = (target - a).normalized;
+            var joint = Vector3.ProjectOnPlane(lower.position - a, line);
+            var toward = Vector3.ProjectOnPlane(pole, line);
+            if (joint.sqrMagnitude > 1e-6f && toward.sqrMagnitude > 1e-6f)
+                upper.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(joint, toward, line), line) * upper.rotation;
+            return true;
         }
     }
 }

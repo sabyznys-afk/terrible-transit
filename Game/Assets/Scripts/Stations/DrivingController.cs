@@ -55,6 +55,9 @@ namespace TerribleTransit.Stations
         public const float CoastDecelMps2 = 2.5f;
         /// <summary>A bus nobody is in command of is brought to a stand with this: gentle enough to keep riders on their feet.</summary>
         public const float HoldBrakeMps2 = 2f;
+        /// <summary>Slowdown when the player only lifts off the throttle. The brake pedal asks for its share of the profile's brake, up to
+        /// all of it: an emergency stop is something one does, not something that happens on lifting off (DR-0032).</summary>
+        public const float LiftOffMps2 = 2f;
 
         public DrivingController(BusRouteFollower bus, HandlingProfile profile)
         {
@@ -123,7 +126,11 @@ namespace TerribleTransit.Stations
                 : backing ? (inp.Brake > 0f || !(Power > 0f) ? 0f : Num.Clamp01(inp.Throttle))
                 : box || inp.Throttle > 0f ? 0f : Num.Clamp01(inp.Brake);
             float auto = Degraded ? Math.Max(0f, Bus.SpeedKph / 3.6f - HoldBrakeMps2 * dt) : Math.Min(o.TargetSpeedMps, AutoCapMps);
-            Bus.TargetSpeedMps = (PlayerSteering ? (backing ? 0f : o.TargetSpeedMps) : auto) * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = reverse; Bus.Step(dt);
+            float target = (PlayerSteering ? (backing ? 0f : o.TargetSpeedMps) : auto) * Num.Clamp01(Power);
+            // only forwards, and not with no drive at all: a broken-down bus stands as before
+            if (PlayerSteering && !backing && Power > 0f && Bus.SignedSpeedMps > 0.01f)
+                target = Math.Max(target, Bus.SignedSpeedMps - Math.Max(LiftOffMps2, Num.Clamp01(inp.Brake) * Bus.MaxBrakeMps2) * dt);
+            Bus.TargetSpeedMps = target; Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = reverse; Bus.Step(dt);
         }
     }
 }

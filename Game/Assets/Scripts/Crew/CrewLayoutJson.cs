@@ -23,6 +23,9 @@ namespace TerribleTransit.Crew
                 stations = Map(root, "stations", o => new CrewLayout.Station { id = Str(o, "id"), x = Num(o, "x"), y = Num(o, "y"), z = Num(o, "z"), eye = o.TryGetValue("eye", out var e) && e is double ed ? (float)ed : 0f }),
                 seats = Map(root, "seats", o => new CrewLayout.Spot { x = Num(o, "x"), z = Num(o, "z") })
             };
+            l.ceilingY = Optional(root, "ceilingY"); l.doorHeight = Optional(root, "doorHeight"); l.seatHeight = Optional(root, "seatHeight");
+            if (root.ContainsKey("poles")) l.poles = Map(root, "poles", o => new CrewLayout.Pole { x = Num(o, "x"), z = Num(o, "z"), y0 = Num(o, "y0"), y1 = Num(o, "y1"), r = Num(o, "r") });
+            if (root.ContainsKey("rails")) l.rails = Map(root, "rails", o => new CrewLayout.Rail { x = Num(o, "x"), y = Num(o, "y"), z0 = Num(o, "z0"), z1 = Num(o, "z1"), r = Num(o, "r") });
             var h = Obj(Get(root, "hatch")); l.hatch = new CrewLayout.Hatch { x = Num(h, "x"), z = Num(h, "z"), size = Num(h, "size") };
             var w = Obj(Get(root, "roofWalk")); l.roofWalk = new CrewLayout.Walk { x0 = Num(w, "x0"), x1 = Num(w, "x1"), z0 = Num(w, "z0"), z1 = Num(w, "z1") };
             var k = Obj(Get(root, "roofWork")); l.roofWork = new CrewLayout.Work { x = Num(k, "x"), z = Num(k, "z") };
@@ -40,6 +43,7 @@ namespace TerribleTransit.Crew
 
         static object Get(Dictionary<string, object> o, string key) => o.TryGetValue(key, out var v) ? v : throw new FormatException("layout: missing " + key);
         static Dictionary<string, object> Obj(object v) => v as Dictionary<string, object> ?? throw new FormatException("layout: object expected");
+        static float Optional(Dictionary<string, object> o, string key) => o.ContainsKey(key) ? Num(o, key) : 0f;
         static float Num(Dictionary<string, object> o, string key) => Get(o, key) is double d ? (float)d : throw new FormatException("layout: number expected for " + key);
         static string Str(Dictionary<string, object> o, string key) => Get(o, key) as string ?? throw new FormatException("layout: text expected for " + key);
 

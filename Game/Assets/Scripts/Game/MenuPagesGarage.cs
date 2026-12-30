@@ -559,8 +559,8 @@ namespace TerribleTransit.Game
                 Tint(_disc, colour); Tint(_track.GetComponent<Image>(), colour);
                 _bullet.text = (at + 1).ToString();
                 _name.text = T(route.NameKey);
-                _note.text = T(route.NoteKey);
-                _info.text = string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM));
+                _note.text = T(route.NoteKey) + (Game.RouteRefused.Length > 0 ? "\n" + Game.RouteRefused : "");
+                _info.text = string.Format(T(route.InfoKey), route.Stops, Mathf.RoundToInt(route.LengthM));
 
                 float length = _mapWidth;
                 int halts = Halts(route), every = Mathf.Max(1, route.StopEvery), served = 0;

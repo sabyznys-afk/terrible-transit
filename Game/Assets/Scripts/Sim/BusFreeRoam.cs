@@ -38,8 +38,17 @@ namespace TerribleTransit.Sim
         public int Returns { get; private set; }
         public int AutoReturns { get; private set; }
 
+        /// <summary>A scenario line: the nearest point is looked for only around where the bus last was on the line, so a line that
+        /// crosses itself or runs beside itself cannot jump ahead and skip stops (DR-0029). Set before <see cref="EnableFreeRoam"/>.</summary>
+        public bool Sequential { get; set; }
+        /// <summary>Sequential only: how far along the line the bus may rejoin it after leaving (the game gives the stop after the next one).</summary>
+        public float RejoinLimitM { get; set; } = float.MaxValue;
+        /// <summary>Sequential only: the window around the last matched point, how near and how far driven a rejoin further on must be.</summary>
+        public const float MatchBackM = 40f, MatchAheadM = 60f, RejoinBackM = 200f, RejoinM = 4f, RejoinDriveM = 20f;
+
         float[] _sx, _sz, _sh, _sd;                  // the line sampled: x, z, heading, distance
-        int _near;
+        int _near, _rejoin = -1;
+        float _rejoinFrom;
         float _v, _x, _z, _brakeHeld, _offWait, _wedged, _anchorX, _anchorZ;
 
         RoamBox BoxAt(float x, float z, float heading) => new RoamBox(x, z, BoxHalfWidth, BoxHalfLength, heading);
@@ -89,11 +98,54 @@ namespace TerribleTransit.Sim
         // the nearest point of the line: near the last one while the bus is by the road, anywhere once it has left it
         void Project(bool whole)
         {
+            if (Sequential) { MatchInOrder(out int anchor, out int nearest); Settle(anchor, nearest); return; }
             int best = _near; float d = Squared(best);
             for (int i = Math.Max(0, _near - 20); i <= Math.Min(_sx.Length - 1, _near + 20); i++) { float e = Squared(i); if (e < d) { d = e; best = i; } }
             if (whole || d > OnRoadM * OnRoadM)
                 for (int i = 0; i < _sx.Length; i++) { float e = Squared(i); if (e < d - 1f) { d = e; best = i; } }
             _near = best;
+            Settle(best, best);
+        }
+
+        // how much of the bus's heading lies along the line at a sample
+        float Along(int i) => (float)Math.Cos(_heading - _sh[i]);
+
+        int Samples(float metres) => (int)Math.Ceiling(metres / Math.Max(0.1f, _sd[_sd.Length - 1] / (_sd.Length - 1)));
+
+        // where on the line the bus is (anchor), and the nearest sample of the stretch around it (nearest)
+        void MatchInOrder(out int anchor, out int nearest)
+        {
+            int lo = Math.Max(0, _near - Samples(MatchBackM)), hi = Math.Min(_sx.Length - 1, _near + Samples(MatchAheadM));
+            int best = -1; float d = float.MaxValue, any = float.MaxValue; nearest = _near;
+            for (int i = lo; i <= hi; i++)
+            {
+                float e = Squared(i);
+                if (e < any) { any = e; nearest = i; }
+                if (e < d && Along(i) > 0.3f) { d = e; best = i; }
+            }
+            if (best >= 0 && d <= OnRoadM * OnRoadM) { _near = best; _rejoin = -1; anchor = best; return; }
+            // left the line: it is joined again further on only by driving along it for a stretch, and never past the limit
+            int from = Math.Max(0, _near - Samples(RejoinBackM)), join = -1;
+            float close = RejoinM * RejoinM;
+            for (int i = from; i < _sx.Length && _sd[i] <= Math.Max(RejoinLimitM, _sd[hi]); i++)
+            {
+                if (i >= lo && i <= hi) continue;
+                float e = Squared(i);
+                if (e <= close && Along(i) > 0.8f) { close = e; join = i; }
+            }
+            if (join >= 0)
+            {
+                if (_rejoin < 0 || Math.Abs(join - _rejoin) > Samples(6f)) _rejoinFrom = OdometerM;
+                _rejoin = join;
+                if (OdometerM - _rejoinFrom >= RejoinDriveM) { _near = join; _rejoin = -1; nearest = join; }
+            }
+            else _rejoin = -1;
+            anchor = _near;
+        }
+
+        // the progress comes from the anchor, the distance off the line from the nearest sample
+        void Settle(int best, int nearest)
+        {
             // between the samples
             float tx = (float)Math.Sin(_sh[best]), tz = (float)Math.Cos(_sh[best]);
             float along = Math.Min(1f, Math.Max(-1f, (_x - _sx[best]) * tx + (_z - _sz[best]) * tz));
@@ -101,6 +153,7 @@ namespace TerribleTransit.Sim
             float ax = _x - (_sx[best] + tx * along), az = _z - (_sz[best] + tz * along);
             OffRoadM = (float)Math.Sqrt(ax * ax + az * az);
             _e = ax * tz - az * tx;                                   // right positive
+            if (nearest != best) OffRoadM = (float)Math.Sqrt(Squared(nearest));
             ChunkAt(RouteDistanceM, out int chunk, out float t);
             RouteChunk = chunk; RouteT = t;
             _distInChunk = t * _route.GetChunk(chunk).Value.LengthMeters;
@@ -134,6 +187,15 @@ namespace TerribleTransit.Sim
             _brakeHeld = 0f; _offWait = 0f; _wedged = 0f; _anchorX = x; _anchorZ = z;
             _near = Math.Min(_sd.Length - 1, Math.Max(0, (int)Math.Round(distance / _sd[_sd.Length - 1] * (_sd.Length - 1))));
             Project(false);
+        }
+
+        /// <summary>Sequential only: take the match to this distance along the line (a resumed shift).</summary>
+        public void Anchor(float distance)
+        {
+            if (!FreeRoaming) return;
+            float total = _sd[_sd.Length - 1];
+            _near = total > 0f ? Math.Min(_sd.Length - 1, Math.Max(0, (int)Math.Round(Math.Max(0f, Math.Min(total, distance)) / total * (_sd.Length - 1)))) : 0;
+            _rejoin = -1;
         }
 
         /// <summary>Put the bus on the nearest point of the route, facing along it, standing still.</summary>

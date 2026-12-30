@@ -23,11 +23,16 @@ namespace TerribleTransit.Game
         const float MapSize = 190f, SmallMapSize = 150f, LeastMapSize = 84f, MapBottom = 180f;        // bottom left, above the speed card
         const float CardEdge = 12f, CardHead = 42f, ArrowMax = 340f, ArrowMin = 260f;
 
+        const float TurnHeight = 44f;
+
         public Canvas Canvas { get; private set; }
         ILocalization _loc;
         RectTransform _root, _box, _shadow, _band, _map, _bus, _arrow, _arrowBox, _arrowShadow;
         RawImage _picture;
-        Text _distance, _keys, _title;
+        Text _distance, _keys, _title, _turn;
+        Color32[] _linePixels;
+        int _wayBack;
+        Vector3? _toward;
         readonly List<Image> _dots = new List<Image>(), _faces = new List<Image>();
         Texture2D _city, _withLine;
         float _x0, _z0, _size = -1f, _bottom = -1f, _head, _arrowWidth = -1f;
@@ -70,7 +75,9 @@ namespace TerribleTransit.Game
             float keys = _keys.gameObject.activeSelf && _keys.text.Length > 0 ? Mathf.Max(40f, HudKit.Height(_keys, width - 12f) + 2f) : 40f;
             _keys.rectTransform.sizeDelta = new Vector2(width - 12f, keys);
             _distance.rectTransform.sizeDelta = new Vector2(width - 68f, 40f);
-            _arrowBox.sizeDelta = new Vector2(width, _keys.gameObject.activeSelf ? 52f + keys + 4f : 52f);
+            _turn.rectTransform.sizeDelta = new Vector2(width - 16f, TurnHeight);
+            float turn = _turn.gameObject.activeSelf ? TurnHeight : 0f;
+            _arrowBox.sizeDelta = new Vector2(width, (_keys.gameObject.activeSelf ? 52f + keys + 4f : 52f) + turn);
             UiKit.FitShadow(_arrowShadow, _arrowBox);
         }
 
@@ -78,6 +85,31 @@ namespace TerribleTransit.Game
         public bool Lowered { get; set; }
 
         public void Show(bool on) { if (Canvas != null && Canvas.enabled != on) Canvas.enabled = on; }
+
+        /// <summary>The navigator's words: a warning, the next corner, and a point to steer for instead of the next stop.</summary>
+        public void Say(string warning, string turn, Vector3? toward)
+        {
+            _toward = toward;
+            string words = warning == null ? turn ?? "" : turn == null ? warning : warning + "\n" + turn;
+            if (_turn.text == words && _turn.gameObject.activeSelf == words.Length > 0) return;
+            _turn.text = words;
+            _turn.gameObject.SetActive(words.Length > 0);
+            _arrowWidth = -1f;
+        }
+
+        /// <summary>The words shown above the distance.</summary>
+        public string Said => _turn.gameObject.activeSelf ? _turn.text : "";
+
+        /// <summary>The way back to the route, drawn over it; null takes it away. Redrawn only when the version changes.</summary>
+        public void ShowWayBack(IReadOnlyList<P2> line, int version)
+        {
+            if (version == _wayBack || _linePixels == null) return;
+            _wayBack = version;
+            var px = (Color32[])_linePixels.Clone(); int w = _city.width, h = _city.height;
+            if (line != null)
+                for (int i = 0; i + 1 < line.Count; i++) Line(px, w, h, (float)line[i].X, (float)line[i].Z, (float)line[i + 1].X, (float)line[i + 1].Z, 2, new Color32(226, 132, 24, 255));
+            _withLine.SetPixels32(px); _withLine.Apply(false);
+        }
 
         void Build()
         {
@@ -102,6 +134,8 @@ namespace TerribleTransit.Game
             _arrow = Mark(disc.rectTransform, "Needle", 30f, UiStyle.Tok(UiPalette.Ink), _triangle);
             _distance = Label(_arrowBox, "Distance", new Vector2(0f, 1f), new Vector2(58f, -6f), new Vector2(ArrowMax - 68f, 40f), UiFace.Sign, 26, UiPalette.Cream, TextAnchor.MiddleLeft);
             _keys = Label(_arrowBox, "Keys", new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(ArrowMax - 12f, 40f), UiFace.Regular, 14, UiPalette.Muted, TextAnchor.MiddleCenter);
+            _turn = Label(_arrowBox, "Turn", new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(ArrowMax - 16f, TurnHeight), UiFace.Sign, 18, UiPalette.Amber, TextAnchor.MiddleCenter);
+            _turn.gameObject.SetActive(false);
         }
 
         static RectTransform Mark(RectTransform parent, string name, float size, Color color, Sprite sprite)
@@ -188,6 +222,7 @@ namespace TerribleTransit.Game
             for (int i = 0; i + 1 < line.Count; i++) Line(px, w, h, (float)line[i].X, (float)line[i].Z, (float)line[i + 1].X, (float)line[i + 1].Z, 2, accent);
             _withLine.SetPixels32(px); _withLine.Apply(false);
             _picture.texture = _withLine;
+            _linePixels = px; _wayBack = 0;
         }
 
         void Dot(Color32[] px, int w, int h, float x, float z, int r, Color32 c)
@@ -228,7 +263,8 @@ namespace TerribleTransit.Game
             UiKit.FitShadow(_shadow, _box);
         }
 
-        public void Render(DemoShift shift, ShiftView view, Transform bus, Camera camera)
+        /// <summary>Draws from the stops' places and what the host sends, so a client shows the same.</summary>
+        public void Render(IReadOnlyList<Float3> spots, ShiftView view, Transform bus, Camera camera)
         {
             Place();
             float size = _size;
@@ -249,7 +285,8 @@ namespace TerribleTransit.Game
             _bus.localRotation = Quaternion.Euler(0f, 0f, -bus.eulerAngles.y);
 
             float scale = size / ViewM;
-            while (_dots.Count < shift.StopCount)
+            int count = spots.Count;
+            while (_dots.Count < count)
             {
                 var stop = Mark(_map, "Stop", 11f, Color.white, UiStyle.Disc());
                 _dots.Add(stop.GetComponent<Image>()); _faces.Add(Mark(stop, "face", 5f, Color.white, UiStyle.Disc()).GetComponent<Image>());
@@ -258,12 +295,12 @@ namespace TerribleTransit.Game
             for (int i = 0; i < _dots.Count; i++)
             {
                 var dot = _dots[i];
-                bool used = i < shift.StopCount && shift.StopSpots != null;
+                bool used = i < count;
                 dot.gameObject.SetActive(used);
                 if (!used) continue;
-                var p = shift.StopSpots[i];
+                var p = spots[i];
                 var off = new Vector2(p.X - at.x, p.Z - at.z) * scale;
-                bool target = i == view.NextStop, served = shift.Served(i);
+                bool target = i == view.NextStop, served = i < view.ServedStops.Length && view.ServedStops[i];
                 if (target) off = new Vector2(Mathf.Clamp(off.x, -size * 0.5f + 10f, size * 0.5f - 10f), Mathf.Clamp(off.y, -size * 0.5f + 10f, size * 0.5f - 10f));
                 dot.rectTransform.anchoredPosition = off;
                 // size and ring tell them apart, not the colour alone: the next stop is large, a served one a small plain dot
@@ -275,11 +312,11 @@ namespace TerribleTransit.Game
             }
 
             int next = view.NextStop;
-            bool has = next >= 0 && next < shift.StopCount && shift.StopSpots != null;
+            bool has = next >= 0 && next < count;
             if (_arrowBox.gameObject.activeSelf != has) { _arrowBox.gameObject.SetActive(has); _arrowShadow.gameObject.SetActive(has); }
             if (!has) return;
-            var spot = shift.StopSpots[next];
-            var to = new Vector3(spot.X - at.x, 0f, spot.Z - at.z);
+            var spot = spots[next];
+            var to = _toward.HasValue ? new Vector3(_toward.Value.x - at.x, 0f, _toward.Value.z - at.z) : new Vector3(spot.X - at.x, 0f, spot.Z - at.z);
             var ahead = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
             _arrow.localRotation = Quaternion.Euler(0f, 0f, -Vector3.SignedAngle(ahead, to, Vector3.up));
             string words = _loc.T("hud.free.next");

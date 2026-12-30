@@ -49,11 +49,10 @@ namespace TerribleTransit.Game.EditModeTests
         {
             var s = Make(); s.NeedsPreparation = true; s.Add(Host, true); s.Add(Mate, false); s.SetReady(Mate, true);
             Assert.AreEqual(StartCheck.NotPrepared, s.Check);
-            Assert.IsTrue(s.Prepare(Mate, DepotTask.Fuel), "anybody in the depot can lend a hand");
-            Assert.IsTrue(s.Prepare(Host, DepotTask.Supplies));
+            Assert.IsTrue(s.Prepare(Mate, DepotTask.Supplies), "anybody in the depot can lend a hand");
             Assert.AreEqual(StartCheck.NotPrepared, s.Check, "the battery is still flat");
             Assert.IsTrue(s.Prepare(Host, DepotTask.Battery));
-            Assert.AreEqual(StartCheck.Ok, s.Check); Assert.AreEqual(DepotTask.All, s.Prepared);
+            Assert.AreEqual(StartCheck.Ok, s.Check, "fuel is not one of the hall's jobs (DR-0033)"); Assert.AreEqual(DepotState.Required, s.Prepared);
             Assert.IsFalse(s.Prepare(Third, DepotTask.Fuel), "a stranger");
             Assert.IsFalse(s.Prepare(Host, DepotTask.All), "one job at a time");
             Assert.IsFalse(s.Prepare(Host, (DepotTask)8), "no such job");

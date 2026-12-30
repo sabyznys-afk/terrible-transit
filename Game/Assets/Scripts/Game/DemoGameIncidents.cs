@@ -71,6 +71,10 @@ namespace TerribleTransit.Game
             if (hazard > 0f)
             {
                 Shift.FillIncidentCandidates(_incidentCandidates);
+                // whoever is in serious trouble has no small one on top
+                if (NightIncident != null)
+                    for (int i = _incidentCandidates.Count - 1; i >= 0; i--)
+                        if (_incidentCandidates[i].Id == NightIncident.PassengerId) _incidentCandidates.RemoveAt(i);
                 if (IncidentBoard.Plan(dt, hazard, _incidentCandidates) is Incident started)
                     Notify(string.Format(_loc.T("incident.started"), _loc.T(IncidentNameKey(started.Kind))));
             }
@@ -91,6 +95,8 @@ namespace TerribleTransit.Game
             for (int i = 0; i < open.Count; i++)
                 _incidentLines.Add(new IncidentLine(IncidentNameKey(open[i].Kind), IncidentActionKey(open[i].Kind),
                     IncidentBoard.SecondsLeft(open[i]), IncidentRules.For(open[i].Kind).Best, open[i].Overdue));
+
+            StepNight(dt);      // DR-0034: the rare serious one has its own state machine
         }
 
         void Answer(in IncidentNews news)
@@ -100,6 +106,12 @@ namespace TerribleTransit.Game
             if (settled) { IncidentsSettled++; _lastSettled = news.Kind; }
             Shift.ApplyIncident(news);
             Notify(string.Format(_loc.T(settled ? "incident.settled" : "incident.ignored"), _loc.T(IncidentNameKey(news.Kind))));
+            if (news.Fine <= 0) return;
+            // host only, once: the news of an ignored incident is raised once
+            int fine = (int)Math.Min(Economy.Get(Currency.Cash), news.Fine);
+            if (fine <= 0 || !Economy.TrySpend(Currency.Cash, fine, "incident:fine").IsOk) return;
+            SaveCompany();
+            Notify(string.Format(_loc.T("incident.fined"), _loc.T(IncidentNameKey(news.Kind)), fine));
         }
 
         IncidentKind _lastSettled;
@@ -166,6 +178,8 @@ namespace TerribleTransit.Game
         /// <summary>The action button next to somebody in trouble: go on dealing with them while in reach. False: nobody is.</summary>
         bool AttendIncident(PlayerId player)
         {
+            // DR-0034: beside the person in serious trouble the same button talks to them
+            if (NightIncident != null && NightAct(player, NightAction.Calm).IsOk) return true;
             if (IncidentBoard == null || IncidentBoard.Open.Count == 0) return false;
             int? who = null; float nearest = IncidentReach;
             foreach (var i in IncidentBoard.Open)

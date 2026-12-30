@@ -52,6 +52,10 @@ namespace TerribleTransit.Game
         HudTicket _ticket; string _summaryTitle = "", _summary = ""; float _summaryCanvas; int _mood, _moodShown = int.MinValue, _line; bool _covered;
         // the plate behind the driver HUD's speed instrument (that view lives in the Stations assembly)
         DriverHudView _driverHud; RectTransform _speedCard;
+        // fuel (DR-0033): the dash gauge above the speed card and a warning among the alerts, set by the game
+        RectTransform _fuelCard, _fuelFill; Image _fuelFillImage; Text _fuelText;
+        public float FuelFill = -1f; public bool FuelLow; public string FuelLine = "", FuelWarning = "";
+        public string FuelGaugeText => _fuelCard != null && _fuelCard.gameObject.activeSelf ? _fuelText.text : "";
 
         public string RouteText => _route;
         public string CrowdText => _crowd;
@@ -86,6 +90,8 @@ namespace TerribleTransit.Game
         public readonly List<string> EventLines = new List<string>();
         /// <summary>Company lines under the end-of-shift tally (wallet, rank); empty hides them.</summary>
         public string Extra = "";
+        /// <summary>DR-0034: the night's incident report, under everything else on the results ticket.</summary>
+        public string Report = "";
         public static readonly string[] SystemKeys = { "engine", "tyres", "brakes", "door", "lights" };
         /// <summary>The roof operator stands where the straps are.</summary>
         public bool AtRack;
@@ -269,6 +275,12 @@ namespace TerribleTransit.Game
             var root = (RectTransform)Canvas.transform;
             _speedCard = HudKit.Card(root, "SpeedCard", UiKit.BottomLeft, DriverHudView.InstrumentRect.position, DriverHudView.InstrumentRect.size);
             var shadow = HudKit.ShadowOf(_speedCard); _speedCard.SetAsFirstSibling(); shadow.SetAsFirstSibling();
+            var at = DriverHudView.InstrumentRect;
+            _fuelCard = HudKit.Card(root, "FuelCard", UiKit.BottomLeft, new Vector2(at.x, at.yMax + 8f), new Vector2(at.width, 44f));
+            _fuelText = Words(_fuelCard, 12f, -3f, at.width - 24f, 22f, UiFace.Bold, 16, UiPalette.Cream);
+            var track = UiKit.Box(_fuelCard, "track", UiKit.TopLeft, new Vector2(12f, -28f), new Vector2(at.width - 24f, 9f), UiPalette.InkSunken, 4);
+            _fuelFill = UiKit.Box(track, "fill", UiKit.Left, Vector2.zero, new Vector2(at.width - 24f, 9f), UiPalette.Teal, 4);
+            _fuelFillImage = _fuelFill.GetComponent<Image>();
         }
 
         void SyncDriverCards()
@@ -276,6 +288,12 @@ namespace TerribleTransit.Game
             if (_driverHud == null) return;
             bool driving = _driverHud.gameObject.activeSelf;       // only while driving
             HudKit.Active(_speedCard, driving); HudKit.Active(HudKit.ShadowOf(_speedCard), driving);
+            bool fuel = driving && FuelFill >= 0f;
+            HudKit.Active(_fuelCard, fuel); HudKit.Active(HudKit.ShadowOf(_fuelCard), fuel);
+            if (!fuel) return;
+            HudKit.Set(_fuelText, FuelLine);
+            _fuelFill.sizeDelta = new Vector2((DriverHudView.InstrumentRect.width - 24f) * FuelFill, 9f);
+            _fuelFillImage.color = UiKit.Tok(FuelLow ? UiPalette.Amber : UiPalette.Teal);
         }
 
         /// <summary>After a language change; everything else is rewritten by the next Render.</summary>
@@ -406,6 +424,7 @@ namespace TerribleTransit.Game
             if (v.Complaints > 0) alerts.Add(F("game.complaints", v.Complaints));
             if (v.Unstrapped > 0) { alerts.Add(F("hud.loose", v.Unstrapped)); danger = Mathf.Max(danger, 1); }
             for (int i = 0; i < SystemKeys.Length; i++) if ((v.Broken & (1 << i)) != 0) { alerts.Add(_loc.T("game.break." + SystemKeys[i])); danger = 2; }
+            if (FuelWarning.Length > 0) { alerts.Add(FuelWarning); danger = Mathf.Max(danger, FuelLow ? 2 : 1); }
             if (LevelAlert.Length > 0) { alerts.Add(LevelAlert); danger = 2; }
             alerts.AddRange(EventLines);
             if (Notice.Length > 0) alerts.Add(Notice);
@@ -454,13 +473,13 @@ namespace TerribleTransit.Game
         {
             if (!_helpPanel.activeSelf) return;
             float canvasHeight = CanvasHeight, width = Mathf.Clamp((CanvasWidth - StationWidth) / 2f - 48f, 260f, HelpMax);
-            float key = canvasHeight * 10000f + width + Mathf.Max(HudKit.RightColumnBottom, NeedsBoardView.ShownBottom) * 0.001f;
+            float key = canvasHeight * 10000f + width + Mathf.Max(HudKit.RightColumnBottom, NeedsBoardView.ShownBottom, IncidentHud.ShownBottom) * 0.001f;
             if (help == _helpWords && key == _helpCanvas) return;
             _helpWords = help; _helpCanvas = key;
             HudKit.Set(_helpTitle, _loc.T("menu.settings.controls"));
             _help.text = help;
             _help.rectTransform.sizeDelta = new Vector2(width - 24f, 100f);
-            float under = Mathf.Max(HudKit.RightColumnBottom, NeedsBoardView.ShownBottom);
+            float under = Mathf.Max(HudKit.RightColumnBottom, NeedsBoardView.ShownBottom, IncidentHud.ShownBottom);
             float above = Mathf.Max(264f, under + 8f);          // the crew list, or the card under it
             float height = Mathf.Min(HudKit.Height(_help, width - 24f) + 48f, Mathf.Clamp(canvasHeight - Top - above, 150f, 264f));
             _helpRect.sizeDelta = new Vector2(width, height);
@@ -478,6 +497,7 @@ namespace TerribleTransit.Game
             string title = judged ? LevelTitle : _loc.T(SummaryTitleKey(Networked, Client));
             string body = judged ? LevelResult : string.Join("\n", F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
                 F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)) + (Extra.Length > 0 ? "\n" + Extra : "");
+            if (Report.Length > 0) body += "\n" + Report;
             float canvas = CanvasHeight;
             if (title == _summaryTitle && body == _summary && canvas == _summaryCanvas && _mood == _moodShown) return;
             _summaryTitle = title; _summary = body; _summaryCanvas = canvas; _moodShown = _mood;

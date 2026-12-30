@@ -71,6 +71,7 @@ namespace TerribleTransit.Game
                 c.ElapsedSec = Run.ElapsedSec; c.PriorAngry = Run.PriorAngry; c.PriorMissed = Run.PriorMissed;
                 c.LegProgress01 = Mathf.Clamp01(Run.Progress01 * Run.Rules.Legs.Count - Run.Leg);
             }
+            c.RouteSeed = OnScenario ? RouteSeed : 0; c.RouteHash = Scenario?.Planned.Hash ?? "";
             Shift.Capture(c);
             c.EarlierStowed = _earlierStowed;
             c.EarlierVips = _earlierVips;
@@ -104,6 +105,7 @@ namespace TerribleTransit.Game
         {
             _resume = c; _netLevel = 0; SelectedContract = null; NightShift = c.Night;
             SelectedLevel = Mathf.Clamp(c.Level, 0, TerribleTransit.Levels.LevelTable.Count);
+            if (c.RouteSeed != 0) RouteSeed = c.RouteSeed;
             ApplySelection(c.Bus, c.Route);
         }
 
@@ -118,6 +120,7 @@ namespace TerribleTransit.Game
             SelectedLevel = Mathf.Clamp(_resume.Level, 0, TerribleTransit.Levels.LevelTable.Count);
             p.Stage = _resume.Night ? NightStage : SelectedLevel; p.RouteIndex = _resume.Route;
             p.Bus = DepotCatalog.Buses[Mathf.Clamp(_resume.Bus, 0, DepotCatalog.Buses.Count - 1)].Type;
+            if (_resume.RouteSeed != 0) p.ShiftSeed = _resume.RouteSeed;
             return true;
         }
 
@@ -140,7 +143,8 @@ namespace TerribleTransit.Game
             if (!Resuming) return;
             var c = _resume; _resume = null; _resumeAlone = false;
             _mirror.Clear(); _hostLost = false;
-            if (!Shift.Restore(c)) { Announce("hud.resume_failed"); return; }
+            // the stops of a generated line only fit the very route they were served on
+            if ((Scenario?.Planned.Hash ?? "") != c.RouteHash || !Shift.Restore(c)) { Announce("hud.resume_failed"); return; }
             _shiftId = c.ShiftId;                             // the reward is booked once, under the shift's own id
             _earlierVips = c.EarlierVips; _earlierStowed = c.EarlierStowed; Bags.Restow(c.StowedBags);
             TrackVips(c.EarlierVips);                         // a former client never counted the legs already driven

@@ -67,6 +67,9 @@ Desktop.ini
 Reports/unity_*.log
 Reports/editmode.xml
 Reports/playmode.xml
+Reports/*mode.filtered.xml
+Reports/run_all*.json
+Reports/run_all_logs/
 Reports/studio_audit_*.json
 Reports/studio_audit_*.md
 *.log

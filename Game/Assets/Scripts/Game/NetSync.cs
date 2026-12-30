@@ -12,15 +12,21 @@ namespace TerribleTransit.Game
     {
         public byte Level, Leg, Route, Bus;
         public uint Content;
+        /// <summary>A generated line (DR-0029): the route seed and the hashes of the road graph and the route; all 0 on other lines.</summary>
+        public int Seed;
+        public ulong GraphHash, RouteHash;
 
-        public bool SameRoad(in SyncStamp o) => Level == o.Level && Leg == o.Leg && Route == o.Route && Bus == o.Bus;
+        public bool SameRoad(in SyncStamp o) => Level == o.Level && Leg == o.Leg && Route == o.Route && Bus == o.Bus && Seed == o.Seed;
 
-        public byte[] Encode() { var w = new ByteWriter(); w.U8(Level); w.U8(Leg); w.U8(Route); w.U8(Bus); w.I32(unchecked((int)Content)); return w.ToArray(); }
+        /// <summary>The same road asked for, but another one built: the two games differ.</summary>
+        public bool OtherRoute(in SyncStamp o) => SameRoad(o) && (GraphHash != o.GraphHash || RouteHash != o.RouteHash);
+
+        public byte[] Encode() { var w = new ByteWriter(); w.U8(Level); w.U8(Leg); w.U8(Route); w.U8(Bus); w.I32(unchecked((int)Content)); w.I32(Seed); w.U64(GraphHash); w.U64(RouteHash); return w.ToArray(); }
 
         public static bool TryDecode(byte[] data, out SyncStamp stamp)
         {
             var r = new ByteReader(data);
-            stamp = new SyncStamp { Level = r.U8(), Leg = r.U8(), Route = r.U8(), Bus = r.U8(), Content = unchecked((uint)r.I32()) };
+            stamp = new SyncStamp { Level = r.U8(), Leg = r.U8(), Route = r.U8(), Bus = r.U8(), Content = unchecked((uint)r.I32()), Seed = r.I32(), GraphHash = r.U64(), RouteHash = r.U64() };
             return r.Ok && r.AtEnd && stamp.Level <= LevelTable.Count;
         }
 

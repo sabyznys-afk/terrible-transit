@@ -27,6 +27,8 @@ namespace TerribleTransit.Game
 
         float _hold;
         bool _staysSeated;
+        /// <summary>Shown sitting whatever they are doing: a wheelchair.</summary>
+        public bool Sitting => _staysSeated;
         /// <summary>A rider in a wheelchair: the pose still says what they are doing, but the body is shown sitting (falling and getting up stay as they are).</summary>
         public void StaySeated()
         {
@@ -209,11 +211,38 @@ namespace TerribleTransit.Game
         };
         Transform[] _bones; Quaternion[] _clip, _shown; bool _corrected;
 
+        // ---- balance (RiderBalance): set by the crowd every frame
+        /// <summary>Where the hand that holds on goes (world: a pole or a rail), or null.</summary>
+        [System.NonSerialized] public Vector3? HoldGrip;
+        /// <summary>Lean of the upper body and head on top of the clip (a world rotation), for somebody in a seat.</summary>
+        [System.NonSerialized] public Quaternion UpperLean = Quaternion.identity;
+        /// <summary>How far the arm has gone to the pole or rail, 0..1.</summary>
+        public float Reached => _reach;
+        const float ReachEase = 0.25f;
+        float _reach; Vector3 _gripLocal; Transform _handL, _handR, _stretched; Vector3 _handLRest, _handRRest;
+
+        void HoldOn()
+        {
+            if (HoldGrip.HasValue) _gripLocal = transform.InverseTransformPoint(HoldGrip.Value);
+            _reach = Mathf.MoveTowards(_reach, HoldGrip.HasValue ? 1f : 0f, Time.deltaTime / ReachEase);
+            if (_reach <= 0f) return;
+            bool right = HandsFull || _gripLocal.x >= -0.05f;       // what somebody carries is in the left hand
+            var upper = _bones[(int)(right ? Bone.ArmR : Bone.ArmL)]; var lower = _bones[(int)(right ? Bone.ForeR : Bone.ForeL)]; var hand = right ? _handR : _handL;
+            if (upper == null || lower == null || hand == null) return;
+            var target = Vector3.Lerp(hand.position, transform.TransformPoint(_gripLocal), _reach);
+            if (!FigureRig.Solve(upper, lower, hand, target, -transform.up, upper.right)) return;
+            // toy arms are short: a little short of the grip, the forearm stretches the rest of the way
+            if ((target - hand.position).magnitude < FigureRig.MaxStretch) { hand.position = target; _stretched = hand; }
+        }
+
         void FindBones()
         {
             _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
             _bones = new Transform[Human.Length]; _clip = new Quaternion[Human.Length]; _shown = new Quaternion[Human.Length];
             for (int i = 0; i < Human.Length; i++) _bones[i] = Animator.GetBoneTransform(Human[i]);
+            _handL = Animator.GetBoneTransform(HumanBodyBones.LeftHand); _handR = Animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (_handL != null) _handLRest = _handL.localPosition;
+            if (_handR != null) _handRRest = _handR.localPosition;
         }
 
         /// <summary>Back to what the clip wrote: a bone the animator skipped this frame still carries last frame's correction.</summary>
@@ -221,6 +250,7 @@ namespace TerribleTransit.Game
         {
             if (!_corrected) return;
             _corrected = false;
+            if (_stretched != null) { _stretched.localPosition = _stretched == _handL ? _handLRest : _handRRest; _stretched = null; }
             for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null && _bones[i].localRotation == _shown[i]) _bones[i].localRotation = _clip[i];
         }
 
@@ -242,7 +272,15 @@ namespace TerribleTransit.Game
                 Turn(Bone.ArmL, -Gait.ArmsOut * weight, transform.forward);
                 Turn(Bone.ArmR, Gait.ArmsOut * weight, transform.forward);
                 Gesture();
+                var spine = _bones[(int)Bone.Spine]; var head = _bones[(int)Bone.Head];
+                if (UpperLean != Quaternion.identity)
+                {
+                    if (spine != null) spine.rotation = UpperLean * spine.rotation;
+                    if (head != null) head.rotation = Quaternion.Slerp(Quaternion.identity, UpperLean, 0.5f) * head.rotation;      // the head goes further than the back
+                }
+                HoldOn();
             }
+            else _reach = 0f;
             for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _shown[i] = _bones[i].localRotation;
             _corrected = true;
         }

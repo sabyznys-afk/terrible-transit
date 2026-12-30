@@ -17,7 +17,11 @@ namespace TerribleTransit.Game
     {
         public enum Phase { Animated, Ragdoll, Blending }
 
-        public const float MinSeconds = 0.9f, MaxSeconds = 2.4f, SettledSpeed = 0.5f, BlendSeconds = 0.45f;
+        public const float MinSeconds = 0.9f, SettledSpeed = 0.5f, BlendSeconds = 0.45f;
+        /// <summary>Longest a figure stays down (s), and after a hard fall when nobody helps (assumed).</summary>
+        public const float MaxSeconds = 6f, HardSeconds = 10f;
+        /// <summary>The blend into the get-up moves the body to where it stands at no more than about this (m/s), taking at most MaxBlendSeconds.</summary>
+        public const float BlendSpeed = 1.2f, MaxBlendSeconds = 1.5f;
 
         sealed class Part
         {
@@ -48,6 +52,8 @@ namespace TerribleTransit.Game
         /// <summary>Seconds in the current phase.</summary>
         public float Elapsed { get; private set; }
         public int BodyCount => _parts.Count;
+        /// <summary>How long this figure's blend into the get-up takes.</summary>
+        public float BlendFor { get; private set; } = BlendSeconds;
         /// <summary>True when the bones cannot be found (not a humanoid): nothing happens, the caller keeps its animated fall.</summary>
         public bool Usable => _animator != null && _animator.isHuman && _animator.avatar != null && _animator.avatar.isValid;
         public Transform Pelvis => _animator != null ? _animator.GetBoneTransform(HumanBodyBones.Hips) : null;
@@ -61,10 +67,13 @@ namespace TerribleTransit.Game
 
         /// <summary>Stop animating and let the bones fall. <paramref name="world"/> is where the figure lives while it tumbles (not a child of the moving bus).
         /// <paramref name="velocity"/> is what the bus was doing (m/s) and the passenger inherits; <paramref name="impulse"/> is the extra shove (N*s).</summary>
-        public bool Knock(Transform world, Vector3 velocity, Vector3 impulse)
+        public bool Knock(Transform world, Vector3 velocity, Vector3 impulse) => IsFinite(velocity) && Knock(world, _ => velocity, impulse);
+
+        /// <summary>The same with a starting velocity for each body part: <paramref name="velocityAt"/> is asked for the velocity at the part's centre of mass.</summary>
+        public bool Knock(Transform world, System.Func<Vector3, Vector3> velocityAt, Vector3 impulse)
         {
             if (Current != Phase.Animated || !Usable) return false;
-            if (!IsFinite(velocity) || !IsFinite(impulse)) return false;
+            if (velocityAt == null || !IsFinite(impulse)) return false;
             _home = transform.parent; _homeY = transform.localPosition.y;
             _parts.Clear();
             foreach (var s in Spec)
@@ -83,7 +92,11 @@ namespace TerribleTransit.Game
             for (int i = 0; i < _skins.Length; i++) { _skinOffscreen[i] = _skins[i].updateWhenOffscreen; _skins[i].updateWhenOffscreen = true; }
             BuildBodies();
             float total = 0f; foreach (var p in _parts) total += p.Mass;
-            foreach (var p in _parts) { p.Body.linearVelocity = velocity; p.Body.AddForce(impulse * (p.Mass / total), ForceMode.Impulse); }
+            foreach (var p in _parts)
+            {
+                var velocity = velocityAt(p.Body.worldCenterOfMass);
+                p.Body.linearVelocity = IsFinite(velocity) ? velocity : Vector3.zero; p.Body.AddForce(impulse * (p.Mass / total), ForceMode.Impulse);
+            }
             Current = Phase.Ragdoll; Elapsed = 0f; return true;
         }
 
@@ -133,7 +146,13 @@ namespace TerribleTransit.Game
             if (Current != Phase.Ragdoll) return false;
             if (Elapsed >= MaxSeconds) return true;
             if (Elapsed < MinSeconds) return false;
-            foreach (var p in _parts) if (p.Body != null && (p.Body.linearVelocity - floorVelocity).sqrMagnitude > SettledSpeed * SettledSpeed) return false;
+            return Settled(_ => floorVelocity);
+        }
+
+        /// <summary>Every body part lies still against the floor under it (the bus's velocity at that point).</summary>
+        public bool Settled(System.Func<Vector3, Vector3> floorVelocityAt)
+        {
+            foreach (var p in _parts) if (p.Body != null && (p.Body.linearVelocity - floorVelocityAt(p.Body.worldCenterOfMass)).sqrMagnitude > SettledSpeed * SettledSpeed) return false;
             return true;
         }
 
@@ -141,15 +160,25 @@ namespace TerribleTransit.Game
         public void Recover(Transform bus, float halfWidth, float halfLength, System.Action<Animator> playGetUp)
         {
             if (Current != Phase.Ragdoll) return;
+            var parent = bus != null ? bus : _home != null ? _home : transform;
+            var pelvis = parent.InverseTransformPoint(_parts[0].Bone.position);
+            Recover(bus, new Vector3(Mathf.Clamp(pelvis.x, -halfWidth + 0.3f, halfWidth - 0.3f), _homeY, Mathf.Clamp(pelvis.z, -halfLength + 0.5f, halfLength - 0.5f)), playGetUp);
+        }
+
+        /// <summary>The same, standing up at <paramref name="spot"/> (bus-local, the feet): the bones start where they lie and are carried there
+        /// over the blend into the get-up.</summary>
+        public void Recover(Transform bus, Vector3 spot, System.Action<Animator> playGetUp)
+        {
+            if (Current != Phase.Ragdoll) return;
             var wp = new Vector3[_parts.Count]; var wr = new Quaternion[_parts.Count];
             for (int i = 0; i < _parts.Count; i++) { wp[i] = _parts[i].Bone.position; wr[i] = _parts[i].Bone.rotation; }
             if (bus == null) bus = _home;
             if (bus == null) bus = transform;                                  // nothing to stand in: stay where the pelvis lies
-            var pelvisLocal = bus.InverseTransformPoint(_parts[0].Bone.position);
+            var away = bus.InverseTransformPoint(_parts[0].Bone.position) - spot; away.y = 0f;
+            BlendFor = Mathf.Clamp(away.magnitude / BlendSpeed, BlendSeconds, MaxBlendSeconds);
             TearDown();
             transform.SetParent(bus != null ? bus : _home, false);
-            float x = Mathf.Clamp(pelvisLocal.x, -halfWidth + 0.3f, halfWidth - 0.3f), z = Mathf.Clamp(pelvisLocal.z, -halfLength + 0.5f, halfLength - 0.5f);
-            transform.localPosition = new Vector3(x, _homeY, z); transform.localRotation = Quaternion.identity;
+            transform.localPosition = spot; transform.localRotation = Quaternion.identity;
             for (int i = 0; i < _parts.Count; i++) { _parts[i].Bone.SetPositionAndRotation(wp[i], wr[i]); }
             // where the bones lay, in the new parent space: the start of the blend (the root moved, so the rotation is read after putting the bones back)
             foreach (var p in _parts) { p.Saved = p.Bone.localRotation; p.SavedPos = p.Bone.localPosition; }
@@ -172,14 +201,14 @@ namespace TerribleTransit.Game
             if (Current == Phase.Ragdoll) { Elapsed += Time.deltaTime; return; }
             if (Current != Phase.Blending) return;
             Elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(Elapsed / BlendSeconds); t = t * t * (3f - 2f * t);
+            float t = Mathf.Clamp01(Elapsed / BlendFor); t = t * t * (3f - 2f * t);
             foreach (var p in _parts)
             {
                 if (p.Bone == null) continue;
                 p.Bone.localRotation = Quaternion.Slerp(p.Saved, p.Bone.localRotation, t);
                 if (p.Id == HumanBodyBones.Hips) p.Bone.localPosition = Vector3.Lerp(p.SavedPos, p.Bone.localPosition, t);
             }
-            if (Elapsed >= BlendSeconds) { Current = Phase.Animated; _parts.Clear(); _animator.cullingMode = _cull; }
+            if (Elapsed >= BlendFor) { Current = Phase.Animated; _parts.Clear(); _animator.cullingMode = _cull; }
         }
 
         void OnDestroy() { if (Current == Phase.Ragdoll) TearDown(); }

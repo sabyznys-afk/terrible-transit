@@ -18,6 +18,9 @@
     <Compile Include="../../Game/Assets/Scripts/Sim/Tests/EditMode/FreeRoamTests.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/FreeRoamCity.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/CityGround.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/StreetGround.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/WalkLanes.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/Tests/EditMode/StreetGroundTests.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/SmokeDriver.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/StationCore.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs" />

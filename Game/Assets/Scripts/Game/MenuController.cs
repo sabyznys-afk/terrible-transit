@@ -485,7 +485,11 @@ namespace TerribleTransit.Game
         void Choose(int bus, int route)
         {
             if (_game.InDepot) { var d = _game.Depot; d.State.SelectBus(d.Me, bus); d.State.SelectRoute(d.Me, route); }
-            else _game.Select(bus, route);
+            else
+            {
+                _game.Select(bus, route);                       // a generated line no route of which fits the bus is refused there
+                if (_game.RouteRefused.Length > 0) UiSound("sfx.ui.menu.denied");
+            }
             _dirty = true;
         }
 
@@ -1172,7 +1176,8 @@ namespace TerribleTransit.Game
         string RouteBody()
         {
             var line = _game.Lines[FocusedIndex("line.", ChosenRoute)];
-            return T(line.NoteKey) + "\n\n" + string.Format(T("depot.route.info"), line.Stops, Mathf.RoundToInt(line.LengthM));
+            return T(line.NoteKey) + "\n\n" + string.Format(T(line.InfoKey), line.Stops, Mathf.RoundToInt(line.LengthM))
+                + (_game.RouteRefused.Length > 0 ? "\n" + _game.RouteRefused : "");
         }
 
         // the HUD's summary card without its own title line (that one tells the player to press R)

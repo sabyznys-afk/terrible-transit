@@ -395,7 +395,7 @@ namespace TerribleTransit.Game
 
         // Closing the game is no verdict for the others: they keep the checkpoint and may finish the level, which must still pay them.
         bool _quitting;
-        void OnApplicationQuit() { _quitting = true; AbandonLevel(); _platform?.Shutdown(); }
+        void OnApplicationQuit() { _quitting = true; AbandonLevel(); SaveFuel(); _platform?.Shutdown(); }
 
         void FinishLevel()
         {
@@ -434,6 +434,7 @@ namespace TerribleTransit.Game
                 Economy.RecordStars(_shiftId, ShiftStars);
                 Economy.Rank = TerribleTransit.Meta.Ranks.For(Economy.Get(Currency.Reputation));
             }
+            NoteCash(TerribleTransit.Economy.LedgerKind.Level, before);
             if (!ShopOpen) return;
             double bonus = Economy.Get(Economy_Cash) - before - ShiftCash;
             ShiftHud.Extra = string.Format(_loc.T("game.result.wallet"), Math.Round(Economy.Get(Economy_Cash)), Math.Round(Math.Max(0d, bonus)), Economy.StarsRolling.ToString("0.0")) + "\n" + RankLine();

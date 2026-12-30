@@ -103,6 +103,8 @@ namespace TerribleTransit.Game
             new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
         {
             { KeyBindings.ShiftUp, Bumpers }, { KeyBindings.ShiftDown, Bumpers },
+            { KeyBindings.IncidentNext, "every pad button is taken: on a pad the action button beside the person talks to them" },
+            { KeyBindings.IncidentDo, "every pad button is taken: on a pad the action button beside the person talks to them" },
             { KeyBindings.Clutch, "lever mode has no clutch pedal (the manual box shifts without grinding); the pad needs none" },
             { KeyBindings.Throttle, Stick }, { KeyBindings.Brake, Stick }, { KeyBindings.SteerLeft, Stick }, { KeyBindings.SteerRight, Stick },
             { KeyBindings.WalkForward, Stick }, { KeyBindings.WalkBack, Stick }, { KeyBindings.WalkLeft, Stick }, { KeyBindings.WalkRight, Stick },

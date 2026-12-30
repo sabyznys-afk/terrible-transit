@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TerribleTransit.Contracts;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
@@ -9,7 +10,8 @@ namespace TerribleTransit.Game
     /// <summary>
     /// Free driving in the demo scene (host and offline): the bus goes anywhere the city allows, stops are places served from
     /// any side in any order, the route is a recommendation shown by the arrow and the minimap, and the bus can always be put
-    /// back on the road. A client only sees the pose and the next-stop numbers the host already sends.
+    /// back on the road. A generated line (DR-0029) serves its stops in order. A client shows the same arrow and minimap from
+    /// what the host sends.
     /// </summary>
     public sealed partial class DemoGame
     {
@@ -25,6 +27,7 @@ namespace TerribleTransit.Game
         /// <summary>The bus's half length is the drawn body's; this is the city bus's half width.</summary>
         public const float BusHalfWidthM = 1.275f, TerminusWarnM = 40f;
         GameObject _roamStreet;
+        string _roamRoute;
         float _progress;
         int _seenReturns, _seenAutoReturns;
         bool _warnedTerminus;
@@ -35,11 +38,14 @@ namespace TerribleTransit.Game
         // the drivable world of the current street; a client needs it too, to predict a free-driving bus
         void EnsureRoamWorld()
         {
-            if (RoamWorld != null && _roamStreet == _street) return;
+            string route = OnScenario ? Scenario.Planned.Hash : "";
+            if (RoamWorld != null && _roamStreet == _street && _roamRoute == route) return;
             var road = new List<(float X, float Z)>();
             foreach (var p in CityWorld.RouteLine(new TerribleTransit.Routes.RouteSource("roam", _roads[_road]))) road.Add(((float)p.X, (float)p.Z));
-            RoamWorld = _city != null ? FreeRoamCity.Build(_city.Plan, road, stops: _city.Sites, details: _city.Details) : FreeRoamCity.Street(road);
-            _roamStreet = _street;
+            // the shelters of a generated line's stops are solid too
+            var sites = _city == null || !OnScenario ? _city?.Sites : _city.Sites.Concat(Scenario.Stops.Where(s => s.Shelter).Select(s => s.Site)).ToList();
+            RoamWorld = _city != null ? FreeRoamCity.Build(_city.Plan, road, stops: sites, details: _city.Details) : FreeRoamCity.Street(road);
+            _roamStreet = _street; _roamRoute = route;
             if (RoamHud != null) { Destroy(RoamHud.gameObject); RoamHud = null; }
         }
 
@@ -47,19 +53,27 @@ namespace TerribleTransit.Game
         {
             _progress = 0f; _seenReturns = _seenAutoReturns = 0; _warnedTerminus = false;
             _markers = null;                       // they belonged to the old bus world
-            if (!FreeRoam || Replica)
+            _roamSpots = null;
+            BuildScenarioStops();
+            Shift.InOrder = OnScenario;
+            if (!FreeRoam && !OnScenario)
             {
                 if (RoamHud != null) RoamHud.Show(false);
                 if (Replica && _netNight) MakeMarkers(StopPoints());      // a resync built the world again
                 return;
             }
-            EnsureRoamWorld();
-            var bus = Bus.Controller.Bus;
-            bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, RoamHalfWidthM);
-            Bus.SyncPose();
-
             var spots = StopPoints();
-            Shift.StopSpots = spots;
+            if (!Replica)
+            {
+                EnsureRoamWorld();
+                var bus = Bus.Controller.Bus;
+                bus.Sequential = OnScenario;
+                bus.EnableFreeRoam(RoamWorld, CrewWorld.Layout.halfLength, RoamHalfWidthM);
+                Bus.SyncPose();
+                Shift.StopSpots = spots;
+            }
+            else EnsureRoamWorld();
+            _roamSpots = spots;
 
             if (RoamHud == null)
             {
@@ -67,6 +81,7 @@ namespace TerribleTransit.Game
                 ApplyScaleToHudCanvas(RoamHud.Canvas);
             }
             RoamHud.SetLine(_route);
+            RoamHud.Say(null, null, null);
             MakeMarkers(spots);
         }
 
@@ -110,6 +125,7 @@ namespace TerribleTransit.Game
         {
             if (!Roaming) return;
             var bus = Bus.Controller.Bus;
+            TickScenario(bus);
             // off the road the nearest point of the line leaps about as the bus rolls: only driving along it passes a stop
             Shift.AutoAtM = Bus.Controller.PlayerSteering || !bus.OnRoad ? float.NaN : bus.RouteDistanceM;
             // progress never goes back (a client reads a falling distance as a new leg)
@@ -128,7 +144,7 @@ namespace TerribleTransit.Game
         void WarnAtTerminus()
         {
             int last = Shift.StopCount - 1;
-            if (Shift.Night != null || Shift.Finished || Shift.Served(last)) return;
+            if (Shift.InOrder || Shift.Night != null || Shift.Finished || Shift.Served(last)) return;
             int open = Shift.StopCount - Shift.DoneCount - 1;
             var p = Bus.Controller.Bus.Position; var s = Shift.StopSpots[last];
             float d = Mathf.Sqrt((p.X - s.X) * (p.X - s.X) + (p.Z - s.Z) * (p.Z - s.Z));
@@ -145,6 +161,7 @@ namespace TerribleTransit.Game
             BusVisual.SetPositionAndRotation(_curPos, _curRot);
             _lastForward = Bus.transform.forward; _seenForward = Bus.transform.forward; _seenPos = _curPos; _seenVLat = 0f; _seenYawRate = 0f; _yawRate = 0f;
             Crowd?.Physics?.Snap(Bus.transform.position, Bus.transform.rotation);
+            ResetRiderMotion();
         }
 
         /// <summary>The "back to the road" action: host and offline at once; a client at the wheel asks the host.</summary>
@@ -184,13 +201,17 @@ namespace TerribleTransit.Game
             UpdateClientMarkers();
             if (RoamHud == null) return;
             bool roaming = Roaming;
-            bool show = roaming && !OnTitle && (Menu == null || !Menu.Open) && !Shift.Finished && !LevelOver;
+            // a client draws the same from what the host has sent
+            bool following = Replica && _roamSpots != null && !View.AwaitingHost;
+            bool show = (roaming || following) && !OnTitle && (Menu == null || !Menu.Open) && !Shift.Finished && !LevelOver;
             RoamHud.Show(show);
             if (roaming && _markers != null)
                 for (int i = 0; i < Shift.StopCount && i < _markers.transform.childCount; i++)
                     _markers.transform.GetChild(i).gameObject.SetActive(!Shift.Served(i));
             RoamHud.KeysShown = !(TidyHud && (StartHintShown || ShiftHud.HelpShown));
-            if (show) RoamHud.Render(Shift, View, BusVisual, Camera);
+            if (!show) return;
+            UpdateGuide();
+            RoamHud.Render(_roamSpots, View, BusVisual, Camera);
         }
     }
 }

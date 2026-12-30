@@ -22,8 +22,8 @@ namespace TerribleTransit.Game
         /// <summary>B06 damage sources (host and offline). Repairs and effects work either way.</summary>
         public bool BreakdownsOn { get; set; }
         /// <summary>
-        /// Offline: the Event Director runs the road instead of <see cref="ShiftEvents"/>. A network shift keeps the old road
-        /// events, because clients would need a new message to be told of director events. Needs <see cref="RoadEvents"/>.
+        /// The Event Director runs the road instead of <see cref="ShiftEvents"/>, offline and on a network host alike (DR-0034):
+        /// clients are told in their own message. Needs <see cref="RoadEvents"/>.
         /// </summary>
         public bool DirectorEvents { get; set; }
         /// <summary>Passengers carry their archetype's Rule Card and say its peeve when they have had enough (host and offline).</summary>
@@ -31,10 +31,8 @@ namespace TerribleTransit.Game
         /// <summary>Buses have to be bought and the results show the wallet. Off: every bus is free to choose.</summary>
         public bool ShopOpen { get; set; }
 
-        /// <summary>PROVISIONAL: the Chaos Dial (all 36 events are reachable at 0.6) and Friendly Force for one player.</summary>
-        public const float ChaosDial = 0.6f, SoloFriendlyForce = 1f;
-        /// <summary>PROVISIONAL: the crew count the director plans for when one player is alone (events need two).</summary>
-        public const int SoloEventPlayers = 2;
+        /// <summary>PROVISIONAL: the Chaos Dial (all 36 events are reachable at 0.6). The crew's own numbers are in CrewScaling.</summary>
+        public const float ChaosDial = 0.6f;
         /// <summary>PROVISIONAL: share of the shift's fare the Chaos Bonus gets for one event sorted out (capped by the economy).</summary>
         public const double BonusPerEvent = 0.1;
         /// <summary>PROVISIONAL: seconds between two spoken peeves.</summary>
@@ -63,6 +61,7 @@ namespace TerribleTransit.Game
             Audio?.NewShift();
             NewRecovery();
             ShiftHud.EventLines.Clear(); ShiftHud.Extra = "";
+            NewNight();
             float length = 0f; for (int c = 0; c < _route.ChunkCount; c++) length += _route.GetChunk(c).Value.LengthMeters;
             Wear = new Breakdowns(Shift.Damage, ShiftSeed, length, ActiveLevel == 0 && Run == null);     // levels and contracts plan their own
             var specs = EventCatalog.All();
@@ -86,7 +85,7 @@ namespace TerribleTransit.Game
         {
             if (RoadEvents)
             {
-                if (DirectorEvents && Link == null) TickDirector(dt, speed, b);
+                if (DirectorEvents) TickDirector(dt, speed, b);
                 else Events.Tick(BusDistance, speed, Shift, NavigatorStation.IsManned);
             }
             if (BreakdownsOn)
@@ -123,13 +122,15 @@ namespace TerribleTransit.Game
         {
             if (Shift.Finished) { StopDirector(); return; }
             if (_directorDone) return;
+            int crew = CrewSize();
+            if (Director.ShiftActive) Director.SetCrew(CrewScaling.Players(crew), CrewScaling.FriendlyForce(crew));      // somebody joined or left
             if (!Director.ShiftActive)
             {
                 if (Run != null && Run.Rules.Spec.HazardIntensity <= 0f) { _directorDone = true; return; }      // a level without hazards
                 var begun = Director.BeginShift(new ShiftParams
                 {
-                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = Run != null ? Run.Rules.Spec.HazardIntensity : ChaosDial, FriendlyForce = SoloFriendlyForce,
-                    PlayerCount = SoloEventPlayers, Stage = EffectiveStage + 1, PassengerCount = Shift.Aboard,
+                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = Run != null ? Run.Rules.Spec.HazardIntensity : ChaosDial, FriendlyForce = CrewScaling.FriendlyForce(crew),
+                    PlayerCount = CrewScaling.Players(crew), Stage = EffectiveStage + 1, PassengerCount = Shift.Aboard,
                     ShiftSeconds = _stopDistances[_stopDistances.Count - 1] / 8f
                 });
                 if (!begun.IsOk) { _directorDone = true; Debug.LogError("Event director did not start: " + begun.Detail); return; }
@@ -153,6 +154,7 @@ namespace TerribleTransit.Game
 
         void OnEventEnded(RunningEvent e)
         {
+            NoteEventDone(e);
             EndTell(e); EndPhaseEffects(e); TrackEventEnded(e.Result);
             if (e.Result != EventResult.Resolved && e.Result != EventResult.Failed) return;
             bool won = e.Result == EventResult.Resolved;
@@ -170,7 +172,8 @@ namespace TerribleTransit.Game
         void WriteEventLines()
         {
             ShiftHud.EventLines.Clear();
-            if (Replica || Runner == null) return;
+            if (Replica) { WriteNetEventLines(); return; }
+            if (Runner == null) return;
             foreach (var e in Runner.Running)
                 ShiftHud.EventLines.Add(string.Format(_loc.T("evt.hud.running"), _loc.T(e.Spec.NameKey), Mathf.CeilToInt(e.SecondsLeft), _loc.T(e.Spec.TellKey)));
         }
@@ -202,6 +205,7 @@ namespace TerribleTransit.Game
                 Economy.RecordStars(_shiftId, ShiftStars);
             }
             Economy.Rank = Ranks.For(Economy.Get(Currency.Reputation));
+            NoteCash(TerribleTransit.Economy.LedgerKind.Fare, before);
             if (!ShopOpen) return;
             double bonus = Economy.Get(Currency.Cash) - before - ShiftCash;
             ShiftHud.Extra = string.Format(_loc.T("game.result.wallet"), Math.Round(Economy.Get(Currency.Cash)), Math.Round(bonus), Economy.StarsRolling.ToString("0.0")) + "\n" + RankLine();
@@ -246,8 +250,10 @@ namespace TerribleTransit.Game
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || item == null) return null;
             if (!Shop.Owns(item.Id))
             {
+                double cash = Economy.Get(Currency.Cash);
                 var bought = Shop.Buy(item.Id, Economy, EffectiveStage, Economy.Rank);
                 if (!bought.IsOk) return bought.Detail == "locked" ? BusTag(bus) : _loc.T("garage.insufficient");
+                NoteCash(TerribleTransit.Economy.LedgerKind.Shop, cash);
             }
             Shop.Select(item.Bus.Value);
             SaveCompany();
@@ -270,8 +276,10 @@ namespace TerribleTransit.Game
             if (!DemoAllows(DemoFeature.Upgrades)) return null;      // K08: nothing is on sale
             var next = BusUpgrades.Next(Shop, kind);
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || next == null) return null;
+            double cash = Economy.Get(Currency.Cash);
             var bought = Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
             if (!bought.IsOk) return bought.Detail == "locked" ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : _loc.T("garage.insufficient");
+            NoteCash(TerribleTransit.Economy.LedgerKind.Shop, cash);
             ReportPurchaseFacts();
             SaveCompany();
             Shift?.Equip(Shop);
@@ -286,6 +294,7 @@ namespace TerribleTransit.Game
             if (money != null) { if (CompanyEconomy.TryParse(money.Replace(SavedBreak, '\n'), out var e)) Economy = e; else _economyUnreadable = true; }
             if (garage != null) { if (Garage.TryParse(garage.Replace(SavedBreak, '\n'), out var g)) Shop = g; else _garageUnreadable = true; }
             if (DemoAllows(DemoFeature.Upgrades)) Shift?.Equip(Shop);
+            LoadFuelBooks();
             LoadLevels();
             LoadAchievements();
             LoadProfile();
@@ -299,6 +308,7 @@ namespace TerribleTransit.Game
             if (!_garageUnreadable) more[GarageField] = Shop.Write().Replace('\n', SavedBreak);
             if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
             if (!_levelsUnreadable && !_bestUnreadable) more[LevelBestField] = Progress.WriteBest();
+            AddFuelFields(more);
             AddAchievementFields(more);
             AddProfileFields(more);
             more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);

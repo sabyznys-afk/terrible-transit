@@ -9,7 +9,7 @@ namespace TerribleTransit.Game
 {
     /// <summary>
     /// Between a planned route (CityGen, DR-0029) and what the game already drives: the chunks of a <see cref="RouteSource"/>,
-    /// and the free-driving world as the judge of where a bus fits. Pure C#. Nothing in the game calls it yet.
+    /// and the free-driving world as the judge of where a bus fits. Pure C#.
     /// </summary>
     public static class RoadScenarioDrive
     {
@@ -20,6 +20,100 @@ namespace TerribleTransit.Game
         /// hit the posts of one corner by the river bridge.
         /// </summary>
         public const float SideRoomM = 0.5f;
+        /// <summary>Added to a layout's half length: the drawn body is a little longer than the cabin.</summary>
+        public const float LengthSlackM = 0.14f;
+        /// <summary>Kept above the bus's tightest circle, and the radius a corner gets where there is room.</summary>
+        public const double RadiusSlackM = 0.2, ComfortRadiusM = 15, ComfortSlackM = 0.75;
+        /// <summary>How many seeds are tried before a line is refused for a bus.</summary>
+        public const int SeedTries = 8;
+        // half the width of the route's own street; a stop on a wider street has its shelter moved out with the kerb
+        const double RoadHalfWidthM = 3.8;
+
+        /// <summary>The tightest circle of a bus, standing: wheelbase over the tangent of full lock.</summary>
+        public static double TightestRadiusM(HandlingProfile bus) => bus.WheelbaseM / Math.Tan(bus.MaxSteerDeg * Math.PI / 180.0);
+
+        /// <summary>The planner's limits for one bus: no bend tighter than it can steer.</summary>
+        public static PlannerOptions Options(HandlingProfile bus, Func<IReadOnlyList<P2>, bool> pathFree)
+        {
+            double min = TightestRadiusM(bus) + RadiusSlackM;
+            return new PlannerOptions { MinRadiusM = min, TurnRadiusM = Math.Max(ComfortRadiusM, min + ComfortSlackM), PathFree = pathFree };
+        }
+
+        /// <summary>The half width a free-driving bus is given: its cabin's half width and the body round it.</summary>
+        public static float BodyHalfWidth(float layoutHalfWidth) => layoutHalfWidth + 0.095f;
+
+        /// <summary>The planner for a bus of this size over the city's streets.</summary>
+        /// <param name="world">The solid world of the city as built for its first road.</param>
+        /// <param name="halfLength">The half length of the bus's layout, and <paramref name="halfWidth"/> the half width it drives with.</param>
+        public static RoadPlanner Planner(CityPlan city, RoadGraph graph, RoamWorld world, HandlingProfile bus, float halfLength, float halfWidth) =>
+            new RoadPlanner(graph, Options(bus, PathFree(world, halfLength + LengthSlackM, halfWidth + SideRoomM)), city.Landmarks, city.Masterplan);
+
+        /// <summary>The seed of the n-th try; the first is the seed itself. Never zero, which means "no route seed".</summary>
+        public static int SeedFor(int seed, int attempt)
+        {
+            int s = unchecked(seed + attempt * 1000003);
+            return s == 0 ? 1 : s;
+        }
+
+        /// <summary>A route for the seed, or for one of the seeds after it; null when the bus does not fit the scenario.</summary>
+        public static PlannedRoute PlanFitting(RoadPlanner planner, RouteScenario scenario, int seed, int tries = SeedTries)
+        {
+            for (int attempt = 0; attempt < tries; attempt++)
+            {
+                var route = planner.Plan(scenario, SeedFor(seed, attempt));
+                if (route != null) return route;
+            }
+            return null;
+        }
+
+        /// <summary>One stop of a planned route as it is built in the street.</summary>
+        public struct ScenarioStop
+        {
+            public float DistanceM;
+            /// <summary>The middle of the street beside the stop (moved out on a wide street) and the way the route runs.</summary>
+            public StopSite Site;
+            /// <summary>There is room for a shelter and its bench; else only a flag stands here.</summary>
+            public bool Shelter;
+        }
+
+        /// <summary>
+        /// Where the stops of a planned route stand. A shelter is put only where it overlaps nothing solid and the bus, driven
+        /// along the whole route, does not touch it: an accepted route stays drivable with its stops built.
+        /// </summary>
+        public static List<ScenarioStop> Stops(RoadGraph graph, PlannedRoute route, RoamWorld world, float halfLength, float halfWidth)
+        {
+            var path = new Path2(route.Line);
+            var buses = new List<RoamBox>();
+            for (double s = 0; ; s += 0.75)
+            {
+                double at = Math.Min(s, path.Length);
+                var p = path.At(at, out var way);
+                buses.Add(new RoamBox((float)p.X, (float)p.Z, halfWidth + SideRoomM, halfLength + LengthSlackM, (float)Math.Atan2(way.X, way.Z)));
+                if (at >= path.Length) break;
+            }
+            var list = new List<ScenarioStop>(route.Stops.Count);
+            foreach (var stop in route.Stops)
+            {
+                double extra = Math.Max(0, graph.EdgeOf(stop.Arc).Width * 0.5 - RoadHalfWidthM);
+                var item = new ScenarioStop { DistanceM = (float)stop.DistanceM };
+                foreach (double along in new[] { 0.0, 3, -3, 6, -6 })
+                {
+                    var p = path.At(Math.Max(0, Math.Min(path.Length, stop.DistanceM + along)), out var way);
+                    var at = p - way.Right * CityGenerator.StreetOffsetFromRoute + way.Right * extra;
+                    var site = new StopSite(at, Math.Atan2(way.X, way.Z) * 180 / Math.PI);
+                    if (along == 0) item.Site = site;
+                    var box = FreeRoamCity.ShelterBox(site);
+                    var bench = FreeRoamCity.BenchBox(site);
+                    bool free = world.Free(box) && world.Free(bench);
+                    for (int i = 0; free && i < buses.Count; i++) free = !buses[i].Overlaps(box) && !buses[i].Overlaps(bench);
+                    if (!free) continue;
+                    item.Site = site; item.Shelter = true;
+                    break;
+                }
+                list.Add(item);
+            }
+            return list;
+        }
 
         /// <summary>Whether a bus driven along a line touches nothing that is solid. The city's flat rectangle counts, water does not.</summary>
         public static Func<IReadOnlyList<P2>, bool> PathFree(RoamWorld world, float halfLength = HalfLengthM, float halfWidth = HalfWidthM + SideRoomM)

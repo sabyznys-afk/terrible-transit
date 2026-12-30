@@ -92,6 +92,7 @@ namespace TerribleTransit.Game
         {
             if (Active) Exit();
             Me = me;
+            Game.LeaveFuelRun();       // the tank is written down; the next shift says for itself whether it buys fuel
             State = new DepotState(DepotCatalog.Buses, Game.Lines) { NeedsPreparation = true };
             _job = DepotTask.None;
             BuildScene();
@@ -138,6 +139,7 @@ namespace TerribleTransit.Game
             if (!Active) return false;
             if (!State.CanStart) { Screen.Say(T(WhyKey(State.Check))); return false; }
             if (Game.Net.Session != null) return Game.Net.StartShift();
+            if (!Game.PrepareRoute(State.Bus, State.Route)) { Screen.Say(Game.RouteRefused); return false; }
             Game.ApplySelection(State.Bus, State.Route);
             Exit();
             Game.Restart();
@@ -184,10 +186,10 @@ namespace TerribleTransit.Game
             if (_routeText == null) return;
             var route = State.SelectedRoute; var bus = State.SelectedBus;
             _routeText.text = HostLevel > 0 ? T("depot.board.route") + "\n" + string.Format(T("level.info.title"), HostLevel)
-                : T("depot.board.route") + "\n" + T(route.NameKey) + "\n" + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM));
+                : T("depot.board.route") + "\n" + T(route.NameKey) + "\n" + string.Format(T(route.InfoKey), route.Stops, Mathf.RoundToInt(route.LengthM));
             _busText.text = T(bus.NameKey) + (bus.Placeholder ? "\n" + T("depot.placeholder") : "");
             _crewText.text = T("depot.board.crew") + "\n" + T("depot.board.crew2");
-            _fuelText.text = T("depot.job.fuel") + "\n" + T((State.Prepared & DepotTask.Fuel) != 0 ? "depot.job.ready" : "depot.job.open");
+            _fuelText.text = T("depot.fuel.hall_sign");     // no job here: fuel is pumped by hand beside the bus (DR-0033)
             _suppliesText.text = T("depot.job.supplies") + "\n" + T((State.Prepared & DepotTask.Supplies) != 0 ? "depot.job.ready" : "depot.job.open");
             _chargerText.text = T("depot.job.battery") + "\n" + T((State.Prepared & DepotTask.Battery) != 0 ? "depot.job.ready" : "depot.job.open");
             _dispatchText.text = T("depot.board.dispatch") + "\n" + string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count);
@@ -269,7 +271,7 @@ namespace TerribleTransit.Game
                 T("depot.title"),
                 T("depot.info.bus") + ": " + T(bus.NameKey) + (bus.Placeholder ? " (" + T("depot.placeholder.short") + ")" : ""),
                 HostLevel > 0 ? string.Format(T("level.info.title"), HostLevel)
-                    : T("depot.info.route") + ": " + T(route.NameKey) + " · " + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM)),
+                    : T("depot.info.route") + ": " + T(route.NameKey) + " · " + string.Format(T(route.InfoKey), route.Stops, Mathf.RoundToInt(route.LengthM)),
             };
             // a contract chosen alone is not driven in a session, so a session's depot does not announce it
             if (HostLevel == 0 && Game.ContractsOpen && Game.SelectedContract != null) lines.Add(T("contract.depot"));
@@ -282,7 +284,7 @@ namespace TerribleTransit.Game
         }
 
         public static DepotTask TaskOf(DepotSpotKind kind) =>
-            kind == DepotSpotKind.Fuel ? DepotTask.Fuel : kind == DepotSpotKind.Supplies ? DepotTask.Supplies : kind == DepotSpotKind.Charger ? DepotTask.Battery : DepotTask.None;
+            kind == DepotSpotKind.Supplies ? DepotTask.Supplies : kind == DepotSpotKind.Charger ? DepotTask.Battery : DepotTask.None;
 
         static DepotSpotKind SpotOfTask(DepotTask job) => job == DepotTask.Fuel ? DepotSpotKind.Fuel : job == DepotTask.Supplies ? DepotSpotKind.Supplies : DepotSpotKind.Charger;
 
@@ -318,7 +320,7 @@ namespace TerribleTransit.Game
         string Checklist()
         {
             var parts = new List<string>();
-            foreach (var job in new[] { DepotTask.Fuel, DepotTask.Supplies, DepotTask.Battery })
+            foreach (var job in new[] { DepotTask.Supplies, DepotTask.Battery })
                 parts.Add(T(JobKey(job)) + ": " + T((State.Prepared & job) != 0 ? "depot.job.ready" : "depot.job.open"));
             return string.Join("\n", parts);
         }
@@ -330,7 +332,7 @@ namespace TerribleTransit.Game
                 case DepotSpotKind.RouteBoard: return "depot.prompt.route";
                 case DepotSpotKind.BusBay: return "depot.prompt.bus";
                 case DepotSpotKind.CrewBoard: return "depot.prompt.crew";
-                case DepotSpotKind.Fuel: return "depot.prompt.fuel";
+                case DepotSpotKind.Fuel: return "depot.prompt.fuel_info";
                 case DepotSpotKind.Supplies: return "depot.prompt.supplies";
                 case DepotSpotKind.Charger: return "depot.prompt.charger";
                 default: return "depot.prompt.dispatch";
@@ -343,6 +345,13 @@ namespace TerribleTransit.Game
         {
             if (!Active) return;
             if (kind == DepotSpotKind.RouteBoard && HostLevel > 0) { Game.Menu.OpenLevelsOverDepot(); return; }      // levels set the road
+            if (kind == DepotSpotKind.Fuel)
+            {
+                var chosen = State.SelectedBus;
+                int percent = Mathf.FloorToInt(Game.Tanks.Get(chosen.Id, TerribleTransit.Stations.FuelTable.StartPercent));
+                Screen.Say(State.IsHost(Me) ? string.Format(T("depot.fuel.info"), percent) : T("depot.fuel.info_guest"), 8f);
+                return;
+            }
             var job = TaskOf(kind);
             if (job != DepotTask.None)
             {
@@ -375,7 +384,7 @@ namespace TerribleTransit.Game
                         items.Add(new DepotScreen.Item
                         {
                             Label = T(r.NameKey) + (State.Route == i ? "   " + T("depot.chosen") : ""),
-                            Detail = T(r.NoteKey) + "\n\n" + string.Format(T("depot.route.info"), r.Stops, Mathf.RoundToInt(r.LengthM)) + (host ? "" : "\n\n" + T("depot.host_only")),
+                            Detail = T(r.NoteKey) + "\n\n" + string.Format(T(r.InfoKey), r.Stops, Mathf.RoundToInt(r.LengthM)) + (host ? "" : "\n\n" + T("depot.host_only")),
                             Chosen = State.Route == i, Do = () => Choose(() => { if (!State.SelectRoute(Me, at)) return false; Game.ClearContract(); return true; })
                         });
                     }

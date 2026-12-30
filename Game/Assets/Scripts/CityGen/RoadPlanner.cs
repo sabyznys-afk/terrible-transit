@@ -341,6 +341,77 @@ namespace TerribleTransit.CityGen
             return edge.Class == RoadClass.Arterial || edge.Class == RoadClass.Route ? edge.Name : null;
         }
 
+        // ------------------------------------------------------------ the way back after a wrong turn
+
+        /// <summary>
+        /// The way from where a bus is to a point of its route, over corners it can take (no U-turn). The route itself is not
+        /// touched: this is only what the navigator says until the bus is on it again. Null when there is no way.
+        /// </summary>
+        /// <param name="routeArcs">The arcs of the route, in order.</param>
+        /// <param name="to">The point of the route to rejoin at, and the way the route runs there.</param>
+        public PlannedRoute WayBack(P2 from, P2 heading, IReadOnlyList<int> routeArcs, P2 to, P2 toward)
+        {
+            Prepare();
+            int goal = -1;
+            double best = double.MaxValue;
+            foreach (int a in routeArcs)
+            {
+                double d = new Path2(Lane(a)).Nearest(to, out _, out var direction, out _);
+                if (P2.Dot(direction, toward) > 0 && d < best) { best = d; goal = a; }
+            }
+            if (goal < 0) return null;
+
+            // the street the bus is on; where there is no way on from it, the nearest one from which every street is reached
+            List<int> arcs = null;
+            int start = -1;
+            P2 on = from, rejoin = to;
+            for (int pass = 0; pass < 2 && arcs == null; pass++)
+            {
+                start = -1; best = double.MaxValue;
+                for (int a = 0; a < Graph.ArcCount; a++)
+                {
+                    if (pass == 0 ? _next[a].Count == 0 : !_core[a]) continue;
+                    var points = Graph.Points(a);
+                    if (Far(points, from, Graph.Length(a) + 90)) continue;
+                    double d = new Path2(points).Nearest(from, out _, out var direction, out _);
+                    if (P2.Dot(direction, heading) < 0.3) d += 30;        // a street the bus is across or against, only when there is no other
+                    if (d < best) { best = d; start = a; }
+                }
+                if (start < 0) continue;
+                new Path2(Lane(start)).Nearest(from, out on, out _, out double fromS);
+                new Path2(Lane(goal)).Nearest(to, out rejoin, out _, out double toS);
+                if (start == goal && toS > fromS + 5) { arcs = new List<int> { start }; continue; }
+                double shortest = double.MaxValue;
+                foreach (int b in _next[start])
+                {
+                    var came = Search(b, new HashSet<int>(), out var metres);
+                    if (goal != b && came[goal] < 0) continue;
+                    double length = goal == b ? 0 : metres[goal] + Graph.Length(b);
+                    if (length >= shortest) continue;
+                    shortest = length;
+                    var path = new List<int>();
+                    for (int a = goal; a != b; a = came[a]) path.Add(a);
+                    path.Add(b); path.Add(start);
+                    path.Reverse();
+                    arcs = path;
+                }
+            }
+            if (arcs == null) return null;
+
+            var whole = new Path2(Trace(arcs, out var junctions, out _, out double tightest));
+            double begin = Along(whole, on, 0);
+            double end = Along(whole, rejoin, arcs.Count > 1 ? Math.Max(begin, junctions[junctions.Length - 1]) : begin);
+            if (end <= begin + 1) end = whole.Length;
+            var turns = Instructions(arcs, junctions, begin, end);
+            return new PlannedRoute { Arcs = arcs, Line = Slice(whole, begin, end), LengthM = end - begin, TightestRadiusM = tightest, Stops = new List<PlannedStop>(), Turns = turns };
+        }
+
+        static bool Far(IReadOnlyList<P2> points, P2 p, double reach)
+        {
+            double dx = points[0].X - p.X, dz = points[0].Z - p.Z;
+            return dx * dx + dz * dz > reach * reach;
+        }
+
         // ------------------------------------------------------------ the line and what the navigator says
 
         /// <summary>Turns a chain of arcs and its stops into a route. <see cref="Plan"/> ends here; so do tests and hand-made routes.</summary>
@@ -367,17 +438,7 @@ namespace TerribleTransit.CityGen
             }
             double end = Math.Min(whole.Length, (placed.Count > 0 ? placed[placed.Count - 1].DistanceM + start : whole.Length) + PastLastStopM);
 
-            var turns = new List<Maneuver>();
-            for (int i = 1; i < arcs.Count; i++)
-            {
-                var others = new List<double>();
-                foreach (int other in Graph.Out(Graph.From(arcs[i])))
-                    if (other != arcs[i] && other != RoadGraph.Twin(arcs[i - 1]) && Graph.EdgeOf(other).Width >= Options.MinWidthM)
-                        others.Add(Graph.TurnDegrees(arcs[i - 1], other));
-                var kind = TurnGuide.Classify(Graph.TurnDegrees(arcs[i - 1], arcs[i]), others);
-                double at = junctions[i - 1] - start;
-                if (kind != null && at > 0 && at + start < end) turns.Add(new Maneuver(kind.Value, at, Spoken(arcs[i])));
-            }
+            var turns = Instructions(arcs, junctions, start, end);
             foreach (var stop in placed) turns.Add(new Maneuver(TurnKind.Stop, stop.DistanceM, stop.Name));
             turns.Sort((a, b) => a.DistanceM.CompareTo(b.DistanceM));
 
@@ -391,6 +452,23 @@ namespace TerribleTransit.CityGen
             foreach (var s in route.Stops) hash.Add((long)Math.Round(s.DistanceM * 10));
             route.Hash = hash.ToString();
             return route;
+        }
+
+        // what is said at each junction between two distances of the line, measured from the first
+        List<Maneuver> Instructions(IReadOnlyList<int> arcs, double[] junctions, double start, double end)
+        {
+            var turns = new List<Maneuver>();
+            for (int i = 1; i < arcs.Count; i++)
+            {
+                var others = new List<double>();
+                foreach (int other in Graph.Out(Graph.From(arcs[i])))
+                    if (other != arcs[i] && other != RoadGraph.Twin(arcs[i - 1]) && Graph.EdgeOf(other).Width >= Options.MinWidthM)
+                        others.Add(Graph.TurnDegrees(arcs[i - 1], other));
+                var kind = TurnGuide.Classify(Graph.TurnDegrees(arcs[i - 1], arcs[i]), others);
+                double at = junctions[i - 1] - start;
+                if (kind != null && at > 0 && at + start < end) turns.Add(new Maneuver(kind.Value, at, Spoken(arcs[i])));
+            }
+            return turns;
         }
 
         // distance along the path of a point on it, the first time it is passed after a given distance

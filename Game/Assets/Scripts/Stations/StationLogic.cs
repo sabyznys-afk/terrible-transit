@@ -186,8 +186,16 @@ namespace TerribleTransit.Stations
         public float FuelFactor = 1f, HeatFactor = 1f, WearFactor = 1f;
         public float Heat { get; private set; } = 60f; public float Fuel { get; private set; } = FuelTank; public float TyreHealth { get; private set; } = 100f; public bool FuseBlown { get; private set; }
         public bool Overheating => Heat >= StationTuning.Active.OverheatAt; public bool OutOfFuel => Fuel <= 0f; public bool TyreFlat => TyreHealth <= 0f;
+        /// <summary>The played game buys its fuel (DR-0033): the host works out what is burned (<see cref="FuelTable"/>), <see cref="Update(float,float,float,float)"/>
+        /// burns none itself and nothing refills the tank for free. Below <see cref="LowFuelAt"/> percent the engine starves.</summary>
+        public bool MeteredFuel; public float LowFuelAt;
+        float Starved => !MeteredFuel || Fuel >= LowFuelAt ? 1f : 0.6f + 0.4f * Fuel / LowFuelAt;
+        /// <summary>Metered fuel only: take this much of the tank (percent), before the upgrades' saving.</summary>
+        public void Burn(float percent) { if (MeteredFuel && percent > 0f) Fuel = Math.Max(0f, Fuel - percent * FuelFactor); }
+        /// <summary>The tank as the company's books have it.</summary>
+        public void SetFuel(float percent) => Fuel = Num.Clamp(percent, 0f, FuelTank);
         /// <summary>Power factor 0..1 applied to bus acceleration.</summary>
-        public float PowerFactor => OutOfFuel || TyreFlat ? 0f : (FuseBlown ? StationTuning.Active.FusePowerFactor : 1f) * (Overheating ? StationTuning.Active.OverheatPowerFactor : 1f);
+        public float PowerFactor => OutOfFuel || TyreFlat ? 0f : (FuseBlown ? StationTuning.Active.FusePowerFactor : 1f) * (Overheating ? StationTuning.Active.OverheatPowerFactor : 1f) * Starved;
         public void Update(float dt, float speedMps, float throttle01, float efficiency) => UpdateCore(dt, speedMps, throttle01, throttle01, efficiency, 0f);
         /// <summary>Drivetrain-aware heat (manual gearbox): heat follows the engine load (lugging in a high gear is hotter than the right gear), plus over-rev and clutch-slip penalties. Fuel and fuse still follow the throttle.</summary>
         public void Update(float dt, float speedMps, float throttle01, float efficiency, float engineLoad01, bool overRev, float clutchSlip01)
@@ -196,7 +204,7 @@ namespace TerribleTransit.Stations
         {
             if (!(dt > 0f)) return; var tn = StationTuning.Active; float sp = Num.Clamp(speedMps, 0f, 50f), th = Num.Clamp01(throttle01), hl = Num.Clamp01(heatLoad01);
             Heat = Num.Clamp(Heat + dt * ((hl * tn.HeatPerLoad + sp * tn.HeatPerMps) * HeatFactor - tn.HeatPassiveCool - (efficiency >= 0.999f ? tn.HeatMannedCool : 0f) + extraHeatPerSec), 20f, HeatMax);
-            Fuel = Math.Max(0f, Fuel - dt * (tn.FuelIdleBurnPerSec + th * tn.FuelThrottleBurnPerSec) * FuelFactor); TyreHealth = sp > 0f ? Math.Max(0f, TyreHealth - dt * sp / 1000f * tn.TyreWearPerKm * WearFactor) : TyreHealth;
+            if (!MeteredFuel) Fuel = Math.Max(0f, Fuel - dt * (tn.FuelIdleBurnPerSec + th * tn.FuelThrottleBurnPerSec) * FuelFactor); TyreHealth = sp > 0f ? Math.Max(0f, TyreHealth - dt * sp / 1000f * tn.TyreWearPerKm * WearFactor) : TyreHealth;
             if (th > tn.FuseBlowThrottle && Heat > tn.OverheatAt + tn.FuseBlowHeatMargin) FuseBlown = true;
         }
         public Result Cool(float amount) { if (!(amount > 0f)) return Result.Fail(ErrorCode.InvalidArgument, "amount"); Heat = Math.Max(20f, Heat - amount); return Result.Ok; }

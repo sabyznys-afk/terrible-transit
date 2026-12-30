@@ -40,8 +40,8 @@ namespace TerribleTransit.Game
         string _message = "";
         UdpTransport _transport;
 
-        /// <summary>Raise when a message changes shape, so older builds are refused instead of misreading it (3: suitcase hits; 5: state epoch and DR-0015 network parity together; 6: new notices, ping and back-to-road; 7: the shift receipt for the crew; 8: served stops in the shift view and the night in the checkpoint, DR-0019; 9: incidents in the status message).</summary>
-        const int WireFormat = 10;
+        /// <summary>Raise when a message changes shape, so older builds are refused instead of misreading it (3: suitcase hits; 5: state epoch and DR-0015 network parity together; 6: new notices, ping and back-to-road; 7: the shift receipt for the crew; 8: served stops in the shift view and the night in the checkpoint, DR-0019; 9: incidents in the status message; 11: fuel (tag 9, the service command, DR-0033) and director events and night incidents (tag 10, DR-0034)).</summary>
+        const int WireFormat = 11;
         static string Build => "tt-demo-" + Application.version + "-w" + WireFormat;
         static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -173,13 +173,18 @@ namespace TerribleTransit.Game
 
         bool _drop, _automated;
 
+        /// <summary>This screen cannot take part in the shift: it says why and leaves (at the next frame, not inside a message).</summary>
+        public void Fail(string why) { _message = why; _drop = true; }
+
         public bool StartShift()
         {
             if (Session == null || !Session.IsHost) return false;
             var depot = Game.Depot; bool inDepot = depot != null && depot.Active;
             if (inDepot && !depot.State.CanStart) { _message = Game.Text(DepotController.WhyKey(depot.State.Check)); depot.Screen.Say(_message); return false; }
             Session.SetReady(true);
-            var r = Session.StartShift(Game.WithLevel(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.Buses[Game.ShiftBus].Type, RouteIndex = Game.ShiftRoute }));
+            var start = Game.WithLevel(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.Buses[Game.ShiftBus].Type, RouteIndex = Game.ShiftRoute });
+            if (!Game.SealRoute(ref start)) { _message = Game.RouteRefused; if (inDepot) depot.Screen.Say(_message); return false; }
+            var r = Session.StartShift(start);
             if (!r.IsOk) _message = r.Detail;
             return r.IsOk;
         }
