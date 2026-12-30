@@ -109,6 +109,7 @@ namespace TerribleTransit.Game
             _step = "driver seat";
             yield return Tap(KeyCode.Return);
             yield return new WaitForSecondsRealtime(2f);
+            if (Game.InDepot) { yield return ThroughDepot(); if (Done) yield break; }
             if (!Check(!menu.Open && !Game.InDepot && Game.Run != null && Game.Run.Rules.Spec.Number == level, "level " + level + " did not start")) yield break;
             if (!Check(Game.Station == StationId.Driver && Game.Roaming, "not in the driver's seat of a free-driving bus")) yield break;
             yield return Picture("driver_seat");
@@ -170,6 +171,26 @@ namespace TerribleTransit.Game
             if (!Check(menu.Open && menu.Paused, "Esc did not open the menu")) yield break;
             yield return Picture("pause_menu");
             Finish(null);
+        }
+
+        // A played game starts in the depot: the two jobs the dispatcher insists on, the start, then into the seat and the door shut.
+        // The jobs and the seat are taken by call, not walked to.
+        IEnumerator ThroughDepot()
+        {
+            _step = "depot";
+            yield return Picture("depot");
+            foreach (var job in new[] { DepotTask.Supplies, DepotTask.Battery })
+                if (!Check(Game.Depot.State.Prepare(Game.Depot.Me, job), "the job " + job + " could not be done")) yield break;
+            if (!Check(Game.Depot.StartShift(), "the dispatcher did not let the bus go")) yield break;
+            yield return new WaitForSecondsRealtime(2f);
+            yield return Picture("boarding");
+            Game.TakeStationFor(Game.Me, StationId.Driver);
+            yield return Tap(Key(KeyBindings.Doors));
+            float end = Time.time + 15f;
+            while (Game.CrewBoarding && Time.time < end) yield return null;
+            if (!Check(!Game.CrewBoarding, "the door did not shut behind the crew")) yield break;
+            yield return new WaitForSecondsRealtime(0.5f);
+            _step = "driver seat";
         }
 
         static void Hold(KeyCode key, bool down) { if (down) GameKeys.Hold(key); else GameKeys.Release(key); }

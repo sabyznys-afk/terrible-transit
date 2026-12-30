@@ -14,10 +14,22 @@ namespace TerribleTransit.Game
     /// <summary>
     /// Frame-time measurement in the built game: -ttPerf report.json. Forty passengers and eight crew stand-ins (passenger models,
     /// there are no crew characters yet) in a bus driving down the street, vsync off. Warm-up is not counted.
+    /// Other loads: -ttPerfRiders N, -ttPerfFalls (somebody is thrown off their feet every second), -ttPerfRoam (free roam),
+    /// -ttPerfSeconds S (a longer measurement, for a whole session).
     /// </summary>
     public sealed class PerfProbe : MonoBehaviour
     {
-        const float WarmUp = 15f, Measure = 30f;
+        const float WarmUp = 15f;
+        float Measure = 30f, _nextFall; int _riders = 40, _thrown; bool _falls, _roam;
+
+        static int Number(string name, int otherwise, int most)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, name);
+            return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out int n) ? Mathf.Clamp(n, 0, most) : otherwise;
+        }
+
+        static bool Has(string name) => Array.IndexOf(Environment.GetCommandLineArgs(), name) >= 0;
         public DemoGame Game; public string ReportPath;
         readonly List<float> _frames = new List<float>(20000);
         ProfilerRecorder _batches, _setPass, _triangles, _memory, _gc;
@@ -47,11 +59,14 @@ namespace TerribleTransit.Game
         {
             _setUp = true;
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+            _riders = Number("-ttPerfRiders", 40, 60); Measure = Mathf.Max(5, Number("-ttPerfSeconds", 30, 3600));
+            _falls = Has("-ttPerfFalls"); _roam = Has("-ttPerfRoam");
+            if (_roam) Game.FreeRoam = true;
             Game.SpawnBus(new Cruise());
             _day = DayRequested();
             if (_day && Game.Weather != null && Game.DayMinutes > 0f) Game.Weather.StartDay(Game.DayMinutes * 60f, 0.36f);
             var names = Game.PassengerPrefabs.Select(p => p.GetComponent<PassengerFigure>().Archetype).Select(n => n == "ron" ? "ron_and_rhonda" : n).ToArray();          // the pair's model is named after him
-            for (int i = 0; i < 40; i++) Game.Shift.Sim.Add(new PassengerAgent(900 + i, names[i % names.Length], new RuleCardData { CardId = "perf" + i, ArchetypeId = names[i % names.Length] }));
+            for (int i = 0; i < _riders; i++) Game.Shift.Sim.Add(new PassengerAgent(900 + i, names[i % names.Length], new RuleCardData { CardId = "perf" + i, ArchetypeId = names[i % names.Length] }));
             var anchors = Game.BusVisual.Find("Anchors");
             int n = 0;
             foreach (Transform t in anchors)
@@ -75,6 +90,13 @@ namespace TerribleTransit.Game
             _age += _age < WarmUp ? Mathf.Min(Time.unscaledDeltaTime, 0.25f) : Time.unscaledDeltaTime;     // a loading stall is not warm-up
             if (_age < WarmUp) { _startDistance = Game.BusDistance; return; }
             _frames.Add(Time.unscaledDeltaTime * 1000f);
+            if (_falls && _age >= _nextFall && Game.Crowd != null)
+            {
+                _nextFall = _age + 1f;
+                var standing = Game.Crowd.Riders.Select(r => r.Id).ToList();
+                // sideways, turn and turn about, the next rider each time
+                if (standing.Count > 0) Game.Crowd.Knock(standing[_thrown % standing.Count], Game.BusVisual.right * (_thrown++ % 2 == 0 ? 1.5f : -1.5f));
+            }
             if (_batches.Valid) _maxBatches = Math.Max(_maxBatches, _batches.LastValue);
             if (_setPass.Valid) _maxSetPass = Math.Max(_maxSetPass, _setPass.LastValue);
             if (_triangles.Valid) _maxTriangles = Math.Max(_maxTriangles, _triangles.LastValue);
@@ -95,7 +117,7 @@ namespace TerribleTransit.Game
                 $"\"p95Ms\":{N(At(0.95f))}", $"\"p99Ms\":{N(At(0.99f))}", $"\"maxMs\":{N(sorted[sorted.Count - 1])}",
                 $"\"batches\":{Counter(_batches, _maxBatches)}", $"\"setPass\":{Counter(_setPass, _maxSetPass)}", $"\"triangles\":{Counter(_triangles, _maxTriangles)}",
                 $"\"memoryBytes\":{Counter(_memory, _maxMemory)}", $"\"gcBytesPerFrame\":{(_gc.Valid ? (_gcBytes / Math.Max(1, sorted.Count)).ToString() : "null")}",
-                $"\"passengers\":{Game.Shift.Aboard}", $"\"passengerModels\":{Game.Crowd.Riders.Count()}", $"\"metresDriven\":{N(Game.BusDistance - _startDistance)}",
+                $"\"passengers\":{Game.Shift.Aboard}", $"\"passengerModels\":{Game.Crowd.Riders.Count()}", $"\"riders\":{_riders}", $"\"falls\":{Game.Crowd.Falls}", $"\"freeRoam\":{(_roam ? "true" : "false")}", $"\"metresDriven\":{N(Game.BusDistance - _startDistance)}",
                 $"\"width\":{Screen.width}", $"\"height\":{Screen.height}", $"\"dayCycle\":{(_day ? "true" : "false")}", $"\"developmentBuild\":{(Debug.isDebugBuild ? "true" : "false")}",
                 $"\"quality\":\"{QualitySettings.names[QualitySettings.GetQualityLevel()]}\"", $"\"api\":\"{SystemInfo.graphicsDeviceType}\"",
                 $"\"gpu\":\"{SystemInfo.graphicsDeviceName}\"", $"\"cpu\":\"{SystemInfo.processorType}\"", $"\"ramMb\":{SystemInfo.systemMemorySize}", $"\"os\":\"{SystemInfo.operatingSystem}\""

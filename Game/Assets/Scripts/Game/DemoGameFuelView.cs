@@ -153,7 +153,8 @@ namespace TerribleTransit.Game
                 bool atPump = Fuel.Point != 0 && FlatDistance(FuelPumpLocal(PumpShown), x, z) <= PanelNearMetres;
                 near = atPump || (NozzleOut && (Fuel.Holder == Me.Value || Fuel.Pumping || FlatDistance(FuelInletLocal, x, z) <= PanelNearMetres));
             }
-            string ready = !quiet && !near && !Station.HasValue ? ReadinessText() : null;
+            // the first shift's tutorial offer stands in the same corner for its few seconds
+            string ready = !quiet && !near && !Station.HasValue && !(_tutorialHud != null && _tutorialHud.Canvas.enabled) ? ReadinessText() : null;
             // made on first need, in the world of this bus (gone with it)
             if (ServiceHud == null || ServiceHud.Canvas == null)
             {

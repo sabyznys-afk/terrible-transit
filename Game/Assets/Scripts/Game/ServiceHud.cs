@@ -52,7 +52,16 @@ namespace TerribleTransit.Game
         public void ShowPrompt(string text)
         {
             Show(_prompt, text != null);
-            if (text != null) HudKit.Set(_promptText, text);
+            HudKit.PromptTop = 0f;
+            if (text == null) return;
+            HudKit.Set(_promptText, text);
+            float lift = Mathf.Max(150f, HudKit.ArrowTop + 8f);      // above the next-stop sign
+            if (_prompt.anchoredPosition.y != lift)
+            {
+                _prompt.anchoredPosition = new Vector2(0f, lift);
+                var shadow = HudKit.ShadowOf(_prompt); if (shadow != null) UiKit.FitShadow(shadow, _prompt);
+            }
+            HudKit.PromptTop = lift + _prompt.sizeDelta.y;
         }
 
         public void HidePanel() => Show(_panel, false);

@@ -28,6 +28,8 @@ namespace TerribleTransit.UI.Runtime
         public static float StationTop;
         /// <summary>The top edge of the next-stop arrow sign, from the bottom of the screen; captions keep above it.</summary>
         public static float ArrowTop;
+        /// <summary>The top edge of the dash fuel gauge and of the use-key prompt, from the bottom of the screen; 0 when not shown.</summary>
+        public static float FuelTop, PromptTop;
         /// <summary>The side board already carries the map's title, so the map card does without its own.</summary>
         public static bool MapTitleTaken;
         /// <summary>The game's words, for HUD parts that are not handed them; set by the shift HUD.</summary>

@@ -132,7 +132,7 @@ namespace TerribleTransit.Game
             var hud = go.AddComponent<ShiftHud>(); hud._loc = loc;
             hud.Canvas = go.GetComponent<Canvas>(); hud.Canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var s = go.GetComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = DriverHudView.Reference; s.matchWidthOrHeight = 0.5f;
-            HudKit.Cover(false); HudKit.RoleColours = RoleColours; HudKit.LeftColumnBottom = HudKit.RightColumnBottom = HudKit.StationTop = HudKit.ArrowTop = 0f; HudKit.Translate = loc.T;
+            HudKit.Cover(false); HudKit.RoleColours = RoleColours; HudKit.LeftColumnBottom = HudKit.RightColumnBottom = HudKit.StationTop = HudKit.ArrowTop = HudKit.FuelTop = HudKit.PromptTop = 0f; HudKit.Translate = loc.T;
             hud.Build((RectTransform)go.transform);
             HudStage.Attach(hud, loc);
             return hud;
@@ -290,6 +290,7 @@ namespace TerribleTransit.Game
             HudKit.Active(_speedCard, driving); HudKit.Active(HudKit.ShadowOf(_speedCard), driving);
             bool fuel = driving && FuelFill >= 0f;
             HudKit.Active(_fuelCard, fuel); HudKit.Active(HudKit.ShadowOf(_fuelCard), fuel);
+            HudKit.FuelTop = fuel ? _fuelCard.anchoredPosition.y + _fuelCard.sizeDelta.y : 0f;       // the map stands above it
             if (!fuel) return;
             HudKit.Set(_fuelText, FuelLine);
             _fuelFill.sizeDelta = new Vector2((DriverHudView.InstrumentRect.width - 24f) * FuelFill, 9f);

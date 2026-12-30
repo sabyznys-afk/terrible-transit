@@ -247,7 +247,7 @@ namespace TerribleTransit.Game
         void Place()
         {
             var canvas = _root.rect;
-            float bottom = Lowered ? 40f : MapBottom;
+            float bottom = Lowered ? 40f : Mathf.Max(MapBottom, HudKit.FuelTop + 10f);
             float most = !Lowered && canvas.width >= 1200f ? MapSize : SmallMapSize;
             float head = HudKit.MapTitleTaken ? CardEdge : CardHead;
             float room = canvas.height - HudKit.LeftColumnBottom - bottom - head - 12f;

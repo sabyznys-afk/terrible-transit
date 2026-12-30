@@ -47,7 +47,7 @@ namespace TerribleTransit.UI.Runtime
                 _text.text = s; _width = width;
                 if (show) Fit(width);
             }
-            float lift = Mathf.Max(248f, HudKit.ArrowTop + 8f);
+            float lift = Mathf.Max(248f, Mathf.Max(HudKit.ArrowTop, HudKit.PromptTop) + 8f);
             if (_strip.anchoredPosition.y != lift) _strip.anchoredPosition = new Vector2(0f, lift);
             if (_strip.gameObject.activeSelf != show) _strip.gameObject.SetActive(show);
         }
