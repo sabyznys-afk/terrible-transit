@@ -27,6 +27,21 @@ namespace TerribleTransit.Events.EditModeTests
             Run(i, NightIncident.TalkSeconds + Dt, c);
         }
 
+        [Test] public void One_Saved_Halfway_Goes_On_Where_It_Was()
+        {
+            var i = Make(NightKind.Medical);
+            Assert.IsTrue(i.Do(NightAction.Ambulance, Drive));
+            Run(i, 12f, Drive);
+            Assert.IsTrue(NightIncident.TryLoad(i.Save(), out var again));
+            CollectionAssert.AreEqual(i.Save(), again.Save());
+            Run(i, 60f, Stand); Run(again, 60f, Stand);
+            Assert.AreEqual(NightEnding.Ambulance, again.Ending);
+            Assert.AreEqual(i.Outcome, again.Outcome);
+            var bytes = i.Save(); bytes[1] = 9;
+            Assert.IsFalse(NightIncident.TryLoad(bytes, out _), "a kind that does not exist");
+            Assert.IsFalse(NightIncident.TryLoad(new byte[] { 1, 0 }, out _), "cut off");
+        }
+
         [Test] public void An_Aggressive_Passenger_Is_Talked_Down()
         {
             var i = Make(NightKind.Aggressive);

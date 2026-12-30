@@ -50,7 +50,9 @@ something to say and in a full resend. Client tag 4 (`NetExtras.IncidentAnswer`)
 
 ## Not covered
 
-- A serious incident is not in the checkpoint: after a resume or host change it is gone, without penalty.
+- A serious incident is in the checkpoint since later on 2026-12-30 (checkpoint format 6): it goes on after a resume, and one that had ended
+  is not dealt out again. Before that change the kept passenger's destination made a checkpoint taken during an incident unrestorable.
+  Director events still start again after a resume.
 - No gamepad binding for choosing answers; a pad player can only talk (action button).
 - Police and ambulance are boxes with a flashing light behind the bus: no crew figures, no road driving.
 - No added night lighting.

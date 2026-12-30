@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using TerribleTransit.Contracts;
 using TerribleTransit.Crew;
 using TerribleTransit.Events;
 using TerribleTransit.Levels;
 using TerribleTransit.Passengers;
+using TerribleTransit.Recovery;
 using TerribleTransit.Sim;
 using UnityEngine;
 
@@ -123,6 +125,67 @@ namespace TerribleTransit.Game
             // they stay aboard until it is dealt with
             foreach (var a in Shift.Sim.Agents)
                 if (a.Id == incident.PassengerId) { _nightDestination = a.Destination; a.Destination = KeptAboard; }
+        }
+
+        // ------------------------------------------------------------ the checkpoint
+
+        // changes when an incident starts or ends
+        int NightMark => _night == null ? 0 : _nightSerial * 2 + (_night.Over ? 1 : 0);
+
+        // host: what went on goes into the checkpoint, and the passenger kept aboard for it is saved with the stop they meant to go to
+        void KeepNight(ShiftCheckpoint c)
+        {
+            c.Trouble = Array.Empty<byte>();
+            if (_night == null) return;
+            if (!_night.Over)
+                for (int i = 0; i < c.Passengers.Count; i++)
+                {
+                    var p = c.Passengers[i];
+                    if (p.Id != _night.PassengerId) continue;
+                    p.Bound = _nightDestination + 1; c.Passengers[i] = p;
+                }
+            var saved = _night.Save();
+            var stream = new MemoryStream();
+            using (var w = new BinaryWriter(stream))
+            {
+                w.Write(_nightSerial); w.Write((byte)saved.Length); w.Write(saved);
+                int reports = Math.Min(_nightReports.Count, NightWire.MaxReports);
+                w.Write((byte)reports);
+                for (int i = _nightReports.Count - reports; i < _nightReports.Count; i++)
+                {
+                    var r = _nightReports[i];
+                    w.Write((byte)r.Kind); w.Write((byte)r.Scenario); w.Write((byte)r.Ending); w.Write((byte)r.Outcome); w.Write(r.Money); w.Write(r.Reputation);
+                }
+            }
+            c.Trouble = stream.ToArray();
+        }
+
+        // whoever finishes the shift takes it on where it was; one that had ended is not dealt out a second time
+        void RestoreNight(ShiftCheckpoint c)
+        {
+            if (c.Trouble == null || c.Trouble.Length == 0) return;
+            var reports = new List<NightReport>();
+            byte serial; NightIncident incident;
+            try
+            {
+                using (var r = new BinaryReader(new MemoryStream(c.Trouble)))
+                {
+                    serial = r.ReadByte();
+                    if (!NightIncident.TryLoad(r.ReadBytes(r.ReadByte()), out incident)) return;
+                    for (int i = r.ReadByte(); i > 0; i--)
+                        reports.Add(new NightReport
+                        {
+                            Kind = (NightKind)r.ReadByte(), Scenario = (NightScenario)r.ReadByte(), Ending = (NightEnding)r.ReadByte(),
+                            Outcome = (NightOutcome)r.ReadByte(), Money = r.ReadUInt16(), Reputation = r.ReadSByte()
+                        });
+                }
+            }
+            catch (IOException) { return; }
+            _night = incident; _nightSerial = serial;
+            _nightReports.Clear(); _nightReports.AddRange(reports); _reportsShown = reports.Count; ShiftHud.Report = ReportText(_nightReports);
+            if (_night.Over) return;
+            foreach (var a in Shift.Sim.Agents)
+                if (a.Id == _night.PassengerId) { _nightDestination = a.Destination; a.Destination = KeptAboard; }
         }
 
         void Aboard(List<int> ids)

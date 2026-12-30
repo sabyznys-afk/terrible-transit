@@ -52,8 +52,9 @@ namespace TerribleTransit.Game
             if (_sender == null || session == null || !session.IsHost || session.State != SessionState.InShift
                 || Link == null || InDepot || Bus == null || Shift == null
                 || _advanceLeg) return;      // between two legs the finished one is already counted and still on the bus
-            // a night's stops open again, so a call counts too: the same number of closed stops is not the same night
-            _sender.Tick(dt, Shift.DoneCount + (ShiftStars > 0 ? 1000 : 0) + (Shift.Night != null ? 10000 * Shift.Calls : 0), CaptureCheckpoint);
+            // a night's stops open again, so a call counts too: the same number of closed stops is not the same night. A serious
+            // incident that starts or ends is worth sending at once as well
+            _sender.Tick(dt, Shift.DoneCount + (ShiftStars > 0 ? 1000 : 0) + (Shift.Night != null ? 10000 * Shift.Calls : 0) + 1000000 * NightMark, CaptureCheckpoint);
         }
 
         ShiftCheckpoint CaptureCheckpoint()
@@ -73,6 +74,7 @@ namespace TerribleTransit.Game
             }
             c.RouteSeed = OnScenario ? RouteSeed : 0; c.RouteHash = Scenario?.Planned.Hash ?? "";
             Shift.Capture(c);
+            KeepNight(c);
             c.EarlierStowed = _earlierStowed;
             c.EarlierVips = _earlierVips;
             foreach (var bag in Bags.All) if (bag.Stowed) c.StowedBags.Add(bag.Id);
@@ -146,6 +148,7 @@ namespace TerribleTransit.Game
             // the stops of a generated line only fit the very route they were served on
             if ((Scenario?.Planned.Hash ?? "") != c.RouteHash || !Shift.Restore(c)) { Announce("hud.resume_failed"); return; }
             _shiftId = c.ShiftId;                             // the reward is booked once, under the shift's own id
+            RestoreNight(c);
             _earlierVips = c.EarlierVips; _earlierStowed = c.EarlierStowed; Bags.Restow(c.StowedBags);
             TrackVips(c.EarlierVips);                         // a former client never counted the legs already driven
             _bonus.Add("resume", c.ChaosBonus);

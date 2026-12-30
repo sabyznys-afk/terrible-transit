@@ -80,6 +80,50 @@ namespace TerribleTransit.Passengers
             }
         }
 
+        // ------------------------------------------------------------ the checkpoint
+
+        const byte SaveVersion = 1;
+
+        /// <summary>Everything it needs to go on where it was, on whoever finishes the shift (the checkpoint, DR-0034).</summary>
+        public byte[] Save()
+        {
+            var stream = new System.IO.MemoryStream();
+            using (var w = new System.IO.BinaryWriter(stream))
+            {
+                w.Write(SaveVersion); w.Write((byte)Kind); w.Write((byte)Scenario); w.Write(PassengerId);
+                w.Write(Level); w.Write(Age); w.Write(Waited); w.Write(TalkLeft); w.Write(GuardLeft); w.Write(PoliceLeft); w.Write(AmbulanceLeft); w.Write(_ease);
+                w.Write((byte)Flags); w.Write((byte)Outcome); w.Write((byte)Ending); w.Write(Responses);
+            }
+            return stream.ToArray();
+        }
+
+        /// <summary>False, and no incident, when the bytes are not one saved by <see cref="Save"/>.</summary>
+        public static bool TryLoad(byte[] data, out NightIncident incident)
+        {
+            incident = null;
+            if (data == null) return false;
+            try
+            {
+                using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(data)))
+                {
+                    if (r.ReadByte() != SaveVersion) return false;
+                    byte kind = r.ReadByte(), scenario = r.ReadByte();
+                    if (kind > (byte)NightKind.Medical || scenario > (byte)NightScenario.Refusing) return false;
+                    var i = new NightIncident((NightKind)kind, (NightScenario)scenario, r.ReadInt32());
+                    var n = new float[8];
+                    for (int k = 0; k < n.Length; k++) { n[k] = r.ReadSingle(); if (float.IsNaN(n[k]) || float.IsInfinity(n[k])) return false; }
+                    i.Level = n[0]; i.Age = n[1]; i.Waited = n[2]; i.TalkLeft = n[3]; i.GuardLeft = n[4]; i.PoliceLeft = n[5]; i.AmbulanceLeft = n[6]; i._ease = n[7];
+                    byte flags = r.ReadByte(), outcome = r.ReadByte(), ending = r.ReadByte();
+                    if (flags > 63 || outcome > 127 || ending > (byte)NightEnding.Unfinished) return false;
+                    i.Flags = (NightFlags)flags; i.Outcome = (NightOutcome)outcome; i.Ending = (NightEnding)ending; i.Responses = r.ReadInt32();
+                    if (r.BaseStream.Position != r.BaseStream.Length) return false;
+                    incident = i;
+                    return true;
+                }
+            }
+            catch (System.IO.IOException) { return false; }
+        }
+
         /// <summary>A body in trouble, not a temper: talking does not fix it.</summary>
         public static bool IsMedical(NightKind kind, NightScenario scenario, NightFlags flags) =>
             kind == NightKind.Medical || scenario == NightScenario.Unwell || (flags & NightFlags.Fallen) != 0;

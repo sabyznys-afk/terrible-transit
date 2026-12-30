@@ -37,8 +37,9 @@ namespace TerribleTransit.Recovery.EditModeTests
 
         [Test] public void The_seed_and_hash_of_a_generated_route_survive()
         {
-            var a = Sample(); a.RouteSeed = 123456789; a.RouteHash = "b18e041dc73877fe";
+            var a = Sample(); a.RouteSeed = 123456789; a.RouteHash = "b18e041dc73877fe"; a.Trouble = new byte[] { 3, 1, 4 };
             Assert.IsTrue(ShiftCheckpoint.TryDecode(a.Encode(1000), out var b));
+            CollectionAssert.AreEqual(a.Trouble, b.Trouble);
             Assert.AreEqual(123456789, b.RouteSeed);
             Assert.AreEqual("b18e041dc73877fe", b.RouteHash);
         }
