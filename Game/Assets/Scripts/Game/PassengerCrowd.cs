@@ -55,6 +55,8 @@ namespace TerribleTransit.Game
             internal bool Placed, Stepping, Departing, Entering; internal float DoorSeconds; internal float StepTime, Blocked; internal Vector3 StepFrom, Heading;
             public bool Walking => Path.Count > 0;
             internal IdleSchedule Idle;
+            /// <summary>Which way they went off along the pavement (their parent's space), and how far past the usual end they have gone.</summary>
+            internal Vector3 Away; internal float WalkedOn;
             /// <summary>Aboard and without a seat or a standing place: the bus is over its places (waits just inside the door).</summary>
             public bool Unplaced => Aboard && !Leaving && Seat < 0 && Standing < 0;
         }
@@ -156,7 +158,7 @@ namespace TerribleTransit.Game
                 if (r.Root != null && r.Departing)          // off the bus and walking away along the pavement
                 {
                     r.Figure.Tick(dt); Walk(r, dt);
-                    if (r.Walking) continue;
+                    if (r.Walking || WalkOn(r)) continue;
                 }
                 else if (r.Root != null && !r.Aboard)       // stood at a stop, not listed now: the sim has them in the door queue, or the bus drove off. Keep the model so they walk in from the kerb.
                 {
@@ -666,8 +668,21 @@ namespace TerribleTransit.Game
             r.Aboard = false; r.Leaving = false; r.Departing = true; r.Blocked = 0f; r.Stepping = false;
             _places.Release(r.Id);
             r.Path.Clear();
-            r.Path.Enqueue(world.InverseTransformPoint(OnStreet(bus, door.x + WalkOffOut, door.z + 0.8f)));
-            r.Path.Enqueue(world.InverseTransformPoint(OnStreet(bus, door.x + WalkOffOut, door.z + WalkOffAlong)));
+            var past = world.InverseTransformPoint(OnStreet(bus, door.x + WalkOffOut, door.z + 0.8f));
+            var end = world.InverseTransformPoint(OnStreet(bus, door.x + WalkOffOut, door.z + WalkOffAlong));
+            r.Path.Enqueue(past); r.Path.Enqueue(end);
+            r.Away = (end - past).normalized; r.WalkedOn = 0f;
+        }
+
+        /// <summary>Somebody still in view at the end of the stretch walks on instead of vanishing, this much at a time and no further than this.</summary>
+        public const float WalkOnStep = 3f, WalkOnMost = 15f;
+
+        bool WalkOn(Rider r)
+        {
+            if (r.WalkedOn >= WalkOnMost || !r.Figure.Seen()) return false;
+            r.WalkedOn += WalkOnStep;
+            r.Path.Enqueue(r.Root.localPosition + r.Away * WalkOnStep);
+            return true;
         }
 
         /// <summary>World height of the street under a world point; null (no city) keeps the flat road and pavement.</summary>

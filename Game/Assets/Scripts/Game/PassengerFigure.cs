@@ -95,6 +95,7 @@ namespace TerribleTransit.Game
         {
             _top = look.Top; _legs = look.Legs; _clipPhase = look.ClipPhase; _clipSpeed = look.ClipSpeed;
             SetFace(Face);
+            Keep();
         }
 
         /// <summary>Has what <see cref="PassengerCostume.Extras"/> gave them.</summary>
@@ -316,12 +317,27 @@ namespace TerribleTransit.Game
             Correct();
         }
 
-        bool Seen()
+        /// <summary>Some camera draws them now.</summary>
+        internal bool Seen()
         {
             foreach (var r in Body) if (r != null && r.isVisible) return true;
             return false;
         }
 
-        void OnEnable() { if (Animator != null) Animator.Play(Clip(Pose), 0); }
+        void OnEnable()
+        {
+            if (Animator == null) return;
+            Animator.Play(Clip(Pose), 0);
+            Keep();
+        }
+
+        // Somebody who has only ever stood idle never goes through Set (idle is where a figure starts), so their own place in
+        // the loop and their own speed are given here, or everyone at a stop would breathe and turn their head together
+        void Keep()
+        {
+            if (Animator == null || !Animator.isActiveAndEnabled || Busy || !Loops(Pose)) return;
+            Animator.speed = _clipSpeed;
+            Animator.Play(Clip(Pose), 0, _clipPhase);
+        }
     }
 }
