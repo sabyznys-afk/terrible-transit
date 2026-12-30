@@ -4,38 +4,38 @@
  "files": [
   {
    "file": "brad.fbx",
-   "bytes": 728604,
-   "sha256": "55c29492ecce2720c95ba59b3ea33889b9cb3248fb8cef864878c6fd2e4094da"
+   "bytes": 734236,
+   "sha256": "8e817ab893fd617bf1b030140a14331eafb8f73cbd9808ace305d6590adb4b62"
   },
   {
    "file": "carl.fbx",
-   "bytes": 750332,
-   "sha256": "79ebbc2dc5aed0e2b036d11118fa7f0b540e865c919bdfb8630c2d65ca8effd7"
+   "bytes": 755788,
+   "sha256": "0ac6ad79adcfe6fc3a76728a72ec250948e2b22ec0acafff729fd21478644fe8"
   },
   {
    "file": "chad.fbx",
-   "bytes": 727036,
-   "sha256": "7849457e787c2fb80c12d031b420b82f760eff7366389812d24d942708e75e9d"
+   "bytes": 732492,
+   "sha256": "b202f49f850739dfec21470c10560d8a1033a3df0d23a7b9db59667ced89bc6e"
   },
   {
    "file": "gertrude.fbx",
    "bytes": 828236,
-   "sha256": "5ab6993c237f27665e17091f6f350cd28cdecdf476013ef391d34291e723d023"
+   "sha256": "c2d4f02eb1bf10ad79ef008c279549362dd3fab3b10c49902a8e700ee9f28470"
   },
   {
    "file": "ian.fbx",
-   "bytes": 633724,
-   "sha256": "97bf37e9ca69f575f69a7afd4aa072be547f72e5c412ff46fb8b307d2bc5b01e"
+   "bytes": 638700,
+   "sha256": "b82a1d0247334436cedd4e29b9031df54c42e17d5d23db51e186d6fce6399eac"
   },
   {
    "file": "karen.fbx",
-   "bytes": 710508,
-   "sha256": "ecd9d43832e890564eec60cb2aa56f1ef6ef16b4377ac3f6dd60bf9b7ae8c00e"
+   "bytes": 715388,
+   "sha256": "444089cbdf8a5242f00d1cb4eb0fbfce3e13520ea279e78b1d420f477d05fb7c"
   },
   {
    "file": "passenger_anims.fbx",
-   "bytes": 2848940,
-   "sha256": "5a93231e5914be988e6d135273105ca01e04d6761021ceb9dd0b1c2b9a22d991"
+   "bytes": 2963692,
+   "sha256": "6525dda9a4f3e07555c505a7c4508d5f1bbcfca6081ee929220f7d9eb6f4c1db"
   },
   {
    "file": "passenger_palette_a.png",
@@ -54,33 +54,33 @@
   },
   {
    "file": "ron.fbx",
-   "bytes": 629116,
-   "sha256": "d04649029915ea2d32e4ff497d68240de01af83adfac4906d45c3e0d9193dd09"
+   "bytes": 634556,
+   "sha256": "b5d04d25e9d53b9635b59faaa6d8a1e03a0375959f1a663286ca22c4554ac1fe"
   },
   {
    "file": "sally.fbx",
-   "bytes": 701196,
-   "sha256": "f5e79c0f1bc392254cc1dbe473a4ae4ea26f5f005496433771949744e8c574bb"
+   "bytes": 706572,
+   "sha256": "141c3f371c2ea561416145d1345f1a2dd26593523cd5645651f086980c0ce579"
   },
   {
    "file": "sid.fbx",
-   "bytes": 626092,
-   "sha256": "eaec3cb6414ada4577925d7e355a1582380c8892d964c6768937224040ebeeea"
+   "bytes": 631084,
+   "sha256": "a52d22505adebdb55eeb8060c78d9387a95582917b11911ada15526676c413ec"
   },
   {
    "file": "stan.fbx",
-   "bytes": 714540,
-   "sha256": "738052fcb31e7a8ecfebd00d3809a7c20582c7f4ab2466f3c248528ac5277440"
+   "bytes": 720060,
+   "sha256": "b6b41f14d4e97f6558baa4c77b52a6c2d079c8dde72f52baa88bda2ff26f599b"
   },
   {
    "file": "tina.fbx",
-   "bytes": 717660,
-   "sha256": "47e842b1ba2f1cd845696d7a59c90ce4086bda04641770b057b4b931182f6214"
+   "bytes": 723148,
+   "sha256": "88bd3337741893ca3f4c3824f95cd825e487ddf497e1ae7307e01585e7d542c6"
   },
   {
    "file": "zed.fbx",
-   "bytes": 697308,
-   "sha256": "2662d95e7ff962cc75619070fcf4481bd53e1ee0726629e455cea88013e01830"
+   "bytes": 702348,
+   "sha256": "12a0f6fa3687eb11402cbe6359d9efaee8d8039d880ec04548719a3cdf24e783"
   }
  ],
  "units": "metres",
@@ -90,7 +90,7 @@
    "body_top_m": 1.76,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2328,
+    "body": 2484,
     "glasses": 136,
     "face_calm": 160,
     "face_angry": 166,
@@ -110,9 +110,9 @@
     "hair_b_LOD2": 40,
     "prop_LOD2": 54
    },
-   "triangles_shown": 3454,
+   "triangles_shown": 3610,
    "triangles_lod": [
-    3454,
+    3610,
     1598,
     532
    ],
@@ -165,7 +165,7 @@
    "body_top_m": 1.93,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2516,
+    "body": 2672,
     "face_calm": 158,
     "face_angry": 166,
     "face_asleep": 206,
@@ -183,9 +183,9 @@
     "hair_b_LOD2": 88,
     "prop_LOD2": 64
    },
-   "triangles_shown": 3732,
+   "triangles_shown": 3888,
    "triangles_lod": [
-    3732,
+    3888,
     1680,
     662
    ],
@@ -199,7 +199,7 @@
    "body_top_m": 1.83,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2420,
+    "body": 2576,
     "face_calm": 160,
     "face_angry": 166,
     "face_asleep": 206,
@@ -217,9 +217,9 @@
     "hair_b_LOD2": 88,
     "prop_LOD2": 54
    },
-   "triangles_shown": 3522,
+   "triangles_shown": 3678,
    "triangles_lod": [
-    3522,
+    3678,
     1616,
     666
    ],
@@ -233,7 +233,7 @@
    "body_top_m": 1.68,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2498,
+    "body": 2654,
     "face_calm": 158,
     "face_angry": 166,
     "face_asleep": 206,
@@ -251,9 +251,9 @@
     "hair_b_LOD2": 48,
     "prop_LOD2": 62
    },
-   "triangles_shown": 3524,
+   "triangles_shown": 3680,
    "triangles_lod": [
-    3524,
+    3680,
     1726,
     614
    ],
@@ -267,7 +267,7 @@
    "body_top_m": 1.68,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2212,
+    "body": 2368,
     "face_calm": 164,
     "face_angry": 166,
     "face_asleep": 222,
@@ -285,9 +285,9 @@
     "hair_b_LOD2": 60,
     "prop_LOD2": 64
    },
-   "triangles_shown": 3350,
+   "triangles_shown": 3506,
    "triangles_lod": [
-    3350,
+    3506,
     1590,
     562
    ],
@@ -301,7 +301,7 @@
    "body_top_m": 1.9,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2448,
+    "body": 2604,
     "face_calm": 160,
     "face_angry": 166,
     "face_asleep": 206,
@@ -319,9 +319,9 @@
     "hair_b_LOD2": 40,
     "prop_LOD2": 78
    },
-   "triangles_shown": 3444,
+   "triangles_shown": 3600,
    "triangles_lod": [
-    3444,
+    3600,
     1672,
     588
    ],
@@ -335,7 +335,7 @@
    "body_top_m": 1.7,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2682,
+    "body": 2838,
     "face_calm": 166,
     "face_angry": 166,
     "face_asleep": 222,
@@ -353,9 +353,9 @@
     "hair_b_LOD2": 40,
     "prop_LOD2": 54
    },
-   "triangles_shown": 3640,
+   "triangles_shown": 3796,
    "triangles_lod": [
-    3640,
+    3796,
     1600,
     560
    ],
@@ -369,7 +369,7 @@
    "body_top_m": 1.74,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2334,
+    "body": 2490,
     "face_calm": 176,
     "face_angry": 166,
     "face_asleep": 222,
@@ -384,9 +384,9 @@
     "hair_a_LOD2": 112,
     "hair_b_LOD2": 112
    },
-   "triangles_shown": 3294,
+   "triangles_shown": 3450,
    "triangles_lod": [
-    3294,
+    3450,
     1470,
     598
    ],
@@ -400,7 +400,7 @@
    "body_top_m": 1.54,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2418,
+    "body": 2586,
     "face_calm": 182,
     "face_angry": 166,
     "face_asleep": 238,
@@ -418,9 +418,9 @@
     "hair_b_LOD2": 112,
     "prop_LOD2": 54
    },
-   "triangles_shown": 3582,
+   "triangles_shown": 3750,
    "triangles_lod": [
-    3582,
+    3750,
     1680,
     652
    ],
@@ -434,7 +434,7 @@
    "body_top_m": 1.4,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2254,
+    "body": 2410,
     "face_calm": 176,
     "face_angry": 166,
     "face_asleep": 222,
@@ -449,9 +449,9 @@
     "hair_a_LOD2": 184,
     "hair_b_LOD2": 168
    },
-   "triangles_shown": 3568,
+   "triangles_shown": 3724,
    "triangles_lod": [
-    3568,
+    3724,
     1514,
     622
    ],
@@ -465,7 +465,7 @@
    "body_top_m": 1.86,
    "head_fraction": 0.205,
    "triangles": {
-    "body": 2324,
+    "body": 2480,
     "face_calm": 158,
     "face_angry": 166,
     "face_asleep": 206,
@@ -480,9 +480,9 @@
     "hair_a_LOD2": 144,
     "hair_b_LOD2": 144
    },
-   "triangles_shown": 3184,
+   "triangles_shown": 3340,
    "triangles_lod": [
-    3184,
+    3340,
     1544,
     626
    ],
@@ -494,8 +494,8 @@
  },
  "clips": {
   "idle": {
-   "frames": 91,
-   "seconds": 3.0,
+   "frames": 181,
+   "seconds": 6.0,
    "loop": true
   },
   "idle_hold_rail": {
