@@ -90,6 +90,8 @@ namespace TerribleTransit.Game
         public readonly List<string> EventLines = new List<string>();
         /// <summary>Company lines under the end-of-shift tally (wallet, rank); empty hides them.</summary>
         public string Extra = "";
+        /// <summary>DR-0035: whether the company's bus was made ready, under the company lines; empty for a borrowed one.</summary>
+        public string Readiness = "";
         /// <summary>DR-0034: the night's incident report, under everything else on the results ticket.</summary>
         public string Report = "";
         public static readonly string[] SystemKeys = { "engine", "tyres", "brakes", "door", "lights" };
@@ -497,7 +499,7 @@ namespace TerribleTransit.Game
             if (!finished) { _moodShown = int.MinValue; return; }
             string title = judged ? LevelTitle : _loc.T(SummaryTitleKey(Networked, Client));
             string body = judged ? LevelResult : string.Join("\n", F("game.summary.delivered", v.Delivered), F("game.summary.fares", v.Fares), F("game.summary.missed", v.Missed),
-                F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)) + (Extra.Length > 0 ? "\n" + Extra : "");
+                F("game.summary.walked", v.LeftAngry), F("game.summary.disputes", v.DisputesLost), F("game.summary.luggage", v.RoofLost), F("game.summary.rulings", v.Upheld, v.Upheld + v.Overruled), Verdict(v)) + (Extra.Length > 0 ? "\n" + Extra : "") + (Readiness.Length > 0 ? "\n" + Readiness : "");
             if (Report.Length > 0) body += "\n" + Report;
             float canvas = CanvasHeight;
             if (title == _summaryTitle && body == _summary && canvas == _summaryCanvas && _mood == _moodShown) return;

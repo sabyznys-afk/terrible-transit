@@ -87,10 +87,11 @@ namespace TerribleTransit.Stations.PlayModeTests
                 for (int i = 0; i < 100 && v > 0f; i++) { v = Mathf.Max(0f, v - decel * Dt); prb.linearVelocity = new Vector3(0, 0, v); Physics.Simulate(Dt); }
                 float slip = Mathf.Abs((crate.transform.position.z - plat.transform.position.z) - start); Object.DestroyImmediate(crate); Object.DestroyImmediate(plat); return slip;
             }
+            string around = HumanoidRagdollPhysXTests.Surroundings();
             var scan = new List<string>(); float firstSlip = -1f, gentle = Slip(2f);
             foreach (var d in new[] { 2f, 5f, 9f, 15f, 25f, 40f, 60f }) { float s = Slip(d); scan.Add($"{d}:{s:0.000}"); if (firstSlip < 0f && s > 0.1f) firstSlip = d; }
             Debug.Log("C02 PhysX friction scan (MEASURED, mu 0.6 nominal, decel m/s2:slip m): " + string.Join(" ", scan) + $" | first decel with slip>0.1 m = {firstSlip}");
-            Assert.Less(gentle, 0.15f, "gentle braking: crate stays put"); Assert.Greater(firstSlip, 0f, "some braking strength makes the crate slide"); Assert.Greater(Slip(60f), Slip(2f) * 3f);
+            Assert.Less(gentle, 0.15f, "gentle braking: crate stays put" + around); Assert.Greater(firstSlip, 0f, "some braking strength makes the crate slide"); Assert.Greater(Slip(60f), Slip(2f) * 3f);
         }
         [Test] public void Repeated_Grab_Throw_Cycles_Do_Not_Leak_Bodies_Or_Budget()
         {

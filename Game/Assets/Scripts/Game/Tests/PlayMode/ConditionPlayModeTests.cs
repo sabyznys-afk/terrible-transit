@@ -141,6 +141,8 @@ namespace TerribleTransit.Game.PlayModeTests
                 Assert.AreEqual(LedgerKind.Maintenance, _game.Ledger.Entries[_game.Ledger.Entries.Count - 1].Kind);
             }
             Assert.IsTrue(state.Ready);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(_game.Text("service.panel.ready"), _game.ShiftHud.Readiness, "the results ticket says so");
         }
 
         [UnityTest] public IEnumerator Without_Money_The_Fault_Stays_And_Is_Still_There_Next_Time()
@@ -168,6 +170,8 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsFalse(_game.Condition.Active);
             Assert.AreEqual(0f, _game.Shift.Damage.Wear(BusSystem.Brakes));
             Assert.AreEqual(0, _game.Shift.Litter);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual("", _game.ShiftHud.Readiness, "a borrowed bus gets no line");
         }
 
         [UnityTest] public IEnumerator A_Client_Sees_The_Condition_The_Host_Holds()

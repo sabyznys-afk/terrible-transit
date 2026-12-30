@@ -18,7 +18,7 @@ The overhaul asked for cleaning and inspection on the existing service points (D
 
 ## Limits
 
-- Readiness is shown on the on-foot panel and in short notices; there is no results-screen line for it.
+- Readiness is shown on the on-foot panel, in short notices and as one line on the results ticket (ready or not ready at the end of the shift, not at departure).
 - Checks are not scored or rewarded on their own: the effect is the fault found, the handling of a worn system and the passengers' mood.
 - A checkpoint resumed in a new process without going through the depot has no litter or carried wear for that shift; the books keep them.
 - Litter is a plain box, not a modelled object.

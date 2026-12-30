@@ -137,6 +137,7 @@ namespace TerribleTransit.Game
 
         void DrawServiceHud()
         {
+            if (ShiftHud != null) ShiftHud.Readiness = Condition.Active ? _loc.T(Condition.Ready ? "service.panel.ready" : "service.panel.not_ready") : "";
             bool quiet = InDepot || OnTitle || LevelOver || Menu != null && Menu.Open;
             string prompt = null;
             if (!quiet && !Station.HasValue)

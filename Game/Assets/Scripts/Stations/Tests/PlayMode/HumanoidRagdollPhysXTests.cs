@@ -19,6 +19,20 @@ namespace TerribleTransit.Stations.PlayModeTests
         [TearDown] public void TearDown() { foreach (var g in _spawned) if (g) Object.DestroyImmediate(g); _spawned.Clear(); Physics.simulationMode = _oldMode; }
 
         static void Step(int n) { for (int i = 0; i < n; i++) Physics.Simulate(Dt); }
+
+        /// <summary>For failure messages of the moving-platform tests: what an earlier test left standing above the floor along
+        /// the platform's way, and the global physics settings that such a test could have changed.</summary>
+        internal static string Surroundings()
+        {
+            Physics.SyncTransforms();
+            var found = new List<string>();
+            foreach (var c in Physics.OverlapBox(new Vector3(0f, 1.1f, 14f), new Vector3(4f, 1f, 18f)))
+            {
+                string path = c.name; for (var t = c.transform.parent; t != null; t = t.parent) path = t.name + "/" + path;
+                if (found.Count < 12) found.Add($"{c.gameObject.scene.name}:{path} at {c.bounds.center}");
+            }
+            return $" | in the way before the test: {(found.Count == 0 ? "nothing" : string.Join("; ", found))} | default layer ignores itself: {Physics.GetIgnoreLayerCollision(0, 0)}, contact offset {Physics.defaultContactOffset}, sleep threshold {Physics.sleepThreshold}, solver iterations {Physics.defaultSolverIterations}";
+        }
         static int BodyCount() => Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
 
         GameObject Floor() { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "floor"; g.transform.position = new Vector3(0, -0.5f, 0); g.transform.localScale = new Vector3(60, 1, 60); _spawned.Add(g); return g; }
@@ -161,9 +175,10 @@ namespace TerribleTransit.Stations.PlayModeTests
                 float slide = (c.Pelvis.Transform.position.z - plat.transform.position.z) - z0;
                 var dead = c.gameObject; _spawned.Remove(dead); Object.DestroyImmediate(dead); Object.DestroyImmediate(plat); return slide;
             }
+            string around = Surroundings();
             float gentle = Slide(2f, out float gs), hard = Slide(12f, out float hs);
             Debug.Log($"C02 ragdoll lurch (MEASURED, platform 10 m/s, mu 0.6 nominal): decel 2 -> pelvis slid {gentle:0.00} m (max bone speed {gs:0.0}); decel 12 -> slid {hard:0.00} m (max bone speed {hs:0.0})");
-            Assert.Greater(hard, gentle, "harder braking slides further"); Assert.Greater(hard, 0.5f); Assert.Less(hs, 30f);
+            Assert.Greater(hard, gentle, "harder braking slides further" + around); Assert.Greater(hard, 0.5f, "hard braking slides the body" + around); Assert.Less(hs, 30f);
         }
 
         [Test] public void Budget_Refusal_Leaves_The_Ragdoll_Animated_And_13th_Active_Is_Denied()
