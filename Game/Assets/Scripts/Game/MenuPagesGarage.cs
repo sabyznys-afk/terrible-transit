@@ -521,7 +521,7 @@ namespace TerribleTransit.Game
                 float top = 32f + disc;
                 _note = Words(card, 20f, top, w - 40f, low ? 58f : 72f, UiFace.Regular, UiTypeScale.Body, UiPalette.Muted, TextAnchor.UpperLeft, "LineNote");
                 top += low ? 64f : 82f;
-                _info = Words(card, 20f, top, w - 40f, 28f, UiFace.Bold, UiTypeScale.Title, UiPalette.Cream, TextAnchor.MiddleLeft, "LineInfo");
+                _info = Words(card, 20f, top - 3f, w - 40f, 34f, UiFace.Bold, UiTypeScale.Title, UiPalette.Cream, TextAnchor.MiddleLeft, "LineInfo");
                 top += 36f;
                 _stateMark = Mark(card, 20f, top + 3f, 18f, UiIcon.Check, UiPalette.Amber, "ChosenMark");
                 _state = Words(card, 46f, top, w - 66f, 24f, UiFace.Bold, UiTypeScale.Label, UiPalette.Cream, TextAnchor.MiddleLeft, "ChosenState");

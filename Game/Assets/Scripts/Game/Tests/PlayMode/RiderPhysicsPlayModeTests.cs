@@ -63,25 +63,29 @@ namespace TerribleTransit.Game.PlayModeTests
             rb.linearVelocity = velocity; return rb;
         }
 
-        IEnumerator Shoot(Vector3 at, Vector3 velocity, System.Func<Vector3, bool> through, string what)
+        // past(p, m): the ball's middle is closer than m to going beyond the face it was shot at. Contacts with the kinematic shell are
+        // found after a step has moved a body, so a fast ball (16 cm a step here, radius 10 cm) sinks into a slab for one step: its middle
+        // must never cross the face, and it has to be pushed back out again
+        IEnumerator Shoot(Vector3 at, Vector3 velocity, System.Func<Vector3, float, bool> past, string what)
         {
             var ball = Ball(at, velocity);
-            for (int i = 0; i < 80; i++) { Physics3D(1); Assert.IsFalse(through(ball.position), what + " passed through at " + ball.position); }
+            for (int i = 0; i < 80; i++) { Physics3D(1); Assert.IsFalse(past(ball.position, 0f), what + " passed through at " + ball.position); }
+            Assert.IsFalse(past(ball.position, 0.08f), what + " did not push it back out, it rests at " + ball.position);
             Object.Destroy(ball.gameObject); yield return null;
         }
 
         [UnityTest] public IEnumerator Walls_Doorway_Ceiling_Floor_Seats_And_Poles_Stop_What_Comes_At_Them()
         {
             float floor = _layout.floorY, hw = _layout.halfWidth, ceiling = BusInterior.CeilingOf(_layout);
-            yield return Shoot(new Vector3(0f, floor + 1.4f, 2f), new Vector3(-8f, 0f, 0f), p => p.x < -hw + 0.05f, "the left wall");
-            yield return Shoot(new Vector3(0f, floor + 0.9f, _layout.doors[1].z), new Vector3(8f, 0f, 0f), p => p.x > hw - 0.05f, "the closed doorway");
-            yield return Shoot(new Vector3(0f, floor + 1.5f, 0f), new Vector3(0f, 8f, 0f), p => p.y > ceiling - 0.05f, "the ceiling");
-            yield return Shoot(new Vector3(0f, floor + 0.8f, 0f), new Vector3(0f, -8f, 0f), p => p.y < floor + 0.05f, "the floor");
+            yield return Shoot(new Vector3(0f, floor + 1.4f, 2f), new Vector3(-8f, 0f, 0f), (p, m) => p.x < -hw + m, "the left wall");
+            yield return Shoot(new Vector3(0f, floor + 0.9f, _layout.doors[1].z), new Vector3(8f, 0f, 0f), (p, m) => p.x > hw - m, "the closed doorway");
+            yield return Shoot(new Vector3(0f, floor + 1.5f, 0f), new Vector3(0f, 8f, 0f), (p, m) => p.y > ceiling - m, "the ceiling");
+            yield return Shoot(new Vector3(0f, floor + 0.8f, 0f), new Vector3(0f, -8f, 0f), (p, m) => p.y < floor + m, "the floor");
             var seat = _layout.seats[0];
-            yield return Shoot(new Vector3(seat.x, floor + 1.4f, seat.z + 0.05f), new Vector3(0f, -6f, 0f), p => p.y < floor + BusInterior.SeatTop + 0.05f, "a seat");
+            yield return Shoot(new Vector3(seat.x, floor + 1.4f, seat.z + 0.05f), new Vector3(0f, -6f, 0f), (p, m) => p.y < floor + BusInterior.SeatTop + m, "a seat");
             var door = _layout.doors[0];
             float x = 1.12f, z = door.z - door.width * 0.5f - 0.05f;          // the pole by the front door
-            yield return Shoot(new Vector3(x - 0.5f, floor + 1.4f, z), new Vector3(6f, 0f, 0f), p => p.x > x - 0.05f, "a pole");
+            yield return Shoot(new Vector3(x - 0.5f, floor + 1.4f, z), new Vector3(6f, 0f, 0f), (p, m) => p.x > x - m, "a pole");
         }
 
         [UnityTest] public IEnumerator The_Shell_Knows_How_Fast_Each_Point_Of_The_Bus_Moves()

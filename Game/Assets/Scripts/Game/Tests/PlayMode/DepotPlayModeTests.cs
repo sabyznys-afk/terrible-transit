@@ -17,6 +17,10 @@ namespace TerribleTransit.Game.PlayModeTests
     public class DepotPlayModeTests
     {
         Scene _previous, _isolated;
+        string _language;
+
+        // the tests read English texts: whatever language an earlier or stopped run left in the preferences must not decide them
+        [SetUp] public void UseEnglish() { var s = GameSettings.Load(); _language = s.Language; s.Language = ""; s.Save(); }
 
         static IEnumerator Until(System.Func<bool> done, string what, float seconds = 10f)
         {
@@ -487,6 +491,8 @@ namespace TerribleTransit.Game.PlayModeTests
             Object.Destroy(tex); rt.Release(); Object.Destroy(rt);
             SceneManager.SetActiveScene(active);
         }
+
+        [TearDown] public void RestoreLanguage() { var s = GameSettings.Load(); s.Language = _language; s.Save(); }
 
         [UnityTearDown] public IEnumerator TearDown()
         {
