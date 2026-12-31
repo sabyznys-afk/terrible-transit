@@ -145,6 +145,13 @@ dotnet test Tests/RoadGraph.DotNet/RoadGraph.Tests.csproj -m:2 --filter "FullyQu
 python Tools/Validation/unity_typecheck.py --refs D:/TerribleTransitCo/swarm/refs --out .typecheck
 ```
 
+Results on this PC:
+
+- Whole RoadGraph suite: **93 passed, 0 failed, 0 skipped** (6 m 13 s).
+- Unity type check with the whole `swarm/refs` folder: **62 assemblies, 0 errors**. With `refs/a` alone it fails (605
+  errors): that folder has 20 DLLs and no URP, UI or NUnit, so `TerribleTransit.Game` is never reached.
+- `HighwayFitTests.Overrun`: 18 measuring cases, run; numbers above.
+
 `TransitLineTests` (24 tests, all passed): same route hash on a second build; stops in order, on their streets, in the
 right-hand lane; the three lines differ in spacing, turns and demand; 9 line and bus pairs driven on the autopilot at
 3.5 m/s with no touch, no put-back, arrival, and nothing on the raised pavement; line data and service times; scoring;
