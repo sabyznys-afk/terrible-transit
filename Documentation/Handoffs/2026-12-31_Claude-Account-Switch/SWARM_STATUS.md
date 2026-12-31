@@ -2,7 +2,7 @@
 
 | Agent | Branch | State | Result |
 |---|---|---|---|
-| Roads and bus turning | agent/quality/QO-roads | running | not reported |
+| Roads and bus turning | agent/quality/QO-roads | done, NOT merged (head 8c40a6e) | model: pavement overrun 0, opposing lane 10.0 to 12.1% (worse); planner does not yet call SweptPath.Passes; kerbs have no collision |
 | Traffic and activities | agent/quality/QO-jobs | done, merged | money exploit and full-repair bug fixed; traffic in free roam and on clients |
 | Performance | agent/quality/QO-perf | done, merged | city meshes split; ragdoll pre-warm; perf census |
 | Damage and glass | agent/quality/QO-glass | done, merged | per-pane bus glass, fragments, detachable parts, new faults |

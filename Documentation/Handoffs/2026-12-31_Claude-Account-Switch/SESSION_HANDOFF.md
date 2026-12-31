@@ -21,7 +21,7 @@ Visual/character/ragdoll/driving/UI overhaul, zone damage, expansion2 (traffic, 
 - Nobody has played any of this.
 
 ## Backup
-Snapshot being written to D:\TerribleTransitCo\recovery\2026-12-31_2055 (script Tools/Handoff/handoff.py). It is NOT complete or verified until RECOVERY_MANIFEST.json exists there and `python handoff.py verify --backup <folder>` reports 0 bad. The folder stays local (it may hold unpublished work).
+Verified 23:54: D:\TerribleTransitCo\recovery\2026-12-31_2055 (41 trees, 2007 files, 2.35 GB, 0 bad, Git bundle verified, 78 LFS objects, none missing), plus later-commits.bundle for commits made while it ran. It stays local (it may hold unpublished work).
 
 ## Resume
 1. Read this, NEXT_ACTIONS.md, SWARM_STATUS.md, FILE_INVENTORY.md.

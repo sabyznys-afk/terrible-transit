@@ -2,7 +2,7 @@
 
 ## Critical
 1. Read the EditMode result for 6d150d8; fix failures.
-2. Merge QO-roads when it reports. Acceptance: a bus footprint (all five types) may not touch a kerb, opposing lane or building; RoadPlanner must use the swept-path result.
+2. Merge QO-roads (done, not merged); then make RoadPlanner enforce SweptPath.Passes or the lane rule. Acceptance: a bus footprint (all five types) may not touch a kerb, opposing lane or building; RoadPlanner must use the swept-path result.
 3. Build (Tools/Build/owner_playtest.ps1), run -ttSmoke, -ttShowcase, -ttRagdollDemo; look at the pictures. Check pink materials, broken windows, mirrors, bus reversing.
 4. Full PlayMode, `python Tools/Validation/run_all.py --tier full --jobs 2`, perf (Tools/Build/perf_matrix.ps1, compare p50 triangles, before-build 241c0b7f).
 
