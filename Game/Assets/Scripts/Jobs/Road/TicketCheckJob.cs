@@ -101,7 +101,7 @@ namespace TerribleTransit.Jobs.Road
             lines.Add(Line(K("zone"), r.Zone.ToString()));
             if (r.Kind == Kind.Day) lines.Add(Line(K("date"), r.Day.ToString()));
             else lines.Add(Line(K("until"), Clock(r.Until)));
-            if (_asked) lines.Add(Line(K(r.Kind == Kind.Student && r.Fault != Fault.NoCard ? "card.yes" : "card.no")));
+            if (_asked) lines.Add(Line(K("card") + (r.Kind == Kind.Student && r.Fault != Fault.NoCard ? ".yes" : ".no")));
             if (_last != null) lines.Add(Line(_last));
             lines.Add(Line(K("opt.accept")));
             lines.Add(Line(K("opt.fine")));
