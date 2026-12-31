@@ -1356,6 +1356,7 @@ namespace TerribleTransit.Game
             BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
             BusArt.Damage.Set(BusHealth01);
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
+            BusArt.Dash?.Show(View.SpeedKph);
             BusArt.Roll((Roaming && Bus.Controller.Bus.Reversing ? -View.SpeedKph : View.SpeedKph) / 3.6f, Time.deltaTime);
             BusArt.SetStowBay(Bags, CrewWorld.Layout.floorY, RoadMaterial);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);

@@ -2,12 +2,12 @@
  "asset": "TT_CityBus14R2",
  "stage": "benchmark candidate, not production: owner approval of the asset is pending",
  "file": "TT_CityBus14R2.fbx",
- "sha256": "ad5ed3b53ec11ae80327dd8df044ae2b00e319fa420c294c029a678ead15f37b",
+ "sha256": "a7c748945d5bcb939d0723f020b3cbb8f9ce5930977d324068e4a7b11ca12600",
  "files": [
   {
    "file": "TT_CityBus14R2.fbx",
-   "bytes": 3175148,
-   "sha256": "ad5ed3b53ec11ae80327dd8df044ae2b00e319fa420c294c029a678ead15f37b"
+   "bytes": 3173676,
+   "sha256": "a7c748945d5bcb939d0723f020b3cbb8f9ce5930977d324068e4a7b11ca12600"
   },
   {
    "file": "TT_CityBus14R2_textures/TT_CityBus14R2_tt_palette.png",
@@ -25,7 +25,7 @@
   ]
  },
  "triangles": {
-  "LOD0": 57221,
+  "LOD0": 57189,
   "LOD1": 28671,
   "LOD2": 9875
  },

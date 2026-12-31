@@ -210,10 +210,15 @@ namespace TerribleTransit.Game
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))
                     _leaves.Add(new Leaf { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Swing = t.name.Contains("_leaf_a") ? 90f : -90f });
             Damage = new BusDamageView(Root);
+            // only the second city bus has a blank instrument screen; the others have their own dashboards
+            if (prefab.name.StartsWith("TT_CityBus14R2")) Dash = DashReadout.Create(Root);
         }
 
         /// <summary>The damage models of this bus (hidden until its health drops); fed from the game's bus health every frame.</summary>
         public BusDamageView Damage { get; }
+
+        /// <summary>The speed on the instrument screen, or null on a bus whose model has no blank screen for it.</summary>
+        public DashReadout Dash { get; }
 
         /// <summary>Roll the wheels about their axles (the bus's lateral axis) with the ground speed.</summary>
         public void Roll(float speedMps, float dt)

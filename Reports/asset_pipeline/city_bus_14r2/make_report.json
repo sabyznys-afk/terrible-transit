@@ -1,6 +1,6 @@
 {
  "triangles": {
-  "LOD0": 57221,
+  "LOD0": 57189,
   "LOD1": 28671,
   "LOD2": 9875
  },
@@ -12,8 +12,8 @@
   "body_window_band": 2690,
   "grab_rails": 2022,
   "body_lower": 1772,
-  "dashboard": 1647,
   "body_upper": 1624,
+  "dashboard": 1615,
   "damage_wrecked": 1610,
   "entertainer_console": 1438,
   "mechanic_panel": 1386,

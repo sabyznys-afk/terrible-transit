@@ -914,7 +914,8 @@ def cluster(dash, cx, y1, zf):
     quad(-0.080, 0.080, -0.060, 0.068, 0.0062, "screen_dark")
     if State.lod == 0:
         quad(-0.070, 0.070, 0.048, 0.056, 0.0072, "screen")
-        lettering(dash, "00", 0.042, 0.007, lambda u, v, d: tuple(face_at @ Vector((u, 0.0072 + d, 0.008 + v))), 0.002, "paper")
+        if not R2:      # the second city bus leaves its screen blank: the game writes the speed there (DashReadout.cs)
+            lettering(dash, "00", 0.042, 0.007, lambda u, v, d: tuple(face_at @ Vector((u, 0.0072 + d, 0.008 + v))), 0.002, "paper")
         for i, w in enumerate((0.11, 0.08, 0.10)):
             quad(-0.060, -0.060 + w, -0.028 - i * 0.012, -0.022 - i * 0.012, 0.0072, "screen" if i != 1 else "sign")
     for i, colour in enumerate(("screen", "lamp_amber", "lamp", "screen", "lamp_tail", "screen", "lamp_amber")):      # tell-tales
