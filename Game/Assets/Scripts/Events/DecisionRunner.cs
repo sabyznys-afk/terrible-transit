@@ -163,7 +163,7 @@ namespace TerribleTransit.Events
             }
             switch (c.Effect)
             {
-                case DecisionEffect.Jolt: _world.Roof.ApplyAcceleration(JoltMps2, Stations.StationRules.ClunkyAutoEfficiency); break;
+                case DecisionEffect.Jolt: _world.Roof.ApplyAcceleration(JoltMps2, StationRules.ClunkyAutoEfficiency); break;
                 case DecisionEffect.Crowd:
                     // nobody left who could board: then there are no fares in it either
                     if (_world.AddCrowd(c.Amount, DeterministicRng.FromShiftSeed(_director.Params.ShiftSeed, "decision.crowd." + r.InstanceId)) <= 0 && r.Outcome.Money > 0)
