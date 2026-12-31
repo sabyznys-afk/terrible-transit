@@ -22,6 +22,8 @@ namespace TerribleTransit.Game
         public float Pitch, Roll, PitchRate, RollRate;
         /// <summary>1 = full motion; less for players who asked for a steadier picture.</summary>
         public float Scale = 1f;
+        /// <summary>How well the springs still damp, 0 to 1 (damage).</summary>
+        public float DampingShare = 1f;
 
         /// <summary>Advance by dt. <paramref name="longAccel"/>: forward acceleration m/s2 (braking is negative). <paramref name="lateralAccel"/>: sideways acceleration, positive toward the right (a right-hand turn).</summary>
         public void Step(float dt, float longAccel, float lateralAccel)
@@ -33,10 +35,11 @@ namespace TerribleTransit.Game
             // the body leans to the OUTSIDE of the corner: a right turn throws the weight left and lifts the right side. Positive roll is a turn about +z, which lifts +x.
             float rollTo = Mathf.Clamp(lateralAccel * RollPerAccel, -MaxRoll, MaxRoll) * Scale;
             int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.01f)); float h = dt / steps;     // small steps keep the spring stable at any frame rate
+            float damping = Damping * Mathf.Clamp(DampingShare, 0.1f, 1f);
             for (int i = 0; i < steps; i++)
             {
-                PitchRate += (Omega * Omega * (pitchTo - Pitch) - 2f * Damping * Omega * PitchRate) * h; Pitch += PitchRate * h;
-                RollRate += (Omega * Omega * (rollTo - Roll) - 2f * Damping * Omega * RollRate) * h; Roll += RollRate * h;
+                PitchRate += (Omega * Omega * (pitchTo - Pitch) - 2f * damping * Omega * PitchRate) * h; Pitch += PitchRate * h;
+                RollRate += (Omega * Omega * (rollTo - Roll) - 2f * damping * Omega * RollRate) * h; Roll += RollRate * h;
             }
         }
 

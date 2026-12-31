@@ -512,6 +512,7 @@ namespace TerribleTransit.Game
                 _predictor = new DriverPredictor(controller, _profile, SpeedLimitMps); _predictorFor = Bus;
                 _predictor.Sent(_inputSent, _sentThrottle, _sentBrake, _sentSteer);
             }
+            _predictor.Bus.Handling = BodyDamage.Handling(null);      // before the replay: the same bent bus as the host's
             if (_predictor.Reconcile(ack)) _ackAt = Time.unscaledTime;
         }
 
@@ -519,6 +520,7 @@ namespace TerribleTransit.Game
         {
             if (_predictor == null) return;
             if (_predictorFor != Bus || Station != StationId.Driver || Time.unscaledTime - _ackAt > AckStaleSeconds) { _predictor = null; return; }
+            _predictor.Bus.Handling = BodyDamage.Handling(null);
             _predictor.Advance(dt);
         }
 

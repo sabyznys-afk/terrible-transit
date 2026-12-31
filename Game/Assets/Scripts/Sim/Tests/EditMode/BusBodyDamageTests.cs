@@ -101,6 +101,45 @@ namespace TerribleTransit.Sim.Tests
             Assert.GreaterOrEqual(wreck.Damping, BusBodyDamage.MinDamping);
         }
 
+        [Test] public void A_Head_On_Hit_At_30_Kph_Changes_The_Driving()
+        {
+            var body = new BusBodyDamage();
+            Ram(30f, 30f / 3.6f, body);
+            var h = body.Handling(null);
+            Assert.AreNotEqual(0f, h.SteerPullDeg);
+            Assert.Less(h.Brakes, 1f);
+            var light = new BusBodyDamage();
+            Ram(30f, 10f / 3.6f, light);
+            Assert.AreEqual(0f, light.Handling(null).SteerPullDeg, "a scratched nose drives straight");
+            Assert.AreEqual(1f, light.Handling(null).Brakes);
+        }
+
+        [Test] public void The_Nose_Pulls_To_The_Side_That_Took_More()
+        {
+            var left = new BusBodyDamage(); left.Add(BusZone.FrontPanel, 80f); left.Add(BusZone.HeadlampLeft, 40f);
+            var right = new BusBodyDamage(); right.Add(BusZone.FrontPanel, 80f); right.Add(BusZone.HeadlampRight, 40f);
+            Assert.Less(left.Handling(null).SteerPullDeg, 0f);
+            Assert.Greater(right.Handling(null).SteerPullDeg, 0f);
+        }
+
+        [Test] public void A_Hit_Wears_The_Systems_Behind_The_Zones()
+        {
+            var body = new BusBodyDamage(); var systems = new BusDamage(); var before = new float[BusBodyDamage.ZoneCount];
+            body.Add(BusZone.SideLeft, 50f);
+            body.CopyPoints(before);
+            body.Add(BusZone.HeadlampLeft, 80f); body.Add(BusZone.HeadlampRight, 80f);
+            body.StrainSystems(systems, before);
+            Assert.AreEqual(80f * BusBodyDamage.LightStrain, systems.Wear(BusSystem.Lights), "the pair of lamps counts once");
+            Assert.AreEqual(0f, systems.Wear(BusSystem.Door));
+            Assert.AreEqual(0f, systems.Wear(BusSystem.Tyres));
+            body.CopyPoints(before);
+            body.Add(BusZone.DoorFront, 100f); body.Add(BusZone.WheelRearLeft, 40f); body.Add(BusZone.RearBody, 40f);
+            body.StrainSystems(systems, before);
+            Assert.Greater(systems.Wear(BusSystem.Door), 0f);
+            Assert.Greater(systems.Wear(BusSystem.Tyres), systems.Wear(BusSystem.Brakes));
+            Assert.Greater(systems.Wear(BusSystem.Engine), 0f);
+        }
+
         [Test] public void Repair_Costs_By_Damage_And_Makes_Sound()
         {
             var body = new BusBodyDamage();

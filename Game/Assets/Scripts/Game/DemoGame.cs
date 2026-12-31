@@ -320,6 +320,7 @@ namespace TerribleTransit.Game
             _boarding = false;
             FuelBeforeRespawn();
             ConditionBeforeRespawn();
+            BodyBeforeRespawn();
             if (_world != null) DestroyImmediate(_world);
             PrepareLevel();
             UseBusBody();
@@ -387,6 +388,7 @@ namespace TerribleTransit.Game
             if (!_legChange) ApplyResume();
             FuelAfterSpawn();
             ConditionAfterSpawn();
+            BodyAfterSpawn();
         }
 
         /// <summary>The depot opens: the bus world is put away and the shift HUD is hidden until the shift starts.</summary>
@@ -585,6 +587,7 @@ namespace TerribleTransit.Game
             foreach (StationId id in ShiftHud.Order) Shift.SetCrew(id, OperatorOf(id));     // C17: who mans what, for crew fatigue and the rest call
             Shift.RefusingPassengers = KeepProgress; int refusals = Shift.RefusalJams;
             Shift.AutoDoors = !DriverlessStops;            // a played game's doors move when somebody presses (DR-0022)
+            Shift.AutoRepairsDamage = !BreakdownsOn;       // and what is broken stays broken until somebody mends it
             Shift.DoorwayOccupied ??= DoorwayBusy;
             Shift.Tick(Time.fixedDeltaTime, BusDistance, speed, b, DoorStation.IsManned, ConductorStation.IsManned);
             if (Shift.RefusalJams > refusals) Announce("hud.door_blocked");
@@ -1313,6 +1316,7 @@ namespace TerribleTransit.Game
             _seenALat = Mathf.Lerp(_seenALat, Mathf.Clamp(aLat, -8f, 8f), 1f - Exp8(dt));
             float speed = (_riderMotion.ForwardSpeed < -0.05f ? -View.SpeedKph : View.SpeedKph) / 3.6f; LateralAccel = speed * _seenYawRate + _seenALat;
             Suspension.Scale = MotionScale(Settings);
+            Suspension.DampingShare = BodyDamage.Handling(null).Damping;      // bent wheels: the body keeps rocking
             Suspension.Step(dt, View.Lurch, LateralAccel);
             Suspension.Speed = speed; Suspension.Tick(dt);
             _tilt = Suspension.Tilt;
@@ -1360,7 +1364,7 @@ namespace TerribleTransit.Game
             RideOnSprings();
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening || View.Door == DoorState.Jammed, Time.deltaTime);   // jammed: held by whoever is in it
             BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
-            BusArt.Damage.Set(BusHealth01);
+            BusArt.Damage.Set(WearHealth01);
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Dash?.Show(View.SpeedKph);
             BusArt.Roll((Roaming && Bus.Controller.Bus.Reversing ? -View.SpeedKph : View.SpeedKph) / 3.6f, Time.deltaTime);

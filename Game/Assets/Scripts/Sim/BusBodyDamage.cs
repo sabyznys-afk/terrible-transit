@@ -28,6 +28,9 @@ namespace TerribleTransit.Sim
         /// <summary>Sum of all zone points that counts as a whole bus lost, for the health figure.</summary>
         public const float LossAt = 1400f;
         public const float MinPower = 0.5f, MinBrakes = 0.55f, MinGrip = 0.65f, MinDamping = 0.3f;
+        public const float NosePullDeg = 0.6f, NoseBrakeLoss = 0.1f;
+        /// <summary>Wear of a system per point a hit adds to the zone in front of it.</summary>
+        public const float LightStrain = 0.5f, DoorStrain = 0.5f, TyreStrain = 0.5f, BrakeStrain = 0.2f, EngineStrain = 0.4f;
 
         readonly float[] _points = new float[ZoneCount];
 
@@ -38,7 +41,7 @@ namespace TerribleTransit.Sim
         public bool Any { get { foreach (float p in _points) if (p >= LightAt) return true; return false; } }
         public int DamagedZones { get { int n = 0; foreach (float p in _points) if (p >= LightAt) n++; return n; } }
         /// <summary>Health the body damage takes off, 0 to 1.</summary>
-        public float Loss01 => Math.Min(1f, _points.Sum() / LossAt);
+        public float Loss01 { get { float sum = 0f; foreach (float p in _points) sum += p; return Math.Min(1f, sum / LossAt); } }
 
         public void Add(BusZone zone, float points)
         {
@@ -57,6 +60,7 @@ namespace TerribleTransit.Sim
         /// <summary>The price of putting one zone right, whole cash.</summary>
         public static int PriceOf(BusZone zone, float points)
         {
+            points = (float)Math.Floor(points);                    // whole points, as the save and the wire carry them
             if (points < LightAt) return 0;
             int full;
             switch (zone)
@@ -85,6 +89,11 @@ namespace TerribleTransit.Sim
             if (engine >= 2) h.Power = engine == 3 ? 0.65f : 0.85f;
             Wheel(BusZone.WheelFrontLeft, -1f, true, ref h); Wheel(BusZone.WheelFrontRight, 1f, true, ref h);
             Wheel(BusZone.WheelRearLeft, 0f, false, ref h); Wheel(BusZone.WheelRearRight, 0f, false, ref h);
+            if (Level(BusZone.FrontPanel) == 3)                   // a stove-in nose: bent steering linkage and a pinched air line
+            {
+                h.SteerPullDeg += FrontSide * NosePullDeg;
+                h.Brakes -= NoseBrakeLoss;
+            }
             if (systems != null)
             {
                 var m = systems.Modifiers;
@@ -95,6 +104,32 @@ namespace TerribleTransit.Sim
             h.Power = Math.Max(MinPower, h.Power); h.Brakes = Math.Max(MinBrakes, h.Brakes);
             h.Grip = Math.Max(MinGrip, h.Grip); h.Damping = Math.Max(MinDamping, h.Damping);
             return h;
+        }
+
+        /// <summary>The side of the nose that took more: +1 right, -1 left. Whole points, so that host and client agree.</summary>
+        public float FrontSide => Whole(BusZone.HeadlampRight) + Whole(BusZone.MirrorRight) + Whole(BusZone.WheelFrontRight)
+            >= Whole(BusZone.HeadlampLeft) + Whole(BusZone.MirrorLeft) + Whole(BusZone.WheelFrontLeft) ? 1f : -1f;
+        int Whole(BusZone zone) => (int)Math.Floor(_points[(int)zone]);
+
+        /// <summary>The points of every zone as they are now, for <see cref="StrainSystems"/>.</summary>
+        public void CopyPoints(float[] into) => Array.Copy(_points, into, ZoneCount);
+
+        /// <summary>
+        /// What a hit does to the systems behind the panels, from how much each zone has grown since <paramref name="before"/>:
+        /// lamps wear the lights, doors the door mechanism, wheels the tyres and brakes, the tail the engine.
+        /// </summary>
+        public void StrainSystems(BusDamage systems, float[] before)
+        {
+            if (systems == null || before == null || before.Length < ZoneCount) return;
+            float Rise(BusZone zone) => Math.Max(0f, _points[(int)zone] - before[(int)zone]);
+            float Most(BusZone a, BusZone b) => Math.Max(Rise(a), Rise(b));
+            float lamps = Math.Max(Most(BusZone.HeadlampLeft, BusZone.HeadlampRight), Most(BusZone.TailLampLeft, BusZone.TailLampRight));
+            float wheels = Math.Max(Most(BusZone.WheelFrontLeft, BusZone.WheelFrontRight), Most(BusZone.WheelRearLeft, BusZone.WheelRearRight));
+            systems.Strain(BusSystem.Lights, lamps * LightStrain);
+            systems.Strain(BusSystem.Door, Most(BusZone.DoorFront, BusZone.DoorMiddle) * DoorStrain);
+            systems.Strain(BusSystem.Tyres, wheels * TyreStrain);
+            systems.Strain(BusSystem.Brakes, wheels * BrakeStrain);
+            systems.Strain(BusSystem.Engine, Rise(BusZone.RearBody) * EngineStrain);
         }
 
         /// <summary>The front-wheel angle the body damage alone pulls to, degrees, positive right.</summary>
