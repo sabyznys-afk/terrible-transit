@@ -15,7 +15,7 @@
     <!-- the old-save and line checks of the career -->
     <Compile Include="CareerSaveAndLineTests.cs" />
     <Compile Include="../../Game/Assets/Scripts/Save/SaveFormat.cs" />
-    <Compile Include="../../Game/Assets/Scripts/CityGen/TransitLine.cs;../../Game/Assets/Scripts/CityGen/TransitLines.cs;../../Game/Assets/Scripts/CityGen/CityMath.cs" />
+    <Compile Include="../../Game/Assets/Routes/*.cs;../../Game/Assets/Scripts/CityGen/**/*.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />
