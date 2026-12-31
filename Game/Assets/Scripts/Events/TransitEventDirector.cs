@@ -45,6 +45,11 @@ namespace TerribleTransit.Events
         public TransitEventDirector() : this(null) { }
         public TransitEventDirector(EventPacing pacing) { _k = pacing ?? new EventPacing(); }
 
+        /// <summary>
+        /// Optional context: the weight a definition has right now instead of its own, 0 or less = not now. Null = the definitions' own
+        /// weights. It must depend only on things the crew cannot steer, or a seed no longer replays the same shift.
+        /// </summary>
+        public Func<EventDefinition, int> WeightOf;
         public bool ShiftActive { get; private set; }
         public float PacingBudget { get; private set; }
         public IReadOnlyList<EventInstance> ActiveEvents => _active;
@@ -63,7 +68,7 @@ namespace TerribleTransit.Events
             {
                 var res = new List<string>(); if (!ShiftActive) return res;
                 var r = _rng.Clone(); var list = new List<EventDefinition>();
-                foreach (var d in _defs) if (Allowed(d)) list.Add(d);
+                foreach (var d in _defs) if (Allowed(d) && Weigh(d) > 0) list.Add(d);
                 for (int i = 0; i < 3 && list.Count > 0; i++) res.Add(Pick(list, r).Id);
                 return res;
             }
@@ -113,7 +118,7 @@ namespace TerribleTransit.Events
                 if (i < _active.Count && _endsAt[i] <= _elapsed) Remove(i, true);
             if (!ShiftActive || _elapsed < _nextAt || _active.Count >= MaxConcurrent(_p.PlayerCount, _p.ChaosDial)) return;
             _eligible.Clear();
-            foreach (var d in _defs) if (Allowed(d) && Ready(d)) _eligible.Add(d);
+            foreach (var d in _defs) if (Allowed(d) && Ready(d) && Weigh(d) > 0) _eligible.Add(d);
             if (_eligible.Count == 0) return;
             var def = Pick(_eligible, _rng);
             float dur = Lerp(def.DurationMin, def.DurationMax, _rng.NextFloat()) * (1f + _k.AssistWindow * _p.FriendlyForce);
@@ -167,11 +172,13 @@ namespace TerribleTransit.Events
 
         static float Lerp(float a, float b, float t) => a + (b - a) * t;
 
-        static EventDefinition Pick(List<EventDefinition> list, DeterministicRng rng)
+        int Weigh(EventDefinition d) => WeightOf == null ? Math.Max(1, d.Weight) : WeightOf(d);
+
+        EventDefinition Pick(List<EventDefinition> list, DeterministicRng rng)
         {
-            int total = 0; foreach (var d in list) total += Math.Max(1, d.Weight);
+            int total = 0; foreach (var d in list) total += Weigh(d);
             int r = rng.NextInt(total);
-            foreach (var d in list) { r -= Math.Max(1, d.Weight); if (r < 0) return d; }
+            foreach (var d in list) { r -= Weigh(d); if (r < 0) return d; }
             return list[list.Count - 1];
         }
 
