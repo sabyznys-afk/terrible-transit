@@ -43,3 +43,20 @@ profile's full brake (city bus 5 m/s²).
 - Crew figures do not fall.
 - The variant layouts (`Layout/variants`) have no poles or rails. `Tools/Layout/make_variants.py` would copy the city bus's
   unshifted if run again.
+
+## Amendment 2026-12-31 (ragdoll made visible and believable)
+
+The owner could not see the ragdoll in play. From the code: the driver has their back to the passengers, few riders could fall at
+all, a body got up within a second or two of landing, and its level of detail was chosen by where the fall had started.
+Status: implemented, type-checked; no test run in Unity and nothing seen in the game yet. All numbers assumed.
+
+- **Holding on:** three riders in ten (by id) do not hold on while nothing happens. A push of 1.2 m/s² or more that lasts 0.6 s
+  without reaching the stumble level makes anybody with a hand free take hold. A wheelchair rider counts as seated.
+- **Sway:** standing 1.8° per m/s² (at most 11°), seated 2.2° (at most 15°). What the bus brakes away under a falling body is
+  capped at 2.2 m/s.
+- **On the floor:** a body lies still for 1.6 s before it gets up (at most 6 s in all, as before).
+- **The body:** joints bend the way human ones do (`RagdollLimits`), limbs collide with each other, standing and seated people
+  and crew in the cabin are solid while somebody is down, speed against the bus is capped at 8 m/s and a body found outside
+  the cabin is put back. The cabin shell moves after the bus in the same physics step.
+- **Seeing it:** a small cabin-camera screen above the windscreen shows the fallen rider to a driver in first person
+  (`CabinMonitor`). `-ttRagdollDemo <folder>` films the cases in the built game.

@@ -82,9 +82,24 @@ namespace TerribleTransit.Game
         /// <summary>Acceleration (m/s2, divided by the rider's brace) from which a rider on their feet catches themselves.</summary>
         public const float StumbleAt = 2.5f;
         /// <summary>The pendulum: natural frequency (rad/s), damping ratio, degrees of lean per m/s2 and the most.</summary>
-        public const float Omega = 6f, Damping = 0.65f, StandingDegrees = 1.2f, StandingMax = 8f, HeldShare = 0.6f, SeatedDegrees = 1.6f, SeatedMax = 12f;
+        public const float Omega = 6f, Damping = 0.65f, StandingDegrees = 1.8f, StandingMax = 11f, HeldShare = 0.55f, SeatedDegrees = 2.2f, SeatedMax = 15f;
         /// <summary>The most speed (m/s) of their own a falling body has gathered against the bus.</summary>
-        public const float MaxSlip = 1.5f;
+        public const float MaxSlip = 2.2f;
+        /// <summary>A push from this much (m/s2) that lasts this long (s) without being violent is one a rider braces against: even the
+        /// careless take hold. An emergency stop goes past it too fast for that.</summary>
+        public const float BraceFrom = 1.2f, BraceSeconds = 0.6f;
+        /// <summary>About three riders in ten do not bother to hold on while nothing happens (the same ones on every machine).</summary>
+        public static bool Careless(int id) => ((id * 29 + 7) % 10 + 10) % 10 < 3;
+
+        /// <summary>How long this rider has lain still after a fall (s); kept by the crowd.</summary>
+        public float Still;
+        float _bracing;
+        /// <summary>One frame of the push a rider feels: true while they are bracing against it.</summary>
+        public bool Braces(float dt, float felt, float brace)
+        {
+            _bracing = felt >= BraceFrom && felt < StumbleAt * brace ? _bracing + dt : 0f;
+            return _bracing >= BraceSeconds;
+        }
 
         /// <summary>Degrees: x = pitch (positive tips forward), y = roll (positive tips to the left). Seated: of the upper body.</summary>
         public Vector2 Lean { get; private set; }
@@ -102,7 +117,7 @@ namespace TerribleTransit.Game
             return limit * (0.5f + 0.5f * brace);
         }
 
-        public void Reset() { Lean = Rate = Slip = Vector2.zero; _over = _catching = 0f; }
+        public void Reset() { Lean = Rate = Slip = Vector2.zero; _over = _catching = _bracing = Still = 0f; }
 
         /// <summary>
         /// One frame. <paramref name="accel"/> is the bus's acceleration at the rider's place (x right, y forward);

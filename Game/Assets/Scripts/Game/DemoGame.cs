@@ -305,6 +305,8 @@ namespace TerribleTransit.Game
             if (shots != null && _city != null) { var rig = gameObject.AddComponent<CityShots>(); rig.Game = this; rig.World = _city; rig.Folder = shots; }
             var depotShots = DepotShots.RequestedFolder();
             if (depotShots != null) { var rig = gameObject.AddComponent<DepotShots>(); rig.Game = this; rig.Folder = depotShots; }
+            var falls = RagdollDemo.RequestedFolder();
+            if (falls != null) { var rig = gameObject.AddComponent<RagdollDemo>(); rig.Game = this; rig.Folder = falls; }
             var report = PerfProbe.RequestedReport();
             if (report != null) { var probe = gameObject.AddComponent<PerfProbe>(); probe.Game = this; probe.ReportPath = report; }
         }

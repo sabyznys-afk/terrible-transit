@@ -19,7 +19,9 @@ namespace TerribleTransit.Game
         {
             _riderMotion.Reset(); _signedSpeed = 0f; Lurch = 0f;
             if (Crowd != null) { Crowd.Layout = CrewWorld?.Layout; Crowd.Motion = default(BusMotion); }
+            Crowd?.Physics?.DrivenBy(_followShell ?? (_followShell = FollowShell));
         }
+        System.Action<float> _followShell;
 
         // d(speed)/dt, with the sign of the speed: braking while backing up pushes the other way from braking forward
         void TrackLurch(float signedSpeed, float dt)
@@ -29,22 +31,50 @@ namespace TerribleTransit.Game
             Lurch = Mathf.Lerp(Lurch, rate, 0.2f);
         }
 
-        // every physics step: the host reads the motion off the simulation's pose (one clean sample a step), and the cabin shell goes where
-        // the picture is, lean of the springs included (a client's drawn bus already leans)
+        // every physics step: the host reads the motion off the simulation's pose (one clean sample a step)
         void StepRiderPhysics(float dt)
         {
             if (Bus == null) return;
             if (!Replica) _riderMotion.Step(Bus.transform.position, Bus.transform.rotation, dt);
-            if (Crowd?.Physics == null) return;
+        }
+
+        // after the step's other code, so after the bus has moved: the cabin shell goes where the picture is, lean of the springs
+        // included (a client's drawn bus already leans)
+        void FollowShell(float dt)
+        {
+            if (Bus == null || InDepot || Crowd?.Physics == null) return;
             if (!Replica) Crowd.Physics.Follow(Bus.transform.position, Bus.transform.rotation * _tilt, dt);
             else if (BusVisual != null) Crowd.Physics.Follow(BusVisual.position, BusVisual.rotation, dt);
         }
+
+        CabinMonitor _monitor;
+        /// <summary>The screen in the cab that shows who has fallen (tests and the demonstration run).</summary>
+        public CabinMonitor CabinMonitor => _monitor;
 
         // every frame, before the springs tilt the picture: a client reads the motion off the bus it draws
         void ReadRiderMotion()
         {
             if (Replica) _riderMotion.Step(BusVisual.position, BusVisual.rotation, Time.deltaTime);
             if (Crowd != null) Crowd.Motion = _riderMotion.Motion;
+            WatchTheCabin();
+        }
+
+        // the driver has their back to the passengers: while somebody is on the floor a screen in the cab shows them
+        void WatchTheCabin()
+        {
+            if (Crowd == null || Camera == null || BusVisual == null) return;
+            bool atWheel = FirstPerson && !OnTitle && Station == TerribleTransit.Contracts.StationId.Driver && (Menu == null || !Menu.Open);
+            Vector3? down = null;
+            if (atWheel)
+                foreach (var r in Crowd.Riders)
+                    if (r.Aboard && r.Tumble != null && r.Tumble.Current != SkeletonRagdoll.Phase.Animated && r.Tumble.Pelvis != null)
+                    { down = BusVisual.InverseTransformPoint(r.Tumble.Pelvis.position); break; }
+            if (_monitor == null)
+            {
+                if (!down.HasValue) return;
+                _monitor = gameObject.AddComponent<CabinMonitor>();
+            }
+            _monitor.Tick(Camera, BusVisual, CrewWorld.Layout, down, atWheel, Time.deltaTime);
         }
     }
 }
