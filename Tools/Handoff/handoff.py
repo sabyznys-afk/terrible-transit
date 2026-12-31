@@ -63,7 +63,9 @@ def add(backup, files, target):
 
 def copy(source, target, backup, files):
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, target)
+    # a resumed snapshot keeps what it already has
+    if not (target.is_file() and target.stat().st_size == source.stat().st_size and target.stat().st_mtime >= source.stat().st_mtime):
+        shutil.copyfile(source, target)
     return add(backup, files, target)
 
 
@@ -75,6 +77,9 @@ def snapshot_tree(path, name, backup, files):
     code, head, _ = git(path, "rev-parse", "HEAD")
     entry["head"] = head.strip() if code == 0 else None
     entry["branch"] = git(path, "branch", "--show-current")[1].strip() or "(detached)"
+    if git(path, "ls-files")[1].strip() == "":
+        entry["note"] = "checkout never finished (empty index): holds only checked-out copies of HEAD, nothing copied"
+        return entry
     try:
         code, raw, err = git(path, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
     except subprocess.TimeoutExpired:
