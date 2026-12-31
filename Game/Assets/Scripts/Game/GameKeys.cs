@@ -48,11 +48,14 @@ namespace TerribleTransit.Game
         }
         static bool DpadDown(KeyCode key) => DpadHeld(key) && (key == PadRight ? _dpadSideWas != _dpadSide : _dpadWas != _dpadNow);
 
+        /// <summary>Set while the developer's fly camera has the keyboard and pad: the game reads nothing.</summary>
+        public static bool Captured;
+
         /// <summary>Key went down this frame (real keyboard or a test's <see cref="Press"/>).</summary>
-        public static bool Down(KeyCode key) => Input.GetKeyDown(key) || IsInjected(key) || DpadDown(key);
+        public static bool Down(KeyCode key) => !Captured && (Input.GetKeyDown(key) || IsInjected(key) || DpadDown(key));
 
         /// <summary>Key is held this frame (real keyboard or a test's <see cref="Press"/>).</summary>
-        public static bool Held(KeyCode key) => Input.GetKey(key) || IsInjected(key) || Holding.Contains(key) || DpadHeld(key);
+        public static bool Held(KeyCode key) => !Captured && (Input.GetKey(key) || IsInjected(key) || Holding.Contains(key) || DpadHeld(key));
 
         /// <summary>For tests: the key reads as pressed in the next frame's Update calls, and only in that frame.</summary>
         public static void Press(KeyCode key) => Injected[key] = Time.frameCount + 1;
