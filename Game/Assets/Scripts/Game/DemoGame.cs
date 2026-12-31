@@ -127,7 +127,7 @@ namespace TerribleTransit.Game
             {
                 Life = new GameObject("CityLife").AddComponent<CityLife>();
                 Life.transform.SetParent(_city.transform, false);           // goes when the street goes
-                Life.Init(PassengerPrefabs, TownPrefabs);
+                Life.Init(PassengerPrefabs, TrafficShown ? null : TownPrefabs);   // traffic brings its own cars
             }
             Life.Tick(Time.deltaTime, _route, View.BusDistance);
         }
@@ -511,7 +511,7 @@ namespace TerribleTransit.Game
             _restartAsk = now; Notice = _loc.T("hud.restart_confirm"); _noticeFor = NoticeSeconds; return false;
         }
 
-        KeyboardGamepadInput PlayerControls() => new KeyboardGamepadInput { Blocked = () => Menu != null && Menu.Open, BumpersShift = () => BumpersShiftGears };
+        KeyboardGamepadInput PlayerControls() => new KeyboardGamepadInput { Blocked = () => Menu != null && Menu.Open || JobsOwnKeys, BumpersShift = () => BumpersShiftGears };
 
         /// <summary>F07: the pad bumpers shift gears (and are not "climb" / "next station") while seated as driver with the manual gearbox.</summary>
         bool BumpersShiftGears => PadGearShift.Claims(Station == StationId.Driver, ManualGearboxActive);
@@ -595,7 +595,7 @@ namespace TerribleTransit.Game
             if (_boarding && !outside && Shift.Door.State == DoorState.Closed) _boarding = false;
             TickFuel(Time.fixedDeltaTime, speed);
             TickCondition();
-            Bus.Hold = Parked || Shift.Door.State != DoorState.Closed || outside || NozzleOut;
+            Bus.Hold = Parked || Shift.Door.State != DoorState.Closed || outside || NozzleOut || JobsOwnKeys;
             // shut doors and somebody on the pavement: say why the bus will not move, for as long as it lasts
             if (outside && Shift.Door.State == DoorState.Closed && _noticeFor <= 0f) Announce("hud.crew_outside");
             TickUnmanned(speed);
@@ -680,7 +680,7 @@ namespace TerribleTransit.Game
         public CrewInput LocalWalk()
         {
             var input = default(CrewInput);
-            if (Menu != null && Menu.Open || PingModel != null && PingModel.IsOpen) return input;
+            if (Menu != null && Menu.Open || PingModel != null && PingModel.IsOpen || JobsOwnKeys) return input;
             if (WalkControls != null) input = WalkControls();
             else
             {
@@ -1202,10 +1202,11 @@ namespace TerribleTransit.Game
             UpdateCaptions();
             SyncActionAudio();
             ApplyGearbox();
-            if (Bus == null || InDepot) { HideNight(); return; }
+            if (Bus == null || InDepot) { HideNight(); HideJobs(); return; }
             if (_advanceLeg) AdvanceLeg();
+            TickJobs(Time.deltaTime);
             var keys = KeyBindings.Active;       // F05: every action below follows the player's key map
-            if (!HandsOff && (Menu == null || !Menu.Blocking) && Time.frameCount != _depotLeftFrame)
+            if (!HandsOff && !JobsOwnKeys && (Menu == null || !Menu.Blocking) && Time.frameCount != _depotLeftFrame)
             {
                 if (keys.Down(KeyBindings.Seat)) ToggleSeat();
                 for (int i = 0; i < ShiftHud.Order.Length; i++) if (keys.Down(KeyBindings.GoStations[i])) GoToStation(ShiftHud.Order[i]);
@@ -1409,6 +1410,8 @@ namespace TerribleTransit.Game
             Mirrors.Tick(Camera, BusVisual, CrewWorld.Layout.halfWidth, CrewWorld.Layout.halfLength, CrewWorld.Layout.floorY, atWheel);
             KnockMirrors();
             TickCityLife();
+            TickTraffic();
+            TickGlass();
             ApplyLens();
             if (!OnTitle) PlaceCamera(false);
             UpdateRoamHud();
