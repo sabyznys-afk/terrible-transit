@@ -4,12 +4,16 @@ using UnityEngine.Rendering.Universal;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// The two outside mirrors as the seated driver sees them (DR-0026). Each head shows what is behind it. Nothing is drawn
-    /// unless somebody sits at the wheel in first person, and then one mirror a frame, without shadows, 100 m far.
+    /// The two outside mirrors as the seated driver sees them (DR-0026). Each shows what is behind its head. The heads themselves
+    /// sit out beyond the front corners, where the corner pillars hide them from the seat, so the pictures hang as two small screens
+    /// inside the cab in the same direction, as on a bus with camera mirrors. Nothing is drawn unless somebody sits at the wheel
+    /// in first person, and then one mirror a frame, without shadows, 100 m far.
     /// </summary>
     public sealed class DriverMirrors : MonoBehaviour
     {
-        public const float FarM = 100f, Fov = 50f, GlassWidth = 0.15f, GlassHeight = 0.34f;
+        public const float FarM = 100f, Fov = 50f;
+        /// <summary>A screen's size for each metre it is from the eye, so that both look the same size from the seat.</summary>
+        public const float WidthPerMetre = 0.1f, HeightPerMetre = 0.22f;
         public const int Width = 128, Height = 288;
 
         readonly Camera[] _cameras = new Camera[2];
@@ -20,9 +24,10 @@ namespace TerribleTransit.Game
         readonly Mesh[] _crackMeshes = new Mesh[2];
         readonly int[] _knock = new int[2];
         Material _crackMaterial;
+        Material _frame;
         Mesh _quad;
         Transform _bus, _root;
-        float _halfWidth, _halfLength;
+        float _halfWidth, _halfLength, _floorY;
         int _turn;
 
         /// <summary>0 is the left mirror, 1 the right.</summary>
@@ -30,9 +35,10 @@ namespace TerribleTransit.Game
         public Transform Root => _root;
         public bool Showing { get; private set; }
 
-        public void Tick(Camera view, Transform bus, float halfWidth, float halfLength, bool show)
+        public void Tick(Camera view, Transform bus, float halfWidth, float halfLength, float floorY, bool show)
         {
-            if (show && (_root == null || bus != _bus || halfWidth != _halfWidth || halfLength != _halfLength)) Fit(view, bus, halfWidth, halfLength);
+            if (show && (_root == null || bus != _bus || halfWidth != _halfWidth || halfLength != _halfLength || floorY != _floorY))
+                Fit(view, bus, halfWidth, halfLength, floorY);
             Showing = show && _root != null;
             if (_root == null) return;
             _root.gameObject.SetActive(Showing);
@@ -45,11 +51,9 @@ namespace TerribleTransit.Game
         {
             if (_root == null || level == _knock[side]) return;
             _knock[side] = level;
-            var at = GlassAt(side, _halfWidth, _halfLength);
-            var place = pivot + turn * (at - pivot);
-            _glass[side].localPosition = place;
-            _glass[side].localRotation = turn * Quaternion.LookRotation(Vector3.forward);
-            _cameras[side].transform.localPosition = place;
+            // the head on its arm swings, so the picture shows the road from where it now hangs; the plate before the driver stays
+            var at = HeadAt(side, _halfWidth, _halfLength, _floorY);
+            _cameras[side].transform.localPosition = pivot + turn * (at - pivot);
             _cameras[side].transform.localRotation = turn * Quaternion.Euler(4f, 180f + (side == 0 ? 8f : -8f), 0f);
             _materials[side].color = level >= 3 ? new Color(0.18f, 0.19f, 0.22f) : Color.white;
             if (_cracks[side] != null) { DestroyImmediate(_cracks[side]); DestroyImmediate(_crackMeshes[side]); }
@@ -61,7 +65,7 @@ namespace TerribleTransit.Game
             crack.GetComponent<MeshFilter>().sharedMesh = _crackMeshes[side];
             var renderer = crack.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = _crackMaterial; renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.sortingOrder = 1;                                  // over the glass
+            _crackMaterial.renderQueue = _materials[side].renderQueue + 1;      // over the glass
             _cracks[side] = crack;
         }
 
@@ -70,13 +74,12 @@ namespace TerribleTransit.Game
         {
             var points = new System.Collections.Generic.List<Vector3>();
             var order = new System.Collections.Generic.List<int>();
-            var from = new Vector2(0.015f, 0.05f);
+            var from = new Vector2(0.1f, 0.15f);
             for (int i = 0; i < rays; i++)
             {
                 float a = 2f * Mathf.PI * (i + 0.35f * Mathf.Sin(i * 2.7f)) / rays;
-                var to = new Vector2(Mathf.Clamp(from.x + Mathf.Cos(a) * 0.16f, -GlassWidth * 0.5f, GlassWidth * 0.5f),
-                    Mathf.Clamp(from.y + Mathf.Sin(a) * 0.16f, -GlassHeight * 0.5f, GlassHeight * 0.5f));
-                var side = new Vector2(-(to.y - from.y), to.x - from.x).normalized * 0.0014f;
+                var to = new Vector2(Mathf.Clamp(from.x + Mathf.Cos(a) * 0.8f, -0.5f, 0.5f), Mathf.Clamp(from.y + Mathf.Sin(a) * 0.5f, -0.5f, 0.5f));
+                var side = new Vector2(-(to.y - from.y), to.x - from.x).normalized * 0.008f;
                 int n = points.Count;
                 points.Add(new Vector3(from.x - side.x, from.y - side.y, -0.004f));
                 points.Add(new Vector3(from.x + side.x, from.y + side.y, -0.004f));
@@ -91,21 +94,34 @@ namespace TerribleTransit.Game
             return mesh;
         }
 
-        /// <summary>Where the glass of a mirror is, in the bus's own frame: left of the windscreen's corner or right of it.</summary>
-        public static Vector3 GlassAt(int side, float halfWidth, float halfLength) =>
-            new Vector3((side == 0 ? -1f : 1f) * (halfWidth + 0.25f), 2.14f, halfLength + 0.26f);
+        // the city bus has its floor this high; a coach's raised floor lifts its mirrors, its seat and its screens with it
+        const float CityFloorY = 0.38f;
 
-        void Fit(Camera view, Transform bus, float halfWidth, float halfLength)
+        /// <summary>Where a mirror head is, in the bus's own frame: left of the windscreen's corner or right of it.</summary>
+        public static Vector3 HeadAt(int side, float halfWidth, float halfLength, float floorY) =>
+            new Vector3((side == 0 ? -1f : 1f) * (halfWidth + 0.25f), 2.14f + floorY - CityFloorY, halfLength + 0.26f);
+
+        /// <summary>Where that head's picture hangs inside the cab: left on the corner lining, right above the windscreen's corner.
+        /// Both checked by rays from the seated eye against all five bus models.</summary>
+        public static Vector3 ScreenAt(int side, float halfWidth, float halfLength, float floorY) => side == 0
+            ? new Vector3(-(halfWidth - 0.1f), floorY + 1.51f, halfLength - 0.43f)
+            : new Vector3(halfWidth - 0.56f, floorY + 1.58f, halfLength - 0.12f);
+
+        /// <summary>The seated driver's eye, as every bus layout places it.</summary>
+        public static Vector3 EyeAt(float halfLength, float floorY) => new Vector3(-0.67f, floorY + 1.22f, halfLength - 1.2f);
+
+        void Fit(Camera view, Transform bus, float halfWidth, float halfLength, float floorY)
         {
             Clear();
-            _bus = bus; _halfWidth = halfWidth; _halfLength = halfLength;
+            _bus = bus; _halfWidth = halfWidth; _halfLength = halfLength; _floorY = floorY;
             _root = new GameObject("DriverMirrors").transform;
             _root.SetParent(bus, false);
             _quad = Quad();
             var shader = Shader.Find("Sprites/Default");
+            _frame = new Material(shader) { color = new Color(0.05f, 0.05f, 0.06f, 1f) };
             for (int i = 0; i < 2; i++)
             {
-                var at = GlassAt(i, halfWidth, halfLength);
+                var at = HeadAt(i, halfWidth, halfLength, floorY);
                 _textures[i] = new RenderTexture(Width, Height, 16) { name = "Mirror" + i };
                 var camera = new GameObject("MirrorCamera" + i, typeof(Camera)).GetComponent<Camera>();
                 camera.transform.SetParent(_root, false);
@@ -122,23 +138,35 @@ namespace TerribleTransit.Game
                 data.renderShadows = false; data.renderPostProcessing = false;
                 _cameras[i] = camera;
 
-                var glass = new GameObject("MirrorGlass" + i, typeof(MeshFilter), typeof(MeshRenderer));
-                glass.transform.SetParent(_root, false);
-                glass.transform.localPosition = at;
-                glass.transform.localRotation = Quaternion.LookRotation(Vector3.forward);      // the quad faces backwards, at the driver
-                glass.GetComponent<MeshFilter>().sharedMesh = _quad;
+                var screen = ScreenAt(i, halfWidth, halfLength, floorY);
+                var from = screen - EyeAt(halfLength, floorY);
+                var facing = Quaternion.LookRotation(from, Vector3.up);                  // the quads face -z: at the driver
+                var size = new Vector3(WidthPerMetre * from.magnitude, HeightPerMetre * from.magnitude, 1f);
                 _materials[i] = new Material(shader) { mainTexture = _textures[i] };
-                _glass[i] = glass.transform; _knock[i] = 0;
-                var renderer = glass.GetComponent<MeshRenderer>();
-                renderer.sharedMaterial = _materials[i];
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _materials[i].renderQueue = _frame.renderQueue + 1;
+                Plate("MirrorFrame" + i, _frame, screen + from.normalized * 0.004f, facing, size + new Vector3(0.016f, 0.016f, 0f));
+                _glass[i] = Plate("MirrorGlass" + i, _materials[i], screen, facing, size); _knock[i] = 0;
             }
+        }
+
+        Transform Plate(string name, Material material, Vector3 at, Quaternion facing, Vector3 size)
+        {
+            var plate = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            plate.transform.SetParent(_root, false);
+            plate.transform.localPosition = at;
+            plate.transform.localRotation = facing;
+            plate.transform.localScale = size;
+            plate.GetComponent<MeshFilter>().sharedMesh = _quad;
+            var renderer = plate.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return plate.transform;
         }
 
         // seen from behind (from -z); the picture is flipped left to right, as a mirror shows it
         static Mesh Quad()
         {
-            float w = GlassWidth * 0.5f, h = GlassHeight * 0.5f;
+            const float w = 0.5f, h = 0.5f;             // one unit wide and high, scaled per plate
             var mesh = new Mesh { name = "MirrorGlass" };
             mesh.vertices = new[] { new Vector3(-w, -h, 0f), new Vector3(-w, h, 0f), new Vector3(w, h, 0f), new Vector3(w, -h, 0f) };
             mesh.uv = new[] { new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f) };
@@ -163,6 +191,7 @@ namespace TerribleTransit.Game
             }
             if (_crackMaterial != null) DestroyImmediate(_crackMaterial);
             if (_quad != null) DestroyImmediate(_quad);
+            if (_frame != null) DestroyImmediate(_frame);
         }
 
         void OnDestroy() => Clear();

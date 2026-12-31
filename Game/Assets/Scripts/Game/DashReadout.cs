@@ -28,6 +28,16 @@ namespace TerribleTransit.Game
         /// <summary>The number on the screen now.</summary>
         public int Shown { get; private set; } = -1;
 
+        // the marks under and beside the speed: the gear (or P while parked) and the two indicator arrows
+        const float MarkSize = 0.62f, MarkDown = -0.036f, ArrowOut = 0.062f, ArrowSize = 0.02f;
+        static readonly Color Amber = new Color32(0xFF, 0x9A, 0x12, 255), ParkRed = new Color32(0xF0, 0x4A, 0x3A, 255);
+        Mesh _markMesh;
+        MeshRenderer _mark;
+        readonly GameObject[] _arrows = new GameObject[2];
+        Material _cream, _red;
+        /// <summary>The gear letter on the screen now: D, r, n, P or a digit.</summary>
+        public char Gear { get; private set; }
+
         DashReadout(Transform bus, Transform control, Material like)
         {
             var g = new GameObject("DashReadout", typeof(MeshFilter), typeof(MeshRenderer));
@@ -39,15 +49,70 @@ namespace TerribleTransit.Game
             g.GetComponent<MeshFilter>().sharedMesh = _mesh;
             var r = g.GetComponent<MeshRenderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            if (like != null)
+            _cream = Glow(like, Ink);
+            _red = Glow(like, ParkRed);
+            if (_cream != null) r.sharedMaterial = _cream;
+            _markMesh = new Mesh { name = "dash_gear" };
+            _mark = Child("DashGear", _markMesh, _cream);
+            var amber = Glow(like, Amber);
+            for (int side = 0; side < 2; side++)
             {
-                // the bus's own glowing material, plain white instead of the palette, so it is lit like every other screen
-                var glow = new Material(like) { name = "dash_digits" };
-                glow.SetTexture("_BaseMap", Texture2D.whiteTexture); glow.SetTexture("_EmissionMap", Texture2D.whiteTexture);
-                glow.SetColor("_BaseColor", Ink); glow.SetColor("_EmissionColor", Ink * 0.6f);
-                r.sharedMaterial = glow;
+                float s = side == 0 ? -1f : 1f, x = s * ArrowOut, z = 0f;
+                var arrow = new Mesh { name = "dash_arrow" };
+                arrow.SetVertices(new List<Vector3> { new Vector3(x - s * ArrowSize * 0.4f, 0f, z - ArrowSize * 0.5f),
+                    new Vector3(x - s * ArrowSize * 0.4f, 0f, z + ArrowSize * 0.5f), new Vector3(x + s * ArrowSize * 0.6f, 0f, z) });
+                // wound to face out of the screen, whichever way the arrow points
+                arrow.SetTriangles(side == 0 ? new[] { 0, 2, 1 } : new[] { 0, 1, 2 }, 0);
+                arrow.RecalculateNormals(); arrow.RecalculateBounds();
+                _arrows[side] = Child(side == 0 ? "DashArrowLeft" : "DashArrowRight", arrow, amber).gameObject;
+                _arrows[side].SetActive(false);
             }
             Show(0f);
+        }
+
+        // the bus's own glowing material, plain white instead of the palette, so it is lit like every other screen
+        static Material Glow(Material like, Color colour)
+        {
+            if (like == null) return null;
+            var glow = new Material(like) { name = "dash_digits" };
+            glow.SetTexture("_BaseMap", Texture2D.whiteTexture); glow.SetTexture("_EmissionMap", Texture2D.whiteTexture);
+            glow.SetColor("_BaseColor", colour); glow.SetColor("_EmissionColor", colour * 0.6f);
+            return glow;
+        }
+
+        MeshRenderer Child(string name, Mesh mesh, Material material)
+        {
+            var g = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            g.transform.SetParent(Root, false);
+            g.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var r = g.GetComponent<MeshRenderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (material != null) r.sharedMaterial = material;
+            return r;
+        }
+
+        /// <summary>The gear (-1 reverse, 0 neutral, 1 and up), an automatic's D, the parking brake, and which indicator arrow is lit.</summary>
+        public void Status(bool automatic, int gear, bool reversing, bool parked, int litSide)
+        {
+            char mark = parked ? 'P' : reversing || (!automatic && gear < 0) ? 'r' : automatic ? 'D' : gear == 0 ? 'n' : (char)('0' + Mathf.Min(9, gear));
+            for (int side = 0; side < 2; side++)
+            {
+                bool on = litSide == (side == 0 ? -1 : 1);
+                if (_arrows[side].activeSelf != on) _arrows[side].SetActive(on);
+            }
+            if (mark == Gear) return;
+            Gear = mark;
+            int bars = mark == 'P' ? 0x73 : mark == 'r' ? 0x50 : mark == 'D' ? 0x5E : mark == 'n' ? 0x54 : Bars[mark - '0'];
+            _points.Clear(); _order.Clear();
+            Digit(bars, -Width / 2f);
+            for (int i = 0; i < _points.Count; i++) _points[i] = _points[i] * MarkSize + new Vector3(0f, 0f, MarkDown);
+            _markMesh.Clear();
+            _markMesh.SetVertices(_points);
+            _markMesh.SetTriangles(_order, 0);
+            _markMesh.RecalculateNormals();
+            _markMesh.RecalculateBounds();
+            var material = mark == 'P' ? _red : _cream;
+            if (material != null) _mark.sharedMaterial = material;
         }
 
         /// <summary>The readout for this bus, or null when it has no driver's controls to place it by.</summary>

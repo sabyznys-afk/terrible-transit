@@ -964,6 +964,7 @@ hud.st.door.word.closing = schließen sich
 hud.st.door.word.jammed = KLEMMT
 hud.free.next = Nächste Haltestelle {0} m
 hud.free.map_help = [[drive.brake]] im Stand halten: rückwärts\n[[drive.back_to_road]]: zurück zur Straße
+hud.free.map_help_manual = Rückwärts: [[drive.gears]], R wählen, dann [[drive.throttle]]\n[[drive.back_to_road]]: zurück zur Straße
 hud.free.returned = Du bist wieder auf der Straße.
 hud.free.auto_returned = Der Bus steckte fest oder war abseits der Straße und wurde zurückgesetzt.
 hud.free.last_stop = Das ist die Endhaltestelle. Ein Halt hier beendet die Schicht; offene Haltestellen ({0}) gelten als verpasst.

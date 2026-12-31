@@ -970,6 +970,7 @@ hud.st.door.word.closing = closing
 hud.st.door.word.jammed = JAMMED
 hud.free.next = Next stop {0} m
 hud.free.map_help = Hold [[drive.brake]] when stopped to reverse\n[[drive.back_to_road]]: back to the road
+hud.free.map_help_manual = Reverse: [[drive.gears]], pick R, then [[drive.throttle]]\n[[drive.back_to_road]]: back to the road
 hud.free.returned = You are back on the road.
 hud.free.auto_returned = The bus was stuck or off the road, so it was put back on the road.
 hud.free.last_stop = This is the last stop. Stopping here ends the shift, and stops not yet served ({0}) count as missed.

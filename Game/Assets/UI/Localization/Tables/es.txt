@@ -964,6 +964,7 @@ hud.st.door.word.closing = cerrándose
 hud.st.door.word.jammed = ATASCADAS
 hud.free.next = Próxima parada {0} m
 hud.free.map_help = Mantén [[drive.brake]] parado para ir atrás\n[[drive.back_to_road]]: volver a la calle
+hud.free.map_help_manual = Atrás: [[drive.gears]], elige R y pulsa [[drive.throttle]]\n[[drive.back_to_road]]: volver a la calle
 hud.free.returned = Has vuelto a la calle.
 hud.free.auto_returned = El autobús estaba atascado o fuera de la calle y se ha devuelto a ella.
 hud.free.last_stop = Esta es la última parada. Si paras aquí, termina el turno y las paradas sin atender ({0}) cuentan como perdidas.

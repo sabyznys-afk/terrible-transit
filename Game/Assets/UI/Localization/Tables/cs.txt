@@ -970,6 +970,7 @@ hud.st.door.word.closing = zavírají se
 hud.st.door.word.jammed = ZAKLÍNĚNÉ
 hud.free.next = Další zastávka {0} m
 hud.free.map_help = Podrž [[drive.brake]] v klidu a couvej\n[[drive.back_to_road]]: zpět na silnici
+hud.free.map_help_manual = Couvání: [[drive.gears]], zvol R, pak [[drive.throttle]]\n[[drive.back_to_road]]: zpět na silnici
 hud.free.returned = Jsi zpátky na silnici.
 hud.free.auto_returned = Autobus uvízl nebo byl mimo silnici, a tak byl vrácen na silnici.
 hud.free.last_stop = Tohle je konečná. Zastavením tady směna skončí a neobsloužené zastávky ({0}) se počítají jako vynechané.

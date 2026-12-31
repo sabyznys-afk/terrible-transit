@@ -312,7 +312,8 @@ namespace TerribleTransit.Game
         {
             Place();
             float size = _size;
-            string keys = _loc.T("hud.free.map_help");
+            // a manual box never backs up on the held brake: its R is picked on the gear selector
+            string keys = _loc.T(view.GearBox > 0 ? "hud.free.map_help_manual" : "hud.free.map_help");
             if (!ReferenceEquals(keys, _keyWords))
             {
                 _keyWords = keys; _title.text = _loc.T("hud.map.title");

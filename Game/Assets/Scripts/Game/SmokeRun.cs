@@ -80,10 +80,14 @@ namespace TerribleTransit.Game
         Sim.BusRouteFollower Bus => Game.Bus.Controller.Bus;
         static KeyCode Key(string action) => KeyBindings.Active.Primary(action);
 
+        bool? _storedManual;
+
         IEnumerator Run()
         {
             while (Game.Menu == null || Game.Bus == null) yield return null;
             var menu = Game.Menu;
+            // the run drives by the automatic box whatever this machine has stored: with the manual one a held brake does not reverse
+            _storedManual = Game.Settings.ManualGearbox; Game.Settings.ManualGearbox = false;
             // the run drives by injected keys. A mouse that merely rests over the window would move the menu focus under it.
             var events = EventSystem.current;
             _pointer = events != null ? events.GetComponent<BaseInputModule>() : null;
@@ -257,6 +261,7 @@ namespace TerribleTransit.Game
             Done = true; _failure = failure;
             if (_pointer != null) _pointer.enabled = true;
             GameKeys.Reset();
+            if (_storedManual.HasValue) Game.Settings.ManualGearbox = _storedManual.Value;
             Succeeded = _failure == null && _errors.Count == 0;
             Report = "{\"ok\":" + (Succeeded ? "true" : "false") + ",\"failure\":" + (_failure == null ? "null" : Quoted(_failure))
                 + ",\"language\":" + Quoted(Game.Settings.EffectiveLanguage) + ",\"level\":" + Game.ActiveLevel

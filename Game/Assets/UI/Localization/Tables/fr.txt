@@ -964,6 +964,7 @@ hud.st.door.word.closing = en fermeture
 hud.st.door.word.jammed = COINCÉES
 hud.free.next = Prochain arrêt {0} m
 hud.free.map_help = Maintenir [[drive.brake]] à l'arrêt : reculer\n[[drive.back_to_road]] : revenir à la route
+hud.free.map_help_manual = Reculer : [[drive.gears]], choisir R, puis [[drive.throttle]]\n[[drive.back_to_road]] : revenir à la route
 hud.free.returned = Vous êtes de retour sur la route.
 hud.free.auto_returned = Le bus était coincé ou hors de la route : il y a été replacé.
 hud.free.last_stop = C'est le terminus. Vous arrêter ici termine le service ; les arrêts non desservis ({0}) comptent comme manqués.
