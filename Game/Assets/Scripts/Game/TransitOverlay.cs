@@ -62,4 +62,7 @@ namespace TerribleTransit.Game
             string line = shown ? _game.TransitStrip() : "";
             if (_strip.gameObject.activeSelf != line.Length > 0) _strip.gameObject.SetActive(line.Length > 0);
             if (line.Length > 0 && _stripText.text != line) _stripText.text = line;
-            Refres
+            RefreshCall(shown);
+        }
+    }
+}
