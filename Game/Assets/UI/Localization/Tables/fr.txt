@@ -1292,3 +1292,4 @@ service.panel.worn = usure {0} %, réparation {1}
 service.panel.ready = Le bus est prêt
 service.panel.not_ready = Le bus n'est pas prêt
 ledger.maintenance = Réparations
+traffic.collision = Vous avez percuté un autre véhicule !

@@ -1292,3 +1292,4 @@ service.panel.worn = {0} % de desgaste, reparar {1}
 service.panel.ready = El autobús está listo
 service.panel.not_ready = El autobús no está listo
 ledger.maintenance = Reparaciones
+traffic.collision = ¡Has chocado con otro vehículo!

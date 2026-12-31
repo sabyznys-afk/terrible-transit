@@ -1292,3 +1292,4 @@ service.panel.worn = 磨损 {0}%，修理费 {1}
 service.panel.ready = 公交车已就绪
 service.panel.not_ready = 公交车尚未就绪
 ledger.maintenance = 维修
+traffic.collision = 你撞上了另一辆车！

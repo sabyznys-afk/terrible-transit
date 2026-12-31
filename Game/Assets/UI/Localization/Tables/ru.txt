@@ -1292,3 +1292,4 @@ service.panel.worn = износ {0} %, ремонт {1}
 service.panel.ready = Автобус готов
 service.panel.not_ready = Автобус не готов
 ledger.maintenance = Ремонт
+traffic.collision = Вы врезались в другую машину!

@@ -1292,3 +1292,4 @@ service.panel.worn = {0} % Verschleiß, Reparatur {1}
 service.panel.ready = Der Bus ist bereit
 service.panel.not_ready = Der Bus ist nicht bereit
 ledger.maintenance = Reparaturen
+traffic.collision = Du hast ein anderes Fahrzeug gerammt!

@@ -127,7 +127,7 @@ namespace TerribleTransit.Game
             {
                 Life = new GameObject("CityLife").AddComponent<CityLife>();
                 Life.transform.SetParent(_city.transform, false);           // goes when the street goes
-                Life.Init(PassengerPrefabs, TownPrefabs);
+                Life.Init(PassengerPrefabs, TrafficShown ? null : TownPrefabs);   // traffic brings its own cars
             }
             Life.Tick(Time.deltaTime, _route, View.BusDistance);
         }
@@ -1394,6 +1394,7 @@ namespace TerribleTransit.Game
             if (Mirrors == null) Mirrors = gameObject.AddComponent<DriverMirrors>();
             Mirrors.Tick(Camera, BusVisual, CrewWorld.Layout.halfWidth, CrewWorld.Layout.halfLength, atWheel);
             TickCityLife();
+            TickTraffic();
             ApplyLens();
             if (!OnTitle) PlaceCamera(false);
             UpdateRoamHud();

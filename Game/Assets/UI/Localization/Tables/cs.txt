@@ -1298,3 +1298,4 @@ service.panel.worn = opotřebení {0} %, oprava {1}
 service.panel.ready = Autobus je připraven
 service.panel.not_ready = Autobus není připraven
 ledger.maintenance = Opravy
+traffic.collision = Narazili jste do jiného vozidla!

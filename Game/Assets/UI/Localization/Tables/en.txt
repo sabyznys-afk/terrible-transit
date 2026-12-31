@@ -1298,3 +1298,4 @@ service.panel.worn = {0}% worn, repair {1}
 service.panel.ready = The bus is ready
 service.panel.not_ready = The bus is not ready
 ledger.maintenance = Repairs
+traffic.collision = You hit another vehicle!
