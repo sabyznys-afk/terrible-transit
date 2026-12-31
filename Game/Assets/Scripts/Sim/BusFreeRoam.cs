@@ -101,7 +101,7 @@ namespace TerribleTransit.Sim
 
         // how the body lies on the line with its middle on it and its rear axle trailing, and the wheel angle that takes
         const float TrackStepM = 0.5f;
-        const float MaxTrailRad = 0.5f, SharpLookM = 6f, SharpBendRad = 0.75f;
+        const float MaxTrailRad = 0.5f, SharpLookM = 6f, MaxTrailBendRad = 1.4f;
         const float AutoCornerLookM = 8f, AutoCornerSpareDeg = 0.5f, AutoCornerMinMps = 1f;
         float[] _th, _td;                            // body heading and front wheel angle every TrackStepM
         float _trackStep = TrackStepM;
@@ -148,7 +148,9 @@ namespace TerribleTransit.Sim
         {
             // a line that doubles round sharper than any planned street corner has no track to hold: aim along it instead
             float here = TangentHeading(RouteChunk, _distInChunk);
-            if (Math.Abs(BicycleModel.Wrap(TangentHeadingAhead(SharpLookM) - here)) > SharpBendRad) return AutopilotTargetRad(here, limit);
+            // what counts as too sharp goes by the bus: a fifth more than it could turn through in that length at full lock
+            float most = Math.Min(MaxTrailBendRad, 1.2f * SharpLookM * (float)Math.Tan(MaxSteerDeg * Math.PI / 180.0) / Math.Max(1f, WheelbaseM));
+            if (Math.Abs(BicycleModel.Wrap(TangentHeadingAhead(SharpLookM) - here)) > most) return AutopilotTargetRad(here, limit);
             float v = Math.Abs(_v);
             float ahead = TrackAt(_td, RouteDistanceM + 0.3f + v * 0.25f, false);
             float err = BicycleModel.Wrap(_heading - TrackAt(_th, RouteDistanceM, true));
