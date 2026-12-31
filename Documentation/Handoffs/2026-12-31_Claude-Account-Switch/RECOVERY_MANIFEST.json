@@ -1,0 +1,1 @@
+{"status": "pending", "note": "The verified manifest is written into the local snapshot folder when the snapshot finishes; do not treat this package as verified until then.", "snapshot": "D:/TerribleTransitCo/recovery/2026-12-31_2055", "integration_branch": "agent/quality/integration", "code_head": "6d150d8"}
