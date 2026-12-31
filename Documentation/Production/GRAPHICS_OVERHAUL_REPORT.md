@@ -4,7 +4,7 @@ Draft, written 2026-12-29.
 
 **Most of the graphics work has not been looked at in the game.** No item is Manually verified and no art is owner-approved.
 Changes come from the project's own Blender recipes, scripts and shaders. One AI-generated image is in the game: the Krea fabric
-pattern on the passenger seats of the city bus. A second city bus variant, `TT_CityBus14R2`, is built and not wired into the game
+pattern on the passenger seats of the city bus. Since 2026-12-31 the city bus is drawn by the second variant, `TT_CityBus14R2`
 (see [KREA_ASSET_PRODUCTION_REPORT.md](KREA_ASSET_PRODUCTION_REPORT.md)).
 
 Stages: Implemented = committed. Automatically tested = a committed test passed in a recorded run (for models this checks
