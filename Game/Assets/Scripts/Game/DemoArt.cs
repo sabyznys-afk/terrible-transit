@@ -250,6 +250,7 @@ namespace TerribleTransit.Game
             float tail = 0.5f + 1.6f * night + 3.2f * _brake;                       // above 1 reads as a glowing material in the Toybox shader
             float head = 1.05f + 2.6f * night;
             if (LightsOut) tail = head = 0f;
+            Damage.SetNight(night);
             var tailColour = new Color(1f, 0.07f, 0.05f) * tail; tailColour.a = 1f;
             var headColour = new Color(1f, 0.93f, 0.75f) * head; headColour.a = 1f;
             bool Smashed(Renderer r, BusZone left, BusZone right) => Damage.DrawnLevel(_leftLamps.Contains(r) ? left : right) >= 3;      // a smashed lamp is dark

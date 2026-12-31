@@ -15,7 +15,7 @@ namespace TerribleTransit.Game
         public const string BodyPrefix = "bodydamage_";
 
         static readonly Color Ink = new Color(0.06f, 0.05f, 0.08f), Slate = new Color(0.17f, 0.20f, 0.24f), Bare = new Color(0.74f, 0.77f, 0.80f),
-            Crack = new Color(0.88f, 0.95f, 0.98f), Amber = new Color(0.98f, 0.62f, 0.10f), Smoke = new Color(0.30f, 0.29f, 0.31f), Warn = new Color(1f, 0.10f, 0.06f);
+            Crack = new Color(0.90f, 0.96f, 1f, 0.55f), White = new Color(0.88f, 0.95f, 0.98f), Amber = new Color(0.98f, 0.62f, 0.10f), Smoke = new Color(0.30f, 0.29f, 0.31f), Warn = new Color(1f, 0.10f, 0.06f);
 
         // the model's own parts that crashes move
         sealed class Moved { public Transform Part; public Vector3 Position; public Quaternion Rotation; }
@@ -32,7 +32,7 @@ namespace TerribleTransit.Game
         readonly List<GameObject> _dash = new List<GameObject>();
         readonly List<Transform> _puffs = new List<Transform>();
         Renderer _warningLamp;
-        Material _material, _glow;
+        Material _material, _glow, _fracture;
         MaterialPropertyBlock _block;
         int _dashState;
         float _sagSide = 1f, _rearSagSide = -1f;
@@ -104,7 +104,23 @@ namespace TerribleTransit.Game
             foreach (var go in _dash) Bin(go);
             _dash.Clear(); _warningLamp = null; _dashState = 0;
             if (_glow != null) UnityEngine.Object.DestroyImmediate(_glow);
-            _glow = null;
+            if (_fracture != null) UnityEngine.Object.DestroyImmediate(_fracture);
+            _glow = null; _fracture = null;
+        }
+
+        /// <summary>Cracks are unlit, so that they read from inside the cabin; at night they are turned down.</summary>
+        public void SetNight(float night)
+        {
+            if (_fracture == null) return;
+            float k = 1f - 0.65f * Mathf.Clamp01(night);
+            _fracture.color = new Color(k, k, k, 1f);
+        }
+
+        // see-through, drawn after the glass, both faces
+        Material Fracture()
+        {
+            if (_fracture == null) _fracture = new Material(Shader.Find("Sprites/Default")) { name = "bodydamage_fracture", renderQueue = 3010 };
+            return _fracture;
         }
 
         /// <summary>How far a wheel leans out of true, degrees about the bus's long axis; 0 for a sound one. Names as wheel_fl_tyre.</summary>
@@ -425,24 +441,24 @@ namespace TerribleTransit.Game
             }
         }
 
+        // fine fracture lines from where it was struck: low and to the passenger side of the driver's view, the road seen through
         void Screen(int level)
         {
             var glass = Front(_l - 0.050f);
             float half = Mathf.Min(0.90f, _w - 0.37f), low = 1.13f + _lift, high = 2.41f + _lift;
             var inside = new Rect(-half, low, half * 2f, high - low);
             var lines = Paint(Crack);
-            if (level == 1) { Star(lines, glass, -0.34f, 1.50f + _lift, 0.13f, 7, 0.007f, inside); return; }
-            // the driver's side of the middle, where the eyes are
-            Star(lines, glass, -0.20f, 1.72f + _lift, level >= 3 ? 0.80f : 0.46f, level >= 3 ? 15 : 11, level >= 3 ? 0.015f : 0.010f, inside);
-            Star(lines, glass, 0.55f, 1.46f + _lift, level >= 3 ? 0.50f : 0.22f, level >= 3 ? 11 : 7, 0.009f, inside);
+            float u = 0.12f, v = 1.47f + _lift;
+            if (level == 1) { Star(lines, glass, u, v, 0.07f, 7, 0.0025f, inside); return; }
+            Star(lines, glass, u, v, level >= 3 ? 0.60f : 0.32f, level >= 3 ? 13 : 9, level >= 3 ? 0.0035f : 0.0030f, inside);
+            Star(lines, glass, u, v, level >= 3 ? 0.14f : 0.08f, level >= 3 ? 11 : 7, 0.0022f, inside);      // crazed round the point
             if (level < 3) return;
-            Star(lines, glass, -0.68f, 1.38f + _lift, 0.30f, 9, 0.009f, inside);
-            Line(lines, glass, -half, 2.05f + _lift, -0.20f, 1.72f + _lift, 0.012f, 0.012f, 0f);
-            Line(lines, glass, -0.20f, 1.72f + _lift, half, 2.20f + _lift, 0.012f, 0.008f, 0f);
-            // crazed white where it was struck
-            Blob(Crack, glass, -0.20f, 1.72f + _lift, 0.11f, 0.09f, 0.001f, null, 11);
-            Blob(Crack, glass, 0.55f, 1.46f + _lift, 0.09f, 0.07f, 0.001f, null, 9);
-            Shards(Crack, glass, -0.20f, 1.72f + _lift, 0.25f, 0.20f, 0.002f);
+            Star(lines, glass, 0.62f, 1.34f + _lift, 0.22f, 8, 0.0025f, inside);
+            // two cracks that have run on to the frame
+            Line(lines, glass, u, v, 0.48f, 1.86f + _lift, 0.0040f, 0.0030f, 0f);
+            Line(lines, glass, 0.48f, 1.86f + _lift, half, 2.05f + _lift, 0.0030f, 0.0015f, 0f);
+            Line(lines, glass, u, v, -0.30f, 1.32f + _lift, 0.0040f, 0.0030f, 0f);
+            Line(lines, glass, -0.30f, 1.32f + _lift, -half, 1.24f + _lift, 0.0030f, 0.0015f, 0f);
         }
 
         void Lamp(int level, float s, bool head)
@@ -452,10 +468,10 @@ namespace TerribleTransit.Game
             var on = (Transform)null;
             if (level == 1) { Line(Paint(Ink, on), face, x - ru * 0.8f, y - rv * 0.3f, x + ru * 0.8f, y + rv * 0.4f, 0.012f, 0.004f, 0f); return; }
             var glass = new Rect(x - ru, y - rv, ru * 2f, rv * 2f);
-            if (level == 2) { Star(Paint(Crack), face, x + s * ru * 0.2f, y, Mathf.Max(ru, rv) * 0.9f, 9, 0.011f, glass); return; }
+            if (level == 2) { Star(Paint(Crack), face, x + s * ru * 0.2f, y, Mathf.Max(ru, rv) * 0.9f, 9, 0.005f, glass); return; }
             Blob(Ink, face, x, y, ru * 0.95f, rv * 0.92f, 0f, on, 11);
             Shards(head ? Bare : Warn, face, x, y, ru, rv, 0.008f, on);
-            Star(Paint(Crack), face, x - s * ru * 0.3f, y + rv * 0.2f, Mathf.Max(ru, rv) * 0.7f, 6, 0.008f, glass);
+            Star(Paint(Crack), face, x - s * ru * 0.3f, y + rv * 0.2f, Mathf.Max(ru, rv) * 0.7f, 6, 0.004f, glass);
             // the unit hangs out on its wire
             var hang = head ? Front(_l + 0.09f) : Rear(-_l - 0.09f);
             float end = y - (head ? 0.36f : 0.52f);
@@ -473,7 +489,7 @@ namespace TerribleTransit.Game
             if (level < 2) return;
             var glass = Rear(z - 0.070f);
             var pane = new Rect(x - 0.075f, y - 0.29f, 0.15f, 0.52f);
-            Star(Paint(Crack, on), glass, x, y + 0.04f, 0.19f, 9, 0.009f, pane);
+            Star(Paint(Crack, on), glass, x, y + 0.04f, 0.19f, 9, 0.004f, pane);
             if (level < 3) return;
             Blob(Ink, glass, x, y - 0.02f, 0.066f, 0.14f, 0.004f, on);
             Shards(Bare, glass, x, y - 0.02f, 0.085f, 0.19f, 0.006f, on);
@@ -516,12 +532,9 @@ namespace TerribleTransit.Game
             for (int i = 0; i < count; i++)
             {
                 float z = spots[i] * _l, v = y + Roll(-0.15f, 0.2f), radius = level >= 3 ? 0.55f : level == 2 ? 0.40f : 0.13f;
-                Star(lines, glass, z, v, radius, level >= 2 ? 10 : 6, level >= 3 ? 0.014f : 0.010f, new Rect(z - 0.6f, low, 1.2f, high - low));
-                if (level >= 3 && i % 2 == 0)
-                {
-                    Blob(Ink, glass, z, v, 0.20f, 0.17f, 0.002f, null, 11);
-                    Shards(Crack, glass, z, v, 0.30f, 0.26f, 0.004f);
-                }
+                var pane = new Rect(z - 0.6f, low, 1.2f, high - low);
+                Star(lines, glass, z, v, radius, level >= 2 ? 10 : 6, level >= 3 ? 0.005f : 0.004f, pane);
+                if (level >= 3 && i % 2 == 0) Star(lines, glass, z, v, 0.13f, 9, 0.003f, pane);
             }
         }
 
@@ -537,11 +550,8 @@ namespace TerribleTransit.Game
                 if (level < 2) continue;
                 Dent(wall, u, y - 0.08f, _doorHalf * 0.36f, 0.22f, on);
                 var pane = new Rect(u - _doorHalf * 0.4f, high - 0.55f, _doorHalf * 0.8f, 1.0f);
-                Star(Paint(Crack, on), wall, u, high, 0.34f, 9, 0.010f, pane);
-                if (level < 3) continue;
-                Blob(Ink, wall, u, high - 0.05f, _doorHalf * 0.24f, 0.22f, 0.004f, on);
-                Shards(Crack, wall, u, high - 0.05f, _doorHalf * 0.38f, 0.33f, 0.008f, on);
-                Blob(Slate, wall, u, y + 0.1f, _doorHalf * 0.45f, 0.38f, 0.001f, on, 11);
+                Star(Paint(Crack, on), wall, u, high, 0.34f, 9, 0.004f, pane);
+                if (level >= 3) Star(Paint(Crack, on), wall, u, high, 0.11f, 9, 0.003f, pane);
             }
         }
 
@@ -588,7 +598,7 @@ namespace TerribleTransit.Game
             foreach (var pair in _sheets)
             {
                 if (pair.Value.Points.Count == 0) continue;
-                var go = MakeMesh(BodyPrefix + zone, pair.Value, pair.Key.colour, _material);
+                var go = MakeMesh(BodyPrefix + zone, pair.Value, pair.Key.colour, pair.Key.colour == Crack ? Fracture() : _material);
                 if (pair.Key.on != null) go.transform.SetParent(pair.Key.on, true);
                 (_built[(int)zone] ??= new List<GameObject>()).Add(go);
             }
@@ -601,12 +611,14 @@ namespace TerribleTransit.Game
             go.transform.SetParent(_root, false);
             var mesh = new Mesh { name = name };
             mesh.SetVertices(sheet.Points); mesh.SetTriangles(sheet.Order, 0);
-            var white = new Color[sheet.Points.Count]; for (int i = 0; i < white.Length; i++) white[i] = Color.white;
-            mesh.colors = white;
+            bool fracture = material == _fracture;
+            var tint = new Color[sheet.Points.Count]; for (int i = 0; i < tint.Length; i++) tint[i] = fracture ? colour : Color.white;
+            mesh.colors = tint;
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.GetComponent<MeshRenderer>();
             r.sharedMaterial = material; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (fracture) return go;
             _block ??= new MaterialPropertyBlock();
             _block.Clear(); _block.SetColor("_BaseColor", colour); _block.SetColor("_Color", colour);
             r.SetPropertyBlock(_block);
@@ -661,9 +673,9 @@ namespace TerribleTransit.Game
             {
                 _random = new System.Random(31);
                 var lines = new Sheet();
-                Star(lines, new Wall(screen.At(0f, 0f, 0.006f), screen.Right, screen.Up, screen.Out), 0.035f, 0.02f, smashed >= 3 ? 0.11f : 0.07f, smashed >= 3 ? 9 : 6, 0.0035f,
+                Star(lines, new Wall(screen.At(0f, 0f, 0.006f), screen.Right, screen.Up, screen.Out), 0.035f, 0.02f, smashed >= 3 ? 0.11f : 0.07f, smashed >= 3 ? 9 : 6, 0.0014f,
                     new Rect(-0.088f, -0.071f, 0.176f, 0.142f));
-                _dash.Add(MakeMesh(BodyPrefix + "dash_crack", lines, Crack, _material));
+                _dash.Add(MakeMesh(BodyPrefix + "dash_crack", lines, Crack, Fracture()));
             }
             var lamp = new Sheet();
             lamp.Tri(screen.At(-0.050f, 0.095f, 0.045f), screen.At(0f, 0.180f, 0.045f), screen.At(0.050f, 0.095f, 0.045f));
@@ -673,7 +685,7 @@ namespace TerribleTransit.Game
             var mark = new Sheet();
             mark.Quad(screen.At(-0.006f, 0.122f, 0.047f), screen.At(-0.008f, 0.155f, 0.047f), screen.At(0.008f, 0.155f, 0.047f), screen.At(0.006f, 0.122f, 0.047f));
             mark.Quad(screen.At(-0.007f, 0.102f, 0.047f), screen.At(-0.007f, 0.115f, 0.047f), screen.At(0.007f, 0.115f, 0.047f), screen.At(0.007f, 0.102f, 0.047f));
-            _dash.Add(MakeMesh(BodyPrefix + "dash_mark", mark, Crack, _material));
+            _dash.Add(MakeMesh(BodyPrefix + "dash_mark", mark, White, _material));
         }
 
         // the bus's own glowing material in plain white, so that the lamp shines like the other screens

@@ -76,7 +76,7 @@ namespace TerribleTransit.Game
                 float a = 2f * Mathf.PI * (i + 0.35f * Mathf.Sin(i * 2.7f)) / rays;
                 var to = new Vector2(Mathf.Clamp(from.x + Mathf.Cos(a) * 0.16f, -GlassWidth * 0.5f, GlassWidth * 0.5f),
                     Mathf.Clamp(from.y + Mathf.Sin(a) * 0.16f, -GlassHeight * 0.5f, GlassHeight * 0.5f));
-                var side = new Vector2(-(to.y - from.y), to.x - from.x).normalized * 0.004f;
+                var side = new Vector2(-(to.y - from.y), to.x - from.x).normalized * 0.0014f;
                 int n = points.Count;
                 points.Add(new Vector3(from.x - side.x, from.y - side.y, -0.004f));
                 points.Add(new Vector3(from.x + side.x, from.y + side.y, -0.004f));
