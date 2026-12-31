@@ -89,7 +89,7 @@ namespace TerribleTransit.Game
         {
             while (Game.Bus == null || Game.Crowd == null || Game.BusVisual == null) yield return null;
             yield return null; yield return null;
-            Game.StageRagdollDemo(new Vector3(Far, 0f, Far), Spots(), Riders());
+            Game.StageRagdollDemo(new Vector3(Far, 0f, Far), Spots(), Riders(), _pilot);
             Backdrop();
             MakeCamera();
             // they board by the door and walk to their places
@@ -172,7 +172,8 @@ namespace TerribleTransit.Game
 
         IEnumerator Drive(float throttle, float brake, float steer)
         {
-            Game.Bus.PushInput(new DriverInput { Throttle = throttle, Brake = brake, Steer = steer });
+            _pilot.Throttle = throttle; _pilot.Brake = brake; _pilot.Steer = steer;
+            if (Game.Bus.Hold && throttle > 0f && _step != null) _step.note = "the bus was held while driving";
             Game.DemoRidersStayContent();
             yield return null;
             if (!_filming) yield break;
@@ -182,6 +183,17 @@ namespace TerribleTransit.Game
         }
 
         const float DriverLogicTop = TerribleTransit.Stations.DriverLogic.MaxSpeedMps;
+
+        /// <summary>The demo's pedals and wheel. The game reads them as it reads a player's: a command pushed straight to the bus
+        /// is overwritten by the driver station in the same step, and the bus never moved.</summary>
+        internal sealed class Pilot : IInputService, IAxisInputSource
+        {
+            public float Throttle, Brake, Steer;
+            public float Axis(string action, PlayerId p) => action == DriverActions.Throttle ? Throttle : action == DriverActions.Brake ? Brake : action == DriverActions.Steer ? Steer : 0f;
+            public bool Pressed(string action, PlayerId p) => Axis(action, p) > 0.5f;
+            public string GlyphFor(string action) => action;
+        }
+        readonly Pilot _pilot = new Pilot();
 
         /// <summary>Get to a speed as a calm driver does (1.5 m/s2) and hold it.</summary>
         IEnumerator Cruise(float mps, float seconds)
@@ -373,10 +385,10 @@ namespace TerribleTransit.Game
         /// For <see cref="RagdollDemo"/>: a free-driving bus on open ground at <paramref name="at"/>, two seats and the given
         /// standing places, and these passengers aboard in the simulation. From there on everything is the game's own.
         /// </summary>
-        internal void StageRagdollDemo(Vector3 at, Vector3[] standing, (int id, string archetype, string role)[] riders)
+        internal void StageRagdollDemo(Vector3 at, Vector3[] standing, (int id, string archetype, string role)[] riders, IInputService pilot)
         {
             FreeRoam = true;
-            SpawnBus(LocalInput);
+            SpawnBus(pilot);
             var bus = Bus.Controller.Bus;
             bus.EnableFreeRoam(new RoamWorld(-1e6f, 1e6f, -1e6f, 1e6f, null), CrewWorld.Layout.halfLength, RoamHalfWidthM);
             bus.PlaceAt(at.x, at.z, 0f);
