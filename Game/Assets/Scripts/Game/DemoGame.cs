@@ -282,7 +282,7 @@ namespace TerribleTransit.Game
 
             Hud = DriverHudView.Create(_loc);
             Hud.Compact = true;      // the shift panels show the next stop
-            ShiftHud = ShiftHud.Create(_loc); ShiftHud.BackDriverHud(Hud); ShiftHud.ShowHelp(!TidyHud); ShiftHud.DeclutterDriver = TidyHud;
+            ShiftHud = ShiftHud.Create(_loc); ShiftHud.BackDriverHud(Hud); ShiftHud.ShowHelp(!TidyHud); ShiftHud.DeclutterDriver = TidyHud; LayHud();
             Audio = GameAudio.Create(transform); Audio.Apply(Settings);
             Captions = CaptionHud.Create(key => _loc.T(key), DriverHudView.Reference); Captions.transform.SetParent(transform, false);
             Captions.Captions.Enabled = Settings.Captions;
@@ -1182,6 +1182,7 @@ namespace TerribleTransit.Game
             lines.Add(_loc.T(Station.HasValue ? "game.help.leave" : "game.help.take"));
             lines.Add(_loc.T("game.help.stations"));
             lines.Add(_loc.T("game.help.walk"));
+            lines.Add(_loc.T("hud.help.details"));
             lines.Add(_loc.T("net.help"));
             lines.Add(_loc.T("game.help.restart"));
             return string.Join("\n", lines);
@@ -1229,6 +1230,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
                 TickNightKeys(keys, padAnswers);
                 if (keys.Down(KeyBindings.Help)) ShiftHud.ToggleHelp();
+                if (keys.Down(KeyBindings.Details)) ToggleDetails();
                 if (keys.Down(KeyBindings.Emote)) PlayEmote();
                 if (keys.Down(KeyBindings.BackToRoad) && !(padAnswers && GameKeys.Down(GameKeys.PadDown))) ReturnToRoad();
                 if (keys.Down(KeyBindings.Restart) && Link == null && ConfirmRestart(Time.unscaledTime)) Restart();

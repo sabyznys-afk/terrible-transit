@@ -41,7 +41,7 @@ namespace TerribleTransit.Game
         void Dress()
         {
             var canvas = _game.StartHintCanvas;
-            if (canvas == null || !canvas.enabled) return;
+            if (canvas == null || !canvas.enabled) { HudKit.HintWidth = HudKit.HintBottom = 0f; return; }
             if (canvas != _hint)
             {
                 _hint = canvas;
@@ -57,9 +57,17 @@ namespace TerribleTransit.Game
             if (!ReferenceEquals(words, _bandWords)) { _bandWords = words; _band.text = words; }
             var screen = (RectTransform)canvas.transform;
             float width = Mathf.Clamp(screen.rect.width / 2f - 308f, 290f, 340f);
-            var size = new Vector2(width, 216f);
-            if (_card.sizeDelta == size) return;
-            _card.sizeDelta = size; _card.anchoredPosition = new Vector2(-40f, 40f);
+            var size = new Vector2(width, 236f);
+            // a player's screen keeps the road and the dashboard free: the hint stands at the top right, under the crew list if that is up
+            bool top = _game.TidyHud;
+            float y = HudKit.CrewShown ? 268f : 40f;
+            var corner = new Vector2(1f, top ? 1f : 0f);
+            var at = top ? new Vector2(-64f, -y) : new Vector2(-40f, 40f);
+            HudKit.HintWidth = top && !HudKit.CrewShown ? width : 0f;
+            HudKit.HintBottom = top ? y + size.y : 0f;
+            if (_card.sizeDelta == size && _card.anchoredPosition == at && _card.pivot == corner) return;
+            _card.anchorMin = _card.anchorMax = _card.pivot = corner;
+            _card.sizeDelta = size; _card.anchoredPosition = at;
             _hintText.rectTransform.anchoredPosition = new Vector2(12f, -40f);
             _hintText.rectTransform.sizeDelta = new Vector2(width - 24f, size.y - 46f);
             _band.rectTransform.sizeDelta = new Vector2(width - 46f, HudKit.Band - 6f);

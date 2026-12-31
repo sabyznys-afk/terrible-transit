@@ -14,6 +14,8 @@ namespace TerribleTransit.Game
     /// as a line diagram top right, alerts top centre, your own station plate bottom centre, the side board, the key help and the
     /// printed ticket at the end. Reads only a ShiftView, so a host and a client see the same screen. Built once from code, then
     /// only words, colours and fills change; every string is a key.
+    /// A played game gets the essentials only (<see cref="Compact"/>): the next stop, what needs doing, warnings and the speed.
+    /// The crew, the counts and the level's rules come back on request (<see cref="Details"/>) or for a few seconds when they change.
     /// </summary>
     public sealed class ShiftHud : MonoBehaviour
     {
@@ -31,6 +33,11 @@ namespace TerribleTransit.Game
         // route card
         RectTransform _routeBox; Text _lineNumber, _distance, _nextCaption, _waiting, _routeEnd, _hint, _level, _limits, _schedule, _timeOfDay;
         Image _lineIcon, _waitingIcon, _hintIcon; GameObject _levelGroup;
+        RectTransform _well, _bullet, _bulletFace, _rule; Image _levelMark, _limitMark; readonly Image[] _statMark = new Image[3];
+        int _layout = -1, _bad = -1; float _newsUntil, _limitsUntil, _crewUntil, _plateUntil, _chipUntil; string _limitsSeen;
+        long _crewSeen; bool _crewKnown, _plateSeen, _moving; StationId? _plateStation;
+        RectTransform _chip, _chipCap; Text _chipKey, _chipText; bool _chipStale = true;
+        float _alertLeft, _alertRight;
         readonly Text[] _statLabel = new Text[3], _statValue = new Text[3];
         string _route = "", _crowd = "";
         Stamp _routeStamp, _crowdStamp, _hintStamp, _distanceStamp, _statusStamp;
@@ -45,8 +52,24 @@ namespace TerribleTransit.Game
         RectTransform _stationBox; Image _plate, _plateGlyph, _sash, _ring; GameObject _ringRoot;
         /// <summary>A driver on the move needs the road, not their own plate: it says the speed the dial already shows. Off unless set.</summary>
         public bool DeclutterDriver;
-        /// <summary>The driver's plate is put away just now.</summary>
+        /// <summary>Your station plate is put away just now.</summary>
         public bool StationQuiet { get; private set; }
+
+        /// <summary>The driving screen of a player: everything that is not needed to drive is put away.</summary>
+        public bool Compact;
+        /// <summary>The player asked for the rest (the details key).</summary>
+        public bool Details;
+        bool Full => !Compact || Details;
+        /// <summary>Seconds a piece of news (a new crew member, a missed stop, the station you took) stays up.</summary>
+        public float PeekSeconds = 6f, PlateSeconds = 6f, ChipSeconds = 20f;
+        /// <summary>Seconds left in the level, or -1; the compact card names it when it is running out.</summary>
+        public float LevelSecondsLeft = -1f;
+        public const float CompactRouteWidth = 300f, UrgentSeconds = 120f, BrakeWorthKph = 12f, CompactStationMax = 440f;
+        public bool CrewShown { get; private set; } = true;
+        /// <summary>A rider is on the floor: the driver sits with their back to the passengers, so it is said in words too.</summary>
+        public bool RiderDown;
+        /// <summary>The small card that says which key shows the rest.</summary>
+        public bool DetailsChipShown { get; private set; }
         /// <summary>km/h: the plate goes above the first and comes back under the second.</summary>
         public const float QuietAboveKph = 8f, QuietUnderKph = 3f;
         Text _plateNumber, _plateName, _status, _prompt;
@@ -141,6 +164,7 @@ namespace TerribleTransit.Game
             hud.Canvas = go.GetComponent<Canvas>(); hud.Canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var s = go.GetComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = DriverHudView.Reference; s.matchWidthOrHeight = 0.5f;
             HudKit.Cover(false); HudKit.RoleColours = RoleColours; HudKit.LeftColumnBottom = HudKit.RightColumnBottom = HudKit.StationTop = HudKit.ArrowTop = HudKit.FuelTop = HudKit.PromptTop = 0f; HudKit.Translate = loc.T;
+            HudKit.PlateTop = HudKit.RouteBottom = HudKit.TutorialWidth = HudKit.HintWidth = HudKit.HintBottom = 0f; HudKit.CrewShown = true;
             hud.Build((RectTransform)go.transform);
             HudStage.Attach(hud, loc);
             return hud;
@@ -167,6 +191,7 @@ namespace TerribleTransit.Game
             BuildAlerts(root);
             BuildStation(root);
             BuildHelp(root);
+            BuildChip(root);
             _board = new HudBoard(root, "Board");
             _board.Root.gameObject.SetActive(false); _board.Shadow.gameObject.SetActive(false);
             _ticket = new HudTicket(root, "Summary");
@@ -177,9 +202,10 @@ namespace TerribleTransit.Game
         {
             _routeBox = HudKit.Card(root, "Route", UiKit.TopLeft, new Vector2(Margin, -Top), new Vector2(RouteWidth, RouteHeight));
             // the destination board: line bullet, distance, what is waiting there
-            UiKit.Box(_routeBox, "well", UiKit.TopLeft, new Vector2(8f, -8f), new Vector2(RouteWidth - 16f, 60f), UiPalette.InkSunken, UiMetrics.RadiusMedium);
+            _well = UiKit.Box(_routeBox, "well", UiKit.TopLeft, new Vector2(8f, -8f), new Vector2(RouteWidth - 16f, 60f), UiPalette.InkSunken, UiMetrics.RadiusMedium);
             var rim = UiKit.Disc(_routeBox, UiKit.TopLeft, new Vector2(14f, -14f), 48f, UiPalette.Cream, "bulletRim");
             var disc = UiKit.Disc(rim.rectTransform, UiKit.Centre, Vector2.zero, 42f, UiPalette.Teal, "bullet");
+            _bullet = rim.rectTransform; _bulletFace = disc.rectTransform;
             _lineNumber = UiKit.Text(disc.rectTransform, UiKit.Centre, Vector2.zero, new Vector2(40f, 42f), UiFace.SignHeavy, 30, UiPalette.Cream, TextAnchor.MiddleCenter);
             _lineIcon = UiKit.Icon(disc.rectTransform, UiKit.Centre, Vector2.zero, 26f, UiIcon.Bus, UiPalette.Cream);
             _distance = Words(_routeBox, 72f, -9f, 138f, 58f, UiFace.SignHeavy, 44, UiPalette.Cream);
@@ -193,7 +219,7 @@ namespace TerribleTransit.Game
             var icons = new[] { UiIcon.People, UiIcon.Check, UiIcon.Ticket };
             for (int i = 0; i < 3; i++)
             {
-                Mark(_routeBox, x[i], -82f, 20f, icons[i], UiPalette.Muted);
+                _statMark[i] = Mark(_routeBox, x[i], -82f, 20f, icons[i], UiPalette.Muted);
                 _statLabel[i] = Words(_routeBox, x[i] + 26f, -72f, w[i] - 28f, 19f, UiFace.Regular, 14, UiPalette.Muted);
                 _statValue[i] = Words(_routeBox, x[i] + 26f, -89f, w[i] - 28f, 25f, UiFace.Bold, 18, UiPalette.Cream);
             }
@@ -202,10 +228,10 @@ namespace TerribleTransit.Game
             // the level's own rows, as on a departure board
             var group = UiKit.Node(_routeBox, "level", UiKit.TopLeft, new Vector2(0f, -142f), new Vector2(RouteWidth, 46f));
             _levelGroup = group.gameObject;
-            UiKit.Box(group, "rule", UiKit.TopLeft, new Vector2(12f, -1f), new Vector2(RouteWidth - 24f, 1f), UiPalette.Line, 0);
-            Mark(group, 13f, -6f, 16f, UiIcon.Clock, UiPalette.Amber);
+            _rule = UiKit.Box(group, "rule", UiKit.TopLeft, new Vector2(12f, -1f), new Vector2(RouteWidth - 24f, 1f), UiPalette.Line, 0);
+            _levelMark = Mark(group, 13f, -6f, 16f, UiIcon.Clock, UiPalette.Amber);
             _level = Words(group, 36f, -4f, 334f, 21f, UiFace.Bold, 15, UiPalette.Cream);
-            Mark(group, 13f, -26f, 16f, UiIcon.Flag, UiPalette.Muted);
+            _limitMark = Mark(group, 13f, -26f, 16f, UiIcon.Flag, UiPalette.Muted);
             _limits = Words(group, 36f, -24f, 334f, 21f, UiFace.Regular, 15, UiPalette.Muted);
             // a timetabled level: the time of day and the next stop's due time stand at the right of the two rows, the card keeps its height
             _timeOfDay = Words(group, LevelRight - 46f, -4f, 46f, 21f, UiFace.Bold, 15, UiPalette.Amber, TextAnchor.MiddleRight);
@@ -275,6 +301,28 @@ namespace TerribleTransit.Game
             _help.resizeTextMinSize = 12;
         }
 
+        void BuildChip(RectTransform root)
+        {
+            _chip = HudKit.Card(root, "Details", UiKit.TopRight, new Vector2(-Margin, -Top), new Vector2(150f, 34f));
+            _chipCap = UiKit.KeyCap(_chip, UiKit.TopLeft, new Vector2(8f, -5f), "Y", 24f);
+            _chipKey = _chipCap.GetComponentInChildren<Text>();
+            _chipText = Words(_chip, 40f, -5f, 120f, 24f, UiFace.Bold, 15, UiPalette.Cream);
+        }
+
+        void RenderChip()
+        {
+            if (!DetailsChipShown || !_chipStale) return;
+            _chipStale = false;
+            _chipKey.text = KeyBindings.Active.Label(KeyBindings.Details);
+            float key = Mathf.Max(24f, UiKit.Width(_chipKey) + 14f);
+            _chipCap.sizeDelta = new Vector2(key, 24f); _chipKey.rectTransform.sizeDelta = new Vector2(key, 24f);
+            _chipText.text = _loc.T("hud.details");
+            float words = Mathf.Min(140f, UiKit.Width(_chipText) + 2f);
+            _chipText.rectTransform.anchoredPosition = new Vector2(key + 16f, -5f); _chipText.rectTransform.sizeDelta = new Vector2(words, 24f);
+            _chip.sizeDelta = new Vector2(key + 16f + words + 10f, 34f);
+            UiKit.FitShadow(HudKit.ShadowOf(_chip), _chip);
+        }
+
         /// <summary>Gives the driver HUD's speed instrument its plate. Called once after both are made.</summary>
         public void BackDriverHud(DriverHudView hud)
         {
@@ -296,13 +344,27 @@ namespace TerribleTransit.Game
             if (_driverHud == null) return;
             bool driving = _driverHud.gameObject.activeSelf;       // only while driving
             HudKit.Active(_speedCard, driving); HudKit.Active(HudKit.ShadowOf(_speedCard), driving);
-            bool fuel = driving && FuelFill >= 0f;
+            var plate = _driverHud.PlateRect;
+            Fit(_speedCard, plate.position, plate.size);
+            HudKit.PlateTop = driving ? plate.yMax : 0f;
+            // a gauge for a player is news only when the tank is: low, a pump ahead, at the pump
+            bool fuel = driving && FuelFill >= 0f && (Full || FuelLow || FuelWarning.Length > 0);
             HudKit.Active(_fuelCard, fuel); HudKit.Active(HudKit.ShadowOf(_fuelCard), fuel);
+            float width = Compact ? DriverHudView.SmallWarnWidth : plate.width;
+            if (fuel) Fit(_fuelCard, new Vector2(plate.x, plate.yMax + 8f), new Vector2(width, 44f));
             HudKit.FuelTop = fuel ? _fuelCard.anchoredPosition.y + _fuelCard.sizeDelta.y : 0f;       // the map stands above it
             if (!fuel) return;
             HudKit.Set(_fuelText, FuelLine);
-            _fuelFill.sizeDelta = new Vector2((DriverHudView.InstrumentRect.width - 24f) * FuelFill, 9f);
+            _fuelText.rectTransform.sizeDelta = new Vector2(width - 24f, 22f);
+            ((RectTransform)_fuelFill.parent).sizeDelta = new Vector2(width - 24f, 9f);
+            _fuelFill.sizeDelta = new Vector2((width - 24f) * FuelFill, 9f);
             _fuelFillImage.color = UiKit.Tok(FuelLow ? UiPalette.Amber : UiPalette.Teal);
+        }
+
+        static void Fit(RectTransform card, Vector2 at, Vector2 size)
+        {
+            if (card.anchoredPosition == at && card.sizeDelta == size) return;
+            card.anchoredPosition = at; card.sizeDelta = size; UiKit.FitShadow(HudKit.ShadowOf(card), card);
         }
 
         /// <summary>After a language change; everything else is rewritten by the next Render.</summary>
@@ -311,6 +373,7 @@ namespace TerribleTransit.Game
             for (int i = 0; i < 8; i++) _crewName[i].text = _loc.T("hud.role." + Keys[i]);
             _routeStamp = _crowdStamp = _hintStamp = _distanceStamp = _statusStamp = default;
             _helpWords = null; _promptFull = ""; _stationWidth = -1f; _moodShown = int.MinValue; _alertWas.Clear();
+            _layout = -1; _chipStale = true;
         }
 
         public void ToggleHelp() => ShowHelp(!_helpPanel.activeSelf);
@@ -333,13 +396,22 @@ namespace TerribleTransit.Game
         /// <summary>Redraw. you: the station you man or null. names: player names by id (empty offline).</summary>
         public void Render(ShiftView v, PlayerId me, StationId? you, IReadOnlyDictionary<ulong, string> names, int capacity, float doorOpen, string help)
         {
+            float now = Time.unscaledTime;
+            Watch(v, you, now);
+            CrewShown = Full || now < _crewUntil;
+            HudKit.CrewShown = CrewShown;
+            DetailsChipShown = Compact && !Details && !CrewShown && now < _chipUntil && HudKit.TutorialWidth <= 0f && HudKit.HintWidth <= 0f && IncidentHud.ShownRight <= 0f;
             RenderRoute(v, capacity);
             RenderCrew(v, me, names);
+            RenderChip();
             RenderAlerts(v);
             SyncDriverCards();
             RenderStation(v, you, doorOpen);
-            StationQuiet = DeclutterDriver && you == StationId.Driver && !v.Parked && v.Door == DoorState.Closed
-                && v.SpeedKph > (StationQuiet ? QuietUnderKph : QuietAboveKph);
+            _moving = DeclutterDriver && you == StationId.Driver && !v.Parked && v.Door == DoorState.Closed
+                && v.SpeedKph > (_moving ? QuietUnderKph : QuietAboveKph);
+            // a player is told once what they took; after that the plate is for jobs with something to press
+            bool told = Compact && !Details && (!you.HasValue || you == StationId.Driver && v.Door == DoorState.Closed) && now >= _plateUntil;
+            StationQuiet = _moving || told;
             HudKit.Visible(_stationBox, !_covered && !StationQuiet); HudKit.Visible(HudKit.ShadowOf(_stationBox), !_covered && !StationQuiet);
             HudKit.StationTop = StationQuiet ? 0f : Top + _stationBox.sizeDelta.y;
             RenderHelp(help);
@@ -349,9 +421,26 @@ namespace TerribleTransit.Game
             if (board) PlaceBoard();
             HudKit.MapTitleTaken = board && _board.HasListTitle;
             RenderSummary(v);
+            HudKit.Visible(_crewBox, !_covered && CrewShown); HudKit.Visible(HudKit.ShadowOf(_crewBox), !_covered && CrewShown);
+            HudKit.Visible(_chip, !_covered && DetailsChipShown); HudKit.Visible(HudKit.ShadowOf(_chip), !_covered && DetailsChipShown);
             // the map keeps below whatever stands in the left column
             float column = board ? -_board.Root.anchoredPosition.y + _board.Height : Top + _routeBox.sizeDelta.y;
             HudKit.LeftColumnBottom = Mathf.Max(column, StationHudView.ShownBottom);
+        }
+
+        // what has just changed: the station you took, who is aboard the crew
+        void Watch(ShiftView v, StationId? you, float now)
+        {
+            if (!Canvas.enabled) { _plateSeen = false; return; }          // a menu is in the way: say it again afterwards
+            if (!_plateSeen || you != _plateStation)
+            {
+                _plateSeen = true; _plateStation = you;
+                _plateUntil = now + PlateSeconds; _chipUntil = now + ChipSeconds; _chipStale = true;
+            }
+            long crew = 17;
+            for (int i = 0; i < 8; i++) crew = crew * 31 + (long)v.Operators[i];
+            if (_crewKnown && crew != _crewSeen && Networked) _crewUntil = now + PeekSeconds;
+            _crewKnown = true; _crewSeen = crew;
         }
 
         void RenderRoute(ShiftView v, int capacity)
@@ -364,12 +453,12 @@ namespace TerribleTransit.Game
             if (stop)
             {
                 string unit = _loc.T("hud.route.distance");
-                if (_distanceStamp.Changed(unit, metres, waiting))
+                if (_distanceStamp.Changed(unit, metres, waiting, Full ? 1 : 0))
                 {
                     _distance.text = string.Format(unit, metres);
                     _nextCaption.text = _loc.T("hud.route.next");
                     _waiting.text = waiting.ToString();
-                    _waitingIcon.rectTransform.anchoredPosition = new Vector2(358f - UiKit.Width(_waiting) - 22f, -40f);
+                    _waitingIcon.rectTransform.anchoredPosition = Full ? new Vector2(358f - UiKit.Width(_waiting) - 22f, -40f) : new Vector2(280f - UiKit.Width(_waiting) - 22f, -34f);
                 }
             }
             else HudKit.Set(_routeEnd, words);
@@ -396,8 +485,112 @@ namespace TerribleTransit.Game
             if (_levelGroup.activeSelf != level) _levelGroup.SetActive(level);
             HudKit.Set(_level, LevelLine); HudKit.Set(_limits, LevelLimits); HudKit.Set(_timeOfDay, LevelTime); HudKit.Set(_schedule, LevelSchedule);
             _schedule.color = UiKit.Tok(LevelLate ? UiTokens.Accent : UiPalette.Cream);
-            Narrow(_level, LevelTime.Length > 0 ? 50f : 0f); Narrow(_limits, LevelSchedule.Length > 0 ? DueWidth + 4f : 0f);
-            var size = new Vector2(RouteWidth, level ? RouteLevelHeight : RouteHeight);
+
+            // a count that went up is worth a few seconds
+            float now = Time.unscaledTime;
+            int bad = v.Angry + v.Missed + v.LeftAngry;
+            if (_bad >= 0 && bad > _bad) _newsUntil = now + PeekSeconds;
+            _bad = bad;
+            if (LevelLimits != _limitsSeen)
+            {
+                if (!string.IsNullOrEmpty(_limitsSeen) && LevelLimits.Length > 0) _limitsUntil = now + PeekSeconds;
+                _limitsSeen = LevelLimits;
+            }
+
+            bool full = Full;
+            bool showHint = full || kind <= 1 || kind == 2 && v.SpeedKph > BrakeWorthKph || kind >= 3 && now < _newsUntil;
+            bool showStats = full || v.Boarding || v.Docked;
+            bool showClock = level && (full || LevelTime.Length > 0 || LevelSchedule.Length > 0);
+            bool showLeft = level && (full || LevelSchedule.Length == 0 || LevelSecondsLeft >= 0f && LevelSecondsLeft <= UrgentSeconds);
+            bool showLimits = level && (full || now < _limitsUntil);
+            int layout = (full ? 1 : 0) | (showHint ? 2 : 0) | (showStats ? 4 : 0) | (showClock ? 8 : 0) | (showLeft ? 16 : 0) | (showLimits ? 32 : 0) | (level ? 64 : 0);
+            if (layout != _layout) { _layout = layout; LayRoute(full, showHint, showStats, showClock, showLeft, showLimits, level); }
+            if (full) { Narrow(_level, LevelTime.Length > 0 ? 50f : 0f); Narrow(_limits, LevelSchedule.Length > 0 ? DueWidth + 4f : 0f); }
+            HudKit.RouteBottom = Top + _routeBox.sizeDelta.y;
+        }
+
+        static void Put(RectTransform rt, float x, float y, float w, float h) { rt.anchoredPosition = new Vector2(x, -y); rt.sizeDelta = new Vector2(w, h); }
+
+        static void Size(Text t, int size) { t.fontSize = size; t.resizeTextMaxSize = size; }
+
+        static void Show(Graphic g, bool on) { if (g.enabled != on) g.enabled = on; }
+
+        /// <summary>The two shapes of the route card: the full board (380 wide, fixed rows) and the small one that has only the rows with something to say.</summary>
+        void LayRoute(bool full, bool hint, bool stats, bool clock, bool left, bool limits, bool level)
+        {
+            float width = full ? RouteWidth : CompactRouteWidth;
+            Put(_well, 8f, 8f, width - 16f, full ? 60f : 48f);
+            Put(_bullet, 14f, full ? 14f : 12f, full ? 48f : 40f, full ? 48f : 40f);
+            _bulletFace.sizeDelta = Vector2.one * (full ? 42f : 34f);
+            Size(_lineNumber, full ? 30 : 24); _lineNumber.rectTransform.sizeDelta = full ? new Vector2(40f, 42f) : new Vector2(32f, 34f);
+            if (full) Put(_distance.rectTransform, 72f, 9f, 138f, 58f); else Put(_distance.rectTransform, 62f, 10f, 116f, 44f);
+            Size(_distance, full ? 44 : 34);
+            if (full) Put(_nextCaption.rectTransform, 210f, 14f, 154f, 20f); else Put(_nextCaption.rectTransform, 180f, 11f, 106f, 20f);
+            if (full) Put(_waiting.rectTransform, 236f, 37f, 128f, 24f); else Put(_waiting.rectTransform, 184f, 31f, 102f, 22f);
+            if (full) Put(_routeEnd.rectTransform, 72f, 12f, 290f, 52f); else Put(_routeEnd.rectTransform, 62f, 10f, 224f, 44f);
+
+            for (int i = 0; i < 3; i++)
+            {
+                Show(_statMark[i], stats); HudKit.Active(_statLabel[i], full); HudKit.Active(_statValue[i], stats);
+            }
+            HudKit.Active(_hint, hint); Show(_hintIcon, hint);
+            Show(_levelMark, clock || left); Show(_limitMark, limits);
+            HudKit.Active(_timeOfDay, clock); HudKit.Active(_schedule, clock); HudKit.Active(_level, left); HudKit.Active(_limits, limits);
+            HudKit.Active(_rule, full);
+            var group = (RectTransform)_levelGroup.transform;
+            float height;
+            if (full)
+            {
+                float[] x = { 12f, 138f, 264f }, w = { 122f, 122f, 108f };
+                for (int i = 0; i < 3; i++)
+                {
+                    _statMark[i].rectTransform.anchoredPosition = new Vector2(x[i], -82f);
+                    Put(_statValue[i].rectTransform, x[i] + 26f, 89f, w[i] - 28f, 25f);
+                }
+                _hintIcon.rectTransform.anchoredPosition = new Vector2(12f, -120f); Put(_hint.rectTransform, 36f, 117f, 334f, 23f);
+                group.anchoredPosition = new Vector2(0f, -142f);
+                _levelMark.rectTransform.anchoredPosition = new Vector2(13f, -6f); _limitMark.rectTransform.anchoredPosition = new Vector2(13f, -26f);
+                Put(_level.rectTransform, 36f, 4f, 334f, 21f); Put(_limits.rectTransform, 36f, 24f, 334f, 21f);
+                Put(_timeOfDay.rectTransform, LevelRight - 46f, 4f, 46f, 21f); Put(_schedule.rectTransform, LevelRight - DueWidth, 24f, DueWidth, 21f);
+                _timeOfDay.alignment = TextAnchor.MiddleRight; _schedule.alignment = TextAnchor.MiddleRight;
+                height = level ? RouteLevelHeight : RouteHeight;
+            }
+            else
+            {
+                float y = 60f;
+                if (hint)
+                {
+                    _hintIcon.rectTransform.anchoredPosition = new Vector2(12f, -(y + 3f)); Put(_hint.rectTransform, 36f, y, width - 46f, 23f);
+                    y += 25f;
+                }
+                if (stats)
+                {
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = 12f + i * 96f;
+                        _statMark[i].rectTransform.anchoredPosition = new Vector2(x, -(y + 3f));
+                        Put(_statValue[i].rectTransform, x + 26f, y, 64f, 25f);
+                    }
+                    y += 27f;
+                }
+                if (level && (clock || left || limits))
+                {
+                    group.anchoredPosition = new Vector2(0f, -y);
+                    float row = 0f;
+                    _levelMark.rectTransform.anchoredPosition = new Vector2(13f, -3f);
+                    if (clock)
+                    {
+                        Put(_timeOfDay.rectTransform, 36f, row, 52f, 21f); Put(_schedule.rectTransform, 94f, row, width - 104f, 21f);
+                        _timeOfDay.alignment = TextAnchor.MiddleLeft; _schedule.alignment = TextAnchor.MiddleLeft;
+                        row += 22f;
+                    }
+                    if (left) { Put(_level.rectTransform, 36f, row, width - 46f, 21f); row += 22f; }
+                    if (limits) { _limitMark.rectTransform.anchoredPosition = new Vector2(13f, -(row + 3f)); Put(_limits.rectTransform, 36f, row, width - 46f, 21f); row += 22f; }
+                    y += row;
+                }
+                height = y + 4f;
+            }
+            var size = new Vector2(width, height);
             if (_routeBox.sizeDelta != size) { _routeBox.sizeDelta = size; UiKit.FitShadow(HudKit.ShadowOf(_routeBox), _routeBox); }
         }
 
@@ -438,8 +631,10 @@ namespace TerribleTransit.Game
             for (int i = 0; i < SystemKeys.Length; i++) if ((v.Broken & (1 << i)) != 0) { alerts.Add(_loc.T("game.break." + SystemKeys[i])); danger = 2; }
             if (FuelWarning.Length > 0) { alerts.Add(FuelWarning); danger = Mathf.Max(danger, FuelLow ? 2 : 1); }
             if (LevelAlert.Length > 0) { alerts.Add(LevelAlert); danger = 2; }
+            if (RiderDown) { alerts.Add(_loc.T("hud.alert.rider_down")); danger = Mathf.Max(danger, 1); }
             alerts.AddRange(EventLines);
             if (Notice.Length > 0) alerts.Add(Notice);
+            for (int i = alerts.Count - 1; i > 0; i--) if (alerts.IndexOf(alerts[i]) < i) alerts.RemoveAt(i);       // one failure, one line
 
             bool show = alerts.Count > 0;
             HudKit.Active(_alertRect, show); HudKit.Active(HudKit.ShadowOf(_alertRect), show);
@@ -447,8 +642,11 @@ namespace TerribleTransit.Game
             bool same = alerts.Count == _alertWas.Count;
             for (int i = 0; same && i < alerts.Count; i++) same = alerts[i] == _alertWas[i];
             float canvas = CanvasWidth;
-            if (same && danger == _alertLevel && canvas == _alertCanvas) return;
-            _alertWas.Clear(); _alertWas.AddRange(alerts); _alertCanvas = canvas; _alertLevel = danger;
+            // what stands at the top: the route card on the left, the crew, a card or nothing on the right
+            float corner = Mathf.Max(CrewShown ? CrewWidth : 0f, HudKit.TutorialWidth, HudKit.HintWidth, DetailsChipShown ? _chip.sizeDelta.x : 0f, IncidentHud.ShownRight);
+            float left = Margin + (Full ? RouteWidth : CompactRouteWidth) + PanelGap, right = canvas - Margin - corner - PanelGap;
+            if (same && danger == _alertLevel && canvas == _alertCanvas && left == _alertLeft && right == _alertRight) return;
+            _alertWas.Clear(); _alertWas.AddRange(alerts); _alertCanvas = canvas; _alertLevel = danger; _alertLeft = left; _alertRight = right;
             if (alerts.Count == 1) _alertText = alerts[0];
             else
             {
@@ -464,8 +662,8 @@ namespace TerribleTransit.Game
             _alertIcon.sprite = UiArt.Icon(danger > 0 ? UiIcon.Warning : UiIcon.Info);
             _alertIcon.color = UiKit.Tok(danger == 0 ? UiPalette.Cream : UiPalette.Ink);
 
-            // between the route card and the crew list, never over either of them
-            float left = Margin + RouteWidth + PanelGap, right = canvas - Margin - CrewWidth - PanelGap, width = Mathf.Min(AlertWidth, right - left);
+            // between the route card and whatever is top right, never over either of them
+            float width = Mathf.Min(AlertWidth, right - left);
             // wide enough for the longest orders on one line; whatever still wraps gets the height for its lines at the full size
             var r = _alerts.rectTransform; r.sizeDelta = new Vector2(width - 56f, 26 * alerts.Count);
             float wanted = HudKit.Height(_alerts, width - 56f);
@@ -474,12 +672,13 @@ namespace TerribleTransit.Game
             r.sizeDelta = new Vector2(width - 56f, height);
             r.anchoredPosition = new Vector2(46f, -Mathf.Floor((box - height) / 2f));
             _alertRect.sizeDelta = new Vector2(width, box);
-            _alertRect.anchoredPosition = new Vector2((left + right - canvas) * 0.5f, -Top);
+            float centre = Compact ? Mathf.Clamp(canvas * 0.5f, left + width * 0.5f, right - width * 0.5f) : (left + right) * 0.5f;
+            _alertRect.anchoredPosition = new Vector2(centre - canvas * 0.5f, -Top);
             UiKit.FitShadow(HudKit.ShadowOf(_alertRect), _alertRect);
         }
 
         /// <summary>The width of the station plate: centred, and clear of the speed instrument on a narrow canvas.</summary>
-        float StationWidth => Mathf.Clamp(CanvasWidth - 2f * (DriverHudView.InstrumentRect.xMax + 12f), StationMin, StationMax);
+        float StationWidth => Mathf.Clamp(CanvasWidth - 2f * (DriverHudView.InstrumentRect.xMax + 12f), StationMin, Compact ? CompactStationMax : StationMax);
 
         void RenderHelp(string help)
         {
@@ -527,7 +726,7 @@ namespace TerribleTransit.Game
             if (on == _covered) return;
             _covered = on;
             HudKit.Cover(on);          // the map, the station and needs boards, the tutorial card and the ping wheel
-            foreach (var rt in new[] { _routeBox, _crewBox, _alertRect, _stationBox, _helpRect, _board.Root, _speedCard })
+            foreach (var rt in new[] { _routeBox, _crewBox, _chip, _alertRect, _stationBox, _helpRect, _board.Root, _speedCard })
             {
                 if (rt == null) continue;
                 HudKit.Visible(rt, !on); HudKit.Visible(HudKit.ShadowOf(rt), !on);

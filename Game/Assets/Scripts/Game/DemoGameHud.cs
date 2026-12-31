@@ -14,6 +14,7 @@ namespace TerribleTransit.Game
     /// awaiting a visual review. The plates read the shift view (the host fills its readouts from its DemoShift, a client is sent them) and the Needs Board
     /// reads the shift on the host and the board message on a client. A confirmed ping goes to the whole crew (DemoGameNet).
     /// Switched on by <see cref="StationHuds"/> (default: on in a played game, off in automated runs).
+    /// A played game (<see cref="TidyHud"/>) shows the essentials; the details key (<see cref="ToggleDetails"/>) brings the rest.
     /// </summary>
     public sealed partial class DemoGame
     {
@@ -23,7 +24,25 @@ namespace TerribleTransit.Game
         /// The layout a player gets (default: on in a played game, off in automated runs): the old key help starts hidden (H shows it),
         /// one controls hint stands at a time, and the team layers (ping wheel, station plates, Needs Board) wait for a second player.
         /// </summary>
-        public bool TidyHud { get => _tidyHud; set { _tidyHud = value; if (ShiftHud != null) { ShiftHud.ShowHelp(!value); ShiftHud.DeclutterDriver = value; } } }
+        public bool TidyHud { get => _tidyHud; set { _tidyHud = value; if (ShiftHud != null) { ShiftHud.ShowHelp(!value); ShiftHud.DeclutterDriver = value; LayHud(); } } }
+        /// <summary>The player asked for what the driving screen leaves out: crew, map, counts, the level's rules, fuel.</summary>
+        public bool DetailsShown { get; private set; }
+        public void ToggleDetails() { DetailsShown = !DetailsShown; LayHud(); }
+        /// <summary>A doorway is of interest when the bus stands at a stop.</summary>
+        const float DoorStopM = 25f, DoorStopKph = 5f;
+
+        // which shape each part of the screen has; cheap, so it is simply said again with every redraw
+        void LayHud()
+        {
+            if (ShiftHud != null) { ShiftHud.Compact = TidyHud; ShiftHud.Details = DetailsShown; ShiftHud.RiderDown = TidyHud && AnyRiderDown(); }
+            if (RoamHud != null) { RoamHud.Compact = TidyHud; RoamHud.Details = DetailsShown; }
+            if (_tutorialHud != null) _tutorialHud.Compact = TidyHud;
+            if (Hud != null)
+            {
+                Hud.Small = TidyHud;
+                Hud.ClosedDoorShown = !TidyHud || DetailsShown || Shift != null && View.SpeedKph < DoorStopKph && (View.Docked || View.NextStop >= 0 && View.NextStopDistance < DoorStopM);
+            }
+        }
         /// <summary>The ping wheel, the plates and the board are for a crew; alone, the shift HUD already says it all.</summary>
         bool TeamHud => StationHuds && (!TidyHud || Net?.Session != null && Net.Session.PlayerCount > 1);
         readonly Dictionary<StationId, StationHudView> _stationViews = new Dictionary<StationId, StationHudView>();
@@ -104,8 +123,16 @@ namespace TerribleTransit.Game
         public PingRequest? LastPing { get; private set; }
 
         /// <summary>Ten times a second: shows the plate of the station this player holds, and the Needs Board.</summary>
+        bool AnyRiderDown()
+        {
+            if (Crowd == null) return false;
+            foreach (var r in Crowd.Riders) if (r.Aboard && r.Down) return true;
+            return false;
+        }
+
         void UpdateStationHuds()
         {
+            LayHud();
             bool live = TeamHud && Bus != null && !InDepot && Shift != null && (Menu == null || !Menu.Open);
             StationId? want = live ? Station : null;
             if (want.HasValue && ViewFor(want.Value) == null) want = null;          // the driver's panel is the driver HUD itself
@@ -128,8 +155,17 @@ namespace TerribleTransit.Game
                     foreach (var e in NeedsTriage.Rank(Replica ? View.BoardRows() : Shift.NeedsBoard())) _needItems.Add(new NeedsBoardItem(e.PassengerId, e.LabelKey, e.Helper, e.Urgency));
                     MyStations(_myStations);
                     NeedsBoardHud.Model.Update(_needItems, _myStations); NeedsBoardHud.Refresh();
+                    // a player's screen carries the board while it asks something of them
+                    if (TidyHud && !DetailsShown) NeedsBoardHud.Canvas.enabled = !covered && NeedsMine();
                 }
             }
+        }
+
+        bool NeedsMine()
+        {
+            var rows = NeedsBoardHud.Model.Rows;
+            for (int i = 0; i < rows.Count; i++) if (rows[i].ForMyStation) return true;
+            return false;
         }
 
         void FeedStationHud(StationId station, StationHudModel m)

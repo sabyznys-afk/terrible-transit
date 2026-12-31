@@ -30,6 +30,14 @@ namespace TerribleTransit.UI.Runtime
         public static float ArrowTop;
         /// <summary>The top edge of the dash fuel gauge and of the use-key prompt, from the bottom of the screen; 0 when not shown.</summary>
         public static float FuelTop, PromptTop;
+        /// <summary>The top edge of the speed instrument's plate, from the bottom of the screen.</summary>
+        public static float PlateTop;
+        /// <summary>The bottom of the route card, from the top of the screen.</summary>
+        public static float RouteBottom;
+        /// <summary>The crew list is on screen: what stands in the right column goes under it.</summary>
+        public static bool CrewShown = true;
+        /// <summary>Widths of the tutorial card and the controls hint while they stand at the top right; 0 when not there.</summary>
+        public static float TutorialWidth, HintWidth, HintBottom;
         /// <summary>The side board already carries the map's title, so the map card does without its own.</summary>
         public static bool MapTitleTaken;
         /// <summary>The game's words, for HUD parts that are not handed them; set by the shift HUD.</summary>
