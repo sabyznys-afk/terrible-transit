@@ -69,7 +69,7 @@ namespace TerribleTransit.Events
                 Now("push_ahead", default, 0.35f, C_(money: -30, rep: -2, safety: -3, effect: DecisionEffect.Jolt)));
             Add(l, "accident_ahead", Road, N, C_(delay: 60, rep: -1),
                 Hold("wait", 20, C_(delay: 10, safety: 1)),
-                Now("detour", C_(delay: 45, money: -5, mood: -0.02f)),
+                Now("detour", C_(delay: 20, money: -5, mood: -0.02f)),
                 Crawl("squeeze_past", 8, 3, default, 0.25f, C_(money: -40, rep: -2, safety: -3, effect: DecisionEffect.Jolt)));
             L(l).MinChaos = 0.3f;
             Add(l, "congestion", Road, N, C_(delay: 55, mood: -0.08f),
