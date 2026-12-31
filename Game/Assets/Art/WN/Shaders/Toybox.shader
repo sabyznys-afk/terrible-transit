@@ -276,13 +276,14 @@ Shader "TerribleTransit/Toybox"
                     float patchy = TT_FilteredNoise(p * 0.7);
                     float repair = TT_FilteredNoise(p * 0.13);
                     float chip = smoothstep(0.66, 0.9, stone);
-                    s.albedo *= (0.9 + 0.12 * grit + 0.08 * stone + 0.1 * patchy) * (0.92 + 0.14 * repair);
-                    s.albedo *= 1.0 + 0.3 * chip;
-                    // cracks follow a contour of a slow noise, only in places, and only where a pixel can hold them
+                    s.albedo *= (0.91 + 0.1 * grit + 0.07 * stone + 0.1 * patchy) * (0.92 + 0.14 * repair);
+                    s.albedo *= 1.0 + 0.2 * chip;
+                    // cracks follow a contour of a slow noise, only in places, and only where a pixel can hold them.
+                    // Kept hair-thin and rare: wider or denser they read as worms drawn on the road.
                     float line2 = abs(TT_Noise(p * 0.6 + TT_Noise(p * 2.3) * 0.5) - 0.5);
                     float fine = saturate(1.0 - max(fwidth(p.x), fwidth(p.y)) * 40.0);
-                    float crack = (1.0 - smoothstep(0.0, 0.016, line2)) * smoothstep(0.55, 0.75, TT_Noise(p * 0.21 + 9.0)) * fine;
-                    s.albedo *= 1.0 - 0.35 * crack;
+                    float crack = (1.0 - smoothstep(0.0, 0.009, line2)) * smoothstep(0.62, 0.8, TT_Noise(p * 0.21 + 9.0)) * fine;
+                    s.albedo *= 1.0 - 0.25 * crack;
                     s.smoothness += 0.08 * (repair - 0.5) + 0.1 * chip;
                     if (n.y > 0.9) s.normal = TT_Bump(positionWS, n, 0.004 * stone + 0.0015 * grit - 0.003 * crack, 1.0);
                 }
@@ -316,6 +317,40 @@ Shader "TerribleTransit/Toybox"
                 return s;
             }
 
+            // The windows of a house are not all alike: some have the curtains drawn across, some a slatted blind, some stand
+            // dark. Only upright panes above the shop fronts (so no car or shop window), and never the glowing material (screens).
+            half3 BehindGlass(half3 albedo, float3 anchor, float3 positionWS, float3 n, float finish)
+            {
+                if (abs(n.y) > 0.3 || positionWS.y < 3.0 || _EmissionColor.r > 0.01) return albedo;
+                float3 cell = floor(anchor / 1.5);
+                float pick = TT_Hash(cell.xz + cell.y * 5.77 + finish * 91.0);
+                if (pick < 0.16)                    // curtains, pale and warm
+                    return lerp(albedo, lerp(half3(0.55, 0.47, 0.36), half3(0.5, 0.3, 0.24), frac(pick * 41.0)), 0.55);
+                if (pick < 0.27)                    // a slatted blind; its slats fade to their average far off
+                {
+                    float slats = positionWS.y * 11.0;
+                    float keep = saturate(1.0 - fwidth(slats) * 1.5);
+                    float slat = lerp(0.5, smoothstep(0.35, 0.65, abs(frac(slats) - 0.5) * 2.0), keep);
+                    return lerp(albedo, half3(0.52, 0.53, 0.5), 0.25 + 0.3 * slat);
+                }
+                return albedo * (0.82 + 0.36 * frac(pick * 7.3));
+            }
+
+            // What a pane mirrors: the sky with its clouds above, and below it the roofs of the houses across the way. It
+            // moves with the viewer, which is what makes a flat blue rectangle read as glass.
+            half3 Mirrored(float3 r)
+            {
+                half3 sky = lerp(_TT_AirFar.rgb, _TT_SkyZenith.rgb, saturate(r.y * 1.8));
+                float cloud = smoothstep(0.55, 0.85, TT_FilteredNoise(r.xz / (abs(r.y) + 0.35) * 2.6));
+                sky += cloud * _TT_AirFar.rgb * 0.45;
+                float along = atan2(r.x, r.z) * 9.0;
+                float roof = 0.04 + 0.26 * TT_Hash(float2(floor(along), 3.7));
+                float soft = max(fwidth(r.y), 0.004);
+                float houses = 1.0 - smoothstep(roof - soft, roof + soft, r.y);
+                half3 across = _TT_AirFar.rgb * lerp(half3(0.34, 0.27, 0.22), half3(0.24, 0.27, 0.3), TT_Hash(float2(floor(along), 9.1)));
+                return lerp(sky, across, houses * 0.85);
+            }
+
             // Glass picks up the sky; at night some windows are lit and the lamps burn.
             half3 PaneLight(half3 colour, float3 anchor, float3 n, float3 viewDir)
             {
@@ -327,9 +362,9 @@ Shader "TerribleTransit/Toybox"
                 if (pane && _TT_AirNear.a > 0.0)
                 {
                     float3 r = reflect(-viewDir, n);
-                    half3 sky = lerp(_TT_AirFar.rgb, _TT_SkyZenith.rgb, saturate(r.y * 1.8)) * (r.y < 0.0 ? 0.55 : 1.0);
+                    half3 seen = Mirrored(r) * (r.y < 0.0 ? 0.55 : 1.0);
                     float fresnel = pow(1.0 - saturate(dot(n, viewDir)), 3.0);
-                    glow += sky * (0.1 + 0.55 * fresnel) * (0.7 + 0.6 * h2) * (1.0 - 0.75 * _TT_Night);
+                    glow += seen * (0.17 + 0.55 * fresnel) * (0.75 + 0.5 * h2) * (1.0 - 0.75 * _TT_Night);
                 }
                 if (_TT_Night > 0.0)
                 {
@@ -397,6 +432,7 @@ Shader "TerribleTransit/Toybox"
                 bool horizon = family == 17;
                 Surf s = Surface(family, horizon ? i.land.rgb : base.rgb, i.positionWS, i.positionOS, n, horizon ? i.land.a : i.finish);
                 s.smoothness = saturate(s.smoothness + _Smoothness);
+                if (family == 15 && base.b > base.r + 0.03) s.albedo = BehindGlass(s.albedo, i.anchor, i.positionWS, n, i.finish);
                 float3 viewDir = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float dist = length(_WorldSpaceCameraPos - i.positionWS);
 
