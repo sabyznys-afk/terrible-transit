@@ -35,7 +35,7 @@ namespace TerribleTransit.Game
         /// <summary>A stick axis as the player arranged the sticks; 0 in a build that lacks the axes.</summary>
         public static float Stick(string axis)
         {
-            if (_missing) return 0f;
+            if (_missing || GameKeys.Captured) return 0f;
             try { return Input.GetAxisRaw(AxisName(axis, SwapSticks)); } catch (System.ArgumentException) { _missing = true; return 0f; }
         }
 
