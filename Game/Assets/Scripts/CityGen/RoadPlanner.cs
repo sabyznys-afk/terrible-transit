@@ -103,7 +103,7 @@ namespace TerribleTransit.CityGen
         const int Attempts = 24;
         const double StopMarginM = 35, StopSpacingM = 150, PastLastStopM = 10, NameReachM = 120;
         // a lane connector is judged over this much line each side of its junction; a shift is taken up over ShiftM and held HoldM
-        const double CornerReachM = 40, ShiftM = 14, HoldM = 5, ConnectorBelowDeg = 12, OncomingAllowedM = 0.25;
+        const double CornerReachM = 52, ShiftM = 22, HoldM = 5, ConnectorBelowDeg = 12, OncomingAllowedM = 0.25;
         const int FitsCompared = 3;
 
         public RoadGraph Graph { get; }
@@ -236,9 +236,16 @@ namespace TerribleTransit.CityGen
                 double from = Math.Max(0, junctions[0] - CornerReachM);
                 // junctions[0] is where the bend starts: the bus is not settled on the way out until well past its end
                 double bent = r * Math.Abs(Graph.TurnDegrees(inArc, outArc)) * Math.PI / 180;
-                var piece = Slice(path, from, Math.Min(path.Length, junctions[0] + bent + CornerReachM));
-                if (!OnCarriageway(piece, junctions[0] - from + 8)) continue;
-                if (Options.PathFree != null && !Options.PathFree(piece)) continue;
+                double to = Math.Min(path.Length, junctions[0] + bent + CornerReachM);
+                var piece = Slice(path, from, to);
+                // Where the piece stops with the lane itself, the body would hang past the end of it, over ground the bus
+                // only reaches on the way to the next street: that is for the next corner to judge.
+                double half = Options.Body.Value.HalfLengthM;
+                double head = from <= 0 ? Math.Min(half, junctions[0]) : 0;
+                double tail = to >= path.Length - 0.01 ? Math.Min(half, Math.Max(0, to - junctions[0] - bent)) : 0;
+                var judged = head > 0 || tail > 0 ? Slice(path, from + head, to - tail) : piece;
+                if (!OnCarriageway(judged, junctions[0] - from - head + 8)) continue;
+                if (Options.PathFree != null && !Options.PathFree(judged)) continue;
                 double oncoming = Oncoming(piece, inArc, outArc);
                 fits++;
                 if (!best.Fits || oncoming < best.OncomingM - 0.1) best = new LaneConnector(r, i, o, oncoming, true);

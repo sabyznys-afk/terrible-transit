@@ -188,9 +188,8 @@ public sealed class FootprintTests
             var arc = corner.Arc(8)[4];
             var p = corner.Corner + (arc - corner.Corner) * random.Range(0.4, 0.7);
             if (!road.InCorner(p)) continue;
-            // past the edge of town the ground is the open country's, the street beside the corner included
-            var beside = corner.Corner + (corner.Corner - corner.Centre).Normalized * 0.5;
-            if (ground.Height(beside.X, beside.Z) < 0f) continue;
+            // past the edge of town the ground is the open country's, street or corner alike
+            if (LandBounds.Of(city.Masterplan).Outside(p.X, p.Z) > 0) continue;
             looked++;
             float y = drawn.Height(p);
             if (float.IsNaN(y) || y > 0.05f || y < 0f || ground.Height(p.X, p.Z) > 0.05f || ground.Height(p.X, p.Z) < 0f) missing++;
