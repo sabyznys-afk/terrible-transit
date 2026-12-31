@@ -6,6 +6,8 @@
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- the autopilot drives whole routes: unoptimised, the suite takes about 15 minutes, close to run_all's time limit -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
