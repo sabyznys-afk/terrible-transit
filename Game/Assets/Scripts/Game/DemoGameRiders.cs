@@ -48,6 +48,21 @@ namespace TerribleTransit.Game
         }
 
         CabinMonitor _monitor;
+        bool _prewarmed;
+        static readonly bool NoPrewarm = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-ttPerfNoPrewarm") >= 0;
+
+        // what a first fall would otherwise set up in its own frame: one throwaway ragdoll and the cab screen's camera
+        void PrewarmFalls()
+        {
+            if (_prewarmed || NoPrewarm || PassengerPrefabs == null || PassengerPrefabs.Length == 0) return;
+            bool aboard = false;
+            foreach (var r in Crowd.Riders) if (r.Aboard) { aboard = true; break; }
+            if (!aboard || !FirstPerson || OnTitle || Station != TerribleTransit.Contracts.StationId.Driver) return;
+            _prewarmed = true;
+            SkeletonRagdoll.Prewarm(PassengerPrefabs[0], gameObject.scene);
+            if (_monitor == null) _monitor = gameObject.AddComponent<CabinMonitor>();
+            _monitor.Prewarm(Camera, BusVisual, CrewWorld.Layout);
+        }
         /// <summary>The screen in the cab that shows who has fallen (tests and the demonstration run).</summary>
         public CabinMonitor CabinMonitor => _monitor;
 
@@ -63,6 +78,7 @@ namespace TerribleTransit.Game
         void WatchTheCabin()
         {
             if (Crowd == null || Camera == null || BusVisual == null) return;
+            PrewarmFalls();
             bool atWheel = FirstPerson && !OnTitle && Station == TerribleTransit.Contracts.StationId.Driver && (Menu == null || !Menu.Open);
             Vector3? down = null;
             if (atWheel)
