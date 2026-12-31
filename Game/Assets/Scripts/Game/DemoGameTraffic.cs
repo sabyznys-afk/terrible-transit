@@ -44,6 +44,7 @@ namespace TerribleTransit.Game
         void OnTrafficHit(in BusContact hit)
         {
             TrafficHits++;
+            GlassTrafficHit(hit);
             float severity = Mathf.Clamp01(hit.ClosingSpeed / 10f);
             Notice = _loc.T("traffic.collision"); _noticeFor = NoticeSeconds;
             Audio.Play(GameSound.Bump, AudioActionIds.EventResult(false));

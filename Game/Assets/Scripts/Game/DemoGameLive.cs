@@ -299,6 +299,7 @@ namespace TerribleTransit.Game
             LoadLevels();
             LoadAchievements();
             LoadProfile();
+            LoadJobBooks();
         }
 
         // a field this build cannot read is left as it is in the file
@@ -310,6 +311,7 @@ namespace TerribleTransit.Game
             if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
             if (!_levelsUnreadable && !_bestUnreadable) more[LevelBestField] = Progress.WriteBest();
             AddFuelFields(more);
+            AddJobFields(more);
             AddConditionFields(more);
             AddAchievementFields(more);
             AddProfileFields(more);

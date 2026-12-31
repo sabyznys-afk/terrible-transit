@@ -1,0 +1,8 @@
+{
+  "name": "TerribleTransit.Glass",
+  "rootNamespace": "TerribleTransit.Glass",
+  "references": [],
+  "includePlatforms": [], "excludePlatforms": [],
+  "allowUnsafeCode": false, "overrideReferences": false, "autoReferenced": true,
+  "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}
