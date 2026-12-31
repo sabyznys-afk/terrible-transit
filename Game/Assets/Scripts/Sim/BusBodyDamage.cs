@@ -75,6 +75,18 @@ namespace TerribleTransit.Sim
             return (int)Math.Round(full * (0.2f + 0.8f * Math.Min(Max, points) / Max));
         }
 
+        /// <summary>The most damaged zone, by whole points; false when the body is sound.</summary>
+        public bool TryWorst(out BusZone zone)
+        {
+            zone = default; int most = 0;
+            for (int i = 0; i < ZoneCount; i++)
+            {
+                int points = (int)Math.Floor(_points[i]);
+                if (points >= LightAt && points > most) { most = points; zone = (BusZone)i; }
+            }
+            return most > 0;
+        }
+
         /// <summary>The price of the whole body.</summary>
         public int Price { get { int n = 0; for (int i = 0; i < ZoneCount; i++) n += PriceOf((BusZone)i, _points[i]); return n; } }
 

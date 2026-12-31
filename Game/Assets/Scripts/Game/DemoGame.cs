@@ -1116,7 +1116,7 @@ namespace TerribleTransit.Game
             var station = ActionStationOf(player);
             if (station == StationId.DoorOperator) return Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
             if (station == StationId.Conductor) return Shift.ConductorAction();
-            if (station == StationId.Mechanic) return Shift.MechanicAction(Bus.Controller.Bus.SpeedKph / 3.6f);
+            if (station == StationId.Mechanic) return MechanicButton();
             if (station == StationId.Entertainer) return Shift.EntertainerAction();
             if (station == StationId.RoofOperator) return Roster.TryGet(player, out var s) && CrewWorld.CanUseRoofWork(s) ? Shift.StrapLuggage() : Result.Fail(ErrorCode.InvalidState, "not at the rack");
             if (station == StationId.Supervisor)
@@ -1256,6 +1256,7 @@ namespace TerribleTransit.Game
             UpdateNight();
             WriteLevelHud();
             ShiftHud.Networked = Link != null; ShiftHud.Client = Replica; ShiftHud.Notice =Notice.Length == 0 && Replica && !View.TryCrew(Me.Value, out _) ? _loc.T("hud.board_next_stop") : Notice; ShiftHud.AtRack = AtRack;
+            ShiftHud.BodyPrompt = MechanicBodyPrompt();
             ShiftHud.Render(View, Me, Station, _names, BusCapacity, BusArt.Open, Help());
             UpdateStationHuds();
         }

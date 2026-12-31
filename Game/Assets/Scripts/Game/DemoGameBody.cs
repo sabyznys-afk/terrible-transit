@@ -1,5 +1,9 @@
+using System;
 using System.Collections.Generic;
+using TerribleTransit.Contracts;
+using TerribleTransit.Economy;
 using TerribleTransit.Sim;
+using TerribleTransit.Stations;
 
 namespace TerribleTransit.Game
 {
@@ -137,6 +141,73 @@ namespace TerribleTransit.Game
             for (int i = 0; i < zones.Count && i < 3; i++) text.Append(i > 0 ? ", " : "").Append(_loc.T(ZoneKey(zones[i])));
             if (zones.Count > 3) text.Append(" +").Append(zones.Count - 3);
             return text.ToString();
+        }
+
+        // ------------------------------------------------------------ repair
+
+        /// <summary>
+        /// The part the mechanic's button would mend next. False while something else comes first: a fuse, a failed system, heat,
+        /// a tyre or fuel, as in <see cref="DemoShift.MechanicAction"/>; and false when the body is sound.
+        /// </summary>
+        public bool MechanicBodyJob(out BusZone zone)
+        {
+            zone = default;
+            var m = Shift.Mechanic;
+            if (m.FuseBlown || Shift.Damage.AnyFailed || m.Heat > DemoShift.CoolAbove || m.TyreHealth < DemoShift.ServiceBelow
+                || m.Fuel < DemoShift.ServiceBelow && !m.MeteredFuel) return false;
+            return BodyDamage.TryWorst(out zone);
+        }
+
+        // StationActionFor, the mechanic: faults first (free), then the worst of the bodywork (paid), at a stand
+        Result MechanicButton()
+        {
+            float speed = Bus.Controller.Bus.SpeedKph / 3.6f;
+            if (!MechanicBodyJob(out var zone)) return Shift.MechanicAction(speed);
+            if (Math.Abs(speed) > BusDamage.RepairMaxSpeedMps) return Result.Fail(ErrorCode.Denied, "bus moving");
+            if (!PayForBody(BusBodyDamage.PriceOf(zone, BodyDamage.Points(zone)))) return Result.Fail(ErrorCode.Denied, "no money");
+            BodyDamage.Set(zone, 0f);
+            SaveCompany();
+            return Result.Ok;
+        }
+
+        // from the company's money, into the ledger; false when it cannot pay
+        bool PayForBody(int cost)
+        {
+            if (cost <= 0) return true;
+            if (!Economy.TrySpend(Currency.Cash, cost, "bus-repair").IsOk) return false;
+            Ledger.Add(LedgerKind.Maintenance, -cost);
+            return true;
+        }
+
+        /// <summary>The body of a bus: the one that is out, or as the books have it.</summary>
+        public BusBodyDamage BodyOf(int bus)
+        {
+            string id = DepotCatalog.Buses[bus].Id;
+            if (id == _bodyBus) return BodyDamage;
+            var body = new BusBodyDamage();
+            _bodyBooks.Load(id, body);
+            return body;
+        }
+
+        /// <summary>The depot's workshop: one part of a bus, or all of it (null). False when the company cannot pay.</summary>
+        public bool RepairBody(int bus, BusZone? zone)
+        {
+            var body = BodyOf(bus);
+            if (!PayForBody(zone.HasValue ? BusBodyDamage.PriceOf(zone.Value, body.Points(zone.Value)) : body.Price)) return false;
+            if (zone.HasValue) body.Set(zone.Value, 0f); else body.RepairAll();
+            _bodyBooks.Store(DepotCatalog.Buses[bus].Id, body);
+            SaveCompany();
+            return true;
+        }
+
+        /// <summary>The company's money as a line of text.</summary>
+        public string WalletLine() => string.Format(_loc.T("game.garage.wallet"), Math.Round(Economy.Get(Currency.Cash)));
+
+        // the words on the mechanic's button when it would spend money, or null
+        string MechanicBodyPrompt()
+        {
+            if (Station != StationId.Mechanic || Replica || !MechanicBodyJob(out var zone)) return null;
+            return string.Format(_loc.T("game.action.body"), _loc.T(ZoneKey(zone)), BusBodyDamage.PriceOf(zone, BodyDamage.Points(zone)));
         }
 
         // ------------------------------------------------------------ books

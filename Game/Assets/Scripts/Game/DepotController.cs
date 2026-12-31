@@ -5,6 +5,7 @@ using TerribleTransit.Contracts;
 using TerribleTransit.Levels;
 using TerribleTransit.Localization;
 using TerribleTransit.Net;
+using TerribleTransit.Sim;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -52,6 +53,7 @@ namespace TerribleTransit.Game
         readonly Dictionary<ulong, Figure> _figures = new Dictionary<ulong, Figure>();
         readonly List<ulong> _gone = new List<ulong>();
         int _shownVersion = -1; float _modalRefresh, _infoTimer; DepotSpotKind? _open;
+        bool _repairing;      // the bus bay's second page: body repairs
 
         sealed class Figure { public Transform Root; public PassengerFigure Body; public TextMesh Tag; public Vector3 Target; public float Yaw; public bool Moving; }
 
@@ -364,7 +366,7 @@ namespace TerribleTransit.Game
                 if (Game.Net.Session == null) { Screen.Say(T("depot.crew.solo"), 5f); return; }
                 Game.Menu.OpenOverDepot(); return;
             }
-            _open = kind; _modalRefresh = 0.25f; Refresh(true);
+            _open = kind; _repairing = false; _modalRefresh = 0.25f; Refresh(true);
         }
 
         void Refresh(bool fresh = false)
@@ -392,6 +394,7 @@ namespace TerribleTransit.Game
                     if (items.Count == 0) items.Add(new DepotScreen.Item { Label = T("depot.close"), Detail = "", Do = () => true });
                     break;
                 case DepotSpotKind.BusBay:
+                    if (_repairing && host) { heading = T("depot.repair.head"); RepairItems(items); break; }
                     heading = T("depot.head.bus");
                     for (int i = 0; i < State.Buses.Count; i++)
                     {
@@ -411,6 +414,13 @@ namespace TerribleTransit.Game
                             }
                         });
                     }
+                    var bent = host ? Game.BodyOf(State.Bus) : null;
+                    if (bent != null && bent.Any)
+                        items.Add(new DepotScreen.Item
+                        {
+                            Label = string.Format(T("depot.repair.open"), bent.Price), Detail = T(State.Buses[State.Bus].NameKey) + "\n\n" + Game.WalletLine(),
+                            Do = () => { ShowRepairs(true); return false; }
+                        });
                     break;
                 default:
                     heading = T("depot.head.dispatch");
@@ -424,6 +434,42 @@ namespace TerribleTransit.Game
                     break;
             }
             Screen.Open(heading, footer, items);
+        }
+
+        // the workshop: the dearest parts one by one, everything at once, and the way back
+        void RepairItems(List<DepotScreen.Item> items)
+        {
+            const int MostParts = 6;
+            int bus = State.Bus;
+            var body = Game.BodyOf(bus);
+            var parts = new List<BusZone>();
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++) if (body.Level((BusZone)i) > 0) parts.Add((BusZone)i);
+            parts.Sort((a, b) => BusBodyDamage.PriceOf(b, body.Points(b)).CompareTo(BusBodyDamage.PriceOf(a, body.Points(a))));
+            string about = T(State.Buses[bus].NameKey) + "\n\n" + Game.WalletLine();
+            for (int i = 0; i < parts.Count && i < MostParts; i++)
+            {
+                var zone = parts[i];
+                string name = Capital(T(DemoGame.ZoneKey(zone)));
+                items.Add(new DepotScreen.Item
+                {
+                    Label = string.Format(T("depot.repair.item"), name, T("body.level." + body.Level(zone)), BusBodyDamage.PriceOf(zone, body.Points(zone))),
+                    Detail = about, Do = () => Mend(bus, zone, name)
+                });
+            }
+            if (parts.Count > 0) items.Add(new DepotScreen.Item { Label = string.Format(T("depot.repair.all"), body.Price), Detail = about, Do = () => Mend(bus, null, T("depot.repair.head")) });
+            items.Add(new DepotScreen.Item { Label = T("depot.repair.back"), Detail = about, Do = () => { ShowRepairs(false); return false; } });
+        }
+
+        static string Capital(string words) => words.Length == 0 ? words : char.ToUpper(words[0]) + words.Substring(1);
+
+        // opened afresh, so that the focus starts at the top
+        void ShowRepairs(bool repairs) { _repairing = repairs; Screen.Close(); Refresh(); }
+
+        bool Mend(int bus, BusZone? zone, string name)
+        {
+            if (Game.RepairBody(bus, zone)) Screen.Say(string.Format(T("body.fixed"), name));
+            else { Screen.Say(T("body.no_money")); Game.Audio?.PlayAction("sfx.ui.menu.denied"); }
+            return false;       // the list stays open
         }
 
         bool Choose(Func<bool> select)

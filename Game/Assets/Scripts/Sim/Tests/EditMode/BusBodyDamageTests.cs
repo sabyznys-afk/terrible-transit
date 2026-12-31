@@ -150,6 +150,21 @@ namespace TerribleTransit.Sim.Tests
             Assert.IsFalse(body.Any); Assert.AreEqual(0, body.Price); Assert.AreEqual(0f, body.Loss01);
         }
 
+        [Test] public void The_Worst_Part_Is_Mended_First_And_The_Price_Is_The_Parts()
+        {
+            var body = new BusBodyDamage();
+            Assert.IsFalse(body.TryWorst(out _));
+            body.Add(BusZone.SideLeft, 7.9f);
+            Assert.IsFalse(body.TryWorst(out _), "under a whole scratch there is nothing to mend");
+            body.Add(BusZone.Windscreen, 65f); body.Add(BusZone.RearBumper, 30f);
+            Assert.IsTrue(body.TryWorst(out var zone)); Assert.AreEqual(BusZone.Windscreen, zone);
+            int whole = body.Price;
+            Assert.AreEqual(whole, BusBodyDamage.PriceOf(BusZone.Windscreen, 65f) + BusBodyDamage.PriceOf(BusZone.RearBumper, 30f));
+            body.Set(zone, 0f);
+            Assert.IsTrue(body.TryWorst(out zone)); Assert.AreEqual(BusZone.RearBumper, zone);
+            Assert.Less(body.Price, whole);
+        }
+
         [Test] public void The_Save_Text_Comes_Back()
         {
             var body = new BusBodyDamage(); body.Add(BusZone.MirrorRight, 42f); body.Add(BusZone.WheelRearRight, 7f);
