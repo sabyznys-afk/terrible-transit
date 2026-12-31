@@ -12,7 +12,7 @@ Pictures marked "game camera" are rendered by the game's camera in a Unity PlayM
 ### A stand-in disc hid the driver's steering wheel
 
 The game looks for a part called `steering_wheel`. The five bus models call it `control_Driver`. So a flat placeholder
-disc was drawn over the real wheel: it hid the spokes and the speed readout behind them, and the wheel did not turn with
+disc was drawn over the real wheel: it hid the spokes and the instrument screen behind them, and the wheel did not turn with
 the road. The centre of the screen is often covered by HUD plates, which is likely why it went unnoticed.
 
 | Before | After (game camera) |
@@ -50,6 +50,16 @@ walking and throwing rules use is the same.
 A first run of the picture test showed the street badly washed out. That was the test's fault: the test runner's own sun
 lit the scene a second time. The player build never showed it.
 
+## Seen in the built game
+
+Taken from the Windows build of `3961586c` by the smoke run (`-ttSmoke`) and the city views (`-ttCityShots`).
+
+At 37 km/h: the real wheel is in view, the driver's station plate is put away, and the next stop has its diamond marker.
+
+![driving](../../docs/img/visual-2026-12-31/player_driving.jpg)
+
+![bus stop](../../docs/img/visual-2026-12-31/player_bus_stop.jpg)
+
 ## Test results
 
 Run on the owner's PC on 2026-12-31 at `98668e0`, the last commit that changes code or tests. The full table and the
@@ -64,6 +74,8 @@ skips are in [REALISM_GAMEPLAY_OVERHAUL_REPORT.md](REALISM_GAMEPLAY_OVERHAUL_REP
 ## Not done or not judged
 
 - Nobody has played it; motion (steering wheel turning, suitcases sliding, figures walking) was not watched.
-- Frame time was not measured again after these changes.
+- **The number on the cab's instrument screen always reads 00.** It is part of the bus model, not a live speedometer;
+  the gauge at the lower left shows the real speed. The stand-in disc used to hide it, so it now shows. It should
+  either follow the speed or be taken off the model.
 - Where kerbed pavement sits at some corners, buses cross it ([REALISM_ROADGRAPH_REPORT.md](REALISM_ROADGRAPH_REPORT.md)).
 - The owner's approval of the look.

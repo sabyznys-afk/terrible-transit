@@ -43,6 +43,8 @@ later commits change documents and report pictures only.
 | Unity EditMode, whole suite | 2959 | 2955 | 0 | 4 | 263 s |
 | Unity PlayMode, whole suite | 506 | 496 | **1** | 9 | 5486 s |
 | Unity PlayMode, `DemoGatesPlayModeTests` alone, afterwards | 4 | 4 | 0 | 0 | 85 s |
+| `Tools/Validation/run_all.py --tier full`, at `3961586` (documents added) | 76 checks, 1904 .NET tests | 75 checks, 1903 tests | **1** | 0 | 441 s |
+| `Tests/Save.DotNet` alone, afterwards | 78 | 78 | 0 | 0 | 25 s |
 
 Commands: `Tools/Build/run_unity.ps1 -Mode editmode`, `-Mode playmode`, and `-Mode playmode -TestFilter
 'TerribleTransit.Game.PlayModeTests.DemoGatesPlayModeTests'`.
@@ -52,6 +54,11 @@ ended with "reverse: the bus could not back out". The bus had driven into a buil
 the odometer counted 3 m and required the bus to be more than 1 m from where it began. It was 0.45 m away and still
 moving at 8 km/h. It is assumed, not shown, that part of the counted distance was motion along the wall. The commits
 since the last clean whole run do not change the bus's movement or the smoke run. The assertion was not changed.
+
+**The failed validation check was the save system's kill test.** It kills a writing process 200 times and checks that
+no save is lost or corrupted, which held. It also requires that at least 20 kills land in the middle of a write, so
+that the check means something; only 8 did while the PC was also building the player. Run alone, three times,
+193 to 198 kills landed mid-write with no corrupt backup.
 
 The thirteen skips:
 
@@ -75,11 +82,20 @@ Earlier whole PlayMode runs also failed, and each failure was looked into:
 
 The build is made with `Tools/Build/owner_playtest.ps1` into `Game/Build/OwnerPlaytest/<first 8 characters of the
 commit>/`, with a zip beside it. `VERSION.txt` in that folder names the commit and says whether the sources were clean.
-Builds are not committed.
+Builds are not committed. The package in the detached worktree `D:\TerribleTransitCo\wt-verify` is made from the last
+commit; it has the same game sources as `3961586c`, on which these checks were made:
+
+- `-ttSmoke`, three times: title, level select, depot, boarding, driver's seat, driving, off the route, into a
+  building, reversing, back on the road and the pause menu; all three passed with no errors.
+- A plain start stayed up for 40 seconds with no errors in the log, and was then stopped.
+- `-ttCityShots`: 90 views, no errors.
+- `-ttPerf`: see the performance report.
 
 ## Not finished, not verified
 
 - **Nobody has played it.** How it looks, sounds and feels, and whether it is fun, is unknown.
+- The number on the cab's instrument screen is part of the model and always reads 00.
+- The peak triangle count with an empty bus went up from 5.9 to 9.5 million; the cause is not known.
 - Two physical PCs: multiplayer is tested on loopback in one process only.
 - A real gamepad, including the new D-pad answers.
 - Ragdoll pose and landing place are simulated on each machine and can differ between screens.

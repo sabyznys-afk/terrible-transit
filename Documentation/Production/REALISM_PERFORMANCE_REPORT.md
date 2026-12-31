@@ -62,3 +62,22 @@ looked for. It matters for weaker graphics cards.
 - Sound on. Automated runs are muted.
 
 The raw reports and player logs are in `Reports/realism/perf/` on the PC that ran them; they are not committed.
+
+## 2026-12-31: after the visual and character pass
+
+Measured on the same PC, window size, quality and switches as above, three runs each, alternating, with the builds of
+`241c0b7f` (before the pass) and `3961586c` (after it). No other build, test or render of this project was running.
+Other programs on the PC were not controlled for. Values are the median of the three runs.
+
+| Scenario | Build | mean | p50 | p95 | p99 | worst | peak triangles | set-pass | memory |
+|---|---|---|---|---|---|---|---|---|---|
+| Empty bus, city route | `241c0b7f` | 6.19 | 6.11 | 7.88 | 8.75 | 24.7 | 5.90 M | 386 | 292 MB |
+| Empty bus, city route | `3961586c` | 6.24 | 6.14 | 7.93 | 8.85 | 25.6 | **9.51 M** | 454 | 291 MB |
+| 40 riders | `241c0b7f` | 9.11 | 9.18 | 11.49 | 12.84 | 26.7 | 9.89 M | 829 | 306 MB |
+| 40 riders | `3961586c` | 9.27 | 9.38 | 11.74 | 13.08 | 27.2 | 9.93 M | 816 | 315 MB |
+
+- Frame time is the same within 0.05 ms for the empty bus and 0.16 ms (2 %) with 40 riders, on this graphics card.
+- **Open:** the peak triangle count with an empty bus rose from 5.90 M to 9.51 M, about the figure both builds reach
+  with 40 riders. The cause has not been looked for. The new city bus model is probably not it: its stated triangle
+  counts are nearly the same as the old model's. It matters for weaker graphics cards.
+- The falls, free-roam, 20-rider and 600 s rows above were not repeated.
