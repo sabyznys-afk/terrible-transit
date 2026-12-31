@@ -24,9 +24,9 @@ namespace TerribleTransit.Game
             public readonly List<Color> Colours = new List<Color>();
             public readonly List<int> Triangles = new List<int>();
 
-            public void Add(Vector3 p, Vector2 uv, Color colour, float shape)
+            public void Add(Vector3 p, Vector2 uv, Color colour, float shape, float cell = 0f)
             {
-                Points.Add(p); Uv.Add(uv); Shape.Add(new Vector2(shape, 0f));
+                Points.Add(p); Uv.Add(uv); Shape.Add(new Vector2(shape, cell));
                 Colours.Add(QualitySettings.activeColorSpace == ColorSpace.Linear ? colour.linear : colour);
             }
 
@@ -47,7 +47,21 @@ namespace TerribleTransit.Game
             }
         }
 
+        // a square picture from the decal atlas, lying flat: 0 oil, 1 and 2 leaf piles, 3 mud
+        static void Picture(Builder b, Vector3 at, float size, float angle, int cell, float strength)
+        {
+            var a = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * size;
+            var c = new Vector3(-a.z, 0f, a.x);
+            var colour = new Color(1f, 1f, 1f, strength);
+            int n = b.Points.Count;
+            b.Add(at - a - c, new Vector2(-1f, -1f), colour, 3f, cell); b.Add(at + a - c, new Vector2(1f, -1f), colour, 3f, cell);
+            b.Add(at + a + c, new Vector2(1f, 1f), colour, 3f, cell); b.Add(at - a + c, new Vector2(-1f, 1f), colour, 3f, cell);
+            b.Triangles.Add(n); b.Triangles.Add(n + 3); b.Triangles.Add(n + 2);
+            b.Triangles.Add(n); b.Triangles.Add(n + 2); b.Triangles.Add(n + 1);
+        }
+
         CityWorld _built;
+        bool _pictures;
         GameObject _root;
         Material _flat, _plants;
         readonly List<Mesh> _meshes = new List<Mesh>();
@@ -64,6 +78,9 @@ namespace TerribleTransit.Game
             _flat = new Material(shader) { renderQueue = 2940 };
             _plants = new Material(shader) { renderQueue = 2450 };
             _plants.SetFloat("_ZWrite", 1f);
+            var atlas = Resources.Load<Texture2D>("Krea/tt_decals");
+            _pictures = atlas != null;
+            if (_pictures) _flat.SetTexture("_DecalAtlas", atlas);
             _root = new GameObject("FxStreetWear");
             _root.transform.SetParent(city.transform, true);            // goes when the city goes
 
@@ -107,6 +124,12 @@ namespace TerribleTransit.Game
                     Piece(_marks, Math.Max(0, a)).Quad(At(ground, a - size, r - size, Y), At(ground, a - size, r + size, Y),
                         At(ground, a + size, r + size, Y), At(ground, a + size, r - size, Y), new Color(0.04f, 0.035f, 0.03f, Range(random, 0.35f, 0.7f)), 1f);
                 }
+                if (_pictures)
+                {
+                    double a = along + Range(random, -4f, 1f);
+                    Picture(Piece(_marks, Math.Max(0, a)), At(ground, a, right + Range(random, -0.4f, 0.4f), Y + 0.001f),
+                        Range(random, 0.25f, 0.45f), Range(random, 0f, Mathf.PI * 2f), 0, 0.75f);
+                }
                 float length = Range(random, 6f, 10f);                   // rubber left by braking
                 double start = along - 7 - length, drift = Range(random, -0.25f, 0.25f);
                 for (int wheel = -1; wheel <= 1; wheel += 2)
@@ -127,6 +150,12 @@ namespace TerribleTransit.Game
                 for (double along = 0.5; along < length; along += 1.3)
                 {
                     if (ground.InJunction(along, side)) continue;
+                    if (_pictures && random.NextDouble() < 0.06)             // a drift of leaves, or mud thrown to the kerb
+                    {
+                        int cell = 1 + random.Next(3);
+                        Picture(Piece(_marks, along), At(ground, along, side * (CityGround.RoadHalfM - 0.35f), CityGround.RoadTopY + 0.009f),
+                            Range(random, 0.18f, 0.32f), Range(random, 0f, Mathf.PI * 2f), cell, cell == 3 ? 0.6f : 0.95f);
+                    }
                     if (random.NextDouble() < 0.3)
                         for (int i = random.Next(2, 7); i > 0; i--)
                             Leaf(Piece(_marks, along), At(ground, along + Range(random, -0.5f, 0.5f), side * (CityGround.RoadHalfM - Range(random, 0.05f, 0.4f)), CityGround.RoadTopY + 0.012f), random);
