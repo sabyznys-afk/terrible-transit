@@ -91,7 +91,13 @@ namespace TerribleTransit.CityGen
                     break;
 
                 case DetailKind.Patch:
-                    Deck(m, -hx, -hz, hx, hz, 0f, c, Surface.Asphalt);
+                    // A cut in the road that has been filled again: the same asphalt, sealed round its edge with tar. (A whole
+                    // rectangle of the darker colour read as a hole.)
+                    Deck(m, -hx, -hz, hx, hz, 0f, Palette.Asphalt, Surface.Asphalt);
+                    Deck(m, -hx, -hz, -hx + 0.035f, hz, 0.001f, c, Surface.Rubber);
+                    Deck(m, hx - 0.035f, -hz, hx, hz, 0.001f, c, Surface.Rubber);
+                    Deck(m, -hx + 0.035f, -hz, hx - 0.035f, -hz + 0.035f, 0.001f, c, Surface.Rubber);
+                    Deck(m, -hx + 0.035f, hz - 0.035f, hx - 0.035f, hz, 0.001f, c, Surface.Rubber);
                     break;
 
                 case DetailKind.Arrow:
