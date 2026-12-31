@@ -15,10 +15,10 @@ namespace TerribleTransit.Game
         /// </summary>
         public float BusHealth01 => Replica && View.StatusReceived ? View.HealthPct / 100f
             : Replica || Shift == null ? BusWreck.HealthFromHits(View != null ? View.RoadHits : 0)
-            : Mathf.Clamp01(BusWreck.Health01(Shift.Damage) - BodyDamage.Loss01);
+            : BodyDamage.HealthAfter(BusWreck.Health01(Shift.Damage));
 
         /// <summary>Health without the body's losses: what the bus art's all-over damage states follow. A crash is drawn where it
         /// happened (BusDamageView), not as scratches everywhere.</summary>
-        public float WearHealth01 => Mathf.Clamp01(BusHealth01 + BodyDamage.Loss01);
+        public float WearHealth01 => Replica || Shift == null ? Mathf.Clamp01(BusHealth01 + BodyDamage.Loss01) : BusWreck.Health01(Shift.Damage);
     }
 }

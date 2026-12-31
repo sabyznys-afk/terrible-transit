@@ -43,6 +43,14 @@ namespace TerribleTransit.Sim
         /// <summary>Health the body damage takes off, 0 to 1.</summary>
         public float Loss01 { get { float sum = 0f; foreach (float p in _points) sum += p; return Math.Min(1f, sum / LossAt); } }
 
+        /// <summary>
+        /// Body damage alone never takes a bus under this health: damage is kept between shifts and costs money to mend, and a level
+        /// fails at zero, so a crashed bus must still be able to go out and earn it.
+        /// </summary>
+        public const float HealthFloor = 0.1f;
+        /// <summary>The bus's health, 1 new .. 0 destroyed, from what the wear of its systems leaves and this body damage.</summary>
+        public float HealthAfter(float wearHealth) => Math.Max(Math.Min(wearHealth, HealthFloor), wearHealth - Loss01);
+
         public void Add(BusZone zone, float points)
         {
             if (points > 0f && !float.IsInfinity(points)) _points[(int)zone] = Math.Min(Max, _points[(int)zone] + points);

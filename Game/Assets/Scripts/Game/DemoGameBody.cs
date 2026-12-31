@@ -34,6 +34,7 @@ namespace TerribleTransit.Game
         void BodyBeforeRespawn()
         {
             _bodyStays = _legChange || Resuming;       // the same bus goes on
+            BusArt?.Damage.DropBody();
             if (_bodyBus == null) return;
             if (Replica) { _bodyBus = null; return; }
             _bodyBooks.Store(_bodyBus, BodyDamage);
@@ -90,14 +91,14 @@ namespace TerribleTransit.Game
 
         // ------------------------------------------------------------ what every screen draws and says
 
-        /// <summary>The localisation key of a part's name: WheelFrontLeft is body.zone.wheel_front_left.</summary>
+        /// <summary>The localisation key of a part's name: WheelFrontLeft is crash.zone.wheel_front_left.</summary>
         public static string ZoneKey(BusZone zone)
         {
-            var name = new System.Text.StringBuilder("body.zone");
+            var name = new System.Text.StringBuilder("crash.zone.");
             string full = zone.ToString();
             for (int i = 0; i < full.Length; i++)
             {
-                if (char.IsUpper(full[i])) name.Append(i == 0 ? '.' : '_');
+                if (i > 0 && char.IsUpper(full[i])) name.Append('_');
                 name.Append(char.ToLowerInvariant(full[i]));
             }
             return name.ToString();
@@ -136,11 +137,11 @@ namespace TerribleTransit.Game
             if (!_bodyHeardYet) { _bodyHeardYet = true; return; }
             if (broken != null)
             {
-                Say("body.hit", broken, GameSound.RoadHit);
+                Say("crash.hit", broken, GameSound.RoadHit);
                 Suspension.PitchRate += 0.8f; Suspension.RollRate += 0.5f;
             }
-            else if (scraped != null) Say("body.scrape", scraped, GameSound.Bump);
-            else if (mended != null) Say("body.fixed", mended, GameSound.StopChime);
+            else if (scraped != null) Say("crash.scrape", scraped, GameSound.Bump);
+            else if (mended != null) Say("crash.fixed", mended, GameSound.StopChime);
 
             void Say(string key, List<BusZone> zones, GameSound sound)
             {
@@ -252,11 +253,9 @@ namespace TerribleTransit.Game
             if (BreakdownsOn)
             {
                 BodyDamage.CopyPoints(_bodyBefore);
-                if (_impact.Step(dt, bus, BodyDamage) > 0f)
-                {
-                    BodyDamage.StrainSystems(Shift.Damage, _bodyBefore);
-                    if (_bodySaveIn <= 0f) _bodySaveIn = BodySaveAfter;
-                }
+                if (_impact.Step(dt, bus, BodyDamage) > 0f) BodyDamage.StrainSystems(Shift.Damage, _bodyBefore);
+                for (int i = 0; _bodySaveIn <= 0f && i < BusBodyDamage.ZoneCount; i++)        // scraping marks without a hit
+                    if (BodyDamage.Points((BusZone)i) > _bodyBefore[i]) _bodySaveIn = BodySaveAfter;
             }
             if (_bodySaveIn > 0f && (_bodySaveIn -= dt) <= 0f && _bodyBus != null) SaveCompany();
             bus.Handling = BodyDamage.Handling(null);      // the systems' share goes in through power, brakes and steer bias

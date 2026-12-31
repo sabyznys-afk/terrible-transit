@@ -97,6 +97,16 @@ namespace TerribleTransit.Game
             Animate();
         }
 
+        /// <summary>Before this bus art is thrown away: the meshes made at run time are not freed with its objects.</summary>
+        public void DropBody()
+        {
+            for (int i = 0; i < _level.Length; i++) { Clear(i); _level[i] = 0; }
+            foreach (var go in _dash) Bin(go);
+            _dash.Clear(); _warningLamp = null; _dashState = 0;
+            if (_glow != null) UnityEngine.Object.DestroyImmediate(_glow);
+            _glow = null;
+        }
+
         /// <summary>How far a wheel leans out of true, degrees about the bus's long axis; 0 for a sound one. Names as wheel_fl_tyre.</summary>
         public float WheelTilt(string wheel)
         {

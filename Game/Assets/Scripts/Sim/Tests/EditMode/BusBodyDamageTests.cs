@@ -185,6 +185,16 @@ namespace TerribleTransit.Sim.Tests
             Assert.IsTrue(client.DecodeWire(host.EncodeWire(), out next)); Assert.AreEqual(BusBodyDamage.NoZone, next);
         }
 
+        [Test] public void Body_Damage_Alone_Never_Destroys_The_Bus()
+        {
+            var body = new BusBodyDamage();
+            Assert.AreEqual(0.8f, body.HealthAfter(0.8f));
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++) body.Add((BusZone)i, BusBodyDamage.Max);
+            Assert.AreEqual(BusBodyDamage.HealthFloor, body.HealthAfter(1f), 1e-6f);
+            Assert.AreEqual(0.05f, body.HealthAfter(0.05f), 1e-6f, "the floor never gives back what wear took");
+            Assert.AreEqual(0f, body.HealthAfter(0f));
+        }
+
         [Test] public void The_Save_Text_Comes_Back()
         {
             var body = new BusBodyDamage(); body.Add(BusZone.MirrorRight, 42f); body.Add(BusZone.WheelRearRight, 7f);

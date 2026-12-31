@@ -452,7 +452,7 @@ namespace TerribleTransit.Game
                 string name = Capital(T(DemoGame.ZoneKey(zone)));
                 items.Add(new DepotScreen.Item
                 {
-                    Label = string.Format(T("depot.repair.item"), name, T("body.level." + body.Level(zone)), BusBodyDamage.PriceOf(zone, body.Points(zone))),
+                    Label = string.Format(T("depot.repair.item"), name, T("crash.level." + body.Level(zone)), BusBodyDamage.PriceOf(zone, body.Points(zone))),
                     Detail = about, Do = () => Mend(bus, zone, name)
                 });
             }
@@ -467,8 +467,8 @@ namespace TerribleTransit.Game
 
         bool Mend(int bus, BusZone? zone, string name)
         {
-            if (Game.RepairBody(bus, zone)) Screen.Say(string.Format(T("body.fixed"), name));
-            else { Screen.Say(T("body.no_money")); Game.Audio?.PlayAction("sfx.ui.menu.denied"); }
+            if (Game.RepairBody(bus, zone)) Screen.Say(string.Format(T("crash.fixed"), name));
+            else { Screen.Say(T("crash.no_money")); Game.Audio?.PlayAction("sfx.ui.menu.denied"); }
             return false;       // the list stays open
         }
 
