@@ -588,6 +588,9 @@ namespace TerribleTransit.Game
             int injected = 0;
             // the crash of the scene before may only have scratched it: make it plainly damaged, and say so
             while (Game.BusHealth01 > 0.7f && injected < 6) { Game.Shift.Damage.Collision(1f, injected % 2 == 0 ? 1 : -1); injected++; yield return null; }
+            bool drawn = !Game.BodyDamage.Any;
+            if (drawn) Game.Batter();                  // the body shows where it was struck, not how low the health is
+            _facts["bodyDamageInjected"] = drawn ? "true" : "false";
             _facts["sameBusAsCollision"] = carried ? "true" : "false";
             _facts["injectedCollisions"] = injected.ToString(CultureInfo.InvariantCulture);
             _facts["health"] = N(Game.BusHealth01);

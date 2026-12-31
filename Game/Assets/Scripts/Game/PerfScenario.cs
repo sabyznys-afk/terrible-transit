@@ -52,6 +52,7 @@ namespace TerribleTransit.Game
         {
             if (Name != "damaged") return;
             while (_hits < 4) game.Shift.Damage.Collision(1f, _hits++ % 2 == 0 ? 1 : -1);
+            game.Batter();
         }
 
         public static void Tick(DemoGame game)

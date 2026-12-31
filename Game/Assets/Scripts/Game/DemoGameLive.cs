@@ -90,8 +90,10 @@ namespace TerribleTransit.Game
             }
             if (BreakdownsOn)
             {
-                // free driving, a contact is judged by where and how fast (TickBody); only the road corridor still wears by scraping
-                Wear.Tick(dt, BusDistance, b.LocalAcceleration.Z, b.EdgeContact && !b.FreeRoaming, b.LateralOffsetM < 0f ? -1 : 1, Shift.Door.State);
+                // free driving, a contact is judged by where and how fast (TickBody); only the road corridor still wears by scraping,
+                // and not at walking pace
+                bool scraping = b.EdgeContact && !b.FreeRoaming && Mathf.Abs(speed) > BusImpact.ScuffMps;
+                Wear.Tick(dt, BusDistance, b.LocalAcceleration.Z, scraping, b.LateralOffsetM < 0f ? -1 : 1, Shift.Door.State);
                 Shift.Mechanic.FeedDamage(Shift.Damage, dt, Bus.Controller.Drive);
             }
             TickBody(dt, b);

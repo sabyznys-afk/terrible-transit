@@ -75,6 +75,14 @@ namespace TerribleTransit.Game
             if (load) { _bodyBooks.Load(_bodyBus, BodyDamage); _bodyHeardYet = false; }      // what it left with is not news
         }
 
+        /// <summary>A plainly crashed nose and kerb side, for the capture and performance runs.</summary>
+        public void Batter()
+        {
+            BodyDamage.Add(BusZone.FrontBumper, 80f); BodyDamage.Add(BusZone.FrontPanel, 65f); BodyDamage.Add(BusZone.Windscreen, 45f);
+            BodyDamage.Add(BusZone.HeadlampRight, 70f); BodyDamage.Add(BusZone.MirrorRight, 45f); BodyDamage.Add(BusZone.SideRight, 45f);
+            BodyDamage.Add(BusZone.WindowsRight, 35f); BodyDamage.Add(BusZone.RearBumper, 65f);
+        }
+
         // ------------------------------------------------------------ the wire
 
         /// <summary>Host: the crash damage message (NetExtras.Body).</summary>
@@ -253,7 +261,8 @@ namespace TerribleTransit.Game
             if (BreakdownsOn)
             {
                 BodyDamage.CopyPoints(_bodyBefore);
-                if (_impact.Step(dt, bus, BodyDamage) > 0f) BodyDamage.StrainSystems(Shift.Damage, _bodyBefore);
+                if (_impact.Step(dt, bus, BodyDamage) > 0f && _impact.HitBusMps > BusImpact.ScuffMps)      // a scuff strains nothing
+                    BodyDamage.StrainSystems(Shift.Damage, _bodyBefore);
                 for (int i = 0; _bodySaveIn <= 0f && i < BusBodyDamage.ZoneCount; i++)        // scraping marks without a hit
                     if (BodyDamage.Points((BusZone)i) > _bodyBefore[i]) _bodySaveIn = BodySaveAfter;
             }

@@ -63,6 +63,35 @@ namespace TerribleTransit.Sim.Tests
             Assert.AreEqual(1, body.Level(BusZone.FrontBumper));
         }
 
+        [Test] public void A_Walking_Pace_Bump_Is_At_Most_A_Scuff()
+        {
+            var body = new BusBodyDamage();
+            Ram(30f, 6f / 3.6f, body);
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++) Assert.LessOrEqual(body.Level((BusZone)i), 1, ((BusZone)i).ToString());
+            Assert.AreEqual(0f, body.Points(BusZone.Windscreen));
+            Assert.Less(body.Loss01, 0.03f);
+            var h = body.Handling(null);
+            Assert.AreEqual(1f, h.Power); Assert.AreEqual(1f, h.Brakes); Assert.AreEqual(0f, h.SteerPullDeg);
+        }
+
+        [Test] public void Slow_Knocks_Do_Not_Add_Up_Past_A_Scuff()
+        {
+            var body = new BusBodyDamage();
+            var all = new[] { new BusContact(-1f, 1f, 2f), new BusContact(0f, 1f, 2f), new BusContact(1f, 1f, 2f), new BusContact(1f, 0f, 2f) };
+            for (int i = 0; i < 40; i++) BusImpact.Apply(body, all, BusBodyDamage.HitPoints(2.4f), 2f);
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++) Assert.LessOrEqual(body.Level((BusZone)i), 1, ((BusZone)i).ToString());
+            Assert.AreEqual(0f, body.Points(BusZone.Windscreen), "glass stays whole at walking pace");
+            Assert.AreEqual(0f, body.Points(BusZone.WindowsRight));
+        }
+
+        [Test] public void Under_Twenty_Kph_Nothing_Breaks_Off()
+        {
+            var body = new BusBodyDamage();
+            for (int i = 0; i < 6; i++) Ram(30f, 18f / 3.6f, body);
+            Assert.AreEqual(2, body.Level(BusZone.FrontBumper), "dented");
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++) Assert.LessOrEqual(body.Level((BusZone)i), 2, ((BusZone)i).ToString());
+        }
+
         [Test] public void A_Corner_Clip_Reaches_Only_That_Corner()
         {
             var body = new BusBodyDamage();
