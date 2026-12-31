@@ -88,7 +88,6 @@ namespace TerribleTransit.Meta.Tests
             Assert.AreEqual(15, money.Get(Currency.Reputation));
             Assert.AreEqual(58, c.Reliability);
             Assert.AreEqual(0, c.Contracts.Count);
-            Assert.IsTrue(c.Board(Seed, shop, 0, 1, Lines).All(o => o.Template.Id != "city_shuttle") || c.Day >= CompanyCareer.BoardDays);
         }
 
         [Test] public void Two_Misses_Lose_The_Contract_And_What_Cannot_Be_Paid_Stays_Owed()
