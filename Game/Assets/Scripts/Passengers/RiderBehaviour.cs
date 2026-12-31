@@ -37,7 +37,8 @@ namespace TerribleTransit.Passengers
             return new BoardingIntent
             {
                 JumpPositions = Profile.QueueJump + 0.5f * own.JumpPositions,
-                NeedsRamp = own.NeedsRamp || Profile.StepFree == StepFreeNeed.Required,
+                // only the segment decides who is stuck without the ramp; Assisted riders are judged by AccessRules
+                NeedsRamp = Profile.StepFree == StepFreeNeed.Required,
                 NeedsSeat = seat == SeatPreference.PrioritySeat || seat == SeatPreference.AccessibleBay || seat == SeatPreference.NeedsSeat,
                 NeedsPrioritySeat = seat == SeatPreference.PrioritySeat || seat == SeatPreference.AccessibleBay,
             };
