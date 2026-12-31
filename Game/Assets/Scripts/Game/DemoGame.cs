@@ -490,6 +490,9 @@ namespace TerribleTransit.Game
             ApplySelection(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex);
         }
 
+        // the bus world is a root object in whatever scene was active when it was made, so it does not go with the game by itself
+        void OnDestroy() { if (_world != null) Destroy(_world); }
+
         /// <summary>Start the route again with whatever input is in use.</summary>
         public void Restart() => SpawnBus(PlayerControls());
 

@@ -40,6 +40,24 @@ namespace TerribleTransit.Game.PlayModeTests
 
         static IEnumerator Sim(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
 
+        // A bus left behind stands on the origin with its cabin colliders and breaks whatever physics test runs there next.
+        [UnityTest] public IEnumerator The_Bus_World_Goes_With_The_Game_Even_When_It_Was_Made_In_Another_Scene()
+        {
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Demo.unity", new LoadSceneParameters(LoadSceneMode.Additive, LocalPhysicsMode.Physics3D));
+#else
+            yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+#endif
+            yield return null; yield return null;
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            game.SpawnBus(new Scripted());                                  // the active scene is the test's own, not the game's
+            var world = game.Bus.transform.root.gameObject;
+            Assert.AreNotEqual(game.gameObject.scene, world.scene, "the case under test: the two are in different scenes");
+            yield return SceneManager.UnloadSceneAsync(game.gameObject.scene);
+            yield return null;
+            Assert.IsTrue(world == null, "the bus world went with the game");
+        }
+
         [UnityTest] public IEnumerator Demo_Scene_Loads_Player_Drives_Leaves_The_Wheel_And_A_Picture_Is_Saved()
         {
 #if UNITY_EDITOR

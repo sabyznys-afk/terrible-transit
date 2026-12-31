@@ -352,16 +352,23 @@ namespace TerribleTransit.UI.PlayModeTests
             _d.Menu.Flow.ShowFromSession(Screen.SettingsControls); yield return null; yield return null; yield return null;
             yield return new WaitForSecondsRealtime(UiMetrics.MotionFast * 3f);
             var canvas = _d.Menu.Canvas; var scaler = canvas.GetComponent<CanvasScaler>();
-            var first = Render(canvas, out _);
+            var first = Render(canvas, out var firstPng);
 
             var reference = scaler.referenceResolution;
             scaler.referenceResolution = reference * 2f; yield return null;                      // as in a window of another size
             foreach (var t in canvas.GetComponentsInChildren<Text>(false)) t.SetAllDirty();
             yield return null;
             scaler.referenceResolution = reference; yield return null; yield return null;
-            var second = Render(canvas, out _);
+            var second = Render(canvas, out var secondPng);
 
-            Assert.Less(UiDiff.Share(first, second, Width, Height), UiDiff.AllowedShare, "one page, one picture");
+            float share = UiDiff.Share(first, second, Width, Height);
+            if (share >= UiDiff.AllowedShare)      // it has failed only now and then: keep both pictures, or nobody can tell what differed
+            {
+                string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Reports", "ui_picture_mismatch"));
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes(Path.Combine(folder, "first.png"), firstPng); File.WriteAllBytes(Path.Combine(folder, "second.png"), secondPng);
+            }
+            Assert.Less(share, UiDiff.AllowedShare, "one page, one picture");
         }
 
         static string Baseline(string language, string page) =>
