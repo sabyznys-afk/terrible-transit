@@ -17,7 +17,7 @@ namespace TerribleTransit.Game
         const float PlaceSeconds = 0.5f;
         float _placeIn; string _district, _surface;
         int _announcedStop = -1;
-        readonly List<int> _aboardIds = new List<int>();
+        readonly List<int> _atmosphereAboard = new List<int>();
 
         void TickAtmosphere()
         {
@@ -69,9 +69,9 @@ namespace TerribleTransit.Game
         Vector3? SomeoneAboard(System.Random random)
         {
             if (View == null) return null;
-            _aboardIds.Clear();
-            foreach (var p in View.Passengers) if (p.Stop < 0) _aboardIds.Add(p.Id);
-            return _aboardIds.Count == 0 ? null : Audio.PassengerAt?.Invoke(_aboardIds[random.Next(_aboardIds.Count)]);
+            _atmosphereAboard.Clear();
+            foreach (var p in View.Passengers) if (p.Stop < 0) _atmosphereAboard.Add(p.Id);
+            return _atmosphereAboard.Count == 0 ? null : Audio.PassengerAt?.Invoke(_atmosphereAboard[random.Next(_atmosphereAboard.Count)]);
         }
     }
 }
