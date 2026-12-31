@@ -80,6 +80,37 @@ namespace TerribleTransit.Game.PlayModeTests
             }
         }
 
+        [UnityTest, Timeout(600000)] public IEnumerator Every_Bus_From_Outside_And_Down_The_Aisle()
+        {
+            for (int bus = 0; bus < DepotCatalog.Buses.Count; bus++)
+            {
+                _game.Select(bus, 0);
+                _game.Weather.Apply("sunny");
+                yield return new WaitForSeconds(1.5f);
+                var id = "bus_" + DepotCatalog.Buses[bus].Id;
+                var b = _game.BusVisual.transform; var shape = _game.BusShape;
+                float half = shape.halfLength, eye = shape.floorY + 1.65f;
+                From(b, id + "_front", new Vector3(half + 2f, 2.6f, half + 6f), new Vector3(0f, 1.5f, 0f), 45f);
+                From(b, id + "_rear", new Vector3(-half - 2f, 3.2f, -half - 6f), new Vector3(0f, 1.5f, 0f), 45f);
+                From(b, id + "_side", new Vector3(half * 2f + 3f, 1.7f, 0f), new Vector3(0f, 1.5f, 0f), 45f);
+                From(b, id + "_aisle_back", new Vector3(0f, eye, half - 2.2f), new Vector3(0f, shape.floorY + 1f, -half), 70f);
+                From(b, id + "_aisle_front", new Vector3(0f, eye, -half + 1f), new Vector3(0f, shape.floorY + 1f, half), 70f);
+            }
+        }
+
+        [UnityTest, Timeout(600000)] public IEnumerator The_Street_Along_The_Line()
+        {
+            var bus = _game.BusVisual.transform;
+            foreach (var name in new[] { "sunny", "night" })
+            {
+                _game.Weather.Apply(name);
+                yield return new WaitForSeconds(0.5f);
+                From(bus, "street_" + name + "_pavement", new Vector3(7.5f, 1.7f, -4f), new Vector3(3f, 2.2f, 30f), 65f);
+                From(bus, "street_" + name + "_across", new Vector3(-9f, 1.7f, 0f), new Vector3(12f, 3f, 8f), 65f);
+                From(bus, "street_" + name + "_above", new Vector3(4f, 22f, -30f), new Vector3(0f, 0f, 30f), 55f);
+            }
+        }
+
 #if UNITY_EDITOR
         /// <summary>The renderer asset is changed in memory only and put back.</summary>
         [UnityTest, Timeout(600000)] public IEnumerator Ambient_Occlusion_Settings()
@@ -116,14 +147,19 @@ namespace TerribleTransit.Game.PlayModeTests
         // the player's own view as it stands, then the bus from the pavement side; the camera is put back the same frame
         void Both(string name)
         {
+            Shot(_game.Camera, name + "_seat");
+            From(_game.BusVisual.transform, name + "_street", new Vector3(9f, 3.4f, 13f), new Vector3(0f, 1.4f, 0f), 45f);
+        }
+
+        // one picture from a place beside or inside the bus, both points measured in the bus's own space; the camera is put back
+        void From(Transform bus, string name, Vector3 eye, Vector3 target, float view)
+        {
             var camera = _game.Camera;
-            Shot(camera, name + "_seat");
             var at = camera.transform.position; var turn = camera.transform.rotation; float fov = camera.fieldOfView;
-            var bus = _game.BusVisual.transform;
-            camera.fieldOfView = 45f;
-            camera.transform.position = bus.TransformPoint(new Vector3(9f, 3.4f, 13f));
-            camera.transform.LookAt(bus.TransformPoint(new Vector3(0f, 1.4f, 0f)));
-            Shot(camera, name + "_street");
+            camera.fieldOfView = view;
+            camera.transform.position = bus.TransformPoint(eye);
+            camera.transform.LookAt(bus.TransformPoint(target));
+            Shot(camera, name);
             camera.transform.SetPositionAndRotation(at, turn); camera.fieldOfView = fov;
         }
 
