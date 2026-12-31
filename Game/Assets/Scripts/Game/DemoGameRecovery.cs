@@ -58,6 +58,7 @@ namespace TerribleTransit.Game
             LastRecovery = order; RecoveryOrders++;
             if (Director != null && Director.ShiftActive) Director.ForceRecovery(order.Kind, order.Reason.ToString());
             RecoveryActions.Apply(order, Shift.Mechanic, Shift.Damage, Shift.Door, Shift.Entertainer);
+            if (order.Step == RecoveryStep.TowAndFine) { BodyDamage.RepairAll(); SaveCompany(); }      // the garage that towed it straightens it
             bool driverReleased = false;
             foreach (StationId id in ShiftHud.Order)
             {

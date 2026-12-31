@@ -870,6 +870,7 @@ namespace TerribleTransit.Game
             Parked = false; _boarding = true;
             FuelFromDepot();
             ConditionFromDepot();
+            BodyFromDepot();
         }
         bool _boarding;
 

@@ -298,6 +298,7 @@ namespace TerribleTransit.Game
             if (DemoAllows(DemoFeature.Upgrades)) Shift?.Equip(Shop);
             LoadFuelBooks();
             LoadConditionBooks();
+            LoadBodyBooks();
             LoadLevels();
             LoadAchievements();
             LoadProfile();
@@ -313,6 +314,7 @@ namespace TerribleTransit.Game
             if (!_levelsUnreadable && !_bestUnreadable) more[LevelBestField] = Progress.WriteBest();
             AddFuelFields(more);
             AddConditionFields(more);
+            AddBodyFields(more);
             AddAchievementFields(more);
             AddProfileFields(more);
             more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);

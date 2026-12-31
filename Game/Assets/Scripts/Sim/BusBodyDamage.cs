@@ -147,7 +147,7 @@ namespace TerribleTransit.Sim
         }
 
         /// <summary>One bus's zones as a single line of whole points.</summary>
-        public string Write() => string.Join(",", _points.Select(p => ((int)Math.Round(p)).ToString(CultureInfo.InvariantCulture)));
+        public string Write() => string.Join(",", _points.Select(p => ((int)Math.Floor(p)).ToString(CultureInfo.InvariantCulture)));
 
         /// <summary>A shorter list (an older save) leaves the later zones sound; anything malformed is refused as a whole.</summary>
         public bool Read(string text)
