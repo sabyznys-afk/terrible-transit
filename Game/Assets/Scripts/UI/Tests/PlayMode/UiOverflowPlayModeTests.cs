@@ -332,6 +332,12 @@ namespace TerribleTransit.UI.PlayModeTests
             Canvas.ForceUpdateCanvases();                                                       // the canvas takes the picture's scale
             foreach (var text in canvas.GetComponentsInChildren<Text>(false)) text.SetAllDirty();   // and every text its letters at that scale
             Canvas.ForceUpdateCanvases(); cam.Render();
+            // Sometimes the canvas was still where the screen had it, and the page came out pushed into a corner of the picture.
+            // A first render moves it in front of this camera; the second one is the picture.
+            Canvas.ForceUpdateCanvases(); cam.Render();
+            var rect = (RectTransform)canvas.transform;
+            Vector2 middle = cam.WorldToScreenPoint(rect.TransformPoint(rect.rect.center));
+            Assert.Less(Vector2.Distance(middle, new Vector2(Width * 0.5f, Height * 0.5f)), 2f, "the canvas stands in the middle of the picture");
             var old = RenderTexture.active; RenderTexture.active = rt;
             var shot = new Texture2D(Width, Height, TextureFormat.RGB24, false); shot.ReadPixels(new Rect(0, 0, Width, Height), 0, 0); shot.Apply();
             RenderTexture.active = old;
