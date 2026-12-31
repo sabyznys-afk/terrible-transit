@@ -14,8 +14,8 @@ using UnityEngine.TestTools;
 namespace TerribleTransit.Game.PlayModeTests
 {
     /// <summary>
-    /// Pictures for judging the light, not a check: the same street and the same seat under each weather look, the candidate
-    /// changes to the dull one, and the ambient occlusion settings. Run by name; writes to Reports/lighting at the repository root.
+    /// Pictures for judging the light, not a check: the same street and the same seat under each weather look, other values
+    /// for the dull one, and the ambient occlusion settings. Run by name; writes to Reports/lighting at the repository root.
     /// </summary>
     [Explicit, Category("Pictures")]
     public class LightingPicturesPlayModeTests
@@ -38,7 +38,11 @@ namespace TerribleTransit.Game.PlayModeTests
 #endif
             yield return null; yield return null;
             _game = Object.FindFirstObjectByType<DemoGame>();
-            _game.Depot.Enabled = false; _game.FreeRoam = true; _game.LevelsOn = true;
+            // the test runner's own scene may bring a sun with it, which would light the street a second time
+            foreach (var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (light.type == LightType.Directional && light.gameObject.scene != _game.gameObject.scene && light != _game.Weather.Sun)
+                { Debug.Log("pictures: a second sun is switched off: " + light.name + " in " + light.gameObject.scene.name); light.enabled = false; }
+            _game.Depot.Enabled = false; _game.FreeRoam = true; _game.LevelsOn = true; _game.AllLevelsOpen = true;
             Assert.IsTrue(_game.SelectLevel(15));
             _game.SpawnBus(new Idle()); _game.WalkControls = () => default(CrewInput);
             yield return new WaitForSeconds(1.5f);
@@ -68,7 +72,7 @@ namespace TerribleTransit.Game.PlayModeTests
             var candidates = new Dictionary<string, System.Action<WeatherPreset>>
             {
                 ["now"] = p => { },
-                ["shadows"] = p => { p.SunIntensity = 0.75f; p.ShadowStrength = 0.6f; p.AmbientSky = Hex(0xAEB8C6); p.AmbientEquator = Hex(0x90959C); p.AmbientGround = Hex(0x66625C); p.Contrast = 8f; p.Saturation = 4f; p.Temperature = -4f; },
+                ["flatter"] = p => { p.SunIntensity = 0.5f; p.ShadowStrength = 0.42f; p.AmbientSky = Hex(0xC2CCD8); p.AmbientEquator = Hex(0xA0A5AB); p.AmbientGround = Hex(0x77726C); p.Contrast = 4f; p.Saturation = -2f; p.Temperature = -8f; },     // the look until 2026-12-31
                 ["bright"] = p => { p.SunIntensity = 0.9f; p.SunAngle = new Vector2(42f, 30f); p.ShadowStrength = 0.65f; p.SunColour = Hex(0xF2EDE4); p.Contrast = 8f; p.Saturation = 6f; p.Temperature = 0f; p.Clouds = 0.82f; },
             };
             foreach (var candidate in candidates)
