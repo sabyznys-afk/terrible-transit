@@ -4,7 +4,9 @@ Performance matrix on a built player: every scenario, three runs each, medians.
   powershell -File Tools/Build/perf_matrix.ps1 -Exe <player.exe> -Out <folder> [-OldExe <earlier player.exe>] [-Runs 3] [-Only empty,night]
 With -OldExe the two builds alternate, so other load on the PC falls on both. An earlier build ignores switches it does not know
 (-ttPerfScenario), so compare its brake, swerve and damaged rows with that in mind: the script marks them.
-Writes one json and log per run, matrix.csv (medians) and matrix.json. Exit 1 when any run gave no result.
+Writes one json and log per run, matrix.csv (medians), matrix.json and census.csv (triangles by category and, from the
+engine's counter, with and without shadows and mirrors). Exit 1 when any run gave no result.
+The compare_* rows switch one thing off in the same build: -Only full,compare_nosplit,compare_nomirrors,compare_noshadows
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Exe,
@@ -33,6 +35,11 @@ $matrix = [ordered]@{
     hard_brake  = @('-ttPerfRiders', '26', '-ttPerfScenario', 'brake')
     sharp_turns = @('-ttPerfRiders', '26', '-ttPerfScenario', 'swerve')
     damaged     = @('-ttPerfRiders', '26', '-ttPerfScenario', 'damaged')
+    life        = @('-ttPerfRiders', '26', '-ttPerfLife')
+    compare_nosplit   = @('-ttPerfRiders', '26', '-ttPerfNoSplit')
+    compare_nomirrors = @('-ttPerfRiders', '26', '-ttPerfNoMirrors')
+    compare_noshadows = @('-ttPerfRiders', '26', '-ttPerfNoShadows')
+    compare_noprewarm = @('-ttPerfRiders', '26', '-ttPerfFalls', '-ttPerfNoPrewarm')
 }
 # "-Only a,b" arrives as one string when the script is started with -File
 if ($Only) { $Only = $Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
@@ -74,7 +81,8 @@ $rows = foreach ($name in $names) {
         $r = @($results["$build/$name"])
         if (-not $results.ContainsKey("$build/$name")) { continue }
         $row = [ordered]@{ scenario = $name; build = $build; runs = $r.Count }
-        foreach ($f in 'meanMs', 'p50Ms', 'p95Ms', 'p99Ms', 'maxMs', 'setPass', 'triangles', 'memoryBytes', 'passengers', 'passengerModels', 'falls', 'metresDriven', 'hardStops', 'peakDecelMps2', 'health') {
+        foreach ($f in 'meanMs', 'p50Ms', 'p95Ms', 'p99Ms', 'maxMs', 'setPass', 'batches', 'drawCalls', 'triangles', 'trianglesP50', 'trianglesP95', 'trianglesP99', 'memoryBytes', 'gfxMemoryBytes',
+                'framesOver17Ms', 'framesOver25Ms', 'framesOver33Ms', 'firstFallFrameMs', 'laterFallFrameMsMedian', 'laterFallFrameMsMax', 'passengers', 'passengerModels', 'falls', 'metresDriven', 'hardStops', 'peakDecelMps2', 'health') {
             $row[$f] = Get-Median ($r | ForEach-Object { $_.$f })
         }
         # a build without the scenario switch drove the plain cruise instead
@@ -85,6 +93,21 @@ $rows = foreach ($name in $names) {
 if ($rows) {
     $rows | Export-Csv (Join-Path $Out 'matrix.csv') -NoTypeInformation -Encoding utf8
     $rows | ConvertTo-Json | Out-File (Join-Path $Out 'matrix.json') -Encoding utf8
-    $rows | Format-Table scenario, build, runs, meanMs, p95Ms, p99Ms, maxMs, passengers, falls, metresDriven, note -AutoSize | Out-String -Width 200
+    $rows | Format-Table scenario, build, runs, meanMs, p50Ms, p95Ms, p99Ms, maxMs, trianglesP50, triangles, note -AutoSize | Out-String -Width 220
+    $census = foreach ($key in $results.Keys | Sort-Object) {
+        $build, $name = $key -split '/', 2
+        $of = @($results[$key] | Where-Object { $_.census })
+        if (-not $of.Count) { continue }
+        foreach ($total in 'all', 'noMirrors', 'noShadows', 'noShadowsNoMirrors') {
+            [pscustomobject][ordered]@{ scenario = $name; build = $build; category = "(whole view: $total)"
+                triangles = Get-Median ($of | ForEach-Object { $_.census.$total }); withoutShadows = $null; shadows = $null }
+        }
+        foreach ($category in ($of | ForEach-Object { $_.census.categories.name } | Sort-Object -Unique)) {
+            $c = @($of | ForEach-Object { $_.census.categories } | Where-Object { $_.name -eq $category })
+            [pscustomobject][ordered]@{ scenario = $name; build = $build; category = $category; triangles = Get-Median ($c.triangles)
+                withoutShadows = Get-Median ($c.withoutShadows); shadows = Get-Median ($c.shadows) }
+        }
+    }
+    if ($census) { $census | Export-Csv (Join-Path $Out 'census.csv') -NoTypeInformation -Encoding utf8 }
 }
 if ($missing) { Write-Output "$missing run(s) gave no result"; exit 1 }

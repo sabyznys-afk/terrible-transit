@@ -308,6 +308,9 @@ namespace TerribleTransit.Game
             car.Beacon = v.Kind == VehicleKind.Emergency || v.Kind == VehicleKind.Service
                 ? new[] { Box(root, new Vector3(0f, h + 0.12f, l * 0.2f), new Vector3(0.9f, 0.14f, 0.3f), Color.yellow) }
                 : new Renderer[0];
+            // lamps a few centimetres proud of a body cast no shadow anyone can see, but cost a draw in every shadow cascade
+            foreach (var lamps in new[] { car.Brake, car.Head, car.Blink })
+                foreach (var lamp in lamps) lamp.shadowCastingMode = ShadowCastingMode.Off;
             return car;
         }
 

@@ -128,6 +128,22 @@ namespace TerribleTransit.Game
             Current = Phase.Ragdoll; Elapsed = 0f; return true;
         }
 
+        /// <summary>
+        /// Knocks a copy of <paramref name="prefab"/> down far below the world and removes it in the same frame, so the first fall
+        /// of the game does not also pay for first-time code and physics set-up. Takes nothing from the body budget.
+        /// </summary>
+        public static void Prewarm(GameObject prefab, UnityEngine.SceneManagement.Scene scene)
+        {
+            if (prefab == null) return;
+            var world = new GameObject("RagdollPrewarm");
+            if (scene.IsValid() && scene.isLoaded) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(world, scene);
+            world.transform.position = new Vector3(0f, -500f, 0f);
+            var figure = Instantiate(prefab, world.transform);
+            var doll = figure.AddComponent<SkeletonRagdoll>();
+            if (doll.Knock(world.transform, Vector3.zero, Vector3.zero)) { doll.TearDown(); doll.Current = Phase.Animated; }
+            DestroyImmediate(world);
+        }
+
         static bool IsFinite(Vector3 v) => !(float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsNaN(v.z) || float.IsInfinity(v.x) || float.IsInfinity(v.y) || float.IsInfinity(v.z));
 
         void BuildBodies()

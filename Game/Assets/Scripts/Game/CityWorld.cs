@@ -24,6 +24,14 @@ namespace TerribleTransit.Game
         const float PrefetchM = 240f;
         /// <summary>Screen height below which a placed model is dropped altogether: inside the near ring, never.</summary>
         const float CullHeight = 0.005f;
+        /// <summary>
+        /// Ground grids (m) that large meshes are cut on, so cameras and shadow cascades draw only what they can see: the city's
+        /// ground and structures, the hills round it, and the shadow-casting close-up meshes of a tile. Chosen from a triangle
+        /// count of the generated city outside the engine, not tuned in the player.
+        /// </summary>
+        public const float LandCellM = 384f, HorizonCellM = 1024f, ShadowCellM = 64f;
+        /// <summary>False (-ttPerfNoSplit) draws every mesh whole, as before, to compare the two in one build.</summary>
+        public static bool SplitMeshes = true;
 
         public CityPlan Plan { get; private set; }
         public IReadOnlyList<SignSpec> Signs => _signs;
@@ -74,7 +82,9 @@ namespace TerribleTransit.Game
         Action<MeshData> _siteDone;
 
         /// <summary>The close-up meshes of one tile, before they are uploaded.</summary>
-        sealed class NearData { public MeshData Buildings, Signs, Details, Site; public List<byte> Finish; }
+        sealed class NearData { public MeshData Buildings, Signs, Details, Site; public List<byte> Finish; public List<MeshSplit.Piece> BuildingPieces, SignPieces, DetailPieces, SitePieces; }
+
+        static List<MeshSplit.Piece> Cut(MeshData data, float cell) => SplitMeshes && data.VertexCount > 0 ? MeshSplit.ByCell(data.Positions, data.Triangles, cell) : null;
 
         /// <summary>
         /// One value per building for its wall finish and tone (Toybox family 2), written for the vertices added since the
@@ -123,6 +133,7 @@ namespace TerribleTransit.Game
         public static CityWorld Build(IRouteSource route, IReadOnlyList<float> stops, GameObject[] prefabs, GameObject busStop)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
+            SplitMeshes = Array.IndexOf(Environment.GetCommandLineArgs(), "-ttPerfNoSplit") < 0;
             var plan = CityGenerator.Generate(LoadConfig(), RouteLine(route), stops, LoadCatalog());
             var root = new GameObject("Street");
             var world = root.AddComponent<CityWorld>();
@@ -153,19 +164,19 @@ namespace TerribleTransit.Game
             Industry.Ground(ground, Plan);
             CityGen.Hubs.Ground(ground, Plan);
             Arch.MonumentGround(ground, water, Plan);
-            Commit("Terrain", ground, _material, transform, false);
-            Commit("River", water, _water, transform, false);
+            Commit("Terrain", ground, _material, transform, false, cell: LandCellM);
+            Commit("River", water, _water, transform, false, cell: LandCellM);
             var surface = new MeshData();
             CityGround.Blocks(surface, Plan);
             CityGround.Roads(surface, Plan);
             CityGround.RouteRoad(surface, Plan);
-            Commit("Streets", surface, _material, transform, false);
+            Commit("Streets", surface, _material, transform, false, cell: LandCellM);
             var structures = new MeshData();
             CityGround.Bridges(structures, Plan);
             CityGround.Railway(structures, Plan);
             CityGround.Quays(structures, Plan);
             Arch.RiverBridge(structures, Plan);
-            Commit("Bridges and railway", structures, _material, transform, true);
+            Commit("Bridges and railway", structures, _material, transform, true, cell: LandCellM);
 
             foreach (var building in Plan.Buildings)
             {
@@ -367,7 +378,12 @@ namespace TerribleTransit.Game
             return tile;
         }
 
-        GameObject Commit(string name, MeshData data, Material material, Transform parent, bool shadows, List<byte> finish = null)
+        /// <summary>
+        /// Uploads a mesh. With <paramref name="cell"/> (or <paramref name="pieces"/> cut beforehand) it becomes one object per grid
+        /// cell under a parent of the given name; showing and dropping work on the parent as on a single mesh.
+        /// </summary>
+        GameObject Commit(string name, MeshData data, Material material, Transform parent, bool shadows, List<byte> finish = null,
+                          float cell = 0f, List<MeshSplit.Piece> pieces = null)
         {
             if (data.VertexCount == 0) return null;
             int n = data.VertexCount;
@@ -379,9 +395,29 @@ namespace TerribleTransit.Game
                 uv[i] = new Vector2((data.Attributes[i * 2] + 0.5f) / 32f, 0.5f);
                 family[i] = new Vector2(data.Attributes[i * 2 + 1], finish != null && i < finish.Count ? finish[i] / 256f : 0f);
             }
-            var mesh = new Mesh { name = name, indexFormat = n > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            mesh.vertices = positions; mesh.normals = normals; mesh.uv = uv; mesh.uv2 = family;
-            mesh.SetTriangles(data.Triangles, 0);
+            if (pieces == null && cell > 0f) pieces = Cut(data, cell);
+            if (pieces == null || pieces.Count < 2) return Part(name, parent, material, shadows, positions, normals, uv, family, null, data.Triangles);
+            var group = new GameObject(name);
+            group.transform.SetParent(parent, false);
+            foreach (var piece in pieces)
+                Part(name, group.transform, material, shadows, Pick(positions, piece.Vertices), Pick(normals, piece.Vertices),
+                     Pick(uv, piece.Vertices), Pick(family, piece.Vertices), null, piece.Triangles);
+            return group;
+        }
+
+        static T[] Pick<T>(T[] all, List<int> which)
+        {
+            var some = new T[which.Count];
+            for (int i = 0; i < some.Length; i++) some[i] = all[which[i]];
+            return some;
+        }
+
+        GameObject Part(string name, Transform parent, Material material, bool shadows, Vector3[] positions, Vector3[] normals,
+                        Vector2[] uv, Vector2[] family, Color[] colours, List<int> triangles)
+        {
+            var mesh = new Mesh { name = name, indexFormat = positions.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            mesh.vertices = positions; mesh.normals = normals; if (colours != null) mesh.colors = colours; mesh.uv = uv; mesh.uv2 = family;
+            mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             mesh.UploadMeshData(true);
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
@@ -418,18 +454,13 @@ namespace TerribleTransit.Game
                 colours[i] = new Color(smooth.Colours[i * 3], smooth.Colours[i * 3 + 1], smooth.Colours[i * 3 + 2], 1f);
                 family[i] = new Vector2(HorizonFamily, smooth.Green[i]);
             }
-            var mesh = new Mesh { name = "Horizon", indexFormat = n > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            mesh.vertices = positions; mesh.normals = normals; mesh.colors = colours; mesh.uv = new Vector2[n]; mesh.uv2 = family;
-            mesh.SetTriangles(smooth.Triangles, 0);
-            mesh.RecalculateBounds();
-            mesh.UploadMeshData(true);
-            var go = new GameObject("Horizon", typeof(MeshFilter), typeof(MeshRenderer));
-            go.transform.SetParent(transform, false);
-            go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            _meshes.Add(mesh);
-            var renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = _material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            var group = new GameObject("Horizon");
+            group.transform.SetParent(transform, false);
+            var pieces = SplitMeshes ? MeshSplit.ByCell(smooth.Positions, smooth.Triangles, HorizonCellM) : null;
+            if (pieces == null) Part("Horizon", group.transform, _material, false, positions, normals, new Vector2[n], family, colours, new List<int>(smooth.Triangles));
+            else foreach (var piece in pieces)
+                Part("Horizon", group.transform, _material, false, Pick(positions, piece.Vertices), Pick(normals, piece.Vertices),
+                     new Vector2[piece.Vertices.Count], Pick(family, piece.Vertices), Pick(colours, piece.Vertices), piece.Triangles);
         }
 
         /// <summary>The Toybox surface family of the smooth distant land.</summary>
@@ -437,9 +468,9 @@ namespace TerribleTransit.Game
 
         // ------------------------------------------------------------ level of detail
 
-        GameObject Upload(Tile tile, string name, MeshData data, bool shadows, List<byte> finish = null)
+        GameObject Upload(Tile tile, string name, MeshData data, bool shadows, List<byte> finish = null, List<MeshSplit.Piece> pieces = null)
         {
-            var go = Commit(name, data, _material, tile.Root.transform, shadows, finish);
+            var go = Commit(name, data, _material, tile.Root.transform, shadows, finish, pieces: pieces);
             if (go != null) go.SetActive(false);
             return go;
         }
@@ -576,17 +607,20 @@ namespace TerribleTransit.Game
             var buildings = new MeshData();
             var finish = new List<byte>();
             foreach (var b in tile.Generated) { Arch.Build(buildings, b, 0, Arch.PartyWallsOf(b, around)); Finish(finish, buildings, b); }
-            return new NearData { Buildings = buildings, Finish = finish, Signs = SignData(tile.Signs, 0), Details = DetailData(tile.Details, 0, false), Site = SiteData(tile, 0) };
+            var near = new NearData { Buildings = buildings, Finish = finish, Signs = SignData(tile.Signs, 0), Details = DetailData(tile.Details, 0, false), Site = SiteData(tile, 0) };
+            near.BuildingPieces = Cut(near.Buildings, ShadowCellM); near.SignPieces = Cut(near.Signs, ShadowCellM);
+            near.DetailPieces = Cut(near.Details, ShadowCellM); near.SitePieces = Cut(near.Site, ShadowCellM);
+            return near;
         }
 
         static bool NeedsNear(Tile tile) => !tile.NearBuilt && (tile.Generated.Count > 0 || tile.Signs.Count > 0 || tile.Details.Count > 0 || tile.HasSites);
 
         void UploadNear(Tile tile, NearData data)
         {
-            if (tile.Gen0 == null) tile.Gen0 = Upload(tile, "Buildings", data.Buildings, true, data.Finish);
-            if (tile.Sign0 == null) tile.Sign0 = Upload(tile, "Signs", data.Signs, true);
-            if (tile.Detail0 == null) tile.Detail0 = Upload(tile, "Street detail", data.Details, true);
-            if (tile.Site[0] == null) tile.Site[0] = Upload(tile, "Sites", data.Site, true);
+            if (tile.Gen0 == null) tile.Gen0 = Upload(tile, "Buildings", data.Buildings, true, data.Finish, data.BuildingPieces);
+            if (tile.Sign0 == null) tile.Sign0 = Upload(tile, "Signs", data.Signs, true, null, data.SignPieces);
+            if (tile.Detail0 == null) tile.Detail0 = Upload(tile, "Street detail", data.Details, true, null, data.DetailPieces);
+            if (tile.Site[0] == null) tile.Site[0] = Upload(tile, "Sites", data.Site, true, null, data.SitePieces);
             tile.NearBuilt = true;
         }
 
@@ -595,9 +629,12 @@ namespace TerribleTransit.Game
         void Drop(ref GameObject go)
         {
             if (go == null) return;
-            var mesh = go.GetComponent<MeshFilter>().sharedMesh;
-            _meshes.Remove(mesh);
-            Destroy(mesh);
+            foreach (var filter in go.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = filter.sharedMesh;
+                _meshes.Remove(mesh);
+                Destroy(mesh);
+            }
             Destroy(go);
             go = null;
         }

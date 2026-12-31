@@ -30,10 +30,41 @@ namespace TerribleTransit.Game
             bool show = atWheel && _left > 0f;
             if (show && (_root == null || bus != _bus)) Fit(view, bus);
             Showing = show && _root != null;
+            if (!show && _warm > 0 && _camera != null)
+            {
+                _warm--;
+                _root.gameObject.SetActive(false);          // the camera draws into its texture; nothing is shown
+                _camera.enabled = _warm > 0;
+                if (_warm > 0) Aim(layout);
+                return;
+            }
             if (_root == null) return;
             if (_root.gameObject.activeSelf != Showing) _root.gameObject.SetActive(Showing);
             if (_camera != null) _camera.enabled = Showing;
             if (!Showing) return;
+            Aim(layout);
+        }
+
+        int _warm;
+
+        /// <summary>
+        /// Makes the screen ahead of time and has its camera draw the cabin once, unseen. Its texture has no multisampling, unlike
+        /// the game view, so the first picture compiles pipeline states: better on a quiet frame than on the frame of a fall.
+        /// </summary>
+        public void Prewarm(Camera view, Transform bus, TerribleTransit.Crew.CrewLayout layout)
+        {
+            if (_root != null && bus == _bus) return;
+            Fit(view, bus);
+            _subject = new Vector3(0f, layout.floorY, 0f);
+            _root.gameObject.SetActive(false);
+            _camera.transform.localPosition = Vector3.zero;
+            Aim(layout);
+            _warm = 3;
+            _camera.enabled = true;
+        }
+
+        void Aim(TerribleTransit.Crew.CrewLayout layout)
+        {
             // from up the aisle in front of them, or behind when they lie right at the front
             float z = _subject.z + 2.1f <= layout.halfLength - 1.9f ? _subject.z + 2.1f : _subject.z - 2.1f;
             var from = new Vector3(0f, layout.floorY + 1.95f, Mathf.Clamp(z, -layout.halfLength + 0.3f, layout.halfLength - 0.3f));

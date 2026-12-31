@@ -7,7 +7,7 @@ namespace TerribleTransit.Game
     /// The two outside mirrors as the seated driver sees them (DR-0026). Each shows what is behind its head. The heads themselves
     /// sit out beyond the front corners, where the corner pillars hide them from the seat, so the pictures hang as two small screens
     /// inside the cab in the same direction, as on a bus with camera mirrors. Nothing is drawn unless somebody sits at the wheel
-    /// in first person, and then one mirror a frame, without shadows, 100 m far.
+    /// in first person, and then one mirror a frame (every other frame on the Medium quality level and below), without shadows, 100 m far.
     /// </summary>
     public sealed class DriverMirrors : MonoBehaviour
     {
@@ -15,6 +15,11 @@ namespace TerribleTransit.Game
         /// <summary>A screen's size for each metre it is from the eye, so that both look the same size from the seat.</summary>
         public const float WidthPerMetre = 0.1f, HeightPerMetre = 0.22f;
         public const int Width = 128, Height = 288;
+        /// <summary>Quality levels up to this one (Very Low, Low, Medium) redraw the mirrors at half the rate.</summary>
+        public const int HalfRateUpToQuality = 2;
+        /// <summary>The screens stay but nothing is redrawn: the performance probe measures what the mirrors cost.</summary>
+        public bool Suppressed { get; set; }
+        int _frame2;
 
         readonly Camera[] _cameras = new Camera[2];
         readonly RenderTexture[] _textures = new RenderTexture[2];
@@ -42,8 +47,9 @@ namespace TerribleTransit.Game
             Showing = show && _root != null;
             if (_root == null) return;
             _root.gameObject.SetActive(Showing);
-            _turn ^= 1;
-            for (int i = 0; i < 2; i++) _cameras[i].enabled = Showing && i == _turn && _knock[i] < 3;
+            bool rest = QualitySettings.GetQualityLevel() <= HalfRateUpToQuality && (++_frame2 & 1) == 0;
+            if (!rest) _turn ^= 1;
+            for (int i = 0; i < 2; i++) _cameras[i].enabled = Showing && !Suppressed && !rest && i == _turn && _knock[i] < 3;
         }
 
         /// <summary>A mirror that was struck: swung about its arm, cracked (level 2), or broken and dark (level 3).</summary>
