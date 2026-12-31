@@ -18,7 +18,7 @@ public class CareerSaveAndLineTests
                    "garage=1\u001f1\u001fbus.city bus.highway bus.minibus bus.party bus.regional up.tyres.1\n" +
                    "condition=1|city:0:0,0,0,0,0\n";
         var bytes = Encoding.UTF8.GetBytes(body);
-        return Encoding.UTF8.GetBytes(body + "crc32=" + Crc32.Compute(bytes, 0, bytes.Length).ToString("X8") + "\n");
+        return Encoding.UTF8.GetBytes(body + "crc32=" + TerribleTransit.Save.Crc32.Compute(bytes, 0, bytes.Length).ToString("X8") + "\n");
     }
 
     [Test] public void An_Old_Save_Loads_Unchanged_And_Starts_A_New_Career()

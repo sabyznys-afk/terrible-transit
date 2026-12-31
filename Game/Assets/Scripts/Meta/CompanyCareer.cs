@@ -269,7 +269,7 @@ namespace TerribleTransit.Meta
             return offers;
         }
 
-        static float Roll(ulong seed, int serial, string what) => DeterministicRng.FromShiftSeed(seed, "career." + serial.ToString(CultureInfo.InvariantCulture) + "." + what).NextFloat();
+        static float Roll(ulong seed, int serial, string what) => DeterministicRng.FromShiftSeed(unchecked((int)(seed ^ (seed >> 32))), "career." + serial.ToString(CultureInfo.InvariantCulture) + "." + what).NextFloat();
         static int Tens(double v) => (int)Math.Round(v / 10) * 10;
 
         OfferLock LockOf(ContractTemplate t, Garage shop, int stage, int rank)
