@@ -51,6 +51,18 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.AreEqual(KeyCode.H, b.Primary(KeyBindings.Help)); Assert.AreEqual(KeyCode.JoystickButton8, b.Secondary(KeyBindings.Throw)); Assert.AreEqual("", b.Serialize());
         }
 
+        [Test] public void Details_Has_A_Key_And_A_Pad_Direction_And_Never_Takes_A_Saved_One()
+        {
+            var b = KeyBindings.Defaults();
+            Assert.AreEqual(KeyCode.Y, b.Primary(KeyBindings.Details));
+            Assert.AreEqual(GameKeys.PadRight, b.Secondary(KeyBindings.Details));
+            // a map saved before the action existed, with its key already in use: the player's choice stays, ours gives way
+            var old = KeyBindings.Parse(KeyBindings.Help + "=" + KeyCode.Y + "," + GameKeys.PadRight);
+            Assert.AreEqual(KeyCode.Y, old.Primary(KeyBindings.Help));
+            Assert.AreEqual(KeyCode.None, old.Primary(KeyBindings.Details));
+            Assert.AreEqual(KeyCode.None, old.Secondary(KeyBindings.Details));
+        }
+
         [Test] public void Persistence_RoundTrip()
         {
             var b = KeyBindings.Defaults();

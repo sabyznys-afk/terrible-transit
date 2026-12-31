@@ -374,6 +374,9 @@ namespace TerribleTransit.Game.PlayModeTests
                 menu.Flow.ShowFromSession(Screen.InShift); yield return null;
                 yield return Play(1);
                 Check(problems, language + "/hud", _game.ShiftHud.Canvas);
+                _game.TidyHud = true; yield return Settle();          // a player's narrower cards hold the same words
+                Check(problems, language + "/player hud", _game.ShiftHud.Canvas);
+                _game.TidyHud = false; yield return Settle();
                 _game.Run.Step(new LevelInput { Dt = _game.Run.Rules.TimeLimitSec, BusHealth01 = 1f });
                 yield return Settle();
                 Check(problems, language + "/result", _game.ShiftHud.Canvas);

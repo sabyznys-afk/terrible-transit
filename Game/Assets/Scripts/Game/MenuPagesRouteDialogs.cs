@@ -72,7 +72,7 @@ namespace TerribleTransit.Game
                 var note = Words(dial, 20f, ty, iw - 40f, Short ? 48f : 56f, UiFace.Regular, Short ? UiTypeScale.Label : UiTypeScale.Body, UiPalette.Muted, TextAnchor.UpperCenter, "Note");
                 note.text = T(live ? "menu.body.live" : "menu.body.paused");
                 ty += (Short ? 48f : 56f) + 10f;
-                float well = Mathf.Min(84f, ih - ty - 12f);
+                float well = Mathf.Min(108f, ih - ty - 12f);
                 _readoutWell = At(dial, "Readout", 12f, ih - well - 12f, iw - 24f, Mathf.Max(0f, well), UiPalette.InkRaised, UiMetrics.RadiusMedium);
                 _readout = Words(_readoutWell, 12f, 4f, iw - 48f, Mathf.Max(20f, well - 8f), UiFace.Bold, UiTypeScale.Label, UiPalette.Cream, TextAnchor.MiddleCenter, "Level");
 
@@ -99,8 +99,8 @@ namespace TerribleTransit.Game
 
             public override void Refresh()
             {
-                // the clock and the limits of the running level, as the HUD words them
-                string text = Game.ShiftHud.LevelText.Trim();
+                // the clock and the limits of the running level and the passenger counts, as the HUD words them
+                string text = (Game.ShiftHud.LevelText.Trim() + "\n" + Game.ShiftHud.CrowdText).Trim();
                 bool wanted = text.Length > 0 && _readoutWell.sizeDelta.y >= 36f;
                 if (_readoutWell.gameObject.activeSelf != wanted) _readoutWell.gameObject.SetActive(wanted);
                 if (wanted) Set(_readout, text);

@@ -458,10 +458,12 @@ namespace TerribleTransit.Game
             hud.LevelLine = hud.LevelLimits = hud.LevelTime = hud.LevelSchedule = hud.LevelAlert = hud.LevelTitle = hud.LevelResult = "";
             hud.LevelLate = false;
             hud.HideSummary = false;
+            hud.LevelSecondsLeft = -1f;
             if (IsNetClient) { WriteClientLevelHud(hud); return; }
             if (Run == null) return;
             var rules = Run.Rules;
             hud.HideSummary = true;           // the end of a route is not the end of the level
+            hud.LevelSecondsLeft = Run.RemainingSec;
             var contract = ActiveContract;
             hud.LevelLine = contract != null ? string.Format(_loc.T("contract.hud.line"), Run.Leg + 1, rules.Legs.Count, Clock(Run.RemainingSec))
                 : string.Format(_loc.T("level.hud.line"), level, Run.Leg + 1, rules.Legs.Count, Clock(Run.RemainingSec));
