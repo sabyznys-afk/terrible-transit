@@ -29,15 +29,15 @@ namespace TerribleTransit.Game
         /// <summary>A level's sky and hazard as the events see them; a free drive is a clear day.</summary>
         public static ShiftContext ContextFor(LevelSpec spec)
         {
-            var c = new ShiftContext { Time = DayPart.Day, Weather = Weather.Clear, Difficulty = 0.5f };
+            var c = new ShiftContext { Time = DayPart.Day, Weather = Contracts.Weather.Clear, Difficulty = 0.5f };
             if (spec == null) return c;
             c.Difficulty = spec.HazardIntensity;
             switch (spec.Sky)
             {
                 case LevelSky.GoldenHour: c.Time = DayPart.Evening; break;
                 case LevelSky.Overcast: c.Time = DayPart.Morning; break;
-                case LevelSky.Rain: c.Weather = Weather.Rain; break;
-                case LevelSky.Fog: c.Time = DayPart.Morning; c.Weather = Weather.Fog; break;
+                case LevelSky.Rain: c.Weather = Contracts.Weather.Rain; break;
+                case LevelSky.Fog: c.Time = DayPart.Morning; c.Weather = Contracts.Weather.Fog; break;
                 case LevelSky.Night: c.Time = DayPart.Night; break;
             }
             return c;
