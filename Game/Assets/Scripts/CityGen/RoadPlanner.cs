@@ -234,7 +234,9 @@ namespace TerribleTransit.CityGen
                 var path = new Path2(Trace(new[] { inArc, outArc }, out var junctions, out _, out double tightest, connector));
                 if (tightest < Options.MinRadiusM) continue;
                 double from = Math.Max(0, junctions[0] - CornerReachM);
-                var piece = Slice(path, from, Math.Min(path.Length, junctions[0] + CornerReachM));
+                // junctions[0] is where the bend starts: the bus is not settled on the way out until well past its end
+                double bent = r * Math.Abs(Graph.TurnDegrees(inArc, outArc)) * Math.PI / 180;
+                var piece = Slice(path, from, Math.Min(path.Length, junctions[0] + bent + CornerReachM));
                 if (!OnCarriageway(piece, junctions[0] - from + 8)) continue;
                 if (Options.PathFree != null && !Options.PathFree(piece)) continue;
                 double oncoming = Oncoming(piece, inArc, outArc);

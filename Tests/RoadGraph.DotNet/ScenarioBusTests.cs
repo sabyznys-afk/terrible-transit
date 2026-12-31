@@ -78,7 +78,8 @@ public sealed class ScenarioBusTests
         var city = City.Shared;
         var bus = Depot.Of(busId); var planner = Depot.Planner(busId);
         var scenario = Scenario(scenarioId);
-        var free = RoadScenarioDrive.PathFree(city.World, bus.HalfLength + RoadScenarioDrive.LengthSlackM, bus.HalfWidth + RoadScenarioDrive.SideRoomM);
+        var free = RoadScenarioDrive.PathFree(city.World, bus.HalfLength + RoadScenarioDrive.LengthSlackM, bus.HalfWidth + RoadScenarioDrive.SideRoomM,
+            bus.Profile.RearAxleM);
         // the shortest and the longest body are driven on three seeds, the others on one
         int seeds = busId == "city" || busId == "highway" ? 3 : 1;
         for (int seed = 1; seed <= seeds; seed++)

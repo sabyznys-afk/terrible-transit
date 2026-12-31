@@ -101,6 +101,7 @@ namespace TerribleTransit.Sim
 
         // how the body lies on the line with its middle on it and its rear axle trailing, and the wheel angle that takes
         const float TrackStepM = 0.5f;
+        const float MaxTrailRad = 0.5f, SharpLookM = 6f, SharpBendRad = 0.75f;
         const float AutoCornerLookM = 8f, AutoCornerSpareDeg = 0.5f, AutoCornerMinMps = 1f;
         float[] _th, _td;                            // body heading and front wheel angle every TrackStepM
         float _trackStep = TrackStepM;
@@ -121,6 +122,10 @@ namespace TerribleTransit.Sim
                 var p = _route.Sample(chunk, t).Position;
                 double dx = p.X - rx, dz = p.Z - rz;
                 float next = dx * dx + dz * dz > 1e-6 ? (float)Math.Atan2(dx, dz) : heading;
+                // a line with a corner no bus can steer would leave the body trailing for metres: never far off the line's own way
+                var way = _route.Sample(chunk, t).Tangent;
+                float along = (float)Math.Atan2(way.X, way.Z);
+                next = BicycleModel.Wrap(along + Math.Max(-MaxTrailRad, Math.Min(MaxTrailRad, BicycleModel.Wrap(next - along))));
                 double mx = p.X - Math.Sin(next) * a, mz = p.Z - Math.Cos(next) * a;
                 float rolled = (float)Math.Sqrt((mx - rx) * (mx - rx) + (mz - rz) * (mz - rz));
                 _th[i] = next;
@@ -141,6 +146,9 @@ namespace TerribleTransit.Sim
         /// where the bus points and how far beside the line its middle is.</summary>
         float FreeAutopilotRad(float limit)
         {
+            // a line that doubles round sharper than any planned street corner has no track to hold: aim along it instead
+            float here = TangentHeading(RouteChunk, _distInChunk);
+            if (Math.Abs(BicycleModel.Wrap(TangentHeadingAhead(SharpLookM) - here)) > SharpBendRad) return AutopilotTargetRad(here, limit);
             float v = Math.Abs(_v);
             float ahead = TrackAt(_td, RouteDistanceM + 0.3f + v * 0.25f, false);
             float err = BicycleModel.Wrap(_heading - TrackAt(_th, RouteDistanceM, true));

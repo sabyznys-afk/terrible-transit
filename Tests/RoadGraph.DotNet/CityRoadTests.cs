@@ -49,8 +49,9 @@ public sealed class City
         city.RoadLine = line.Select(p => ((float)p.X, (float)p.Z)).ToList();
         city.World = FreeRoamCity.Build(city.Plan, city.RoadLine, stops: sites, details: details);
         city.Graph = RoadGraph.Build(city.Plan.Roads);
-        city.Planner = new RoadPlanner(city.Graph, new PlannerOptions { PathFree = RoadScenarioDrive.PathFree(city.World) },
-            city.Plan.Landmarks, city.Plan.Masterplan);
+        // the planner the game builds for its city bus: swept body against the carriageway and against what is solid
+        city.Planner = RoadScenarioDrive.Planner(city.Plan, city.Graph, city.World, HandlingProfiles.City,
+            RoadScenarioDrive.HalfLengthM, RoadScenarioDrive.HalfWidthM);
         return city;
     }
 }
