@@ -85,6 +85,17 @@ namespace TerribleTransit.Meta
             return paid;
         }
 
+        /// <summary>Takes a sold bus out of the garage. The starter bus stays; upgrades stay with the company.</summary>
+        public Result Remove(string id)
+        {
+            if (id == null || !_owned.Contains(id)) return Result.Fail(ErrorCode.NotFound);
+            var item = _catalogue[id];
+            if (item.Bus == null || item.Bus == StarterBus) return Result.Fail(ErrorCode.Denied, "starter");
+            _owned.Remove(id);
+            if (!OwnsBus(SelectedBus)) SelectedBus = StarterBus;
+            return Result.Ok;
+        }
+
         public Result Select(BusType bus)
         {
             if (!OwnsBus(bus)) return Result.Fail(ErrorCode.Denied, "not owned");

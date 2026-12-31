@@ -12,6 +12,10 @@
     <Compile Include="../../Game/Assets/Scripts/Economy/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Meta/**/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/Progression.cs" />
+    <!-- the old-save and line checks of the career -->
+    <Compile Include="CareerSaveAndLineTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Save/SaveFormat.cs" />
+    <Compile Include="../../Game/Assets/Scripts/CityGen/TransitLine.cs;../../Game/Assets/Scripts/CityGen/TransitLines.cs;../../Game/Assets/Scripts/CityGen/CityMath.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />
