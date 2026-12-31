@@ -1,6 +1,6 @@
 namespace TerribleTransit.Sim
 {
-    /// <summary>How damage changes the way the bus drives. The damage system writes it, the driving model reads it.
+    /// <summary>How damage changes the way the bus drives. The damage system writes it, the driving model reads it.</summary>
     public struct BusHandling
     {
         /// <summary>Share of the engine's pull left, 0 to 1.</summary>
