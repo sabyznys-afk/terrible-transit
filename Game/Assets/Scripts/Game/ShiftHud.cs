@@ -124,6 +124,8 @@ namespace TerribleTransit.Game
         /// <summary>DR-0034: the night's incident report, under everything else on the results ticket.</summary>
         public string Report = "";
         public static readonly string[] SystemKeys = { "engine", "tyres", "brakes", "door", "lights" };
+        /// <summary>One per bit of <see cref="TerribleTransit.Sim.BusFault"/>, in order.</summary>
+        public static readonly string[] BodyFaultKeys = { "steering", "brakes", "suspension", "engine", "tyres", "cooling", "electrical", "doors" };
         /// <summary>The roof operator stands where the straps are.</summary>
         public bool AtRack;
         /// <summary>What the mechanic's button says when it would pay for bodywork; null for the usual words.</summary>
@@ -631,6 +633,8 @@ namespace TerribleTransit.Game
             if (v.Complaints > 0) alerts.Add(F("game.complaints", v.Complaints));
             if (v.Unstrapped > 0) { alerts.Add(F("hud.loose", v.Unstrapped)); danger = Mathf.Max(danger, 1); }
             for (int i = 0; i < SystemKeys.Length; i++) if ((v.Broken & (1 << i)) != 0) { alerts.Add(_loc.T("game.break." + SystemKeys[i])); danger = 2; }
+            for (int i = 0; i < BodyFaultKeys.Length; i++)
+                if (((int)v.BodyFaults & (1 << i)) != 0) { alerts.Add(_loc.T("game.bodyfault." + BodyFaultKeys[i])); danger = 2; }
             if (FuelWarning.Length > 0) { alerts.Add(FuelWarning); danger = Mathf.Max(danger, FuelLow ? 2 : 1); }
             if (LevelAlert.Length > 0) { alerts.Add(LevelAlert); danger = 2; }
             if (RiderDown) { alerts.Add(_loc.T("hud.alert.rider_down")); danger = Mathf.Max(danger, 1); }
