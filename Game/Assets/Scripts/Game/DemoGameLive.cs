@@ -129,7 +129,7 @@ namespace TerribleTransit.Game
                 if (Run != null && Run.Rules.Spec.HazardIntensity <= 0f) { _directorDone = true; return; }      // a level without hazards
                 var begun = Director.BeginShift(new ShiftParams
                 {
-                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = Run != null ? Run.Rules.Spec.HazardIntensity : ChaosDial, FriendlyForce = CrewScaling.FriendlyForce(crew),
+                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = Run != null ? Run.Rules.Spec.HazardIntensity : TransitHazard(ChaosDial), FriendlyForce = CrewScaling.FriendlyForce(crew),
                     PlayerCount = CrewScaling.Players(crew), Stage = EffectiveStage + 1, PassengerCount = Shift.Aboard,
                     ShiftSeconds = _stopDistances[_stopDistances.Count - 1] / 8f
                 });

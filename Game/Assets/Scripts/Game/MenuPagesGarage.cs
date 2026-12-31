@@ -449,6 +449,7 @@ namespace TerribleTransit.Game
             readonly List<Image> _points = new List<Image>(), _cores = new List<Image>();
             readonly List<Text> _numbers = new List<Text>();
             Action _scroll;
+            TransitBoard _transit;
             Text _bullet, _name, _note, _info, _state;
             Image _disc, _stateMark;
             RectTransform _track;
@@ -538,6 +539,7 @@ namespace TerribleTransit.Game
                     var number = Words(card, 0f, _mapTop + 16f, 28f, 20f, UiFace.Bold, UiTypeScale.Caption, UiPalette.Muted, TextAnchor.UpperCenter, "StopNumber");
                     _points.Add(point); _cores.Add(core); _numbers.Add(number);
                 }
+                _transit = new TransitBoard(M, card, top + 28f, h);
             }
 
             public override void Refresh()
@@ -582,6 +584,9 @@ namespace TerribleTransit.Game
                     _numbers[k].rectTransform.anchoredPosition = new Vector2(24f + k * step - 14f, -(_mapTop + 18f));
                     _numbers[k].text = served.ToString();
                 }
+                bool fixedLine = _transit.Show(at);
+                Shown(_track, !fixedLine);
+                if (fixedLine) foreach (var number in _numbers) Shown(number, false);
             }
         }
 

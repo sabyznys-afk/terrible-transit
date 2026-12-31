@@ -458,7 +458,7 @@ namespace TerribleTransit.Game
             string refused = _game.TryTakeBus(bus);
             _shopSays = refused ?? "";
             if (refused != null) UiSound("sfx.ui.menu.denied");
-            if (refused == null) { Choose(bus, ChosenRoute); Flow.GoBack(); } else _dirty = true;
+            if (refused == null) { Choose(bus, _game.LineForBus(bus, ChosenRoute)); Flow.GoBack(); } else _dirty = true;
         }
 
         // DR-0017: the next level of one upgrade; the page stays, a refusal stays on it

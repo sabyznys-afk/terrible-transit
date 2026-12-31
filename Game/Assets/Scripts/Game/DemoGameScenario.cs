@@ -28,6 +28,8 @@ namespace TerribleTransit.Game
             public List<RoadScenarioDrive.ScenarioStop> Stops;
             public RoadPlanner Planner;
             public string GraphHash;
+            /// <summary>A fixed line's plan; null on a generated scenario.</summary>
+            public TransitPlan Transit;
         }
 
         /// <summary>The generated route being driven, or null on every other line.</summary>
@@ -60,6 +62,7 @@ namespace TerribleTransit.Game
                 var scenario = RoadScenarios.All[i];
                 lines.Add(DepotCatalog.Generated(scenario.Id, scenario.Calls.Count, ScenarioAboutM[i % ScenarioAboutM.Length]));
             }
+            AddTransitLines(lines);
         }
 
         // after a street is built
@@ -91,6 +94,8 @@ namespace TerribleTransit.Game
                 _graph = RoadGraph.Build(_basePlan.Roads);
                 _fitWorld = FreeRoamCity.Build(_basePlan, BaseRoadLine(), stops: _baseSites, details: _baseDetails);
             }
+            var fixedLine = TransitLines.ById(Lines[line].Scenario);
+            if (fixedLine != null) return _runs[(bus, line, seed)] = PlanTransit(fixedLine, bus);
             var size = SizeOf(bus);
             if (!_planners.TryGetValue(bus, out var planner))
                 _planners[bus] = planner = RoadScenarioDrive.Planner(_basePlan, _graph, _fitWorld, HandlingProfiles.For(DepotCatalog.Buses[bus].Type), size.HalfLength, size.HalfWidth);
@@ -113,6 +118,7 @@ namespace TerribleTransit.Game
         {
             RouteRefused = "";
             if (!IsScenarioLine(line)) return true;
+            if (!BusFitsLine(bus, line)) return false;
             int seed = NewRouteSeed();
             if (PlanRun(bus, line, seed) != null) { RouteSeed = seed; return true; }
             RouteRefused = NoFit(line);

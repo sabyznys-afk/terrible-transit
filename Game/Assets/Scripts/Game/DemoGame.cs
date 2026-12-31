@@ -340,7 +340,7 @@ namespace TerribleTransit.Game
             bool wasNight = Shift?.Night != null;
             Shift = NewShift(); if (wasNight || Shift.Night != null) Menu?.Reshape();      // the pause menu of a night shift has an End shift row
             Shift.VipBoarded += OnVipBoarded; Shift.VipArrived += OnVipArrived; Lurch = 0f; _speed = 0f; View = new ShiftView { AwaitingHost = Replica };
-            Events = new ShiftEvents(ShiftSeed, _stopDistances, Run != null ? Run.Rules.Spec.HazardIntensity : -1f); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
+            Events = new ShiftEvents(ShiftSeed, _stopDistances, Run != null ? Run.Rules.Spec.HazardIntensity : TransitHazard(-1f)); Events.Warned += OnEventWarned; Events.Happened += OnEventHappened;
             NewShiftSystems();
             NewRoam();
             _input = sim.AddComponent<DriverInputBehaviour>(); _input.Init(input, Me, Cockpit.Station, Bus);
@@ -599,6 +599,7 @@ namespace TerribleTransit.Game
             StepCrew(Time.fixedDeltaTime, speed);
             if (Run != null) StepLevel(Time.fixedDeltaTime);
             else if (Shift.Finished && ShiftStars == 0) BookShift();
+            TickTransit(Time.fixedDeltaTime, speed);
             TickRecovery(Time.fixedDeltaTime);      // E09: host and offline only (a client returned above)
         }
 
