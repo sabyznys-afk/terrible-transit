@@ -33,6 +33,65 @@ namespace TerribleTransit.Game
         /// <summary>The physics budget of the shell: one kinematic body carrying this many primitive colliders.</summary>
         public int ColliderCount => Shapes.Count;
         public Transform Root => _go.transform;
+        /// <summary>Speed of a body against the bus that nothing inside a cabin should reach (m/s), and how far outside the shell counts
+        /// as having left it (m).</summary>
+        public const float MaxSlipSpeed = 8f, OutsideMargin = 0.25f;
+        readonly List<SkeletonRagdoll> _occupants = new List<SkeletonRagdoll>();
+
+        /// <summary>A bus-local point of a world point, from the pose the physics has now (not the drawn, interpolated one).</summary>
+        public Vector3 ToLocal(Vector3 world) => Quaternion.Inverse(_body.rotation) * (world - _body.position);
+        public Vector3 ToWorld(Vector3 local) => _body.position + _body.rotation * local;
+
+        /// <summary>Whether a bus-local point has got out through the floor, the walls or the roof.</summary>
+        public bool Outside(Vector3 local) =>
+            Mathf.Abs(local.x) > HalfWidth + OutsideMargin || Mathf.Abs(local.z) > HalfLength + OutsideMargin
+            || local.y > BusInterior.CeilingOf(Layout) + OutsideMargin || local.y < (Layout.stepWell == null ? FloorY : 0f) - OutsideMargin - 0.1f;
+
+        /// <summary>A body that is loose in this cabin: it is carried along when the bus is put somewhere else.</summary>
+        public void Enter(SkeletonRagdoll body) { if (!_occupants.Contains(body)) _occupants.Add(body); }
+        public void Leave(SkeletonRagdoll body) => _occupants.Remove(body);
+
+        /// <summary>Call every FixedUpdate from <paramref name="step"/> after all other physics code of the step.</summary>
+        public void DrivenBy(System.Action<float> step)
+        {
+            var driver = _go.GetComponent<RagdollWorldStep>(); if (driver == null) driver = _go.AddComponent<RagdollWorldStep>();
+            driver.Step = step;
+        }
+
+        // ---- the people who are not falling: a falling body runs into them instead of through them. Only placed while somebody is down.
+        sealed class Body { public CapsuleCollider Capsule; public bool Used; }
+        readonly Dictionary<int, Body> _people = new Dictionary<int, Body>();
+        public const float PersonRadius = 0.16f;
+
+        /// <summary>Somebody at <paramref name="feet"/> (bus-local), solid from <paramref name="bottom"/> to <paramref name="top"/> above them.</summary>
+        public void Person(int key, Vector3 feet, float bottom, float top)
+        {
+            if (!_people.TryGetValue(key, out var p))
+            {
+                var g = new GameObject("person_" + key); g.transform.SetParent(_go.transform, false);
+                p = new Body { Capsule = g.AddComponent<CapsuleCollider>() };
+                p.Capsule.radius = PersonRadius; p.Capsule.sharedMaterial = ShellMaterial; p.Capsule.enabled = false;
+                _people[key] = p;
+            }
+            p.Used = true;
+            p.Capsule.height = Mathf.Max(top - bottom, 2f * PersonRadius);
+            var at = feet + Vector3.up * ((bottom + top) * 0.5f);
+            if ((p.Capsule.transform.localPosition - at).sqrMagnitude > 1e-6f) p.Capsule.transform.localPosition = at;
+            if (p.Capsule.enabled) return;
+            p.Capsule.enabled = true;          // newly there: whoever already overlaps them is not pushed out with a kick
+            foreach (var o in _occupants) if (o != null) o.IgnoreOverlap(p.Capsule);
+        }
+
+        /// <summary>Before placing everybody again.</summary>
+        public void BeginPeople() { foreach (var p in _people.Values) p.Used = false; }
+        /// <summary>Whoever was not placed since <see cref="BeginPeople"/> is gone.</summary>
+        public void EndPeople() { foreach (var p in _people.Values) if (!p.Used && p.Capsule != null) p.Capsule.enabled = false; }
+        /// <summary>A body about to be let loose ignores whoever it is already touching.</summary>
+        internal void IgnorePeopleTouching(SkeletonRagdoll body) { foreach (var p in _people.Values) if (p.Capsule != null && p.Capsule.enabled) body.IgnoreOverlap(p.Capsule); }
+        // nobody is loose any more: the people stop being solid (thrown things must not hit them where they once stood)
+        void ForgetPeople() { if (_occupants.Count > 0 || PeopleNow == 0) return; BeginPeople(); EndPeople(); }
+        /// <summary>How many people are solid now (for tests).</summary>
+        public int PeopleNow { get { int n = 0; foreach (var p in _people.Values) if (p.Capsule != null && p.Capsule.enabled) n++; return n; } }
 
         public RagdollWorld(CrewLayout layout, Transform parent)
         {
@@ -65,6 +124,7 @@ namespace TerribleTransit.Game
         public void Follow(Vector3 position, Quaternion rotation, float dt)
         {
             if (!(dt > 0f)) return;
+            ForgetPeople();
             var velocity = Vector3.zero; var spin = Vector3.zero;
             if (_have)
             {
@@ -83,6 +143,12 @@ namespace TerribleTransit.Game
 
         public void Snap(Vector3 position, Quaternion rotation)
         {
+            if (_occupants.Count > 0)
+            {
+                var from = Matrix4x4.TRS(_body.position, _body.rotation, Vector3.one); var to = Matrix4x4.TRS(position, rotation, Vector3.one);
+                var move = to * from.inverse; var turn = rotation * Quaternion.Inverse(_body.rotation);
+                foreach (var o in _occupants) if (o != null) o.Carry(move, turn);
+            }
             _have = false; Velocity = AngularVelocity = Vector3.zero; _last = position; _lastTurn = rotation;
             _go.transform.SetPositionAndRotation(position, rotation); _body.position = position; _body.rotation = rotation;
         }

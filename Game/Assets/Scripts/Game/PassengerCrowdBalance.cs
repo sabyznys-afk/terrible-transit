@@ -21,6 +21,9 @@ namespace TerribleTransit.Game
         public const float HardFallMps2 = 7.5f;
         /// <summary>A body gets up only once the floor under it pulls at it less than this (m/s2).</summary>
         public const float CalmMps2 = 2f;
+        /// <summary>A body that has come to rest stays down this long before it gets up (s): people do not spring back, and a fall
+        /// over in a second is one nobody sees.</summary>
+        public const float LieSeconds = 1.6f;
         /// <summary>How near a standing crew member has to be to a hard-fallen rider (m), and for how long (s).</summary>
         public const float HelpReach = 1.1f, HelpSeconds = 1f;
         /// <summary>Room a rider needs round them to get up: walls and furniture, another rider, a crew member (m).</summary>
@@ -47,11 +50,15 @@ namespace TerribleTransit.Game
                 var found = BusInterior.Handhold(LayoutNow, r.Root.localPosition.x, r.Root.localPosition.z, out var grip);
                 var doing = r.Figure.Acting;
                 bool handFree = doing != IdleAction.Phone && doing != IdleAction.Watch && doing != IdleAction.Read && doing != IdleAction.AdjustClothes;
+                float push = accel.magnitude;
+                bool braced = r.Balance.Braces(dt, push, r.Brace), careless = RiderBalance.Careless(r.Id);
                 if (!handFree || found == RiderSupport.None) r.Holding = false;
-                else if (accel.magnitude < RiderBalance.StumbleAt * r.Brace) r.Holding = true;      // one takes hold while it is quiet
+                else if (braced || (!careless && push < RiderBalance.StumbleAt * r.Brace)) r.Holding = true;      // one takes hold while it is quiet
+                else if (careless && push < 0.5f * RiderBalance.BraceFrom) r.Holding = false;                     // and lets go again
                 if (r.Holding) { support = found; r.Grip = grip; }
             }
             else r.Holding = false;
+            if (r.Figure.Sitting) { support = RiderSupport.Seat; r.Holding = false; }       // a wheelchair keeps its rider as a seat does
             r.Support = support;
             r.Figure.HoldGrip = r.Holding && _bus != null ? _bus.TransformPoint(r.Grip) : (Vector3?)null;
             var outcome = r.Balance.Step(dt, accel, posture, support, r.Brace, r.Delay);
@@ -91,21 +98,48 @@ namespace TerribleTransit.Game
             var slip = _bus.TransformDirection(new Vector3(r.Balance.Slip.x, 0f, r.Balance.Slip.y));
             var rate = r.Balance.Rate * Mathf.Deg2Rad;
             var spin = _bus.TransformDirection(new Vector3(rate.x, 0f, rate.y));
-            return Ragdoll(r).Knock(_world, p => Physics.PointVelocity(p) + Vector3.Cross(spin, p - feet) + slip * Mathf.Clamp(Vector3.Dot(p - feet, up) / TipHeight, 0f, 1.5f), Vector3.zero);
+            var doll = Ragdoll(r); doll.Cabin = Physics;
+            PlacePeople(r);
+            r.Balance.Still = 0f;
+            return doll.Knock(_world, p => Physics.PointVelocity(p) + Vector3.Cross(spin, p - feet) + slip * Mathf.Clamp(Vector3.Dot(p - feet, up) / TipHeight, 0f, 1.5f), Vector3.zero);
+        }
+
+        // everybody who stays where they are is in a falling body's way. Walkers are not: they would plough it along
+        void PlacePeople(Rider except)
+        {
+            var layout = LayoutNow; if (Physics == null || layout == null) return;
+            Physics.BeginPeople();
+            foreach (var o in _riders.Values)
+            {
+                if (o == except || !o.Aboard || o.Root == null || o.Walking) continue;
+                if (o.Tumble != null && o.Tumble.Current == SkeletonRagdoll.Phase.Ragdoll) continue;
+                if (o.Root.parent != _bus) continue;
+                bool sits = (o.Seat >= 0 && o.SatDown) || o.Figure.Sitting;
+                Physics.Person(o.Id, o.Root.localPosition, sits ? 0.5f : 0.1f, sits ? 1.2f : 1.5f);
+            }
+            if (_crew != null)
+                for (int i = 0; i < _crew.Count; i++)
+                {
+                    var c = _crew[i];
+                    if (c.Level == CrewLevel.Cabin && !c.Moving) Physics.Person(-1 - i, new Vector3(c.X, layout.floorY, c.Z), 0.1f, 1.6f);
+                }
+            Physics.EndPeople();
         }
 
         bool TickTumble(Rider r)
         {
             var t = r.Tumble; if (t == null || t.Current != SkeletonRagdoll.Phase.Ragdoll) return false;
+            PlacePeople(r);
             var pelvis = _bus.InverseTransformPoint(t.Pelvis.position);
             bool settled = t.Elapsed >= SkeletonRagdoll.MinSeconds && _motion.At(pelvis.x, pelvis.z).magnitude < CalmMps2 && t.Settled(Physics.PointVelocity);
+            r.Balance.Still = settled ? r.Balance.Still + _dt : 0f;
             bool ready;
             if (r.Hard)
             {
                 r.Helped = CrewBeside(pelvis) ? r.Helped + _dt : 0f;
                 ready = (settled && r.Helped >= HelpSeconds) || t.Elapsed >= SkeletonRagdoll.HardSeconds;
             }
-            else ready = settled || t.Elapsed >= SkeletonRagdoll.MaxSeconds;
+            else ready = r.Balance.Still >= LieSeconds || t.Elapsed >= SkeletonRagdoll.MaxSeconds;
             if (!ready) return true;
             var f = r.Figure; r.Hard = false;
             t.Recover(_bus, GetUpSpot(r, pelvis), _ => f.Play(PassengerPose.get_up, GetUpSeconds));
