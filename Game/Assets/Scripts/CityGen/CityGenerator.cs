@@ -862,6 +862,7 @@ namespace TerribleTransit.CityGen
 
         /// <summary>Most lamps and most plants the districts' own streets get between them.</summary>
         public const int MaxDistrictLamps = 450, MaxStreetPlants = 500;
+        const double FurnishOffset = 4;
         /// <summary>Nothing is set on the pavement this close to where another street comes in.</summary>
         const double CornerClear = 9;
 
@@ -882,7 +883,8 @@ namespace TerribleTransit.CityGen
                     var path = new Path2(road.Points);
                     var id = DistrictIdentity.At(_plan, path.At(path.Length * 0.5, out _));
                     if (id == null) continue;
-                    double offset = road.Width * 0.5 + 0.9;
+                    // 4 m out from the carriageway: nearer, the lamps and plants became obstacles on the committed bus routes.
+                    double offset = road.Width * 0.5 + FurnishOffset;
                     if (id.LampSpacing > 0)
                         for (double s = 11; s < path.Length - 8 && lamps < MaxDistrictLamps; s += id.LampSpacing)
                         {

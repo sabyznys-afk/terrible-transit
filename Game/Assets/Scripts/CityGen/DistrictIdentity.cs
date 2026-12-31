@@ -4,8 +4,10 @@ using System.Collections.Generic;
 namespace TerribleTransit.CityGen
 {
     /// <summary>
-    /// What tells one named district of the masterplan from another of the same <see cref="DistrictType"/>: how its
-    /// streets are cut, what stands on them, what lines them, how they are lit and how many people want the bus there.
+    /// What tells one named district of the masterplan from another of the same <see cref="DistrictType"/>: what stands
+    /// on its streets, what lines them, how they are lit and how many people want the bus there. Street layout (block
+    /// size, street width and angle) stays the type's on purpose, and so do building sizes in Saltmarket, the Northern
+    /// Quarter and Lindfield: each of those moved the streets or obstacles the committed bus routes are planned on.
     /// Families and floor limits stay inside the district type's, except where <see cref="Extra"/> says otherwise.
     /// </summary>
     public sealed class DistrictIdentity
@@ -59,14 +61,11 @@ namespace TerribleTransit.CityGen
             var list = new[]
             {
                 Make("Old Town", "old town: narrow lanes, warm lamps", DistrictType.Historic, 1.2, 34, 0.95, PropKind.Planter, 46),
-                Make("High Street", "shopping street and bus terminal", DistrictType.Commercial, 1.5, 30, 0.6, PropKind.Planter, 38),
+                Make("High Street", "shopping street", DistrictType.Commercial, 1.5, 30, 0.6, PropKind.Planter, 38),
                 Make("Exchange District", "offices and towers", DistrictType.Business, 1.3, 32, 0.2, PropKind.TreeSmall, 36),
-                Make("Saltmarket Terraces", "brick terraces on a tight grid", DistrictType.Residential, 1.0, 40, 0.85, PropKind.Bush, 30, r =>
+                Make("Saltmarket Terraces", "brick terraces", DistrictType.Residential, 1.0, 40, 0.85, PropKind.Bush, 30, r =>
                 {
-                    r.MaxBlockArea = 3800; r.MinBlockSide = 34; r.StreetWidth = 7.5; r.AngleJitter = 0;
-                    r.Weights = new[] { 0.1, 0.05, 0.85 }; r.MinFloors = 4; r.MaxFloors = 4;
-                    r.MinWidth = 7; r.MaxWidth = 10; r.MinDepth = 9; r.MaxDepth = 11; r.Setback = 1.6; r.MaxGap = 0.2;
-                    r.ParkShare = 0.04; r.Walls = TerraceBrick;
+                    r.Walls = TerraceBrick;
                     r.Roofs = new[] { Palette.ClayRoof, Palette.SlateRoof, Palette.DarkTimber };
                     r.RoofTypes = new[] { RoofType.Gable };
                 }),
@@ -74,18 +73,15 @@ namespace TerribleTransit.CityGen
                 {
                     r.Weights = new[] { 0.75, 0.25, 0.0 }; r.MinFloors = 5; r.ParkShare = 0.03; r.Walls = StationStone;
                 }),
-                Make("Northern Quarter", "old apartment blocks under mansard roofs", DistrictType.Residential, 1.1, 38, 0.8, PropKind.TreeRound, 26, r =>
+                Make("Northern Quarter", "pale render under mansard roofs", DistrictType.Residential, 1.1, 38, 0.8, PropKind.TreeRound, 26, r =>
                 {
-                    r.Weights = new[] { 0.65, 0.0, 0.35 }; r.MinFloors = 4; r.MaxFloors = 5; r.MaxGap = 0.3;
                     r.Walls = PaleRender; r.RoofTypes = new[] { RoofType.Mansard, RoofType.Mansard, RoofType.Hip };
                 }),
-                Make("Lindfield Estate", "panel-block estate in open green", DistrictType.Residential, 1.4, 48, 0.15, PropKind.TreeTall, 24, r =>
+                Make("Lindfield Estate", "flat-roofed estate among tall trees", DistrictType.Residential, 1.4, 48, 0.15, PropKind.TreeTall, 24, r =>
                 {
-                    r.MaxBlockArea = 9000; r.MinBlockSide = 58; r.StreetWidth = 10; r.AngleJitter = 0;
-                    r.Families = new[] { Family.PostWarSlab, Family.ModernResidential }; r.Weights = new[] { 0.72, 0.28 };
-                    r.Setback = 6; r.MinGap = 7; r.MaxGap = 16; r.ParkShare = 0.2; r.Walls = PanelWalls;
+                    r.Walls = PanelWalls;
                     r.Roofs = new[] { Palette.Charcoal, Palette.SlateRoof }; r.RoofTypes = new[] { RoofType.Flat };
-                }, Family.PostWarSlab),
+                }),
                 Make("Eastgate Estate", "newer flats set back from the road", DistrictType.Residential, 1.0, 36, 0.25, PropKind.TreeSmall, 22, r =>
                 {
                     r.Weights = new[] { 0.15, 0.85, 0.0 }; r.Setback = 4.5; r.MinGap = 3; r.MaxGap = 7; r.Walls = EstateRender;
@@ -107,7 +103,6 @@ namespace TerribleTransit.CityGen
         static DistrictIdentity Village(string district, string label) =>
             Make(district, label, DistrictType.Outskirts, 0.25, 0, 0.9, PropKind.TreeTall, 17, r =>
             {
-                r.StreetWidth = 8;
                 r.Weights = new[] { 0.0, 0.88, 0.12 };
                 r.MinFloors = 2; r.MaxFloors = 2; r.MinWidth = 8; r.MaxWidth = 11; r.MinDepth = 8; r.MaxDepth = 10;
                 r.Setback = 4; r.MinGap = 3; r.MaxGap = 10; r.ParkShare = 0.12; r.Walls = CottageWalls;

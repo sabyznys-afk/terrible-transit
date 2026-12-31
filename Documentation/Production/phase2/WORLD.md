@@ -12,6 +12,24 @@ before it produced output, so there are no test results at all.
   District streets had no lamps or planting. High Street had no terminal.
 - Farmsteads and country roads outside the map are scenery only and cannot be driven to.
 
+## Correction after integration (2026-12-31): read this first
+
+The first version (158fc05) moved the committed bus routes: x1 had no route at all, old_town and s24 took
+other streets and the coach was refused on east_side. Cause: district street layout, new ring streets, lamps
+and new zones change what is solid, and parked cars and trees share one city-wide budget, so a zone on the
+edge moves cars into the centre. What is in the map now:
+
+- Street layout (block size, street width, angle) is the district type's everywhere.
+- Building geometry differs only in Station East, Eastgate and the two villages. Saltmarket, Northern Quarter
+  and Lindfield differ in walls, roofs and planting only.
+- District lamps and plants stand 4 m out from the carriageway.
+- **The High Street terminal is not placed.** Every tried position either moved old_town or was trimmed by the
+  route until its platforms did not fit.
+- **The two farms are not placed.** `HubsFarm.cs` and `ZoneKind.Farmland` stay, unused. Placing them needs the
+  car and tree budgets to stop being city-wide, which changes every committed route once.
+
+The list below describes the first version.
+
 ## Added
 
 - `CityGen/DistrictIdentity.cs`: per district street layout, building mix, palettes, planting, lamp
