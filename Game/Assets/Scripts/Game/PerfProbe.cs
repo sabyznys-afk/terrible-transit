@@ -34,6 +34,7 @@ namespace TerribleTransit.Game
         readonly List<float> _frames = new List<float>(20000);
         ProfilerRecorder _batches, _setPass, _triangles, _memory, _gc;
         long _maxBatches, _maxSetPass, _maxTriangles, _maxMemory, _gcBytes; float _age, _startDistance; bool _setUp, _day;
+        PerfTrace _trace;
 
         sealed class Cruise : IInputService, IAxisInputSource
         {
@@ -80,6 +81,7 @@ namespace TerribleTransit.Game
             _triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
             _memory = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Total Used Memory");
             _gc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            _trace = new PerfTrace();
         }
 
         void Update()
@@ -90,6 +92,7 @@ namespace TerribleTransit.Game
             _age += _age < WarmUp ? Mathf.Min(Time.unscaledDeltaTime, 0.25f) : Time.unscaledDeltaTime;     // a loading stall is not warm-up
             if (_age < WarmUp) { _startDistance = Game.BusDistance; return; }
             _frames.Add(Time.unscaledDeltaTime * 1000f);
+            _trace.Sample(Game.BusDistance - _startDistance, Time.unscaledDeltaTime * 1000f, _triangles, _setPass);
             if (_falls && _age >= _nextFall && Game.Crowd != null)
             {
                 _nextFall = _age + 1f;
@@ -120,6 +123,7 @@ namespace TerribleTransit.Game
                 $"\"passengers\":{Game.Shift.Aboard}", $"\"passengerModels\":{Game.Crowd.Riders.Count()}", $"\"riders\":{_riders}", $"\"falls\":{Game.Crowd.Falls}", $"\"freeRoam\":{(_roam ? "true" : "false")}", $"\"metresDriven\":{N(Game.BusDistance - _startDistance)}",
                 $"\"width\":{Screen.width}", $"\"height\":{Screen.height}", $"\"dayCycle\":{(_day ? "true" : "false")}", $"\"developmentBuild\":{(Debug.isDebugBuild ? "true" : "false")}",
                 $"\"quality\":\"{QualitySettings.names[QualitySettings.GetQualityLevel()]}\"", $"\"api\":\"{SystemInfo.graphicsDeviceType}\"",
+                _trace.Finish(ReportPath),
                 $"\"gpu\":\"{SystemInfo.graphicsDeviceName}\"", $"\"cpu\":\"{SystemInfo.processorType}\"", $"\"ramMb\":{SystemInfo.systemMemorySize}", $"\"os\":\"{SystemInfo.operatingSystem}\""
             }) + "}";
             File.WriteAllText(ReportPath, json);
