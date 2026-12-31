@@ -55,6 +55,18 @@ def reshape(d, name, length, width, shift, dx=0.0, dy=0.0):
     return d
 
 
+def keep_aisle(d, base, dx):
+    """A narrower body keeps the aisle of the one it comes from: the furniture along the walls gets shallower by dx and the
+    stations stay as far from the centre line. Stations moved in with the walls leave no way past two standing colleagues."""
+    for part in d["solids"]:
+        if part["kind"] != "dashboard" and abs(part["x"]) > FRONT_SIDE and part["w"] < 0.5:
+            part["w"] = r3(part["w"] - dx)
+            part["x"] = r3(part["x"] + math.copysign(dx / 2, part["x"]))
+    at = {s["id"]: s for s in base["stations"]}
+    for s in d["stations"]:
+        s["x"] = at[s["id"]]["x"]
+
+
 def roof(d, rack_z, rack_length, hvac_z, pod_z):
     y = d["roofY"]
     d["roofSolids"] = [
@@ -117,6 +129,11 @@ def place_seats(d, count, columns, front, pitch, keep_out=None):
             if seat_fits(d, seats, x, r3(z)):
                 seats.append({"x": x, "z": r3(z)})
         z = round(z - 0.05, 3) if not any(abs(s["z"] - z) < 1e-6 for s in seats) else round(z - pitch, 3)
+    for i in range(int(2 * d["halfLength"] / 0.01) + 1):    # the rows left some out: fill single places from the back
+        for x, start in columns:
+            z = r3(-d["halfLength"] + 0.01 * i)
+            if len(seats) < count and z <= start and not keep_out and seat_fits(d, seats, x, z):
+                seats.append({"x": x, "z": z})
     if len(seats) < count:
         raise SystemExit(f"{d['name']}: only {len(seats)} of {count} seats fit")
     d["seats"] = seats
@@ -156,6 +173,7 @@ def hopper():
     d = reshape(copy.deepcopy(load("minibus")), "Narrow urban midibus 9.2 m, eight-station layout", 9.2, 2.32,
                 lambda z: 0.5 if z > 0.5 else -0.5, dx=0.065)
     hw = d["halfWidth"]
+    keep_aisle(d, load("minibus"), 0.065)
     roof(d, rack_z=-2.95, rack_length=2.4, hvac_z=0.2, pod_z=2.9)
     rails(d, 0.40, -3.45, 2.65, posts=(-2.5, 1.7))
     place_seats(d, 11, [(r3(-hw + 0.225), 9), (r3(hw - 0.225), 9)], front=2.3, pitch=0.55)
@@ -172,8 +190,8 @@ def heritage():
         door["width"] = 0.9                                     # the narrow folding doors of the period
     roof(d, rack_z=-2.6, rack_length=2.4, hvac_z=-0.25, pod_z=3.9)
     rails(d, 0.42, -4.0, 3.1, posts=(-2.8, -0.95, 1.7))
-    # bench seating: pairs on the left behind the front wheel arch
-    place_seats(d, 18, [(r3(-hw + 0.225), 9), (r3(hw - 0.225), 9), (r3(-hw + 0.665), -1.8)], front=3.0, pitch=0.52)
+    # one seat a side: a pair beside the rear stations left no way past a standing colleague
+    place_seats(d, 18, [(r3(-hw + 0.225), 9), (r3(hw - 0.225), 9)], front=3.0, pitch=0.52)
     place_standing(d, 6)
     d["axles"] = {"f": 2.7, "r": -2.8}
     return d
@@ -212,7 +230,7 @@ def articulated():
     for x in (-0.46, 0.46):
         for z in BELLOWS:
             d["poles"].append({"x": x, "z": z, "y0": 2.22, "y1": 2.69, "r": 0.023})
-    place_seats(d, 38, [(r3(-hw + 0.225), 9), (r3(hw - 0.225), 9), (r3(-hw + 0.665), -2.4)], front=6.0, pitch=0.55, keep_out=BELLOWS)
+    place_seats(d, 38, [(r3(-hw + 0.225), 9), (r3(hw - 0.225), 9), (r3(-hw + 0.675), -2.4)], front=6.0, pitch=0.55, keep_out=BELLOWS)
     place_standing(d, 18)
     d["axles"] = ARTIC_AXLES
     d["joint"] = {"hitchZ": HITCH_Z, "z0": BELLOWS[0], "z1": BELLOWS[1]}

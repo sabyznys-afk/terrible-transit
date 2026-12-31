@@ -49,8 +49,15 @@ namespace TerribleTransit.Fleet
         public float HalfLength => (LengthM - 0.28f) / 2f;
         public float HalfWidth => (WidthM - 0.19f) / 2f;
 
-        /// <summary>Radius of the reference point at full lock and walking pace: wheelbase over the tangent of the lock.</summary>
-        public double TurningRadiusM => Handling.WheelbaseM / Math.Tan(Handling.MaxSteerDeg * Math.PI / 180.0);
+        /// <summary>The pace the turning numbers are quoted at.</summary>
+        public const float WalkingPaceMps = 2f;
+
+        /// <summary>
+        /// Radius of the reference point at full lock and walking pace: wheelbase over the tangent of the lock the wheel has at
+        /// that speed. The lock already fades from a standstill (BicycleModel.SteerLimitRad), so this is a little wider than
+        /// the standing circle the route planner reads (RoadScenarioDrive.TightestRadiusM).
+        /// </summary>
+        public double TurningRadiusM => Handling.WheelbaseM / Math.Tan(BicycleModel.SteerLimitRad(WalkingPaceMps, Handling.MaxSteerDeg, Handling.HighSpeedSteerDeg, Handling.SteerFadeSpeedMps));
 
         /// <summary>Radius swept by the outer front corner at full lock.</summary>
         public double OuterTurningRadiusM
@@ -80,7 +87,7 @@ namespace TerribleTransit.Fleet
         public static readonly VehicleSpec Hopper = new VehicleSpec
         {
             Id = "hopper", LayoutName = "hopper_bus", BaseType = BusType.Minibus,
-            Handling = new HandlingProfile { Id = "hopper", Type = BusType.Minibus, MaxAccelMps2 = 2.9f, MaxBrakeMps2 = 5.6f, MaxSpeedMps = 19f, LurchK = 1.5f, SteerRateMps = 1.6f, WheelbaseM = 4.4f, MaxSteerDeg = 46f, HighSpeedSteerDeg = 8f, SteerFadeSpeedMps = 19f, SteerRateDegPerSec = 70f, MaxLatAccelMps2 = 4.4f, Transmission = Box(new[] { 3.6f, 2.1f, 1.4f, 1.0f, 0.82f }, 4.6f, 0.36f, 3000f) },
+            Handling = new HandlingProfile { Id = "hopper", Type = BusType.Minibus, MaxAccelMps2 = 2.9f, MaxBrakeMps2 = 5.6f, MaxSpeedMps = 19f, LurchK = 1.5f, SteerRateMps = 1.6f, WheelbaseM = 4.4f, MaxSteerDeg = 49f, HighSpeedSteerDeg = 8f, SteerFadeSpeedMps = 19f, SteerRateDegPerSec = 70f, MaxLatAccelMps2 = 4.4f, Transmission = Box(new[] { 3.6f, 2.1f, 1.4f, 1.0f, 0.82f }, 4.6f, 0.36f, 3000f) },
             LengthM = 9.2f, WidthM = 2.32f, HeightM = 3.1f, Seats = 11, Standing = 7, Doors = 2,
             TankLitres = 80f, FuelFactor = 0.72f, EmptyKg = 6200f,
             //                  engine tyres brakes door lights
