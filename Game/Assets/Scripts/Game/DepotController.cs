@@ -481,6 +481,7 @@ namespace TerribleTransit.Game
             if (model == null) model = prefabs[(int)(id % (ulong)prefabs.Length)];
             var body = RouteScenery.Spawn(model, root.position, root.rotation, root).GetComponent<PassengerFigure>();
             body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity; body.Dress((int)(id % 4)); body.gameObject.AddComponent<FigureRig>();
+            body.Live(TerribleTransit.Passengers.PassengerManner.For((int)(id & 0x7fffffff), null), (int)(id & 0x7fffffff), ofTheCrew: true);      // not in step with each other
             var tag = new GameObject("Name").AddComponent<TextMesh>(); tag.transform.SetParent(root, false); tag.transform.localPosition = new Vector3(0f, 2.1f, 0f);
             tag.anchor = TextAnchor.MiddleCenter; tag.alignment = TextAlignment.Center; tag.fontSize = 48; tag.characterSize = 0.05f; tag.fontStyle = FontStyle.Bold;
             uint c = ShiftHud.RoleColours[(int)(id % (ulong)ShiftHud.RoleColours.Length)];

@@ -1366,7 +1366,7 @@ namespace TerribleTransit.Game
             if (Bags.Landings > _landings) { _landings = Bags.Landings; Audio.Play(GameSound.Bump); }
             DrawCondition();
             DrawFuel(Time.deltaTime);
-            Crowd.FollowFalls = Replica;
+            Crowd.FollowFalls = Replica; Crowd.OwnManner = true;
             Crowd.Lateral = LateralAccel; Crowd.Tick(Time.deltaTime, View, BusVisual, _world.transform, WaitingSpot);
             GroundPeople();
             View.Tumbles = Crowd.Tumbles;
