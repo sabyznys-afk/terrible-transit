@@ -119,7 +119,8 @@ namespace TerribleTransit.Fleet
             TankLitres = 250f, FuelFactor = 1.55f, EmptyKg = 17500f,
             WearScale = new[] { 1.15f, 1.35f, 1.25f, 1.3f, 1.0f },
             Price = 9500, MinStage = 2, MinRank = 7,
-            Scenarios = new[] { "old_town", "north_run", "east_side" }, RouteNote = "Trunk lines with many riders.",
+            // not old_town: no route of the first 8 seeds fits its 18 m; not north_run: the rear section met something on seed 1
+            Scenarios = new[] { "east_side" }, RouteNote = "Trunk lines with many riders; too long for the old town and the north run.",
             FrontAxleZ = 6.15f, RearAxleZ = -5.75f,
             Joint = new ArticulationSpec { HitchBehindM = 1.65f, HitchToAxleM = 4.1f, MaxJointDeg = 54f },
         };
