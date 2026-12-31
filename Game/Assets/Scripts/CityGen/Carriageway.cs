@@ -291,6 +291,11 @@ namespace TerribleTransit.CityGen
             return (s1 >= -1e-9 && s2 >= -1e-9 && s3 >= -1e-9) || (s1 <= 1e-9 && s2 <= 1e-9 && s3 <= 1e-9);
         }
 
+        // the corner's triangle, reaching a little into its two streets: one that bends slightly would leave a sliver between
+        static bool InFillet(P2 p, in KerbCorner c) =>
+            InTriangle(p, c.Corner + (c.Corner - c.Centre).Normalized * 0.5,
+                c.TangentA + (c.TangentA - c.Centre).Normalized * 0.25, c.TangentB + (c.TangentB - c.Centre).Normalized * 0.25);
+
         /// <summary>Metres from a point to the carriageway, 0 on it, no more than <see cref="FarM"/>.</summary>
         public double Outside(P2 p)
         {
@@ -327,7 +332,7 @@ namespace TerribleTransit.CityGen
                 foreach (int i in corners)
                 {
                     var c = _corners[i];
-                    if (!InTriangle(p, c.Corner, c.TangentA, c.TangentB)) continue;
+                    if (!InFillet(p, c)) continue;
                     double d = c.Radius - P2.Distance(p, c.Centre);
                     if (d < best) { if (d <= 0) return 0; best = d; }
                 }
@@ -367,7 +372,7 @@ namespace TerribleTransit.CityGen
             foreach (int i in corners)
             {
                 var c = _corners[i];
-                if (InTriangle(p, c.Corner, c.TangentA, c.TangentB) && P2.Distance(p, c.Centre) >= c.Radius) return true;
+                if (InFillet(p, c) && P2.Distance(p, c.Centre) >= c.Radius) return true;
             }
             return false;
         }
@@ -401,8 +406,11 @@ namespace TerribleTransit.CityGen
             var at = street.At(along, out var way);
             var across = way.Right * side;
             double on = inner;
-            if (!Contains(at + across * (inner + 0.03))) return inner;          // nothing joins here
-            for (double d = inner + 0.03; ; d += 0.25)
+            double first = inner + 0.03;                                        // a seam of a few centimetres is not a kerb
+            while (!Contains(at + across * first))
+                if ((first += 0.09) > inner + 0.4) return inner;                // nothing joins here
+            on = first;
+            for (double d = first; ; d += 0.25)
             {
                 double next = Math.Min(d, outer);
                 if (!Contains(at + across * next))

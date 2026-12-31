@@ -165,7 +165,7 @@ namespace TerribleTransit.Game.EditModeTests
         {
             var car = Free();
             float radius = Radius(car, 1.5f), lock_ = car.Bus.SteerAngleRad, wheelbase = car.Bus.WheelbaseM;
-            float rear = wheelbase / (float)Math.Tan(lock_), pivot = BusRouteFollower.RearPivotShare * wheelbase;
+            float rear = wheelbase / (float)Math.Tan(lock_), pivot = car.Bus.RearAxleM;           // the rear axle, behind the middle
             float nose = (float)Math.Sqrt((rear + 1.275f) * (rear + 1.275f) + (pivot + 7.25f) * (pivot + 7.25f));
             TestContext.Progress.WriteLine($"MODEL turning radius at 1.5 m/s: middle {radius:0.0} m, outer front corner {nose:0.0} m");
             Assert.AreEqual(Math.Sqrt(rear * rear + pivot * pivot), radius, 0.3f, "the model's geometry: wheelbase over the tangent of the lock, about the pivot");
