@@ -30,5 +30,20 @@ namespace TerribleTransit.Stations.Tests
             Assert.AreEqual(m.PowerFactor * 0.5f, m.CombinedPowerFactor(d), 1e-6f);
             Assert.AreEqual(m.PowerFactor, m.CombinedPowerFactor(null), 1e-6f);
         }
+
+        [Test] public void A_Holed_Radiator_Heats_The_Engine_And_A_Bent_Door_Drags()
+        {
+            var sound = new MechanicLogic(); var leaking = new MechanicLogic { LeakHeatPerSec = 0.8f };
+            for (int i = 0; i < 20; i++) { sound.Update(1f, 5f, 0.5f, 0.5f); leaking.Update(1f, 5f, 0.5f, 0.5f); }
+            Assert.AreEqual(sound.Heat + 16f, leaking.Heat, 1e-2f);
+
+            var door = new DoorLogic { DamageFactor = 3f };
+            Assert.IsTrue(door.Open(0f).IsOk);
+            float half = StationTuning.Active.DoorMoveSeconds * 1.5f;
+            door.Update(half, false, 1f);
+            Assert.AreEqual(DoorState.Opening, door.State);
+            door.Update(half + 0.01f, false, 1f);
+            Assert.AreEqual(DoorState.Open, door.State);
+        }
     }
 }

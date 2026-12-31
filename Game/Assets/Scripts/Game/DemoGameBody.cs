@@ -17,7 +17,8 @@ namespace TerribleTransit.Game
         /// <summary>What has been struck on the bus on the road, zone by zone.</summary>
         public BusBodyDamage BodyDamage { get; } = new BusBodyDamage();
 
-        public const string BodyField = "bodydamage";
+        public const string BodyField = "bodydamage", GlassField = "bodyglass";
+        bool _glassUnreadable;
         const float BodySaveAfter = 3f;                 // a hit is written down this long after it, scraping or not
 
         readonly int[] _bodyHeard = new int[BusBodyDamage.ZoneCount];
@@ -48,6 +49,8 @@ namespace TerribleTransit.Game
             _impact = new BusImpact();
             _bodySaveIn = 0f;
             _bodyHeardYet = false; _bodyNetHeard = false; _netBodyJob = BusBodyDamage.NoZone;
+            BodyDamage.Glazing = BusGlazing.For(BodyPrefab != null ? BodyPrefab.name : null);
+            NewBusGlass();
             if (Replica) return;                                      // a client's copy is the host's word
             if (!_bodyStays) BodyDamage.RepairAll();
             if (_bodyFromDepot && !DemoMode) ArmBody(!_bodyStays);
@@ -81,6 +84,7 @@ namespace TerribleTransit.Game
             BodyDamage.Add(BusZone.FrontBumper, 80f); BodyDamage.Add(BusZone.FrontPanel, 65f); BodyDamage.Add(BusZone.Windscreen, 45f);
             BodyDamage.Add(BusZone.HeadlampRight, 70f); BodyDamage.Add(BusZone.MirrorRight, 45f); BodyDamage.Add(BusZone.SideRight, 45f);
             BodyDamage.Add(BusZone.WindowsRight, 35f); BodyDamage.Add(BusZone.RearBumper, 65f);
+            BodyDamage.SetPane(BusGlazing.Windscreen, 62f); BodyDamage.SetPane(BusGlazing.FirstRight + 2, 40f); BodyDamage.SetPane(BusGlazing.FirstRight + 3, 75f);
         }
 
         // ------------------------------------------------------------ the wire
@@ -115,9 +119,11 @@ namespace TerribleTransit.Game
         // LateUpdate, in a shift
         void DrawBody()
         {
+            bool news = _bodyHeardYet;                  // what is already broken at first sight is not seen breaking
             HearBody();
             BusArt.Damage.Fit(BusShape);
-            BusArt.Damage.ShowBody(BodyDamage, RoadMaterial);
+            BusArt.Damage.ShowBody(BodyDamage, RoadMaterial, news);
+            TickBusGlass(news);
         }
 
         // after the driver's mirrors have been placed: a struck mirror shows the road from where it now hangs
@@ -242,10 +248,10 @@ namespace TerribleTransit.Game
         // LoadWallet
         void LoadBodyBooks()
         {
-            string saved = Storage.Get(BodyField);
-            _bodyBooks = new BusBodyBooks(); _bodyUnreadable = false;
-            if (saved == null) return;
-            if (BusBodyBooks.TryParse(saved, out var books)) _bodyBooks = books; else _bodyUnreadable = true;
+            string saved = Storage.Get(BodyField), glass = Storage.Get(GlassField);
+            _bodyBooks = new BusBodyBooks(); _bodyUnreadable = false; _glassUnreadable = false;
+            if (saved != null) { if (BusBodyBooks.TryParse(saved, out var books)) _bodyBooks = books; else _bodyUnreadable = true; }
+            if (glass != null && !_bodyBooks.ReadGlass(glass)) _glassUnreadable = true;
         }
 
         // WalletFields: a field this build cannot read is left as it is in the file
@@ -253,6 +259,7 @@ namespace TerribleTransit.Game
         {
             if (_bodyBus != null && !Replica) _bodyBooks.Store(_bodyBus, BodyDamage);
             if (!_bodyUnreadable) fields[BodyField] = _bodyBooks.Write();
+            if (!_bodyUnreadable && !_glassUnreadable) fields[GlassField] = _bodyBooks.WriteGlass();
         }
 
         // host and offline, every physics step
@@ -268,6 +275,26 @@ namespace TerribleTransit.Game
             }
             if (_bodySaveIn > 0f && (_bodySaveIn -= dt) <= 0f && _bodyBus != null) SaveCompany();
             bus.Handling = BodyDamage.Handling(null);      // the systems' share goes in through power, brakes and steer bias
+            // and what the stations feel: a holed radiator heats the engine, a struck door drags
+            Shift.Mechanic.LeakHeatPerSec = (BodyDamage.Faults & BusFault.Cooling) != 0 ? BusBodyDamage.CoolingLeakHeatPerSec : 0f;
+            Shift.Door.DamageFactor = BodyDamage.DoorSlowFactor;
+        }
+
+        // host and offline: a traffic vehicle that hit the bus marks the zones and panes on the face it came at
+        void BodyTrafficHit(in TerribleTransit.Traffic.BusContact hit, float u, float w)
+        {
+            switch (hit.Zone)
+            {
+                case TerribleTransit.Traffic.BusZone.Front: w = 1f; break;
+                case TerribleTransit.Traffic.BusZone.Rear: w = -1f; break;
+                case TerribleTransit.Traffic.BusZone.Left: u = -1f; w = Math.Max(-0.9f, Math.Min(0.9f, w)); break;
+                default: u = 1f; w = Math.Max(-0.9f, Math.Min(0.9f, w)); break;
+            }
+            BodyDamage.CopyPoints(_bodyBefore);
+            var contacts = new[] { new TerribleTransit.Sim.BusContact(Math.Max(-1f, Math.Min(1f, u)), w, hit.ClosingSpeed) };
+            BusImpact.Apply(BodyDamage, contacts, BusBodyDamage.HitPoints(hit.ClosingSpeed), hit.ClosingSpeed);
+            if (hit.ClosingSpeed > BusImpact.ScuffMps) BodyDamage.StrainSystems(Shift.Damage, _bodyBefore);
+            _bodySaveIn = BodySaveAfter;
         }
     }
 }

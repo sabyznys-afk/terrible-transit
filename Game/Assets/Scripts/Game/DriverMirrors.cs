@@ -20,6 +20,8 @@ namespace TerribleTransit.Game
         /// <summary>The screens stay but nothing is redrawn: the performance probe measures what the mirrors cost.</summary>
         public bool Suppressed { get; set; }
         int _frame2;
+        /// <summary>The knock level of a mirror that is gone: its screen is dark.</summary>
+        public const int TornOff = 4;
 
         readonly Camera[] _cameras = new Camera[2];
         readonly RenderTexture[] _textures = new RenderTexture[2];
@@ -61,9 +63,9 @@ namespace TerribleTransit.Game
             var at = HeadAt(side, _halfWidth, _halfLength, _floorY);
             _cameras[side].transform.localPosition = pivot + turn * (at - pivot);
             _cameras[side].transform.localRotation = turn * Quaternion.Euler(4f, 180f + (side == 0 ? 8f : -8f), 0f);
-            _materials[side].color = level >= 3 ? new Color(0.18f, 0.19f, 0.22f) : Color.white;
+            _materials[side].color = level >= TornOff ? Color.black : level >= 3 ? new Color(0.18f, 0.19f, 0.22f) : Color.white;
             if (_cracks[side] != null) { DestroyImmediate(_cracks[side]); DestroyImmediate(_crackMeshes[side]); }
-            if (level < 2) return;
+            if (level < 2 || level >= TornOff) return;
             if (_crackMaterial == null) _crackMaterial = new Material(Shader.Find("Sprites/Default"));
             var crack = new GameObject("MirrorCrack" + side, typeof(MeshFilter), typeof(MeshRenderer));
             crack.transform.SetParent(_glass[side], false);

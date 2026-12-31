@@ -39,6 +39,13 @@ namespace TerribleTransit.Glass
         public float X, Y, Z, Vx, Vy, Vz;
         public bool Resting;
 
+        /// <summary>Keeps a fragment between walls about the origin (a bus's cabin, in its own frame).</summary>
+        public void KeepIn(float halfX, float halfZ)
+        {
+            if (Math.Abs(X) > halfX) { X = Math.Sign(X) * halfX; Vx = -Vx * Bounce; }
+            if (Math.Abs(Z) > halfZ) { Z = Math.Sign(Z) * halfZ; Vz = -Vz * Bounce; }
+        }
+
         public void Step(float dt, float groundY)
         {
             if (Resting) return;
@@ -50,6 +57,13 @@ namespace TerribleTransit.Glass
             Vx *= Friction; Vz *= Friction;
             if (Vy < RestSpeed && Vx * Vx + Vz * Vz < RestSpeed * RestSpeed) { Resting = true; Vx = Vy = Vz = 0f; }
         }
+    }
+
+    /// <summary>How big a fragment of this age is drawn: full, shrinking away over its last second, then gone. A lifetime of 0 has no end.</summary>
+    public static class Fade
+    {
+        public static float At(float age, float lifetime) =>
+            !(lifetime > 0f) || age <= lifetime - 1f ? 1f : age >= lifetime ? 0f : lifetime - age;
     }
 
     /// <summary>Which slot of a fixed pool the next fragment takes: a free one first, then the oldest.</summary>

@@ -8,6 +8,24 @@ namespace TerribleTransit.Glass.Tests
         static GlassMath.Rect Bus(float x, float z, float fx = 0f, float fz = 1f) => new GlassMath.Rect(x, z, fx, fz, 7.25f, 1.275f);
 
         [Test]
+        public void FragmentsAreClearedAwayAfterTheirTime()
+        {
+            Assert.AreEqual(1f, Fade.At(100f, 0f), "no lifetime: they stay");
+            Assert.AreEqual(1f, Fade.At(28f, 30f));
+            Assert.AreEqual(0.5f, Fade.At(29.5f, 30f), 1e-5f);
+            Assert.AreEqual(0f, Fade.At(31f, 30f));
+        }
+
+        [Test]
+        public void CabinFragmentsStayBetweenTheWalls()
+        {
+            var piece = new Fragment { X = 1.5f, Z = -8f, Vx = 3f, Vz = -2f };
+            piece.KeepIn(1.1f, 7f);
+            Assert.AreEqual(1.1f, piece.X); Assert.AreEqual(-7f, piece.Z);
+            Assert.Less(piece.Vx, 0f); Assert.Greater(piece.Vz, 0f);
+        }
+
+        [Test]
         public void ABusReachesAPaneOnlyWithinTheMargin()
         {
             // a pane along the street, its near face 3.0 m right of the street's middle

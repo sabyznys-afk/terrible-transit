@@ -5,8 +5,9 @@ namespace TerribleTransit.Glass
 {
     /// <summary>
     /// Breaking glass for anything: <see cref="Burst"/> throws a pane's worth of pooled fragments that fall, bounce and stay
-    /// as litter until the pool needs them again, with a synthesised smash. The fragments are moved here, not by PhysX, so
-    /// they never push a bus, a passenger or a ragdoll.
+    /// as litter until the pool needs them again (or for <see cref="Lifetime"/>), with a synthesised smash. The fragments are
+    /// moved here, not by PhysX, so they never push a bus, a passenger or a ragdoll. A local pool works in its own frame, so
+    /// that glass in a bus's cabin rides with the bus.
     /// </summary>
     public sealed class GlassShards : MonoBehaviour
     {
@@ -17,22 +18,37 @@ namespace TerribleTransit.Glass
         public float Volume { get; set; } = 1f;
         public int Bursts { get; private set; }
         public int Pieces => _ring.Used;
+        /// <summary>Seconds a fragment lasts; 0: until the pool needs it again.</summary>
+        public float Lifetime { get; set; }
+        /// <summary>A local pool's walls, half width and half length about its origin; zero: none.</summary>
+        public Vector2 Walls { get; set; }
+        /// <summary>How many fragments are on show now.</summary>
+        public int Showing { get { int n = 0; foreach (var s in _pool) if (s != null && s.Body.gameObject.activeSelf) n++; return n; } }
         /// <summary>A dark matte material for the hole a broken window leaves.</summary>
         public Material Hole { get; private set; }
 
-        sealed class Shard { public Transform Body; public Fragment Motion; public Vector3 Spin; public float Floor; }
+        sealed class Shard { public Transform Body; public Fragment Motion; public Vector3 Spin; public float Floor, Age, Size; }
 
-        readonly Ring _ring = new Ring(Capacity);
-        readonly Shard[] _pool = new Shard[Capacity];
+        Ring _ring = new Ring(Capacity);
+        Shard[] _pool = new Shard[Capacity];
+        bool _local;
+        AudioClip _crack;
         readonly Mesh[] _meshes = new Mesh[4];
         Material _glass;
         AudioSource _source;
         AudioClip _smash;
 
-        public static GlassShards Create(Transform parent)
+        /// <summary>A pool under <paramref name="parent"/>; <paramref name="local"/>: every position is in the parent's frame.</summary>
+        public static GlassShards Create(Transform parent, int capacity = Capacity, bool local = false)
         {
             var shards = new GameObject("GlassShards").AddComponent<GlassShards>();
             shards.transform.SetParent(parent, false);
+            if (capacity != Capacity)
+            {
+                shards._ring = new Ring(capacity);
+                shards._pool = new Shard[shards._ring.Size];
+            }
+            shards._local = local;
             return shards;
         }
 
@@ -46,6 +62,7 @@ namespace TerribleTransit.Glass
             var random = new System.Random(7);
             for (int i = 0; i < _meshes.Length; i++) _meshes[i] = Triangle(random);
             _smash = Smash(random);
+            _crack = Tick(random);
             _source = new GameObject("GlassSound").AddComponent<AudioSource>();
             _source.transform.SetParent(transform, false);
             _source.playOnAwake = false; _source.spatialBlend = 1f; _source.dopplerLevel = 0f;
@@ -55,11 +72,12 @@ namespace TerribleTransit.Glass
         /// <summary>
         /// A pane breaks. <paramref name="facing"/> turns +Z to the pane's normal and +Y up it, <paramref name="size"/> is
         /// width and height, <paramref name="push"/> the speed the blow gives the pieces, <paramref name="floorY"/> the
-        /// height of the ground they land on. All in world space, metres and seconds.
+        /// height of the ground they land on. All in world space (a local pool: in its own), metres and seconds.
+        /// <paramref name="share"/> throws only that much of the pane's pieces.
         /// </summary>
-        public void Burst(Vector3 centre, Quaternion facing, Vector2 size, Vector3 push, float floorY)
+        public void Burst(Vector3 centre, Quaternion facing, Vector2 size, Vector3 push, float floorY, float share = 1f)
         {
-            int count = Mathf.Clamp(Mathf.RoundToInt(size.x * size.y * 35f), 20, PerBurstMax);
+            int count = Mathf.Clamp(Mathf.RoundToInt(size.x * size.y * 35f * share), 8, PerBurstMax);
             for (int i = 0; i < count; i++)
             {
                 int slot = _ring.Take();
@@ -69,14 +87,29 @@ namespace TerribleTransit.Glass
                 shard.Floor = floorY + 0.008f + Random.value * 0.012f;          // heaps a little, and no two pieces flicker
                 shard.Motion = new Fragment { X = at.x, Y = Mathf.Max(at.y, shard.Floor), Z = at.z, Vx = v.x, Vy = v.y, Vz = v.z };
                 shard.Spin = Random.insideUnitSphere * 720f;
-                shard.Body.SetPositionAndRotation(at, facing * Quaternion.Euler(0f, 0f, Random.value * 360f));
-                shard.Body.localScale = Vector3.one * Random.Range(0.05f, 0.14f);
+                Place(shard, at, facing * Quaternion.Euler(0f, 0f, Random.value * 360f));
+                shard.Age = 0f; shard.Size = Random.Range(0.05f, 0.14f);
+                shard.Body.localScale = Vector3.one * shard.Size;
                 shard.Body.gameObject.SetActive(true);
             }
             Bursts++;
+            Play(centre, _smash, 1f);
+        }
+
+        /// <summary>A pane cracks but holds: a short dry tick.</summary>
+        public void Crack(Vector3 centre) => Play(centre, _crack, 0.7f);
+
+        void Play(Vector3 centre, AudioClip clip, float level)
+        {
             if (Volume <= 0f) return;
-            _source.transform.position = centre;
-            _source.PlayOneShot(_smash, Mathf.Clamp01(Volume));
+            _source.transform.position = _local ? transform.TransformPoint(centre) : centre;
+            _source.PlayOneShot(clip, Mathf.Clamp01(Volume * level));
+        }
+
+        void Place(Shard shard, Vector3 at, Quaternion turn)
+        {
+            if (_local) { shard.Body.localPosition = at; shard.Body.localRotation = turn; }
+            else shard.Body.SetPositionAndRotation(at, turn);
         }
 
         /// <summary>Sweeps the litter away.</summary>
@@ -93,14 +126,22 @@ namespace TerribleTransit.Glass
             for (int i = 0; i < _ring.Used; i++)
             {
                 var shard = _pool[i];
-                if (shard == null || shard.Motion.Resting) continue;
+                if (shard == null || !shard.Body.gameObject.activeSelf) continue;
+                if (Lifetime > 0f)
+                {
+                    float scale = Fade.At(shard.Age += Time.deltaTime, Lifetime);
+                    if (scale <= 0f) { shard.Body.gameObject.SetActive(false); continue; }
+                    if (scale < 1f) shard.Body.localScale = Vector3.one * (shard.Size * scale);
+                }
+                if (shard.Motion.Resting) continue;
                 shard.Motion.Step(dt, shard.Floor);
+                if (Walls.x > 0f) shard.Motion.KeepIn(Walls.x, Walls.y);
                 var at = new Vector3(shard.Motion.X, shard.Motion.Y, shard.Motion.Z);
-                if (shard.Motion.Resting)
-                    shard.Body.SetPositionAndRotation(at, Quaternion.Euler(90f, shard.Body.eulerAngles.y, 0f));     // flat on the ground
+                var turned = _local ? shard.Body.localEulerAngles : shard.Body.eulerAngles;
+                if (shard.Motion.Resting) Place(shard, at, Quaternion.Euler(90f, turned.y, 0f));     // flat on the ground
                 else
                 {
-                    shard.Body.position = at;
+                    if (_local) shard.Body.localPosition = at; else shard.Body.position = at;
                     shard.Body.Rotate(shard.Spin * dt, Space.World);
                 }
             }
@@ -149,12 +190,25 @@ namespace TerribleTransit.Glass
             return clip;
         }
 
+        // one sharp click with a thin ring after it
+        static AudioClip Tick(System.Random random)
+        {
+            var data = new float[Rate / 5];
+            for (int i = 0; i < data.Length; i++)
+                data[i] = 0.5f * ((float)random.NextDouble() * 2f - 1f) * Mathf.Exp(-160f * i / Rate)
+                    + 0.18f * Mathf.Sin(2f * Mathf.PI * 3600f * i / Rate) * Mathf.Exp(-28f * i / Rate);
+            var clip = AudioClip.Create("placeholder_glass_crack", data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
         void OnDestroy()
         {
             foreach (var mesh in _meshes) if (mesh != null) Destroy(mesh);
             if (_glass != null) Destroy(_glass);
             if (Hole != null) Destroy(Hole);
             if (_smash != null) Destroy(_smash);
+            if (_crack != null) Destroy(_crack);
         }
     }
 }

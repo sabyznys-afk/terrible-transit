@@ -131,6 +131,16 @@ namespace TerribleTransit.Sim
             var share = new float[BusBodyDamage.ZoneCount];
             foreach (var c in contacts) Weigh(c, share);
             for (int i = 0; i < share.Length; i++) Raise(body, (BusZone)i, points * share[i], busMps, BusBodyDamage.Max);
+            Strike(body, contacts, points, busMps, BusBodyDamage.Max);
+        }
+
+        // the windows under the contacts, one by one
+        static void Strike(BusBodyDamage body, IReadOnlyList<BusContact> contacts, float points, float busMps, float most)
+        {
+            var share = new float[BusGlazing.PaneCount];
+            foreach (var c in contacts) body.Glazing.Weigh(c, share);
+            for (int i = 0; i < share.Length; i++)
+                if (share[i] > 0f) body.StrikePane(i, points * share[i], busMps, most);
         }
 
         static void Raise(BusBodyDamage body, BusZone zone, float points, float busMps, float most)
@@ -147,6 +157,7 @@ namespace TerribleTransit.Sim
             foreach (var c in _contacts) Weigh(c, share);
             for (int i = 0; i < share.Length; i++)
                 Raise(body, (BusZone)i, metres * BusBodyDamage.ScrapePerMetre * Math.Min(1f, share[i]), busMps, BusBodyDamage.ScrapeCap);
+            Strike(body, _contacts, metres * BusBodyDamage.ScrapePerMetre, busMps, BusBodyDamage.ScrapeCap);
         }
 
         /// <summary>Which zones lie under one contact, and how much of the hit each takes.</summary>

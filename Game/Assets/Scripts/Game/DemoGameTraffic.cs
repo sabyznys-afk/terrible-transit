@@ -62,7 +62,22 @@ namespace TerribleTransit.Game
             Audio.Play(GameSound.Bump, AudioActionIds.EventResult(false));
             Suspension.PitchRate += 10f * severity;
             Suspension.RollRate += 6f * severity * (hit.Zone == BusZone.Left ? 1f : -1f);
-            if (BreakdownsOn) Shift.Damage.Collision(severity, hit.Zone == BusZone.Left ? -1 : 1);
+            // by zone and pane, so that where it was hit decides what stops working
+            if (BreakdownsOn) TrafficBodyHit(hit);
+        }
+
+        // where along the bus the vehicle is, as shares of the half width and half length
+        void TrafficBodyHit(in BusContact hit)
+        {
+            float u = 0f, w = 0f;
+            foreach (var v in Traffic.Sim.Vehicles)
+                if (v.Id == hit.VehicleId)
+                {
+                    var at = BusVisual.InverseTransformPoint(RouteScenery.Point(_route, v.S, v.X, 0f, out _));
+                    u = at.x / CrewWorld.Layout.halfWidth; w = at.z / CrewWorld.Layout.halfLength;
+                    break;
+                }
+            BodyTrafficHit(hit, u, w);
         }
     }
 }

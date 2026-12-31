@@ -53,6 +53,7 @@ namespace TerribleTransit.Game
         void Remember(Transform root)
         {
             _root = root;
+            RememberGlass(root);
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
                 string name = BaseName(t.name);
@@ -67,12 +68,17 @@ namespace TerribleTransit.Game
         /// <summary>How many damage meshes are on the bus now.</summary>
         public int BodyPieceCount { get { int n = 0; foreach (var list in _built) if (list != null) n += list.Count; return n; } }
 
-        /// <summary>Draws the body damage; call every frame, it builds only what has changed.</summary>
-        public void ShowBody(BusBodyDamage body, Material material)
+        /// <summary>
+        /// Draws the body damage; call every frame, it builds only what has changed. <paramref name="news"/> says that the change
+        /// has just happened, so what is torn off is seen to fall.
+        /// </summary>
+        public void ShowBody(BusBodyDamage body, Material material, bool news = false)
         {
             if (_root == null || body == null || material == null) return;
             _material = material;
-            bool changed = false;
+            // damage drawn where it was struck stands in for the all-over damage models
+            if (_located != body.Any) { _located = body.Any; Apply(_wreck.State); }
+            bool changed = GlassChanged(body);
             for (int i = 0; i < BusBodyDamage.ZoneCount; i++) changed |= body.Level((BusZone)i) != _level[i];
             if (changed)
             {
@@ -89,8 +95,10 @@ namespace TerribleTransit.Game
                     Clear(i);
                     if (level > 0) Build((BusZone)i, level);
                 }
+                ShowPanes(body);
                 Release(held);
                 Pose();
+                ShowDetached(body, news);
                 Apply(_wreck.State);
                 Dash();
             }
@@ -100,6 +108,7 @@ namespace TerribleTransit.Game
         /// <summary>Before this bus art is thrown away: the meshes made at run time are not freed with its objects.</summary>
         public void DropBody()
         {
+            DropGlass();
             for (int i = 0; i < _level.Length; i++) { Clear(i); _level[i] = 0; }
             foreach (var go in _dash) Bin(go);
             _dash.Clear(); _warningLamp = null; _dashState = 0;
@@ -138,10 +147,11 @@ namespace TerribleTransit.Game
         public int MirrorKnock(int side, out Vector3 pivot, out Quaternion turn)
         {
             float s = side == 0 ? -1f : 1f;
-            int level = _level[(int)(side == 0 ? BusZone.MirrorLeft : BusZone.MirrorRight)];
+            var zone = side == 0 ? BusZone.MirrorLeft : BusZone.MirrorRight;
+            int level = _level[(int)zone];
             pivot = new Vector3(s * (_w - 0.085f), 2.62f + _lift, _l - 0.30f);
             turn = level >= 3 ? Quaternion.Euler(55f, s * 25f, 0f) : level == 2 ? Quaternion.Euler(8f, s * 32f, 0f) : Quaternion.identity;
-            return level;
+            return DrawnDetached(zone) ? DriverMirrors.TornOff : level;
         }
 
         // a bumper the crash itself has moved is the model's own, not the all-over damage state's replacement
@@ -349,7 +359,6 @@ namespace TerribleTransit.Game
                 case BusZone.RearBumper: Bumper(Rear(-_l - 0.070f), PartOf("bumper_rear"), level, _rearSagSide, Rear(-_l - 0.015f)); break;
                 case BusZone.FrontPanel: Nose(level); break;
                 case BusZone.RearBody: Tail(level); break;
-                case BusZone.Windscreen: Screen(level); break;
                 case BusZone.HeadlampLeft: Lamp(level, -1f, true); break;
                 case BusZone.HeadlampRight: Lamp(level, 1f, true); break;
                 case BusZone.TailLampLeft: Lamp(level, -1f, false); break;
@@ -358,8 +367,6 @@ namespace TerribleTransit.Game
                 case BusZone.MirrorRight: Mirror(level, 1f); break;
                 case BusZone.SideLeft: Side(level, -1f); break;
                 case BusZone.SideRight: Side(level, 1f); break;
-                case BusZone.WindowsLeft: Windows(level, -1f); break;
-                case BusZone.WindowsRight: Windows(level, 1f); break;
                 case BusZone.DoorFront: Door(level, "door_front_leaf_", _doorFront); break;
                 case BusZone.DoorMiddle: Door(level, "door_middle_leaf_", _doorMiddle); break;
                 case BusZone.WheelFrontLeft: Arch(level, -1f, true); break;
@@ -441,26 +448,6 @@ namespace TerribleTransit.Game
             }
         }
 
-        // fine fracture lines from where it was struck: low and to the passenger side of the driver's view, the road seen through
-        void Screen(int level)
-        {
-            var glass = Front(_l - 0.050f);
-            float half = Mathf.Min(0.90f, _w - 0.37f), low = 1.13f + _lift, high = 2.41f + _lift;
-            var inside = new Rect(-half, low, half * 2f, high - low);
-            var lines = Paint(Crack);
-            float u = 0.12f, v = 1.47f + _lift;
-            if (level == 1) { Star(lines, glass, u, v, 0.07f, 7, 0.0025f, inside); return; }
-            Star(lines, glass, u, v, level >= 3 ? 0.60f : 0.32f, level >= 3 ? 13 : 9, level >= 3 ? 0.0035f : 0.0030f, inside);
-            Star(lines, glass, u, v, level >= 3 ? 0.14f : 0.08f, level >= 3 ? 11 : 7, 0.0022f, inside);      // crazed round the point
-            if (level < 3) return;
-            Star(lines, glass, 0.62f, 1.34f + _lift, 0.22f, 8, 0.0025f, inside);
-            // two cracks that have run on to the frame
-            Line(lines, glass, u, v, 0.48f, 1.86f + _lift, 0.0040f, 0.0030f, 0f);
-            Line(lines, glass, 0.48f, 1.86f + _lift, half, 2.05f + _lift, 0.0030f, 0.0015f, 0f);
-            Line(lines, glass, u, v, -0.30f, 1.32f + _lift, 0.0040f, 0.0030f, 0f);
-            Line(lines, glass, -0.30f, 1.32f + _lift, -half, 1.24f + _lift, 0.0030f, 0.0015f, 0f);
-        }
-
         void Lamp(int level, float s, bool head)
         {
             float x = head ? s * (_w - 0.495f) : s * (_w - 0.34f), y = head ? 0.83f : 1.05f, ru = head ? 0.27f : 0.10f, rv = head ? 0.13f : 0.30f;
@@ -522,26 +509,11 @@ namespace TerribleTransit.Game
             bare.Quad(wall.At(at - 0.75f, y + 0.24f, 0.015f), wall.At(at - 0.62f, y + 0.32f, 0.015f), wall.At(at + 0.55f, y - 0.20f, 0.20f), wall.At(at + 0.48f, y - 0.30f, 0.20f));
         }
 
-        void Windows(int level, float s)
-        {
-            var glass = Flank(s, _w - 0.034f);
-            float low = 1.28f + _lift, high = 2.32f + _lift, y = 1.75f + _lift;
-            float[] spots = { 0.40f, -0.15f, -0.62f, 0.63f, -0.39f };
-            int count = level >= 3 ? 5 : level == 2 ? 3 : 1;
-            var lines = Paint(Crack);
-            for (int i = 0; i < count; i++)
-            {
-                float z = spots[i] * _l, v = y + Roll(-0.15f, 0.2f), radius = level >= 3 ? 0.55f : level == 2 ? 0.40f : 0.13f;
-                var pane = new Rect(z - 0.6f, low, 1.2f, high - low);
-                Star(lines, glass, z, v, radius, level >= 2 ? 10 : 6, level >= 3 ? 0.005f : 0.004f, pane);
-                if (level >= 3 && i % 2 == 0) Star(lines, glass, z, v, 0.13f, 9, 0.003f, pane);
-            }
-        }
-
+        // the leaf's metal; its glass is the door's own pane (BusDamageViewGlass)
         void Door(int level, string leaf, float z)
         {
             var wall = Flank(1f, _w + 0.012f);
-            float y = 0.80f + _lift, high = 1.65f + _lift;
+            float y = 0.80f + _lift;
             foreach (var (name, side) in new[] { (leaf + "a", 0.5f), (leaf + "b", -0.5f) })
             {
                 var on = PartOf(name);
@@ -549,9 +521,6 @@ namespace TerribleTransit.Game
                 Scratches(wall, u, y, _doorHalf * 0.8f, 3, on);
                 if (level < 2) continue;
                 Dent(wall, u, y - 0.08f, _doorHalf * 0.36f, 0.22f, on);
-                var pane = new Rect(u - _doorHalf * 0.4f, high - 0.55f, _doorHalf * 0.8f, 1.0f);
-                Star(Paint(Crack, on), wall, u, high, 0.34f, 9, 0.004f, pane);
-                if (level >= 3) Star(Paint(Crack, on), wall, u, high, 0.11f, 9, 0.003f, pane);
             }
         }
 
@@ -605,7 +574,7 @@ namespace TerribleTransit.Game
             _sheets.Clear();
         }
 
-        GameObject MakeMesh(string name, Sheet sheet, Color colour, Material material)
+        GameObject MakeMesh(string name, Sheet sheet, Color colour, Material material, bool tinted = true)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(_root, false);
@@ -618,7 +587,7 @@ namespace TerribleTransit.Game
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.GetComponent<MeshRenderer>();
             r.sharedMaterial = material; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            if (fracture) return go;
+            if (fracture || !tinted) return go;
             _block ??= new MaterialPropertyBlock();
             _block.Clear(); _block.SetColor("_BaseColor", colour); _block.SetColor("_Color", colour);
             r.SetPropertyBlock(_block);

@@ -21,7 +21,7 @@ namespace TerribleTransit.Game
         readonly Dictionary<string, List<GameObject>> _originals = new Dictionary<string, List<GameObject>>();
         readonly HashSet<string> _replaced = new HashSet<string>();      // the parts a replacement exists for
         readonly BusWreck _wreck = new BusWreck();
-        bool _applied;
+        bool _applied, _located;
 
         /// <summary>The state being shown.</summary>
         public BusWreckState State => _wreck.State;
@@ -106,10 +106,10 @@ namespace TerribleTransit.Game
         {
             _applied = true;
             // a bumper the crash has moved stays the model's own: no replacement over it
-            foreach (var p in _pieces) if (p.Object != null) p.Object.SetActive((int)state >= p.Needs && !(p.Hides != null && BodyOwns(p.Hides)));
+            foreach (var p in _pieces) if (p.Object != null) p.Object.SetActive(!_located && (int)state >= p.Needs && !(p.Hides != null && BodyOwns(p.Hides)));
             foreach (var kv in _originals)
                 foreach (var go in kv.Value)
-                    if (go != null) go.SetActive(BodyOwns(kv.Key) || !(_replaced.Contains(kv.Key) && Hides(kv.Key, state)));
+                    if (go != null) go.SetActive(_located || BodyOwns(kv.Key) || !(_replaced.Contains(kv.Key) && Hides(kv.Key, state)));
         }
     }
 }
