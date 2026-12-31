@@ -136,6 +136,10 @@ def place_seats(d, count, columns, front, pitch, keep_out=None):
                 seats.append({"x": x, "z": z})
     if len(seats) < count:
         raise SystemExit(f"{d['name']}: only {len(seats)} of {count} seats fit")
+    for s in seats:                         # exactly at a doorway's edge reads as inside it in single precision
+        for door in d["doors"]:
+            if s["x"] > 0 and abs(abs(s["z"] - door["z"]) - (door["width"] + d["seatLength"]) / 2) < 1e-6:
+                s["z"] = r3(s["z"] + (0.001 if s["z"] > door["z"] else -0.001))
     d["seats"] = seats
 
 
