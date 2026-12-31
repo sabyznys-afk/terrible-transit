@@ -1,7 +1,7 @@
 # Fleet expansion (EX-V)
 
 Branch `agent/expansion/EX-fleet`, based on 473fd13. All numbers are assumed game values, not measurements.
-Highest evidence rung: **implemented**. Nothing was compiled or tested.
+Highest evidence rung: **implemented**. See Test results for what was run.
 
 ## What existed
 - Five buses with their own layout, handling profile, art, price and unlock: minibus 8.2 m, city 14.5 m,
@@ -33,7 +33,27 @@ Files:
 Greybox only: layout data, no models, no Blender work, no prefabs.
 
 ## Test results
-<<RESULTS>>
+Last completed `dotnet test Tests/Fleet.DotNet/Fleet.Tests.csproj` run: **41 passed, 11 failed**, BEFORE the fixes below.
+**The fixes have not been compiled or tested**: the shared gate lock was held by other runs until this work had to stop.
+
+| Failure (that run) | Cause | Fix (unverified) |
+|---|---|---|
+| Driven circle, 3 buses, and rear cut-in: radius measured 0.00 m | The tests left `AutoSteer` on, so the wheel was ignored and the bus drove straight | `AutoSteer = false` in those two tests |
+| (follows from the above) | `TurningRadiusM` used the standing lock; at 2 m/s the lock has already faded (hopper 46 to 42 deg: 4.89 m, not 4.25 m) | Radius computed with the lock at 2 m/s; hopper `MaxSteerDeg` 46 to 49 so it stays the tightest (4.45 m, minibus standing 4.96 m) |
+| Stations not reachable, hopper | Stations moved inwards with the narrower walls | Furniture 6.5 cm shallower, stations as far out as on the minibus |
+| Stations not reachable, heritage | Third seat column beside the rear stations | Column removed; still 18 seats |
+| Seats 11 and 12 overlap (heritage) | Paired seats exactly touching, in single precision | Column removed in heritage; 1 cm gap in articulated |
+| Articulated: old_town, no route for seed 1 (8 seeds tried) | 18 m body does not fit | `Scenarios` is east_side only |
+| Articulated: north_run seed 1, rear section touching 60 steps, first at 4575 m | The rear section cuts in; the planner checks one rigid box, not the joint | `Scenarios` is east_side only |
+
+Also run: `python Tools/Layout/make_fleet_layouts.py` (places all seats and standing places), and a throwaway Python model of
+the station-reachability check, which finds no unreachable station in the three new layouts. It is a model, not the test.
+The test run should now have 50 cases (the two articulated lines are no longer generated). `unity_typecheck.py`, Unity and
+a play test: not run.
+
+```
+bash D:/TerribleTransitCo/phase2/gate.sh dotnet test Tests/Fleet.DotNet/Fleet.Tests.csproj -m:2 -nr:false -p:UseSharedCompilation=false
+```
 
 ## What is still needed to make a new bus selectable and drivable (not done)
 Nothing below exists yet; the three buses are data only. Read from the code, not tried in Unity.
