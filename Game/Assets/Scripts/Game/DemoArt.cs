@@ -75,23 +75,89 @@ namespace TerribleTransit.Game
         }
 
         readonly List<Renderer> _floorBags = new List<Renderer>();
-        /// <summary>One case per bag lying in, carried through or flying across the cabin (placeholder boxes, not final art).</summary>
+        /// <summary>One suitcase per bag lying in, carried through or flying across the cabin.</summary>
         public void SetFloorBags(IReadOnlyList<LooseBags.Bag> bags, float floorY, Material material, float time)
         {
-            while (_floorBags.Count < bags.Count)
-            {
-                var r = Box(Root, Vector3.zero, new Vector3(0.5f, 0.3f, 0.36f), material); r.name = "floor_bag";
-                var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", Case); r.SetPropertyBlock(block);
-                Box(r.transform, Vector3.zero, new Vector3(1.04f, 1.06f, 0.18f), material).SetPropertyBlock(StrapBlock());
-                _floorBags.Add(r);
-            }
+            while (_floorBags.Count < bags.Count) _floorBags.Add(Suitcase(Root, material));
             for (int i = 0; i < _floorBags.Count; i++)
             {
                 bool on = i < bags.Count; _floorBags[i].gameObject.SetActive(on); if (!on) continue;
                 var b = bags[i];
+                // the colour goes with the bag's own number, so it is the same on every screen
+                if (_bagColour.Count <= i) _bagColour.Add(-1);
+                int colour = Mathf.Abs(b.Id) % Luggage.Length;
+                if (_bagColour[i] != colour) { _bagColour[i] = colour; Paint(_floorBags[i], Luggage[colour]); }
                 _floorBags[i].transform.localPosition = new Vector3(b.X, floorY + b.Y, b.Z);
                 _floorBags[i].transform.localRotation = Quaternion.Euler(b.Airborne ? time * 540f : 0f, 20f * i, b.Airborne ? time * 300f : 0f);
             }
+        }
+
+        static readonly Color[] Luggage = { new Color32(0x05, 0x75, 0x7F, 255), new Color32(0x8E, 0x2F, 0x3C, 255), new Color32(0x2D, 0x3E, 0x66, 255),
+                                            new Color32(0xB9, 0x6A, 0x22, 255), new Color32(0x5E, 0x6B, 0x3A, 255) };
+        static readonly Color Trim = new Color32(0x24, 0x26, 0x2B, 255);
+        readonly List<int> _bagColour = new List<int>();
+        static Mesh _caseMesh, _strapMesh, _gripMesh;
+
+        // 0.50 x 0.30 x 0.36 m about its centre, the size the walking rules assume, with a handle on top
+        static Renderer Suitcase(Transform parent, Material material)
+        {
+            if (_caseMesh == null) _caseMesh = Bevelled(new Vector3(0.50f, 0.30f, 0.36f), 0.055f);
+            if (_strapMesh == null) _strapMesh = Bevelled(new Vector3(0.045f, 0.312f, 0.372f), 0.012f);
+            if (_gripMesh == null) _gripMesh = Bevelled(new Vector3(1f, 1f, 1f), 0.18f);
+            var body = Piece(parent, "floor_bag", _caseMesh, material, Vector3.zero, Vector3.one);
+            Piece(body.transform, "strap", _strapMesh, material, new Vector3(-0.13f, 0f, 0f), Vector3.one);
+            Piece(body.transform, "strap", _strapMesh, material, new Vector3(0.13f, 0f, 0f), Vector3.one);
+            Piece(body.transform, "handle", _gripMesh, material, new Vector3(0f, 0.192f, 0f), new Vector3(0.19f, 0.028f, 0.042f));
+            Piece(body.transform, "handle", _gripMesh, material, new Vector3(-0.078f, 0.165f, 0f), new Vector3(0.028f, 0.040f, 0.036f));
+            Piece(body.transform, "handle", _gripMesh, material, new Vector3(0.078f, 0.165f, 0f), new Vector3(0.028f, 0.040f, 0.036f));
+            var block = new MaterialPropertyBlock();
+            foreach (var r in body.GetComponentsInChildren<Renderer>())
+                if (r.name != "floor_bag") { block.SetColor("_BaseColor", r.name == "strap" ? Strap : Trim); r.SetPropertyBlock(block); }
+            return body;
+        }
+
+        static void Paint(Renderer r, Color colour) { var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", colour); r.SetPropertyBlock(block); }
+
+        static Renderer Piece(Transform parent, string name, Mesh mesh, Material material, Vector3 position, Vector3 scale)
+        {
+            var g = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            g.transform.SetParent(parent, false); g.transform.localPosition = position; g.transform.localScale = scale;
+            g.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var r = g.GetComponent<MeshRenderer>(); if (material != null) r.sharedMaterial = material;
+            return r;
+        }
+
+        // a box with its edges and corners cut flat
+        static Mesh Bevelled(Vector3 size, float bevel)
+        {
+            Vector3 h = size * 0.5f;
+            var points = new List<Vector3>(); var order = new List<int>();
+            // the three points of a corner: one on each of the faces that meet there (axis 0 x, 1 y, 2 z)
+            Vector3 At(int sx, int sy, int sz, int axis) => new Vector3(sx * (axis == 0 ? h.x : h.x - bevel), sy * (axis == 1 ? h.y : h.y - bevel), sz * (axis == 2 ? h.z : h.z - bevel));
+            void Face(params Vector3[] p)
+            {
+                Vector3 centre = Vector3.zero; foreach (var v in p) centre += v;
+                if (Vector3.Dot(Vector3.Cross(p[1] - p[0], p[2] - p[0]), centre) < 0f) System.Array.Reverse(p);       // convex and centred: outward is away from the middle
+                int first = points.Count; points.AddRange(p);
+                for (int i = 2; i < p.Length; i++) { order.Add(first); order.Add(first + i - 1); order.Add(first + i); }
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Face(At(s, -1, -1, 0), At(s, 1, -1, 0), At(s, 1, 1, 0), At(s, -1, 1, 0));
+                Face(At(-1, s, -1, 1), At(1, s, -1, 1), At(1, s, 1, 1), At(-1, s, 1, 1));
+                Face(At(-1, -1, s, 2), At(1, -1, s, 2), At(1, 1, s, 2), At(-1, 1, s, 2));
+            }
+            for (int a = -1; a <= 1; a += 2)
+                for (int b = -1; b <= 1; b += 2)
+                {
+                    Face(At(a, b, -1, 0), At(a, b, 1, 0), At(a, b, 1, 1), At(a, b, -1, 1));
+                    Face(At(a, -1, b, 0), At(a, 1, b, 0), At(a, 1, b, 2), At(a, -1, b, 2));
+                    Face(At(-1, a, b, 1), At(1, a, b, 1), At(1, a, b, 2), At(-1, a, b, 2));
+                    for (int c = -1; c <= 1; c += 2) Face(At(a, b, c, 0), At(a, b, c, 1), At(a, b, c, 2));
+                }
+            var mesh = new Mesh { name = "bevelled_box", vertices = points.ToArray(), triangles = order.ToArray() };
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            return mesh;
         }
         Renderer _bay;
         /// <summary>The luggage bay painted on the floor (a greybox plate, not art).</summary>
@@ -115,6 +181,10 @@ namespace TerribleTransit.Game
         /// <summary>0 closed, 1 fully open.</summary>
         public float Open => _open;
 
+        // the project's own bus models call the wheel after the station that holds it; the older proof model calls it what it is
+        static bool IsSteeringWheel(string name) => name == "control_Driver" || name.StartsWith("control_Driver_LOD")
+                                                    || name == "steering_wheel" || name.StartsWith("steering_wheel_LOD");
+
         public DemoBusArt(GameObject prefab, Transform parent)
         {
             Root = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, parent).transform; Root.name = "BusVisual";
@@ -129,7 +199,7 @@ namespace TerribleTransit.Game
                     if (t.name.StartsWith("wheel_f")) _steered.Add(wheel);          // fl and fr steer
                 }
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
-                if (t.name == "steering_wheel" || t.name.StartsWith("steering_wheel_LOD"))
+                if (IsSteeringWheel(t.name))
                     _steeringWheel.Add(new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation });
             foreach (var r in Root.GetComponentsInChildren<Renderer>(true))
             {
