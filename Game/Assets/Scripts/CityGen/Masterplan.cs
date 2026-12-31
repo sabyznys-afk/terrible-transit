@@ -34,7 +34,7 @@ namespace TerribleTransit.CityGen
     /// </summary>
     public sealed class Masterplan
     {
-        public const string Version = "A-3";
+        public const string Version = "A-4";
 
         public double MinX = -700, MaxX = 1000, MinZ = -350, MaxZ = 2100;
         /// <summary>The rail line runs east-west on an embankment; nothing is built inside this band.</summary>
@@ -170,6 +170,11 @@ namespace TerribleTransit.CityGen
             R("Kancelářský park", ZoneKind.BusinessPark, 396, 206, 684, 420);
             R("Autobusové nádraží", ZoneKind.BusStation, -86, 184, -14, 262);
             R("Vozovna", ZoneKind.BusDepot, -178, -80, -22, 106);
+            // The countryside quarter beyond the West Ring: two farms, with the villages on the blocks between.
+            R("Farma Na Louce", ZoneKind.Farmland, -690, 186, -434, 372);
+            R("Farma Pod Lesem", ZoneKind.Farmland, -690, 896, -434, 1032);
+            // The terminal of the commercial district, beside the route below the Exchange.
+            R("Terminál High Street", ZoneKind.BusStation, 6, 830, 82, 912);
 
             // Woods and green belts inside the city: they separate districts and ravel the straight edges.
             Z("Městský les Na Hůrce", ZoneKind.Woodland, new P2(-404, 1976), new P2(-150, 1906), new P2(250, 1912), new P2(420, 1984), new P2(420, 2096), new P2(-404, 2096));

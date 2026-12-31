@@ -95,6 +95,7 @@ namespace TerribleTransit.CityGen
                     m.Box(0f, 0f, 0f, 0.18f, h, 0.18f, Palette.Charcoal, Surface.Metal);
                     m.Box(0f, h, 0f, 0.7f, 0.25f, 0.7f, Palette.WarmGlow, Surface.Lamp);
                     break;
+                default: BuildRural(m, item, lod, ref random); break;
             }
             m.ResetFrame();
         }
