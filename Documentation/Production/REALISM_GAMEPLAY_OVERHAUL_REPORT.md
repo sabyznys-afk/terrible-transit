@@ -18,6 +18,7 @@ the built game by the smoke run's pictures), **played** (a person played it). No
 | Road graph routes and navigator | three planned routes, turn guide, client map, route hash check between host and client | tested | DR-0029 |
 | Night incidents | response chain (calm, dispatch, police, stop, wait), alone and in a crew, D-pad answers, survives losing the host | tested | DR-0034 |
 | Depot | supplies and battery gate departure; fuel and checks happen at the bus | tested, seen | DR-0025, DR-0033 |
+| Look and characters | city bus drawn by `TT_CityBus14R2`, real steering wheel in view, suitcases, crew told apart by silhouette, soft shadows in overcast, quieter driving HUD | tested; part seen in game-camera pictures | [VISUAL_QUALITY_REPORT.md](VISUAL_QUALITY_REPORT.md), [CHARACTER_VISUAL_OVERHAUL_REPORT.md](../Characters/CHARACTER_VISUAL_OVERHAUL_REPORT.md) |
 
 Network protocol `WireFormat` 12 and checkpoint format 6: builds from before this branch cannot join or resume.
 
@@ -34,46 +35,47 @@ Network protocol `WireFormat` 12 and checkpoint format 6: builds from before thi
 
 ## Test results
 
-Run on the owner's PC on 2026-12-30 and 31, Unity 6000.4.0f1. The last commit that changes code or tests is
-`b85a410`; later commits change documents only.
+Run on the owner's PC on 2026-12-31, Unity 6000.4.0f1, at `98668e0`, the last commit that changes code or tests;
+later commits change documents and report pictures only.
 
-| Suite | Commit run on | Total | Passed | Failed | Skipped | Time |
-|---|---|---|---|---|---|---|
-| Unity EditMode | `f5ce485` (`b85a410` changes one PlayMode test file) | 2957 | 2953 | 0 | 4 | 263 s |
-| Unity PlayMode, whole suite | `b85a410` | 498 | 494 | 0 | 4 | 5399 s |
-| `Tools/Validation/run_all.py --tier full` | `b85a410` plus the report changes | 76 checks, with 1901 .NET tests (66 of them RoadGraph) | 76 checks, 1901 tests | 0 | 0 | 898 s |
+| Suite | Total | Passed | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| Unity EditMode, whole suite | 2959 | 2955 | 0 | 4 | 263 s |
+| Unity PlayMode, whole suite | 506 | 496 | **1** | 9 | 5486 s |
+| Unity PlayMode, `DemoGatesPlayModeTests` alone, afterwards | 4 | 4 | 0 | 0 | 85 s |
 
-The eight skips:
+Commands: `Tools/Build/run_unity.ps1 -Mode editmode`, `-Mode playmode`, and `-Mode playmode -TestFilter
+'TerribleTransit.Game.PlayModeTests.DemoGatesPlayModeTests'`.
+
+**The one failure is intermittent and its cause is not established.** `The_Smoke_Run_Also_Passes_On_The_Demo_Edition`
+ended with "reverse: the bus could not back out". The bus had driven into a building; the run then held the brake until
+the odometer counted 3 m and required the bus to be more than 1 m from where it began. It was 0.45 m away and still
+moving at 8 km/h. It is assumed, not shown, that part of the counted distance was motion along the wall. The commits
+since the last clean whole run do not change the bus's movement or the smoke run. The assertion was not changed.
+
+The thirteen skips:
 
 - `CrewMovementTests.The_Step_Allocates_Nothing`: the allocation counter does not count on this runtime.
 - `ScenarioSuite.MP14_2p`, `MP14_4p`, `MP14_8p`: marked "needs Unity" in this suite.
+- `LightingPicturesPlayModeTests` (5 tests): they take pictures and run only when named.
 - `UiCostPlayModeTests.Interface_Cost`: runs only when `TT_UI_COST` is set.
 - `UiGalleryPlayModeTests` (`Depot_Screens`, `Menu_Pages`, `Shift_Screens`): run only when `TT_UI_GALLERY` is set.
 
-Earlier whole PlayMode runs failed, and each failure was looked into:
+A whole PlayMode run rewrites pictures under `docs/img/` and files under `Reports/`. Those were set aside, not committed.
+
+Earlier whole PlayMode runs also failed, and each failure was looked into:
 
 - At `ad2b51e`, 490 of 497 passed and 3 failed: two platform physics tests and one menu picture test. The physics
   tests were hitting the left-behind bus world described above.
 - At `f5ce485`, 493 of 498 passed and 1 failed: the menu picture test. The two pictures it saved showed the second
   one drawn before the canvas had moved in front of the test camera, a fault in the test's own helper. The helper now
-  draws twice and checks where the canvas stands. One whole run has passed since; the test had failed only some of the
-  time, so one pass is limited evidence.
+  draws twice and checks where the canvas stands.
 
 ## Build
 
-The build is made from the last commit of the branch with `Tools/Build/owner_playtest.ps1`. It is in the development
-worktree at `C:\tt-overhaul\Game\Build\OwnerPlaytest\<first 8 characters of the commit>\`, with a zip beside it.
-`VERSION.txt` in that folder names the commit and says whether the sources were clean. Builds are not committed.
-
-To start it, in PowerShell:
-
-```powershell
-& (Get-ChildItem C:\tt-overhaul\Game\Build\OwnerPlaytest\*\TerribleTransit.exe | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
-```
-
-The build of `b85a410` was checked this way: the smoke run (`-ttSmoke`) went through title, level select, depot,
-boarding, driving, leaving and rejoining the route, reversing and the pause menu with no errors, and a plain start ran
-for 40 seconds and closed cleanly.
+The build is made with `Tools/Build/owner_playtest.ps1` into `Game/Build/OwnerPlaytest/<first 8 characters of the
+commit>/`, with a zip beside it. `VERSION.txt` in that folder names the commit and says whether the sources were clean.
+Builds are not committed.
 
 ## Not finished, not verified
 
