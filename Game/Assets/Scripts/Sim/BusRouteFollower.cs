@@ -75,6 +75,34 @@ namespace TerribleTransit.Sim
         public float MaxBrakeMps2 { get; set; } = 5f;
         public bool AtEnd { get; private set; }
 
+        /// <summary>What damage has done to the way the bus drives. Sound unless the damage system says otherwise; the same value has
+        /// to be set on the host and on a predicting client.</summary>
+        public BusHandling Handling { get; set; } = BusHandling.Sound;
+        static float Share(float v) => float.IsNaN(v) ? 1f : Math.Min(1f, Math.Max(0f, v));
+        float BrakeNow => MaxBrakeMps2 * Math.Min(Share(Handling.Brakes), Share(Handling.Grip));
+        float GripNow => MaxLatAccelMps2 * Math.Max(0.05f, Share(Handling.Grip));       // never 0: that would mean no limit at all
+        float PullRad => float.IsNaN(Handling.SteerPullDeg) ? 0f : Math.Min(10f, Math.Max(-10f, Handling.SteerPullDeg)) * (float)Math.PI / 180f;
+
+        /// <summary>The engine pulls in full up to this share of the top speed; beyond it the pull falls in a straight line to
+        /// <see cref="PullAtTopSpeed"/> of it: a heavy bus gathers its last kilometres per hour slowly (assumed, tuned by feel).</summary>
+        public const float FullPullUpTo = 0.3f, PullAtTopSpeed = 0.45f;
+        public float PullShare(float speedMps)
+        {
+            float top = Math.Max(1f, Math.Min(MaxSpeedMps, TopSpeedMps)), knee = top * FullPullUpTo;
+            return speedMps <= knee ? 1f : 1f - (1f - PullAtTopSpeed) * Math.Min(1f, (speedMps - knee) / (top - knee));
+        }
+        float AccelNow(float speedMps) =>
+            MaxAccelMps2 * Share(AccelScale) * Share(Handling.Power) * PullShare(speedMps);
+
+        /// <summary>The wheel moved one step toward what is asked for, inside the lock this speed allows; a pulling wheel sits off that.</summary>
+        void StepWheel(float asked, float limit, float dt)
+        {
+            float rate = Math.Min(360f, Math.Max(0f, float.IsNaN(SteerRateDegPerSec) ? 0f : SteerRateDegPerSec)) * (float)Math.PI / 180f;
+            float pull = PullRad, reach = limit + Math.Abs(pull);
+            float target = Math.Min(limit, Math.Max(-limit, asked)) + pull;
+            _steer = BicycleModel.StepSteer(_steer, target, rate, dt); _steer = Math.Min(reach, Math.Max(-reach, _steer));
+        }
+
         // ---- steering ----
         /// <summary>Legacy name kept for the road model: the road corridor is +-CorridorHalfWidthM (a city bus 2.55 m wide on a 7.6 m road).</summary>
         public const float LaneHalfWidthM = 1.5f;
@@ -150,13 +178,13 @@ namespace TerribleTransit.Sim
             if (!(dt > 0f)) return;
             if (Roam != null) { StepFree(dt); Tick++; return; }
             float want = float.IsNaN(TargetSpeedMps) ? 0f : Math.Min(Math.Min(MaxSpeedMps, TopSpeedMps), Math.Max(0f, TargetSpeedMps));   // NaN/inf/negative commands are sanitised (found by the chaos monkey)
-            float accel = MaxAccelMps2 * Math.Min(1f, Math.Max(0f, float.IsNaN(AccelScale) ? 1f : AccelScale));
+            float accel = AccelNow(_speed);
             _prevSpeed = _speed;
             if (want > _speed) { _speed = Math.Min(want, _speed + accel * dt); if (accel <= 1e-4f && CoastDecelMps2 > 0f) _speed = Math.Max(0f, _speed - CoastDecelMps2 * dt); }
-            else _speed = Math.Max(want, _speed - MaxBrakeMps2 * dt);
+            else _speed = Math.Max(want, _speed - BrakeNow * dt);
 
             // ---- steering: wheel angle toward the target (player or autopilot), rate and speed-sensitive lock limited
-            float limit = SteerLimitRadNow, wheelRate = Math.Min(360f, Math.Max(0f, float.IsNaN(SteerRateDegPerSec) ? 0f : SteerRateDegPerSec)) * (float)Math.PI / 180f;
+            float limit = SteerLimitRadNow;
             float thetaRoad = TangentHeading(RouteChunk, _distInChunk);
             float auto = AutopilotTargetRad(thetaRoad, limit);
             AutopilotSteerCommand = limit > 1e-5f ? Math.Min(1f, Math.Max(-1f, auto / limit)) : 0f;
@@ -164,11 +192,10 @@ namespace TerribleTransit.Sim
             float target;
             if (AutoSteer) target = auto;
             else { float assist = Math.Min(1f, Math.Max(0f, float.IsNaN(AssistLevel) ? 0f : AssistLevel)); target = cmd * limit + (1f - Math.Abs(cmd)) * assist * auto; }
-            target = Math.Min(limit, Math.Max(-limit, target));
-            _steer = BicycleModel.StepSteer(_steer, target, wheelRate, dt); _steer = Math.Min(limit, Math.Max(-limit, _steer));
+            StepWheel(target, limit, dt);
 
             // ---- heading from the bicycle model (grip loss only beyond the lateral acceleration limit)
-            _yawRate = BicycleModel.YawRate(_speed, _steer, WheelbaseM, MaxLatAccelMps2, out bool grip); GripLimited = grip;
+            _yawRate = BicycleModel.YawRate(_speed, _steer, WheelbaseM, GripNow, out bool grip); GripLimited = grip;
             _heading = BicycleModel.Wrap(_heading + _yawRate * dt);
 
             // ---- road frame: cross-track offset and progress
@@ -204,7 +231,9 @@ namespace TerribleTransit.Sim
             float v = _speed, look = Math.Max(4f, v * 0.6f);
             float thetaAhead = TangentHeadingAhead(look), kappa = BicycleModel.Wrap(thetaAhead - thetaRoad) / look;
             _kappa = kappa; float ff = (float)Math.Atan(WheelbaseM * kappa);
-            float err = BicycleModel.Wrap(_heading - thetaRoad);
+            // driving free, the middle of the bus travels a little to the inside of where it points (it pivots about the rear axle)
+            float slip = (float)Math.Atan(PivotBehindCentreM * Math.Tan(_steer) / Math.Max(1f, WheelbaseM));
+            float err = BicycleModel.Wrap(_heading + slip - thetaRoad);
             float t = ff - err - (float)Math.Atan(0.5f * _e / (v + 1f));
             return Math.Min(limit, Math.Max(-limit, t));
         }

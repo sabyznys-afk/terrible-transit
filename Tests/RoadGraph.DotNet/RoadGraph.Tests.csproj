@@ -16,6 +16,7 @@
     <Compile Include="../../Game/Assets/Scripts/Sim/FreeRoam.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/BusFreeRoam.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/BusRouteFollower.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusHandling.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/HandlingProfiles.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/DriveTrain.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/FreeRoamCity.cs" />

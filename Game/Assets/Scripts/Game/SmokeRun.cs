@@ -151,6 +151,11 @@ namespace TerribleTransit.Game
             yield return Picture("building");
 
             _step = "reverse";
+            // The blow may leave the bus still rolling. The odometer counts both ways, so the bus has to stand before the reverse is
+            // measured, or what it rolled on counts as distance backed out.
+            end = Time.time + 10f;
+            while (Bus.SpeedKph >= 0.5f && Time.time < end) yield return null;
+            if (!Check(Bus.SpeedKph < 0.5f, "the bus did not come to a stand after hitting the building")) yield break;
             from = Bus.OdometerM; end = Time.time + 20f;
             var spot = Bus.Position;
             while (Bus.OdometerM - from < 3f && Time.time < end) { Hold(brake, true); yield return null; }
