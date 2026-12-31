@@ -716,12 +716,15 @@ namespace TerribleTransit.CityGen
         /// <param name="tightest">The smallest radius of any bend.</param>
         List<P2> Trace(IReadOnlyList<int> arcs, out double[] junctions, out double[] tangents, out double tightest, LaneConnector? only = null)
         {
-            var corners = new List<P2>(Lane(arcs[0]));
+            // Each lane is thinned on its own, so a corner comes out the same in a whole route as between its two streets alone,
+            // which is how it was checked.
+            var before = Lane(arcs[0]);
+            var corners = Simplify(before, 0.3);
             var at = new P2[arcs.Count - 1];
             for (int k = 1; k < arcs.Count; k++)
             {
                 var lane = Lane(arcs[k]);
-                P2 a = corners[corners.Count - 2], b = corners[corners.Count - 1], c = lane[0], d = lane[1];
+                P2 a = before[before.Count - 2], b = before[before.Count - 1], c = lane[0], d = lane[1];
                 P2 r = (b - a).Normalized, s = (d - c).Normalized;
                 double den = r.X * s.Z - r.Z * s.X;
                 var corner = (b + c) * 0.5;
@@ -733,7 +736,9 @@ namespace TerribleTransit.CityGen
                 }
                 corners[corners.Count - 1] = corner;
                 at[k - 1] = corner;
-                for (int i = 1; i < lane.Count; i++) corners.Add(lane[i]);
+                var thinned = Simplify(lane, 0.3);
+                for (int i = 1; i < thinned.Count; i++) corners.Add(thinned[i]);
+                before = lane;
             }
 
             var ways = new LaneConnector?[at.Length];
@@ -744,9 +749,8 @@ namespace TerribleTransit.CityGen
                     if (way.Fits) ways[k] = way;
                 }
 
-            var simple = Simplify(corners, 0.3);
-            MakeRoom(simple);
-            var line = Fillet(simple, v =>
+            MakeRoom(corners);
+            var line = Fillet(corners, v =>
             {
                 for (int k = 0; k < at.Length; k++)
                     if (ways[k] != null && P2.Distance(v, at[k]) < 0.01) return ways[k].Value.RadiusM;
