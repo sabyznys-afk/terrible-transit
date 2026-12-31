@@ -55,7 +55,11 @@ namespace TerribleTransit.CityGen
         public bool Steers => SteerDeg <= Bus.MaxSteerDeg + 1;     // a bend drawn in chords reads up to a degree high
         public bool WheelsStayOnRoad => WheelKerbM >= 0;
         public bool KeepsToItsLane => OncomingM <= 0.01;
-        public bool Passes => Steers && WheelsStayOnRoad;
+        /// <summary>Some of the body, overhang included, reaches into a building (only where buildings were given).</summary>
+        public bool IntoBuilding;
+        public bool BodyStaysOnRoad => BodyKerbM >= 0;
+        /// <summary>Wheels and body inside the kerbs, in its own lane, clear of buildings, within the bus's lock.</summary>
+        public bool Passes => Steers && WheelsStayOnRoad && BodyStaysOnRoad && KeepsToItsLane && !IntoBuilding;
 
         public override string ToString() =>
             $"{Bus.Id}: off-track {OffTrackingM:0.00} m, steer {SteerDeg:0.0} of {Bus.MaxSteerDeg:0} deg, swept {SweptWidthM:0.00} m, " +
@@ -95,7 +99,7 @@ namespace TerribleTransit.CityGen
         /// <param name="kerb">Metres from a point to the kerb, negative on the pavement; null leaves the kerb out.</param>
         /// <param name="laneOffsetM">How far right of the street's middle the line runs.</param>
         public static SweptReport Analyse(IReadOnlyList<P2> line, SweptBus bus, Func<P2, double> kerb = null,
-                                          double laneOffsetM = CityGenerator.StreetOffsetFromRoute)
+                                          double laneOffsetM = CityGenerator.StreetOffsetFromRoute, Func<P2, bool> building = null)
         {
             var report = new SweptReport { Bus = bus };
             var poses = Trace(line, bus);
@@ -144,6 +148,7 @@ namespace TerribleTransit.CityGen
                         double lateral = P2.Dot(p - poses[j].FrontAxle, tangents[j].Right);
                         low = Math.Min(low, lateral); high = Math.Max(high, lateral);
                         if (kerb != null) report.BodyKerbM = Math.Min(report.BodyKerbM, kerb(p));
+                        if (building != null && building(p)) report.IntoBuilding = true;
                     }
                 }
                 report.SweptWidthM = Math.Max(report.SweptWidthM, high - low);

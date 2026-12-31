@@ -9,6 +9,20 @@ public sealed class SweptPathTests
 {
     static List<P2> Straight() => new List<P2> { new P2(0, 0), new P2(0, 80) };
 
+    [Test]
+    public void PassingNeedsBodyLaneAndBuildingsForEveryBus()
+    {
+        foreach (var bus in SweptBus.All)
+        {
+            // a lane 1.75 m right of the middle of a wide straight street
+            Func<P2, double> wide = p => 6 - Math.Abs(p.X + 1.75);
+            Assert.IsTrue(SweptPath.Analyse(Straight(), bus, wide, 1.75).Passes, bus.Id);
+            Assert.IsFalse(SweptPath.Analyse(Straight(), bus, p => 1.2 - Math.Abs(p.X), 1.75).Passes, bus.Id + " body over the kerb");
+            Assert.IsFalse(SweptPath.Analyse(Straight(), bus, wide, 0.5).Passes, bus.Id + " into the other lane");
+            Assert.IsFalse(SweptPath.Analyse(Straight(), bus, wide, 1.75, p => p.X > 1 && p.Z > 40).Passes, bus.Id + " into a building");
+        }
+    }
+
     // a right turn from +z into +x with its lane line rounded at the given radius; the lane lines meet at the origin
     static List<P2> RightTurn(double radius)
     {
