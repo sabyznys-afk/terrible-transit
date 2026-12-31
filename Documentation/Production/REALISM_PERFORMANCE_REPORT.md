@@ -10,6 +10,16 @@ otherwise. They are not a promise for any other hardware.
   uncommitted road-drive change. The build is not from the final commit.
 - Each row: 15 s warm-up, 30 s measured, median of three runs. Runs alternated before and after.
 
+To repeat a run, start the built game with `-ttPerf <report.json>` and add:
+
+| Switch | Effect |
+|---|---|
+| `-ttPerfDay` | run through a day cycle |
+| `-ttPerfRiders N` | put N riders in the bus (default 40, at most 60) |
+| `-ttPerfFalls` | shove riders off their feet |
+| `-ttPerfRoam` | free roam instead of the route |
+| `-ttPerfSeconds S` | seconds measured (5 to 3600, default 30) |
+
 ## Frame time (ms)
 
 | Scenario | Build | mean | p50 | p95 | p99 | worst |

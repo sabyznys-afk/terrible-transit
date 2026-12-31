@@ -9,7 +9,7 @@ No test is removed or skipped to make a tier faster. Every run reports counts, t
 |---|---|---|---|
 | 1 | each change | compile; `run_all.py --tier fast`; EditMode or PlayMode filtered to what was touched | filtered PlayMode runs took 1 to 10 minutes; the fast tier was not timed |
 | 2 | each milestone | `run_all.py` (full); full EditMode; PlayMode for the touched systems | full `run_all.py` about 15 minutes; full EditMode about 4 minutes |
-| 3 | release candidate | tier 2 plus full PlayMode, player build, player smoke, perf probe | full PlayMode about 84 minutes |
+| 3 | release candidate | tier 2 plus full PlayMode, player build, player smoke, perf probe | full PlayMode 84 to 94 minutes |
 | 4 | nightly | the same as tier 3, in CI | not running: no self-hosted runner is registered |
 
 ## Commands
