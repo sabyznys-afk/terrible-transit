@@ -544,6 +544,7 @@ namespace TerribleTransit.CityGen
                         var post = j.At + da * (outB * sa) + db * (outA * sb);
                         var plate = Blade(post, da, da * sa, _names[j.A], true);
                         if (InWalkway(post) || !Try(plate, 1)) continue;
+                        post = PostOf(plate);           // it may have stepped back from a rounded corner
                         var second = Blade(post, db, db * sb, _names[j.B], false);
                         second.Bottom += second.Height + 0.04f;
                         var box = second.Footprint;
