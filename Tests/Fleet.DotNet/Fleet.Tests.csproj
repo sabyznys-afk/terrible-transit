@@ -16,7 +16,7 @@
     <Compile Include="../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/BusDamage.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/FreeRoamCity.cs;../../Game/Assets/Scripts/Game/CityGround.cs;../../Game/Assets/Scripts/Game/RoadScenarioDrive.cs;../../Game/Assets/Scripts/Game/LooseBags.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/FuelModel.cs" />
-    <Compile Include="../../Game/Assets/Scripts/Net/SessionService.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Net/SessionService.cs;../../Game/Assets/Scripts/Net/VoteKickTracker.cs;../../Game/Assets/Scripts/Net/ClientCommandRules.cs" />
     <Compile Include="../../Game/Assets/Scripts/Crew/*.cs;../../Game/Assets/Scripts/TestSupport/*.cs" />
     <!-- the walking checks every own-bodied bus has to pass, the same ones Unity runs for the game's five -->
     <Compile Include="../../Game/Assets/Scripts/Crew/Tests/EditMode/CrewTestBase.cs;../../Game/Assets/Scripts/Crew/Tests/EditMode/OwnBodyCrewTests.cs" />
