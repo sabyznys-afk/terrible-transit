@@ -20,6 +20,19 @@ namespace TerribleTransit.Sim
     {
         /// <summary>Seconds without contact after which the next touch is a new hit; a harder push within a hit adds the difference.</summary>
         public const float EpisodeGapSec = 0.6f;
+        /// <summary>
+        /// Bus speeds in metres per second, PROVISIONAL (assumed, not played). Up to <see cref="ScuffMps"/> (walking pace) a knock only
+        /// scuffs, however often it is repeated; glass stays whole under <see cref="GlassMps"/>; under <see cref="BreakMps"/> nothing
+        /// breaks off.
+        /// </summary>
+        public const float ScuffMps = 2.5f, GlassMps = 4f, BreakMps = 5.5f;
+
+        /// <summary>The bus's own speed at the last new or harder hit.</summary>
+        public float HitBusMps { get; private set; }
+
+        /// <summary>The most points a zone can be brought to by a knock at this bus speed.</summary>
+        public static float CeilingAt(float busMps) =>
+            busMps <= ScuffMps ? BusBodyDamage.MediumAt - 1f : busMps <= BreakMps ? BusBodyDamage.HeavyAt - 1f : BusBodyDamage.Max;
 
         float _speed, _yawRate, _quiet = EpisodeGapSec, _taken;
         int _returns = -1;
@@ -42,9 +55,11 @@ namespace TerribleTransit.Sim
                 return 0f;
             }
             _quiet = 0f;
-            if (along > 1f) Scrape(body, along * dt);
+            float busMps = Math.Abs(before);
+            if (along > 1f) Scrape(body, along * dt, busMps);
             if (closing <= _taken + 0.5f || closing <= BusBodyDamage.HarmlessMps) return 0f;
-            Apply(body, _contacts, BusBodyDamage.HitPoints(closing) - BusBodyDamage.HitPoints(_taken));
+            Apply(body, _contacts, BusBodyDamage.HitPoints(closing) - BusBodyDamage.HitPoints(_taken), busMps);
+            HitBusMps = busMps;
             _taken = closing;
             return closing;
         }
@@ -106,26 +121,32 @@ namespace TerribleTransit.Sim
             along = Math.Max(along, (float)Math.Sqrt(Math.Max(0f, total * total - into * into)));
         }
 
-        /// <summary>Spreads a hit of <paramref name="points"/> over the zones under the contacts; each zone takes its largest share.</summary>
-        public static void Apply(BusBodyDamage body, IReadOnlyList<BusContact> contacts, float points)
+        /// <summary>
+        /// Spreads a hit of <paramref name="points"/> over the zones under the contacts; each zone takes its largest share, no
+        /// further than the bus's speed allows (<see cref="CeilingAt"/>).
+        /// </summary>
+        public static void Apply(BusBodyDamage body, IReadOnlyList<BusContact> contacts, float points, float busMps = float.MaxValue)
         {
             if (!(points > 0f)) return;
             var share = new float[BusBodyDamage.ZoneCount];
             foreach (var c in contacts) Weigh(c, share);
-            for (int i = 0; i < share.Length; i++) body.Add((BusZone)i, points * share[i]);
+            for (int i = 0; i < share.Length; i++) Raise(body, (BusZone)i, points * share[i], busMps, BusBodyDamage.Max);
+        }
+
+        static void Raise(BusBodyDamage body, BusZone zone, float points, float busMps, float most)
+        {
+            if (busMps < GlassMps && (zone == BusZone.Windscreen || zone == BusZone.WindowsLeft || zone == BusZone.WindowsRight)) return;
+            float room = Math.Min(most, CeilingAt(busMps)) - body.Points(zone);
+            if (points > 0f && room > 0f) body.Add(zone, Math.Min(room, points));
         }
 
         // dragging along something marks what drags, short of a heavy dent
-        void Scrape(BusBodyDamage body, float metres)
+        void Scrape(BusBodyDamage body, float metres, float busMps)
         {
             var share = new float[BusBodyDamage.ZoneCount];
             foreach (var c in _contacts) Weigh(c, share);
             for (int i = 0; i < share.Length; i++)
-            {
-                var zone = (BusZone)i;
-                float room = BusBodyDamage.ScrapeCap - body.Points(zone);
-                if (share[i] > 0f && room > 0f) body.Add(zone, Math.Min(room, metres * BusBodyDamage.ScrapePerMetre * Math.Min(1f, share[i])));
-            }
+                Raise(body, (BusZone)i, metres * BusBodyDamage.ScrapePerMetre * Math.Min(1f, share[i]), busMps, BusBodyDamage.ScrapeCap);
         }
 
         /// <summary>Which zones lie under one contact, and how much of the hit each takes.</summary>

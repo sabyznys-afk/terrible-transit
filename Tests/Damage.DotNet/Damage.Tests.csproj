@@ -13,6 +13,7 @@
     <Compile Include="../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs" />
     <Compile Include="../../Game/Assets/Routes/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/Tests/EditMode/BusBodyDamageTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Save/SaveFormat.cs;BodySaveTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.14.0" />

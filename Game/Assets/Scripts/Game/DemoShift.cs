@@ -83,6 +83,9 @@ namespace TerribleTransit.Game
         /// <summary>Mood lost per second by everyone aboard while the lights are out. PROVISIONAL.</summary>
         public const float DarkMoodPerSec = 0.004f;
         float _damageTimer; readonly bool _archetypeCards;
+        /// <summary>Unmanned: do failed systems mend themselves while the bus stands? On for automated runs and the simulator; off
+        /// in a played game, where damage stays until somebody repairs it.</summary>
+        public bool AutoRepairsDamage = true;
         public EntertainerLogic Entertainer { get; } = new EntertainerLogic();
         public bool MechanicManned, EntertainerManned;
         /// <summary>Levels: an overheated engine counts as broken down, so Clunky Auto has to cool it like any other fault.</summary>
@@ -371,7 +374,7 @@ namespace TerribleTransit.Game
         void TickMechanic(float dt, float speedMps)
         {
             Mechanic.Update(dt, speedMps, Throttle01, MechanicManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
-            if (MechanicManned || !Damage.AnyFailed) _damageTimer = 0f;
+            if (MechanicManned || !AutoRepairsDamage || !Damage.AnyFailed) _damageTimer = 0f;
             else if (speedMps <= BusDamage.RepairMaxSpeedMps && (_damageTimer += dt) >= StationTuning.Active.AutoDamageRepairSec) { _damageTimer = 0f; Damage.Repair(FirstFailed(), speedMps); }
             bool broken = Mechanic.FuseBlown || (Mechanic.OutOfFuel && !Mechanic.MeteredFuel) || Mechanic.TyreFlat || (AutoCools && Mechanic.Overheating);
             if (MechanicManned || !broken) { _repairTimer = 0f; return; }

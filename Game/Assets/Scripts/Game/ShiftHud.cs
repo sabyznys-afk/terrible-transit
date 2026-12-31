@@ -126,6 +126,8 @@ namespace TerribleTransit.Game
         public static readonly string[] SystemKeys = { "engine", "tyres", "brakes", "door", "lights" };
         /// <summary>The roof operator stands where the straps are.</summary>
         public bool AtRack;
+        /// <summary>What the mechanic's button says when it would pay for bodywork; null for the usual words.</summary>
+        public string BodyPrompt;
         /// <summary>Station side board (extra keys, Needs Board, navigator map) set by DemoGame; empty hides it.</summary>
         public string Board = "";
         /// <summary>Level lines under the route (clock and limits), an urgent level warning, and the judged result (title, body). Set by DemoGame.</summary>
@@ -781,6 +783,7 @@ namespace TerribleTransit.Game
                     break;
                 case StationId.Mechanic:
                     status = F("game.engine", Mathf.RoundToInt(v.Heat), Mathf.RoundToInt(v.Fuel), Mathf.RoundToInt(v.Tyres)); promptKey = v.Broken != 0 ? "game.action.fix_damage" : "game.action.repair"; meter = 1f - Mathf.Clamp01(v.Heat / 100f);
+                    if (BodyPrompt != null) { promptKey = "game.action.body"; prompt = BodyPrompt; }
                     break;
                 case StationId.Entertainer:
                     status = _loc.T("game.music." + v.Music.ToString().ToLowerInvariant()); promptKey = "game.action.music";
