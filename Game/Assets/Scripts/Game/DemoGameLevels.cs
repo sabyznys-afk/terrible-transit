@@ -243,13 +243,14 @@ namespace TerribleTransit.Game
 
         DemoShift BuildShift()
         {
-            if (Run == null) return new DemoShift(_stopDistances, archetypeCards: ArchetypeCards, seats: BusSeatCount, capacity: BusCapacity, prioritySeats: BusPrioritySeats, night: NightRulesNow);
+            if (Run == null) return TransitShiftOrNull() ?? new DemoShift(_stopDistances, archetypeCards: ArchetypeCards, seats: BusSeatCount, capacity: BusCapacity, prioritySeats: BusPrioritySeats, night: NightRulesNow);
             return new DemoShift(_stopDistances, AttemptSeed, ArchetypeCards, Run.Rules.MinWaiting, Run.Rules.MaxWaiting, BusSeatCount, BusCapacity, BusPrioritySeats) { AutoCools = true };
         }
 
         void ApplyLevelWeather()
         {
             if (Weather == null || Args.Contains("-ttWeather")) return;
+            if (ApplyTransitWeather()) return;
             if (Shift != null && Shift.Night != null) { Weather.Apply("night"); _levelWeather = true; return; }
             int level = ActiveLevel;
             if (level > 0 || Run != null) { Weather.Apply(LevelTable.PresetName(level > 0 ? LevelTable.Get(level).Sky : Run.Rules.Spec.Sky)); _levelWeather = true; return; }
