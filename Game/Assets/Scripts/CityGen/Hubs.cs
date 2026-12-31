@@ -89,6 +89,7 @@ namespace TerribleTransit.CityGen
                     case ZoneKind.BusStation: LayStation(site); break;
                     case ZoneKind.BusDepot: LayDepot(site); break;
                     case ZoneKind.Woodland: LayWoods(site); break;
+                    case ZoneKind.Farmland: LayFarm(site); break;
                 }
             }
             return site;

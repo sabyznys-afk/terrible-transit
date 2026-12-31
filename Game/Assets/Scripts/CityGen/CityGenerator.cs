@@ -313,7 +313,7 @@ namespace TerribleTransit.CityGen
             if (poly.Count < 3) return;
             var random = new CityRandom(_config.Seed, CityStream.Road, seed);
             var type = _plan.TypeAt(Poly.Centroid(poly));
-            var rule = DistrictRule.For(type);
+            var rule = DistrictIdentity.RuleFor(_plan, Poly.Centroid(poly), type);
             double area = Poly.Area(poly);
 
             double angle = random.Range(-rule.AngleJitter, rule.AngleJitter) * Math.PI / 180;
@@ -402,7 +402,7 @@ namespace TerribleTransit.CityGen
             var centre = Poly.Centroid(clipped);
             var type = _plan.TypeAt(centre);
             var random = new CityRandom(_config.Seed, CityStream.District, CityRandom.Id(centre, 3));
-            var use = random.Chance(DistrictRule.For(type).ParkShare) ? BlockUse.Park : BlockUse.Buildings;
+            var use = random.Chance(DistrictIdentity.RuleFor(_plan, centre, type).ParkShare) ? BlockUse.Park : BlockUse.Buildings;
             _city.Blocks.Add(new Block { District = type, Use = use, Outline = clipped });
         }
 
@@ -505,7 +505,7 @@ namespace TerribleTransit.CityGen
                     if (b.Landmark || !SegmentHits(from, mark.At, b.Footprint.Grow(5))) continue;
                     if (P2.Distance(from, b.Footprint.Center) < clear || (b.Prefab != null && b.Height > 12)) { _city.Buildings.RemoveAt(i); continue; }
                     if (b.Prefab != null) continue;
-                    DistrictRule.For(b.District).Floors(b.Family, out int min, out _);
+                    DistrictIdentity.RuleFor(_plan, b.Footprint.Center, b.District).Floors(b.Family, out int min, out _);
                     if (b.Floors <= min) continue;
                     b.Height -= (b.Floors - min) * b.FloorHeight;
                     b.Floors = min;
@@ -573,7 +573,7 @@ namespace TerribleTransit.CityGen
                     var mid = p - dir.Right * StreetOffsetFromRoute;
                     var probe = mid + dir.Right * (side * 16.0);
                     var type = _plan.TypeAt(probe);
-                    var rule = DistrictRule.For(type);
+                    var rule = DistrictIdentity.RuleFor(_plan, probe, type);
 
                     var choices = new List<CatalogEntry>();
                     foreach (var e in _catalog.Entries)
@@ -633,7 +633,7 @@ namespace TerribleTransit.CityGen
 
         BuildingSpec Vary(in OBB box, DistrictType type, Family family)
         {
-            var rule = DistrictRule.For(type);
+            var rule = DistrictIdentity.RuleFor(_plan, box.Center, type);
             ulong id = CityRandom.Id(box.Center, 1);
             var random = new CityRandom(DetailSeed, CityStream.Variation, id);
             rule.Floors(family, out int min, out int max);
@@ -662,7 +662,7 @@ namespace TerribleTransit.CityGen
             var centre = Poly.Centroid(block.Outline);
             var random = new CityRandom(_config.Seed, CityStream.Parcel, CityRandom.Id(centre, 5));
             var type = block.District;
-            var rule = DistrictRule.For(type);
+            var rule = DistrictIdentity.RuleFor(_plan, centre, type);
 
             if (type == DistrictType.Business && Poly.Area(block.Outline) > 2500 && random.Chance(0.42))
             {
@@ -857,6 +857,56 @@ namespace TerribleTransit.CityGen
                 }
             }
 
+            FurnishStreets(paths);
+        }
+
+        /// <summary>Most lamps and most plants the districts' own streets get between them.</summary>
+        public const int MaxDistrictLamps = 450, MaxStreetPlants = 500;
+        /// <summary>Nothing is set on the pavement this close to where another street comes in.</summary>
+        const double CornerClear = 9;
+
+        /// <summary>
+        /// Lamps on one pavement and each district's own planting on the other, spaced as its identity says
+        /// (<see cref="DistrictIdentity"/>). Counted last, so it moves nothing that was placed before.
+        /// </summary>
+        void FurnishStreets(List<(Road Road, Path2 Path)> paths)
+        {
+            var taken = new SpatialHash();
+            foreach (var p in _city.Props) taken.Add(new OBB(p.At, 1.2, 1.2, 0));
+            int lamps = 0, plants = 0;
+            // Every other street first, then the rest, so a full budget thins the whole city instead of ending early.
+            for (int pass = 0; pass < 2; pass++)
+                for (int r = pass; r < _crossStreets.Count; r += 2)
+                {
+                    var road = _crossStreets[r];
+                    var path = new Path2(road.Points);
+                    var id = DistrictIdentity.At(_plan, path.At(path.Length * 0.5, out _));
+                    if (id == null) continue;
+                    double offset = road.Width * 0.5 + 0.9;
+                    if (id.LampSpacing > 0)
+                        for (double s = 11; s < path.Length - 8 && lamps < MaxDistrictLamps; s += id.LampSpacing)
+                        {
+                            var p = path.At(s, out var dir);
+                            if (Furnish(paths, road, taken, p, p + dir.Right * offset, PropKind.Lamp, Yaw(dir) - 90)) lamps++;
+                        }
+                    if (id.PlantSpacing > 0)
+                        for (double s = 14; s < path.Length - 8 && plants < MaxStreetPlants; s += id.PlantSpacing)
+                        {
+                            var p = path.At(s, out var dir);
+                            if (Furnish(paths, road, taken, p, p - dir.Right * offset, id.Planting, Yaw(dir) + 90)) plants++;
+                        }
+                }
+        }
+
+        bool Furnish(List<(Road Road, Path2 Path)> paths, Road road, SpatialHash taken, P2 onRoad, P2 at, PropKind kind, double yaw)
+        {
+            var box = new OBB(at, 1.2, 1.2, 0);
+            if (_street.Distance(at) < _plan.CorridorHalfWidth * 0.5 || _built.Overlaps(box) || taken.Overlaps(box)) return false;
+            if (InZone(box, 0.5) || OnRoad(paths, at, 0.5, road) || OnRoad(paths, onRoad, CornerClear, road)) return false;
+            if (Math.Abs(at.Z - Masterplan.RiverZ(at.X)) < _plan.RiverHalfWidth + 3 || Math.Abs(at.Z - _plan.RailZ) < _plan.RailHalfWidth + 2) return false;
+            taken.Add(box);
+            _city.Props.Add(new Prop(kind, at, yaw, 1));
+            return true;
         }
 
         static bool OnRoad(List<(Road Road, Path2 Path)> paths, P2 at, double margin, Road except)
