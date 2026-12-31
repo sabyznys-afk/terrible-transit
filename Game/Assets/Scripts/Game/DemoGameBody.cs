@@ -21,7 +21,8 @@ namespace TerribleTransit.Game
         const float BodySaveAfter = 3f;                 // a hit is written down this long after it, scraping or not
 
         readonly int[] _bodyHeard = new int[BusBodyDamage.ZoneCount];
-        bool _bodyHeardYet;
+        bool _bodyHeardYet, _bodyNetHeard;
+        int _netBodyJob = BusBodyDamage.NoZone;
         BusImpact _impact = new BusImpact();
         readonly float[] _bodyBefore = new float[BusBodyDamage.ZoneCount];
         BusBodyBooks _bodyBooks = new BusBodyBooks();
@@ -45,7 +46,7 @@ namespace TerribleTransit.Game
         {
             _impact = new BusImpact();
             _bodySaveIn = 0f;
-            _bodyHeardYet = false;
+            _bodyHeardYet = false; _bodyNetHeard = false; _netBodyJob = BusBodyDamage.NoZone;
             if (Replica) return;                                      // a client's copy is the host's word
             if (!_bodyStays) BodyDamage.RepairAll();
             if (_bodyFromDepot && !DemoMode) ArmBody(!_bodyStays);
@@ -71,6 +72,20 @@ namespace TerribleTransit.Game
             if (_bodyBus != null || Replica || Shift == null) return;
             _bodyBus = DepotCatalog.Buses[ShiftBus].Id;
             if (load) { _bodyBooks.Load(_bodyBus, BodyDamage); _bodyHeardYet = false; }      // what it left with is not news
+        }
+
+        // ------------------------------------------------------------ the wire
+
+        /// <summary>Host: the crash damage message (NetExtras.Body).</summary>
+        public byte[] EncodeBody() => BodyDamage.EncodeWire(Shift != null && MechanicBodyJob(out var zone) ? (int)zone : BusBodyDamage.NoZone);
+
+        /// <summary>Client: the host's crash damage.</summary>
+        public bool OnNetBody(byte[] body)
+        {
+            if (!BodyDamage.DecodeWire(body, out _netBodyJob)) return false;
+            _bodyBus = null;                        // another company's bus: not for this player's books
+            if (!_bodyNetHeard) { _bodyNetHeard = true; _bodyHeardYet = false; }      // what was already broken is not news
+            return true;
         }
 
         // ------------------------------------------------------------ what every screen draws and says
@@ -206,7 +221,10 @@ namespace TerribleTransit.Game
         // the words on the mechanic's button when it would spend money, or null
         string MechanicBodyPrompt()
         {
-            if (Station != StationId.Mechanic || Replica || !MechanicBodyJob(out var zone)) return null;
+            if (Station != StationId.Mechanic) return null;
+            BusZone zone;
+            if (Replica) { if (_netBodyJob >= BusBodyDamage.ZoneCount) return null; zone = (BusZone)_netBodyJob; }
+            else if (!MechanicBodyJob(out zone)) return null;
             return string.Format(_loc.T("game.action.body"), _loc.T(ZoneKey(zone)), BusBodyDamage.PriceOf(zone, BodyDamage.Points(zone)));
         }
 

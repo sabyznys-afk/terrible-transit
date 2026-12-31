@@ -158,6 +158,30 @@ namespace TerribleTransit.Sim
             if (heavy) h.Brakes -= front ? 0.15f : 0.1f;
         }
 
+        /// <summary>The message a host sends: the zones in whole points, then the zone its mechanic's button would mend next.</summary>
+        public const int WireBytes = ZoneCount + 1;
+        public const int NoZone = 255;
+
+        public byte[] EncodeWire(int nextZone = NoZone)
+        {
+            var bytes = new byte[WireBytes];
+            for (int i = 0; i < ZoneCount; i++) bytes[i] = (byte)Math.Floor(_points[i]);
+            bytes[ZoneCount] = (byte)(nextZone >= 0 && nextZone < ZoneCount ? nextZone : NoZone);
+            return bytes;
+        }
+
+        /// <summary>Anything malformed is refused as a whole and changes nothing.</summary>
+        public bool DecodeWire(byte[] bytes, out int nextZone)
+        {
+            nextZone = NoZone;
+            if (bytes == null || bytes.Length != WireBytes) return false;
+            for (int i = 0; i < ZoneCount; i++) if (bytes[i] > Max) return false;
+            if (bytes[ZoneCount] >= ZoneCount && bytes[ZoneCount] != NoZone) return false;
+            for (int i = 0; i < ZoneCount; i++) _points[i] = bytes[i];
+            nextZone = bytes[ZoneCount];
+            return true;
+        }
+
         /// <summary>One bus's zones as a single line of whole points.</summary>
         public string Write() => string.Join(",", _points.Select(p => ((int)Math.Floor(p)).ToString(CultureInfo.InvariantCulture)));
 

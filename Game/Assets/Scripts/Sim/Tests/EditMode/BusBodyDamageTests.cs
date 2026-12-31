@@ -165,6 +165,26 @@ namespace TerribleTransit.Sim.Tests
             Assert.Less(body.Price, whole);
         }
 
+        [Test] public void The_Hosts_Message_Brings_The_Same_Damage_And_Drives_The_Same()
+        {
+            var host = new BusBodyDamage();
+            host.Add(BusZone.WheelFrontLeft, 61.7f); host.Add(BusZone.FrontPanel, 90f); host.Add(BusZone.SideRight, 7.6f);
+            var client = new BusBodyDamage();
+            Assert.IsTrue(client.DecodeWire(host.EncodeWire((int)BusZone.FrontPanel), out int next));
+            Assert.AreEqual((int)BusZone.FrontPanel, next);
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++) Assert.AreEqual(host.Level((BusZone)i), client.Level((BusZone)i), ((BusZone)i).ToString());
+            var h = host.Handling(null); var c = client.Handling(null);
+            Assert.AreEqual(h.SteerPullDeg, c.SteerPullDeg); Assert.AreEqual(h.Brakes, c.Brakes); Assert.AreEqual(h.Grip, c.Grip);
+
+            var bad = host.EncodeWire(); bad[0] = 101;
+            client.RepairAll();
+            Assert.IsFalse(client.DecodeWire(bad, out _)); Assert.IsFalse(client.Any, "a refused message changes nothing");
+            Assert.IsFalse(client.DecodeWire(new byte[5], out _));
+            bad = host.EncodeWire(); bad[BusBodyDamage.ZoneCount] = BusBodyDamage.ZoneCount;
+            Assert.IsFalse(client.DecodeWire(bad, out _));
+            Assert.IsTrue(client.DecodeWire(host.EncodeWire(), out next)); Assert.AreEqual(BusBodyDamage.NoZone, next);
+        }
+
         [Test] public void The_Save_Text_Comes_Back()
         {
             var body = new BusBodyDamage(); body.Add(BusZone.MirrorRight, 42f); body.Add(BusZone.WheelRearRight, 7f);
