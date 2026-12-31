@@ -49,6 +49,8 @@ namespace TerribleTransit.Sim
         public float Wear(BusSystem s) => _wear[(int)s];
         public bool IsFailed(BusSystem s) => _failed[(int)s];
         public int PullSide => _pullSide;
+        /// <summary>The side a damaged tyre pulls to: below 0 left, otherwise right.</summary>
+        public void PullTo(int side) => _pullSide = side < 0 ? -1 : 1;
         public bool AnyFailed { get { for (int i = 0; i < SystemCount; i++) if (_failed[i]) return true; return false; } }
 
         public BusDamageModifiers Modifiers => new BusDamageModifiers

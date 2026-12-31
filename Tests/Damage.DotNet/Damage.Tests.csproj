@@ -9,10 +9,11 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
-    <Compile Include="../../Game/Assets/Scripts/Sim/BusDamage.cs;../../Game/Assets/Scripts/Sim/BusHandling.cs;../../Game/Assets/Scripts/Sim/BusBodyDamage.cs;../../Game/Assets/Scripts/Sim/BusImpact.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusDamage.cs;../../Game/Assets/Scripts/Sim/BusHandling.cs;../../Game/Assets/Scripts/Sim/BusBodyDamage.cs;../../Game/Assets/Scripts/Sim/BusBodyGlass.cs;../../Game/Assets/Scripts/Sim/BusGlazing.cs;../../Game/Assets/Scripts/Sim/BusImpact.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs" />
     <Compile Include="../../Game/Assets/Routes/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/Tests/EditMode/BusBodyDamageTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/Tests/EditMode/BusBodyGlassTests.cs;GlazingDataTests.cs" />
     <Compile Include="../../Game/Assets/Scripts/Save/SaveFormat.cs;BodySaveTests.cs" />
   </ItemGroup>
   <ItemGroup>

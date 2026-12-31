@@ -17,7 +17,7 @@ namespace TerribleTransit.Sim
     /// Wear of the systems stays in <see cref="BusDamage"/>; this is what was struck. All numbers are PROVISIONAL (assumed, not played).
     /// Right is the kerb side, with the doors.
     /// </summary>
-    public sealed class BusBodyDamage
+    public sealed partial class BusBodyDamage
     {
         public const int ZoneCount = 21;
         public const float Max = 100f, LightAt = 8f, MediumAt = 30f, HeavyAt = 60f;
@@ -57,10 +57,16 @@ namespace TerribleTransit.Sim
         }
         public void Set(BusZone zone, float points)
         {
-            if (!float.IsNaN(points)) _points[(int)zone] = Math.Max(0f, Math.Min(Max, points));
+            if (float.IsNaN(points)) return;
+            _points[(int)zone] = Math.Max(0f, Math.Min(Max, points));
+            if (_points[(int)zone] < LightAt) ClearPanesOf(zone);
         }
-        public void CopyFrom(BusBodyDamage other) { if (other != null) Array.Copy(other._points, _points, ZoneCount); }
-        public void RepairAll() => Array.Clear(_points, 0, ZoneCount);
+        public void CopyFrom(BusBodyDamage other)
+        {
+            if (other == null) return;
+            Array.Copy(other._points, _points, ZoneCount); Array.Copy(other._panes, _panes, _panes.Length); Glazing = other.Glazing;
+        }
+        public void RepairAll() { Array.Clear(_points, 0, ZoneCount); Array.Clear(_panes, 0, _panes.Length); }
 
         /// <summary>Points of a hit at this speed across the surface, before the zone's weight: about 18 at 10 km/h, 73 at 30 km/h.</summary>
         public static float HitPoints(float closingMps) => !(closingMps > HarmlessMps) ? 0f : Math.Min(Max, (closingMps - HarmlessMps) * 10f);
@@ -147,6 +153,8 @@ namespace TerribleTransit.Sim
             float wheels = Math.Max(Most(BusZone.WheelFrontLeft, BusZone.WheelFrontRight), Most(BusZone.WheelRearLeft, BusZone.WheelRearRight));
             systems.Strain(BusSystem.Lights, lamps * LightStrain);
             systems.Strain(BusSystem.Door, Most(BusZone.DoorFront, BusZone.DoorMiddle) * DoorStrain);
+            if (wheels > 0f)
+                systems.PullTo(Rise(BusZone.WheelFrontLeft) + Rise(BusZone.WheelRearLeft) > Rise(BusZone.WheelFrontRight) + Rise(BusZone.WheelRearRight) ? -1 : 1);
             systems.Strain(BusSystem.Tyres, wheels * TyreStrain);
             systems.Strain(BusSystem.Brakes, wheels * BrakeStrain);
             systems.Strain(BusSystem.Engine, Rise(BusZone.RearBody) * EngineStrain);
@@ -166,8 +174,10 @@ namespace TerribleTransit.Sim
             if (heavy) h.Brakes -= front ? 0.15f : 0.1f;
         }
 
-        /// <summary>The message a host sends: the zones in whole points, then the zone its mechanic's button would mend next.</summary>
-        public const int WireBytes = ZoneCount + 1;
+        /// <summary>The message a host sends: the zones in whole points, the zone its mechanic's button would mend next, then the panes.</summary>
+        public const int WireBytes = ZoneCount + 1 + BusGlazing.PaneCount;
+        /// <summary>The length a host without panes sends.</summary>
+        public const int ZoneWireBytes = ZoneCount + 1;
         public const int NoZone = 255;
 
         public byte[] EncodeWire(int nextZone = NoZone)
@@ -175,6 +185,7 @@ namespace TerribleTransit.Sim
             var bytes = new byte[WireBytes];
             for (int i = 0; i < ZoneCount; i++) bytes[i] = (byte)Math.Floor(_points[i]);
             bytes[ZoneCount] = (byte)(nextZone >= 0 && nextZone < ZoneCount ? nextZone : NoZone);
+            for (int i = 0; i < BusGlazing.PaneCount; i++) bytes[ZoneWireBytes + i] = (byte)Math.Floor(_panes[i]);
             return bytes;
         }
 
@@ -182,11 +193,13 @@ namespace TerribleTransit.Sim
         public bool DecodeWire(byte[] bytes, out int nextZone)
         {
             nextZone = NoZone;
-            if (bytes == null || bytes.Length != WireBytes) return false;
-            for (int i = 0; i < ZoneCount; i++) if (bytes[i] > Max) return false;
+            if (bytes == null || bytes.Length != WireBytes && bytes.Length != ZoneWireBytes) return false;
+            for (int i = 0; i < bytes.Length; i++) if (i != ZoneCount && bytes[i] > Max) return false;
             if (bytes[ZoneCount] >= ZoneCount && bytes[ZoneCount] != NoZone) return false;
             for (int i = 0; i < ZoneCount; i++) _points[i] = bytes[i];
             nextZone = bytes[ZoneCount];
+            if (bytes.Length == ZoneWireBytes) PanesFromZones();
+            else for (int i = 0; i < BusGlazing.PaneCount; i++) _panes[i] = bytes[ZoneWireBytes + i];
             return true;
         }
 
@@ -196,16 +209,9 @@ namespace TerribleTransit.Sim
         /// <summary>A shorter list (an older save) leaves the later zones sound; anything malformed is refused as a whole.</summary>
         public bool Read(string text)
         {
-            if (string.IsNullOrEmpty(text)) return false;
-            var parts = text.Split(',');
-            if (parts.Length > ZoneCount) return false;
-            var read = new float[ZoneCount];
-            for (int i = 0; i < parts.Length; i++)
-            {
-                if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out int v) || v > Max) return false;
-                read[i] = v;
-            }
+            if (!TryParsePoints(text, ZoneCount, out var read)) return false;
             Array.Copy(read, _points, ZoneCount);
+            Array.Clear(_panes, 0, _panes.Length);
             return true;
         }
     }
@@ -215,21 +221,44 @@ namespace TerribleTransit.Sim
     {
         const int MostBuses = 32;
         readonly SortedDictionary<string, string> _buses = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        readonly SortedDictionary<string, string> _glass = new SortedDictionary<string, string>(StringComparer.Ordinal);
 
         static bool Name(string bus) => !string.IsNullOrEmpty(bus) && bus.IndexOfAny(new[] { ':', ';', ',', '|', '\n', '\r' }) < 0;
 
         /// <summary>Puts this bus's recorded damage into <paramref name="body"/>; a bus without a record is sound.</summary>
         public void Load(string bus, BusBodyDamage body)
         {
-            if (!Name(bus) || !_buses.TryGetValue(bus, out var line) || !body.Read(line)) body.RepairAll();
+            if (!Name(bus) || !_buses.TryGetValue(bus, out var line) || !body.Read(line)) { body.RepairAll(); return; }
+            if (!_glass.TryGetValue(bus, out var panes) || !body.ReadPanes(panes)) body.PanesFromZones();
         }
 
         public void Store(string bus, BusBodyDamage body)
         {
-            if (Name(bus) && (_buses.ContainsKey(bus) || _buses.Count < MostBuses)) _buses[bus] = body.Write();
+            if (!Name(bus) || !_buses.ContainsKey(bus) && _buses.Count >= MostBuses) return;
+            _buses[bus] = body.Write();
+            _glass[bus] = body.WritePanes();
         }
 
         public string Write() => "1|" + string.Join(";", _buses.Select(p => p.Key + ":" + p.Value));
+
+        /// <summary>The panes are a second field of the company save, so that an older build still reads the zones.</summary>
+        public string WriteGlass() => "1|" + string.Join(";", _glass.Select(p => p.Key + ":" + p.Value));
+
+        /// <summary>Takes in the panes; anything malformed is refused as a whole.</summary>
+        public bool ReadGlass(string text)
+        {
+            if (text == null || !text.StartsWith("1|", StringComparison.Ordinal)) return false;
+            var read = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var item in text.Substring(2).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var p = item.Split(':');
+                if (p.Length != 2 || !Name(p[0]) || read.ContainsKey(p[0]) || read.Count >= MostBuses || !new BusBodyDamage().ReadPanes(p[1])) return false;
+                read[p[0]] = p[1];
+            }
+            _glass.Clear();
+            foreach (var p in read) _glass[p.Key] = p.Value;
+            return true;
+        }
 
         public static bool TryParse(string text, out BusBodyBooks books)
         {
