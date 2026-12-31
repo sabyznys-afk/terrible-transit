@@ -16,6 +16,9 @@ namespace TerribleTransit.CityGen
         public int Id, A, B;
         /// <summary>The street's middle line from node A to node B.</summary>
         public List<P2> Points;
+        /// <summary>The same piece on the street as it is built: <see cref="Points"/> is bent to the merged junctions, up to
+        /// <see cref="RoadGraph.MergeM"/> aside, while this stays on the asphalt. Lanes are laid along this one.</summary>
+        public List<P2> Street;
         public double Length, Width;
         public string Name;
         public RoadClass Class;
@@ -75,6 +78,14 @@ namespace TerribleTransit.CityGen
             return points;
         }
 
+        /// <summary>The middle of the built street in driving order (see <see cref="RoadEdge.Street"/>).</summary>
+        public List<P2> StreetPoints(int arc)
+        {
+            var points = new List<P2>(Edges[arc >> 1].Street);
+            if ((arc & 1) == 1) points.Reverse();
+            return points;
+        }
+
         /// <summary>The turn from the end of one arc into the next, in degrees: positive is to the right.</summary>
         public double TurnDegrees(int inArc, int outArc) => Signed(_arriving[inArc], _leaving[outArc]);
 
@@ -98,7 +109,7 @@ namespace TerribleTransit.CityGen
         sealed class Piece
         {
             public int A, B;
-            public List<P2> Points;
+            public List<P2> Points, Street;
             public double Width;
             public string Name;
             public RoadClass Class;
@@ -242,12 +253,28 @@ namespace TerribleTransit.CityGen
                             if (s > from && s < cut.S && P2.Distance(road[i], nodes[previous]) > 10 && P2.Distance(road[i], nodes[node]) > 10) points.Add(road[i]);
                         }
                         points.Add(nodes[node]);
-                        pieces.Add(new Piece { A = previous, B = node, Points = points, Width = line.Road.Width, Name = line.Road.Name, Class = line.Road.Class });
+                        pieces.Add(new Piece { A = previous, B = node, Points = points, Street = Slice(line.Path, from, cut.S, points), Width = line.Road.Width, Name = line.Road.Name, Class = line.Road.Class });
                     }
                     previous = node; from = cut.S;
                 }
             }
             return pieces;
+        }
+
+        // the built street between two cuts, without the points that sit inside the junctions
+        static List<P2> Slice(Path2 path, double from, double to, List<P2> fallback)
+        {
+            if (to - from < 1) return new List<P2>(fallback);
+            var slice = new List<P2> { path.At(from, out _) };
+            double s = 0;
+            var road = path.Points;
+            for (int i = 0; i < road.Count; i++)
+            {
+                if (i > 0) s += P2.Distance(road[i - 1], road[i]);
+                if (s > from + 10 && s < to - 10) slice.Add(road[i]);
+            }
+            slice.Add(path.At(to, out _));
+            return slice;
         }
 
         // one piece between two junctions, no stubs, and no junction where there is only the same street carrying straight on
@@ -290,7 +317,10 @@ namespace TerribleTransit.CityGen
                 var into = head[head.Count - 1] - head[head.Count - 2];
                 if (Math.Abs(Signed(into, tail[1] - tail[0])) > 20) continue;
                 head.RemoveAt(head.Count - 1); tail.RemoveAt(0); head.AddRange(tail);
-                pieces[first] = new Piece { A = from, B = to, Points = head, Width = a.Width, Name = a.Name, Class = a.Class };
+                var before = new List<P2>(a.Street); if (a.A == node) before.Reverse();
+                var after = new List<P2>(b.Street); if (b.B == node) after.Reverse();
+                before.RemoveAt(before.Count - 1); after.RemoveAt(0); before.AddRange(after);
+                pieces[first] = new Piece { A = from, B = to, Points = head, Street = before, Width = a.Width, Name = a.Name, Class = a.Class };
                 pieces.RemoveAt(second);
             }
         }
@@ -310,8 +340,9 @@ namespace TerribleTransit.CityGen
             {
                 int a = id[p.A], b = id[p.B];
                 var points = new List<P2>(p.Points);
-                if (a > b) { var t = a; a = b; b = t; points.Reverse(); }
-                edges.Add(new RoadEdge { A = a, B = b, Points = points, Length = p.Length, Width = p.Width, Name = p.Name, Class = p.Class });
+                var street = new List<P2>(p.Street);
+                if (a > b) { var t = a; a = b; b = t; points.Reverse(); street.Reverse(); }
+                edges.Add(new RoadEdge { A = a, B = b, Points = points, Street = street, Length = p.Length, Width = p.Width, Name = p.Name, Class = p.Class });
             }
             edges.Sort((x, y) =>
             {

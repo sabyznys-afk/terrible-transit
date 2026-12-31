@@ -186,8 +186,10 @@ namespace TerribleTransit.Game
             foreach (var item in Forest.Plan(Plan)) TileAt(item.At).Woodland.Add(item);
             foreach (var item in CityGen.Hubs.Plan(Plan)) TileAt(item.At).Hubs.Add(item);
 
-            foreach (var prop in Plan.Props)
+            var carriage = Carriageway.For(Plan);
+            foreach (var placed in Plan.Props)
             {
+                var prop = carriage.Kerbside(placed);
                 var tile = TileAt(prop.At);
                 if (prop.Kind == PropKind.TreeRound || prop.Kind == PropKind.TreeTall || prop.Kind == PropKind.TreeSmall) tile.Trees.Add(prop);
                 if (PropProxies.Has(prop.Kind)) tile.Furniture.Add(prop);
@@ -314,7 +316,7 @@ namespace TerribleTransit.Game
                     }
             }
             foreach (var prop in Plan.Props)
-                if (prop.Kind == PropKind.Lamp) Pool((float)prop.At.X, (float)prop.At.Z);
+                if (prop.Kind == PropKind.Lamp) { var at = Carriageway.For(Plan).Kerbside(prop.At); Pool((float)at.X, (float)at.Z); }
             // Floodlights round the monuments, so they stand out at night.
             foreach (var mark in Plan.Landmarks)
                 if (mark.Major)

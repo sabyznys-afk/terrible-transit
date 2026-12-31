@@ -12,8 +12,6 @@ namespace TerribleTransit.Game
     /// </summary>
     public sealed class StreetGround
     {
-        /// <summary>Length of the pieces <see cref="CityGround.RouteRoad"/> lays the street in; a junction is decided per piece.</summary>
-        public const double SegmentM = 3;
         /// <summary>The outer edge of the route's pavement from the middle of the street.</summary>
         public const double PavementEdge = CityGround.RoadHalfM + CityGround.WalkWidthM;
         /// <summary>A figure goes up or down a kerb at this speed (m/s) instead of jumping; a difference above SnapM is a teleport.</summary>
@@ -22,7 +20,7 @@ namespace TerribleTransit.Game
         readonly CityPlan _city;
         readonly LandBounds _bounds;
         readonly Path2 _street;
-        readonly bool[] _junction;              // two per piece: left, right
+        readonly Carriageway _carriage;
         readonly Func<double, double, float> _land;
         List<CountryRoad> _country;
         readonly List<(Road Road, Path2 Path, double X0, double Z0, double X1, double Z1)> _side = new List<(Road, Path2, double, double, double, double)>();
@@ -36,14 +34,7 @@ namespace TerribleTransit.Game
             _bounds = LandBounds.Of(city.Masterplan);
             _land = (x, z) => Landscape.Height(_bounds, x, z);
             _street = new Path2(city.Roads[0].Points);
-            int parts = Math.Max(1, (int)Math.Ceiling(_street.Length / SegmentM));
-            _junction = new bool[parts * 2];
-            for (int i = 0; i < parts; i++)
-            {
-                var at = _street.At(Math.Min(_street.Length, (i + 1) * SegmentM), out var dir);
-                for (int side = 0; side < 2; side++)
-                    _junction[i * 2 + side] = CityGround.Junction(city, at + dir.Right * ((side == 0 ? -1 : 1) * (CityGround.RoadHalfM + PavementEdge) * 0.5));
-            }
+            _carriage = Carriageway.For(city);
             foreach (var road in city.Roads)
             {
                 if (road.Class == RoadClass.Route || road.Points.Count < 2) continue;
@@ -78,20 +69,27 @@ namespace TerribleTransit.Game
             return !atEnd || Math.Abs(P2.Dot(p - closest, dir)) <= 0.05;
         }
 
-        /// <summary>Whether the pavement gives way to another street here (side -1 left, 1 right).</summary>
-        public bool InJunction(double along, int side)
-        {
-            int piece = Math.Max(0, Math.Min(_junction.Length / 2 - 1, (int)(along / SegmentM)));
-            return _junction[piece * 2 + (side > 0 ? 1 : 0)];
-        }
+        /// <summary>How far from the street's middle the kerb runs here (side -1 left, 1 right).</summary>
+        public double Kerb(double along, int side) =>
+            _carriage.KerbOffset(_street, along, side < 0 ? -1 : 1, CityGround.RoadHalfM, PavementEdge);
+
+        /// <summary>Whether the pavement gives way to another street here, at its middle (side -1 left, 1 right).</summary>
+        public bool InJunction(double along, int side) => Kerb(along, side) >= (CityGround.RoadHalfM + PavementEdge) * 0.5;
 
         public float Height(double x, double z)
         {
             if (_bounds.Outside(x, z) > 0) return Country(x, z);
             if (Project(x, z, out double along, out double right) && Math.Abs(right) <= PavementEdge)
-                return Section(right, InJunction(along, right < 0 ? -1 : 1));
+            {
+                double a = Math.Abs(right);
+                if (a <= CityGround.RoadHalfM) return CityGround.RoadTopY;
+                double kerb = Kerb(along, right < 0 ? -1 : 1);
+                // the kerb and its pavement keep their shape, wherever the kerb line runs
+                return kerb > CityGround.RoadHalfM && a <= kerb ? CityGround.JunctionY : Section(a - (kerb - CityGround.RoadHalfM), false);
+            }
             float y = Math.Abs(right) <= _city.Masterplan.CorridorHalfWidth + 1 ? CityGround.VergeY : CityGround.BlockY;
             var p = new P2(x, z);
+            if (_carriage.InCorner(p)) y = Math.Max(y, CityGround.SideRoadY(RoadClass.Local));
             foreach (var s in _side)
             {
                 if (x < s.X0 || x > s.X1 || z < s.Z0 || z > s.Z1) continue;

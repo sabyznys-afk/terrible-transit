@@ -36,10 +36,11 @@ namespace TerribleTransit.Game
         /// <summary>The tightest circle of a bus, standing: wheelbase over the tangent of full lock.</summary>
         public static double TightestRadiusM(HandlingProfile bus) => bus.WheelbaseM / Math.Tan(bus.MaxSteerDeg * Math.PI / 180.0);
 
-        /// <summary>The planner's limits for one bus: no bend tighter than it can steer.</summary>
+        /// <summary>The planner's limits for one bus: no bend of the middle's line tighter than the bus can steer.</summary>
         public static PlannerOptions Options(HandlingProfile bus, Func<IReadOnlyList<P2>, bool> pathFree)
         {
-            double min = TightestRadiusM(bus) + RadiusSlackM;
+            double tight = TightestRadiusM(bus);      // of the rear axle; the middle runs a little wider
+            double min = Math.Sqrt(tight * tight + bus.RearAxleM * bus.RearAxleM) + RadiusSlackM;
             return new PlannerOptions { MinRadiusM = min, TurnRadiusM = Math.Max(ComfortRadiusM, min + ComfortSlackM), PathFree = pathFree };
         }
 
@@ -49,8 +50,17 @@ namespace TerribleTransit.Game
         /// <summary>The planner for a bus of this size over the city's streets.</summary>
         /// <param name="world">The solid world of the city as built for its first road.</param>
         /// <param name="halfLength">The half length of the bus's layout, and <paramref name="halfWidth"/> the half width it drives with.</param>
-        public static RoadPlanner Planner(CityPlan city, RoadGraph graph, RoamWorld world, HandlingProfile bus, float halfLength, float halfWidth) =>
-            new RoadPlanner(graph, Options(bus, PathFree(world, halfLength + LengthSlackM, halfWidth + SideRoomM)), city.Landmarks, city.Masterplan);
+        public static RoadPlanner Planner(CityPlan city, RoadGraph graph, RoamWorld world, HandlingProfile bus, float halfLength, float halfWidth)
+        {
+            var options = Options(bus, PathFree(world, halfLength + LengthSlackM, halfWidth + SideRoomM, bus.RearAxleM));
+            options.Road = Carriageway.For(city);
+            options.Body = Body(bus, halfLength, halfWidth);
+            return new RoadPlanner(graph, options, city.Landmarks, city.Masterplan);
+        }
+
+        /// <summary>The bus of a profile and layout as the planner and the tests sweep it.</summary>
+        public static BusBody Body(HandlingProfile bus, float halfLength, float halfWidth) =>
+            new BusBody(halfLength + LengthSlackM, halfWidth, bus.RearAxleM, bus.WheelbaseM, bus.MaxSteerDeg);
 
         /// <summary>The seed of the n-th try; the first is the seed itself. Never zero, which means "no route seed".</summary>
         public static int SeedFor(int seed, int attempt)
@@ -84,19 +94,15 @@ namespace TerribleTransit.Game
         /// Where the stops of a planned route stand. A shelter is put only where it overlaps nothing solid and the bus, driven
         /// along the whole route, does not touch it: an accepted route stays drivable with its stops built.
         /// </summary>
-        public static List<ScenarioStop> Stops(RoadGraph graph, PlannedRoute route, RoamWorld world, float halfLength, float halfWidth)
+        public static List<ScenarioStop> Stops(RoadGraph graph, PlannedRoute route, RoamWorld world, float halfLength, float halfWidth,
+                                               float rearAxleM = 3f)
         {
             var path = new Path2(route.Line);
             // a line without a finite length would never reach its end: refuse it instead of looping
             if (!(path.Length >= 0 && path.Length < 1e7)) throw new ArgumentException("route line has no finite length", nameof(route));
             var buses = new List<RoamBox>();
-            for (double s = 0; ; s += 0.75)
-            {
-                double at = Math.Min(s, path.Length);
-                var p = path.At(at, out var way);
-                buses.Add(new RoamBox((float)p.X, (float)p.Z, halfWidth + SideRoomM, halfLength + LengthSlackM, (float)Math.Atan2(way.X, way.Z)));
-                if (at >= path.Length) break;
-            }
+            foreach (var pose in BodyTrack.Trace(path, new BusBody(halfLength, halfWidth, rearAxleM, 1, 90), 0.75))
+                buses.Add(Box(pose, halfLength + LengthSlackM, halfWidth + SideRoomM));
             var list = new List<ScenarioStop>(route.Stops.Count);
             foreach (var stop in route.Stops)
             {
@@ -122,7 +128,8 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Whether a bus driven along a line touches nothing that is solid. The city's flat rectangle counts, water does not.</summary>
-        public static Func<IReadOnlyList<P2>, bool> PathFree(RoamWorld world, float halfLength = HalfLengthM, float halfWidth = HalfWidthM + SideRoomM)
+        public static Func<IReadOnlyList<P2>, bool> PathFree(RoamWorld world, float halfLength = HalfLengthM, float halfWidth = HalfWidthM + SideRoomM,
+                                                             float rearAxleM = 3f)
         {
             if (world == null) throw new ArgumentNullException(nameof(world));
             return line =>
@@ -131,16 +138,14 @@ namespace TerribleTransit.Game
                 var path = new Path2(line);
                 // a line without a finite length would never reach its end: it is not drivable
                 if (!(path.Length >= 0 && path.Length < 1e7)) return false;
-                for (double s = 0; ; s += 0.75)
-                {
-                    double at = Math.Min(s, path.Length);
-                    var p = path.At(at, out var direction);
-                    var box = new RoamBox((float)p.X, (float)p.Z, halfWidth, halfLength, (float)Math.Atan2(direction.X, direction.Z));
-                    if (!world.Free(box)) return false;
-                    if (at >= path.Length) return true;
-                }
+                foreach (var pose in BodyTrack.Trace(path, new BusBody(halfLength, halfWidth, rearAxleM, 1, 90), 0.75))
+                    if (!world.Free(Box(pose, halfLength, halfWidth))) return false;
+                return true;
             };
         }
+
+        static RoamBox Box(in BodyPose pose, float halfLength, float halfWidth) =>
+            new RoamBox((float)pose.Middle.X, (float)pose.Middle.Z, halfWidth, halfLength, (float)Math.Atan2(pose.Heading.X, pose.Heading.Z));
 
         /// <summary>
         /// The route cut into the 150 m chunks every consumer of a route reads. The last one is shorter, which
