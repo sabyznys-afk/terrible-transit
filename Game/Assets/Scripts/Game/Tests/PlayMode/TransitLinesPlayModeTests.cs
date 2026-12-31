@@ -123,7 +123,11 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Drive("s24");
             Assert.IsNull(_game.Service);
             var spot = _game.Shift.StopSpots[0];
-            Assert.IsTrue(_game.Bus.Controller.Bus.PlaceAt(spot.X, spot.Z, 0f), "the bus fits at the first stop");
+            var bus = _game.Bus.Controller.Bus;
+            // a line counts only the road driven: move the progress there the way a resumed shift does, then stand on the route
+            bus.Anchor(_game.Shift.StopDistance(0));
+            Assert.IsTrue(bus.PlaceAt(spot.X, spot.Z, 0f), "the bus fits at the first stop");
+            bus.BackToRoad();
             float deadline = Time.time + 30f;
             while (!_game.Shift.Served(0)) { Assert.Less(Time.time, deadline, "first stop served"); yield return new WaitForFixedUpdate(); }
             yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate();
