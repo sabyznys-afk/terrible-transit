@@ -21,6 +21,7 @@ namespace TerribleTransit.Game
         readonly LandBounds _bounds;
         readonly Path2 _street;
         readonly Carriageway _carriage;
+        readonly Dictionary<long, float> _kerbs = new Dictionary<long, float>();     // figures ask every frame
         readonly Func<double, double, float> _land;
         List<CountryRoad> _country;
         readonly List<(Road Road, Path2 Path, double X0, double Z0, double X1, double Z1)> _side = new List<(Road, Path2, double, double, double, double)>();
@@ -70,8 +71,16 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>How far from the street's middle the kerb runs here (side -1 left, 1 right).</summary>
-        public double Kerb(double along, int side) =>
-            _carriage.KerbOffset(_street, along, side < 0 ? -1 : 1, CityGround.RoadHalfM, PavementEdge);
+        public double Kerb(double along, int side)
+        {
+            const double Every = 0.1;
+            long key = (long)Math.Round(along / Every) * 2 + (side < 0 ? 0 : 1);
+            if (_kerbs.TryGetValue(key, out float known)) return known;
+            double at = Math.Max(0, Math.Min(_street.Length, Math.Round(along / Every) * Every));
+            double kerb = _carriage.KerbOffset(_street, at, side < 0 ? -1 : 1, CityGround.RoadHalfM, PavementEdge);
+            _kerbs[key] = (float)kerb;
+            return kerb;
+        }
 
         /// <summary>Whether the pavement gives way to another street here, at its middle (side -1 left, 1 right).</summary>
         public bool InJunction(double along, int side) => Kerb(along, side) >= (CityGround.RoadHalfM + PavementEdge) * 0.5;
@@ -82,7 +91,7 @@ namespace TerribleTransit.Game
             if (Project(x, z, out double along, out double right) && Math.Abs(right) <= PavementEdge)
             {
                 double a = Math.Abs(right);
-                if (a <= CityGround.RoadHalfM) return CityGround.RoadTopY;
+                if (a <= CityGround.RoadHalfM + 1e-6) return CityGround.RoadTopY;
                 double kerb = Kerb(along, right < 0 ? -1 : 1);
                 // the kerb and its pavement keep their shape, wherever the kerb line runs
                 return kerb > CityGround.RoadHalfM && a <= kerb ? CityGround.JunctionY : Section(a - (kerb - CityGround.RoadHalfM), false);

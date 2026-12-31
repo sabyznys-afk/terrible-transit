@@ -401,7 +401,8 @@ namespace TerribleTransit.CityGen
             var at = street.At(along, out var way);
             var across = way.Right * side;
             double on = inner;
-            for (double d = inner + 0.02; ; d += 0.25)
+            if (!Contains(at + across * (inner + 0.03))) return inner;          // nothing joins here
+            for (double d = inner + 0.03; ; d += 0.25)
             {
                 double next = Math.Min(d, outer);
                 if (!Contains(at + across * next))
@@ -412,7 +413,7 @@ namespace TerribleTransit.CityGen
                         double mid = (on + off) * 0.5;
                         if (Contains(at + across * mid)) on = mid; else off = mid;
                     }
-                    return on - inner < 0.03 ? inner : on;
+                    return on;
                 }
                 on = next;
                 if (next >= outer) return outer;

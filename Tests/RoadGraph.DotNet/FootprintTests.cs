@@ -17,7 +17,7 @@ public sealed class FootprintTests
 
     static RouteScenario Scenario(string id) => RoadScenarios.All.Single(s => s.Id == id);
 
-    static BusBody Body(string busId)
+    static BusFootprint Body(string busId)
     {
         var bus = Depot.Of(busId);
         return RoadScenarioDrive.Body(bus.Profile, bus.HalfLength, bus.HalfWidth);

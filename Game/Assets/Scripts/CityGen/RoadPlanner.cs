@@ -45,7 +45,7 @@ namespace TerribleTransit.CityGen
         /// <summary>The paved carriageway and the bus on it. With both, every corner gets a lane connector on which the whole body
         /// stays on the carriageway (<see cref="BodyTrack"/>), and a street or corner without one is not used.</summary>
         public Carriageway Road;
-        public BusBody? Body;
+        public BusFootprint? Body;
         /// <summary>Room asked for between the body and the kerb, because nobody holds the line exactly.</summary>
         public double KerbRoomM = 0.1;
         /// <summary>A leg is made this much longer for every metre a corner takes the body into the oncoming lane.</summary>

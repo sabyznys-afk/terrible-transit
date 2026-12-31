@@ -101,6 +101,7 @@ namespace TerribleTransit.Sim
 
         // how the body lies on the line with its middle on it and its rear axle trailing, and the wheel angle that takes
         const float TrackStepM = 0.5f;
+        const float AutoCornerLookM = 8f, AutoCornerSpareDeg = 0.5f, AutoCornerMinMps = 1f;
         float[] _th, _td;                            // body heading and front wheel angle every TrackStepM
         float _trackStep = TrackStepM;
 
@@ -145,6 +146,18 @@ namespace TerribleTransit.Sim
             float err = BicycleModel.Wrap(_heading - TrackAt(_th, RouteDistanceM, true));
             float t = ahead - 1.2f * err - (float)Math.Atan(0.9f * _e / (v + 1f));
             return Math.Min(limit, Math.Max(-limit, t));
+        }
+
+        /// <summary>The wheel does not turn as far at speed, so the autopilot slows until it can give the bend just ahead the
+        /// lock it needs.</summary>
+        float AutoCornerSpeedMps()
+        {
+            float need = 0f;
+            for (float d = 0f; d <= AutoCornerLookM; d += TrackStepM) need = Math.Max(need, Math.Abs(TrackAt(_td, RouteDistanceM + d, false)));
+            float range = MaxSteerDeg - HighSpeedSteerDeg;
+            if (range <= 0f) return float.MaxValue;
+            float share = (MaxSteerDeg - need * 180f / (float)Math.PI - AutoCornerSpareDeg) / range;
+            return Math.Max(AutoCornerMinMps, share * SteerFadeSpeedMps);
         }
 
         void ChunkAt(float distance, out int chunk, out float t)
@@ -310,6 +323,7 @@ namespace TerribleTransit.Sim
                 bool ended = RouteDistanceM >= _sd[_sd.Length - 1] - 1f;
                 _offWait = pickedUp && !(EdgeContact && _speed < 0.2f) ? 0f : _offWait + dt;
                 if (!pickedUp || ended) want = 0f;
+                else want = Math.Min(want, AutoCornerSpeedMps());
                 if (_offWait >= AutoOffRoadWaitSec) { AutoReturns++; BackToRoad(); return; }
             }
             else _offWait = 0f;

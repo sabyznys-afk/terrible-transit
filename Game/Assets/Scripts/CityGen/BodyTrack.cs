@@ -4,20 +4,20 @@ using System.Collections.Generic;
 namespace TerribleTransit.CityGen
 {
     /// <summary>One bus as it is driven, metres. The sizes are the game's; the rear axle is assumed, not measured on a model.</summary>
-    public readonly struct BusBody
+    public readonly struct BusFootprint
     {
         public readonly double HalfLengthM, HalfWidthM;
         /// <summary>How far the rear axle, the point that does not slip sideways, is behind the middle of the body.</summary>
         public readonly double RearAxleM;
         public readonly double WheelbaseM, MaxSteerDeg;
 
-        public BusBody(double halfLengthM, double halfWidthM, double rearAxleM, double wheelbaseM, double maxSteerDeg)
+        public BusFootprint(double halfLengthM, double halfWidthM, double rearAxleM, double wheelbaseM, double maxSteerDeg)
         {
             HalfLengthM = halfLengthM; HalfWidthM = halfWidthM; RearAxleM = rearAxleM; WheelbaseM = wheelbaseM; MaxSteerDeg = maxSteerDeg;
         }
 
         /// <summary>The same bus with room to spare all round.</summary>
-        public BusBody Grown(double sideM, double endM) => new BusBody(HalfLengthM + endM, HalfWidthM + sideM, RearAxleM, WheelbaseM, MaxSteerDeg);
+        public BusFootprint Grown(double sideM, double endM) => new BusFootprint(HalfLengthM + endM, HalfWidthM + sideM, RearAxleM, WheelbaseM, MaxSteerDeg);
     }
 
     public readonly struct BodyPose
@@ -39,7 +39,7 @@ namespace TerribleTransit.CityGen
     {
         public const double StepM = 0.5, AlongBodyM = 1.4;
 
-        public static List<BodyPose> Trace(Path2 path, BusBody bus, double stepM = StepM)
+        public static List<BodyPose> Trace(Path2 path, BusFootprint bus, double stepM = StepM)
         {
             var poses = new List<BodyPose>();
             if (!(path.Length > 0 && path.Length < 1e7)) return poses;
@@ -64,7 +64,7 @@ namespace TerribleTransit.CityGen
 
         /// <summary>Points round the body's outline, as offsets (right, forward) from its middle: the four corners first, which
         /// are what usually leaves the road.</summary>
-        public static List<(double Right, double Forward)> Outline(BusBody bus)
+        public static List<(double Right, double Forward)> Outline(BusFootprint bus)
         {
             double w = bus.HalfWidthM, l = bus.HalfLengthM;
             var points = new List<(double, double)> { (-w, l), (w, l), (-w, -l), (w, -l) };
@@ -83,7 +83,7 @@ namespace TerribleTransit.CityGen
         public static P2 At(in BodyPose pose, double right, double forward) => pose.Middle + pose.Heading.Right * right + pose.Heading * forward;
 
         /// <summary>The furthest any part of the body gets off the carriageway on this line, and where.</summary>
-        public static double OffCarriageway(Path2 line, BusBody bus, Carriageway road, out double atM, double stopAtM = double.MaxValue)
+        public static double OffCarriageway(Path2 line, BusFootprint bus, Carriageway road, out double atM, double stopAtM = double.MaxValue)
         {
             var outline = Outline(bus);
             double worst = 0; atM = 0;

@@ -59,8 +59,8 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>The bus of a profile and layout as the planner and the tests sweep it.</summary>
-        public static BusBody Body(HandlingProfile bus, float halfLength, float halfWidth) =>
-            new BusBody(halfLength + LengthSlackM, halfWidth, bus.RearAxleM, bus.WheelbaseM, bus.MaxSteerDeg);
+        public static BusFootprint Body(HandlingProfile bus, float halfLength, float halfWidth) =>
+            new BusFootprint(halfLength + LengthSlackM, halfWidth, bus.RearAxleM, bus.WheelbaseM, bus.MaxSteerDeg);
 
         /// <summary>The seed of the n-th try; the first is the seed itself. Never zero, which means "no route seed".</summary>
         public static int SeedFor(int seed, int attempt)
@@ -101,7 +101,7 @@ namespace TerribleTransit.Game
             // a line without a finite length would never reach its end: refuse it instead of looping
             if (!(path.Length >= 0 && path.Length < 1e7)) throw new ArgumentException("route line has no finite length", nameof(route));
             var buses = new List<RoamBox>();
-            foreach (var pose in BodyTrack.Trace(path, new BusBody(halfLength, halfWidth, rearAxleM, 1, 90), 0.75))
+            foreach (var pose in BodyTrack.Trace(path, new BusFootprint(halfLength, halfWidth, rearAxleM, 1, 90), 0.75))
                 buses.Add(Box(pose, halfLength + LengthSlackM, halfWidth + SideRoomM));
             var list = new List<ScenarioStop>(route.Stops.Count);
             foreach (var stop in route.Stops)
@@ -138,7 +138,7 @@ namespace TerribleTransit.Game
                 var path = new Path2(line);
                 // a line without a finite length would never reach its end: it is not drivable
                 if (!(path.Length >= 0 && path.Length < 1e7)) return false;
-                foreach (var pose in BodyTrack.Trace(path, new BusBody(halfLength, halfWidth, rearAxleM, 1, 90), 0.75))
+                foreach (var pose in BodyTrack.Trace(path, new BusFootprint(halfLength, halfWidth, rearAxleM, 1, 90), 0.75))
                     if (!world.Free(Box(pose, halfLength, halfWidth))) return false;
                 return true;
             };
