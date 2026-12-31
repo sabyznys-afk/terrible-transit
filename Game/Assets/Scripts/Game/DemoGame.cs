@@ -1366,6 +1366,7 @@ namespace TerribleTransit.Game
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening || View.Door == DoorState.Jammed, Time.deltaTime);   // jammed: held by whoever is in it
             BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
             BusArt.Damage.Set(WearHealth01);
+            DrawBody();
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Dash?.Show(View.SpeedKph);
             BusArt.Roll((Roaming && Bus.Controller.Bus.Reversing ? -View.SpeedKph : View.SpeedKph) / 3.6f, Time.deltaTime);
@@ -1404,6 +1405,7 @@ namespace TerribleTransit.Game
             LookingBack = atWheel && (Menu == null || !Menu.Open) && (LookBackControl != null ? LookBackControl() : KeyBindings.Active.Held(KeyBindings.LookBack));
             if (Mirrors == null) Mirrors = gameObject.AddComponent<DriverMirrors>();
             Mirrors.Tick(Camera, BusVisual, CrewWorld.Layout.halfWidth, CrewWorld.Layout.halfLength, atWheel);
+            KnockMirrors();
             TickCityLife();
             ApplyLens();
             if (!OnTitle) PlaceCamera(false);

@@ -16,6 +16,8 @@ namespace TerribleTransit.Game
         public const string BodyField = "bodydamage";
         const float BodySaveAfter = 3f;                 // a hit is written down this long after it, scraping or not
 
+        readonly int[] _bodyHeard = new int[BusBodyDamage.ZoneCount];
+        bool _bodyHeardYet;
         BusImpact _impact = new BusImpact();
         readonly float[] _bodyBefore = new float[BusBodyDamage.ZoneCount];
         BusBodyBooks _bodyBooks = new BusBodyBooks();
@@ -39,6 +41,7 @@ namespace TerribleTransit.Game
         {
             _impact = new BusImpact();
             _bodySaveIn = 0f;
+            _bodyHeardYet = false;
             if (Replica) return;                                      // a client's copy is the host's word
             if (!_bodyStays) BodyDamage.RepairAll();
             if (_bodyFromDepot && !DemoMode) ArmBody(!_bodyStays);
@@ -63,7 +66,77 @@ namespace TerribleTransit.Game
         {
             if (_bodyBus != null || Replica || Shift == null) return;
             _bodyBus = DepotCatalog.Buses[ShiftBus].Id;
-            if (load) _bodyBooks.Load(_bodyBus, BodyDamage);
+            if (load) { _bodyBooks.Load(_bodyBus, BodyDamage); _bodyHeardYet = false; }      // what it left with is not news
+        }
+
+        // ------------------------------------------------------------ what every screen draws and says
+
+        /// <summary>The localisation key of a part's name: WheelFrontLeft is body.zone.wheel_front_left.</summary>
+        public static string ZoneKey(BusZone zone)
+        {
+            var name = new System.Text.StringBuilder("body.zone");
+            string full = zone.ToString();
+            for (int i = 0; i < full.Length; i++)
+            {
+                if (char.IsUpper(full[i])) name.Append(i == 0 ? '.' : '_');
+                name.Append(char.ToLowerInvariant(full[i]));
+            }
+            return name.ToString();
+        }
+
+        // LateUpdate, in a shift
+        void DrawBody()
+        {
+            HearBody();
+            BusArt.Damage.Fit(BusShape);
+            BusArt.Damage.ShowBody(BodyDamage, RoadMaterial);
+        }
+
+        // after the driver's mirrors have been placed: a struck mirror shows the road from where it now hangs
+        void KnockMirrors()
+        {
+            for (int side = 0; side < 2; side++)
+            {
+                int level = BusArt.Damage.MirrorKnock(side, out var pivot, out var turn);
+                Mirrors.Knock(side, level, pivot, turn);
+            }
+        }
+
+        // said on every screen from the zones themselves, so a client hears what the host hears
+        void HearBody()
+        {
+            List<BusZone> broken = null, scraped = null, mended = null;
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++)
+            {
+                var zone = (BusZone)i;
+                int level = BodyDamage.Level(zone), was = _bodyHeard[i];
+                _bodyHeard[i] = level;
+                if (level > was) { if (level >= 2) (broken ??= new List<BusZone>()).Add(zone); else (scraped ??= new List<BusZone>()).Add(zone); }
+                else if (level == 0 && was > 0) (mended ??= new List<BusZone>()).Add(zone);
+            }
+            if (!_bodyHeardYet) { _bodyHeardYet = true; return; }
+            if (broken != null)
+            {
+                Say("body.hit", broken, GameSound.RoadHit);
+                Suspension.PitchRate += 0.8f; Suspension.RollRate += 0.5f;
+            }
+            else if (scraped != null) Say("body.scrape", scraped, GameSound.Bump);
+            else if (mended != null) Say("body.fixed", mended, GameSound.StopChime);
+
+            void Say(string key, List<BusZone> zones, GameSound sound)
+            {
+                Notice = string.Format(_loc.T(key), ZoneList(zones));
+                _noticeFor = RecoveryNoticeSeconds;
+                Audio?.Play(sound);
+            }
+        }
+
+        string ZoneList(List<BusZone> zones)
+        {
+            var text = new System.Text.StringBuilder();
+            for (int i = 0; i < zones.Count && i < 3; i++) text.Append(i > 0 ? ", " : "").Append(_loc.T(ZoneKey(zones[i])));
+            if (zones.Count > 3) text.Append(" +").Append(zones.Count - 3);
+            return text.ToString();
         }
 
         // ------------------------------------------------------------ books

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TerribleTransit.Sim;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -7,10 +8,11 @@ namespace TerribleTransit.Game
     public sealed class DemoBusArt
     {
         sealed class Leaf { public Transform Part; public Quaternion Rest; public float Swing; }
-        sealed class Wheel { public Transform Part; public Quaternion Rest; }
+        sealed class Wheel { public Transform Part; public Quaternion Rest; public string Name; }
         readonly List<Wheel> _wheels = new List<Wheel>();
         readonly List<Wheel> _steered = new List<Wheel>();
         readonly List<Renderer> _tailLamps = new List<Renderer>(), _headLamps = new List<Renderer>();
+        readonly HashSet<Renderer> _leftLamps = new HashSet<Renderer>();
         readonly MaterialPropertyBlock _lampBlock = new MaterialPropertyBlock();
         float _rolled, _brake, _steerDeg;
         /// <summary>Front-wheel angle now, degrees (positive: to the right).</summary>
@@ -194,7 +196,7 @@ namespace TerribleTransit.Game
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("wheel_") && (t.name.EndsWith("_tyre") || t.name.EndsWith("_rim")))
                 {
-                    var wheel = new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation };
+                    var wheel = new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Name = t.name };
                     _wheels.Add(wheel);
                     if (t.name.StartsWith("wheel_f")) _steered.Add(wheel);          // fl and fr steer
                 }
@@ -205,6 +207,7 @@ namespace TerribleTransit.Game
             {
                 if (r.name == "tail_light_left" || r.name == "tail_light_right") _tailLamps.Add(r);
                 else if (r.name == "headlight_left" || r.name == "headlight_right") _headLamps.Add(r);
+                if (r.name == "tail_light_left" || r.name == "headlight_left") _leftLamps.Add(r);
             }
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))
@@ -227,7 +230,8 @@ namespace TerribleTransit.Game
             foreach (var w in _wheels)
             {
                 var steer = _steered.Contains(w) ? Quaternion.Euler(0f, _steerDeg, 0f) : Quaternion.identity;
-                w.Part.rotation = Root.rotation * steer * Quaternion.AngleAxis(_rolled * Mathf.Rad2Deg, Vector3.right) * w.Rest;
+                var lean = Quaternion.AngleAxis(Damage.WheelTilt(w.Name), Vector3.forward);       // a bent wheel leans as it turns
+                w.Part.rotation = Root.rotation * lean * steer * Quaternion.AngleAxis(_rolled * Mathf.Rad2Deg, Vector3.right) * w.Rest;
             }
         }
 
@@ -248,8 +252,17 @@ namespace TerribleTransit.Game
             if (LightsOut) tail = head = 0f;
             var tailColour = new Color(1f, 0.07f, 0.05f) * tail; tailColour.a = 1f;
             var headColour = new Color(1f, 0.93f, 0.75f) * head; headColour.a = 1f;
-            foreach (var r in _tailLamps) { _lampBlock.SetColor("_EmissionColor", tailColour); r.SetPropertyBlock(_lampBlock); }
-            foreach (var r in _headLamps) { _lampBlock.SetColor("_EmissionColor", headColour); r.SetPropertyBlock(_lampBlock); }
+            bool Smashed(Renderer r, BusZone left, BusZone right) => Damage.DrawnLevel(_leftLamps.Contains(r) ? left : right) >= 3;      // a smashed lamp is dark
+            foreach (var r in _tailLamps)
+            {
+                _lampBlock.SetColor("_EmissionColor", Smashed(r, BusZone.TailLampLeft, BusZone.TailLampRight) ? Color.black : tailColour);
+                r.SetPropertyBlock(_lampBlock);
+            }
+            foreach (var r in _headLamps)
+            {
+                _lampBlock.SetColor("_EmissionColor", Smashed(r, BusZone.HeadlampLeft, BusZone.HeadlampRight) ? Color.black : headColour);
+                r.SetPropertyBlock(_lampBlock);
+            }
         }
 
         public void SetDoors(bool open, float dt)
