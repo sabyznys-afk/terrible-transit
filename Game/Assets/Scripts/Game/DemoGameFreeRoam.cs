@@ -108,16 +108,35 @@ namespace TerribleTransit.Game
         {
             _markers = new GameObject("StopMarkers"); _markers.transform.SetParent(_world.transform, false);
             var gold = new MaterialPropertyBlock(); gold.SetColor("_BaseColor", new Color(1f, 0.72f, 0.1f));
+            if (_diamond == null) _diamond = Diamond(0.55f, 0.6f, 1.2f);
             foreach (var p in spots)
             {
-                var mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                DestroyImmediate(mark.GetComponent<Collider>());
-                mark.name = "StopMarker"; mark.transform.SetParent(_markers.transform, false);
+                var mark = new GameObject("StopMarker", typeof(MeshFilter), typeof(MeshRenderer));
+                mark.transform.SetParent(_markers.transform, false);
                 mark.transform.position = new Vector3(p.X, p.Y + 6f, p.Z);
-                mark.transform.rotation = Quaternion.Euler(45f, 0f, 45f);
-                mark.transform.localScale = Vector3.one * 1.1f;
-                var drawn = mark.GetComponent<Renderer>(); drawn.sharedMaterial = RoadMaterial; drawn.SetPropertyBlock(gold);
+                mark.GetComponent<MeshFilter>().sharedMesh = _diamond;
+                var drawn = mark.GetComponent<MeshRenderer>(); drawn.sharedMaterial = RoadMaterial; drawn.SetPropertyBlock(gold);
+                drawn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
+        }
+
+        static Mesh _diamond;
+
+        // a pointed marker, longer below than above, with flat faces
+        static Mesh Diamond(float radius, float above, float below)
+        {
+            var ring = new[] { new Vector3(radius, 0f, 0f), new Vector3(0f, 0f, radius), new Vector3(-radius, 0f, 0f), new Vector3(0f, 0f, -radius) };
+            var points = new Vector3[24]; var order = new int[24];
+            for (int i = 0, n = 0; i < 4; i++)
+            {
+                Vector3 a = ring[i], b = ring[(i + 1) % 4];
+                points[n++] = Vector3.up * above; points[n++] = b; points[n++] = a;
+                points[n++] = Vector3.down * below; points[n++] = a; points[n++] = b;
+            }
+            for (int i = 0; i < order.Length; i++) order[i] = i;
+            var mesh = new Mesh { name = "stop_marker", vertices = points, triangles = order };
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            return mesh;
         }
 
         // every physics step, before the shift: what the autopilot passes, and how far along the line the shift is
