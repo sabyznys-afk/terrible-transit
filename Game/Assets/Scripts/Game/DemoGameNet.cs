@@ -487,7 +487,7 @@ namespace TerribleTransit.Game
             {
                 Sequence = sequence, HeldSeconds = Mathf.Clamp(heldSeconds, 0f, 60f), Hold = Bus.Hold,
                 GearBox = (byte)(controller.IsManual ? controller.Gear + 2 : 0), Power = Mathf.Clamp01(controller.Power), SteerBias = Mathf.Clamp(controller.SteerBias, -1f, 1f),
-                BrakeFactor = Mathf.Clamp(bus.MaxBrakeMps2 / controller.Profile.MaxBrakeMps2, 0f, 2f), Bus = bus.Capture()
+                BrakeFactor = Mathf.Clamp(bus.MaxBrakeMps2 / controller.Profile.MaxBrakeMps2, 0f, 2f), Bus = bus.Capture(), Handling = bus.Handling
             };
             return true;
         }

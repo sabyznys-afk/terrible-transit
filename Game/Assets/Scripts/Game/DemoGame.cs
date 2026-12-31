@@ -1313,6 +1313,7 @@ namespace TerribleTransit.Game
             _seenALat = Mathf.Lerp(_seenALat, Mathf.Clamp(aLat, -8f, 8f), 1f - Exp8(dt));
             float speed = (_riderMotion.ForwardSpeed < -0.05f ? -View.SpeedKph : View.SpeedKph) / 3.6f; LateralAccel = speed * _seenYawRate + _seenALat;
             Suspension.Scale = MotionScale(Settings);
+            if (Bus != null && Bus.Controller != null) Suspension.Damper = Bus.Controller.Bus.Handling.Damping;
             Suspension.Step(dt, View.Lurch, LateralAccel);
             Suspension.Speed = speed; Suspension.Tick(dt);
             _tilt = Suspension.Tilt;
@@ -1361,8 +1362,10 @@ namespace TerribleTransit.Game
             BusArt.SetDoors(View.Door == DoorState.Open || View.Door == DoorState.Opening || View.Door == DoorState.Jammed, Time.deltaTime);   // jammed: held by whoever is in it
             BusArt.LightsOut = (View.Broken & (1 << (int)BusSystem.Lights)) != 0;
             BusArt.Damage.Set(BusHealth01);
+            BusArt.WheelAngleDeg = SimWheelDeg;
             BusArt.Alive(View.SpeedKph / 3.6f, _seenYawRate, View.Lurch, Weather != null ? Weather.Look.Night : 0f, Time.deltaTime);
             BusArt.Dash?.Show(View.SpeedKph);
+            ShowCab();
             BusArt.Roll((Roaming && Bus.Controller.Bus.Reversing ? -View.SpeedKph : View.SpeedKph) / 3.6f, Time.deltaTime);
             BusArt.SetStowBay(Bags, CrewWorld.Layout.floorY, RoadMaterial);
             BusArt.SetFloorBags(Bags.All, CrewWorld.Layout.floorY, RoadMaterial, Time.time);
@@ -1398,7 +1401,7 @@ namespace TerribleTransit.Game
             bool atWheel = eyes && Station == StationId.Driver;
             LookingBack = atWheel && (Menu == null || !Menu.Open) && (LookBackControl != null ? LookBackControl() : KeyBindings.Active.Held(KeyBindings.LookBack));
             if (Mirrors == null) Mirrors = gameObject.AddComponent<DriverMirrors>();
-            Mirrors.Tick(Camera, BusVisual, CrewWorld.Layout.halfWidth, CrewWorld.Layout.halfLength, atWheel);
+            Mirrors.Tick(Camera, BusVisual, CrewWorld.Layout.halfWidth, CrewWorld.Layout.halfLength, CrewWorld.Layout.floorY, atWheel);
             TickCityLife();
             ApplyLens();
             if (!OnTitle) PlaceCamera(false);

@@ -964,6 +964,7 @@ hud.st.door.word.closing = закрываются
 hud.st.door.word.jammed = ЗАКЛИНИЛО
 hud.free.next = Следующая остановка: {0} м
 hud.free.map_help = Держите [[drive.brake]] стоя: задний ход\n[[drive.back_to_road]]: вернуться на дорогу
+hud.free.map_help_manual = Задний ход: [[drive.gears]], выберите R, затем [[drive.throttle]]\n[[drive.back_to_road]]: вернуться на дорогу
 hud.free.returned = Вы снова на дороге.
 hud.free.auto_returned = Автобус застрял или съехал с дороги и был возвращён на неё.
 hud.free.last_stop = Это конечная. Остановка здесь завершит смену, а пропущенными будут считаться остановки: {0}.

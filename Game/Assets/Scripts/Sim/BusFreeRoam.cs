@@ -52,8 +52,10 @@ namespace TerribleTransit.Sim
         float _v, _x, _z, _brakeHeld, _offWait, _wedged, _anchorX, _anchorZ;
 
         /// <summary>Driving free, the point that does not slip sideways is this far behind the middle of the bus, as a share of the
-        /// wheelbase: the rear cuts inside a turn and the nose swings wide, and backing up it is the nose that swings (assumed).</summary>
-        public const float RearPivotShare = 0.45f;
+        /// wheelbase; behind it, the rear cuts inside a turn and the nose swings wide. Nought, the middle, because the planner accepts
+        /// a route for a bus that turns about its middle: from 0.05 on the autopilot touches things on the east side route. A rear
+        /// pivot needs the planner's fit check to sweep the same shape first.</summary>
+        public const float RearPivotShare = 0f;
         float PivotBehindCentreM => Roam != null ? RearPivotShare * WheelbaseM : 0f;
         /// <summary>A glancing blow turns the bus off what it hit by at most this per tick, and loses this share of speed per degree.</summary>
         static readonly float[] GlanceDeg = { 0.25f, 0.5f, 1f, 2f };
@@ -353,7 +355,7 @@ namespace TerribleTransit.Sim
             float sh = (float)Math.Sin(_heading), ch = (float)Math.Cos(_heading);
             Velocity = new Float3(sh * _v, 0f, ch * _v);
             YawDegrees = _heading * 180f / (float)Math.PI;
-            LocalAcceleration = (!_first && dt > 0f) ? new Float3(_speed * _yawRate, 0f, (_v < 0f ? -1f : 1f) * (_speed - _prevSpeed) / dt + ExtraLocalAccelZ) : Float3.Zero;
+            LocalAcceleration = (!_first && dt > 0f) ? new Float3(_v * _yawRate, 0f, (_v < 0f ? -1f : 1f) * (_speed - _prevSpeed) / dt + ExtraLocalAccelZ) : Float3.Zero;
             LocalVelocity = new Float3(0f, 0f, _v);
             AtEnd = RouteDistanceM >= _sd[_sd.Length - 1] - 2f && OnRoad;
             _first = false;

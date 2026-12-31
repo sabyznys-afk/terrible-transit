@@ -209,10 +209,21 @@ namespace TerribleTransit.Game
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))
                     _leaves.Add(new Leaf { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Swing = t.name.Contains("_leaf_a") ? 90f : -90f });
+            Signals = new BusSignals(Root);
             Damage = new BusDamageView(Root);
             // only the second city bus has a blank instrument screen; the others have their own dashboards
             if (prefab.name.StartsWith("TT_CityBus14R2")) Dash = DashReadout.Create(Root);
         }
+
+        /// <summary>Indicator lamps and wipers.</summary>
+        public BusSignals Signals { get; }
+
+        /// <summary>The front-wheel angle the driving model has, degrees, when this machine has one: the wheels and the steering wheel
+        /// then answer the driver even while the bus stands. Null: worked out from how the bus turns (a replica).</summary>
+        public float? WheelAngleDeg { get; set; }
+
+        /// <summary>The front-wheel angle shown now, degrees, positive to the right.</summary>
+        public float SteerShownDeg => _steerDeg;
 
         /// <summary>The damage models of this bus (hidden until its health drops); fed from the game's bus health every frame.</summary>
         public BusDamageView Damage { get; }
@@ -238,6 +249,7 @@ namespace TerribleTransit.Game
         public void Alive(float speedMps, float yawRate, float longAccel, float night, float dt)
         {
             float target = speedMps > 0.5f ? Mathf.Clamp(Mathf.Atan(WheelbaseM * yawRate / speedMps) * Mathf.Rad2Deg, -MaxSteer, MaxSteer) : 0f;
+            if (WheelAngleDeg.HasValue) target = Mathf.Clamp(WheelAngleDeg.Value, -MaxSteer, MaxSteer);
             _steerDeg = Mathf.MoveTowards(_steerDeg, target, 140f * dt);
             _wheelDeg = Mathf.MoveTowards(_wheelDeg, Mathf.Clamp(_steerDeg * SteerRatio, -MaxWheelDeg, MaxWheelDeg), 900f * dt);
             foreach (var w in _steeringWheel) w.Part.rotation = Root.rotation * Quaternion.AngleAxis(_wheelDeg, WheelAxis) * w.Rest;

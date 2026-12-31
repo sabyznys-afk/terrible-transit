@@ -964,6 +964,7 @@ hud.st.door.word.closing = 关闭中
 hud.st.door.word.jammed = 卡住
 hud.free.next = 下一站 {0} 米
 hud.free.map_help = 停车时按住 [[drive.brake]] 倒车\n[[drive.back_to_road]]:回到道路
+hud.free.map_help_manual = 倒车：按 [[drive.gears]] 选 R，再按 [[drive.throttle]]\n[[drive.back_to_road]]:回到道路
 hud.free.returned = 你已回到道路上。
 hud.free.auto_returned = 公交车被卡住或驶离了道路,已被放回道路上。
 hud.free.last_stop = 这是终点站。在此停车将结束班次,未服务的车站({0})记为错过。
