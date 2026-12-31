@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TerribleTransit.Contracts;
+using TerribleTransit.Routes;
+
+namespace TerribleTransit.Sim.Tests
+{
+    /// <summary>Body damage: which zones a hit reaches, what it does to the driving, repair and the save text.</summary>
+    public class BusBodyDamageTests
+    {
+        const float Dt = 1f / 60f, HalfL = 7.25f, HalfW = 1.275f;
+
+        static BusRouteFollower Bus()
+        {
+            var specs = new List<string> { "id: r0\nstart: [0,0,0]\ngenerate:\n  kind: straight\n" };
+            for (int i = 1; i < 4; i++) specs.Add("id: r" + i + "\ngenerate:\n  kind: straight\n");
+            var line = new List<(float X, float Z)>();
+            for (float z = 0f; z <= 600f; z += 4f) line.Add((0f, z));
+            var world = new RoamWorld(-100f, 100f, -50f, 650f, line);
+            world.Add(new RoamBox(30f, 100f, 6f, 6f, 0f));          // a house: its near face at z = 94
+            var bus = new BusRouteFollower(new RouteSource("r", RouteBaker.BakeSpecs(specs).Value)) { AutoSteer = false };
+            bus.EnableFreeRoam(world, HalfL, HalfW);
+            return bus;
+        }
+
+        // drive at a held speed into the house and report the hardest hit
+        static float Ram(float x, float speed, BusBodyDamage body)
+        {
+            var bus = Bus();
+            Assert.IsTrue(bus.PlaceAt(x, 60f, 0f));
+            bus.MaxAccelMps2 = 30f;
+            var impact = new BusImpact();
+            float hardest = 0f;
+            for (int i = 0; i < 600; i++)
+            {
+                bus.TargetSpeedMps = speed; bus.Step(Dt);
+                float hit = impact.Step(Dt, bus, body);
+                if (hit > hardest) hardest = hit;
+            }
+            return hardest;
+        }
+
+        [Test] public void A_Wall_At_30_Kph_Breaks_The_Front_And_Leaves_The_Rear()
+        {
+            var body = new BusBodyDamage();
+            float closing = Ram(30f, 30f / 3.6f, body);
+            Assert.AreEqual(30f / 3.6f, closing, 0.3f);
+            Assert.AreEqual(3, body.Level(BusZone.FrontBumper));
+            Assert.AreEqual(3, body.Level(BusZone.HeadlampLeft));
+            Assert.AreEqual(3, body.Level(BusZone.HeadlampRight));
+            Assert.AreEqual(2, body.Level(BusZone.Windscreen));
+            Assert.AreEqual(0, body.Level(BusZone.RearBumper));
+            Assert.AreEqual(0, body.Level(BusZone.SideLeft));
+            Assert.Less(body.Points(BusZone.FrontBumper), BusBodyDamage.Max, "pushing on afterwards adds nothing");
+        }
+
+        [Test] public void A_Slow_Touch_Scratches_And_A_Very_Slow_One_Leaves_Nothing()
+        {
+            var body = new BusBodyDamage();
+            Ram(30f, 0.8f, body);
+            Assert.IsFalse(body.Any);
+            Ram(30f, 10f / 3.6f, body);
+            Assert.AreEqual(1, body.Level(BusZone.FrontBumper));
+        }
+
+        [Test] public void A_Corner_Clip_Reaches_Only_That_Corner()
+        {
+            var body = new BusBodyDamage();
+            Ram(23.2f, 30f / 3.6f, body);                            // only the right front corner overlaps the house
+            Assert.Greater(body.Level(BusZone.HeadlampRight), 0);
+            Assert.AreEqual(0, body.Level(BusZone.HeadlampLeft));
+            Assert.AreEqual(0, body.Level(BusZone.TailLampRight));
+        }
+
+        [TestCase(1f, 0f, BusZone.SideRight)] [TestCase(-1f, 0f, BusZone.SideLeft)]
+        [TestCase(1f, 0.85f, BusZone.DoorFront)] [TestCase(1f, 0.18f, BusZone.DoorMiddle)]
+        [TestCase(1f, 0.6f, BusZone.WheelFrontRight)] [TestCase(-1f, -0.63f, BusZone.WheelRearLeft)]
+        [TestCase(0f, -1f, BusZone.RearBumper)] [TestCase(-0.8f, -1f, BusZone.TailLampLeft)]
+        [TestCase(0f, 1f, BusZone.FrontPanel)]
+        public void A_Contact_Selects_Its_Zone(float u, float w, BusZone zone)
+        {
+            var body = new BusBodyDamage();
+            BusImpact.Apply(body, new[] { new BusContact(u, w, 8f) }, BusBodyDamage.HitPoints(8f));
+            Assert.Greater(body.Points(zone), BusBodyDamage.MediumAt, zone.ToString());
+        }
+
+        [Test] public void Consequences_Follow_The_Zones_And_Never_Stop_The_Bus()
+        {
+            var body = new BusBodyDamage();
+            var sound = body.Handling(new BusDamage());
+            Assert.AreEqual(1f, sound.Power); Assert.AreEqual(1f, sound.Brakes); Assert.AreEqual(0f, sound.SteerPullDeg);
+            body.Add(BusZone.WheelFrontLeft, 70f);
+            Assert.Less(body.Handling(null).SteerPullDeg, 0f, "pulls to the struck side");
+            Assert.Less(body.Handling(null).Damping, 1f);
+            body.Add(BusZone.RearBody, 70f);
+            Assert.Less(body.Handling(null).Power, 1f);
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++) body.Add((BusZone)i, 100f);
+            var wreck = body.Handling(null);
+            Assert.GreaterOrEqual(wreck.Power, BusBodyDamage.MinPower);
+            Assert.GreaterOrEqual(wreck.Brakes, BusBodyDamage.MinBrakes);
+            Assert.GreaterOrEqual(wreck.Damping, BusBodyDamage.MinDamping);
+        }
+
+        [Test] public void Repair_Costs_By_Damage_And_Makes_Sound()
+        {
+            var body = new BusBodyDamage();
+            Assert.AreEqual(0, body.Price);
+            body.Add(BusZone.Windscreen, 40f); int less = body.Price;
+            body.Add(BusZone.Windscreen, 40f); Assert.Greater(body.Price, less);
+            body.RepairAll();
+            Assert.IsFalse(body.Any); Assert.AreEqual(0, body.Price); Assert.AreEqual(0f, body.Loss01);
+        }
+
+        [Test] public void The_Save_Text_Comes_Back()
+        {
+            var body = new BusBodyDamage(); body.Add(BusZone.MirrorRight, 42f); body.Add(BusZone.WheelRearRight, 7f);
+            var books = new BusBodyBooks(); books.Store("city", body);
+            Assert.IsTrue(BusBodyBooks.TryParse(books.Write(), out var back));
+            var loaded = new BusBodyDamage(); back.Load("city", loaded);
+            Assert.AreEqual(42f, loaded.Points(BusZone.MirrorRight)); Assert.AreEqual(7f, loaded.Points(BusZone.WheelRearRight));
+            back.Load("another", loaded); Assert.IsFalse(loaded.Any, "a bus without a record is sound");
+            Assert.IsFalse(BusBodyBooks.TryParse("1|city:1,x", out _));
+            Assert.IsFalse(BusBodyBooks.TryParse("1|city:101", out _));
+            Assert.IsTrue(BusBodyBooks.TryParse("1|city:5,9", out _), "an older, shorter list");
+        }
+    }
+}
