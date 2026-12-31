@@ -7,8 +7,9 @@ using UnityEngine;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// Traffic on the route: a played game has it, automated runs do not. Not in free driving (the simulation works along a
-    /// route) and not on a joining client (the host's traffic is not sent yet).
+    /// Traffic on the route's street: a played game has it, automated runs do not. In free driving it keeps to the recommended
+    /// street and reacts to the bus wherever it stands on it. The host (or the offline game) simulates it; a joining client draws
+    /// what the host sends.
     /// </summary>
     public sealed partial class DemoGame
     {
@@ -20,26 +21,37 @@ namespace TerribleTransit.Game
         public int TrafficHits { get; private set; }
         readonly List<BusContact> _hits = new List<BusContact>();
 
-        bool TrafficShown => TrafficOn && !FreeRoam && !Replica && _city != null;
+        bool TrafficShown => TrafficOn && _city != null;
+        bool _trafficReplica;
 
         void TickTraffic()
         {
-            if (!TrafficShown) { if (Traffic != null) DestroyImmediate(Traffic.gameObject); Traffic = null; return; }
-            if (!_city.gameObject.activeInHierarchy || OnTitle) return;
+            if (Traffic != null && (!TrafficShown || _trafficReplica != Replica)) { DestroyImmediate(Traffic.gameObject); Traffic = null; }
+            if (!TrafficShown || !_city.gameObject.activeInHierarchy || OnTitle) return;
             if (Traffic == null)
             {
                 Traffic = new GameObject("Traffic").AddComponent<TrafficView>();
                 Traffic.transform.SetParent(_city.transform, false);        // goes when the street goes
                 Traffic.Init(TownPrefabs, _city, _route, 1 + Mathf.RoundToInt(_route.TotalLengthMeters));
+                _trafficReplica = Replica;
+                Traffic.Sim.Spawning = !_trafficReplica;
             }
+            if (Replica) { Traffic.TickReplica(Time.deltaTime, View.BusDistance, BusVisual.position, BusVisual.forward, NightShift); return; }
             Traffic.Sim.Density = TrafficWanted ?? (NightShift ? TrafficDensity.Night : TrafficDensity.Normal);
             var layout = CrewWorld.Layout;
-            Traffic.Tick(Time.deltaTime, View.BusDistance, BusVisual.position, View.SpeedKph / 3.6f,
-                         layout.halfLength * 2f, layout.halfWidth * 2f, Station == StationId.Driver, NightShift);
+            // anybody at the wheel, this player or a crew mate, can steer round what is ahead
+            Traffic.Tick(Time.deltaTime, BusDistance, BusVisual.position, BusVisual.forward, Bus.Controller.Bus.SignedSpeedMps,
+                         layout.halfLength * 2f, layout.halfWidth * 2f, !Cockpit.Operator.IsNone, NightShift);
             _hits.Clear();
             Traffic.Sim.TakeCollisions(_hits);
             foreach (var hit in _hits) OnTrafficHit(hit);
         }
+
+        /// <summary>Host, for the joining clients (NetExtras.Traffic); null when there is nothing to tell.</summary>
+        public byte[] EncodeTraffic() => Replica || Traffic == null ? null : Traffic.Encode();
+
+        /// <summary>Client: the host's vehicles.</summary>
+        public bool OnNetTraffic(byte[] body) => Replica && Traffic != null && TrafficWire.TryApply(body, Traffic.Sim);
 
         void OnTrafficHit(in BusContact hit)
         {

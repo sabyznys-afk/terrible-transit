@@ -595,7 +595,7 @@ namespace TerribleTransit.Game
             if (_boarding && !outside && Shift.Door.State == DoorState.Closed) _boarding = false;
             TickFuel(Time.fixedDeltaTime, speed);
             TickCondition();
-            Bus.Hold = Parked || Shift.Door.State != DoorState.Closed || outside || NozzleOut || JobsOwnKeys;
+            Bus.Hold = Parked || Shift.Door.State != DoorState.Closed || outside || NozzleOut || JobsHoldBus;
             // shut doors and somebody on the pavement: say why the bus will not move, for as long as it lasts
             if (outside && Shift.Door.State == DoorState.Closed && _noticeFor <= 0f) Announce("hud.crew_outside");
             TickUnmanned(speed);

@@ -13,6 +13,9 @@ namespace TerribleTransit.Traffic
         public const float LaneX = 1.75f, BehindM = 140f, AheadM = 260f;
         const float StandstillGapM = 2.2f, HardBrake = 9f, ClearOfBusM = 35f, SideM = 0.25f, MoveOverMps = 1.3f;
         const float OvertakeAfterSeconds = 2.5f, OvertakeClearM = 140f, CrashStaysSeconds = 25f, StepSeconds = 0.05f;
+        const float WreckGoneSeconds = 90f, StuckGoneSeconds = 60f, StuckFarM = 80f;
+        // a bus moving sideways is expected to carry on this long, so that traffic gives way to one pulling out
+        const float AnticipateSeconds = 1.5f, JumpAlongM = 12f, JumpAcrossM = 3f, TouchGapM = 1f;
 
         readonly List<Vehicle> _vehicles = new List<Vehicle>();
         readonly Random _random;
@@ -21,7 +24,8 @@ namespace TerribleTransit.Traffic
         readonly HashSet<int> _touching = new HashSet<int>();
         int _nextId;
         bool _filled;
-        float _carry, _busStoppedSeconds;
+        float _carry, _busStoppedSeconds, _lastBusS, _lastBusX, _drift;
+        bool _sawBus;
 
         public IReadOnlyList<Vehicle> Vehicles => _vehicles;
         public List<StopLine> StopLines { get; } = new List<StopLine>();
@@ -44,6 +48,25 @@ namespace TerribleTransit.Traffic
             _collisions.Clear();
         }
 
+        /// <summary>A joining client's copy: the host's vehicles as last heard (see <see cref="TrafficWire"/>).</summary>
+        internal void Hear(float seconds, List<Vehicle> heard)
+        {
+            Seconds = seconds; _coasted = 0f;
+            _vehicles.Clear(); _vehicles.AddRange(heard);
+        }
+
+        float _coasted;
+        /// <summary>Between two messages a copy's vehicles roll on; after <see cref="CoastSeconds"/> of silence they stand.</summary>
+        public void Coast(float seconds)
+        {
+            if (seconds <= 0f) return;
+            Seconds += seconds;
+            float roll = Math.Max(0f, Math.Min(seconds, CoastSeconds - _coasted));
+            _coasted += seconds;
+            foreach (var v in _vehicles) if (!v.Crashed) v.S += v.Direction * v.Speed * roll;
+        }
+        public const float CoastSeconds = 0.5f;
+
         public SignalColour LightAt(in StopLine line) => SignalPlan.At(line.Junction, Seconds);
 
         /// <summary>Puts a vehicle on the road; for incidents and tests.</summary>
@@ -60,6 +83,7 @@ namespace TerribleTransit.Traffic
 
         public void Step(float seconds, in TrafficBus bus)
         {
+            Watch(seconds, bus);
             _carry += Math.Min(seconds, 0.5f);
             while (_carry >= StepSeconds)
             {
@@ -68,10 +92,29 @@ namespace TerribleTransit.Traffic
             }
         }
 
+        // how the bus moves sideways, and whether it was put somewhere else altogether
+        void Watch(float seconds, in TrafficBus bus)
+        {
+            if (seconds <= 0f) return;
+            float ds = bus.S - _lastBusS, dx = bus.X - _lastBusX;
+            bool jumped = _sawBus && (Math.Abs(ds) > JumpAlongM + Math.Abs(bus.Speed) * seconds || Math.Abs(dx) > JumpAcrossM);
+            _drift = !_sawBus || jumped ? 0f : _drift + (dx / seconds - _drift) * Math.Min(1f, seconds * 8f);
+            _lastBusS = bus.S; _lastBusX = bus.X; _sawBus = true;
+            if (!jumped) return;
+            // whatever stands where it landed goes without a crash; a street left far behind is filled afresh
+            for (int i = _vehicles.Count - 1; i >= 0; i--)
+            {
+                var v = _vehicles[i];
+                if (Math.Abs(v.S - bus.S) >= (bus.Along + v.Spec.Length) * 0.5f + 8f || !Overlaps(v.X, v.Spec.Width, bus.X, bus.Across)) continue;
+                _touching.Remove(v.Id); _vehicles.RemoveAt(i);
+            }
+            if (Math.Abs(ds) > BehindM) _filled = false;
+        }
+
         void Tick(float dt, in TrafficBus bus)
         {
             Seconds += dt;
-            _busStoppedSeconds = bus.Speed < 0.3f ? _busStoppedSeconds + dt : 0f;
+            _busStoppedSeconds = Math.Abs(bus.Speed) < 0.3f ? _busStoppedSeconds + dt : 0f;
             Populate(bus);
 
             foreach (var v in _vehicles)
@@ -131,13 +174,18 @@ namespace TerribleTransit.Traffic
                 a = Math.Min(a, Idm(v, free, gap, o.Speed * o.Direction * d));
             }
 
-            if (InPath(bus.X, bus.Width) && (bus.S - v.S) * d > 0f)
+            float soon = bus.X + Math.Max(-2f * LaneX, Math.Min(2f * LaneX, _drift * AnticipateSeconds));
+            if ((InPath(bus.X, bus.Across) || InPath(soon, bus.Across)) && (bus.S - v.S) * d > 0f)
             {
-                float gap = (bus.S - v.S) * d - (bus.Length + v.Spec.Length) * 0.5f;
+                float gap = (bus.S - v.S) * d - (bus.Along + v.Spec.Length) * 0.5f;
                 // pulling out to pass: creep up closer than one would queue, so as to move forward while turning
-                if (v.Overtaking && Overlaps(v.X, v.Spec.Width, bus.X, bus.Width)) gap += 1.4f;
+                if (v.Overtaking && Overlaps(v.X, v.Spec.Width, bus.X, bus.Across)) gap += 1.4f;
                 a = Math.Min(a, Idm(v, free, gap, bus.Speed * d));
             }
+            // the bus drives off beside a car that is passing it and has the legs of it: drop back rather than race it
+            if (v.Overtaking && bus.Speed * d > 2f && bus.Speed * d > v.Speed - 0.5f && (bus.S - v.S) * d > 0f
+                && (bus.S - v.S) * d < (bus.Along + v.Spec.Length) * 0.5f + 1f)
+                a = Math.Min(a, -v.Spec.ComfortBrake);
 
             foreach (var line in StopLines)
             {
@@ -162,24 +210,31 @@ namespace TerribleTransit.Traffic
             return Math.Max(-HardBrake, a);
         }
 
-        // ---- overtaking a standing bus or a blocked lane --------------------------------------------------------------
+        // ---- overtaking a standing bus, a wreck or a blocked lane ------------------------------------------------------
 
         void Overtake(Vehicle v, in TrafficBus bus, float dt)
         {
             int d = v.Direction;
+            float length = v.Spec.Length, width = v.Spec.Width;
+            float toBus = (bus.S - v.S) * d - (bus.Along + length) * 0.5f;        // bumper to bumper, behind it
             if (v.Overtaking)
             {
                 foreach (var block in Blocks)
                     if (block.Direction == d && (d > 0 ? v.Rear < block.To + 4f : v.Rear > block.From - 4f)
                         && (d > 0 ? v.S > block.From - 40f : v.S < block.To + 40f))
                         return;
-                if (d > 0)
+                foreach (var o in _vehicles)
                 {
-                    float past = v.Rear - (bus.S + bus.Length * 0.5f);
-                    float short_ = bus.S - bus.Length * 0.5f - v.Front;
-                    bool beside = past <= 4f && short_ <= 1f;
+                    if (o == v || !o.Crashed || !Overlaps(d * LaneX, width, o.X, o.Spec.Width)) continue;
+                    float near = (o.S - v.S) * d, reach = (o.Spec.Length + length) * 0.5f;
+                    if (near > -reach - 4f && near < reach + 15f) return;
+                }
+                if (Overlaps(d * LaneX, width, bus.X, bus.Across))
+                {
+                    float past = (v.S - bus.S) * d - (bus.Along + length) * 0.5f;
+                    bool beside = past <= 4f && toBus <= 1f;
                     // still pulling out behind it; if the bus drives off first, fall back in behind it
-                    bool pullingOut = short_ > 1f && short_ < 20f && bus.Speed <= 1f;
+                    bool pullingOut = toBus > 1f && toBus < 20f && Math.Abs(bus.Speed) <= 1f;
                     if (beside || pullingOut) return;
                 }
                 v.Overtaking = false;
@@ -187,56 +242,103 @@ namespace TerribleTransit.Traffic
             }
             if (v.Speed > 1f || v.WaitedSeconds < OvertakeAfterSeconds) return;
 
+            // how far it must go on the other side to be past what stands in front
             float pastM = 0f;
-            float toBus = (bus.S - bus.Length * 0.5f - v.Front) * d;
-            if (d > 0 && _busStoppedSeconds >= OvertakeAfterSeconds && Overlaps(v.X, v.Spec.Width, bus.X, bus.Width)
-                && toBus >= 1.5f && toBus < 15f)
-                pastM = toBus + bus.Length + v.Spec.Length + 8f;
+            if (_busStoppedSeconds >= OvertakeAfterSeconds && Overlaps(v.X, width, bus.X, bus.Across) && toBus >= 1.5f && toBus < 15f)
+                pastM = toBus + bus.Along + length + 8f;
             foreach (var block in Blocks)
             {
                 if (block.Direction != d) continue;
                 float to = ((d > 0 ? block.From : block.To) - v.Front) * d;
-                if (to >= -0.5f && to < 15f) pastM = Math.Max(pastM, to + (block.To - block.From) + v.Spec.Length + 8f);
+                if (to >= -0.5f && to < 15f) pastM = Math.Max(pastM, to + (block.To - block.From) + length + 8f);
+            }
+            foreach (var o in _vehicles)
+            {
+                if (o == v || !o.Crashed || !Overlaps(v.X, width, o.X, o.Spec.Width)) continue;
+                float to = (o.S - v.S) * d - (o.Spec.Length + length) * 0.5f;
+                if (to >= -0.5f && to < 15f) pastM = Math.Max(pastM, to + o.Spec.Length + length + 8f);
             }
             if (pastM <= 0f) return;
 
-            // not across a junction, and only with the other lane empty for long enough
+            // not where the bus stands across the other lane too, not across a junction, and only with that lane empty
+            float other = -d * LaneX;
+            if (Overlaps(other, width, bus.X, bus.Across) && toBus < pastM && (bus.S - v.S) * d > -(bus.Along + length) * 0.5f) return;
             foreach (var line in StopLines)
             {
                 float to = (line.S - v.Front) * d;
                 if (to > -12f && to < pastM + 8f) return;
             }
+            float obstacleEnd = pastM - 8f - length * 0.5f;
             foreach (var o in _vehicles)
             {
                 if (o == v) continue;
                 float ahead = (o.S - v.S) * d;
                 if (o.Direction != d && ahead > -12f && ahead < pastM + OvertakeClearM) return;
                 if (o.Direction == d && o.Overtaking && Math.Abs(ahead) < pastM) return;
+                if (Overlaps(other, width, o.X, o.Spec.Width) && ahead > -12f && ahead < pastM) return;
                 // somewhere to come back to
-                if (o.Direction == d && ahead > 0f && ahead < pastM + 4f && ahead > toBus + bus.Length) return;
+                if (o.Direction == d && !o.Crashed && ahead > obstacleEnd && ahead < pastM + 4f) return;
             }
             v.Overtaking = true;
         }
 
         // ---- contact ---------------------------------------------------------------------------------------------------
 
+        // Separating axes between a vehicle (square to the route) and the bus at its own heading, in the route's plane
+        // (s along, x to the right). The result is the shallowest overlap, negative when they are apart, and its axis
+        // pointing from the bus to the vehicle.
+        static float Overlap(Vehicle v, in TrafficBus bus, out float axisS, out float axisX)
+        {
+            float cos = (float)Math.Cos(bus.Yaw), sin = (float)Math.Sin(bus.Yaw);
+            float ds = v.S - bus.S, dx = v.X - bus.X;
+            float least = float.MaxValue, bestS = 1f, bestX = 0f;
+            void Axis(float s, float x, in TrafficBus b)
+            {
+                float mine = Math.Abs(s) * v.Spec.Length * 0.5f + Math.Abs(x) * v.Spec.Width * 0.5f;
+                float theirs = Math.Abs(s * cos + x * sin) * b.Length * 0.5f + Math.Abs(x * cos - s * sin) * b.Width * 0.5f;
+                float apart = ds * s + dx * x;
+                float overlap = mine + theirs - Math.Abs(apart);
+                if (overlap >= least) return;
+                least = overlap;
+                float way = apart < 0f ? -1f : 1f;
+                bestS = s * way; bestX = x * way;
+            }
+            Axis(1f, 0f, bus); Axis(0f, 1f, bus); Axis(cos, sin, bus); Axis(-sin, cos, bus);
+            axisS = bestS; axisX = bestX;
+            return least;
+        }
+
         void Contacts(in TrafficBus bus)
         {
+            float cos = (float)Math.Cos(bus.Yaw), sin = (float)Math.Sin(bus.Yaw);
             for (int i = 0; i < _vehicles.Count; i++)
             {
                 var v = _vehicles[i];
-                float dx = v.X - bus.X, ds = v.S - bus.S;
-                float wide = (v.Spec.Width + bus.Width) * 0.5f, long_ = (v.Spec.Length + bus.Length) * 0.5f;
-                if (Math.Abs(dx) >= wide || Math.Abs(ds) >= long_) { _touching.Remove(v.Id); continue; }
-                if (!_touching.Add(v.Id)) continue;
-                // the side with the shallower overlap is the one that was hit
-                bool endOn = long_ - Math.Abs(ds) < wide - Math.Abs(dx);
-                var zone = endOn ? (ds > 0f ? BusZone.Front : BusZone.Rear) : (dx > 0f ? BusZone.Right : BusZone.Left);
-                float closing = endOn ? Math.Abs(bus.Speed - v.Speed * v.Direction) : 0.3f * Math.Abs(bus.Speed - v.Speed * v.Direction);
-                _collisions.Add(new BusContact { VehicleId = v.Id, Kind = v.Kind, Zone = zone, ClosingSpeed = closing });
-                v.Crashed = true;
-                v.Overtaking = false;
-                v.Speed = 0f;
+                float overlap = Overlap(v, bus, out float axisS, out float axisX);
+                if (overlap <= 0f)
+                {
+                    if (overlap < -TouchGapM) _touching.Remove(v.Id);
+                    continue;
+                }
+                bool news = _touching.Add(v.Id);
+                if (news)
+                {
+                    // the side with the shallower overlap, in the bus's own frame, is the one that was hit
+                    float ds = v.S - bus.S, dx = v.X - bus.X;
+                    float ahead = ds * cos + dx * sin, right = dx * cos - ds * sin;
+                    float long_ = bus.Length * 0.5f + (Math.Abs(cos) * v.Spec.Length + Math.Abs(sin) * v.Spec.Width) * 0.5f;
+                    float wide = bus.Width * 0.5f + (Math.Abs(sin) * v.Spec.Length + Math.Abs(cos) * v.Spec.Width) * 0.5f;
+                    bool endOn = long_ - Math.Abs(ahead) < wide - Math.Abs(right);
+                    var zone = endOn ? (ahead > 0f ? BusZone.Front : BusZone.Rear) : (right > 0f ? BusZone.Right : BusZone.Left);
+                    float along = bus.Speed - v.Speed * v.Direction;
+                    float closing = Math.Max(Math.Abs(along * axisS + _drift * axisX), 0.3f * Math.Abs(along));
+                    _collisions.Add(new BusContact { VehicleId = v.Id, Kind = v.Kind, Zone = zone, ClosingSpeed = closing });
+                    v.Crashed = true;
+                    v.Overtaking = false;
+                    v.Speed = 0f;
+                }
+                // the bus shoves a wreck aside rather than passing through it
+                if (v.Crashed) { v.S += axisS * overlap; v.X += axisX * overlap; }
             }
         }
 
@@ -250,8 +352,11 @@ namespace TerribleTransit.Traffic
                 var v = _vehicles[i];
                 bool gone = v.S < from - 20f || v.S > to + 20f;
                 if (v.Crashed && v.CrashedSeconds > CrashStaysSeconds && Math.Abs(v.S - bus.S) > 20f) gone = true;
-                // nobody at the wheel: nothing may stand or creep in front of the automatic drive
-                if (!bus.CanAvoid && v.Direction > 0 && v.S > bus.S && v.S - bus.S < 60f) gone = true;
+                if (v.Crashed && v.CrashedSeconds > WreckGoneSeconds && !_touching.Contains(v.Id)) gone = true;
+                // a jam that nothing will undo is cleared where it is far enough off
+                if (!v.Crashed && v.WaitedSeconds > StuckGoneSeconds && Math.Abs(v.S - bus.S) > StuckFarM) gone = true;
+                // nobody at the wheel: nothing may stand or creep in front of the automatic drive once it moves
+                if (!bus.CanAvoid && bus.Speed > 0.3f && v.Direction > 0 && v.S > bus.S && v.S - bus.S < 60f) gone = true;
                 if (gone) { _touching.Remove(v.Id); _vehicles.RemoveAt(i); }
             }
 
@@ -280,9 +385,9 @@ namespace TerribleTransit.Traffic
         {
             var kind = Densities.Pick(_random, Density);
             var spec = VehicleSpec.Of(kind);
-            float reach = (spec.Length + bus.Length) * 0.5f;
-            if (direction > 0 && Math.Abs(s - bus.S) < ClearOfBusM + reach) return;
-            if (direction < 0 && Math.Abs(s - bus.S) < reach + 8f) return;
+            float reach = (spec.Length + bus.Along) * 0.5f;
+            bool inBusLane = Overlaps(direction * LaneX, spec.Width, bus.X, bus.Across);
+            if (Math.Abs(s - bus.S) < reach + (inBusLane ? ClearOfBusM : 8f)) return;
             if (direction > 0 && !bus.CanAvoid && s > bus.S) return;
             float speed = spec.TopSpeed * 0.7f;
             foreach (var o in _vehicles)

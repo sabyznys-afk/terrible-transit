@@ -70,6 +70,19 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNull(_game.Traffic, "switched off, gone");
         }
 
+        [UnityTest] public IEnumerator Free_Driving_Has_Traffic_Too()
+        {
+            yield return Load();
+            _game.TrafficOn = true; _game.FreeRoam = true; _game.TrafficWanted = TrafficDensity.Rush;
+            _game.Restart();                        // free driving takes effect with the next bus
+            yield return null; yield return null;
+            Assert.IsTrue(_game.Roaming);
+            Assert.IsNotNull(_game.Traffic, "traffic is there");
+            Assert.Greater(_game.Traffic.Sim.Vehicles.Count, 4);
+            yield return Run(_game.Traffic, 30f);
+            Assert.AreEqual(0, _game.TrafficHits, "nothing drives into a standing bus");
+        }
+
         // game seconds at four times speed, looking for one vehicle inside another all the way
         static IEnumerator Run(TrafficView traffic, float seconds)
         {

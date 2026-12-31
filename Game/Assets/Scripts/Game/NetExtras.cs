@@ -21,6 +21,8 @@ namespace TerribleTransit.Game
         public const byte Condition = 11;
         /// <summary>Host to client: the bus's crash damage, BusBodyDamage.WireBytes long.</summary>
         public const byte Body = 12;
+        /// <summary>Host to client: the vehicles around the bus (TrafficWire), ten times a second.</summary>
+        public const byte Traffic = 13;
         // client tags
         public const byte MyLook = 1, AskResync = 2, Ping = 3;
         /// <summary>DR-0034: a client's answer to the serious incident: its serial and the action.</summary>

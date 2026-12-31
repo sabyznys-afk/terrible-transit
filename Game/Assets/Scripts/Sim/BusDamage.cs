@@ -111,6 +111,15 @@ namespace TerribleTransit.Sim
             return true;
         }
 
+        /// <summary>Takes wear off a system that still works (a top-up, an adjustment); one brought to zero is repaired outright.</summary>
+        public void Mend(BusSystem s, float amount)
+        {
+            if (!(amount > 0f)) return;
+            int i = (int)s;
+            if (amount >= _wear[i]) { Repair(s, 0f); return; }
+            if (!_failed[i]) _wear[i] -= amount;
+        }
+
         public int RepairAll(float busSpeedMps)
         {
             int n = 0; for (int i = 0; i < SystemCount; i++) if (Repair((BusSystem)i, busSpeedMps)) n++; return n;

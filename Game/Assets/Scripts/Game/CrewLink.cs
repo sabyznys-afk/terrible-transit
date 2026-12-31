@@ -236,6 +236,7 @@ namespace TerribleTransit.Game
                 case NetExtras.Fuel: if (_game.OnNetFuel(body)) FuelStatesReceived++; break;
                 case NetExtras.Condition: _game.OnNetCondition(body); break;
                 case NetExtras.Body: _game.OnNetBody(body); break;
+                case NetExtras.Traffic: _game.OnNetTraffic(body); break;
                 case NetExtras.Hash: if (SyncStamp.TryDecode(body, out var stamp)) CheckSync(stamp); break;
                 case NetExtras.Events: _game.OnNetNight(body); break;
                 case NetExtras.Driver: if (DriverAck.TryDecode(body, out var ack)) _game.OnNetDriverAck(ack); break;
@@ -319,6 +320,17 @@ namespace TerribleTransit.Game
             Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Body, ++_bodyNumber, _game.EncodeBody()));
             Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Events, ++_eventsNumber, _game.EncodeNight()));
             _looksTimer = LooksInterval;
+        }
+
+        const float TrafficInterval = 0.1f;
+        float _trafficTimer; ushort _trafficNumber;
+
+        void SendTraffic(float dt)
+        {
+            if ((_trafficTimer += dt) < TrafficInterval) return;
+            _trafficTimer = 0f;
+            var cars = _game.EncodeTraffic();
+            if (cars != null) _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Traffic, ++_trafficNumber, cars));
         }
 
         void SendStatus(float dt)
@@ -500,6 +512,7 @@ namespace TerribleTransit.Game
                 }
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
                 SendStatus(dt);
+                SendTraffic(dt);
                 SendHash(dt);
                 _game.TickResults(dt);
                 return;

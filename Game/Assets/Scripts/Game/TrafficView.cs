@@ -37,6 +37,11 @@ namespace TerribleTransit.Game
         IRouteSource _route;
         CityWorld _city;
         float _seconds;
+        float? _busS;
+        // the middle line runs on past both ends of the route, where vehicles come and go
+        const float LeadM = 60f;
+        // further than this from the street, look along the whole of it
+        const float LostM = 12f;
 
         public void Init(GameObject[] town, CityWorld city, IRouteSource route, int seed)
         {
@@ -47,16 +52,16 @@ namespace TerribleTransit.Game
             models.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
             _models = models.ToArray();
             float length = route.TotalLengthMeters;
-            for (float d = 0f; d <= length + SampleM; d += SampleM) _line.Add(RouteScenery.Point(route, d, 0f, 0f, out _));
+            for (float d = -LeadM; d <= length + LeadM + SampleM; d += SampleM) _line.Add(RouteScenery.Point(route, d, 0f, 0f, out _));
             Sim = new TrafficSim(length, seed);
             BuildSignals();
         }
 
         /// <summary>Where a place is in the route's frame, looking only near <paramref name="nearS"/>.</summary>
-        public void Project(Vector3 at, float nearS, float reach, out float s, out float x)
+        public float Project(Vector3 at, float nearS, float reach, out float s, out float x)
         {
-            int from = Mathf.Clamp(Mathf.FloorToInt((nearS - reach) / SampleM), 0, _line.Count - 2);
-            int to = Mathf.Clamp(Mathf.CeilToInt((nearS + reach) / SampleM), from, _line.Count - 2);
+            int from = Mathf.Clamp(Mathf.FloorToInt((nearS - reach + LeadM) / SampleM), 0, _line.Count - 2);
+            int to = Mathf.Clamp(Mathf.CeilToInt((nearS + reach + LeadM) / SampleM), from, _line.Count - 2);
             float best = float.MaxValue; s = nearS; x = 0f;
             for (int i = from; i <= to; i++)
             {
@@ -66,10 +71,24 @@ namespace TerribleTransit.Game
                 var off = ap - ab * t;
                 if (off.sqrMagnitude >= best) continue;
                 best = off.sqrMagnitude;
-                s = (i + t) * SampleM;
+                s = (i + t) * SampleM - LeadM;
                 var right = Vector3.Cross(Vector3.up, ab.normalized);
                 x = Vector3.Dot(off, right);
             }
+            return Mathf.Sqrt(best);
+        }
+
+        // Where the bus is along the street. A free-driving bus can turn up anywhere, so the whole street is searched when the
+        // stretch it was last on has been left, and a far-off place counts only when it is plainly nearer.
+        void Locate(Vector3 bus, float busDistance, out float s, out float x)
+        {
+            float off = Project(bus, _busS ?? busDistance, 30f, out s, out x);
+            if (off > LostM)
+            {
+                float length = _route.TotalLengthMeters;
+                if (Project(bus, length * 0.5f, length, out float anyS, out float anyX) < off - 5f) { s = anyS; x = anyX; }
+            }
+            _busS = s;
         }
 
         void BuildSignals()
@@ -110,20 +129,56 @@ namespace TerribleTransit.Game
             return lamps;
         }
 
-        public void Tick(float dt, float busDistance, Vector3 busPosition, float busSpeed, float busLength, float busWidth,
-                         bool canAvoid, bool night)
+        /// <summary>Host and offline: the simulation moves and is drawn. <paramref name="busSpeed"/> is negative rolling back.</summary>
+        public void Tick(float dt, float busDistance, Vector3 busPosition, Vector3 busForward, float busSpeed, float busLength,
+                         float busWidth, bool canAvoid, bool night)
         {
             _seconds += dt;
-            Project(busPosition, busDistance, 30f, out float s, out float x);
-            Sim.Step(dt, new TrafficBus { S = s, X = x, Speed = busSpeed, Length = busLength, Width = busWidth, CanAvoid = canAvoid });
+            Locate(busPosition, busDistance, out float s, out float x);
+            float yaw = Heading(s, busForward);
+            Sim.Step(dt, new TrafficBus
+            {
+                S = s, X = x, Speed = busSpeed * Mathf.Cos(yaw), Yaw = yaw, Length = busLength, Width = busWidth, CanAvoid = canAvoid
+            });
+            Draw(s, Mathf.Cos(yaw), night);
+        }
 
+        // the bus's heading against the street's, radians, to the right positive
+        float Heading(float s, Vector3 busForward)
+        {
+            RouteScenery.At(_route, s, out _, out var street);
+            return Vector3.SignedAngle(new Vector3(street.x, 0f, street.z), new Vector3(busForward.x, 0f, busForward.z), Vector3.up) * Mathf.Deg2Rad;
+        }
+
+        /// <summary>A joining client: what the host last sent rolls on and is drawn.</summary>
+        public void TickReplica(float dt, float busDistance, Vector3 busPosition, Vector3 busForward, bool night)
+        {
+            _seconds += dt;
+            Sim.Coast(dt);
+            Locate(busPosition, busDistance, out float s, out _);
+            Draw(s, Mathf.Cos(Heading(s, busForward)), night);
+        }
+
+        /// <summary>The host's message for the joining clients; null when there is nothing and was nothing to clear.</summary>
+        public byte[] Encode()
+        {
+            bool any = Sim.Vehicles.Count > 0;
+            if (!any && !_sent) return null;
+            _sent = any;
+            return TrafficWire.Encode(Sim, _busS ?? 0f);
+        }
+        bool _sent;
+
+        // facing: under zero the bus looks back down the street, and "ahead" is the other way
+        void Draw(float s, float facingAlong, bool night)
+        {
             _live.Clear();
             Shown = 0;
             foreach (var v in Sim.Vehicles)
             {
                 _live.Add(v.Id);
                 if (!_cars.TryGetValue(v.Id, out var car)) _cars[v.Id] = car = Make(v);
-                float ahead = v.S - s;
+                float ahead = (v.S - s) * (facingAlong < -0.3f ? -1f : 1f);
                 bool shown = ahead > -ShownBehindM && ahead < ShownAheadM;
                 if (car.Root.gameObject.activeSelf != shown) car.Root.gameObject.SetActive(shown);
                 if (!shown) continue;

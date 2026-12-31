@@ -59,10 +59,16 @@ namespace TerribleTransit.Traffic
         public float Rear => S - Direction * Spec.Length * 0.5f;
     }
 
-    /// <summary>The bus as traffic sees it.</summary>
+    /// <summary>The bus as traffic sees it, in the route's frame.</summary>
     public struct TrafficBus
     {
+        /// <summary><see cref="Speed"/> is the part along the route: negative when it rolls back or drives the other way.</summary>
         public float S, X, Speed, Length, Width;
+        /// <summary>Heading against the route's, radians, positive turned to the right. A free-driving bus can stand any way.</summary>
+        public float Yaw;
+        /// <summary>The room it takes along the route and across it.</summary>
+        public float Along => Math.Abs((float)Math.Cos(Yaw)) * Length + Math.Abs((float)Math.Sin(Yaw)) * Width;
+        public float Across => Math.Abs((float)Math.Sin(Yaw)) * Length + Math.Abs((float)Math.Cos(Yaw)) * Width;
         /// <summary>
         /// False while nobody is at the wheel: the automatic drive does not look for cars, so none is put in its lane ahead.
         /// </summary>

@@ -15,7 +15,8 @@ namespace TerribleTransit.Game
     /// <summary>
     /// The job menu (I, or D-pad left where that axis exists) and the jobs done from it, depot and road alike. A job is started
     /// with the bus standing; while the menu or a job is up the game's own keys are held back and the bus is held, so the
-    /// arrows, Space and 1-4 belong to the panel. Host and offline only. Off in automated runs.
+    /// arrows, Space and 1-4 belong to the panel. Host and offline only: the host alone starts jobs, applies what they earn and
+    /// keeps the books, and a joining client is told so. Off in automated runs.
     /// </summary>
     public sealed partial class DemoGame
     {
@@ -30,6 +31,11 @@ namespace TerribleTransit.Game
 
         /// <summary>The job menu or a job is up (also in the frame it closes): keys, walking and driving are the panel's.</summary>
         public bool JobsOwnKeys => _jbPanel != JobsPanel.Closed || _jbClosedFrame == Time.frameCount;
+        /// <summary>
+        /// The panel holds the bus only while nobody else has the wheel: in co-op a crew mate who drives off simply fails the
+        /// job, instead of finding the bus stuck for no visible reason.
+        /// </summary>
+        public bool JobsHoldBus => JobsOwnKeys && (Cockpit == null || Cockpit.Operator.IsNone || Cockpit.Operator.Equals(Me));
         public Job ActiveJob => _jbPanel == JobsPanel.Playing ? _jbJob : null;
         public JobsHud JobsView => _jbHud;
 
@@ -43,13 +49,14 @@ namespace TerribleTransit.Game
         JobsHud _jbHud;
         JobsSounds _jbSounds;
         Job _jbJob;
+        string _jbKey;
         BusDriveBehaviour _jbBus;
         string _jbBusId;
         JobGroup _jbTab;
         int _jbAt, _jbClosedFrame = -1, _jbStarted, _jbCarried;
         float _jbMoodOwed, _jbRedraw, _jbGrimeIn;
         int _jbPadX, _jbStickX, _jbStickY;
-        bool _jbPadXMissing;
+        bool _jbPadXMissing, _jbShiftDone;
 
         // ------------------------------------------------------------ books (LoadWallet / WalletFields)
 
@@ -62,7 +69,7 @@ namespace TerribleTransit.Game
         {
             if (!JobsOn || Bus == null || Shift == null || InDepot) { HideJobs(); return; }
             if (_jbBus != Bus) NewJobsShift();
-            if (!Replica) TickGrime(dt);
+            if (!Replica) { TickGrime(dt); TickJobLimits(); }
 
             // the stick and D-pad axes are sampled every frame so that only a fresh push counts
             int padX = PadAxisX(), stickX = JbWay(PlayerAxes.Stick("Stick X")), stickY = JbWay(PlayerAxes.Stick("Stick Y"));
@@ -122,8 +129,23 @@ namespace TerribleTransit.Game
             HideJobs();
             if (_jbBooks.Any && !Replica) SaveCompany();
             _jbBus = Bus; _jbBusId = DepotCatalog.Buses[ShiftBus].Id;
-            _jbCarried = 0; _jbMoodOwed = 0f; _jbGrimeIn = 30f;
+            _jbCarried = 0; _jbMoodOwed = 0f; _jbGrimeIn = 30f; _jbShiftDone = false;
         }
+
+        // finishing a shift puts every job back on offer; restarting one does not
+        void TickJobLimits()
+        {
+            if (Shift.Finished == _jbShiftDone) return;
+            _jbShiftDone = Shift.Finished;
+            if (!_jbShiftDone) return;
+            _jbBooks.ClearDone();
+            SaveCompany();
+        }
+
+        string JobKey(Job job) => JobLimits.KeyOf(job.Id, ShiftRoute, Shift.DockedStop, Shift.DoneCount);
+
+        /// <summary>Already paid here or on this shift: the string-table key saying so, else null.</summary>
+        string JobSpent(Job job) => _jbBooks.Done(JobKey(job)) ? JobLimits.ReasonOf(job.Id) : null;
 
         // riders and rain dirty the bus; a filthy one wears on whoever is aboard; a job's mood change waits for somebody to feel it
         void TickGrime(float dt)
@@ -148,7 +170,7 @@ namespace TerribleTransit.Game
             return new JobWorld
             {
                 SpeedMps = speed,
-                ParkingBrake = Parked || JobsOwnKeys && speed < 0.5f,
+                ParkingBrake = Parked || JobsHoldBus && speed < 0.5f,
                 EngineRunning = !Parked && !NozzleOut && !Shift.Mechanic.OutOfFuel,
                 DoorsOpen = Shift.Door.State == DoorState.Open,
                 LightsOn = night && !Shift.Damage.IsFailed(BusSystem.Lights),
@@ -233,6 +255,7 @@ namespace TerribleTransit.Game
         /// <summary>Start a job now; false when the world does not allow it. The seed follows the shift.</summary>
         bool StartJob(Job job, in JobWorld world)
         {
+            if (JobSpent(job) != null) { JobSound(JobCue.Bad); return false; }
             if (job is IReadsBus reader)
             {
                 var wear = new float[BusDamage.SystemCount];
@@ -241,6 +264,8 @@ namespace TerribleTransit.Game
             }
             int seed = unchecked((int)ShiftSeed * 31 + ++_jbStarted * 7919);
             if (!job.Start(world, seed)) { JobSound(JobCue.Bad); return false; }
+            // the place it was started at is what gets used up, wherever it ends
+            _jbKey = JobKey(job);
             _jbJob = job; _jbPanel = JobsPanel.Playing;
             JobSound(JobCue.Select);
             return true;
@@ -265,6 +290,7 @@ namespace TerribleTransit.Game
             _jbBooks.Change(_jbBusId, o.Cleanliness);
             if (job.Id == "interior" && o.Cleanliness > 0f) ClearLitter();
             ApplyJobCondition(job, o.Condition);
+            if (JobLimits.UsesUp(job.State == JobState.Succeeded, o)) _jbBooks.MarkDone(_jbKey);
             if (o.FuelLitres > 0f)
             {
                 Shift.Mechanic.SetFuel(Shift.Mechanic.Fuel + o.FuelLitres / FuelTable.Of(FuelBusType).TankLitres * 100f);
@@ -279,18 +305,16 @@ namespace TerribleTransit.Game
         void ApplyJobCondition(Job job, float change)
         {
             var damage = Shift.Damage;
-            int mask = job is IRepairsBus repairs ? repairs.RepairMask : 0;
-            if (change >= 0.05f && !(job is IRepairsBus))
-            {
-                int worst = -1; float most = 0f;
-                for (int i = 0; i < BusDamage.SystemCount; i++) if (damage.Wear((BusSystem)i) > most) { most = damage.Wear((BusSystem)i); worst = i; }
-                if (worst >= 0) mask = 1 << worst;
-            }
+            int mask = job.State == JobState.Succeeded && job is IRepairsBus repairs ? repairs.RepairMask : 0;
             for (int i = 0; i < BusDamage.SystemCount; i++)
             {
                 if ((mask & (1 << i)) == 0) continue;
-                damage.Repair((BusSystem)i, 0f);
-                if (Condition.Active) { Condition.Wear[i] = 0; Condition.Checked |= (byte)(1 << i); }
+                var system = (BusSystem)i;
+                float wear = damage.Wear(system), after = JobRepairs.WearAfter(job.Id, i, wear, damage.IsFailed(system));
+                damage.Mend(system, wear - after);
+                if (!Condition.Active) continue;
+                Condition.Wear[i] = (byte)Mathf.RoundToInt(damage.Wear(system));
+                Condition.Checked |= (byte)(1 << i);
             }
             if (change >= 0f) return;
             var hit = job.Id == "tyres" ? BusSystem.Tyres : job.Id == "fluids" || job.Id == "breakdown" ? BusSystem.Engine
@@ -352,7 +376,12 @@ namespace TerribleTransit.Game
                 _jbText.Append('\n');
                 for (int i = 0; i < _jbGroup.Count; i++) JobRow(_jbGroup[i].NameKey, i == _jbAt);
                 _jbText.Append('\n');
-                if (_jbGroup.Count > 0 && !_jbGroup[_jbAt].CanStart(world, out var why) && why != null) JobRow(why);
+                if (_jbGroup.Count > 0)
+                {
+                    var why = JobSpent(_jbGroup[_jbAt]);
+                    if (why == null) _jbGroup[_jbAt].CanStart(world, out why);
+                    if (why != null) JobRow(why);
+                }
                 JobRow("job.menu.keys");
                 _jbHud.Show(_loc.T("job.menu.title"), -1f, _jbText.ToString());
                 return;
