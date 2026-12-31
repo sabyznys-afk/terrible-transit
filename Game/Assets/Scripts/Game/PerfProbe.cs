@@ -61,9 +61,9 @@ namespace TerribleTransit.Game
             _setUp = true;
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
             _riders = Number("-ttPerfRiders", 40, 60); Measure = Mathf.Max(5, Number("-ttPerfSeconds", 30, 3600));
-            _falls = Has("-ttPerfFalls"); _roam = Has("-ttPerfRoam");
+            _falls = Has("-ttPerfFalls"); _roam = Has("-ttPerfRoam") || PerfScenario.Name == "swerve";
             if (_roam) Game.FreeRoam = true;
-            Game.SpawnBus(new Cruise());
+            Game.SpawnBus(PerfScenario.Start(Game, new Cruise()));
             _day = DayRequested();
             if (_day && Game.Weather != null && Game.DayMinutes > 0f) Game.Weather.StartDay(Game.DayMinutes * 60f, 0.36f);
             var names = Game.PassengerPrefabs.Select(p => p.GetComponent<PassengerFigure>().Archetype).Select(n => n == "ron" ? "ron_and_rhonda" : n).ToArray();          // the pair's model is named after him
@@ -76,6 +76,7 @@ namespace TerribleTransit.Game
                 var g = Instantiate(Game.PassengerPrefabs[n % Game.PassengerPrefabs.Length], Game.BusVisual);
                 g.name = "CrewStandIn" + n++; g.transform.localPosition = t.localPosition;
             }
+            PerfScenario.SetUp(Game);
             _batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             _setPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             _triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
@@ -89,6 +90,7 @@ namespace TerribleTransit.Game
             if (Game.Bus == null) return;
             if (!_setUp) { SetUp(); return; }
             foreach (var a in Game.Shift.Sim.Agents) Game.Shift.Sim.AdjustMood(a.Id, 1f);        // keep all forty aboard
+            PerfScenario.Tick(Game);
             _age += _age < WarmUp ? Mathf.Min(Time.unscaledDeltaTime, 0.25f) : Time.unscaledDeltaTime;     // a loading stall is not warm-up
             if (_age < WarmUp) { _startDistance = Game.BusDistance; return; }
             _frames.Add(Time.unscaledDeltaTime * 1000f);
@@ -120,7 +122,7 @@ namespace TerribleTransit.Game
                 $"\"p95Ms\":{N(At(0.95f))}", $"\"p99Ms\":{N(At(0.99f))}", $"\"maxMs\":{N(sorted[sorted.Count - 1])}",
                 $"\"batches\":{Counter(_batches, _maxBatches)}", $"\"setPass\":{Counter(_setPass, _maxSetPass)}", $"\"triangles\":{Counter(_triangles, _maxTriangles)}",
                 $"\"memoryBytes\":{Counter(_memory, _maxMemory)}", $"\"gcBytesPerFrame\":{(_gc.Valid ? (_gcBytes / Math.Max(1, sorted.Count)).ToString() : "null")}",
-                $"\"passengers\":{Game.Shift.Aboard}", $"\"passengerModels\":{Game.Crowd.Riders.Count()}", $"\"riders\":{_riders}", $"\"falls\":{Game.Crowd.Falls}", $"\"freeRoam\":{(_roam ? "true" : "false")}", $"\"metresDriven\":{N(Game.BusDistance - _startDistance)}",
+                PerfScenario.Json(Game), $"\"passengers\":{Game.Shift.Aboard}", $"\"passengerModels\":{Game.Crowd.Riders.Count()}", $"\"riders\":{_riders}", $"\"falls\":{Game.Crowd.Falls}", $"\"freeRoam\":{(_roam ? "true" : "false")}", $"\"metresDriven\":{N(Game.BusDistance - _startDistance)}",
                 $"\"width\":{Screen.width}", $"\"height\":{Screen.height}", $"\"dayCycle\":{(_day ? "true" : "false")}", $"\"developmentBuild\":{(Debug.isDebugBuild ? "true" : "false")}",
                 $"\"quality\":\"{QualitySettings.names[QualitySettings.GetQualityLevel()]}\"", $"\"api\":\"{SystemInfo.graphicsDeviceType}\"",
                 _trace.Finish(ReportPath),

@@ -233,6 +233,7 @@ namespace TerribleTransit.Game
             DemoMode = TerribleTransit.Levels.DemoPlan.Requested(System.Environment.GetCommandLineArgs());      // K08, off by default
             // a measurement (-ttPerf) uses the default settings, so two PCs and two days measure the same thing; nothing is saved
             if (!DemoMode && PerfProbe.RequestedReport() != null) { Settings = new GameSettings(); FirstPerson = true; }
+            PrepareShowcase();      // -ttShowcase
             var args = Args;
             var smoke = SmokeRun.RequestedFolder();
             KeepProgress = !Application.isBatchMode && !args.Any(a => IsAutomatedArg(a) && a != "-ttWeather")
@@ -309,6 +310,7 @@ namespace TerribleTransit.Game
             if (falls != null) { var rig = gameObject.AddComponent<RagdollDemo>(); rig.Game = this; rig.Folder = falls; }
             var report = PerfProbe.RequestedReport();
             if (report != null) { var probe = gameObject.AddComponent<PerfProbe>(); probe.Game = this; probe.ReportPath = report; }
+            AttachShowcase();
         }
 
         /// <summary>(Re)creates the bus at the route start with this player at the wheel. Tests pass their own input service.</summary>
