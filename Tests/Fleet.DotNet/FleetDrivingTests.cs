@@ -36,7 +36,7 @@ public sealed class FleetDrivingTests
     public void TheDrivenCircleAtFullLockIsTheSpecs(string id)
     {
         var s = FleetCatalog.ById(id); var bus = Open(s);
-        bus.SteerCommand = 1f; bus.TargetSpeedMps = 2f; bus.AssistLevel = 0f;
+        bus.AutoSteer = false; bus.SteerCommand = 1f; bus.TargetSpeedMps = VehicleSpec.WalkingPaceMps; bus.AssistLevel = 0f;   // the autopilot would ignore the wheel
         for (int i = 0; i < 300; i++) bus.Step();                      // the wheel is at its lock
         var path = new List<(float x, float z)>(); var corners = new List<(float x, float z)>();
         for (int i = 0; i < 2400; i++) { bus.Step(); path.Add((bus.Position.X, bus.Position.Z)); Corners(bus.Box, corners); }
@@ -130,7 +130,7 @@ public sealed class FleetDrivingTests
     {
         var s = FleetCatalog.Articulated; var bus = Open(s); var joint = new Articulation(s.Joint);
         joint.Reset(0f, 0f, 0f);
-        bus.SteerCommand = 1f; bus.TargetSpeedMps = 2f; bus.AssistLevel = 0f;
+        bus.AutoSteer = false; bus.SteerCommand = 1f; bus.TargetSpeedMps = VehicleSpec.WalkingPaceMps; bus.AssistLevel = 0f;   // the autopilot would ignore the wheel
         var path = new List<(float x, float z)>(); var rear = new List<(float x, float z)>();
         for (int i = 0; i < 3000; i++)
         {
