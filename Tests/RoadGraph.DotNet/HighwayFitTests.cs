@@ -34,7 +34,9 @@ public sealed class HighwayFitTests
     [TestCase("east_side", 5)]
     public void TheCoachDrivesTheRoutesThatOnceCaughtIt(string scenarioId, int seed)
     {
-        var drive = Drive("highway", scenarioId, seed);
+        // the coach is offered no generated line now (RoadScenarioDrive.NotOffered): the slack is driven on the planner that
+        // judges only what is solid
+        var drive = Drive("highway", scenarioId, seed, RoadScenarioDrive.ComfortSlackM);
         Assert.IsTrue(drive.Clean, drive.ToString());
     }
 

@@ -13,7 +13,7 @@ using TerribleTransit.Sim;
 public sealed class FootprintTests
 {
     static IEnumerable<TestCaseData> Lines() =>
-        from bus in Depot.Ids from scenario in RoadScenarios.All select new TestCaseData(bus, scenario.Id);
+        from bus in Depot.Ids from scenario in RoadScenarios.All where LaneRuleTests.Offered(bus, scenario.Id) select new TestCaseData(bus, scenario.Id);
 
     static RouteScenario Scenario(string id) => RoadScenarios.All.Single(s => s.Id == id);
 
@@ -44,7 +44,7 @@ public sealed class FootprintTests
         var bus = Depot.Of(busId);
         var road = Carriageway.For(city.Plan);
         var ground = new StreetGround(city.Plan);
-        int seeds = busId == "city" || busId == "highway" ? 3 : 1;
+        int seeds = 3;
         for (int seed = 1; seed <= seeds; seed++)
         {
             var route = RoadScenarioDrive.PlanFitting(Depot.Planner(busId), Scenario(scenarioId), seed);
@@ -135,8 +135,11 @@ public sealed class FootprintTests
         Assert.IsFalse(road.Contains(new P2(5.5, 5.5)));
     }
 
-    /// <summary>Right and left at a crossroads of two-lane streets, for every bus: the turn exists and no part of the body
-    /// leaves the carriageway.</summary>
+    /// <summary>
+    /// Right and left at a crossroads of two-lane streets, for every bus: which turns it can make without leaving its lane, and
+    /// that none of those takes any part of it over the kerb. A long bus between narrow streets has no such turn (the owner's
+    /// rule: then it is not sent there). The table is what the model gives; a change to it is a change to where buses may go.
+    /// </summary>
     [Test]
     public void EveryBusTurnsBothWaysAtACrossroads([Values("city", "mini", "party", "regional", "highway")] string busId,
                                                    [Values(8.0, 9.0, 12.0)] double width)
@@ -149,22 +152,25 @@ public sealed class FootprintTests
         options.Body = Body(busId);
         var planner = new RoadPlanner(graph, options);
         int into = Enumerable.Range(0, graph.ArcCount).Single(a => graph.Nodes[graph.To(a)].At.Length < 1 && graph.Nodes[graph.From(a)].At.Z < -100);
-        int turns = 0;
+        var made = new List<string>();
         foreach (int next in graph.Out(graph.To(into)))
         {
             if (next == RoadGraph.Twin(into) || Math.Abs(graph.TurnDegrees(into, next)) < 45) continue;
             var way = planner.Connector(into, next);
             TestContext.Progress.WriteLine($"{busId} {width} m {graph.TurnDegrees(into, next):0}: fits {way.Fits}, radius {way.RadiusM:0.0}, " +
                 $"moved {way.InShiftM:0.0} in {way.OutShiftM:0.0} out, into the oncoming lane {way.OncomingM:0.0} m");
-            if (!way.Fits) continue;                // a long bus between narrow streets: the planner does not send it there
-            turns++;
+            if (!way.Fits) continue;
+            made.Add(graph.TurnDegrees(into, next) > 0 ? "right" : "left");
             var route = planner.Build("turn", 0, new[] { into, next }, 80, new PlannedStop[0]);
             var path = new Path2(route.Line);
             var line = new List<P2>();
             for (double s = 0; s < path.Length - 80; s += 1) line.Add(path.At(s, out _));
             Assert.AreEqual(0, BodyTrack.OffCarriageway(new Path2(line), options.Body.Value, options.Road, out _), 0.001, "over the kerb");
+            Assert.LessOrEqual(new LaneRule(graph, options.Road).Along(route.Line, route.Arcs, route.JunctionsM, options.Body.Value, out _),
+                LaneRule.ToleranceM, "in the opposing lane");
         }
-        if (width >= 9) Assert.AreEqual(2, turns, "both ways");
+        string can = width >= 12 ? busId == "mini" || busId == "regional" ? "left right" : "left" : busId == "mini" ? "left" : "";
+        Assert.AreEqual(can, string.Join(" ", made.OrderBy(m => m, StringComparer.Ordinal)));
     }
 
     // ---------------------------------------------------------------- what is drawn and what is walked on

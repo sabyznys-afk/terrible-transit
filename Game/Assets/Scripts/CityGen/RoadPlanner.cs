@@ -49,7 +49,7 @@ namespace TerribleTransit.CityGen
         /// <summary>Room asked for between the body and the kerb, because nobody holds the line exactly.</summary>
         public double KerbRoomM = 0.1;
         /// <summary>Room asked for between the body and the opposing lane: the autopilot strays a little from its line.</summary>
-        public double LaneRoomM = 0.15;
+        public double LaneRoomM = 0.1;
     }
 
     /// <summary>How one corner is driven: the radius of the bend and how far the bus moves off its lane before and after it.</summary>

@@ -49,9 +49,9 @@ public sealed class City
         city.RoadLine = line.Select(p => ((float)p.X, (float)p.Z)).ToList();
         city.World = FreeRoamCity.Build(city.Plan, city.RoadLine, stops: sites, details: details);
         city.Graph = RoadGraph.Build(city.Plan.Roads);
-        // the planner the game builds for its city bus: swept body against the carriageway and against what is solid
-        city.Planner = RoadScenarioDrive.Planner(city.Plan, city.Graph, city.World, HandlingProfiles.City,
-            RoadScenarioDrive.HalfLengthM, RoadScenarioDrive.HalfWidthM);
+        // the planner the game builds for its minibus, the one bus every generated line is offered to (RoadScenarioDrive.NotOffered)
+        var mini = Depot.Of("mini");
+        city.Planner = RoadScenarioDrive.Planner(city.Plan, city.Graph, city.World, mini.Profile, mini.HalfLength, mini.HalfWidth);
         return city;
     }
 }
@@ -124,14 +124,15 @@ public sealed class CityRoadTests
         TestContext.Progress.WriteLine($"city plan hash {city.Plan.Manifest.PlanHash}, {city.Plan.Manifest.PrefabBuildings} prefab buildings");
         TestContext.Progress.WriteLine($"open street directions {open} of {g.ArcCount}; corners {fit} of {corners}; stop sites {city.Planner.Sites().Count}");
         Assert.Greater(open, g.ArcCount * 0.8);
-        Assert.Greater(fit, corners * 0.5);
+        // Was over half before the lane rule: a corner is now taken only if the bus stays in its lane (the minibus: 734 of 2314).
+        Assert.Greater(fit, corners * 0.3);
     }
 
     [TestCaseSource(nameof(Scenarios))]
     public void EverySeedGivesARouteTheBusFits(string id)
     {
         var city = City.Shared;
-        var free = RoadScenarioDrive.PathFree(city.World);
+        var free = RoadScenarioDrive.PathFree(city.World, Depot.Of("mini").HalfLength, Depot.Of("mini").HalfWidth);
         var scenario = Scenario(id);
         var hashes = new HashSet<string>();
         for (int seed = 1; seed <= Seeds; seed++)
@@ -192,8 +193,9 @@ public sealed class CityRoadTests
         for (int seed = 1; seed <= 3; seed++)
         {
             var route = city.Planner.Plan(Scenario(id), seed);
-            var bus = BusRouteFollower.ForProfile(RoadScenarioDrive.Source(route), HandlingProfiles.City);
-            bus.EnableFreeRoam(city.World, RoadScenarioDrive.HalfLengthM, RoadScenarioDrive.HalfWidthM);
+            var mini = Depot.Of("mini");
+            var bus = BusRouteFollower.ForProfile(RoadScenarioDrive.Source(route), mini.Profile);
+            bus.EnableFreeRoam(city.World, mini.HalfLength, mini.HalfWidth);
             Assert.AreEqual(0, bus.Returns);
             bus.AutoSteer = true; bus.TargetSpeedMps = 3.5f;
             int ticks = 0, limit = (int)(route.LengthM / 3.5 * 60 * 1.5), touches = 0;

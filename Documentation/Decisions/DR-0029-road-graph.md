@@ -84,6 +84,14 @@ The fit check knows only the **solids** of the collision world. Kerbs and paveme
 
 - `CityGen/Carriageway.cs` is the one shape of the paved road: streets at their width, short links, and rounded kerbs at junctions (10 m radius, assumed; smaller where a building or the river is in the way). Road mesh, ground height, street furniture, signs and the planner read it. Kerbs are still not solid.
 - `CityGen/BodyTrack.cs`: the middle of the bus follows the line and its rear axle trails it, a distance per profile (`HandlingProfile.RearAxleM`, assumed).
-- `RoadPlanner` picks a lane connector for each corner (radius and how far to move off the lane on the way in and out) and takes the corner only if the body, with 0.1 m to spare, stays on the carriageway. Using the oncoming lane is penalised in the route search, not forbidden: a long bus cannot turn between narrow streets without it.
+- `RoadPlanner` picks a lane connector for each corner (radius and how far to move off the lane on the way in and out) and takes the corner only if the body, with 0.1 m to spare, stays on the carriageway and out of the opposing lane.
 - `CityGen/SweptPath*.cs` is a developer report on a different model (front axle on the line). Its corner counts do not describe what the game drives.
 - Model results only (.NET, free-driving autopilot). Not seen in Unity or driven by a person. The measured figures for the change are in its commits and in `Tests/RoadGraph.DotNet/FootprintTests.cs`.
+
+## Addendum (QO-LANE): the lane rule and the buses not offered a line
+
+- Owner's rule: no route is accepted on which a bus touches a kerb, the opposing lane or a building, or needs more steering than it has. `RoadPlanner` checks every corner, every street and the whole finished route.
+- `CityGen/LaneRule.cs` says what the opposing lane is. A junction's mouth reaches 5 m beyond the kerb line of the crossing street (stop lines behind the pedestrian crossing); no lanes are marked inside it, and the drawn centre lines stop there. This definition is a decision to confirm.
+- Only the minibus is offered the three generated lines. City bus, regional coach, highway coach and party bus are listed in `RoadScenarioDrive.NotOffered`: they cannot turn between two-lane streets of 7 to 10 m without using the other lane.
+- Measured in trials with the model (not committed): deeper mouths (16 m) and 18 m kerb radii give the party bus and regional coach two lines each and the city bus and highway coach none. Kerb radii were not changed, since widening short of that gives no bus a line. Streets wide enough for long buses would be a change to the masterplan.
+- Kerbs are still not solid: a player can drive over one.

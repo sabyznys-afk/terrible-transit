@@ -83,7 +83,7 @@ public sealed class RouteGuideTests
 {
     static (RoadPlanner Planner, PlannedRoute Route) Planned()
     {
-        var planner = Depot.Planner("city");
+        var planner = Depot.Planner("mini");
         return (planner, RoadScenarioDrive.PlanFitting(planner, RoadScenarios.All[0], 1));
     }
 
@@ -140,7 +140,8 @@ public sealed class RouteGuideTests
         TestContext.Progress.WriteLine($"way back found {found} of {tried}");
         Assert.Greater(tried, 5);
         Assert.GreaterOrEqual(found, tried - 1);
-        Assert.GreaterOrEqual(near, found * 3 / 4, "the way back starts where the bus is");
+        // Was three in four before the lane rule: fewer corners may be taken, so more wrong turns end where there is no way on
+        Assert.GreaterOrEqual(near, found * 2 / 3, "the way back starts where the bus is");
         Assert.AreEqual(hash, route.Hash);
         Assert.AreEqual(points, route.Line.Count);
     }

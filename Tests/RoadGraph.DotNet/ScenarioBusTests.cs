@@ -40,22 +40,22 @@ public sealed class Depot
 public sealed class ScenarioBusTests
 {
     /// <summary>
-    /// The routes of seed 1 with the city bus. A change of the city, the graph, the planner or the bus's numbers changes these;
+    /// The routes of seed 1 with the minibus, the bus every line is offered to. A change of the city, the graph, the planner or the bus's numbers changes these;
     /// host and client must then run the same build (DR-0029).
     /// </summary>
-    static readonly Dictionary<string, string> Golden = new Dictionary<string, string> { { "old_town", "8df59113a2941316" }, { "north_run", "87d6a4972698394c" }, { "east_side", "bfa30d91a89ce7bd" } };
+    static readonly Dictionary<string, string> Golden = new Dictionary<string, string> { { "old_town", "3c825d522058039f" }, { "north_run", "b472215d82c4e472" }, { "east_side", "7ee41d6db3f12efb" } };
 
     static IEnumerable<TestCaseData> Lines() =>
-        from bus in Depot.Ids from scenario in RoadScenarios.All select new TestCaseData(bus, scenario.Id);
+        from bus in Depot.Ids from scenario in RoadScenarios.All where LaneRuleTests.Offered(bus, scenario.Id) select new TestCaseData(bus, scenario.Id);
 
-    static IEnumerable<string> TwoBuses() => new[] { "city", "highway" };
+    static IEnumerable<string> TwoBuses() => new[] { "city", "mini", "highway" };
 
     static RouteScenario Scenario(string id) => RoadScenarios.All.Single(s => s.Id == id);
 
     [Test]
     public void TheCommittedRoutesAreStillPlanned()
     {
-        var planner = Depot.Planner("city");
+        var planner = Depot.Planner("mini");
         var now = RoadScenarios.All.Select(s => (s.Id, Route: RoadScenarioDrive.PlanFitting(planner, s, 1))).ToList();
         foreach (var (id, route) in now) TestContext.Progress.WriteLine($"golden {id} = {route.Hash}, {route.LengthM:0} m, graph {planner.Graph.Hash}");
         foreach (var (id, route) in now) Assert.AreEqual(Golden[id], route.Hash, id);
@@ -80,8 +80,7 @@ public sealed class ScenarioBusTests
         var scenario = Scenario(scenarioId);
         var free = RoadScenarioDrive.PathFree(city.World, bus.HalfLength + RoadScenarioDrive.LengthSlackM, bus.HalfWidth + RoadScenarioDrive.SideRoomM,
             bus.Profile.RearAxleM);
-        // the shortest and the longest body are driven on three seeds, the others on one
-        int seeds = busId == "city" || busId == "highway" ? 3 : 1;
+        int seeds = 3;
         for (int seed = 1; seed <= seeds; seed++)
         {
             var route = RoadScenarioDrive.PlanFitting(planner, scenario, seed);
