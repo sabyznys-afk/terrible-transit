@@ -37,7 +37,7 @@ namespace TerribleTransit.Game
         {
             if (_conditionBus == null || Shift == null || Replica) { _conditionBus = null; return; }
             var bus = Conditions.Of(_conditionBus);
-            for (int i = 0; i < BusCondition.Systems; i++) bus.SetWear(i, Shift.Damage.Wear((BusSystem)i));
+            for (int i = 0; i < BusCondition.Systems; i++) bus.SetWear(i, WorkshopWear(bus.Wear(i), Shift.Damage.Wear((BusSystem)i)));
             if (!_legChange) bus.LeaveLitter(Shift.Delivered + Shift.LeftAngry + Shift.Aboard);      // a further leg is the same shift
             _conditionBus = null;
             SaveCompany();
@@ -166,7 +166,7 @@ namespace TerribleTransit.Game
             }
             if (!Condition.Faulty(system)) return;
             var bus = Conditions.Of(_conditionBus);
-            int cost = bus.FixCost(system);
+            int cost = WorkshopPrice(bus.FixCost(system));
             // no money is never a dead end: the bus still leaves, with the fault
             if (cost <= 0 || !Economy.TrySpend(Currency.Cash, cost, "bus-repair").IsOk) { RaiseCondition(ConditionEvent.NoMoney, system); return; }
             Ledger.Add(LedgerKind.Maintenance, -cost);
@@ -260,7 +260,7 @@ namespace TerribleTransit.Game
             {
                 text.Append('\n').Append(_loc.T("service.system." + i)).Append(":  ");
                 if (!Condition.IsChecked(i)) text.Append(_loc.T("service.panel.unchecked"));
-                else if (Condition.Faulty(i)) text.AppendFormat(_loc.T("service.panel.worn"), Condition.Wear[i], BusCondition.CostFor(Condition.Wear[i]));
+                else if (Condition.Faulty(i)) text.AppendFormat(_loc.T("service.panel.worn"), Condition.Wear[i], WorkshopPrice(BusCondition.CostFor(Condition.Wear[i])));
                 else text.Append(_loc.T("service.panel.ok"));
             }
             text.Append('\n').Append(_loc.T(Condition.Ready ? "service.panel.ready" : "service.panel.not_ready"));

@@ -392,6 +392,7 @@ namespace TerribleTransit.Game
             if (Run == null || Run.Status != LevelStatus.Running || Run.ElapsedSec <= FreeLookSeconds) return;
             Run.Abandon();
             FinishLevel();
+            SettleCareer();
         }
 
         // Closing the game is no verdict for the others: they keep the checkpoint and may finish the level, which must still pay them.
@@ -416,6 +417,7 @@ namespace TerribleTransit.Game
             Progression.Parts(stats, out _partServed, out _partKept, out _partCare, out _partQuality);
             _promoted = false;
             BookLevelWallet(passed);
+            CareerRunEnded(passed, stats, TerribleTransit.Economy.LedgerKind.Level);
             if (passed) ReportAchievementFacts(stats, true); else TrackFailedShift();
             SaveCompany();
             IssueReceipt(_runContract == null ? ReceiptKind.Level : ReceiptKind.Contract, passed, stats);

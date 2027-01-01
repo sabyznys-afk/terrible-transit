@@ -207,7 +207,7 @@ namespace TerribleTransit.Game
             var spec = FuelTable.Of(FuelBusType);
             var mechanic = Shift.Mechanic;
             float room = (100f - mechanic.Fuel) / 100f * spec.TankLitres;
-            var halt = _till.Flow(FuelTable.PumpLitresPerSec * dt, room, Economy, FuelTable.PricePerLitre, out float poured, out int charged);
+            var halt = _till.Flow(FuelTable.PumpLitresPerSec * dt, room, Economy, FuelPrice, out float poured, out int charged);
             mechanic.SetFuel(mechanic.Fuel + poured / spec.TankLitres * 100f);
             if (charged > 0) Ledger.Add(LedgerKind.Fuel, -charged, _pumpKey);
             if (halt == FuelTill.Halt.None) return;
@@ -236,8 +236,9 @@ namespace TerribleTransit.Game
         {
             Fuel.DeliveryIn = -1f;
             Shift.Mechanic.SetFuel(Shift.Mechanic.Fuel + FuelTable.DeliveryShare * 100f);
-            bool paid = Economy.TrySpend(Currency.Cash, FuelTable.DeliveryFee, "roadside-fuel").IsOk;
-            if (paid) Ledger.Add(LedgerKind.Delivery, -FuelTable.DeliveryFee);
+            int fee = DeliveryFee;
+            bool paid = Economy.TrySpend(Currency.Cash, fee, "roadside-fuel").IsOk;
+            if (paid) Ledger.Add(LedgerKind.Delivery, -fee);
             Raise(paid ? FuelEvent.Delivered : FuelEvent.DeliveredFree);
             _lowSaid = false; _emptySaid = false;
             SaveFuel();

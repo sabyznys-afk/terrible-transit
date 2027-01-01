@@ -572,6 +572,7 @@ namespace TerribleTransit.Game
             {
                 // judged: the bus stops and the shift stands still (a test may have judged it itself)
                 if (ShiftStars == 0) FinishLevel();
+                SettleCareer();
                 Bus.Hold = true; StepCrew(Time.fixedDeltaTime, speed); return;
             }
             Shift.MechanicManned = MechanicStation.IsManned; Shift.EntertainerManned = EntertainerStation.IsManned;
@@ -600,6 +601,7 @@ namespace TerribleTransit.Game
             if (Run != null) StepLevel(Time.fixedDeltaTime);
             else if (Shift.Finished && ShiftStars == 0) BookShift();
             TickTransit(Time.fixedDeltaTime, speed);
+            SettleCareer();                         // after the line's service report, which the contract is judged on
             TickRecovery(Time.fixedDeltaTime);      // E09: host and offline only (a client returned above)
         }
 
@@ -626,6 +628,7 @@ namespace TerribleTransit.Game
             bool counts = Shift.Night == null || NightRules.CountsAsShift(Shift.Calls, Shift.StopCount);
             if (counts) _promoted = Company.Record(ShiftStars, ShiftCash);
             BookEconomy(counts);
+            CareerRunEnded(counts, stats, TerribleTransit.Economy.LedgerKind.Fare);
             if (VipTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? VipLine(Vips) + "\n" + ShiftHud.Extra : VipLine(Vips);
             if (StowTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? StowLine() + "\n" + ShiftHud.Extra : StowLine();
             TellStowed();

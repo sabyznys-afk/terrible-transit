@@ -71,7 +71,7 @@ namespace TerribleTransit.Game
                 string key = FuelEventKey(Fuel.Event);
                 if (key != null)
                 {
-                    Notice = string.Format(_loc.T(key), FuelTable.DeliveryFee); _noticeFor = RecoveryNoticeSeconds;
+                    Notice = string.Format(_loc.T(key), DeliveryFee); _noticeFor = RecoveryNoticeSeconds;
                     Audio?.Play(Fuel.Event == FuelEvent.Full || Fuel.Event == FuelEvent.Delivered || Fuel.Event == FuelEvent.DeliveredFree ? GameSound.StopChime
                         : Fuel.Event == FuelEvent.Called ? GameSound.UiClick : GameSound.Warning);
                 }
@@ -128,7 +128,7 @@ namespace TerribleTransit.Game
             ShiftHud.FuelLine = string.Format(_loc.T("fuel.hud.gauge"), Mathf.CeilToInt(Fuel.Percent), Fuel.RangeKm.ToString("0.0"));
             ShiftHud.FuelWarning =
                 Fuel.DeliveryIn >= 0f ? string.Format(_loc.T("fuel.hud.delivery_in"), Mathf.CeilToInt(Fuel.DeliveryIn))
-                : Fuel.Percent <= 0f ? KeyLabel(KeyBindings.StationAction) + string.Format(_loc.T("fuel.hud.empty"), FuelTable.DeliveryFee)
+                : Fuel.Percent <= 0f ? KeyLabel(KeyBindings.StationAction) + string.Format(_loc.T("fuel.hud.empty"), DeliveryFee)
                 : Fuel.PullUp ? _loc.T("fuel.hud.pull_up")
                 : low ? string.Format(_loc.T("fuel.hud.low"), Fuel.RangeKm.ToString("0.0"))
                 : Fuel.ToStopM >= 0f && Fuel.ToStopM <= 200f && Fuel.Percent < 60f ? string.Format(_loc.T("fuel.hud.stop_ahead"), Mathf.RoundToInt(Fuel.ToStopM / 10f) * 10)
@@ -173,7 +173,7 @@ namespace TerribleTransit.Game
             var text = new StringBuilder();
             text.AppendFormat(_loc.T("fuel.panel.tank"), Mathf.RoundToInt(Fuel.Percent / 100f * Fuel.TankLitres), Mathf.RoundToInt(Fuel.TankLitres), Mathf.FloorToInt(Fuel.Percent)).Append('\n');
             text.AppendFormat(_loc.T("fuel.panel.visit"), Fuel.Litres.ToString("0.0"), Fuel.Cost).Append('\n');
-            text.AppendFormat(_loc.T("fuel.panel.price"), FuelTable.PricePerLitre.ToString("0.00")).Append('\n');
+            text.AppendFormat(_loc.T("fuel.panel.price"), FuelPrice.ToString("0.00")).Append('\n');
             text.AppendFormat(_loc.T("fuel.panel.money"), Fuel.Money).Append('\n');
             text.AppendFormat(_loc.T("fuel.panel.range"), Fuel.RangeKm.ToString("0.0"));
             if (Fuel.Recent.Count > 0)

@@ -251,10 +251,11 @@ namespace TerribleTransit.Game
             if (!Shop.Owns(item.Id))
             {
                 double cash = Economy.Get(Currency.Cash);
-                var bought = Shop.Buy(item.Id, Economy, EffectiveStage, Economy.Rank);
-                if (!bought.IsOk) return bought.Detail == "locked" ? BusTag(bus) : _loc.T("garage.insufficient");
+                var bought = CareerOpen ? Career.Buy(item.Id, Economy, Shop, EffectiveStage, Economy.Rank) : Shop.Buy(item.Id, Economy, EffectiveStage, Economy.Rank);
+                if (!bought.IsOk) return bought.Detail == "locked" ? BusTag(bus) : CareerRefusal(bought.Detail);
                 NoteCash(TerribleTransit.Economy.LedgerKind.Shop, cash);
             }
+            if (CareerOpen && !Career.CanDrive(Shop, item.Bus.Value)) return _loc.T("career.parked");
             Shop.Select(item.Bus.Value);
             SaveCompany();
             return null;
@@ -277,8 +278,8 @@ namespace TerribleTransit.Game
             var next = BusUpgrades.Next(Shop, kind);
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || next == null) return null;
             double cash = Economy.Get(Currency.Cash);
-            var bought = Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
-            if (!bought.IsOk) return bought.Detail == "locked" ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : _loc.T("garage.insufficient");
+            var bought = CareerOpen ? Career.Buy(next.Id, Economy, Shop, EffectiveStage, Economy.Rank) : Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
+            if (!bought.IsOk) return bought.Detail == "locked" ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : CareerRefusal(bought.Detail);
             NoteCash(TerribleTransit.Economy.LedgerKind.Shop, cash);
             ReportPurchaseFacts();
             SaveCompany();
@@ -299,6 +300,7 @@ namespace TerribleTransit.Game
             LoadLevels();
             LoadAchievements();
             LoadProfile();
+            LoadCareer();
         }
 
         // a field this build cannot read is left as it is in the file
@@ -313,6 +315,7 @@ namespace TerribleTransit.Game
             AddConditionFields(more);
             AddAchievementFields(more);
             AddProfileFields(more);
+            AddCareerFields(more);
             more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);
             return more;
         }
