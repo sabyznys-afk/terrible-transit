@@ -17,7 +17,7 @@ namespace TerribleTransit.CityGen
             Stops = new[]
             {
                 new TransitStop("Embankment", 340.2, 601.7, 10, 5, 9),
-                new TransitStop("Old Town", 263.2, 415.9, 10, 5, 9),
+                new TransitStop("Old Town", 413.2, 415.9, 14, 5, 9),
                 new TransitStop("Old Town Bridge", 380, 644.2, 10, 3, 7),
                 new TransitStop("Exchange Square", 383.1, 859.3, 10, 6, 10),
                 new TransitStop("Exchange Needle", 516.6, 899, 10, 5, 9),
@@ -75,11 +75,10 @@ namespace TerribleTransit.CityGen
             Stops = new[]
             {
                 new TransitStop("Works Gate", -88.8, 125, 10, 0, 2),
-                new TransitStop("Depot Road", 296.5, 125, 10, 0, 2),
                 new TransitStop("Logistics Park", 623, 125, 10, 0, 3),
                 new TransitStop("East Sidings", 720, 503.8, 10, 0, 2),
-                new TransitStop("Rail Yards", 566.1, -48, 10, 0, 2),
-                new TransitStop("Freight Yards", 720, 38.5, 10, 0, 0),
+                new TransitStop("Rail Yards", 710, 210, 20, 0, 2),
+                new TransitStop("Freight Yards", 410, 120, 20, 0, 0),
             },
             MinLegM = 200, MaxLegM = 2200, TurnPenaltyM = 60,
             CruiseMps = 8, TurnDelaySec = 3, LateAfterSec = 120, EarlyBeforeSec = 30,

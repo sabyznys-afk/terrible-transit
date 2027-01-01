@@ -11,7 +11,7 @@ using TerribleTransit.Sim;
 public sealed class TransitLineTests
 {
     /// <summary>A change of the city, the graph, the planner or a line changes these; host and client run the same build.</summary>
-    static readonly Dictionary<string, string> Golden = new Dictionary<string, string> { { "x1", "655fd8f4b75e5213" }, { "s24", "b45d24dc2877a4d7" }, { "n7", "ec0dfcfe8dc4df05" } };
+    static readonly Dictionary<string, string> Golden = new Dictionary<string, string> { { "x1", "c4914fc8327ff977" }, { "s24", "2dee81c688b8c365" }, { "n7", "98e55d42c111c27e" } };
 
     static TransitBus Bus(string id)
     {
@@ -61,11 +61,13 @@ public sealed class TransitLineTests
             var at = path.At(stop.DistanceM, out var way);
             Assert.LessOrEqual(P2.Distance(at, line.Stops[i].Near), line.Stops[i].RadiusM + 4, stop.Name);
             // the stop's street, driven on its right-hand side
-            var street = new Path2(plan.Planner.Graph.Points(stop.Arc));
+            var street = new Path2(plan.Planner.Graph.StreetPoints(stop.Arc));   // lanes are laid along the built street
             double off = street.Nearest(at, out var middle, out var direction, out _);
             Assert.Greater(P2.Dot(direction, way), 0.9, stop.Name);
             Assert.Greater(P2.Dot(at - middle, direction.Right), 0, stop.Name);
-            Assert.AreEqual(plan.Planner.Options.LaneOffsetM, off, 0.6, stop.Name);
+            // its lane, or nearer the kerb where a corner connector moves the bus out (at most 1.5 m), and never over the kerb
+            Assert.That(off, Is.InRange(plan.Planner.Options.LaneOffsetM - 0.6, plan.Planner.Options.LaneOffsetM + 1.6), stop.Name);
+            Assert.LessOrEqual(off + plan.HalfWidth, plan.Planner.Graph.EdgeOf(stop.Arc).Width * 0.5, stop.Name);
         }
         CollectionAssert.AreEqual(line.Stops.Select(s => s.Name), route.Turns.Where(t => t.Kind == TurnKind.Stop).Select(t => t.Street));
     }

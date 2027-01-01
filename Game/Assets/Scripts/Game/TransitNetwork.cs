@@ -89,6 +89,7 @@ namespace TerribleTransit.Game
         {
             double min = 0, comfort = 0;
             float halfLength = 0, halfWidth = 0;
+            double rearAxle = 0, wheelbase = 0, maxSteer = 90;
             foreach (var id in line.Buses)
             {
                 var b = bus(id);
@@ -98,13 +99,19 @@ namespace TerribleTransit.Game
                 comfort = Math.Max(comfort, own.TurnRadiusM);
                 halfLength = Math.Max(halfLength, b.HalfLength);
                 halfWidth = Math.Max(halfWidth, b.HalfWidth);
+                rearAxle = Math.Max(rearAxle, b.Profile.RearAxleM);
+                wheelbase = Math.Max(wheelbase, b.Profile.WheelbaseM);
+                maxSteer = Math.Min(maxSteer, b.Profile.MaxSteerDeg);
             }
-            var solid = RoadScenarioDrive.PathFree(world, halfLength + RoadScenarioDrive.LengthSlackM, halfWidth + RoadScenarioDrive.SideRoomM);
+            var solid = RoadScenarioDrive.PathFree(world, halfLength + RoadScenarioDrive.LengthSlackM, halfWidth + RoadScenarioDrive.SideRoomM, (float)rearAxle);
             var level = PavementFree(city, halfLength, halfWidth);
             var options = new PlannerOptions
             {
                 MinRadiusM = min, TurnRadiusM = comfort, TurnPenaltyM = line.TurnPenaltyM,
-                PathFree = path => solid(path) && level(path)
+                PathFree = path => solid(path) && level(path),
+                // as for free driving: every corner of a line is one the longest of its buses takes without leaving the road
+                Road = Carriageway.For(city),
+                Body = new BusFootprint(halfLength + RoadScenarioDrive.LengthSlackM, halfWidth, rearAxle, wheelbase, maxSteer)
             };
             var planner = new RoadPlanner(graph, options, city.Landmarks, city.Masterplan);
             var route = RoadScenarioDrive.PlanFitting(planner, line.Scenario(), line.Seed);
