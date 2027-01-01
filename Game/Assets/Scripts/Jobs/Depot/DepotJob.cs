@@ -61,7 +61,7 @@ namespace TerribleTransit.Jobs.Depot
         }
 
         protected void Good(string note, JobCue cue = JobCue.Good) { _note = K(note); Cue(cue); }
-        protected void Bad(string note) { Mistakes++; _note = K(note); Cue(JobCue.Bad); }
+        protected void Bad(string note) { Mistakes++; Spoil(); _note = K(note); Cue(JobCue.Bad); }
 
         protected static JobLine Line(string key, params string[] args) => new JobLine(key, false, args);
         protected static JobLine Pick(string key, bool selected, params string[] args) => new JobLine(key, selected, args);

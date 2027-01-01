@@ -67,6 +67,13 @@ namespace TerribleTransit.Jobs
         /// <summary>Valid once <see cref="State"/> is Succeeded or Failed.</summary>
         public JobOutcome Outcome { get; private set; }
         protected Random Random { get; private set; }
+        /// <summary>A mistake has been made in this attempt: giving it up no longer gives a fresh one.</summary>
+        public bool Spoiled { get; private set; }
+        /// <summary>The attempt ended without its own reckoning: given up, or the bus moved off.</summary>
+        public bool Interrupted { get; private set; }
+        protected void Spoil() => Spoiled = true;
+        /// <summary>The seed of the present or last attempt.</summary>
+        public int Seed { get; private set; }
 
         /// <summary>Moving off ends the job as failed. Off for jobs done on the move.</summary>
         protected virtual bool NeedsStandingBus => true;
@@ -84,9 +91,9 @@ namespace TerribleTransit.Jobs
         public bool Start(in JobWorld world, int seed)
         {
             if (!CanStart(world, out _)) return false;
-            State = JobState.Active; Progress = 0f; Outcome = default; _cues.Clear();
+            State = JobState.Active; Spoiled = Interrupted = false; Progress = 0f; Outcome = default; _cues.Clear();
             InstructionKey = "job." + Id + ".do";
-            Random = new Random(seed);
+            Random = new Random(seed); Seed = seed;
             Begin(world);
             return true;
         }
@@ -94,7 +101,7 @@ namespace TerribleTransit.Jobs
         public void Step(float seconds, in JobWorld world)
         {
             if (State != JobState.Active || seconds <= 0f) return;
-            if (NeedsStandingBus && world.SpeedMps > 0.5f) { Finish(false, new JobOutcome { Satisfaction = -3f }); return; }
+            if (NeedsStandingBus && world.SpeedMps > 0.5f) { Interrupted = true; Finish(false, new JobOutcome { Satisfaction = -3f }); return; }
             Tick(seconds, world);
         }
 
@@ -108,7 +115,9 @@ namespace TerribleTransit.Jobs
         /// <summary>Always possible, so no job can lock the player in.</summary>
         public void Abandon()
         {
-            if (State == JobState.Active) State = JobState.Abandoned;
+            if (State != JobState.Active) return;
+            Interrupted = true;
+            State = JobState.Abandoned;
         }
 
         /// <summary>The panel's lines as things stand.</summary>

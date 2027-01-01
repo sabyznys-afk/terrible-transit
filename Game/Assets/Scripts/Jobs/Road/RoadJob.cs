@@ -37,6 +37,7 @@ namespace TerribleTransit.Jobs.Road
         protected void Mistake()
         {
             Mistakes++;
+            Spoil();
             Cue(JobCue.Bad);
         }
 

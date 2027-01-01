@@ -15,7 +15,7 @@ namespace TerribleTransit.Jobs
         {
             switch (jobId)
             {
-                case "ticketsales": case "luggage": return JobRepeat.PerStop;      // whoever is at this stop
+                case "ticketsales": case "luggage": case "wheelchair": case "assist": return JobRepeat.PerStop;      // whoever is at this stop
                 case "ticketcheck": case "interior": return JobRepeat.PerLeg;      // new riders and new litter after a served stop
                 case "refuel_emergency": return JobRepeat.Unlimited;               // costs money, and only with the tank near empty
                 default: return JobRepeat.PerShift;
@@ -24,13 +24,15 @@ namespace TerribleTransit.Jobs
 
         /// <param name="stop">The docked stop, or -1 when at none (the depot).</param>
         /// <param name="served">Stops served so far this shift.</param>
+        /// <param name="leg">The leg of a run with several; each starts its count of served stops again.</param>
         /// <returns>What to write down for this job here and now; null when it is never limited.</returns>
-        public static string KeyOf(string jobId, int line, int stop, int served)
+        public static string KeyOf(string jobId, int line, int stop, int served, int leg = 0)
         {
+            var on = leg > 0 ? ".on" + leg : "";
             switch (Of(jobId))
             {
-                case JobRepeat.PerStop: return jobId + "@" + line + "." + stop;
-                case JobRepeat.PerLeg: return jobId + "@" + line + ".leg" + served;
+                case JobRepeat.PerStop: return jobId + "@" + line + "." + stop + on;
+                case JobRepeat.PerLeg: return jobId + "@" + line + ".leg" + served + on;
                 case JobRepeat.PerShift: return jobId;
                 default: return null;
             }
@@ -38,6 +40,14 @@ namespace TerribleTransit.Jobs
 
         /// <summary>The string-table key saying why the job is not on offer.</summary>
         public static string ReasonOf(string jobId) => Of(jobId) == JobRepeat.PerShift ? DoneShiftKey : DoneHereKey;
+
+        /// <summary>
+        /// Whether this attempt uses the job up. One that was given up or interrupted does so once a mistake was made, so a bad
+        /// start cannot be thrown away and drawn again.
+        /// </summary>
+        public static bool UsesUp(Job job) =>
+            job.State == JobState.Abandoned ? job.Spoiled
+            : UsesUp(job.State == JobState.Succeeded, job.Outcome) || job.Interrupted && job.Spoiled;
 
         /// <summary>Whether an outcome uses the job up: an attempt that gained nothing may be tried again.</summary>
         public static bool UsesUp(bool succeeded, in JobOutcome o) =>
