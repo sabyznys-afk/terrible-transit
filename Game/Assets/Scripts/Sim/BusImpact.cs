@@ -101,20 +101,17 @@ namespace TerribleTransit.Sim
             float vz = box.Cos * speed + yawRate * (-z * box.Sin + x * box.Cos);
             float total = (float)Math.Sqrt(vx * vx + vz * vz), into = -1f;
             if (!world.Ground(px, pz)) into = total;              // the edge of the world, or water
-            else
-                foreach (var s in world.Solids)
-                {
-                    float dx = px - s.X, dz = pz - s.Z;
-                    float u = dx * s.Cos - dz * s.Sin, w = dx * s.Sin + dz * s.Cos;
-                    float inU = s.HalfWidth - Math.Abs(u), inW = s.HalfLength - Math.Abs(w);
-                    if (inU <= 0f || inW <= 0f) continue;
-                    // the face it came in through: the shallowest one
-                    float nx, nz;
-                    if (inU < inW) { float k = Math.Sign(u); nx = s.Cos * k; nz = -s.Sin * k; }
-                    else { float k = Math.Sign(w); nx = s.Sin * k; nz = s.Cos * k; }
-                    into = Math.Max(0f, -(vx * nx + vz * nz));
-                    break;
-                }
+            else if (world.SolidAt(px, pz, out var s))
+            {
+                float dx = px - s.X, dz = pz - s.Z;
+                float u = dx * s.Cos - dz * s.Sin, w = dx * s.Sin + dz * s.Cos;
+                float inU = s.HalfWidth - Math.Abs(u), inW = s.HalfLength - Math.Abs(w);
+                // the face it came in through: the shallowest one
+                float nx, nz;
+                if (inU < inW) { float k = Math.Sign(u); nx = s.Cos * k; nz = -s.Sin * k; }
+                else { float k = Math.Sign(w); nx = s.Sin * k; nz = s.Cos * k; }
+                into = Math.Max(0f, -(vx * nx + vz * nz));
+            }
             if (into < 0f) return;
             _contacts.Add(new BusContact(x / box.HalfWidth, z / box.HalfLength, into));
             if (into > closing) closing = into;

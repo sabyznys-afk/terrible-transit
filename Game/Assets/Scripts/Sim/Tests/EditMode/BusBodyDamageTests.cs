@@ -40,6 +40,27 @@ namespace TerribleTransit.Sim.Tests
             return hardest;
         }
 
+        [Test]
+        public void TheGridFindsTheSameSolidAsALookThroughThemAll()
+        {
+            var world = new RoamWorld(-500f, 500f, -500f, 500f, null);
+            var rng = new System.Random(7);
+            float Next(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+            for (int i = 0; i < 3000; i++) world.Add(new RoamBox(Next(-200f, 200f), Next(-200f, 200f), Next(0.2f, 12f), Next(0.2f, 12f), Next(-3.2f, 3.2f)));
+            for (int n = 0; n < 5000; n++)
+            {
+                float x = Next(-220f, 220f), z = Next(-220f, 220f);
+                RoamBox? expected = null;
+                foreach (var s in world.Solids)
+                {
+                    float dx = x - s.X, dz = z - s.Z;
+                    if (System.Math.Abs(dx * s.Cos - dz * s.Sin) < s.HalfWidth && System.Math.Abs(dx * s.Sin + dz * s.Cos) < s.HalfLength) { expected = s; break; }
+                }
+                Assert.AreEqual(expected.HasValue, world.SolidAt(x, z, out var found), $"at {x}, {z}");
+                if (expected.HasValue) { Assert.AreEqual(expected.Value.X, found.X); Assert.AreEqual(expected.Value.Z, found.Z); }
+            }
+        }
+
         [Test] public void A_Wall_At_30_Kph_Breaks_The_Front_And_Leaves_The_Rear()
         {
             var body = new BusBodyDamage();
