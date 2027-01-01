@@ -40,7 +40,7 @@ namespace TerribleTransit.UI
             Def(Screen.Title, new Item { Id = "play", LabelKey = "menu.title.play", Goto = Screen.Lobby, Do = () => Command?.Invoke("play") }, I("garage", "menu.title.garage", Screen.Garage), I("settings", "menu.title.settings", Screen.Settings), I("join", "menu.title.join", Screen.Join), I("levels", "menu.title.levels", Screen.Levels), I("tutorial", "menu.title.tutorial", Screen.Tutorial), I("cosmetics", "menu.title.cosmetics", Screen.Cosmetics), I("continue", "menu.title.continue", Screen.Day), I("newgame", "menu.title.newgame", Screen.NewGameConfirm), I("quit", "menu.title.quit", Screen.Quit));
             Def(Screen.Levels, Bk("back", "menu.common.back"));
             Def(Screen.Join, A("connect", "menu.join.connect", () => Command?.Invoke("join")), Bk("back", "menu.common.back"));
-            Def(Screen.Garage, I("upgrades", "menu.garage.upgrades", Screen.Upgrades), Bk("back", "menu.common.back"));
+            Def(Screen.Garage, I("upgrades", "menu.garage.upgrades", Screen.Upgrades), I("company", "menu.garage.company", Screen.Company), Bk("back", "menu.common.back"));
             Def(Screen.Upgrades, Bk("back", "menu.common.back"));
             Def(Screen.Company, Bk("back", "menu.common.back")); Def(Screen.Fleet, Bk("back", "menu.common.back")); Def(Screen.Facilities, Bk("back", "menu.common.back"));
             Def(Screen.Lobby, A("ready", "menu.lobby.ready", () => { ReadyToggles++; Command?.Invoke("ready"); }), I("route", "menu.lobby.route", Screen.RouteSelect), I("results", "menu.lobby.finish", Screen.Results), A("start", "menu.lobby.start", () => Command?.Invoke("start")), Bk("leave", "menu.lobby.leave"));

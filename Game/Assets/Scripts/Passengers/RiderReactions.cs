@@ -22,7 +22,9 @@ namespace TerribleTransit.Passengers
     public sealed class RiderReactions
     {
         public const float ComplainBelowMood = 0.6f, MaxLateFactor = 3f, RoughLurchMps2 = 3.5f;
+        public const float LateMoodFloor = 0.5f;     // late enough to complain, not to leave
         readonly HashSet<long> _said = new HashSet<long>();
+        readonly Dictionary<int, float> _ceiling = new Dictionary<int, float>();
         public event Action<RiderComplaint> Complained;
         public int ComplaintCount => _said.Count;
 
@@ -40,9 +42,13 @@ namespace TerribleTransit.Passengers
                 {
                     // grows with the delay, up to a cap
                     float factor = Math.Min(MaxLateFactor, 1f + (latenessSec - p.LateGraceSec) / 300f);
-                    sim.AdjustMood(a.Id, -p.LateMoodPerMin / 60f * factor * dt);
+                    // a content rider cheers up far faster than lateness wears them down, so lateness also caps how cheerful they get
+                    float ceiling = _ceiling.TryGetValue(a.Id, out var held) ? held : 1f;
+                    _ceiling[a.Id] = ceiling = Math.Max(LateMoodFloor, ceiling - p.LateMoodPerMin / 60f * factor * dt);
+                    if (a.Mood > ceiling) sim.AdjustMood(a.Id, ceiling - a.Mood);
                     if (a.Mood < ComplainBelowMood) Raise(a.Id, p.Segment, ComplaintReason.Late);
                 }
+                else _ceiling.Remove(a.Id);
                 if (occupancy > p.BoardsUpToOccupancy - 0.1f && p.CrowdSensitivity >= 0.005f && a.Mood < ComplainBelowMood) Raise(a.Id, p.Segment, ComplaintReason.Crowded);
                 if (a.SeatDenied) Raise(a.Id, p.Segment, ComplaintReason.NoSeat);
                 if (lurchMps2 * p.JoltSensitivity > RoughLurchMps2) Raise(a.Id, p.Segment, ComplaintReason.RoughRide);

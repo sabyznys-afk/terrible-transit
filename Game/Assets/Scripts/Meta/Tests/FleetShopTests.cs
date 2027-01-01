@@ -43,7 +43,7 @@ namespace TerribleTransit.Meta.Tests
 
         [Test] public void A_Garage_Saved_Before_The_Fleet_Loads_Unchanged()
         {
-            const string old = "1\n1\nbus.city bus.minibus";
+            const string old = "1\n0\nbus.city bus.minibus";
             Assert.IsTrue(Garage.TryParse(old, out var shop));
             Assert.AreEqual("bus.minibus", shop.SelectedId);
             Assert.AreEqual(old, shop.Write());

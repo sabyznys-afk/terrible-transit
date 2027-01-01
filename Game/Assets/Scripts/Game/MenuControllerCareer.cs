@@ -36,8 +36,8 @@ namespace TerribleTransit.Game
                     string id = offer.Id, row = "career.offer." + id;
                     company.Add(MenuFlow.A(row, offer.Template.NameKey, () => CompanyAct(row, () => _game.CareerAccept(id))));
                 }
-                company.Add(MenuFlow.I("career.fleet", "menu.head.fleet", Screen.Fleet));
-                company.Add(MenuFlow.I("career.depot", "menu.head.facilities", Screen.Facilities));
+                company.Add(MenuFlow.I("company-fleet", "menu.head.fleet", Screen.Fleet));
+                company.Add(MenuFlow.I("company-depot", "menu.head.facilities", Screen.Facilities));
 
                 foreach (var item in Garage.AllBuses)
                 {
@@ -98,7 +98,7 @@ namespace TerribleTransit.Game
         {
             if (!_game.CareerOpen) return name;
             var career = _game.Career;
-            if (id == "career.fleet" || id == "career.depot") return name;
+            if (id == "company-fleet" || id == "company-depot") return name;
             if (id == _armed) return string.Format(T("career.row.confirm"), name);
             if (id.StartsWith("career.held."))
             {
