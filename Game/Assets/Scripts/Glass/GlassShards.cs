@@ -54,11 +54,12 @@ namespace TerribleTransit.Glass
 
         void Awake()
         {
-            var shader = GraphicsSettings.currentRenderPipeline.defaultMaterial.shader;
-            _glass = new Material(shader) { color = new Color(0.66f, 0.83f, 0.85f), hideFlags = HideFlags.HideAndDontSave, enableInstancing = true };
-            _glass.SetFloat("_Smoothness", 0.92f);
-            Hole = new Material(shader) { color = new Color(0.03f, 0.035f, 0.04f), hideFlags = HideFlags.HideAndDontSave };
-            Hole.SetFloat("_Smoothness", 0.1f);
+            _glass = LitMaterial.New(new Color(0.66f, 0.83f, 0.85f));
+            _glass.hideFlags = HideFlags.HideAndDontSave; _glass.enableInstancing = true;
+            _glass.SetFloat("_Smoothness", 0.4f);      // an offset in the project shader
+            Hole = LitMaterial.New(new Color(0.03f, 0.035f, 0.04f));
+            Hole.hideFlags = HideFlags.HideAndDontSave;
+            Hole.SetFloat("_Smoothness", -0.4f);
             var random = new System.Random(7);
             for (int i = 0; i < _meshes.Length; i++) _meshes[i] = Triangle(random);
             _smash = Smash(random);

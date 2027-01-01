@@ -177,7 +177,7 @@ namespace TerribleTransit.Game
 
         static Material CostumeMaterial(Material like)
         {
-            var shader = like != null ? like.shader : UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.defaultMaterial.shader;
+            var shader = like != null ? like.shader : TerribleTransit.Glass.LitMaterial.Shader;
             if (Materials.TryGetValue(shader, out var m) && m != null) return m;
             if (_strip == null)
             {

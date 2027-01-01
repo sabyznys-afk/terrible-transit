@@ -23,6 +23,8 @@ namespace TerribleTransit.Game
         public bool LightsOut;
         /// <summary>Crash damage to the electrics: the lamps stutter.</summary>
         public bool LightsFlicker;
+        /// <summary>Reduced Motion: faulty lamps stay dim instead of stuttering.</summary>
+        public bool SteadyLamps;
         /// <summary>Wheelbase used to turn the route's yaw rate into a front-wheel angle (assumed from the 14.5 m model).</summary>
         public const float Wheelbase = 7.4f, MaxSteer = 32f;
         /// <summary>Tyre radius used to turn the wheels with the ground speed (assumed, not read from the model).</summary>
@@ -263,7 +265,8 @@ namespace TerribleTransit.Game
             _brake = Mathf.MoveTowards(_brake, braking, dt * 8f);
             float tail = 0.5f + 1.6f * night + 3.2f * _brake;                       // above 1 reads as a glowing material in the Toybox shader
             float head = 1.05f + 2.6f * night;
-            if (LightsOut || LightsFlicker && Mathf.PerlinNoise(Time.time * 11f, 0.5f) < 0.38f) tail = head = 0f;
+            if (LightsFlicker && SteadyLamps) { tail *= 0.5f; head *= 0.5f; }
+            if (LightsOut || LightsFlicker && !SteadyLamps && Mathf.PerlinNoise(Time.time * 11f, 0.5f) < 0.38f) tail = head = 0f;
             Damage.SetNight(night);
             var tailColour = new Color(1f, 0.07f, 0.05f) * tail; tailColour.a = 1f;
             var headColour = new Color(1f, 0.93f, 0.75f) * head; headColour.a = 1f;

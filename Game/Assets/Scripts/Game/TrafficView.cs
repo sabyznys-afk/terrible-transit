@@ -226,7 +226,7 @@ namespace TerribleTransit.Game
             var c32 = (Color32)colour;
             int key = (c32.r << 24) | (c32.g << 16) | (c32.b << 8) | Mathf.Clamp((int)(glow * 10f), 0, 255);
             if (_materials.TryGetValue(key, out var m)) return m;
-            m = new Material(GraphicsSettings.currentRenderPipeline.defaultMaterial.shader) { color = colour, hideFlags = HideFlags.HideAndDontSave };
+            m = TerribleTransit.Glass.LitMaterial.New(colour); m.hideFlags = HideFlags.HideAndDontSave;
             if (glow > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", colour * glow); }
             _materials[key] = m;
             return m;

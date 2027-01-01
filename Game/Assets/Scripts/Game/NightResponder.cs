@@ -64,7 +64,7 @@ namespace TerribleTransit.Game
             var collider = g.GetComponent<Collider>(); collider.enabled = false; Object.Destroy(collider);
             g.transform.SetParent(Root.transform, false); g.transform.localPosition = at; g.transform.localScale = size;
             var renderer = g.GetComponent<Renderer>();
-            renderer.material = new Material(GraphicsSettings.currentRenderPipeline.defaultMaterial.shader) { color = colour };
+            renderer.material = TerribleTransit.Glass.LitMaterial.New(colour);
             return renderer;
         }
     }

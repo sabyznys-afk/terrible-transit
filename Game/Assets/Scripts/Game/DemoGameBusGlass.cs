@@ -43,6 +43,7 @@ namespace TerribleTransit.Game
         {
             View.BodyFaults = BodyDamage.Faults;
             BusArt.LightsFlicker = (View.BodyFaults & BusFault.Electrical) != 0;
+            BusArt.SteadyLamps = Settings.ReducedMotion;
             bool cracked = false, any = false;
             Vector3 where = default;
             for (int i = 0; i < BusGlazing.PaneCount; i++)

@@ -91,7 +91,7 @@ namespace TerribleTransit.Game
             _drops.shadowCastingMode = ShadowCastingMode.Off; _drops.receiveShadows = false;
             _drops.enabled = false;
 
-            _arm = new Material(GraphicsSettings.currentRenderPipeline.defaultMaterial.shader) { color = new Color(0.04f, 0.04f, 0.045f) };
+            _arm = TerribleTransit.Glass.LitMaterial.New(new Color(0.04f, 0.04f, 0.045f));
             _left = Wiper(bus, new Vector3(a.x, a.y, max.z + 0.025f), length);
             _right = Wiper(bus, new Vector3(b.x, b.y, max.z + 0.025f), length);
             foreach (var r in _modelWipers) r.enabled = false;
