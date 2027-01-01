@@ -242,7 +242,7 @@ namespace TerribleTransit.Game
         }
 
         // every shift and leg drives the bus as the company has upgraded it (DR-0017)
-        DemoShift NewShift() { var shift = BuildShift(); if (DemoAllows(DemoFeature.Upgrades)) shift.Equip(Shop); return shift; }
+        DemoShift NewShift() { var shift = BuildShift(); if (DemoAllows(DemoFeature.Upgrades)) shift.Equip(Shop); StaffRiders(shift); return shift; }
 
         DemoShift BuildShift()
         {

@@ -70,7 +70,7 @@ namespace TerribleTransit.Game
             foreach (var p in c.Passengers)
             {
                 bound[p.Id] = p.Bound;
-                var agent = new PassengerAgent(p.Id, p.Archetype, Card(p.Archetype, p.Id));
+                var agent = RiderAgain(p.Id, p.Archetype) ?? new PassengerAgent(p.Id, p.Archetype, Card(p.Archetype, p.Id));
                 _nextId = Math.Max(_nextId, p.Id + 1);
                 moods[p.Id] = p.Mood;
                 if (p.OwesFare) owing.Add(p.Id);

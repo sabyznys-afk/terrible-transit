@@ -173,6 +173,7 @@ namespace TerribleTransit.Game
                 if (Shift.Served(docked)) _service.Arrive(docked, _dockedAt[docked]);
             }
             for (int i = 0; i < _doneBefore.Length; i++) _doneBefore[i] = Shift.Served(i);
+            if (!_servicePartial) Shift.LatenessSec = (float)_service.LatenessNow(_serviceClock);
 
             int boarded = 0;
             foreach (var move in Shift.Boardings.Since(_boardingSeq)) if (move.To == Berth.Aboard) boarded++;

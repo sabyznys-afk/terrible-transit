@@ -242,6 +242,7 @@ namespace TerribleTransit.Game
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
             FreeRoam = KeepProgress;                      // a played game drives anywhere; automated runs ask for it
             DriverlessStops = KeepProgress;               // a bus nobody drives waits at the next stop
+            RiderSegmentsOn = KeepProgress;               // free driving's crowd is made of rider segments
             CrewPlanning = StationHuds = TutorialOn = ProfilePages = KeepProgress;
             VfxPhases = args.Contains(VfxPhasesArg);
             MusicCandidates = Settings.MusicCandidates; SoundCandidates = Settings.SoundCandidates;      // A07: the crew planner, the station HUDs, the tutorial and the profile pages are part of a played game, not of the automated runs
