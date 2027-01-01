@@ -462,7 +462,7 @@ namespace TerribleTransit.Game
                     _distance.text = string.Format(unit, metres);
                     _nextCaption.text = _loc.T("hud.route.next");
                     _waiting.text = waiting.ToString();
-                    _waitingIcon.rectTransform.anchoredPosition = Full ? new Vector2(358f - UiKit.Width(_waiting) - 22f, -40f) : new Vector2(280f - UiKit.Width(_waiting) - 22f, -34f);
+                    _waitingIcon.rectTransform.anchoredPosition = Full ? new Vector2(358f - UiKit.Width(_waiting) - 22f, -40f) : new Vector2(280f - UiKit.Width(_waiting) - 22f, -36f);
                 }
             }
             else HudKit.Set(_routeEnd, words);
@@ -527,10 +527,10 @@ namespace TerribleTransit.Game
             Put(_bullet, 14f, full ? 14f : 12f, full ? 48f : 40f, full ? 48f : 40f);
             _bulletFace.sizeDelta = Vector2.one * (full ? 42f : 34f);
             Size(_lineNumber, full ? 30 : 24); _lineNumber.rectTransform.sizeDelta = full ? new Vector2(40f, 42f) : new Vector2(32f, 34f);
-            if (full) Put(_distance.rectTransform, 72f, 9f, 138f, 58f); else Put(_distance.rectTransform, 62f, 10f, 116f, 44f);
+            if (full) Put(_distance.rectTransform, 72f, 9f, 138f, 58f); else Put(_distance.rectTransform, 62f, 7f, 116f, 50f);     // tall enough for the CJK font's line
             Size(_distance, full ? 44 : 34);
-            if (full) Put(_nextCaption.rectTransform, 210f, 14f, 154f, 20f); else Put(_nextCaption.rectTransform, 180f, 11f, 106f, 20f);
-            if (full) Put(_waiting.rectTransform, 236f, 37f, 128f, 24f); else Put(_waiting.rectTransform, 184f, 31f, 102f, 22f);
+            if (full) Put(_nextCaption.rectTransform, 210f, 14f, 154f, 20f); else Put(_nextCaption.rectTransform, 180f, 2f, 106f, 32f);     // two lines where the language needs them
+            if (full) Put(_waiting.rectTransform, 236f, 37f, 128f, 24f); else Put(_waiting.rectTransform, 184f, 34f, 102f, 22f);
             if (full) Put(_routeEnd.rectTransform, 72f, 12f, 290f, 52f); else Put(_routeEnd.rectTransform, 62f, 10f, 224f, 44f);
 
             for (int i = 0; i < 3; i++)
