@@ -209,9 +209,12 @@ sfx.ui.nav.down
 sfx.ui.nav.left
 sfx.ui.nav.right
 sfx.ui.nav.up
+sfx.ui.screen.company
 sfx.ui.screen.connection_error
 sfx.ui.screen.cosmetics
 sfx.ui.screen.day
+sfx.ui.screen.facilities
+sfx.ui.screen.fleet
 sfx.ui.screen.garage
 sfx.ui.screen.host_lost
 sfx.ui.screen.in_shift

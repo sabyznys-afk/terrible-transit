@@ -6153,6 +6153,33 @@
    ]
   },
   {
+   "id": "sfx.ui.screen.company",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_company.wav",
+     "sha256": "54303db17d48ad173149b8d88f5660fee51b99375e0ddf2656355d4b5262b368",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.78,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.003,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03089,
+      "loop_level_jump_db": 2.18,
+      "loop_end_dip_db": -7.16
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
    "id": "sfx.ui.screen.connection_error",
    "group": "ui",
    "class": "ui",
@@ -6228,6 +6255,60 @@
       "loop_typical_step": 0.03653,
       "loop_level_jump_db": 2.06,
       "loop_end_dip_db": -6.89
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.facilities",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_facilities.wav",
+     "sha256": "48c58b88804d0ab69567db81ca9a2af0c91e1171fcfd06d14e22e13ff097f60b",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -12.06,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.002,
+      "trailing_silence_s": 0.001,
+      "dc_offset": 0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03182,
+      "loop_level_jump_db": 2.82,
+      "loop_end_dip_db": -7.48
+     },
+     "variant": 0
+    }
+   ]
+  },
+  {
+   "id": "sfx.ui.screen.fleet",
+   "group": "ui",
+   "class": "ui",
+   "approved": false,
+   "status": "procedural, awaiting owner approval",
+   "files": [
+    {
+     "file": "Game/Assets/Audio/Candidates/ui/sfx_ui_screen_fleet.wav",
+     "sha256": "89a06b731b3d690bfe049a0d0810b02b99a018f244df15452dc5b7a1fd895e94",
+     "metrics": {
+      "seconds": 0.18,
+      "sample_rate": 44100,
+      "peak_dbfs": -11.94,
+      "rms_dbfs": -22.0,
+      "leading_silence_s": 0.003,
+      "trailing_silence_s": 0.001,
+      "dc_offset": -0.0,
+      "loop_seam_step": 0.0,
+      "loop_typical_step": 0.03217,
+      "loop_level_jump_db": 2.6,
+      "loop_end_dip_db": -7.43
      },
      "variant": 0
     }

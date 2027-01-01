@@ -842,7 +842,7 @@ namespace TerribleTransit.Game
         }
 
         // the day card sounds like the level page, the new game question like the quit question (no sound ids of their own yet)
-        static Screen SoundScreen(Screen s) => s == Screen.CloudConflict ? Screen.ConnectionError : s == Screen.Company || s == Screen.Fleet || s == Screen.Facilities ? Screen.Upgrades : s;
+        static Screen SoundScreen(Screen s) => s == Screen.CloudConflict ? Screen.ConnectionError : s;
 
         void OnScreen(Screen from, Screen to)
         {
