@@ -103,3 +103,16 @@ without fixing this gives wrong behaviour:
 - Prices have not been through the economy simulation; `EconomyPacingTests` reads `Garage.Buses`.
 - Add `dotnet_test("fleet-dotnet", "Tests/Fleet.DotNet/Fleet.Tests.csproj")` to `Tools/Validation/run_all.py`.
 - Unity compile, play test and a multiplayer test with a client.
+
+## Integrated on agent/expansion/EX-gameloop
+
+This section replaces the statements above that say it is not integrated. Evidence: see the branch's report for what was
+compiled and tested.
+
+- Hopper, heritage and articulated are sold in the garage (`Garage.FleetBuses`) and drive with their own handling, tank,
+  wear scale and street restriction. Not offered in the demo; never owned without being bought.
+- Identity: the shop code (100 to 102; the first five keep their `BusType` value) is what saves, the checkpoint and
+  `ShiftStartParams.Bus` carry. The contracts package is unchanged; **owner to confirm** that values outside the enum may travel in that field.
+- Still placeholders: city bus body, seats and footprint; their layout files are not in effect; no art.
+- They are kept out of `Garage.Buses`, so the price ladder tests do not cover their prices (ASSUMED). Adding them there
+  would exceed the ladder's upper bound (all buses at most 1.5 campaigns); the owner decides the balance.

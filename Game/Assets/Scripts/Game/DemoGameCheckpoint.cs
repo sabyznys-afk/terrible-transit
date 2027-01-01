@@ -121,7 +121,7 @@ namespace TerribleTransit.Game
             if (_resume == null) return false;
             SelectedLevel = Mathf.Clamp(_resume.Level, 0, TerribleTransit.Levels.LevelTable.Count);
             p.Stage = _resume.Night ? NightStage : SelectedLevel; p.RouteIndex = _resume.Route;
-            p.Bus = DepotCatalog.Buses[Mathf.Clamp(_resume.Bus, 0, DepotCatalog.Buses.Count - 1)].Type;
+            p.Bus = DepotCatalog.AllBuses[Mathf.Clamp(_resume.Bus, 0, DepotCatalog.AllBuses.Count - 1)].Wire;
             if (_resume.RouteSeed != 0) p.ShiftSeed = _resume.RouteSeed;
             return true;
         }

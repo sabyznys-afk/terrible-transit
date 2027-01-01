@@ -240,8 +240,10 @@ namespace TerribleTransit.Game
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
             // the same rule for the live systems: automated runs switch on what they test
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
+            DecisionsOn = KeepProgress;                   // the shift asks the crew what to do
             FreeRoam = KeepProgress;                      // a played game drives anywhere; automated runs ask for it
             DriverlessStops = KeepProgress;               // a bus nobody drives waits at the next stop
+            RiderSegmentsOn = KeepProgress;               // free driving's crowd is made of rider segments
             CrewPlanning = StationHuds = TutorialOn = ProfilePages = KeepProgress;
             VfxPhases = args.Contains(VfxPhasesArg);
             MusicCandidates = Settings.MusicCandidates; SoundCandidates = Settings.SoundCandidates;      // A07: the crew planner, the station HUDs, the tutorial and the profile pages are part of a played game, not of the automated runs
@@ -405,7 +407,7 @@ namespace TerribleTransit.Game
         public void ApplySelection(int bus, int route)
         {
             if (Lines == null) return;
-            ShiftBus = Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1); ShiftRoute = Mathf.Clamp(route, 0, Lines.Count - 1);
+            ShiftBus = Mathf.Clamp(bus, 0, DepotCatalog.AllBuses.Count - 1); ShiftRoute = Mathf.Clamp(route, 0, Lines.Count - 1);
             if (!BusAllowed(ShiftBus)) ShiftBus = DepotCatalog.BusIndexOf(TerribleTransit.Meta.Garage.StarterBus);      // K08: a demo save or depot choice cannot bring another bus
             if (IsScenarioLine(ShiftRoute) && !DemoAllows(TerribleTransit.Levels.DemoFeature.RouteSelect)) ShiftRoute = 0;
             DropScenario();
@@ -429,7 +431,7 @@ namespace TerribleTransit.Game
             }
             _route = new RouteSource("downtown-" + line.Id, chunks);
             FindStops();
-            _profile = HandlingProfiles.For(DepotCatalog.Buses[ShiftBus].Type);
+            _profile = DepotCatalog.AllBuses[ShiftBus].Handling;
         }
 
         /// <summary>Choose bus and line outside the depot: the bus is put at the start of the line at once.</summary>
@@ -487,7 +489,7 @@ namespace TerribleTransit.Game
             _netLevel = p.Stage >= 1 && p.Stage <= LevelTable.Count ? p.Stage : 0; _netLeg = 0;      // the level travels in the stage field
             _netNight = p.Stage == NightStage;
             if (IsScenarioLine(p.RouteIndex)) RouteSeed = p.ShiftSeed;
-            ApplySelection(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex);
+            ApplySelection(DepotCatalog.BusIndexOfWire(p.Bus), p.RouteIndex);
         }
 
         // the bus world is a root object in whatever scene was active when it was made, so it does not go with the game by itself
@@ -572,6 +574,7 @@ namespace TerribleTransit.Game
             {
                 // judged: the bus stops and the shift stands still (a test may have judged it itself)
                 if (ShiftStars == 0) FinishLevel();
+                SettleCareer();
                 Bus.Hold = true; StepCrew(Time.fixedDeltaTime, speed); return;
             }
             Shift.MechanicManned = MechanicStation.IsManned; Shift.EntertainerManned = EntertainerStation.IsManned;
@@ -600,6 +603,7 @@ namespace TerribleTransit.Game
             if (Run != null) StepLevel(Time.fixedDeltaTime);
             else if (Shift.Finished && ShiftStars == 0) BookShift();
             TickTransit(Time.fixedDeltaTime, speed);
+            SettleCareer();                         // after the line's service report, which the contract is judged on
             TickRecovery(Time.fixedDeltaTime);      // E09: host and offline only (a client returned above)
         }
 
@@ -626,6 +630,7 @@ namespace TerribleTransit.Game
             bool counts = Shift.Night == null || NightRules.CountsAsShift(Shift.Calls, Shift.StopCount);
             if (counts) _promoted = Company.Record(ShiftStars, ShiftCash);
             BookEconomy(counts);
+            CareerRunEnded(counts, stats, TerribleTransit.Economy.LedgerKind.Fare);
             if (VipTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? VipLine(Vips) + "\n" + ShiftHud.Extra : VipLine(Vips);
             if (StowTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? StowLine() + "\n" + ShiftHud.Extra : StowLine();
             TellStowed();
@@ -1217,7 +1222,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.StationSecond)) StationSecondAction();
                 if (PadGearShift.Down(keys, KeyBindings.NextStation, BumpersShiftGears)) GoToStation(NextStation(Station));
                 if (keys.Down(KeyBindings.StationAction)) StationAction();
-                bool padAnswers = PadAnswers;       // the D-pad is then the incident's, not the doors' or the way back to the road
+                bool padAnswers = PadAnswers || CallPadAnswers;       // the D-pad is then the incident's, not the doors' or the way back to the road
                 if (keys.Down(KeyBindings.Doors) && !(padAnswers && GameKeys.Down(GameKeys.PadUp))) DoorButton();
                 if (keys.Down(KeyBindings.Gears)) ToggleGearSelector();
                 if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
@@ -1227,6 +1232,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.Genre)) StationExtraAction(ExtraButton.Genre);
                 if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
                 TickNightKeys(keys, padAnswers);
+                TickCallKeys(keys, padAnswers);
                 if (keys.Down(KeyBindings.Help)) ShiftHud.ToggleHelp();
                 if (keys.Down(KeyBindings.Emote)) PlayEmote();
                 if (keys.Down(KeyBindings.BackToRoad) && !(padAnswers && GameKeys.Down(GameKeys.PadDown))) ReturnToRoad();

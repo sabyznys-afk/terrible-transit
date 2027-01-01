@@ -27,7 +27,7 @@ namespace TerribleTransit.Game
             {
                 InShift = Bus != null && !InDepot && View != null && BusVisual != null && (Menu == null || Menu.OnShiftScreen),
                 Paused = Menu != null && Menu.Open,
-                Bus = DepotCatalog.Buses[Mathf.Clamp(ShiftBus, 0, DepotCatalog.Buses.Count - 1)].Id
+                Bus = DepotCatalog.AllBuses[Mathf.Clamp(ShiftBus, 0, DepotCatalog.AllBuses.Count - 1)].Id
             };
             if (s.InShift)
             {

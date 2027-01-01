@@ -137,10 +137,15 @@ namespace TerribleTransit.Meta
 
         // ------------------------------------------------------------ fleet
 
-        public static int OwnedBuses(Garage shop) => Garage.Buses.Count(i => shop.Owns(i.Id));
+        public static int OwnedBuses(Garage shop) => Garage.AllBuses.Count(i => shop.Owns(i.Id));
+
+        // A bus is its shop item. The BusType forms below mean the first bus of the type.
+        static ShopItem Of(BusType bus) => Garage.BusByCode((int)bus);
 
         public bool IsMothballed(BusType bus) => _mothballed.Contains((int)bus);
+        public bool IsMothballed(string busId) => Garage.BusById(busId) is ShopItem i && _mothballed.Contains(i.Code);
         public bool CanDrive(Garage shop, BusType bus) => shop.OwnsBus(bus) && !IsMothballed(bus);
+        public bool CanDrive(Garage shop, string busId) => Garage.BusById(busId) != null && shop.Owns(busId) && !IsMothballed(busId);
 
         /// <summary>A company may keep more buses than it has bays for (an old save), but buys no more.</summary>
         public Result CanBuyBus(Garage shop)
@@ -153,7 +158,7 @@ namespace TerribleTransit.Meta
         public Result Buy(string itemId, IEconomyService economy, Garage shop, int stage, int rank)
         {
             if (shop == null) throw new ArgumentNullException(nameof(shop));
-            if (!shop.Owns(itemId) && Garage.Buses.Any(i => i.Id == itemId))
+            if (!shop.Owns(itemId) && Garage.BusById(itemId) != null)
             {
                 var room = CanBuyBus(shop);
                 if (!room.IsOk) return room;
@@ -163,74 +168,89 @@ namespace TerribleTransit.Meta
         }
 
         /// <summary>One day's upkeep of one bus; wear is its worst system, 0..100.</summary>
-        public int BusUpkeep(BusType bus, float wear)
+        public int BusUpkeep(BusType bus, float wear) => BusUpkeep(Of(bus), wear);
+        public int BusUpkeep(ShopItem bus, float wear)
         {
             int basic = FleetCosts.BaseUpkeep(bus);
-            if (basic == 0 || IsMothballed(bus)) return 0;
+            if (basic == 0 || _mothballed.Contains(bus.Code)) return 0;
             double worn = float.IsNaN(wear) ? 0 : Math.Max(0f, Math.Min(100f, wear));
             return (int)Math.Round((basic + worn * FleetCosts.UpkeepPerWear) * WorkshopFactor);
         }
 
         /// <summary>What the next company day will cost: the buses kept in service and the facilities.</summary>
-        public int DailyCost(Garage shop, Func<BusType, float> wearOf = null)
+        public int DailyCost(Garage shop, Func<BusType, float> wearOf = null) => CostOfDay(shop, ByType(wearOf));
+        /// <summary>The same with the wear asked bus by bus (the shop item id).</summary>
+        public int DailyCostByBus(Garage shop, Func<string, float> wearOf) => CostOfDay(shop, i => wearOf(i.Id));
+
+        static Func<ShopItem, float> ByType(Func<BusType, float> wearOf) => i => wearOf == null ? 0f : wearOf(i.Bus.Value);
+
+        int CostOfDay(Garage shop, Func<ShopItem, float> wearOf)
         {
             int cost = 0;
-            foreach (var item in Garage.Buses)
-                if (shop.Owns(item.Id)) cost += BusUpkeep(item.Bus.Value, wearOf == null ? 0f : wearOf(item.Bus.Value));
+            foreach (var item in Garage.AllBuses)
+                if (shop.Owns(item.Id)) cost += BusUpkeep(item, wearOf(item));
             for (int f = 0; f < Facilities; f++) cost += DepotFacilities.DailyCost((Facility)f, _levels[f]);
             return cost;
         }
 
         // a held contract must keep at least one bus that can drive it
-        bool Needed(Garage shop, BusType bus) => _held.Any(c => c.Template.Allows(bus) &&
-            !Garage.Buses.Any(i => i.Bus != bus && c.Template.Allows(i.Bus.Value) && CanDrive(shop, i.Bus.Value)));
+        bool Needed(Garage shop, ShopItem bus) => _held.Any(c => c.Template.Allows(bus.Bus.Value) &&
+            !Garage.AllBuses.Any(i => i != bus && c.Template.Allows(i.Bus.Value) && CanDrive(shop, i.Id)));
 
-        Result CanRetire(Garage shop, BusType bus)
+        Result CanRetire(Garage shop, ShopItem bus)
         {
-            if (bus == Garage.StarterBus) return Result.Fail(ErrorCode.Denied, "starter");
-            if (!shop.OwnsBus(bus)) return Result.Fail(ErrorCode.Denied, "not owned");
+            if (bus == null) return Result.Fail(ErrorCode.NotFound);
+            if (bus.Id == Garage.StarterId) return Result.Fail(ErrorCode.Denied, "starter");
+            if (!shop.Owns(bus.Id)) return Result.Fail(ErrorCode.Denied, "not owned");
             return Needed(shop, bus) ? Result.Fail(ErrorCode.Denied, "in contract") : Result.Ok;
         }
 
         /// <summary>Parks a bus: no upkeep and no driving until it is brought back. It still takes a bay.</summary>
-        public Result Mothball(Garage shop, BusType bus)
+        public Result Mothball(Garage shop, BusType bus) => Mothball(shop, Of(bus));
+        public Result Mothball(Garage shop, string busId) => Mothball(shop, Garage.BusById(busId));
+        Result Mothball(Garage shop, ShopItem bus)
         {
-            if (IsMothballed(bus)) return Result.Fail(ErrorCode.Duplicate);
+            if (bus != null && _mothballed.Contains(bus.Code)) return Result.Fail(ErrorCode.Duplicate);
             var ok = CanRetire(shop, bus);
             if (!ok.IsOk) return ok;
-            _mothballed.Add((int)bus);
-            if (shop.SelectedBus == bus) shop.Select(Garage.StarterBus);
+            _mothballed.Add(bus.Code);
+            if (shop.SelectedId == bus.Id) shop.Select(Garage.StarterId);
             return Result.Ok;
         }
 
         public int ReactivationCost(BusType bus) => FleetCosts.BaseUpkeep(bus) * FleetCosts.ReactivationDays;
+        public int ReactivationCost(string busId) => Garage.BusById(busId) is ShopItem i ? FleetCosts.BaseUpkeep(i) * FleetCosts.ReactivationDays : 0;
 
-        public Result Reactivate(IEconomyService economy, BusType bus)
+        public Result Reactivate(IEconomyService economy, BusType bus) => Reactivate(economy, Of(bus));
+        public Result Reactivate(IEconomyService economy, string busId) => Reactivate(economy, Garage.BusById(busId));
+        Result Reactivate(IEconomyService economy, ShopItem bus)
         {
-            if (!IsMothballed(bus)) return Result.Fail(ErrorCode.InvalidState, "in service");
-            var paid = economy.TrySpend(Currency.Cash, ReactivationCost(bus), "fleet:reactivate");
-            if (paid.IsOk) _mothballed.Remove((int)bus);
+            if (bus == null || !_mothballed.Contains(bus.Code)) return Result.Fail(ErrorCode.InvalidState, "in service");
+            var paid = economy.TrySpend(Currency.Cash, FleetCosts.BaseUpkeep(bus) * FleetCosts.ReactivationDays, "fleet:reactivate");
+            if (paid.IsOk) _mothballed.Remove(bus.Code);
             return paid;
         }
 
-        public static int ResaleValue(BusType bus, float wear)
+        public static int ResaleValue(BusType bus, float wear) => ResaleValue(Of(bus), wear);
+        public static int ResaleValue(ShopItem item, float wear)
         {
-            var item = Garage.Buses.FirstOrDefault(i => i.Bus == bus);
             double worn = float.IsNaN(wear) ? 0 : Math.Max(0f, Math.Min(100f, wear));
             return item == null ? 0 : (int)Math.Round(item.Price * FleetCosts.ResaleShare * (1 - worn / 200.0));
         }
 
-        /// <summary>Sells a bus for <see cref="ResaleValue"/>; open bills are paid out of it first. The value is the money got.</summary>
-        public Result<int> Sell(CompanyEconomy economy, Garage shop, BusType bus, float wear)
+        /// <summary>Sells a bus for <see cref="ResaleValue(ShopItem, float)"/>; open bills are paid out of it first. The value is the money got.</summary>
+        public Result<int> Sell(CompanyEconomy economy, Garage shop, BusType bus, float wear) => Sell(economy, shop, Of(bus), wear);
+        public Result<int> Sell(CompanyEconomy economy, Garage shop, string busId, float wear) => Sell(economy, shop, Garage.BusById(busId), wear);
+        Result<int> Sell(CompanyEconomy economy, Garage shop, ShopItem bus, float wear)
         {
             var ok = CanRetire(shop, bus);
             if (!ok.IsOk) return Result<int>.Fail(ok.Code, ok.Detail);
             int value = ResaleValue(bus, wear);
-            var removed = shop.Remove(Garage.Buses.First(i => i.Bus == bus).Id);
+            var removed = shop.Remove(bus.Id);
             if (!removed.IsOk) return Result<int>.Fail(removed.Code, removed.Detail);
-            _mothballed.Remove((int)bus);
+            _mothballed.Remove(bus.Code);
             _sales++;
-            economy.Award("sell:" + _sales.ToString(CultureInfo.InvariantCulture) + ":" + (int)bus, Currency.Cash, value);
+            economy.Award("sell:" + _sales.ToString(CultureInfo.InvariantCulture) + ":" + bus.Code.ToString(CultureInfo.InvariantCulture), Currency.Cash, value);
             PayArrears(economy);
             return Result<int>.Ok(value);
         }
@@ -276,7 +296,7 @@ namespace TerribleTransit.Meta
         {
             if (!ContractTiers.IsOpen(t.Tier, stage, rank)) return OfferLock.Rank;
             if (Reliability < MinReliability(t.Tier)) return OfferLock.Reliability;
-            if (!Garage.Buses.Any(i => t.Allows(i.Bus.Value) && CanDrive(shop, i.Bus.Value))) return OfferLock.Bus;
+            if (!Garage.AllBuses.Any(i => t.Allows(i.Bus.Value) && CanDrive(shop, i.Id))) return OfferLock.Bus;
             if (_held.Count >= ContractSlots) return OfferLock.Slots;
             return Arrears > 0 && t.Tier > ContractTier.Tier1 ? OfferLock.Arrears : OfferLock.None;
         }
@@ -324,7 +344,14 @@ namespace TerribleTransit.Meta
         /// open bills, deadlines). Call once per shift, after the fare and reputation were awarded; then set
         /// <c>economy.Rank = Ranks.For(economy.Get(Currency.Reputation))</c> and save.
         /// </summary>
-        public Settlement FinishRun(RunReport run, CompanyEconomy economy, Garage shop, Func<BusType, float> wearOf = null)
+        public Settlement FinishRun(RunReport run, CompanyEconomy economy, Garage shop, Func<BusType, float> wearOf = null) =>
+            Finish(run, economy, shop, ByType(wearOf));
+
+        /// <summary><see cref="FinishRun"/> with the wear asked bus by bus (the shop item id).</summary>
+        public Settlement FinishRunByBus(RunReport run, CompanyEconomy economy, Garage shop, Func<string, float> wearOf) =>
+            Finish(run, economy, shop, i => wearOf(i.Id));
+
+        Settlement Finish(RunReport run, CompanyEconomy economy, Garage shop, Func<ShopItem, float> wearOf)
         {
             if (run == null) throw new ArgumentNullException(nameof(run));
             if (economy == null) throw new ArgumentNullException(nameof(economy));
@@ -358,7 +385,7 @@ namespace TerribleTransit.Meta
             }
 
             Day++;
-            s.Upkeep = DailyCost(shop, wearOf);
+            s.Upkeep = CostOfDay(shop, wearOf);
             Arrears = (int)Math.Min(MostArrears, (long)Arrears + s.Upkeep);
             s.ArrearsPaid = PayArrears(economy);
             foreach (var late in _held.Where(x => Day >= x.DeadlineDay).ToList())
@@ -439,7 +466,7 @@ namespace TerribleTransit.Meta
             for (int i = 0; i < levels.Length; i++) if (!Number(levels[i], DepotFacilities.MaxLevel, out r._levels[i])) return false;
             foreach (var item in List(p[5], ','))
             {
-                if (!Number(item, (int)BusType.PartyBus, out int bus)) return false;
+                if (!Number(item, 999, out int bus) || Garage.BusByCode(bus) == null) return false;
                 r._mothballed.Add(bus);
             }
             if (!Number(p[6], int.MaxValue / 2, out r._sales) || !Number(p[7], int.MaxValue / 2, out r._takenSerial)) return false;

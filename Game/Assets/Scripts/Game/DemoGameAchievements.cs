@@ -217,7 +217,7 @@ namespace TerribleTransit.Game
 
         int BusesOwned()
         {
-            int n = 0; foreach (var item in TerribleTransit.Meta.Garage.Buses) if (Shop.Owns(item.Id)) n++;
+            int n = 0; foreach (var item in TerribleTransit.Meta.Garage.AllBuses) if (Shop.Owns(item.Id)) n++;
             return n;
         }
 

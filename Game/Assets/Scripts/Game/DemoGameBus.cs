@@ -54,10 +54,13 @@ namespace TerribleTransit.Game
             return null;
         }
 
+        /// <summary>The own body of a bus of the catalogue. A later bus has none yet, whatever type it shares.</summary>
+        public BusBody BodyOfBus(int bus) => DepotCatalog.AllBuses[bus].Fleet == null ? BodyOf(DepotCatalog.AllBuses[bus].Type) : null;
+
         /// <summary>Take the layout of the chosen bus; the walking world is rebuilt only when the body changes.</summary>
         void UseBusBody()
         {
-            OwnBody = BodyOf(DepotCatalog.Buses[ShiftBus].Type);
+            OwnBody = BodyOfBus(ShiftBus);
             var data = OwnBody != null ? OwnBody.Layout : BusLayoutData;
             if (data == _shapeData) return;
             _shapeData = data;

@@ -46,3 +46,13 @@ exit 75 ("test window open, not run"). Nothing has been compiled: no dotnet test
 - `Persons` is checked by `AccessRules` only; the simulation still counts one.
 - The new test project is not added to `run_all.py` / CI.
 - `.meta` files were written by hand (GUID derived from the path); Unity has not imported them.
+
+## Integrated on agent/expansion/EX-gameloop
+
+This section replaces the statements above that say it is not integrated. Evidence: see the branch's report for what was
+compiled and tested.
+
+- Free driving and fixed lines in played games (`RiderSegmentsOn`); not levels, contracts or the night shift.
+- Hooks: `DemoShiftRiders.cs`, `DemoGameRiderSegments.cs`. Fixed lines feed the riders their lateness.
+- Not done: kerb refusals (bike space, ramp), riders giving up at a stop, exit order at the door. Campaign balance is
+  untouched because levels keep their crowd.

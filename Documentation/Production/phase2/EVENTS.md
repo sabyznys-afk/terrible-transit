@@ -40,3 +40,12 @@ visuals, sounds. `Sights` does not send the work progress.
 ## Next checks
 `bash D:/TerribleTransitCo/phase2/gate.sh dotnet test Tests/Events.DotNet/Events.Tests.csproj`, the same for
 `Tests/Recovery.DotNet`, then `Tools/Validation/unity_typecheck.py` and `validate_content.py`.
+
+## Integrated on agent/expansion/EX-gameloop
+
+This section replaces the statements above that say it is not integrated. Evidence: see the branch's report for what was
+compiled and tested.
+
+- `DecisionsOn` is set for played games. Prompt: `DemoGameCalls.cs`, `TransitOverlayCall.cs`; asked offline and by a
+  host who is alone. Network clients and co-op see no decisions.
+- The ledger's totals are carried over a level's legs and booked by the career alone; without the career (demo) nothing is booked.

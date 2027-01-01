@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using TerribleTransit.Contracts;
 
 namespace TerribleTransit.Meta
@@ -18,13 +19,20 @@ namespace TerribleTransit.Meta
         /// <summary>An item that must be owned before this one is sold, or null.</summary>
         public readonly string Requires;
 
-        public ShopItem(string id, Currency currency, double price, int minStage, int minRank, BusType? bus = null, string requires = null)
+        public ShopItem(string id, Currency currency, double price, int minStage, int minRank, BusType? bus = null, string requires = null, int code = -1)
         {
             if (string.IsNullOrEmpty(id) || id.IndexOf(' ') >= 0 || id.IndexOf('\n') >= 0) throw new ArgumentException("Bad item id.", nameof(id));
             if (currency == Currency.Reputation) throw new ArgumentException("Reputation is not spent.", nameof(currency));
             if (!(price >= 0) || double.IsInfinity(price)) throw new ArgumentOutOfRangeException(nameof(price));
             Id = id; Currency = currency; Price = price; MinStage = minStage; MinRank = minRank; Bus = bus; Requires = requires;
+            Code = !bus.HasValue ? -1 : code >= 0 ? code : (int)bus.Value;
         }
+
+        /// <summary>
+        /// A bus's stable number, -1 for anything else. It goes into the saves and over the wire: the five first buses keep their
+        /// <see cref="BusType"/> value; a later bus has no enum value of its own (the contracts are frozen) and gets one from 100 up.
+        /// </summary>
+        public readonly int Code;
 
         /// <summary>Localisation key of the item's name.</summary>
         public string NameKey => "economy.item." + Id;
@@ -48,25 +56,49 @@ namespace TerribleTransit.Meta
             new ShopItem("bus.party", Currency.Cash, 13000, 3, 8, BusType.PartyBus),
         });
 
+        /// <summary>
+        /// The buses added beside them. <see cref="ShopItem.Bus"/> is only what the frozen contracts see; the item id and code
+        /// are what tell them apart. Kept out of <see cref="Buses"/>: the campaign's price ladder was balanced without them
+        /// (their prices are ASSUMED, Documentation/Production/phase2/FLEET.md).
+        /// </summary>
+        public static readonly IReadOnlyList<ShopItem> FleetBuses = Array.AsReadOnly(new[]
+        {
+            new ShopItem("bus.hopper", Currency.Cash, 2200, 0, 3, BusType.Minibus, code: 100),
+            new ShopItem("bus.heritage", Currency.Cash, 900, 0, 2, BusType.CityBus, code: 101),
+            new ShopItem("bus.articulated", Currency.Cash, 9500, 2, 7, BusType.CityBus, code: 102),
+        });
+
+        /// <summary>Every bus the shop sells.</summary>
+        public static readonly IReadOnlyList<ShopItem> AllBuses = Array.AsReadOnly(Buses.Concat(FleetBuses).ToArray());
+
+        public const string StarterId = "bus.city";
+
+        public static ShopItem BusById(string id) => AllBuses.FirstOrDefault(i => i.Id == id);
+        public static ShopItem BusByCode(int code) => AllBuses.FirstOrDefault(i => i.Code == code);
+
         private readonly Dictionary<string, ShopItem> _catalogue = new Dictionary<string, ShopItem>(StringComparer.Ordinal);
         private readonly SortedSet<string> _owned = new SortedSet<string>(StringComparer.Ordinal);
 
-        public BusType SelectedBus { get; private set; } = StarterBus;
+        /// <summary>The item id of the chosen bus.</summary>
+        public string SelectedId { get; private set; } = StarterId;
+        /// <summary>The chosen bus as the contracts see it.</summary>
+        public BusType SelectedBus => _catalogue[SelectedId].Bus.Value;
 
         /// <summary>A garage selling the buses, plus any further items (cosmetics) given.</summary>
         public Garage(IEnumerable<ShopItem> more = null)
         {
-            foreach (var item in Buses) _catalogue.Add(item.Id, item);
+            foreach (var item in AllBuses) _catalogue.Add(item.Id, item);
             foreach (var item in BusUpgrades.All) _catalogue.Add(item.Id, item);
             if (more != null) foreach (var item in more) _catalogue.Add(item.Id, item);
-            foreach (var item in Buses) if (item.Bus == StarterBus) _owned.Add(item.Id);
+            _owned.Add(StarterId);
         }
 
         public bool Owns(string id) => id != null && _owned.Contains(id);
 
+        /// <summary>The first bus of this type is owned; a later bus that shares the type is another bus.</summary>
         public bool OwnsBus(BusType bus)
         {
-            foreach (var id in _owned) if (_catalogue[id].Bus == bus) return true;
+            foreach (var id in _owned) if (_catalogue[id].Code == (int)bus) return true;
             return false;
         }
 
@@ -90,20 +122,24 @@ namespace TerribleTransit.Meta
         {
             if (id == null || !_owned.Contains(id)) return Result.Fail(ErrorCode.NotFound);
             var item = _catalogue[id];
-            if (item.Bus == null || item.Bus == StarterBus) return Result.Fail(ErrorCode.Denied, "starter");
+            if (item.Bus == null || id == StarterId) return Result.Fail(ErrorCode.Denied, "starter");
             _owned.Remove(id);
-            if (!OwnsBus(SelectedBus)) SelectedBus = StarterBus;
+            if (SelectedId == id) SelectedId = StarterId;
             return Result.Ok;
         }
 
-        public Result Select(BusType bus)
+        public Result Select(BusType bus) => Select(BusByCode((int)bus)?.Id);
+
+        /// <summary>Choose an owned bus by its item id.</summary>
+        public Result Select(string id)
         {
-            if (!OwnsBus(bus)) return Result.Fail(ErrorCode.Denied, "not owned");
-            SelectedBus = bus;
+            if (id == null || !_owned.Contains(id) || !_catalogue[id].Bus.HasValue) return Result.Fail(ErrorCode.Denied, "not owned");
+            SelectedId = id;
             return Result.Ok;
         }
 
-        public string Write() => string.Join("\n", "1", ((int)SelectedBus).ToString(CultureInfo.InvariantCulture), string.Join(" ", _owned));
+        // the chosen bus is written as its number, as every save before the fleet did
+        public string Write() => string.Join("\n", "1", _catalogue[SelectedId].Code.ToString(CultureInfo.InvariantCulture), string.Join(" ", _owned));
 
         /// <summary>Restores a saved garage; a damaged save or one with unknown items is refused as a whole.</summary>
         public static bool TryParse(string text, out Garage garage, IEnumerable<ShopItem> more = null)
@@ -117,7 +153,7 @@ namespace TerribleTransit.Meta
                 if (!result._catalogue.ContainsKey(id)) return false;
                 result._owned.Add(id);
             }
-            if (!int.TryParse(lines[1], NumberStyles.None, CultureInfo.InvariantCulture, out int bus) || !result.Select((BusType)bus).IsOk) return false;
+            if (!int.TryParse(lines[1], NumberStyles.None, CultureInfo.InvariantCulture, out int bus) || !result.Select(BusByCode(bus)?.Id).IsOk) return false;
             garage = result;
             return true;
         }

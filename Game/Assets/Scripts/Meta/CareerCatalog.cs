@@ -54,6 +54,18 @@ namespace TerribleTransit.Meta
         /// <summary>Cash per point of the bus's worst wear (0..100) added to a day's upkeep.</summary>
         public const double UpkeepPerWear = 1.0;
 
+        /// <summary>A day's upkeep of an unworn bus by its shop item: the later buses share a type but not a bill.</summary>
+        public static int BaseUpkeep(ShopItem bus)
+        {
+            switch (bus.Id)
+            {
+                case "bus.hopper": return 30;
+                case "bus.heritage": return 20;
+                case "bus.articulated": return 100;
+                default: return BaseUpkeep(bus.Bus.Value);
+            }
+        }
+
         /// <summary>A day's upkeep of an unworn bus. The starter bus is free, so a broke company can always drive.</summary>
         public static int BaseUpkeep(BusType bus)
         {

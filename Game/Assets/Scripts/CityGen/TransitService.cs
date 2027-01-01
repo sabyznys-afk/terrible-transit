@@ -98,6 +98,19 @@ namespace TerribleTransit.CityGen
         public double? Delay(int stop) =>
             stop >= 0 && stop < _served.Length && _served[stop] ? _arrived[stop] - Timetable.ArriveSec[stop] : (double?)null;
 
+        /// <summary>
+        /// Seconds behind the timetable now (never negative): the delay at the furthest stop served, or how long the next one
+        /// has been overdue, whichever is more.
+        /// </summary>
+        public double LatenessNow(double clockSec)
+        {
+            int last = -1;
+            for (int i = 0; i < _served.Length; i++) if (_served[i]) last = i;
+            double late = last >= 0 ? _arrived[last] - Timetable.ArriveSec[last] : 0;
+            if (last + 1 < _served.Length) late = Math.Max(late, clockSec - Timetable.ArriveSec[last + 1]);
+            return Math.Max(0, late);
+        }
+
         public void Passengers(int boarded, int alighted) { _boarded += Math.Max(0, boarded); _alighted += Math.Max(0, alighted); }
 
         /// <summary>Every physics step: the speed now and how far the bus has come along the route.</summary>

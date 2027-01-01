@@ -157,7 +157,7 @@ namespace TerribleTransit.Game
         /// <summary>Admitted at the docked stop and not through the door yet. They belong to that stop until they are aboard.</summary>
         public IReadOnlyList<PassengerAgent> Pending => _pending;
         /// <summary>A16: every move of every passenger, so that none is lost or counted twice.</summary>
-        public BoardingLog Boardings { get; } = new BoardingLog();
+        public BoardingLog Boardings { get; private set; } = new BoardingLog();
         /// <summary>Passenger id of the first unresolved fare dispute, or -1.</summary>
         public int OpenDispute { get { foreach (var t in Conductor.Queue) if (t.Dispute == DisputeState.Open) return t.PassengerId; return -1; } }
         public bool Served(int stop) => _done[stop];
@@ -557,9 +557,10 @@ namespace TerribleTransit.Game
                 if (!_done[DockedStop]) Serve(DockedStop, bus);
                 if (_pending.Count > 0)
                 {
-                    float each = BoardingFlow.DoorSecPerPassenger / doorEfficiency;
                     _boardTimer += dt;
-                    while (_pending.Count > 0 && _boardTimer >= each) { _boardTimer -= each; var a = _pending[0]; _pending.RemoveAt(0); Board(a); }
+                    float each;      // a rider segment has its own pace through the door; anyone else takes the usual time
+                    while (_pending.Count > 0 && _boardTimer >= (each = DoorFlow.BoardSeconds(_pending[0]) / doorEfficiency))
+                    { _boardTimer -= each; var a = _pending[0]; _pending.RemoveAt(0); Board(a); }
                 }
             }
 
@@ -582,12 +583,14 @@ namespace TerribleTransit.Game
             if (Damage.IsFailed(BusSystem.Lights)) { var dark = Sim.Agents; for (int i = 0; i < dark.Count; i++) Sim.AdjustMood(dark[i].Id, -DarkMoodPerSec * dt); }
             if (Litter > 0) { var dirty = Sim.Agents; for (int i = 0; i < dirty.Count; i++) Sim.AdjustMood(dirty[i].Id, -LitterMoodPerSec * Litter * dt); }
             TickRoofAndSupervisor(dt, _world["bus.lurch"]);
+            TickRiders(dt, _world["bus.lurch"]);
         }
 
         void Board(PassengerAgent a)
         {
             if (!Sim.Add(a).IsOk) return;
-            a.Destination = DestinationFrom(a, DockedStop);
+            // a rider knows where they are going; anyone else is given a stop
+            if (!(_riders != null && a.Destination > DockedStop && RiderBehaviour.TryProfile(a, out _))) a.Destination = DestinationFrom(a, DockedStop);
             CountCall(DockedStop);
             Boardings.Move(a.Id, Berth.Aboard, -1);
             if (a.Id == VipId) VipBoarded?.Invoke();
