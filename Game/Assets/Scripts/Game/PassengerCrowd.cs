@@ -583,8 +583,10 @@ namespace TerribleTransit.Game
         void BackToPlace(Rider r)
         {
             var off = r.Root.localPosition - Spot(r); off.y = 0f;
-            if (!r.Walking && off.sqrMagnitude <= BackWithin * BackWithin) return;
+            bool near = !r.Walking && off.sqrMagnitude <= BackWithin * BackWithin;
+            if (near && off.sqrMagnitude <= 0.03f * 0.03f) return;
             r.Path.Clear(); r.Stepping = false;
+            if (near && !r.Deciding) { r.Path.Enqueue(Spot(r)); return; }     // a small step, not the long way round by the aisle
             if (r.Deciding) { r.Path.Enqueue(Entry(r)); return; }       // still waiting inside the door for a place
             r.Path.Enqueue(new Vector3(0f, _seats.Door.y, r.Root.localPosition.z));
             AppendRoute(r, Spot(r));
