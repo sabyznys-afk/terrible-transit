@@ -33,6 +33,27 @@ namespace TerribleTransit.Game
         // half the width of the route's own street; a stop on a wider street has its shelter moved out with the kerb
         const double RoadHalfWidthM = 3.8;
 
+        /// <summary>
+        /// The generated lines a bus is not offered, by <see cref="HandlingProfile.Id"/>. No route of theirs keeps its whole body
+        /// off the kerbs and out of the opposing lane: these buses cannot turn between two-lane streets of 7 to 10 m without
+        /// using the other lane. Worked out from the .NET model; the tests fail if a listed pair gains a route or an unlisted
+        /// one loses it.
+        /// </summary>
+        public static readonly IReadOnlyList<(string Line, string Bus)> NotOffered = new[]
+        {
+            ("old_town", "city"), ("north_run", "city"), ("east_side", "city"),
+            ("old_town", "regional"), ("north_run", "regional"), ("east_side", "regional"),
+            ("old_town", "highway"), ("north_run", "highway"), ("east_side", "highway"),
+            ("old_town", "party"), ("north_run", "party"), ("east_side", "party")
+        };
+
+        public static bool Offered(string line, HandlingProfile bus)
+        {
+            foreach (var pair in NotOffered)
+                if (pair.Line == line && pair.Bus == bus.Id) return false;
+            return true;
+        }
+
         /// <summary>The tightest circle of a bus, standing: wheelbase over the tangent of full lock.</summary>
         public static double TightestRadiusM(HandlingProfile bus) => bus.WheelbaseM / Math.Tan(bus.MaxSteerDeg * Math.PI / 180.0);
 

@@ -228,8 +228,8 @@ namespace TerribleTransit.Game
                     P2 ra = da.Right * halfW, rb = db.Right * halfW;
                     Flat(m, a - ra, b - rb, b + rb, a + ra, y, Palette.Asphalt, Surface.Asphalt);
                     Edging(m, carriage, path, path.Length * i / parts, path.Length * (i + 1) / parts, halfW, y, street);
-                    // A centre line on the wider streets, broken at the route's junction.
-                    if (road.Width >= 10 && i % 2 == 0 && street.Distance(a) > 8)
+                    // A centre line on the wider streets, stopped short of every junction.
+                    if (road.Width >= 10 && i % 2 == 0 && street.Distance(a) > 8 && !Mouth(city, road, a) && !Mouth(city, road, b))
                     {
                         var line = (b - a).Normalized.Right * 0.09;
                         Flat(m, a - line, b - line, b + line, a + line, y + 0.006f, Palette.Cream, Surface.Plastic);
@@ -331,7 +331,7 @@ namespace TerribleTransit.Game
                 void Strip(double from, double to, float y, int color, int surface) => Flat(m, A(from), B(from), B(to), A(to), y, color, surface);
 
                 Strip(-(RoadHalfM - GutterM), RoadHalfM - GutterM, RoadTopY, Palette.Asphalt, Surface.Asphalt);
-                if (i % 4 < 2) Strip(-0.09, 0.09, 0.042f, Palette.Cream, Surface.Plastic);
+                if (i % 4 < 2 && !Mouth(city, city.Roads[0], previous) && !Mouth(city, city.Roads[0], at)) Strip(-0.09, 0.09, 0.042f, Palette.Cream, Surface.Plastic);
                 bool overRiver = Math.Abs(at.Z - Masterplan.RiverZ(at.X)) < plan.RiverHalfWidth + 2;
                 foreach (int side in new[] { -1, 1 })
                 {
@@ -395,6 +395,26 @@ namespace TerribleTransit.Game
         {
             for (int r = 1; r < city.Roads.Count; r++)
                 if (city.Roads[r].Class != RoadClass.Route && Near(city.Roads[r], mid, city.Roads[r].Width * 0.5)) return true;
+            return false;
+        }
+
+        // No lane is marked where the bus may use the whole width of the street to turn: the mouth of a junction (LaneRule).
+        static bool Mouth(CityPlan city, Road own, P2 p)
+        {
+            new Path2(own.Points).Nearest(p, out _, out var way, out _);
+            foreach (var road in city.Roads)
+            {
+                if (road == own || road.Class == RoadClass.Path) continue;
+                double within = road.Width * 0.5 + LaneRule.MouthM;
+                for (int i = 0; i + 1 < road.Points.Count; i++)
+                {
+                    P2 a = road.Points[i], ab = road.Points[i + 1] - a;
+                    double len = P2.Dot(ab, ab);
+                    if (len < 1e-12) continue;
+                    double t = Math.Max(0, Math.Min(1, P2.Dot(p - a, ab) / len));
+                    if (P2.Distance(p, a + ab * t) <= within && Math.Abs(P2.Dot(way.Normalized.Right, ab.Normalized)) > 0.35) return true;
+                }
+            }
             return false;
         }
 

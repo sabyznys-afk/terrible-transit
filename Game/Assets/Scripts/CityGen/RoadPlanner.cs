@@ -48,8 +48,6 @@ namespace TerribleTransit.CityGen
         public BusFootprint? Body;
         /// <summary>Room asked for between the body and the kerb, because nobody holds the line exactly.</summary>
         public double KerbRoomM = 0.1;
-        /// <summary>A leg is made this much longer for every metre a corner takes the body into the oncoming lane.</summary>
-        public double OncomingPenaltyM = 120;
     }
 
     /// <summary>How one corner is driven: the radius of the bend and how far the bus moves off its lane before and after it.</summary>
@@ -60,6 +58,8 @@ namespace TerribleTransit.CityGen
         public readonly double InShiftM, OutShiftM;
         /// <summary>How far the body reaches beyond the middle of a street, outside the junction itself.</summary>
         public readonly double OncomingM;
+        /// <summary>False when no way round the corner keeps the body on the carriageway, clear of what is solid, out of the
+        /// opposing lane and within the bus's lock.</summary>
         public readonly bool Fits;
         public LaneConnector(double radiusM, double inShiftM, double outShiftM, double oncomingM, bool fits)
         {
@@ -90,6 +90,8 @@ namespace TerribleTransit.CityGen
         public double TightestRadiusM;
         public List<PlannedStop> Stops;
         public List<Maneuver> Turns;
+        /// <summary>For each junction passed, how far along <see cref="Line"/> its bend begins.</summary>
+        public double[] JunctionsM;
         /// <summary>Host and client compare this to know they drive the same route.</summary>
         public string Hash;
     }
@@ -103,8 +105,7 @@ namespace TerribleTransit.CityGen
         const int Attempts = 24;
         const double StopMarginM = 35, StopSpacingM = 150, PastLastStopM = 10, NameReachM = 120;
         // a lane connector is judged over this much line each side of its junction; a shift is taken up over ShiftM and held HoldM
-        const double CornerReachM = 52, ShiftM = 22, HoldM = 5, ConnectorBelowDeg = 12, OncomingAllowedM = 0.25;
-        const int FitsCompared = 3;
+        const double CornerReachM = 52, ShiftM = 22, HoldM = 5, ConnectorBelowDeg = 12;
 
         public RoadGraph Graph { get; }
         public PlannerOptions Options { get; }
@@ -128,6 +129,7 @@ namespace TerribleTransit.CityGen
             (1, 0, 0), (2, 0, -2.5), (0, 0, -1.25), (2, 0, -1.25), (0, 0, 0), (0, 0, -2.5), (0, 1.5, -1.25), (1, 0, -2.5), (0, 1.5, -2.5),
             (2, 0, 0), (1, 1.5, -1.25), (2, -1, -2.5), (2, 1.5, -2.5), (1, 0, -3.5), (2, 0, -3.5), (0, 1.5, 0)
         };
+        readonly LaneRule _lanes;
         List<int>[] _next;
         bool[] _core;
 
@@ -135,6 +137,7 @@ namespace TerribleTransit.CityGen
         public RoadPlanner(RoadGraph graph, PlannerOptions options, IReadOnlyList<LandmarkInfo> landmarks = null, Masterplan plan = null)
         {
             Graph = graph; Options = options ?? new PlannerOptions(); _landmarks = landmarks; _plan = plan;
+            if (Options.Road != null && Options.Body != null) _lanes = new LaneRule(graph, Options.Road);
         }
 
         // ------------------------------------------------------------ what may be driven
@@ -156,7 +159,11 @@ namespace TerribleTransit.CityGen
             {
                 var path = new Path2(Trace(new[] { arc }, out _, out _, out _));
                 double margin = Math.Min(Options.TurnRadiusM, path.Length * 0.5);
-                if (path.Length > 2 * margin + 1) open = OnCarriageway(Slice(path, margin, path.Length - margin));
+                if (path.Length > 2 * margin + 1)
+                {
+                    var piece = Slice(path, margin, path.Length - margin);
+                    open = OnCarriageway(piece) && InItsLane(piece, new[] { arc }, new double[0]);
+                }
             }
             _open[arc] = open;
             return open;
@@ -194,9 +201,9 @@ namespace TerribleTransit.CityGen
         // ------------------------------------------------------------ lane connectors
 
         /// <summary>
-        /// The way this bus takes one corner: the plainest one on which its body stays on the carriageway, clear of the solid
-        /// world and out of the oncoming lane; else the one that uses least of that lane. <see cref="LaneConnector.Fits"/> is
-        /// false when the bus cannot take the corner at all.
+        /// The way this bus takes one corner: the plainest one on which its whole body stays on the carriageway, clear of the
+        /// solid world and out of the opposing lane (<see cref="LaneRule"/>). <see cref="LaneConnector.Fits"/> is false when
+        /// there is none: then the bus is not sent round that corner.
         /// </summary>
         public LaneConnector Connector(int inArc, int outArc)
         {
@@ -222,8 +229,7 @@ namespace TerribleTransit.CityGen
             double roomOut = halfOut - Options.LaneOffsetM - Options.Body.Value.HalfWidthM - 0.1;
             bool right = Graph.TurnDegrees(inArc, outArc) > 0;
             var ways = degrees < ConnectorBelowDeg ? Straight : right ? RightTurns : LeftTurns;
-            var radii = new[] { Options.MinRadiusM + 0.4, Options.TurnRadiusM, Options.TurnRadiusM + 4 };
-            int fits = 0;
+            var radii = new[] { Options.MinRadiusM + 0.4, Options.TurnRadiusM, Options.TurnRadiusM + 4, Options.TurnRadiusM + 9 };
             var tried = new HashSet<(double, double, double)>();
             foreach (var c in ways)
             {
@@ -246,14 +252,16 @@ namespace TerribleTransit.CityGen
                 var judged = head > 0 || tail > 0 ? Slice(path, from + head, to - tail) : piece;
                 if (!OnCarriageway(judged, junctions[0] - from - head + 8)) continue;
                 if (Options.PathFree != null && !Options.PathFree(judged)) continue;
-                double oncoming = Oncoming(piece, inArc, outArc);
-                fits++;
-                if (!best.Fits || oncoming < best.OncomingM - 0.1) best = new LaneConnector(r, i, o, oncoming, true);
-                // good enough, or enough ways seen: every one costs planning time
-                if (best.OncomingM <= OncomingAllowedM || fits >= FitsCompared) break;
+                if (!InItsLane(judged, new[] { inArc, outArc }, new[] { junctions[0] - from - head })) continue;
+                return connector;
             }
             return best;
         }
+
+        bool InItsLane(IReadOnlyList<P2> line, IReadOnlyList<int> arcs, IReadOnlyList<double> junctionsM) =>
+            _lanes == null || line.Count < 2
+            // with the same room to the middle line as to the kerb: nobody holds the line exactly
+            || _lanes.Along(line, arcs, junctionsM, Options.Body.Value.Grown(Options.KerbRoomM, 0), out _, LaneRule.ToleranceM) <= LaneRule.ToleranceM;
 
         bool InLine(int inArc, int outArc)
         {
@@ -287,27 +295,6 @@ namespace TerribleTransit.CityGen
             foreach (var pose in poses)
                 if (!Holds(pose)) return false;
             return true;
-        }
-
-        // how far the body reaches past the middle of the street it comes from or goes into, away from the junction itself
-        double Oncoming(IReadOnlyList<P2> line, int inArc, int outArc)
-        {
-            var bus = Options.Body.Value;
-            var outline = BodyTrack.Outline(bus);
-            var a = new Path2(Graph.StreetPoints(inArc));
-            var b = new Path2(Graph.StreetPoints(outArc));
-            double ha = Graph.EdgeOf(inArc).Width * 0.5, hb = Graph.EdgeOf(outArc).Width * 0.5, worst = 0;
-            foreach (var pose in BodyTrack.Trace(new Path2(line), bus, 1.0))
-                foreach (var (right, forward) in outline)
-                {
-                    var p = BodyTrack.At(pose, right, forward);
-                    double da = a.Nearest(p, out var onA, out var wayA, out _), db = b.Nearest(p, out var onB, out var wayB, out _);
-                    bool inA = da <= ha, inB = db <= hb;
-                    if (inA == inB || Options.Road.InCorner(p)) continue;        // in the junction, or in neither
-                    double lateral = inA ? P2.Dot(p - onA, wayA.Right) : P2.Dot(p - onB, wayB.Right);
-                    worst = Math.Max(worst, -lateral);
-                }
-            return Math.Round(worst * 10) / 10;
         }
 
         void Prepare()
@@ -438,7 +425,7 @@ namespace TerribleTransit.CityGen
                 var route = Build(scenario.Id, seed, arcs, startOffset, stops);
                 // two turns close together can leave less room than either alone
                 if (route.TightestRadiusM >= Options.MinRadiusM && (Options.PathFree == null || Options.PathFree(route.Line))
-                    && OnCarriageway(route.Line)) return route;
+                    && OnCarriageway(route.Line) && InItsLane(route.Line, route.Arcs, route.JunctionsM)) return route;
             }
             return null;
         }
@@ -466,8 +453,6 @@ namespace TerribleTransit.CityGen
                     long step = a == start ? 0 : (long)Math.Round(Graph.Length(a) * 10);
                     if (used.Contains(RoadGraph.Twin(b))) step += (long)Math.Round(Graph.Length(b) * 20);
                     if (Math.Abs(Graph.TurnDegrees(a, b)) > 45) step += (long)Math.Round(Options.TurnPenaltyM * 10);
-                    if (_connectors.TryGetValue((long)a << 32 | (uint)b, out var way) && way.OncomingM > OncomingAllowedM)
-                        step += (long)Math.Round(way.OncomingM * Options.OncomingPenaltyM * 10);
                     long total = cost[a] + step;
                     if (total >= cost[b]) continue;
                     if (cost[b] != long.MaxValue) queue.Remove((cost[b], b));
@@ -641,7 +626,8 @@ namespace TerribleTransit.CityGen
             var route = new PlannedRoute
             {
                 ScenarioId = scenarioId, Seed = seed, Arcs = new List<int>(arcs), Line = Slice(whole, start, end),
-                LengthM = end - start, TightestRadiusM = tightest, Stops = placed, Turns = turns
+                LengthM = end - start, TightestRadiusM = tightest, Stops = placed, Turns = turns,
+                JunctionsM = Array.ConvertAll(junctions, j => j - start)
             };
             var hash = new RoadGraph.Fnv();
             foreach (var p in route.Line) hash.Point(p);

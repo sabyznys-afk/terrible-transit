@@ -86,6 +86,8 @@ namespace TerribleTransit.Game
             if (!IsScenarioLine(line) || _basePlan == null) return null;
             bus = Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1);
             if (_runs.TryGetValue((bus, line, seed), out var known)) return known;
+            // a listed exception: this bus cannot drive this line without leaving its lane
+            if (!RoadScenarioDrive.Offered(Lines[line].Scenario, HandlingProfiles.For(DepotCatalog.Buses[bus].Type))) return null;
             if (_graph == null)
             {
                 _graph = RoadGraph.Build(_basePlan.Roads);
