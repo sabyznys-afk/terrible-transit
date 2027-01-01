@@ -129,7 +129,8 @@ namespace TerribleTransit.Game
             var brake = Key(KeyBindings.Brake); var left = Key(KeyBindings.SteerLeft); var right = Key(KeyBindings.SteerRight);
             bool offRoad = false, hit = false;
             float heading = Bus.YawDegrees * Mathf.Deg2Rad;
-            foreach (var target in SmokeDriver.Targets(Game.RoamWorld, Bus.Position.X, Bus.Position.Z, heading, 6))
+            var targets = SmokeDriver.Targets(Game.RoamWorld, Bus.Position.X, Bus.Position.Z, heading, 6);
+            foreach (var target in targets.Concat(targets))
             {
                 end = Time.time + 35f;
                 int returns = Bus.Returns;
@@ -140,12 +141,16 @@ namespace TerribleTransit.Game
                     Hold(throttle, Bus.SpeedKph < 22f);
                     if (!offRoad && Bus.OffRoadM > 10f) { offRoad = true; ReleaseKeys(); yield return Picture("off_route"); }
                     hit = offRoad && Bus.EdgeContact;
+                    if (!offRoad && Bus.EdgeContact && Bus.SpeedKph < 0.5f) break;      // caught on a post beside the road
                     yield return null;
                 }
                 if (hit) break;
                 ReleaseKeys();
                 yield return Tap(Key(KeyBindings.BackToRoad));
                 offRoad = false;
+                // a few metres on before turning off again, so the next try passes between other posts
+                float along = Bus.OdometerM; end = Time.time + 8f;
+                while (Bus.OdometerM - along < 5f && Time.time < end) { Hold(throttle, Bus.SpeedKph < 15f); yield return null; }
             }
             ReleaseKeys();
             if (!Check(offRoad, "the bus did not get off the route")) yield break;
