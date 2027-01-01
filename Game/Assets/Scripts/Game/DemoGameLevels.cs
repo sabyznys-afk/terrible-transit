@@ -154,6 +154,9 @@ namespace TerribleTransit.Game
             else _companySeed = BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0);        // a new company gets its own board
         }
 
+        /// <summary>Lines may be chosen by hand: whenever free driving may be (see <see cref="SelectLevel"/>).</summary>
+        public bool LinesOpen => DemoAllows(DemoFeature.RouteSelect) && (!LevelsOn || Progress.FreeModeUnlocked || AllLevelsOpen);
+
         /// <summary>Choose what the next shift plays: an open level, or 0 for free mode once every level is passed. False when locked.</summary>
         public bool SelectLevel(int level)
         {

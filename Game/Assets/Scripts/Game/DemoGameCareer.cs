@@ -53,7 +53,7 @@ namespace TerribleTransit.Game
         // ------------------------------------------------------------ what the screens ask
 
         /// <summary>The fixed lines that can really be chosen; contracts for other lines are not offered.</summary>
-        public List<string> CareerLines() => DemoAllows(DemoFeature.RouteSelect) && (!LevelsOn || Progress.FreeModeUnlocked)
+        public List<string> CareerLines() => LinesOpen
             ? TransitLines.All.Select(l => l.Id).ToList() : new List<string>();
 
         public List<ContractOffer> CareerBoard() => Career.Board(_companySeed, Shop, EffectiveStage, Economy.Rank, CareerLines());

@@ -188,7 +188,7 @@ namespace TerribleTransit.Game
                 MenuFlow.I("join", "menu.title.join", Screen.Join),
                 MenuFlow.I("garage", "menu.title.garage", Screen.Garage),
             });
-            if (_game.DemoAllows(DemoFeature.RouteSelect) && (!_game.LevelsOn || _game.Progress.FreeModeUnlocked)) items.Add(MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect));
+            if (_game.LinesOpen) items.Add(MenuFlow.I("routes", "menu.lobby.route", Screen.RouteSelect));
             items.Add(MenuFlow.I("settings", "menu.title.settings", Screen.Settings));
             if (_game.ProfilePages) { items.Add(MenuFlow.I("tutorial", "menu.title.tutorial", Screen.Tutorial)); items.Add(MenuFlow.I("cosmetics", "menu.title.cosmetics", Screen.Cosmetics)); }
             // the yard is skipped on the way to a level, so it has an entry of its own
