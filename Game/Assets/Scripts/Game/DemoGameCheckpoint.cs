@@ -122,7 +122,7 @@ namespace TerribleTransit.Game
             if (_resume == null) return false;
             SelectedLevel = Mathf.Clamp(_resume.Level, 0, TerribleTransit.Levels.LevelTable.Count);
             p.Stage = _resume.Night ? NightStage : SelectedLevel; p.RouteIndex = _resume.Route;
-            p.Bus = DepotCatalog.Buses[Mathf.Clamp(_resume.Bus, 0, DepotCatalog.Buses.Count - 1)].Type;
+            p.Bus = DepotCatalog.AllBuses[Mathf.Clamp(_resume.Bus, 0, DepotCatalog.AllBuses.Count - 1)].Wire;
             if (_resume.RouteSeed != 0) p.ShiftSeed = _resume.RouteSeed;
             return true;
         }
@@ -158,6 +158,7 @@ namespace TerribleTransit.Game
             Bus.Controller.Bus.ResumeAt(c.RouteDistanceM, c.X, c.Z, c.YawDegrees);
             _progress = c.RouteDistanceM;
             Events.SkipTo(c.RouteDistanceM); Wear.SkipTo(c.RouteDistanceM);
+            _serviceShift = null;                             // a line's service starts again from where the bus now is
             Bus.SyncPose(); SnapBusVisuals();
             FillView(); PlaceCamera(true);
             Announce("hud.resumed"); _noticeFor = RecoveryNoticeSeconds;

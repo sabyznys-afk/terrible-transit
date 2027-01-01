@@ -25,6 +25,7 @@ namespace TerribleTransit.Game
             Audio.SoundCandidates = SoundCandidates;
             if (Audio.PassengerAt == null) Audio.PassengerAt = id => Crowd != null && Crowd.Of(id) is PassengerCrowd.Rider r && r.Root != null ? r.Root.position : (Vector3?)null;
             SyncMusic();
+            TickAtmosphere();
         }
 
         // H03: Update stops early in the depot, so the music (the garage theme) is ticked from here; on the road TickCandidateAudio runs later in Update.

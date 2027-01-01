@@ -84,7 +84,7 @@ namespace TerribleTransit.Game
         void ArmBody(bool load)
         {
             if (_bodyBus != null || Replica || Shift == null) return;
-            _bodyBus = DepotCatalog.Buses[ShiftBus].Id;
+            _bodyBus = DepotCatalog.AllBuses[ShiftBus].Id;
             if (load) { _bodyBooks.Load(_bodyBus, BodyDamage); _bodyHeardYet = false; }      // what it left with is not news
         }
 
@@ -222,7 +222,7 @@ namespace TerribleTransit.Game
         /// <summary>The body of a bus: the one that is out, or as the books have it.</summary>
         public BusBodyDamage BodyOf(int bus)
         {
-            string id = DepotCatalog.Buses[bus].Id;
+            string id = DepotCatalog.AllBuses[bus].Id;
             if (id == _bodyBus) return BodyDamage;
             var body = new BusBodyDamage();
             _bodyBooks.Load(id, body);
@@ -235,7 +235,7 @@ namespace TerribleTransit.Game
             var body = BodyOf(bus);
             if (!PayForBody(zone.HasValue ? BusBodyDamage.PriceOf(zone.Value, body.Points(zone.Value)) : body.Price)) return false;
             if (zone.HasValue) body.Set(zone.Value, 0f); else body.RepairAll();
-            _bodyBooks.Store(DepotCatalog.Buses[bus].Id, body);
+            _bodyBooks.Store(DepotCatalog.AllBuses[bus].Id, body);
             SaveCompany();
             return true;
         }

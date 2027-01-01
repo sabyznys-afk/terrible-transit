@@ -182,7 +182,7 @@ namespace TerribleTransit.Game
             var depot = Game.Depot; bool inDepot = depot != null && depot.Active;
             if (inDepot && !depot.State.CanStart) { _message = Game.Text(DepotController.WhyKey(depot.State.Check)); depot.Screen.Say(_message); return false; }
             Session.SetReady(true);
-            var start = Game.WithLevel(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.Buses[Game.ShiftBus].Type, RouteIndex = Game.ShiftRoute });
+            var start = Game.WithLevel(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.AllBuses[Game.ShiftBus].Wire, RouteIndex = Game.ShiftRoute });
             if (!Game.SealRoute(ref start)) { _message = Game.RouteRefused; if (inDepot) depot.Screen.Say(_message); return false; }
             var r = Session.StartShift(start);
             if (!r.IsOk) _message = r.Detail;

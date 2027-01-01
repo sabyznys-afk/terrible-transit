@@ -445,6 +445,24 @@
    "stage": "F09 candidate",
    "from_tracker_table": false,
    "notes": "static weights 400, 700, subset to the game tables, ASCII, CJK punctuation and GB2312, renamed TT Noto SC (no reserved name used)"
+  },
+  {
+   "id": "audio.atmosphere_procedural",
+   "path_globs": [
+    "Audio/Resources/Atmosphere/*.wav"
+   ],
+   "source": "Tools/Audio/make_atmosphere.py (seeded synthesis); per-file rows in Tools/Audio/atmosphere_manifest.json",
+   "tools": [
+    "Python synthesis"
+   ],
+   "recipe": "Tools/Audio/make_atmosphere.py",
+   "licence": "original synthesis, no third-party material; licence NOT yet set by owner (CC0 proposed)",
+   "third_party_content": "none found",
+   "status": "ok_not_legally_reviewed",
+   "legal_review": "none",
+   "stage": "procedural, awaiting owner approval, never listened to",
+   "from_tracker_table": false,
+   "notes": "Played by the game's atmosphere layer. Licence text is a proposal, not an owner decision."
   }
  ]
 }

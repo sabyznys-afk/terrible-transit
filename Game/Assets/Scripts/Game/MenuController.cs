@@ -154,9 +154,10 @@ namespace TerribleTransit.Game
         void ShapeGarage()
         {
             var buses = new List<MenuFlow.Item>();
-            for (int i = 0; i < DepotCatalog.Buses.Count; i++) { if (!_game.BusAllowed(i)) continue; int at = i; buses.Add(MenuFlow.A("bus." + i, DepotCatalog.Buses[i].NameKey, () => ChooseBus(at))); }
+            for (int i = 0; i < DepotCatalog.AllBuses.Count; i++) { if (!_game.BusListed(i)) continue; int at = i; buses.Add(MenuFlow.A("bus." + i, DepotCatalog.AllBuses[i].NameKey, () => ChooseBus(at))); }
             bool upgradable = _game.DemoAllows(DemoFeature.Upgrades);
             if (_game.ShopOpen && upgradable) buses.Add(MenuFlow.I("upgrades", "menu.garage.upgrades", Screen.Upgrades));
+            if (_game.CareerOpen) buses.Add(new MenuFlow.Item { Id = "company", LabelKey = "menu.garage.company", Goto = Screen.Company, Do = ShapeCompany });
             buses.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.Garage, buses.ToArray());
             var upgrades = new List<MenuFlow.Item>();
@@ -356,6 +357,7 @@ namespace TerribleTransit.Game
             ShapeDay();
             ShapeAudio();
             ShapeGarage();
+            ShapeCompany();
             ShapeProfile();
             ShapeShift(session != null, session != null && session.IsHost);
             if (session != null && session.State == SessionState.Lobby) ShapeLobby(session.IsHost);
@@ -458,7 +460,7 @@ namespace TerribleTransit.Game
             string refused = _game.TryTakeBus(bus);
             _shopSays = refused ?? "";
             if (refused != null) UiSound("sfx.ui.menu.denied");
-            if (refused == null) { Choose(bus, ChosenRoute); Flow.GoBack(); } else _dirty = true;
+            if (refused == null) { Choose(bus, _game.LineForBus(bus, ChosenRoute)); Flow.GoBack(); } else _dirty = true;
         }
 
         // DR-0017: the next level of one upgrade; the page stays, a refusal stays on it
@@ -840,11 +842,12 @@ namespace TerribleTransit.Game
         }
 
         // the day card sounds like the level page, the new game question like the quit question (no sound ids of their own yet)
-        static Screen SoundScreen(Screen s) => s == Screen.CloudConflict ? Screen.ConnectionError : s;
+        static Screen SoundScreen(Screen s) => s == Screen.CloudConflict ? Screen.ConnectionError : s == Screen.Company || s == Screen.Fleet || s == Screen.Facilities ? Screen.Upgrades : s;
 
         void OnScreen(Screen from, Screen to)
         {
             _dirty = true; _shopSays = "";
+            if (from != to) _armed = null;
             UiSound(TerribleTransit.Audio.AudioActionIds.Screen(SoundScreen(to).ToString()));
             if (to == Screen.InShift && from != Screen.InShift) _closedFrame = Time.frameCount;     // the key that started is not a game key
             if (from == Screen.Join && to != Screen.Join && (_keypad || _naming)) { _naming = false; ShapeJoin(false); }
@@ -1074,6 +1077,7 @@ namespace TerribleTransit.Game
                     int at = int.Parse(x.Substring(4));
                     return at == ChosenBus ? label + "  " + T("depot.chosen") : _game.BusTag(at).Length > 0 ? label + "  ·  " + _game.BusTag(at) : label;
                 case string x when x.StartsWith("upgrade."): return label + "  " + _game.UpgradeTag(UpgradeOf(x));
+                case string x when x.StartsWith("career."): return CompanyCaption(x, label);
                 case string x when x.StartsWith("line."): return int.Parse(x.Substring(5)) == ChosenRoute ? label + "  " + T("depot.chosen") : label;
                 case "language": return label + ": " + T("menu.settings.language_name");
                 case "fullscreen": return label + ": " + OnOff(s.Fullscreen);
@@ -1122,6 +1126,9 @@ namespace TerribleTransit.Game
                 case Screen.Quit: return "menu.title.quit";
                 case Screen.Garage: return "menu.title.garage";
                 case Screen.Upgrades: return "menu.head.upgrades";
+                case Screen.Company: return "menu.garage.company";
+                case Screen.Fleet: return "menu.head.fleet";
+                case Screen.Facilities: return "menu.head.facilities";
                 case Screen.RouteSelect: return "menu.lobby.route";
                 case Screen.Results: return "menu.head.results";
                 case Screen.Levels: return "menu.head.levels";
@@ -1145,6 +1152,9 @@ namespace TerribleTransit.Game
                 case Screen.SettingsControls: return ControlsBody();
                 case Screen.Garage: return GarageBody();
                 case Screen.Upgrades: return UpgradesBody();
+                case Screen.Company: return CompanyBody();
+                case Screen.Fleet: return FleetBody();
+                case Screen.Facilities: return FacilitiesBody();
                 case Screen.RouteSelect: return RouteBody();
                 case Screen.Levels: return LevelsBody();
                 case Screen.Day: return DayBody();
@@ -1168,7 +1178,7 @@ namespace TerribleTransit.Game
 
         string GarageBody()
         {
-            var bus = DepotCatalog.Buses[FocusedIndex("bus.", ChosenBus)];
+            var bus = DepotCatalog.AllBuses[FocusedIndex("bus.", ChosenBus)];
             string shop = _game.GarageSummary();
             return T(bus.NoteKey) + (bus.Placeholder ? "\n\n" + T("depot.placeholder.long") : "") + (shop.Length > 0 ? "\n\n" + shop : "") + (_shopSays.Length > 0 ? "\n" + _shopSays : "");
         }

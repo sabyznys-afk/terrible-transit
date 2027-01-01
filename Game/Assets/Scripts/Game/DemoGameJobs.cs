@@ -149,7 +149,7 @@ namespace TerribleTransit.Game
         {
             HideJobs();
             if (_jbBooks.Any && !Replica) SaveCompany();
-            _jbBus = Bus; _jbBusId = DepotCatalog.Buses[ShiftBus].Id;
+            _jbBus = Bus; _jbBusId = DepotCatalog.AllBuses[ShiftBus].Id;
             _jbCarried = 0; _jbMoodOwed = 0f; _jbGrimeIn = 30f; _jbShiftDone = false;
         }
 
@@ -312,7 +312,7 @@ namespace TerribleTransit.Game
             if (!_jbUnpaid && JobLimits.UsesUp(job)) _jbBooks.MarkDone(_jbKey);
             if (o.FuelLitres > 0f)
             {
-                Shift.Mechanic.SetFuel(Shift.Mechanic.Fuel + o.FuelLitres / FuelTable.Of(FuelBusType).TankLitres * 100f);
+                Shift.Mechanic.SetFuel(Shift.Mechanic.Fuel + o.FuelLitres / FuelSpecNow.TankLitres * 100f);
                 SaveFuel();
             }
             // the time lost comes off the level's clock (its other readings are passed on as they stand)
