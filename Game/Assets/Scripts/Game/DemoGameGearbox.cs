@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TerribleTransit.Contracts;
 using TerribleTransit.Sim;
 using TerribleTransit.Stations;
+using System.Linq;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -93,7 +94,8 @@ namespace TerribleTransit.Game
             var c = Bus != null ? Bus.Controller : null; if (c == null || Settings == null) return;
             var driver = Cockpit != null ? Cockpit.Operator : PlayerId.None;
             bool remote = !Replica && !driver.IsNone && driver != Me && _manualDrivers.Contains(driver.Value);
-            c.SetManual(remote || Settings.ManualGearbox); c.ManualAllowed = remote || ManualGearboxAllowed;
+            // a run that drives itself has no hand for a lever, whatever box this PC has stored
+            c.SetManual(remote || Settings.ManualGearbox && !Args.Any(IsAutomatedArg)); c.ManualAllowed = remote || ManualGearboxAllowed;
             _lever?.Tick(c.IsManual && FirstPerson && Station == StationId.Driver, c.Gear, c.Drive.Spec.GearCount, Time.deltaTime);
             if (!GearSelectorOpen) return;
             if (Station != StationId.Driver || LevelOver || Menu != null && Menu.Open) _selector.Hide();
