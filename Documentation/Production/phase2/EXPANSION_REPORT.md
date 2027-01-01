@@ -50,10 +50,10 @@ passed), **seen** (a person or a capture looked at it). Nothing below has been p
 | PlayMode re-run of the failures, the line tests and the HUD fit in 8 languages | `259932d` | 15 passed, 0 failed |
 | .NET test sets (27) | `a6c8fc9` | all passed except Fleet (did not compile) and RoadGraph (12 line tests) |
 | .NET Fleet | `e4c7f25` | 50 passed, 0 failed |
-| .NET RoadGraph, line tests | before the new route hashes were written | 21 passed; 3 failed only on the old hashes |
+| .NET RoadGraph, line tests | `5835a8a` | 24 passed, 0 failed |
 | Static checks | `a6c8fc9` | 3 of 76 failed; catalogue and licence log fixed since, sound coverage still fails (below) |
 
-Not run since the last code changes: the full EditMode and PlayMode suites, the full RoadGraph set, the line hash tests.
+Not run since the last code changes: the full EditMode and PlayMode suites and the full RoadGraph set.
 
 ## Not measured, not captured
 
@@ -75,9 +75,9 @@ Not run since the last code changes: the full EditMode and PlayMode suites, the 
 
 ## Build
 
-The last Windows build is from `259932d` (`Game/Build/OwnerPlaytest/259932d1/`). It does **not** contain the rear-axle
-fix of the new buses (`e4c7f25`).
+The last Windows build is from `5835a8a` (code as at `e4c7f25`; `Game/Build/OwnerPlaytest/5835a8a7/`). It was packaged
+and has not been started or tested.
 
-- `TerribleTransit-259932d1.zip`, 100,950,310 bytes
-- SHA-256 `12a34740ca2e56fa39c60e9a9ddb34f5d98facb4db442ddd9d0f3b7a67c1e1c5`
+- `TerribleTransit-5835a8a7.zip`, 100,950,358 bytes
+- SHA-256 `47a015426c5f0120a17052fe90be8c3d556104051b78e14d150a50de0f4a70d3`
 - `VERSION.txt` says `dirty: true`: untracked test output was in the folder.
