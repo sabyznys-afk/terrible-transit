@@ -13,7 +13,7 @@
     <Compile Include="../../Game/Assets/Scripts/Fleet/*.cs" />
     <Compile Include="../../Game/Assets/Routes/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/CityGen/**/*.cs" />
-    <Compile Include="../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/BusDamage.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/BusHandling.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/BusDamage.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/FreeRoamCity.cs;../../Game/Assets/Scripts/Game/CityGround.cs;../../Game/Assets/Scripts/Game/RoadScenarioDrive.cs;../../Game/Assets/Scripts/Game/LooseBags.cs" />
     <Compile Include="../../Game/Assets/Scripts/Stations/FuelModel.cs" />
     <Compile Include="../../Game/Assets/Scripts/Net/SessionService.cs;../../Game/Assets/Scripts/Net/VoteKickTracker.cs;../../Game/Assets/Scripts/Net/ClientCommandRules.cs" />
