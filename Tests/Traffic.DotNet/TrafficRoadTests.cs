@@ -91,6 +91,23 @@ public class TrafficRoadTests
     }
 
     [Test]
+    public void TrafficGivesWayToABusPullingOutOfABay()
+    {
+        var cross = new Cross();
+        var sim = Empty(cross.Net);
+        var car = sim.AddOn(VehicleKind.Sedan, cross.FromWest, 5f, 11f, cross.ToEast);
+        float slowest = 11f;
+        var hits = Run(sim, 12f, t =>
+        {
+            float gone = Math.Max(0f, t - 1f);
+            float speed = Math.Min(6f, 1.2f * gone), x = -130f + 0.6f * gone * gone, z = Math.Min(-1.75f, -4.75f + gone);
+            return Bus(x, z, z < -1.75f && gone > 0f ? East - 0.15f : East, speed);
+        }, _ => slowest = Math.Min(slowest, car.Speed));
+        Assert.IsEmpty(hits);
+        Assert.Less(slowest, 8f, "it slowed for the bus coming out");
+    }
+
+    [Test]
     public void TheSideStreetGivesWayToTheMainStreet()
     {
         var cross = new Cross(eastWestRank: 2, northSouthRank: 0);
@@ -280,7 +297,7 @@ public class TrafficRoadTests
             Assert.AreEqual(real.PosX, seen.PosX, 0.13f);
             Assert.AreEqual(real.PosZ, seen.PosZ, 0.13f);
             Assert.AreEqual(1f, Math.Cos(real.Heading - seen.Heading), 0.001);
-            Assert.AreEqual(real.Turn, seen.Turn);
+            Assert.AreEqual(real.Indicator, seen.Indicator);
         }
         Assert.IsFalse(TrafficWire.TryApply(data, new TrafficSim(100f, 1)), "a single street does not take a network's message");
         Assert.IsFalse(TrafficWire.TryApply(data.Take(data.Length - 1).ToArray(), client));

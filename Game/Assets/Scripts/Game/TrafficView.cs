@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using TerribleTransit.CityGen;
-using TerribleTransit.Contracts;
 using TerribleTransit.Traffic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -8,12 +8,12 @@ using UnityEngine.Rendering;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// Draws <see cref="TrafficSim"/> along the route: the vehicles with their lamps, and a signal head on each signal pole.
+    /// Draws <see cref="TrafficSim"/> on the city's streets: the vehicles with their lamps, and a signal head on each signal pole.
     /// The vehicles are pictures; contact with the bus is worked out by the simulation, not by physics.
     /// </summary>
     public sealed class TrafficView : MonoBehaviour
     {
-        const float SampleM = 2f, ShownBehindM = 90f, ShownAheadM = 200f, WheelRadius = 0.34f, SignalHeadM = 3.9f;
+        const float ShownM = 210f, WheelRadius = 0.34f, SignalHeadM = 3.9f;
 
         public TrafficSim Sim { get; private set; }
         public int Shown { get; private set; }
@@ -21,107 +21,50 @@ namespace TerribleTransit.Game
         sealed class Car
         {
             public Transform Root;
-            public Renderer[] Brake, Head, Blink, Beacon;
+            public Renderer[] Brake, Head, Blink, BlinkRight, Beacon;
             public VehicleKind Kind;
         }
 
-        struct Signal { public StopLine Line; public Renderer[] Lamps; public int Lit; }
+        struct Signal { public int Node, Group; public Renderer[] Lamps; public int Lit; }
 
         readonly Dictionary<int, Car> _cars = new Dictionary<int, Car>();
         readonly List<Signal> _signals = new List<Signal>();
-        readonly List<Vector3> _line = new List<Vector3>();           // the street's middle, every SampleM
         readonly List<int> _gone = new List<int>();
         readonly Dictionary<int, Material> _materials = new Dictionary<int, Material>();
         readonly HashSet<int> _live = new HashSet<int>();
         GameObject[] _models;
-        IRouteSource _route;
         CityWorld _city;
-        float _seconds;
-        float? _busS;
-        // the middle line runs on past both ends of the route, where vehicles come and go
-        const float LeadM = 60f;
-        // further than this from the street, look along the whole of it
-        const float LostM = 12f;
+        float _seconds, _busX, _busZ;
 
-        public void Init(GameObject[] town, CityWorld city, IRouteSource route, int seed)
+        // the network of a city is worked out once, whoever asks
+        sealed class Streets { public TrafficNet Net; public List<TrafficCity.Post> Posts; }
+        static readonly ConditionalWeakTable<CityPlan, Streets> Known = new ConditionalWeakTable<CityPlan, Streets>();
+
+        public void Init(GameObject[] town, CityWorld city, int seed)
         {
-            _city = city; _route = route;
+            _city = city;
             var models = new List<GameObject>();
             foreach (var p in town ?? new GameObject[0])
                 if (p != null && System.Array.IndexOf(PropProxies.CarModels, p.name) >= 0) models.Add(p);
             models.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
             _models = models.ToArray();
-            float length = route.TotalLengthMeters;
-            for (float d = -LeadM; d <= length + LeadM + SampleM; d += SampleM) _line.Add(RouteScenery.Point(route, d, 0f, 0f, out _));
-            Sim = new TrafficSim(length, seed);
-            BuildSignals();
+            if (!Known.TryGetValue(city.Plan, out var streets))
+            {
+                streets = new Streets { Posts = new List<TrafficCity.Post>() };
+                streets.Net = TrafficCity.Build(city.Plan, city.Details, streets.Posts);
+                Known.Add(city.Plan, streets);
+            }
+            Sim = new TrafficSim(streets.Net, seed);
+            foreach (var post in streets.Posts)
+                _signals.Add(new Signal { Node = post.Node, Group = post.Group, Lamps = SignalHead(post), Lit = -1 });
         }
 
-        /// <summary>Where a place is in the route's frame, looking only near <paramref name="nearS"/>.</summary>
-        public float Project(Vector3 at, float nearS, float reach, out float s, out float x)
+        Renderer[] SignalHead(in TrafficCity.Post post)
         {
-            int from = Mathf.Clamp(Mathf.FloorToInt((nearS - reach + LeadM) / SampleM), 0, _line.Count - 2);
-            int to = Mathf.Clamp(Mathf.CeilToInt((nearS + reach + LeadM) / SampleM), from, _line.Count - 2);
-            float best = float.MaxValue; s = nearS; x = 0f;
-            for (int i = from; i <= to; i++)
-            {
-                Vector3 a = _line[i], ab = _line[i + 1] - a; ab.y = 0f;
-                var ap = at - a; ap.y = 0f;
-                float t = Mathf.Clamp01(Vector3.Dot(ap, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
-                var off = ap - ab * t;
-                if (off.sqrMagnitude >= best) continue;
-                best = off.sqrMagnitude;
-                s = (i + t) * SampleM - LeadM;
-                var right = Vector3.Cross(Vector3.up, ab.normalized);
-                x = Vector3.Dot(off, right);
-            }
-            return Mathf.Sqrt(best);
-        }
-
-        // Where the bus is along the street. A free-driving bus can turn up anywhere, so the whole street is searched when the
-        // stretch it was last on has been left, and a far-off place counts only when it is plainly nearer.
-        void Locate(Vector3 bus, float busDistance, out float s, out float x)
-        {
-            float off = Project(bus, _busS ?? busDistance, 30f, out s, out x);
-            if (off > LostM)
-            {
-                float length = _route.TotalLengthMeters;
-                if (Project(bus, length * 0.5f, length, out float anyS, out float anyX) < off - 5f) { s = anyS; x = anyX; }
-            }
-            _busS = s;
-        }
-
-        void BuildSignals()
-        {
-            if (_city == null || _city.Details == null) return;
-            var poles = new List<(float s, float x)>();
-            var places = new List<(float s, float x, Vector3 at)>();
-            float length = _route.TotalLengthMeters;
-            foreach (var detail in _city.Details)
-            {
-                if (detail.Kind != DetailKind.TrafficLight) continue;
-                var at = new Vector3((float)detail.At.X, detail.Y, (float)detail.At.Z);
-                // search the whole route: the pole does not say where along it it stands
-                Project(at, length * 0.5f, length, out float s, out float x);
-                if (Mathf.Abs(x) > 7f) continue;            // a side street's own light
-                poles.Add((s, x));
-                places.Add((s, x, at));
-            }
-            foreach (var line in SignalPlan.FromPoles(poles))
-            {
-                Sim.StopLines.Add(line);
-                var at = places.Find(p => Mathf.Abs(p.s - line.S) < 0.01f && (p.x >= 0f ? 1 : -1) == line.Direction).at;
-                _signals.Add(new Signal { Line = line, Lamps = SignalHead(at, line), Lit = -1 });
-            }
-        }
-
-        Renderer[] SignalHead(Vector3 pole, in StopLine line)
-        {
-            RouteScenery.At(_route, line.S, out _, out var forward);
-            var facing = -forward * line.Direction;                 // towards the traffic it stops
+            var facing = -new Vector3(Mathf.Sin(post.Heading), 0f, Mathf.Cos(post.Heading));      // towards the traffic it stops
             var head = new GameObject("TrafficSignal").transform;
             head.SetParent(transform, false);
-            head.SetPositionAndRotation(pole + Vector3.up * SignalHeadM, Quaternion.LookRotation(facing));
+            head.SetPositionAndRotation(new Vector3(post.X, post.Y + SignalHeadM, post.Z), Quaternion.LookRotation(facing));
             Box(head, new Vector3(0f, 0f, 0.12f), new Vector3(0.34f, 0.96f, 0.2f), new Color(0.08f, 0.08f, 0.09f));
             var lamps = new Renderer[3];
             for (int i = 0; i < 3; i++)
@@ -129,34 +72,34 @@ namespace TerribleTransit.Game
             return lamps;
         }
 
+        /// <summary>Where a vehicle stands and faces in the world.</summary>
+        public Vector3 Pose(Vehicle v, out Quaternion facing)
+        {
+            facing = Quaternion.Euler(0f, v.Heading * Mathf.Rad2Deg, 0f);
+            return new Vector3(v.PosX, _city != null ? _city.Ground.Height(v.PosX, v.PosZ) : 0f, v.PosZ);
+        }
+
         /// <summary>Host and offline: the simulation moves and is drawn. <paramref name="busSpeed"/> is negative rolling back.</summary>
-        public void Tick(float dt, float busDistance, Vector3 busPosition, Vector3 busForward, float busSpeed, float busLength,
+        public void Tick(float dt, Vector3 busPosition, Vector3 busForward, float busSpeed, float busLength,
                          float busWidth, bool canAvoid, bool night)
         {
             _seconds += dt;
-            Locate(busPosition, busDistance, out float s, out float x);
-            float yaw = Heading(s, busForward);
+            _busX = busPosition.x; _busZ = busPosition.z;
             Sim.Step(dt, new TrafficBus
             {
-                S = s, X = x, Speed = busSpeed * Mathf.Cos(yaw), Yaw = yaw, Length = busLength, Width = busWidth, CanAvoid = canAvoid
+                PosX = _busX, PosZ = _busZ, Heading = Mathf.Atan2(busForward.x, busForward.z), Speed = busSpeed,
+                Length = busLength, Width = busWidth, CanAvoid = canAvoid
             });
-            Draw(s, Mathf.Cos(yaw), night);
-        }
-
-        // the bus's heading against the street's, radians, to the right positive
-        float Heading(float s, Vector3 busForward)
-        {
-            RouteScenery.At(_route, s, out _, out var street);
-            return Vector3.SignedAngle(new Vector3(street.x, 0f, street.z), new Vector3(busForward.x, 0f, busForward.z), Vector3.up) * Mathf.Deg2Rad;
+            Draw(night);
         }
 
         /// <summary>A joining client: what the host last sent rolls on and is drawn.</summary>
-        public void TickReplica(float dt, float busDistance, Vector3 busPosition, Vector3 busForward, bool night)
+        public void TickReplica(float dt, Vector3 busPosition, bool night)
         {
             _seconds += dt;
+            _busX = busPosition.x; _busZ = busPosition.z;
             Sim.Coast(dt);
-            Locate(busPosition, busDistance, out float s, out _);
-            Draw(s, Mathf.Cos(Heading(s, busForward)), night);
+            Draw(night);
         }
 
         /// <summary>The host's message for the joining clients; null when there is nothing and was nothing to clear.</summary>
@@ -165,12 +108,11 @@ namespace TerribleTransit.Game
             bool any = Sim.Vehicles.Count > 0;
             if (!any && !_sent) return null;
             _sent = any;
-            return TrafficWire.Encode(Sim, _busS ?? 0f);
+            return TrafficWire.EncodeRoads(Sim, _busX, _busZ);
         }
         bool _sent;
 
-        // facing: under zero the bus looks back down the street, and "ahead" is the other way
-        void Draw(float s, float facingAlong, bool night)
+        void Draw(bool night)
         {
             _live.Clear();
             Shown = 0;
@@ -178,14 +120,11 @@ namespace TerribleTransit.Game
             {
                 _live.Add(v.Id);
                 if (!_cars.TryGetValue(v.Id, out var car)) _cars[v.Id] = car = Make(v);
-                float ahead = (v.S - s) * (facingAlong < -0.3f ? -1f : 1f);
-                bool shown = ahead > -ShownBehindM && ahead < ShownAheadM;
+                bool shown = TrafficNet.Distance(v.PosX, v.PosZ, _busX, _busZ) < ShownM;
                 if (car.Root.gameObject.activeSelf != shown) car.Root.gameObject.SetActive(shown);
                 if (!shown) continue;
                 Shown++;
-                var at = RouteScenery.Point(_route, v.S, v.X, 0f, out var facing);
-                at.y = _city != null ? _city.Ground.Height(at.x, at.z) : 0f;
-                if (v.Direction < 0) facing *= Quaternion.Euler(0f, 180f, 0f);
+                var at = Pose(v, out var facing);
                 car.Root.SetPositionAndRotation(at, facing);
                 Lamps(v, car, night);
             }
@@ -196,8 +135,8 @@ namespace TerribleTransit.Game
             for (int i = 0; i < _signals.Count; i++)
             {
                 var signal = _signals[i];
-                int lit = (int)(SignalPlan.At(signal.Line.Junction, Sim.Seconds) == SignalColour.Red ? 0
-                                : SignalPlan.At(signal.Line.Junction, Sim.Seconds) == SignalColour.Amber ? 1 : 2);
+                var colour = signal.Group == 0 ? SignalPlan.At(signal.Node, Sim.Seconds) : SignalPlan.Cross(signal.Node, Sim.Seconds);
+                int lit = colour == SignalColour.Red ? 0 : colour == SignalColour.Amber ? 1 : 2;
                 if (lit == signal.Lit) continue;
                 signal.Lit = lit; _signals[i] = signal;
                 signal.Lamps[0].sharedMaterial = Paint(lit == 0 ? new Color(1f, 0.12f, 0.08f) : new Color(0.22f, 0.04f, 0.03f), lit == 0 ? 3f : 0f);
@@ -211,8 +150,10 @@ namespace TerribleTransit.Game
             bool blink = Mathf.Repeat(_seconds, 0.8f) < 0.4f;
             Set(car.Brake, v.Braking ? Paint(new Color(1f, 0.08f, 0.05f), 3f) : Paint(new Color(0.35f, 0.03f, 0.02f), night ? 0.8f : 0f));
             Set(car.Head, night ? Paint(new Color(1f, 0.95f, 0.8f), 2.5f) : Paint(new Color(0.85f, 0.87f, 0.9f), 0f));
-            bool indicating = v.Crashed || v.Overtaking;
-            Set(car.Blink, indicating && blink ? Paint(new Color(1f, 0.6f, 0.05f), 3f) : Paint(new Color(0.45f, 0.26f, 0.04f), 0f));
+            var amber = Paint(new Color(1f, 0.6f, 0.05f), 3f);
+            var dark = Paint(new Color(0.45f, 0.26f, 0.04f), 0f);
+            Set(car.Blink, blink && (v.Crashed || v.Overtaking || v.Indicator < 0) ? amber : dark);
+            Set(car.BlinkRight, blink && (v.Crashed || v.Indicator > 0) ? amber : dark);
             Set(car.Beacon, car.Kind == VehicleKind.Emergency && blink ? Paint(new Color(0.15f, 0.35f, 1f), 3f) : Paint(new Color(0.9f, 0.6f, 0.1f), 0f));
         }
 
@@ -302,14 +243,15 @@ namespace TerribleTransit.Game
                                 Box(root, new Vector3(half, y, -end), new Vector3(0.28f, 0.14f, 0.05f), Color.red) };
             car.Head = new[] { Box(root, new Vector3(-half, y, end), new Vector3(0.28f, 0.14f, 0.05f), Color.white),
                                Box(root, new Vector3(half, y, end), new Vector3(0.28f, 0.14f, 0.05f), Color.white) };
-            // the indicators on the side it pulls out to (its left) and on the other for a wreck's hazards
             car.Blink = new[] { Box(root, new Vector3(-half - 0.18f, y, -end), new Vector3(0.1f, 0.12f, 0.05f), Color.yellow),
                                 Box(root, new Vector3(-half - 0.18f, y, end), new Vector3(0.1f, 0.12f, 0.05f), Color.yellow) };
+            car.BlinkRight = new[] { Box(root, new Vector3(half + 0.18f, y, -end), new Vector3(0.1f, 0.12f, 0.05f), Color.yellow),
+                                     Box(root, new Vector3(half + 0.18f, y, end), new Vector3(0.1f, 0.12f, 0.05f), Color.yellow) };
             car.Beacon = v.Kind == VehicleKind.Emergency || v.Kind == VehicleKind.Service
                 ? new[] { Box(root, new Vector3(0f, h + 0.12f, l * 0.2f), new Vector3(0.9f, 0.14f, 0.3f), Color.yellow) }
                 : new Renderer[0];
             // lamps a few centimetres proud of a body cast no shadow anyone can see, but cost a draw in every shadow cascade
-            foreach (var lamps in new[] { car.Brake, car.Head, car.Blink })
+            foreach (var lamps in new[] { car.Brake, car.Head, car.Blink, car.BlinkRight })
                 foreach (var lamp in lamps) lamp.shadowCastingMode = ShadowCastingMode.Off;
             return car;
         }

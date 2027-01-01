@@ -33,7 +33,7 @@ namespace TerribleTransit.Traffic
             {
                 var v = near[i];
                 data[at] = (byte)v.Id; data[at + 1] = (byte)(v.Id >> 8);
-                int turn = v.Turn < 0 ? 1 : v.Turn > 0 ? 2 : 0;
+                int turn = v.Indicator < 0 ? 1 : v.Indicator > 0 ? 2 : 0;
                 data[at + 2] = (byte)((int)v.Kind | (turn << 3) | (v.Overtaking ? 32 : 0) | (v.Crashed ? 64 : 0) | (v.Braking ? 128 : 0));
                 Short(data, at + 3, v.PosX); Short(data, at + 5, v.PosZ);
                 data[at + 7] = (byte)((int)Math.Round(v.Heading / (2 * Math.PI) * 256) & 255);
@@ -102,7 +102,7 @@ namespace TerribleTransit.Traffic
                     heard.Add(new Vehicle
                     {
                         Id = data[at] | (data[at + 1] << 8), Kind = k, Spec = VehicleSpec.Of(k), Direction = 1,
-                        Turn = turn == 1 ? -1 : turn == 2 ? 1 : 0, Overtaking = (f & 32) != 0, Crashed = (f & 64) != 0,
+                        Indicator = turn == 1 ? -1 : turn == 2 ? 1 : 0, Overtaking = (f & 32) != 0, Crashed = (f & 64) != 0,
                         Accel = (f & 128) != 0 ? -1f : 0f, PosX = Metres(data, at + 3), PosZ = Metres(data, at + 5),
                         Heading = (float)((sbyte)data[at + 7] * (2 * Math.PI) / 256), Speed = data[at + 8] * SpeedStep
                     });

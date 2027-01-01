@@ -92,6 +92,7 @@ namespace TerribleTransit.Traffic
         {
             if (v.Arc < 0) return;
             var a = Net.Arcs[v.Arc];
+            v.Indicator = v.S > a.Length - 30f ? v.Turn : 0;
             if (v.S <= a.Length) Net.Sample(v.Arc, v.S, v.X, out v.PosX, out v.PosZ, out v.Heading);
             else TrafficNet.Sample(Net.Way(v.Arc, v.Next), v.S - a.Length, v.X - a.Lane, out v.PosX, out v.PosZ, out v.Heading);
         }
@@ -355,7 +356,6 @@ namespace TerribleTransit.Traffic
 
         void PopulateRoads(in TrafficBus bus)
         {
-            if (!Spawning && !bus.CanAvoid && bus.Speed <= 0.3f) return;
             float fs = (float)Math.Sin(bus.Heading), fc = (float)Math.Cos(bus.Heading);
             for (int i = _vehicles.Count - 1; i >= 0; i--)
             {

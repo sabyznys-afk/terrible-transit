@@ -1,27 +1,27 @@
 using System.Collections.Generic;
 using TerribleTransit.Audio;
 using TerribleTransit.Contracts;
+using TerribleTransit.Levels;
 using TerribleTransit.Traffic;
 using UnityEngine;
 
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// Traffic on the route's street: a played game has it, automated runs do not. In free driving it keeps to the recommended
-    /// street and reacts to the bus wherever it stands on it. The host (or the offline game) simulates it; a joining client draws
-    /// what the host sends.
+    /// Traffic on the city's streets: a played game has it, automated runs do not. It drives the whole road network and reacts
+    /// to the bus wherever it stands. The host (or the offline game) simulates it; a joining client draws what the host sends.
     /// </summary>
     public sealed partial class DemoGame
     {
         public bool TrafficOn { get => _trafficOn ?? !Unattended; set => _trafficOn = value; }
         bool? _trafficOn;
         public TrafficView Traffic { get; private set; }
-        /// <summary>Unset, the time of the shift decides: night shifts are quiet, others normal.</summary>
+        /// <summary>Unset, the time of day decides: night shifts are quiet, a level goes by its clock, free play is normal.</summary>
         public TrafficDensity? TrafficWanted { get; set; }
         public int TrafficHits { get; private set; }
         readonly List<BusContact> _hits = new List<BusContact>();
 
-        bool TrafficShown => TrafficOn && _city != null;
+        bool TrafficShown => TrafficOn && _city != null && _city.Plan != null;
         bool _trafficReplica;
 
         void TickTraffic()
@@ -32,19 +32,28 @@ namespace TerribleTransit.Game
             {
                 Traffic = new GameObject("Traffic").AddComponent<TrafficView>();
                 Traffic.transform.SetParent(_city.transform, false);        // goes when the street goes
-                Traffic.Init(TownPrefabs, _city, _route, 1 + Mathf.RoundToInt(_route.TotalLengthMeters));
+                Traffic.Init(TownPrefabs, _city, 1 + Mathf.RoundToInt(_route.TotalLengthMeters));
                 _trafficReplica = Replica;
                 Traffic.Sim.Spawning = !_trafficReplica;
             }
-            if (Replica) { Traffic.TickReplica(Time.deltaTime, View.BusDistance, BusVisual.position, BusVisual.forward, NightShift); return; }
-            Traffic.Sim.Density = TrafficWanted ?? (NightShift ? TrafficDensity.Night : TrafficDensity.Normal);
+            if (Replica) { Traffic.TickReplica(Time.deltaTime, BusVisual.position, NightShift); return; }
+            Traffic.Sim.Density = TrafficWanted ?? DensityNow();
             var layout = CrewWorld.Layout;
             // anybody at the wheel, this player or a crew mate, can steer round what is ahead
-            Traffic.Tick(Time.deltaTime, BusDistance, BusVisual.position, BusVisual.forward, Bus.Controller.Bus.SignedSpeedMps,
+            Traffic.Tick(Time.deltaTime, BusVisual.position, BusVisual.forward, Bus.Controller.Bus.SignedSpeedMps,
                          layout.halfLength * 2f, layout.halfWidth * 2f, !Cockpit.Operator.IsNone, NightShift);
             _hits.Clear();
             Traffic.Sim.TakeCollisions(_hits);
             foreach (var hit in _hits) OnTrafficHit(hit);
+        }
+
+        TrafficDensity DensityNow()
+        {
+            if (NightShift) return TrafficDensity.Night;
+            int level = ActiveLevel;
+            if (level <= 0) return TrafficDensity.Normal;
+            float clock = Timetable.StartSecFor(LevelTable.Get(level).Sky) + (Run != null ? Run.ElapsedSec : 0f);
+            return Densities.ForHour(clock / 3600f % 24f);
         }
 
         /// <summary>Host, for the joining clients (NetExtras.Traffic); null when there is nothing to tell.</summary>
@@ -73,7 +82,7 @@ namespace TerribleTransit.Game
             foreach (var v in Traffic.Sim.Vehicles)
                 if (v.Id == hit.VehicleId)
                 {
-                    var at = BusVisual.InverseTransformPoint(RouteScenery.Point(_route, v.S, v.X, 0f, out _));
+                    var at = BusVisual.InverseTransformPoint(Traffic.Pose(v, out _));
                     u = at.x / CrewWorld.Layout.halfWidth; w = at.z / CrewWorld.Layout.halfLength;
                     break;
                 }

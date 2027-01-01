@@ -66,6 +66,8 @@ namespace TerribleTransit.Traffic
         public float PosX, PosZ, Heading;
         /// <summary>The way it turns at the junction ahead: -1 left, 0 straight on, +1 right.</summary>
         public int Turn;
+        /// <summary>The indicator it shows for that: as Turn, only once the junction is near.</summary>
+        public int Indicator;
 
         public float Front => S + Direction * Spec.Length * 0.5f;
         public float Rear => S - Direction * Spec.Length * 0.5f;
