@@ -341,6 +341,7 @@ namespace TerribleTransit.CityGen
             float r = s.Width * 0.5f, top = s.Bottom + s.Height;
             m.Box(0f, 0f, 0f, 0.3f, s.Bottom, 0.08f, Palette.Charcoal, Surface.Metal, false);
             m.Box(0f, s.Bottom, 0f, s.Width, s.Height, 0.1f, Palette.Charcoal, Surface.Metal);
+            m.Box(0f, top, 0f, s.Width * 0.82f, 0.05f, 0.16f, Palette.Charcoal, Surface.Metal);     // the hood over its lamps
             for (int side = 0; side < 2; side++)
             {
                 var f = Side(0f, side == 0 ? -0.05f : 0.05f, side == 1);
@@ -350,17 +351,61 @@ namespace TerribleTransit.CityGen
                 int ink = scheme == 0 ? Palette.BrickRed : scheme == 1 ? Palette.GlassDeep : scheme == 2 ? Palette.DarkTimber : Palette.Charcoal;
                 m.Panel(f, -r + 0.06f, s.Bottom + 0.06f, r - 0.06f, top - 0.06f, paper, Surface.Plastic, Layer);
                 if (!near || text == null) continue;
-                // A plain motif under the words: a sun, a roundel or a hill.
-                float motif = s.Bottom + 0.45f;
-                if (scheme == 2) Fan(m, f, Palette.HedgeGreen, Layer * 2, -r + 0.12f, s.Bottom + 0.14f, -0.1f, motif + 0.25f, r - 0.12f, s.Bottom + 0.14f);
-                else
-                {
-                    Disc(m, f, 0f, motif, 0.3f, 10, scheme == 1 ? Palette.DustyBlue : Palette.Ochre, Layer * 2);
-                    Disc(m, f, 0f, motif, 0.15f, 8, scheme == 1 ? Palette.Terracotta : ink, Layer * 3);
-                }
+                m.Panel(f, -r + 0.14f, top - 0.05f, r - 0.14f, top - 0.025f, Palette.WarmGlow, Surface.Lamp, Layer * 2);
+                Picture(m, f, scheme, -r + 0.1f, r - 0.1f, s.Bottom + 0.22f, s.Bottom + 0.9f);
+                // the advertiser's strip along the foot
+                m.Panel(f, -r + 0.1f, s.Bottom + 0.1f, r - 0.1f, s.Bottom + 0.18f, ink, Surface.Plastic, Layer * 2);
+                for (int i = 0; i < 3; i++)
+                    m.Panel(f, -r + 0.15f + i * 0.08f, s.Bottom + 0.12f, -r + 0.19f + i * 0.08f, s.Bottom + 0.16f, paper, Surface.Plastic, Layer * 3);
                 var lines = CityText.Show(text).Split('\n');
                 for (int i = 0; i < lines.Length; i++)
                     StrokeFont.DrawCentred(m, lines[i], f, 0f, top - 0.26f - i * 0.25f, i == 0 ? 0.17f : 0.13f, s.Width - 0.18f, ink, Layer * 4);
+            }
+        }
+
+        /// <summary>The picture on a poster: the harbour, the old town, the hills or the bus itself, in flat shapes.</summary>
+        static void Picture(MeshData m, in Face f, int scheme, float x0, float x1, float y0, float y1)
+        {
+            float w = x1 - x0, h = y1 - y0;
+            float X(float k) => x0 + w * k;
+            float Y(float k) => y0 + h * k;
+            m.Panel(f, x0, y0, x1, y1, scheme == 2 ? Palette.Cream : scheme == 3 ? Palette.Butter : Palette.DustyBlue, Surface.Plastic, Layer * 2);
+            switch (scheme)
+            {
+                case 0:     // a sail on the river under a low sun
+                    Disc(m, f, X(0.76f), Y(0.74f), h * 0.16f, 10, Palette.WarmGlow, Layer * 3);
+                    m.Panel(f, x0, y0, x1, Y(0.3f), Palette.GlassDeep, Surface.Plastic, Layer * 3);
+                    Fan(m, f, Palette.Cream, Layer * 4, X(0.43f), Y(0.36f), X(0.43f), Y(0.92f), X(0.16f), Y(0.36f));
+                    Fan(m, f, Palette.Terracotta, Layer * 4, X(0.47f), Y(0.36f), X(0.47f), Y(0.76f), X(0.66f), Y(0.36f));
+                    Fan(m, f, Palette.BrickBrown, Layer * 4, X(0.12f), Y(0.32f), X(0.74f), Y(0.32f), X(0.64f), Y(0.16f), X(0.22f), Y(0.16f));
+                    m.Panel(f, X(0.55f), Y(0.08f), X(0.9f), Y(0.11f), Palette.GlassSky, Surface.Plastic, Layer * 4);
+                    break;
+                case 1:     // the old town's roofs
+                    Disc(m, f, X(0.18f), Y(0.8f), h * 0.11f, 10, Palette.Butter, Layer * 3);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float a = X(0.04f + i * 0.19f), b = a + w * 0.17f, eave = Y(i % 2 == 0 ? 0.42f : 0.6f);
+                        int wall = i % 3 == 0 ? Palette.Terracotta : i % 3 == 1 ? Palette.Ochre : Palette.Sage;
+                        m.Panel(f, a, y0, b, eave, wall, Surface.Plastic, Layer * 3);
+                        Fan(m, f, Palette.BrickBrown, Layer * 3, a, eave, b, eave, (a + b) * 0.5f, eave + h * 0.2f);
+                        m.Panel(f, a + w * 0.055f, eave - h * 0.2f, b - w * 0.055f, eave - h * 0.08f, Palette.Cream, Surface.Plastic, Layer * 4);
+                    }
+                    break;
+                case 2:     // hills and a road into them
+                    Disc(m, f, X(0.7f), Y(0.7f), h * 0.15f, 10, Palette.Ochre, Layer * 3);
+                    Fan(m, f, Palette.HedgeGreen, Layer * 3, x0, y0, x0, Y(0.45f), X(0.32f), Y(0.68f), X(0.78f), y0);
+                    Fan(m, f, Palette.Meadow, Layer * 4, X(0.24f), y0, X(0.68f), Y(0.52f), x1, Y(0.3f), x1, y0);
+                    Fan(m, f, Palette.Cream, Layer * 5, X(0.44f), y0, X(0.56f), Y(0.3f), X(0.6f), Y(0.3f), X(0.62f), y0);
+                    break;
+                default:    // the bus on the line
+                    m.Panel(f, x0, y0, x1, Y(0.2f), Palette.Steel, Surface.Plastic, Layer * 3);
+                    m.Panel(f, X(0.08f), Y(0.28f), X(0.92f), Y(0.78f), Palette.CopperPatina, Surface.Plastic, Layer * 3);
+                    m.Panel(f, X(0.08f), Y(0.4f), X(0.92f), Y(0.45f), Palette.Ochre, Surface.Plastic, Layer * 4);
+                    for (int i = 0; i < 4; i++)
+                        m.Panel(f, X(0.13f + i * 0.195f), Y(0.53f), X(0.29f + i * 0.195f), Y(0.71f), Palette.GlassSky, Surface.Plastic, Layer * 4);
+                    Disc(m, f, X(0.25f), Y(0.27f), h * 0.11f, 10, Palette.Charcoal, Layer * 5);
+                    Disc(m, f, X(0.75f), Y(0.27f), h * 0.11f, 10, Palette.Charcoal, Layer * 5);
+                    break;
             }
         }
 

@@ -13,6 +13,10 @@ namespace TerribleTransit.Game
         public Text Prompt { get; private set; }
         Text _progress, _next, _skip, _title;
         RectTransform _plate, _shadow;
+        float _lift;
+        /// <summary>A player's screen: the card stands at the top right, over the sky, unless the crew list is there.</summary>
+        public bool Compact;
+        const float TopY = 40f;
 
         public static TutorialHud Create(Transform parent)
         {
@@ -43,6 +47,17 @@ namespace TerribleTransit.Game
 
         public Text SkipHint => _skip;
 
+        // every part of the card moves together
+        bool Raise()
+        {
+            float lift = Compact && !HudKit.CrewShown ? Plate.Y - TopY : 0f;
+            if (lift == _lift) return false;
+            var by = new Vector2(0f, lift - _lift);
+            foreach (var part in new[] { _plate, _shadow, _progress.rectTransform, Prompt.rectTransform, _skip.rectTransform, _next.rectTransform }) part.anchoredPosition += by;
+            _lift = lift;
+            return true;
+        }
+
         public void Show(string prompt, string progress, string next) => Show(prompt, progress, next, "");
 
         public void Show(string prompt, string progress, string next, string skip)
@@ -55,15 +70,17 @@ namespace TerribleTransit.Game
             if (_next.text != next) { _next.text = next ?? ""; changed = true; }
             string heading = HudKit.Translate != null ? HudKit.Translate("menu.title.tutorial") : "";
             if (_title.text != heading) _title.text = heading;
+            if (Raise()) changed = true;
             if (changed) Lay();
-            HudKit.RightColumnBottom = Canvas.enabled ? Plate.Y + _plate.sizeDelta.y : 0f;
+            HudKit.RightColumnBottom = Canvas.enabled ? Plate.Y - _lift + _plate.sizeDelta.y : 0f;
+            HudKit.TutorialWidth = Canvas.enabled && _lift > 0f ? Plate.W : 0f;
         }
 
         /// <summary>The card is as tall as the prompt and whichever of the two key lines it has.</summary>
         void Lay()
         {
             var prompt = Prompt.rectTransform;
-            float height = Mathf.Clamp(HudKit.Height(Prompt, 336f), 22f, 132f), y = Plate.Y + 40f;
+            float height = Mathf.Clamp(HudKit.Height(Prompt, 336f), 22f, 132f), y = Plate.Y - _lift + 40f;
             prompt.sizeDelta = new Vector2(336f, height);
             y += height + 4f;
             foreach (var line in new[] { _skip, _next })
@@ -72,10 +89,10 @@ namespace TerribleTransit.Game
                 var rt = line.rectTransform; rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, -y);
                 y += rt.sizeDelta.y + 2f;
             }
-            _plate.sizeDelta = new Vector2(Plate.W, y + 8f - Plate.Y);
+            _plate.sizeDelta = new Vector2(Plate.W, y + 8f - Plate.Y + _lift);
             UiKit.FitShadow(_shadow, _plate);
         }
 
-        public void Hide() { if (Canvas != null) Canvas.enabled = false; HudKit.RightColumnBottom = 0f; }
+        public void Hide() { if (Canvas != null) Canvas.enabled = false; HudKit.RightColumnBottom = HudKit.TutorialWidth = 0f; }
     }
 }

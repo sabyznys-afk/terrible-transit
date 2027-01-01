@@ -9,7 +9,7 @@ namespace TerribleTransit.Game
     public enum PassengerFace { Calm, Angry, Asleep, Delighted, Scared }
 
     /// <summary>The look and pose of one passenger model: which clothes, which face, which animation.</summary>
-    public sealed class PassengerFigure : MonoBehaviour
+    public sealed partial class PassengerFigure : MonoBehaviour
     {
         public string Archetype;
         public Animator Animator;
@@ -73,7 +73,9 @@ namespace TerribleTransit.Game
                 // two people in one loop neither start it together nor keep step
                 bool loops = Loops(pose);
                 Animator.speed = loops ? _clipSpeed : 1f;
-                Animator.CrossFadeInFixedTime(Clip(pose), 0.15f, 0, loops ? _clipPhase * 2f : 0f);
+                // nor do two walkers set off on the same foot
+                float from = loops ? _clipPhase * 2f : pose == PassengerPose.walk && _alive ? _manner.WalkPhase * WalkCycleSeconds : 0f;
+                Animator.CrossFadeInFixedTime(Clip(pose), 0.15f, 0, from);
             }
         }
 
@@ -81,7 +83,12 @@ namespace TerribleTransit.Game
         public void Play(PassengerPose pose, float seconds)
         {
             Pose = pose; _hold = seconds;
-            if (Animator != null && Animator.isActiveAndEnabled) { Animator.speed = 1f; Animator.CrossFadeInFixedTime(Clip(pose), 0.1f, 0, 0f); }
+            // a gesture is made at the person's own speed; steps, falls and seats keep the common time, things move along with them
+            bool own = _alive && (pose == PassengerPose.react_lurch || pose == PassengerPose.react_complain || pose == PassengerPose.react_cheer);
+            // somebody on their front is posed by hand over the idle clip (PassengerFigureRise)
+            _rising = pose == PassengerPose.get_up && _foundProne; _foundProne = false;
+            if (_rising) { _riseFrom = Time.time; _riseFor = Mathf.Max(0.1f, seconds); }
+            if (Animator != null && Animator.isActiveAndEnabled) { Animator.speed = own ? _manner.Tempo : 1f; Animator.CrossFadeInFixedTime(Clip(_rising ? PassengerPose.idle : pose), 0.1f, 0, 0f); }
         }
 
         public void Tick(float dt) { if (_hold > 0f) _hold -= dt; }
@@ -160,7 +167,7 @@ namespace TerribleTransit.Game
         /// <summary>While walking: play the walk at the pace that keeps the feet from skating at this ground speed (m/s).</summary>
         public void Stride(float groundSpeed)
         {
-            if (Pose == PassengerPose.walk && Animator != null) Animator.speed = groundSpeed / (PassengerGait.ClipGroundSpeed(Animator) * Mathf.Max(0.01f, transform.localScale.y));
+            if (Pose == PassengerPose.walk && Animator != null) Animator.speed = groundSpeed / (PassengerGait.ClipGroundSpeed(Animator) * Mathf.Max(0.01f, transform.localScale.y) * StepLength);
         }
 
         // ---- corrective shapes: figures whose meshes carry blend shapes named "pose_*"
@@ -242,6 +249,7 @@ namespace TerribleTransit.Game
             _bones = new Transform[Human.Length]; _clip = new Quaternion[Human.Length]; _shown = new Quaternion[Human.Length];
             for (int i = 0; i < Human.Length; i++) _bones[i] = Animator.GetBoneTransform(Human[i]);
             _handL = Animator.GetBoneTransform(HumanBodyBones.LeftHand); _handR = Animator.GetBoneTransform(HumanBodyBones.RightHand);
+            FindLegs();
             if (_handL != null) _handLRest = _handL.localPosition;
             if (_handR != null) _handRRest = _handR.localPosition;
         }
@@ -272,6 +280,8 @@ namespace TerribleTransit.Game
                 Turn(Bone.Head, Gait.HeadTilt - Gait.Lean * 0.5f * weight, transform.right);      // the eyes stay forward
                 Turn(Bone.ArmL, -Gait.ArmsOut * weight, transform.forward);
                 Turn(Bone.ArmR, Gait.ArmsOut * weight, transform.forward);
+                if (_alive) RelaxRailArm();
+                LiveBody();
                 Gesture();
                 var spine = _bones[(int)Bone.Spine]; var head = _bones[(int)Bone.Head];
                 if (UpperLean != Quaternion.identity)
@@ -279,9 +289,14 @@ namespace TerribleTransit.Game
                     if (spine != null) spine.rotation = UpperLean * spine.rotation;
                     if (head != null) head.rotation = Quaternion.Slerp(Quaternion.identity, UpperLean, 0.5f) * head.rotation;      // the head goes further than the back
                 }
-                HoldOn();
+                LiveHead();
+                HoldOn();      // last: the hand stays on the rail whatever the back and shoulders do
             }
-            else _reach = 0f;
+            else
+            {
+                _reach = 0f;
+                if (RisingFaceDown) RiseFromFront();
+            }
             for (int i = 0; i < _bones.Length; i++) if (_bones[i] != null) _shown[i] = _bones[i].localRotation;
             _corrected = true;
         }
@@ -305,6 +320,8 @@ namespace TerribleTransit.Game
             }
             _seated = Mathf.MoveTowards(_seated, sitting ? 1f : 0f, snap ? 1f : 4f * Time.deltaTime);
             Uncorrect();
+            if (animated) UncorrectLegs(); else _legsMoved = _hipsMoved = _hipsTurned = false;      // a ragdoll keeps the pose it was given
+            TickLife(Time.deltaTime, animated);
             Ease(animated && (Pose == PassengerPose.idle || Pose == PassengerPose.idle_hold_rail || Pose == PassengerPose.sit_idle));
             if (!animated) return;
             // Humanoid retargeting scales the clip's hip height by body size; the seat does not, so figures with seated shapes have the
@@ -327,6 +344,7 @@ namespace TerribleTransit.Game
         void OnEnable()
         {
             if (Animator == null) return;
+            NoticeProne();
             Animator.Play(Clip(Pose), 0);
             Keep();
         }

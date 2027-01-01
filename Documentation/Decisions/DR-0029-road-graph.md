@@ -79,3 +79,11 @@ The fit check knows only the **solids** of the collision world. Kerbs and paveme
 - 897 of 2314 corners are refused today. The blocked street pieces seen while developing this were mostly local streets (historic, outskirts, riverside): furniture, parked cars or buildings close to the lane. Chamfered corner buildings and no parking near junctions would open more. Which solid blocks which corner has not been counted.
 - Junctions on the route have no lane markings, give-way rules or signal logic for a turning bus.
 - 7 m streets leave 0.5 m between the bus body and each side of its lane: passable in the model, likely tight with a player at the wheel.
+
+## Addendum (QO-ROADS): the carriageway and the whole body of the bus
+
+- `CityGen/Carriageway.cs` is the one shape of the paved road: streets at their width, short links, and rounded kerbs at junctions (10 m radius, assumed; smaller where a building or the river is in the way). Road mesh, ground height, street furniture, signs and the planner read it. Kerbs are still not solid.
+- `CityGen/BodyTrack.cs`: the middle of the bus follows the line and its rear axle trails it, a distance per profile (`HandlingProfile.RearAxleM`, assumed).
+- `RoadPlanner` picks a lane connector for each corner (radius and how far to move off the lane on the way in and out) and takes the corner only if the body, with 0.1 m to spare, stays on the carriageway. Using the oncoming lane is penalised in the route search, not forbidden: a long bus cannot turn between narrow streets without it.
+- `CityGen/SweptPath*.cs` is a developer report on a different model (front axle on the line). Its corner counts do not describe what the game drives.
+- Model results only (.NET, free-driving autopilot). Not seen in Unity or driven by a person. The measured figures for the change are in its commits and in `Tests/RoadGraph.DotNet/FootprintTests.cs`.

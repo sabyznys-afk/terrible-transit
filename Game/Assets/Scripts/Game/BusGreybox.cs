@@ -163,7 +163,7 @@ namespace TerribleTransit.Game
 
         Material Paint(Color c)
         {
-            if (!_materials.TryGetValue(c, out var m)) _materials[c] = m = new Material(GraphicsSettings.currentRenderPipeline.defaultMaterial.shader) { color = c };
+            if (!_materials.TryGetValue(c, out var m)) _materials[c] = m = TerribleTransit.Glass.LitMaterial.New(c);
             return m;
         }
     }

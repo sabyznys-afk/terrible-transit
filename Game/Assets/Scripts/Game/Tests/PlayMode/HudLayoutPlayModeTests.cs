@@ -14,7 +14,10 @@ using UnityEngine.UI;
 
 namespace TerribleTransit.Game.PlayModeTests
 {
-    /// <summary>The HUD a player alone at the wheel gets, laid out at 1280x800: no team layers, one controls hint, no panel over another.</summary>
+    /// <summary>
+    /// The HUD a player alone at the wheel gets, laid out at 1280x800: the essentials only until the details are asked for,
+    /// no team layers, one controls hint, no panel over another.
+    /// </summary>
     public class HudLayoutPlayModeTests
     {
         sealed class Idle : IInputService, IAxisInputSource
@@ -79,6 +82,7 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Start(true);
             var hud = _game.ShiftHud; var view = _game.View;
             hud.DeclutterDriver = true;
+            hud.Compact = false;          // this is about the moving bus; the tidy HUD also puts the plate away once it has been read
             var plate = hud.Canvas.transform.Find("Station").GetComponent<RectTransform>();
             float Shown(float kph, DoorState door = DoorState.Closed, StationId station = StationId.Driver)
             {
@@ -94,6 +98,37 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(1f, Shown(30f, station: StationId.Conductor), "other stations keep theirs");
         }
 
+        [UnityTest] public IEnumerator The_Rest_Is_Put_Away_Until_Asked_For_By_Key_Or_Pad()
+        {
+            yield return Start(true);
+            _game.SkipTutorial();
+            var hud = _game.ShiftHud;
+            hud.PlateSeconds = 0f; hud.PeekSeconds = 0f;                // nothing lingers: what stands now stands for good
+            _game.TakeStationFor(_game.Me, StationId.Mechanic); yield return new WaitForSeconds(0.25f);
+            Assert.IsFalse(hud.StationQuiet, "a job with something to press keeps its plate");
+            _game.TakeStationFor(_game.Me, StationId.Driver); yield return new WaitForSeconds(0.25f);
+
+            Assert.IsFalse(_game.DetailsShown);
+            Assert.IsTrue(hud.StationQuiet, "the driver's plate only says what the dial says");
+            Assert.IsFalse(hud.CrewShown, "no roster");
+            Assert.IsFalse(_game.RoamHud.MapShown, "no map while on the route");
+            Assert.IsTrue(_game.Hud.Small, "the small speed instrument");
+            StringAssert.Contains("/", hud.CrowdText, "the counts are still written, only not drawn");
+
+            var keys = KeyBindings.Active;
+            foreach (var key in new[] { keys.Primary(KeyBindings.Details), keys.Secondary(KeyBindings.Details) })
+            {
+                GameKeys.Press(key); yield return null; yield return null; yield return new WaitForSeconds(0.25f);
+                Assert.IsTrue(_game.DetailsShown, key + " shows the details");
+                Assert.IsTrue(hud.CrewShown, "the roster");
+                Assert.IsTrue(_game.RoamHud.MapShown, "the map");
+                Assert.IsFalse(hud.StationQuiet, "the plate");
+                GameKeys.Press(key); yield return null; yield return null; yield return new WaitForSeconds(0.25f);
+                Assert.IsFalse(_game.DetailsShown, key + " puts them away again");
+                Assert.IsFalse(hud.CrewShown);
+            }
+        }
+
         [UnityTest] public IEnumerator Solo_Player_Gets_No_Team_Layers_And_No_Overlapping_Panels()
         {
             yield return Start(true);
@@ -105,6 +140,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNull(_game.PingHud, "alone there is nobody to ping");
             GameKeys.Release(ping); yield return null;
             Assert.IsNull(_game.NeedsBoardHud);
+            _game.ShiftHud.PlateSeconds = 1000f;           // keep the station plate up, so it is measured with the rest
             _game.TakeStationFor(_game.Me, StationId.Mechanic); yield return new WaitForSeconds(0.25f);
             Assert.IsNull(_game.StationHudShown, "no station plate alone");
             _game.TakeStationFor(_game.Me, StationId.Driver); yield return new WaitForSeconds(0.25f);
@@ -129,6 +165,10 @@ namespace TerribleTransit.Game.PlayModeTests
             _game.ShiftHud.ShowHelp(true);
             yield return new WaitForSeconds(0.25f);
             yield return Check("tutorial and key help", "TutorialHud");
+
+            _game.ToggleDetails();                 // everything at once: the roster, the map, the full route card
+            yield return new WaitForSeconds(0.25f);
+            yield return Check("details", "TutorialHud");
         }
 
         /// <summary>Puts every canvas at exactly 1280x800 units, raises three long alerts and compares the panels.</summary>
@@ -152,7 +192,9 @@ namespace TerribleTransit.Game.PlayModeTests
             foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if (!canvas.isRootCanvas || !canvas.isActiveAndEnabled || canvas.GetComponent<CanvasScaler>() == null) continue;
-                var parts = canvas.transform.Cast<Transform>().Where(t => t.gameObject.activeInHierarchy && !t.name.EndsWith("Shadow") && t.GetComponentInChildren<Graphic>(false) != null)
+                // a panel that is put away (faded out, not switched off) is not on the screen
+                var parts = canvas.transform.Cast<Transform>().Where(t => t.gameObject.activeInHierarchy && !t.name.EndsWith("Shadow") && t.GetComponentInChildren<Graphic>(false) != null
+                        && (!t.TryGetComponent<CanvasGroup>(out var faded) || faded.alpha > 0f))
                     .Select(t => (RectTransform)t).ToList();
                 if (parts.Count == 0) continue;
                 if (canvas.name == "ShiftHud")      // its speed and warning cards lie behind the driver HUD's text on purpose
@@ -163,7 +205,11 @@ namespace TerribleTransit.Game.PlayModeTests
                     panels.Add(new KeyValuePair<string, Rect>(canvas.name, parts.Select(p => In(canvas, p)).Aggregate((a, b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax)))));
             }
             var names = panels.Select(p => p.Key).ToList();
-            foreach (var must in new[] { "Route", "Crew", "Alerts", "Station", "SpeedCard", "Map", "Arrow" }) CollectionAssert.Contains(names, must, when);
+            foreach (var must in new[] { "Route", "Alerts", "Station", "SpeedCard" }) CollectionAssert.Contains(names, must, when);
+            foreach (var asked in new[] { "Crew", "Map" })
+                if (_game.DetailsShown) CollectionAssert.Contains(names, asked, when);
+                else CollectionAssert.DoesNotContain(names, asked, when + ": only on request");
+            if (_game.DetailsShown) CollectionAssert.Contains(names, "Arrow", when);
             CollectionAssert.Contains(names, expected, when);
             foreach (var no in new[] { "PingWheel", "NeedsBoard" }) CollectionAssert.DoesNotContain(names, no, when);
             Assert.IsFalse(names.Any(n => n.StartsWith("StationHud.")), when + ": no station plate");

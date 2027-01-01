@@ -103,7 +103,8 @@ namespace TerribleTransit.Game
             var run = planned == null ? null : new ScenarioRun
             {
                 Planned = planned, Planner = planner, GraphHash = _graph.Hash,
-                Stops = RoadScenarioDrive.Stops(_graph, planned, _fitWorld, size.HalfLength, size.HalfWidth)
+                Stops = RoadScenarioDrive.Stops(_graph, planned, _fitWorld, size.HalfLength, size.HalfWidth,
+                    DepotCatalog.AllBuses[bus].Handling.RearAxleM)
             };
             _runs[(bus, line, seed)] = run;
             return run;
@@ -194,6 +195,7 @@ namespace TerribleTransit.Game
             Guide.Update(new P2(at.x, at.z), new P2(ahead.x, ahead.z).Normalized, View.BusDistance, Time.unscaledTime);
             RoamHud.Say(Guide.Off ? _loc.T("nav.off") : null, TurnWords(),
                 Guide.Off && Guide.WayBack != null ? new Vector3((float)Guide.Toward.X, 0f, (float)Guide.Toward.Z) : (Vector3?)null);
+            RoamHud.Lost = Guide.Off || Guide.Against;
             RoamHud.ShowWayBack(Guide.WayBack?.Line, Guide.WayBackVersion);
         }
 

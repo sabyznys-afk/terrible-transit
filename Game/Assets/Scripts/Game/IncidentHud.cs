@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// DR-0034: the list of what is wrong on board and what can be done about it: a small card at the right edge under the crew list,
-    /// clear of the road. Drawn only while there is something to say.
+    /// DR-0034: the list of what is wrong on board and what can be done about it: a small card at the right edge, under the crew list
+    /// when that is up, clear of the road. Drawn only while there is something to say.
     /// </summary>
     public sealed class IncidentHud : MonoBehaviour
     {
@@ -19,6 +19,9 @@ namespace TerribleTransit.Game
 
         /// <summary>How far down the card reaches, from the top of the screen; 0 when it is not shown.</summary>
         public static float ShownBottom => _last != null && _last._canvas.enabled ? -_last._card.anchoredPosition.y + _last._card.sizeDelta.y : 0f;
+
+        /// <summary>How much of the top right corner the card takes from the alerts (measured from the HUD's own margin); 0 when it is lower down or not shown.</summary>
+        public static float ShownRight => _last != null && _last._canvas.enabled && -_last._card.anchoredPosition.y < 250f ? Width + Margin - 64f : 0f;
 
         /// <summary>What the card says now; empty when it is not shown.</summary>
         public string Shown => _canvas.enabled ? _body.text : "";
@@ -57,7 +60,8 @@ namespace TerribleTransit.Game
             float height = HudKit.Height(_body, Width - 24f);
             _body.rectTransform.sizeDelta = new Vector2(Width - 24f, height);
             _card.sizeDelta = new Vector2(Width, top + height + 10f);
-            _card.anchoredPosition = new Vector2(-Margin, -Mathf.Max(UnderCrew, Mathf.Max(HudKit.RightColumnBottom, NeedsBoardView.ShownBottom) + 8f));
+            float under = Mathf.Max(HudKit.RightColumnBottom, HudKit.HintBottom, NeedsBoardView.ShownBottom);
+            _card.anchoredPosition = new Vector2(-Margin, -Mathf.Max(HudKit.CrewShown ? UnderCrew : 40f, under + 8f));
             UiKit.FitShadow(_shadow, _card);
         }
     }

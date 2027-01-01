@@ -86,6 +86,7 @@ namespace TerribleTransit.CityGen
             readonly IReadOnlyList<StopSite> _stops;
             readonly int _seed;
             readonly Path2 _street;
+            readonly Carriageway _carriage;
             readonly HashSet<long> _beside = new HashSet<long>();
             readonly List<double> _stopS = new List<double>();
             readonly SpatialHash _solid = new SpatialHash();
@@ -101,6 +102,7 @@ namespace TerribleTransit.CityGen
                 var config = city.Manifest.Config;
                 _seed = config.DetailSeed != 0 ? config.DetailSeed : config.Seed;
                 _street = new Path2(city.Roads[0].Points);
+                _carriage = Carriageway.For(city);
                 // The cells that can hold anything within 20 m of the route (its points are a few metres apart).
                 foreach (var p in _street.Points)
                     for (int x = (int)Math.Floor((p.X - 24) / Cell); x <= (int)Math.Floor((p.X + 24) / Cell); x++)
@@ -168,13 +170,10 @@ namespace TerribleTransit.CityGen
                 if (d <= RouteHalf) return RouteY;
                 if (d <= PavementEdge)
                 {
-                    // RouteRoad lays 3 m segments and judges each junction at the segment's far end.
-                    double end = Math.Min(_street.Length, (Math.Floor(s / 3) + 1) * 3);
-                    var at = _street.At(end, out var endDir);
-                    double side = P2.Dot(p - closest, dir.Right) >= 0 ? 1 : -1;
-                    return OnSideRoad(at + endDir.Right * (side * (RouteHalf + PavementEdge) * 0.5), 0) ? JunctionY : KerbY;
+                    int side = P2.Dot(p - closest, dir.Right) >= 0 ? 1 : -1;
+                    return d <= _carriage.KerbOffset(_street, s, side, RouteHalf, PavementEdge) ? JunctionY : KerbY;
                 }
-                float y = GroundY;
+                float y = _carriage.InCorner(p) ? RoadY(RoadClass.Local) : GroundY;
                 foreach (var seg in Near(p)) if (Distance(p, seg) <= seg.Half) y = Math.Max(y, RoadY(seg.Road.Class));
                 return y;
             }
@@ -191,6 +190,7 @@ namespace TerribleTransit.CityGen
                     {
                         var p = c[i] + (c[(i + 1) % 4] - c[i]) * (k * 0.5);
                         if (InRail(p) || !InTown(p) || (!quay && OverRiver(p, 3.6))) return false;
+                        if (_carriage.InCorner(p)) return false;            // the rounded corner is road
                         double d = FromRoute(p, out var closest, out var dir, out var s);
                         near = Math.Min(near, d); far = Math.Max(far, d);
                         if (d < PavementEdge && P2.Dot(p - closest, dir.Right) > 0)
@@ -220,6 +220,7 @@ namespace TerribleTransit.CityGen
 
             DetailSpec TryStand(DetailKind kind, P2 at, double yaw, double w, double d, double h, int color, bool quay = false, bool register = true)
             {
+                at = _carriage.Kerbside(at, Math.Max(w, d) * 0.5 + 0.1);        // a post on a square corner steps back with the kerb
                 var box = new OBB(at, w, d, yaw);
                 if (!Fits(box, quay)) return null;
                 // Cabinets and bins repeated every few metres read as clutter.

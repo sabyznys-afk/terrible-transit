@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TerribleTransit.Sim;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -7,10 +8,11 @@ namespace TerribleTransit.Game
     public sealed class DemoBusArt
     {
         sealed class Leaf { public Transform Part; public Quaternion Rest; public float Swing; }
-        sealed class Wheel { public Transform Part; public Quaternion Rest; }
+        sealed class Wheel { public Transform Part; public Quaternion Rest; public string Name; }
         readonly List<Wheel> _wheels = new List<Wheel>();
         readonly List<Wheel> _steered = new List<Wheel>();
         readonly List<Renderer> _tailLamps = new List<Renderer>(), _headLamps = new List<Renderer>();
+        readonly HashSet<Renderer> _leftLamps = new HashSet<Renderer>();
         readonly MaterialPropertyBlock _lampBlock = new MaterialPropertyBlock();
         float _rolled, _brake, _steerDeg;
         /// <summary>Front-wheel angle now, degrees (positive: to the right).</summary>
@@ -19,6 +21,10 @@ namespace TerribleTransit.Game
         public float BrakeLight => _brake;
         /// <summary>B06: broken lights, head and tail lamps stay dark.</summary>
         public bool LightsOut;
+        /// <summary>Crash damage to the electrics: the lamps stutter.</summary>
+        public bool LightsFlicker;
+        /// <summary>Reduced Motion: faulty lamps stay dim instead of stuttering.</summary>
+        public bool SteadyLamps;
         /// <summary>Wheelbase used to turn the route's yaw rate into a front-wheel angle (assumed from the 14.5 m model).</summary>
         public const float Wheelbase = 7.4f, MaxSteer = 32f;
         /// <summary>Tyre radius used to turn the wheels with the ground speed (assumed, not read from the model).</summary>
@@ -194,7 +200,7 @@ namespace TerribleTransit.Game
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("wheel_") && (t.name.EndsWith("_tyre") || t.name.EndsWith("_rim")))
                 {
-                    var wheel = new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation };
+                    var wheel = new Wheel { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Name = t.name };
                     _wheels.Add(wheel);
                     if (t.name.StartsWith("wheel_f")) _steered.Add(wheel);          // fl and fr steer
                 }
@@ -205,14 +211,26 @@ namespace TerribleTransit.Game
             {
                 if (r.name == "tail_light_left" || r.name == "tail_light_right") _tailLamps.Add(r);
                 else if (r.name == "headlight_left" || r.name == "headlight_right") _headLamps.Add(r);
+                if (r.name == "tail_light_left" || r.name == "headlight_left") _leftLamps.Add(r);
             }
             foreach (var t in Root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("door_") && t.name.Contains("_leaf_"))
                     _leaves.Add(new Leaf { Part = t, Rest = Quaternion.Inverse(Root.rotation) * t.rotation, Swing = t.name.Contains("_leaf_a") ? 90f : -90f });
+            Signals = new BusSignals(Root);
             Damage = new BusDamageView(Root);
             // only the second city bus has a blank instrument screen; the others have their own dashboards
             if (prefab.name.StartsWith("TT_CityBus14R2")) Dash = DashReadout.Create(Root);
         }
+
+        /// <summary>Indicator lamps and wipers.</summary>
+        public BusSignals Signals { get; }
+
+        /// <summary>The front-wheel angle the driving model has, degrees, when this machine has one: the wheels and the steering wheel
+        /// then answer the driver even while the bus stands. Null: worked out from how the bus turns (a replica).</summary>
+        public float? WheelAngleDeg { get; set; }
+
+        /// <summary>The front-wheel angle shown now, degrees, positive to the right.</summary>
+        public float SteerShownDeg => _steerDeg;
 
         /// <summary>The damage models of this bus (hidden until its health drops); fed from the game's bus health every frame.</summary>
         public BusDamageView Damage { get; }
@@ -227,7 +245,8 @@ namespace TerribleTransit.Game
             foreach (var w in _wheels)
             {
                 var steer = _steered.Contains(w) ? Quaternion.Euler(0f, _steerDeg, 0f) : Quaternion.identity;
-                w.Part.rotation = Root.rotation * steer * Quaternion.AngleAxis(_rolled * Mathf.Rad2Deg, Vector3.right) * w.Rest;
+                var lean = Quaternion.AngleAxis(Damage.WheelTilt(w.Name), Vector3.forward);       // a bent wheel leans as it turns
+                w.Part.rotation = Root.rotation * lean * steer * Quaternion.AngleAxis(_rolled * Mathf.Rad2Deg, Vector3.right) * w.Rest;
             }
         }
 
@@ -238,6 +257,7 @@ namespace TerribleTransit.Game
         public void Alive(float speedMps, float yawRate, float longAccel, float night, float dt)
         {
             float target = speedMps > 0.5f ? Mathf.Clamp(Mathf.Atan(WheelbaseM * yawRate / speedMps) * Mathf.Rad2Deg, -MaxSteer, MaxSteer) : 0f;
+            if (WheelAngleDeg.HasValue) target = Mathf.Clamp(WheelAngleDeg.Value, -MaxSteer, MaxSteer);
             _steerDeg = Mathf.MoveTowards(_steerDeg, target, 140f * dt);
             _wheelDeg = Mathf.MoveTowards(_wheelDeg, Mathf.Clamp(_steerDeg * SteerRatio, -MaxWheelDeg, MaxWheelDeg), 900f * dt);
             foreach (var w in _steeringWheel) w.Part.rotation = Root.rotation * Quaternion.AngleAxis(_wheelDeg, WheelAxis) * w.Rest;
@@ -245,11 +265,22 @@ namespace TerribleTransit.Game
             _brake = Mathf.MoveTowards(_brake, braking, dt * 8f);
             float tail = 0.5f + 1.6f * night + 3.2f * _brake;                       // above 1 reads as a glowing material in the Toybox shader
             float head = 1.05f + 2.6f * night;
-            if (LightsOut) tail = head = 0f;
+            if (LightsFlicker && SteadyLamps) { tail *= 0.5f; head *= 0.5f; }
+            if (LightsOut || LightsFlicker && !SteadyLamps && Mathf.PerlinNoise(Time.time * 11f, 0.5f) < 0.38f) tail = head = 0f;
+            Damage.SetNight(night);
             var tailColour = new Color(1f, 0.07f, 0.05f) * tail; tailColour.a = 1f;
             var headColour = new Color(1f, 0.93f, 0.75f) * head; headColour.a = 1f;
-            foreach (var r in _tailLamps) { _lampBlock.SetColor("_EmissionColor", tailColour); r.SetPropertyBlock(_lampBlock); }
-            foreach (var r in _headLamps) { _lampBlock.SetColor("_EmissionColor", headColour); r.SetPropertyBlock(_lampBlock); }
+            bool Smashed(Renderer r, BusZone left, BusZone right) => Damage.DrawnLevel(_leftLamps.Contains(r) ? left : right) >= 3;      // a smashed lamp is dark
+            foreach (var r in _tailLamps)
+            {
+                _lampBlock.SetColor("_EmissionColor", Smashed(r, BusZone.TailLampLeft, BusZone.TailLampRight) ? Color.black : tailColour);
+                r.SetPropertyBlock(_lampBlock);
+            }
+            foreach (var r in _headLamps)
+            {
+                _lampBlock.SetColor("_EmissionColor", Smashed(r, BusZone.HeadlampLeft, BusZone.HeadlampRight) ? Color.black : headColour);
+                r.SetPropertyBlock(_lampBlock);
+            }
         }
 
         public void SetDoors(bool open, float dt)

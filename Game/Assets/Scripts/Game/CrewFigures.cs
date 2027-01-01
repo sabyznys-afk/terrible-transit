@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TerribleTransit.Contracts;
 using TerribleTransit.Crew;
+using TerribleTransit.Passengers;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -18,6 +19,7 @@ namespace TerribleTransit.Game
             public Transform Root; public PassengerFigure Figure; public TextMesh Tag; public Transform Ring;
             public FigureRig Rig; public StationId? Station; internal Renderer RingRenderer;
             internal Vector3 Travel; internal float Turn;      // smoothed bus-local velocity of the drawn body, and how far it has turned to face it
+            internal GazeSchedule Eyes;
             /// <summary>Off the bus, on the street.</summary>
             public bool Outside { get; internal set; }
         }
@@ -52,8 +54,11 @@ namespace TerribleTransit.Game
 
         static string NumberOf(StationId? station) => station.HasValue ? (System.Array.IndexOf(ShiftHud.Order, station.Value) + 1).ToString() : "-";
 
+        readonly BusMotionTracker _motion = new BusMotionTracker();
+
         public void Tick(float dt, ShiftView view, Transform bus, PlayerId me, bool hideMine, Camera camera, float? eyesYaw = null)
         {
+            var motion = _motion.Step(bus.position, bus.rotation, dt);
             foreach (var s in view.Crew)
             {
                 if (!_bodies.TryGetValue(s.Player, out var b) || b.Root == null) _bodies[s.Player] = b = Make(s, bus);
@@ -76,6 +81,7 @@ namespace TerribleTransit.Game
                     * (wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack));
                 b.Rig.LeftGrip = wheel ? LeftGrip : null; b.Rig.RightGrip = wheel ? RightGrip : null;
                 b.Rig.FootLift = wheel && ownEyes ? FigureRig.SeatedEyesDrop : 0f;
+                Attend(b, s, motion, dt, ownEyes, wheel);
                 if (camera != null) b.Tag.transform.rotation = camera.transform.rotation;
             }
             _gone.Clear();
@@ -104,9 +110,26 @@ namespace TerribleTransit.Game
             bool outside = IsOutside(s);
             root.localPosition = new Vector3(s.X, Height(s, bus), s.Z); root.localRotation = Quaternion.Euler(0f, s.Yaw, 0f);
             var rig = figure.gameObject.AddComponent<FigureRig>();
-            var body = new Body { Root = root, Figure = figure, Rig = rig, Tag = tag, Ring = ring.transform, RingRenderer = renderer, Outside = outside };
+            // the same person on every screen: from the player's number. One step length for the whole crew
+            int id = (int)(s.Player & 0x7fffffff);
+            var manner = PassengerManner.For(id, null);
+            figure.Live(manner, id, ofTheCrew: true);
+            var body = new Body { Root = root, Figure = figure, Rig = rig, Tag = tag, Ring = ring.transform, RingRenderer = renderer, Outside = outside, Eyes = new GazeSchedule(id, manner) };
             FootPlanter.On(figure.gameObject, at => body.Outside && Ground != null ? Ground.Height(at.x, at.z) : (float?)null);
             return body;
+        }
+
+        // eyes about them (mirrors, at the wheel) and the body against the bus; your own body seen through its eyes is left alone
+        void Attend(Body b, in CrewSight s, in BusMotion motion, float dt, bool ownEyes, bool wheel)
+        {
+            b.Figure.Posed = !ownEyes;
+            var felt = b.Outside || s.Level != CrewLevel.Cabin ? Vector2.zero : motion.At(s.X, s.Z);
+            var facing = b.Root.localRotation * b.Figure.transform.localRotation;
+            var own = Quaternion.Inverse(facing) * new Vector3(felt.x, 0f, felt.y);
+            b.Figure.Feel(new Vector2(own.x, own.z));
+            var gaze = b.Eyes.Tick(dt, new GazeContext { AtWheel = wheel, Walking = s.Moving, Startled = felt.magnitude >= RiderBalance.StumbleAt });
+            if (gaze == Gaze.Aside) b.Figure.LookToward(b.Eyes.Yaw, b.Eyes.Pitch);
+            else b.Figure.LookToward(0f, gaze == Gaze.Down ? 14f : 0f);
         }
 
         bool IsOutside(in CrewSight s) => _world.IsOutside(new CrewState { Level = s.Level, X = s.X, Z = s.Z });

@@ -25,6 +25,20 @@ namespace TerribleTransit.Recovery.EditModeTests
             return c;
         }
 
+        [Test]
+        public void Crash_Damage_Survives_A_Checkpoint_And_An_Older_One_Still_Reads()
+        {
+            var checkpoint = new ShiftCheckpoint { ShiftId = "s", Body = new byte[] { 1, 2, 3 } };
+            Assert.IsTrue(ShiftCheckpoint.TryDecode(checkpoint.Encode(0), out var back));
+            CollectionAssert.AreEqual(checkpoint.Body, back.Body);
+            checkpoint.Body = new byte[0];
+            var now = SaveEnvelope.Decode(checkpoint.Encode(0)).Value.payload;
+            var old = new byte[now.Length - sizeof(int)];
+            System.Array.Copy(now, old, old.Length);
+            Assert.IsTrue(ShiftCheckpoint.TryDecode(SaveEnvelope.Encode(ShiftCheckpoint.OldestFormatVersion, 1, 0, old), out back), "a version 6 checkpoint");
+            Assert.AreEqual(0, back.Body.Length);
+        }
+
         [Test] public void Round_trip_keeps_every_field()
         {
             var a = Sample();

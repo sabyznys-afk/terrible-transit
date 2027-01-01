@@ -487,7 +487,7 @@ namespace TerribleTransit.Game
             {
                 Sequence = sequence, HeldSeconds = Mathf.Clamp(heldSeconds, 0f, 60f), Hold = Bus.Hold,
                 GearBox = (byte)(controller.IsManual ? controller.Gear + 2 : 0), Power = Mathf.Clamp01(controller.Power), SteerBias = Mathf.Clamp(controller.SteerBias, -1f, 1f),
-                BrakeFactor = Mathf.Clamp(bus.MaxBrakeMps2 / controller.Profile.MaxBrakeMps2, 0f, 2f), Bus = bus.Capture()
+                BrakeFactor = Mathf.Clamp(bus.MaxBrakeMps2 / controller.Profile.MaxBrakeMps2, 0f, 2f), Bus = bus.Capture(), Handling = bus.Handling
             };
             return true;
         }
@@ -512,6 +512,7 @@ namespace TerribleTransit.Game
                 _predictor = new DriverPredictor(controller, _profile, SpeedLimitMps); _predictorFor = Bus;
                 _predictor.Sent(_inputSent, _sentThrottle, _sentBrake, _sentSteer);
             }
+            _predictor.Bus.Handling = BodyDamage.Handling(null);      // before the replay: the same bent bus as the host's
             if (_predictor.Reconcile(ack)) _ackAt = Time.unscaledTime;
         }
 
@@ -519,6 +520,7 @@ namespace TerribleTransit.Game
         {
             if (_predictor == null) return;
             if (_predictorFor != Bus || Station != StationId.Driver || Time.unscaledTime - _ackAt > AckStaleSeconds) { _predictor = null; return; }
+            _predictor.Bus.Handling = BodyDamage.Handling(null);
             _predictor.Advance(dt);
         }
 

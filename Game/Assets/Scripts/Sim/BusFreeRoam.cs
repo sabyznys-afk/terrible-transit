@@ -51,6 +51,22 @@ namespace TerribleTransit.Sim
         float _rejoinFrom;
         float _v, _x, _z, _brakeHeld, _offWait, _wedged, _anchorX, _anchorZ;
 
+        /// <summary>Driving free, the point that does not slip sideways is the rear axle, this far behind the middle of the bus: the
+        /// rear cuts inside a turn and the nose swings wide. The planner sweeps the same shape (<c>CityGen.BodyTrack</c>).</summary>
+        public float RearAxleM { get; set; } = 3.0f;
+        float PivotBehindCentreM => Roam != null ? Math.Max(0f, RearAxleM) : 0f;
+        /// <summary>A glancing blow turns the bus off what it hit by at most this per tick, and loses this share of speed per degree.</summary>
+        static readonly float[] GlanceDeg = { 0.25f, 0.5f, 1f, 2f };
+        public const float GlanceLossPerDeg = 0.08f;
+
+        // where the middle goes when the rear axle rolls 'along' metres while the bus turns from its heading to 'heading'
+        void Travel(float heading, float along, out float dx, out float dz)
+        {
+            float a = PivotBehindCentreM;
+            dx = (float)Math.Sin(heading) * (along + a) - (float)Math.Sin(_heading) * a;
+            dz = (float)Math.Cos(heading) * (along + a) - (float)Math.Cos(_heading) * a;
+        }
+
         RoamBox BoxAt(float x, float z, float heading) => new RoamBox(x, z, BoxHalfWidth, BoxHalfLength, heading);
         /// <summary>The bus footprint as it is now.</summary>
         public RoamBox Box => BoxAt(Position.X, Position.Z, _heading);
@@ -80,6 +96,78 @@ namespace TerribleTransit.Sim
                 var p = _route.Sample(chunk, t);
                 _sx[i] = p.Position.X; _sz[i] = p.Position.Z; _sh[i] = (float)Math.Atan2(p.Tangent.X, p.Tangent.Z);
             }
+            SampleTrack(total);
+        }
+
+        // how the body lies on the line with its middle on it and its rear axle trailing, and the wheel angle that takes
+        const float TrackStepM = 0.5f;
+        const float MaxTrailRad = 0.5f, SharpLookM = 6f, MaxTrailBendRad = 1.4f;
+        const float AutoCornerLookM = 8f, AutoCornerSpareDeg = 0.5f, AutoCornerMinMps = 1f;
+        float[] _th, _td;                            // body heading and front wheel angle every TrackStepM
+        float _trackStep = TrackStepM;
+
+        void SampleTrack(float total)
+        {
+            int count = Math.Max(2, (int)Math.Ceiling(total / TrackStepM) + 1);
+            _trackStep = Math.Max(1e-3f, total / (count - 1));
+            _th = new float[count]; _td = new float[count];
+            float a = Math.Max(0.1f, RearAxleM);
+            ChunkAt(0f, out int chunk, out float t);
+            var first = _route.Sample(chunk, t);
+            float heading = (float)Math.Atan2(first.Tangent.X, first.Tangent.Z);
+            double rx = first.Position.X - Math.Sin(heading) * a, rz = first.Position.Z - Math.Cos(heading) * a;
+            for (int i = 0; i < count; i++)
+            {
+                ChunkAt(total * i / (count - 1), out chunk, out t);
+                var p = _route.Sample(chunk, t).Position;
+                double dx = p.X - rx, dz = p.Z - rz;
+                float next = dx * dx + dz * dz > 1e-6 ? (float)Math.Atan2(dx, dz) : heading;
+                // a line with a corner no bus can steer would leave the body trailing for metres: never far off the line's own way
+                var way = _route.Sample(chunk, t).Tangent;
+                float along = (float)Math.Atan2(way.X, way.Z);
+                next = BicycleModel.Wrap(along + Math.Max(-MaxTrailRad, Math.Min(MaxTrailRad, BicycleModel.Wrap(next - along))));
+                double mx = p.X - Math.Sin(next) * a, mz = p.Z - Math.Cos(next) * a;
+                float rolled = (float)Math.Sqrt((mx - rx) * (mx - rx) + (mz - rz) * (mz - rz));
+                _th[i] = next;
+                _td[i] = rolled > 1e-3f ? (float)Math.Atan(WheelbaseM * BicycleModel.Wrap(next - heading) / rolled) : 0f;
+                heading = next; rx = mx; rz = mz;
+            }
+        }
+
+        float TrackAt(float[] values, float distance, bool angle)
+        {
+            float at = Math.Max(0f, Math.Min(values.Length - 1, distance / _trackStep));
+            int i = Math.Min(values.Length - 2, (int)at);
+            float step = values[i + 1] - values[i];
+            return values[i] + (angle ? BicycleModel.Wrap(step) : step) * (at - i);
+        }
+
+        /// <summary>The wheel angle the autopilot wants, driving free: the one that carries the body along the line, set right for
+        /// where the bus points and how far beside the line its middle is.</summary>
+        float FreeAutopilotRad(float limit)
+        {
+            // a line that doubles round sharper than any planned street corner has no track to hold: aim along it instead
+            float here = TangentHeading(RouteChunk, _distInChunk);
+            // what counts as too sharp goes by the bus: a fifth more than it could turn through in that length at full lock
+            float most = Math.Min(MaxTrailBendRad, 1.2f * SharpLookM * (float)Math.Tan(MaxSteerDeg * Math.PI / 180.0) / Math.Max(1f, WheelbaseM));
+            if (Math.Abs(BicycleModel.Wrap(TangentHeadingAhead(SharpLookM) - here)) > most) return AutopilotTargetRad(here, limit);
+            float v = Math.Abs(_v);
+            float ahead = TrackAt(_td, RouteDistanceM + 0.3f + v * 0.25f, false);
+            float err = BicycleModel.Wrap(_heading - TrackAt(_th, RouteDistanceM, true));
+            float t = ahead - 1.2f * err - (float)Math.Atan(0.9f * _e / (v + 1f));
+            return Math.Min(limit, Math.Max(-limit, t));
+        }
+
+        /// <summary>The wheel does not turn as far at speed, so the autopilot slows until it can give the bend just ahead the
+        /// lock it needs.</summary>
+        float AutoCornerSpeedMps()
+        {
+            float need = 0f;
+            for (float d = 0f; d <= AutoCornerLookM; d += TrackStepM) need = Math.Max(need, Math.Abs(TrackAt(_td, RouteDistanceM + d, false)));
+            float range = MaxSteerDeg - HighSpeedSteerDeg;
+            if (range <= 0f) return float.MaxValue;
+            float share = (MaxSteerDeg - need * 180f / (float)Math.PI - AutoCornerSpareDeg) / range;
+            return Math.Max(AutoCornerMinMps, share * SteerFadeSpeedMps);
         }
 
         void ChunkAt(float distance, out int chunk, out float t)
@@ -170,7 +258,7 @@ namespace TerribleTransit.Sim
                     if (at < 0f || at > total) continue;
                     ChunkAt(at, out int chunk, out float t);
                     var p = _route.Sample(chunk, t);
-                    float heading = (float)Math.Atan2(p.Tangent.X, p.Tangent.Z);
+                    float heading = TrackAt(_th, at, true);
                     if (!Roam.Free(BoxAt(p.Position.X, p.Position.Z, heading))) continue;
                     Stand(p.Position.X, p.Position.Z, heading, at);
                     return;
@@ -178,7 +266,7 @@ namespace TerribleTransit.Sim
             // nothing is free (cannot happen with a world that keeps its road line clear): stand on the line anyway
             ChunkAt(distance, out int c, out float u);
             var q = _route.Sample(c, u);
-            Stand(q.Position.X, q.Position.Z, (float)Math.Atan2(q.Tangent.X, q.Tangent.Z), distance);
+            Stand(q.Position.X, q.Position.Z, TrackAt(_th, distance, true), distance);
         }
 
         void Stand(float x, float z, float heading, float distance)
@@ -225,7 +313,8 @@ namespace TerribleTransit.Sim
                 foreach (float steer in new[] { 0f, max, -max })
                 {
                     float h = _heading + way * (float)Math.Tan(steer) / Math.Max(1f, WheelbaseM);
-                    if (Roam.Free(BoxAt(_x + (float)Math.Sin(h) * way, _z + (float)Math.Cos(h) * way, h))) return true;
+                    Travel(h, way, out float dx, out float dz);
+                    if (Roam.Free(BoxAt(_x + dx, _z + dz, h))) return true;
                 }
             return false;
         }
@@ -233,7 +322,7 @@ namespace TerribleTransit.Sim
         void StepFree(float dt)
         {
             float want = float.IsNaN(TargetSpeedMps) ? 0f : Math.Min(Math.Min(MaxSpeedMps, TopSpeedMps), Math.Max(0f, TargetSpeedMps));
-            float accel = MaxAccelMps2 * Math.Min(1f, Math.Max(0f, float.IsNaN(AccelScale) ? 1f : AccelScale));
+            float accel = AccelNow(Math.Abs(_v)), braking = BrakeNow;
             _prevSpeed = _speed;
             Project(false);
 
@@ -244,6 +333,7 @@ namespace TerribleTransit.Sim
                 bool ended = RouteDistanceM >= _sd[_sd.Length - 1] - 1f;
                 _offWait = pickedUp && !(EdgeContact && _speed < 0.2f) ? 0f : _offWait + dt;
                 if (!pickedUp || ended) want = 0f;
+                else want = Math.Min(want, AutoCornerSpeedMps());
                 if (_offWait >= AutoOffRoadWaitSec) { AutoReturns++; BackToRoad(); return; }
             }
             else _offWait = 0f;
@@ -254,27 +344,26 @@ namespace TerribleTransit.Sim
             _brakeHeld = asked && _v <= 0.05f ? _brakeHeld + dt : asked ? _brakeHeld : 0f;
             float target = asked && _brakeHeld >= ReverseDelaySec ? -ReverseSpeedMps * brake : want;
 
-            if (_v < 0f && target > _v) _v = Math.Min(Math.Min(0f, target), _v + MaxBrakeMps2 * dt);        // stop going backwards first
+            if (_v < 0f && target > _v) _v = Math.Min(Math.Min(0f, target), _v + braking * dt);             // stop going backwards first
             else if (target > _v)
             {
                 _v = Math.Min(target, _v + accel * dt);
                 if (accel <= 1e-4f && CoastDecelMps2 > 0f) _v = Math.Max(0f, _v - CoastDecelMps2 * dt);
             }
-            else if (_v > 0f) _v = Math.Max(Math.Max(0f, target), _v - MaxBrakeMps2 * dt);
-            else _v = Math.Max(target, _v - ReverseAccelMps2 * dt);
+            else if (_v > 0f) _v = Math.Max(Math.Max(0f, target), _v - braking * dt);
+            else _v = Math.Max(target, _v - ReverseAccelMps2 * Share(Handling.Power) * dt);
 
             // ---- wheel
             float speed = Math.Abs(_v);
             _speed = speed;
-            float limit = SteerLimitRadNow, wheelRate = Math.Min(360f, Math.Max(0f, float.IsNaN(SteerRateDegPerSec) ? 0f : SteerRateDegPerSec)) * (float)Math.PI / 180f;
-            float theta = TangentHeading(RouteChunk, _distInChunk);
-            float auto = AutopilotTargetRad(theta, limit);
+            float limit = SteerLimitRadNow;
+            float auto = FreeAutopilotRad(limit);
             AutopilotSteerCommand = limit > 1e-5f ? Math.Min(1f, Math.Max(-1f, auto / limit)) : 0f;
             float cmd = float.IsNaN(SteerCommand) ? 0f : Math.Min(1f, Math.Max(-1f, SteerCommand));
             // the lane assist only helps along the road: off it, or going backwards, the wheel is the player's alone
             float assist = OffRoadM <= AutoPickUpM && Math.Abs(HeadingErrorRad) < 0.6f && _v >= 0f ? Math.Min(1f, Math.Max(0f, float.IsNaN(AssistLevel) ? 0f : AssistLevel)) : 0f;
             float wheel = AutoSteer ? auto : cmd * limit + (1f - Math.Abs(cmd)) * assist * auto;
-            _steer = BicycleModel.StepSteer(_steer, Math.Min(limit, Math.Max(-limit, wheel)), wheelRate, dt); _steer = Math.Min(limit, Math.Max(-limit, _steer));
+            StepWheel(wheel, limit, dt);
 
             // ---- move, in pieces no longer than half a metre, onto free ground only
             EdgeContact = false; GripLimited = false; _yawRate = 0f;
@@ -282,12 +371,13 @@ namespace TerribleTransit.Sim
             float h = dt / pieces, turned = 0f;
             for (int i = 0; i < pieces && !EdgeContact; i++)
             {
-                float yaw = BicycleModel.YawRate(Math.Abs(_v), _steer, WheelbaseM, MaxLatAccelMps2, out bool grip) * Math.Sign(_v);
+                float yaw = BicycleModel.YawRate(Math.Abs(_v), _steer, WheelbaseM, GripNow, out bool grip) * Math.Sign(_v);
                 GripLimited |= grip;
-                float heading = BicycleModel.Wrap(_heading + yaw * h), dx = (float)Math.Sin(heading) * _v * h, dz = (float)Math.Cos(heading) * _v * h;
                 if (Math.Abs(_v) <= 1e-5f) break;
+                float heading = BicycleModel.Wrap(_heading + yaw * h), along = _v * h;
+                Travel(heading, along, out float dx, out float dz);
                 if (Roam.Free(BoxAt(_x + dx, _z + dz, heading))) { Move(dx, dz); _heading = heading; turned += yaw * h; continue; }
-                Collide(dx, dz, h);
+                Collide(heading, along);
             }
             _speed = Math.Abs(_v);
             _yawRate = turned / dt;
@@ -298,18 +388,21 @@ namespace TerribleTransit.Sim
 
         void Move(float dx, float dz) { _x += dx; _z += dz; OdometerM += (float)Math.Sqrt(dx * dx + dz * dz); }
 
-        // no penetration: slide along whatever is free, else stay, and lose speed either way
-        void Collide(float dx, float dz, float dt)
+        // No penetration, and never sideways: a glancing blow turns the body a little off what it touched and it keeps rolling the
+        // way it faces, losing speed with the angle; anything squarer stops it.
+        void Collide(float heading, float along)
         {
             EdgeContact = true;
-            foreach (var (mx, mz) in new[] { (dx, 0f), (0f, dz) })
-            {
-                if (Math.Abs(mx) + Math.Abs(mz) < 1e-4f || !Roam.Free(BoxAt(_x + mx, _z + mz, _heading))) continue;
-                Move(mx, mz);
-                float keep = Math.Min(1f, (float)Math.Sqrt((mx * mx + mz * mz) / Math.Max(1e-12f, dx * dx + dz * dz)));
-                _v *= Math.Max(0f, 1f - (1f - keep) * 4f * dt - 0.5f * dt);
-                return;
-            }
+            foreach (float degrees in GlanceDeg)
+                foreach (float side in new[] { 1f, -1f })
+                {
+                    float turned = BicycleModel.Wrap(heading + side * degrees * (float)Math.PI / 180f);
+                    Travel(turned, along, out float dx, out float dz);
+                    if (!Roam.Free(BoxAt(_x + dx, _z + dz, turned))) continue;
+                    Move(dx, dz); _heading = turned;
+                    _v *= Math.Max(0f, 1f - GlanceLossPerDeg * degrees);
+                    return;
+                }
             _v = 0f;
         }
 
@@ -332,7 +425,7 @@ namespace TerribleTransit.Sim
             float sh = (float)Math.Sin(_heading), ch = (float)Math.Cos(_heading);
             Velocity = new Float3(sh * _v, 0f, ch * _v);
             YawDegrees = _heading * 180f / (float)Math.PI;
-            LocalAcceleration = (!_first && dt > 0f) ? new Float3(_speed * _yawRate, 0f, (_v < 0f ? -1f : 1f) * (_speed - _prevSpeed) / dt + ExtraLocalAccelZ) : Float3.Zero;
+            LocalAcceleration = (!_first && dt > 0f) ? new Float3(_v * _yawRate, 0f, (_v < 0f ? -1f : 1f) * (_speed - _prevSpeed) / dt + ExtraLocalAccelZ) : Float3.Zero;
             LocalVelocity = new Float3(0f, 0f, _v);
             AtEnd = RouteDistanceM >= _sd[_sd.Length - 1] - 2f && OnRoad;
             _first = false;

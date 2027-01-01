@@ -72,7 +72,10 @@ namespace TerribleTransit.WN.Editor
                 else apply(p);
             }
             Set("Intensity", p => p.floatValue = 0.85f);
-            Set("Radius", p => p.floatValue = 0.24f);
+            // the noise must be the same every frame: URP's default moves it each frame and, with no temporal anti-aliasing,
+            // the shade in the cabin crawls. Blue noise also sampled 1.5 times this radius, so the radius says so now.
+            Set("AOMethod", p => p.intValue = 1);       // interleaved gradient
+            Set("Radius", p => p.floatValue = 0.36f);
             Set("DirectLightingStrength", p => p.floatValue = 0.15f);
             Set("Falloff", p => p.floatValue = 60f);
             Set("Downsample", p => p.boolValue = false);

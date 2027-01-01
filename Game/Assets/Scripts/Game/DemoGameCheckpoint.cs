@@ -75,6 +75,7 @@ namespace TerribleTransit.Game
             c.RouteSeed = OnScenario ? RouteSeed : 0; c.RouteHash = Scenario?.Planned.Hash ?? "";
             Shift.Capture(c);
             KeepNight(c);
+            c.Body = BodyDamage.EncodeWire(TerribleTransit.Sim.BusBodyDamage.NoZone);
             c.EarlierStowed = _earlierStowed;
             c.EarlierVips = _earlierVips;
             foreach (var bag in Bags.All) if (bag.Stowed) c.StowedBags.Add(bag.Id);
@@ -147,6 +148,7 @@ namespace TerribleTransit.Game
             _mirror.Clear(); _hostLost = false;
             // the stops of a generated line only fit the very route they were served on
             if ((Scenario?.Planned.Hash ?? "") != c.RouteHash || !Shift.Restore(c)) { Announce("hud.resume_failed"); return; }
+            ResumeBody(c.Body);
             _shiftId = c.ShiftId;                             // the reward is booked once, under the shift's own id
             RestoreNight(c);
             _earlierVips = c.EarlierVips; _earlierStowed = c.EarlierStowed; Bags.Restow(c.StowedBags);

@@ -232,6 +232,7 @@ namespace TerribleTransit.Game
             // reversing and going back to the road are for a bus that stands or has left it: while driving along, the two lines
             // would only cover the road
             bool keysUseful = View.SpeedKph < KeysUnderKph || (roaming && !Bus.Controller.Bus.OnRoad);
+            if (TidyHud && !DetailsShown) keysUseful = roaming && !Bus.Controller.Bus.OnRoad;      // the start hint and the key help say how to reverse
             RoamHud.KeysShown = keysUseful && !(TidyHud && (StartHintShown || ShiftHud.HelpShown));
             if (!show) return;
             UpdateGuide();

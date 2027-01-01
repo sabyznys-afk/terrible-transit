@@ -16,6 +16,7 @@ namespace TerribleTransit.Game
             switch (result.Detail)
             {
                 case "bus moving": return "hud.fail.bus_moving";
+                case "no money": return "crash.no_money";
                 case "doorway": return "hud.fail.doorway";
                 case "gear fast": return "hud.fail.gear_fast";
                 case "gear slow": return "hud.fail.gear_slow";

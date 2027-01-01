@@ -156,6 +156,7 @@ namespace TerribleTransit.Game
             }
             // the first shift's tutorial offer stands in the same corner for its few seconds
             string ready = !quiet && !near && !Station.HasValue && !(_tutorialHud != null && _tutorialHud.Canvas.enabled) ? ReadinessText() : null;
+            if (TidyHud && !DetailsShown && prompt == null) ready = null;        // the inspection sheet comes up at a service point
             // made on first need, in the world of this bus (gone with it)
             if (ServiceHud == null || ServiceHud.Canvas == null)
             {

@@ -19,8 +19,12 @@ namespace TerribleTransit.Game.PlayModeTests
         static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" };
         Scene _scene; Transform _bus, _world; PassengerCrowd _crowd; GameObject[] _models;
 
+        float _capture;
+
         [SetUp] public void SetUp()
         {
+            // the ragdoll's get-up timers count frame time: let it pass at the same rate as the steps the test takes
+            _capture = Time.captureDeltaTime; Time.captureDeltaTime = Step;
             _scene = SceneManager.CreateScene("CrowdCheck", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             var previous = SceneManager.GetActiveScene(); SceneManager.SetActiveScene(_scene);
             _bus = Object.Instantiate(Load("Assets/Art/WN/Prefabs/TT_CityBus14.prefab")).transform;
@@ -31,7 +35,7 @@ namespace TerribleTransit.Game.PlayModeTests
             SceneManager.SetActiveScene(previous);
         }
 
-        [UnityTearDown] public IEnumerator TearDown() { yield return SceneManager.UnloadSceneAsync(_scene); }
+        [UnityTearDown] public IEnumerator TearDown() { Time.captureDeltaTime = _capture; yield return SceneManager.UnloadSceneAsync(_scene); }
 
         static GameObject Load(string path)
         {

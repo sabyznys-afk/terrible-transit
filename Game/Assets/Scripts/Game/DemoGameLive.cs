@@ -91,9 +91,13 @@ namespace TerribleTransit.Game
             }
             if (BreakdownsOn)
             {
-                Wear.Tick(dt, BusDistance, b.LocalAcceleration.Z, b.EdgeContact, b.LateralOffsetM < 0f ? -1 : 1, Shift.Door.State);
+                // free driving, a contact is judged by where and how fast (TickBody); only the road corridor still wears by scraping,
+                // and not at walking pace
+                bool scraping = b.EdgeContact && !b.FreeRoaming && Mathf.Abs(speed) > BusImpact.ScuffMps;
+                Wear.Tick(dt, BusDistance, b.LocalAcceleration.Z, scraping, b.LateralOffsetM < 0f ? -1 : 1, Shift.Door.State);
                 Shift.Mechanic.FeedDamage(Shift.Damage, dt, Bus.Controller.Drive);
             }
+            TickBody(dt, b);
             var mods = Shift.Damage.Modifiers;
             Bus.Controller.Power = Shift.Mechanic.CombinedPowerFactor(Shift.Damage);
             b.MaxBrakeMps2 = Bus.Controller.Profile.MaxBrakeMps2 * mods.BrakeFactor;
@@ -300,9 +304,11 @@ namespace TerribleTransit.Game
             if (DemoAllows(DemoFeature.Upgrades)) Shift?.Equip(Shop);
             LoadFuelBooks();
             LoadConditionBooks();
+            LoadBodyBooks();
             LoadLevels();
             LoadAchievements();
             LoadProfile();
+            LoadJobBooks();
             LoadCareer();
         }
 
@@ -315,7 +321,9 @@ namespace TerribleTransit.Game
             if (!_levelsUnreadable) more[LevelsField] = Progress.Write();
             if (!_levelsUnreadable && !_bestUnreadable) more[LevelBestField] = Progress.WriteBest();
             AddFuelFields(more);
+            AddJobFields(more);
             AddConditionFields(more);
+            AddBodyFields(more);
             AddAchievementFields(more);
             AddProfileFields(more);
             AddCareerFields(more);

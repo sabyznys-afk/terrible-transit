@@ -9,8 +9,9 @@ namespace TerribleTransit.Game
     /// Each state adds to the one before: light = damage_light; heavy = + damage_heavy and the sagging rear bumper in place of bumper_rear;
     /// wrecked = + damage_wrecked and the hanging front bumper in place of bumper_front. A bus art without them (an old prefab) shows nothing.
     /// Changes the picture only: nothing is sent over the network and no gameplay reads it.
+    /// What a crash did to each part is drawn by the other half of this class (BusDamageViewBody.cs).
     /// </summary>
-    public sealed class BusDamageView
+    public sealed partial class BusDamageView
     {
         public const string Prefix = "damage_";
         static readonly string[] StateNames = { "light", "heavy", "wrecked" };
@@ -20,7 +21,7 @@ namespace TerribleTransit.Game
         readonly Dictionary<string, List<GameObject>> _originals = new Dictionary<string, List<GameObject>>();
         readonly HashSet<string> _replaced = new HashSet<string>();      // the parts a replacement exists for
         readonly BusWreck _wreck = new BusWreck();
-        bool _applied;
+        bool _applied, _located;
 
         /// <summary>The state being shown.</summary>
         public BusWreckState State => _wreck.State;
@@ -31,6 +32,7 @@ namespace TerribleTransit.Game
         public BusDamageView(Transform root)
         {
             if (root == null) return;
+            Remember(root);
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
                 int needs = StateOf(t.name);
@@ -103,10 +105,11 @@ namespace TerribleTransit.Game
         void Apply(BusWreckState state)
         {
             _applied = true;
-            foreach (var p in _pieces) if (p.Object != null) p.Object.SetActive((int)state >= p.Needs);
+            // a bumper the crash has moved stays the model's own: no replacement over it
+            foreach (var p in _pieces) if (p.Object != null) p.Object.SetActive(!_located && (int)state >= p.Needs && !(p.Hides != null && BodyOwns(p.Hides)));
             foreach (var kv in _originals)
                 foreach (var go in kv.Value)
-                    if (go != null) go.SetActive(!(_replaced.Contains(kv.Key) && Hides(kv.Key, state)));
+                    if (go != null) go.SetActive(_located || BodyOwns(kv.Key) || !(_replaced.Contains(kv.Key) && Hides(kv.Key, state)));
         }
     }
 }

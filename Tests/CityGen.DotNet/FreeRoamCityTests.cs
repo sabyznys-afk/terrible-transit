@@ -78,9 +78,16 @@ public class FreeRoamCityTests
         var end = route.Sample(route.ChunkCount - 1, 1f).Position; line.Add(new P2(end.X, end.Z));
         var city = CityGenerator.Generate(new CityGenerationConfig { Seed = 1 }, line, stops, null);
 
-        AssertSolid(world, city.Props.Where(p => p.Kind == PropKind.TreeRound || p.Kind == PropKind.TreeSmall || p.Kind == PropKind.TreeTall).Select(p => p.At), "street tree");
-        AssertSolid(world, city.Props.Where(p => p.Kind == PropKind.Lamp).Select(p => p.At), "street lamp");
-        AssertSolid(world, city.Props.Where(p => p.Kind == PropKind.Bench).Select(p => p.At), "street bench");
+        // where each stands: one on a rounded junction corner has stepped back behind the kerb, and none may be left on it
+        var carriage = Carriageway.For(city);
+        P2[] Standing(Func<PropKind, bool> kind) => city.Props.Where(p => kind(p.Kind)).Select(p => carriage.Kerbside(p).At).ToArray();
+        var trees = Standing(k => k == PropKind.TreeRound || k == PropKind.TreeSmall || k == PropKind.TreeTall);
+        var lamps = Standing(k => k == PropKind.Lamp);
+        var benches = Standing(k => k == PropKind.Bench);
+        Assert.IsFalse(trees.Concat(lamps).Concat(benches).Any(carriage.InCorner), "furniture left on a rounded corner");
+        AssertSolid(world, trees, "street tree");
+        AssertSolid(world, lamps, "street lamp");
+        AssertSolid(world, benches, "street bench");
         var parks = Parks.Plan(city);
         AssertSolid(world, parks.Where(i => i.Kind == Parks.TreeCluster).SelectMany(i => i.Points), "park tree");
         AssertSolid(world, parks.Where(i => i.Kind == Parks.Lamp).Select(i => i.At), "park lamp");

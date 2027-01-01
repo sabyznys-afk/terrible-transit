@@ -68,21 +68,63 @@ namespace TerribleTransit.Game
         /// <summary>The arrow sign keeps between the side columns and is as tall as its key help.</summary>
         void LayArrow(float canvasWidth)
         {
-            float width = Mathf.Clamp(canvasWidth - 824f, ArrowMin, ArrowMax);
+            float width = _compact ? CompactWidth : Mathf.Clamp(canvasWidth - 824f, ArrowMin, ArrowMax);
             if (width == _arrowWidth) return;
             _arrowWidth = width;
             _keys.rectTransform.sizeDelta = new Vector2(width - 12f, 100f);
             float keys = _keys.gameObject.activeSelf && _keys.text.Length > 0 ? Mathf.Max(40f, HudKit.Height(_keys, width - 12f) + 2f) : 40f;
             _keys.rectTransform.sizeDelta = new Vector2(width - 12f, keys);
             _distance.rectTransform.sizeDelta = new Vector2(width - 68f, 40f);
-            _turn.rectTransform.sizeDelta = new Vector2(width - 16f, TurnHeight);
-            float turn = _turn.gameObject.activeSelf ? TurnHeight : 0f;
-            _arrowBox.sizeDelta = new Vector2(width, (_keys.gameObject.activeSelf ? 52f + keys + 4f : 52f) + turn);
+            bool turning = _turn.gameObject.activeSelf;
+            float below = _keys.gameObject.activeSelf ? keys + 4f : 0f;
+            if (_compact)
+            {
+                // one row: the needle and beside it the words, or the distance when there are none
+                _turn.rectTransform.sizeDelta = new Vector2(width - 64f, TurnHeight);
+                float words = turning ? Mathf.Clamp(HudKit.Height(_turn, width - 64f), TurnHeight, TurnHeight * 1.5f) : TurnHeight;
+                _turn.rectTransform.sizeDelta = new Vector2(width - 64f, words);
+                _distance.enabled = !turning;
+                _arrowBox.sizeDelta = new Vector2(width, words + 8f + below);
+            }
+            else
+            {
+                _turn.rectTransform.sizeDelta = new Vector2(width - 16f, TurnHeight);
+                _arrowBox.sizeDelta = new Vector2(width, 52f + below + (turning ? TurnHeight : 0f));
+            }
             UiKit.FitShadow(_arrowShadow, _arrowBox);
         }
 
         /// <summary>The map sits small at the bottom edge, to leave the left column to a station HUD and the side board.</summary>
         public bool Lowered { get; set; }
+
+        /// <summary>
+        /// The driving screen of a player: the arrow is a small sign under the route card and stands only while it has something
+        /// to say (a turn, a warning, the stop off to one side); the map only when asked for or when the bus has lost the route.
+        /// </summary>
+        public bool Compact
+        {
+            get => _compact;
+            set { if (_compact == value) return; _compact = value; Shape(); }
+        }
+        public bool Details, Lost;
+        public bool MapShown { get; private set; } = true;
+        public bool ArrowShown { get; private set; }
+        const float CompactWidth = ShiftHud.CompactRouteWidth, OffViewDeg = 45f, BackInViewDeg = 30f, OffViewBeyondM = 20f;
+        bool _compact, _offView;
+
+        void Shape()
+        {
+            var corner = _compact ? UiKit.TopLeft : UiKit.Bottom;
+            _arrowBox.anchorMin = _arrowBox.anchorMax = _arrowBox.pivot = corner;
+            _arrowBox.anchoredPosition = _compact ? new Vector2(64f, -(HudKit.RouteBottom + 8f)) : new Vector2(0f, 154f);
+            var turn = _turn.rectTransform;
+            turn.anchorMin = turn.anchorMax = turn.pivot = _compact ? UiKit.TopLeft : new Vector2(0.5f, 1f);
+            turn.anchoredPosition = _compact ? new Vector2(56f, -4f) : new Vector2(0f, -50f);
+            _turn.alignment = _compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+            _distance.enabled = true;
+            if (!_compact) { HudKit.Visible(_arrowBox, true); HudKit.Visible(_arrowShadow, true); }
+            _arrowWidth = -1f;
+        }
 
         public void Show(bool on) { if (Canvas != null && Canvas.enabled != on) Canvas.enabled = on; }
 
@@ -247,13 +289,15 @@ namespace TerribleTransit.Game
         void Place()
         {
             var canvas = _root.rect;
-            float bottom = Lowered ? 40f : Mathf.Max(MapBottom, HudKit.FuelTop + 10f);
+            float bottom = Lowered ? 40f : Mathf.Max(_compact ? HudKit.PlateTop + 12f : MapBottom, HudKit.FuelTop + 10f);
             float most = !Lowered && canvas.width >= 1200f ? MapSize : SmallMapSize;
             float head = HudKit.MapTitleTaken ? CardEdge : CardHead;
-            float room = canvas.height - HudKit.LeftColumnBottom - bottom - head - 12f;
+            float column = _compact && ArrowShown ? Mathf.Max(HudKit.LeftColumnBottom, HudKit.RouteBottom + 8f + _arrowBox.sizeDelta.y) : HudKit.LeftColumnBottom;
+            float room = canvas.height - column - bottom - head - 12f;
             float size = Mathf.Floor(Mathf.Min(most, Mathf.Max(LeastMapSize, room)));
             bool fits = room >= LeastMapSize;
-            HudKit.Visible(_box, fits); HudKit.Visible(_shadow, fits);
+            MapShown = fits && (!_compact || Details || Lost);
+            HudKit.Visible(_box, MapShown); HudKit.Visible(_shadow, MapShown);
             if (size == _size && bottom == _bottom && head == _head) return;
             _size = size; _bottom = bottom; _head = head;
             HudKit.Active(_band, head == CardHead); HudKit.Active(_title, head == CardHead);
@@ -268,7 +312,8 @@ namespace TerribleTransit.Game
         {
             Place();
             float size = _size;
-            string keys = _loc.T("hud.free.map_help");
+            // a manual box never backs up on the held brake: its R is picked on the gear selector
+            string keys = _loc.T(view.GearBox > 0 ? "hud.free.map_help_manual" : "hud.free.map_help");
             if (!ReferenceEquals(keys, _keyWords))
             {
                 _keyWords = keys; _title.text = _loc.T("hud.map.title");
@@ -277,8 +322,10 @@ namespace TerribleTransit.Game
             LayArrow(_root.rect.width);
             // above the station plate (one with a second row of words stands taller); at the bottom edge while the plate is put away
             float lift = HudKit.StationTop > 0f ? Mathf.Max(154f, HudKit.StationTop + 10f) : 36f;
-            if (_arrowBox.anchoredPosition.y != lift) { _arrowBox.anchoredPosition = new Vector2(0f, lift); UiKit.FitShadow(_arrowShadow, _arrowBox); }
-            HudKit.ArrowTop = _arrowBox.gameObject.activeSelf && Canvas.enabled ? lift + _arrowBox.sizeDelta.y : 0f;
+            var place = _compact ? new Vector2(64f, -(HudKit.RouteBottom + 8f)) : new Vector2(0f, lift);
+            if (_arrowBox.anchoredPosition != place) { _arrowBox.anchoredPosition = place; UiKit.FitShadow(_arrowShadow, _arrowBox); }
+            // the small sign stands at the top, so nothing at the bottom has to keep clear of it
+            HudKit.ArrowTop = !_compact && _arrowBox.gameObject.activeSelf && Canvas.enabled ? lift + _arrowBox.sizeDelta.y : 0f;
 
             var at = bus.position;
             float texW = _withLine.width * PixelM, texH = _withLine.height * PixelM;
@@ -315,11 +362,15 @@ namespace TerribleTransit.Game
             int next = view.NextStop;
             bool has = next >= 0 && next < count;
             if (_arrowBox.gameObject.activeSelf != has) { _arrowBox.gameObject.SetActive(has); _arrowShadow.gameObject.SetActive(has); }
-            if (!has) return;
+            if (!has) { ArrowShown = false; return; }
             var spot = spots[next];
             var to = _toward.HasValue ? new Vector3(_toward.Value.x - at.x, 0f, _toward.Value.z - at.z) : new Vector3(spot.X - at.x, 0f, spot.Z - at.z);
             var ahead = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
-            _arrow.localRotation = Quaternion.Euler(0f, 0f, -Vector3.SignedAngle(ahead, to, Vector3.up));
+            float turnTo = Vector3.SignedAngle(ahead, to, Vector3.up);
+            _arrow.localRotation = Quaternion.Euler(0f, 0f, -turnTo);
+            _offView = Mathf.Abs(turnTo) > (_offView ? BackInViewDeg : OffViewDeg) && view.NextStopDistance > OffViewBeyondM;
+            ArrowShown = !_compact || !Lowered && (Details || _offView || _turn.gameObject.activeSelf || _keys.gameObject.activeSelf);
+            if (_compact) { HudKit.Visible(_arrowBox, ArrowShown); HudKit.Visible(_arrowShadow, ArrowShown); }
             string words = _loc.T("hud.free.next");
             int metres = Mathf.RoundToInt(view.NextStopDistance);
             if (metres != _metres || !ReferenceEquals(words, _distanceWords)) { _metres = metres; _distanceWords = words; _distance.text = string.Format(words, metres); }

@@ -222,7 +222,7 @@ namespace TerribleTransit.Game
                 _tutHint += dt;                                   // a few seconds of the first shift: where to find it
                 _tutorialHud.Show(_loc.T("tutorial.hint.first"), "", "");
             }
-            else if (Tutorial.State == TutorialState.Skipped && _tutSkipNote > 0f)
+            else if (Tutorial.State == TutorialState.Skipped && _tutSkipNote > 0f && !(TidyHud && StartHintShown))      // one hint at a time
             {
                 _tutSkipNote -= dt;                               // a short note after a skip: where to find the tutorial again
                 _tutorialHud.Show(_loc.T(TutorialKeys.SkippedNote), "", "");
