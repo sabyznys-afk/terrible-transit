@@ -125,6 +125,19 @@ namespace TerribleTransit.Game
             if (!Check(Bus.OdometerM - from >= 20f, "the bus did not drive forward")) yield break;
             yield return Picture("driving");
 
+            _step = "brake";
+            var pedal = Key(KeyBindings.Brake);
+            end = Time.time + 20f;
+            while (Bus.SpeedKph < 18f && Time.time < end) { Hold(throttle, true); yield return null; }
+            Hold(throttle, false);
+            float fast = Bus.SpeedKph, began = Time.time;
+            end = Time.time + 15f;
+            // short presses down to half the speed, then held to a stand; let go there, or the bus reverses
+            while (Mathf.Abs(Bus.SpeedKph) > 1f && Time.time < end) { Hold(pedal, Bus.SpeedKph < fast / 2f || (Time.time - began) % 0.5f < 0.2f); yield return null; }
+            ReleaseKeys();
+            if (!Check(fast >= 15f && Mathf.Abs(Bus.SpeedKph) <= 1f, "the brake key did not stop the bus")) yield break;
+            yield return Picture("braked");
+
             _step = "leave the route";
             var brake = Key(KeyBindings.Brake); var left = Key(KeyBindings.SteerLeft); var right = Key(KeyBindings.SteerRight);
             bool offRoad = false, hit = false;

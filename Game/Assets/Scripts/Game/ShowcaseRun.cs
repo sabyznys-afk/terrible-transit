@@ -564,6 +564,7 @@ namespace TerribleTransit.Game
             yield return Record(3f);
             _facts["healthBefore"] = N(health); _facts["healthAfter"] = N(Game.BusHealth01);
             _facts["broken"] = Quoted(string.Join(",", Enum.GetValues(typeof(Sim.BusSystem)).Cast<Sim.BusSystem>().Where(b => Game.Shift.Damage.IsFailed(b))));
+            _facts["panesShattered"] = Game.BusPanesShattered.ToString(CultureInfo.InvariantCulture);
         }
 
         IEnumerator Collision()

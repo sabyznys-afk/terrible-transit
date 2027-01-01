@@ -83,6 +83,7 @@ namespace TerribleTransit.Game
         void Fall(Rider r)
         {
             var accel = FeltBy(r);
+            r.FellHolding = r.Support; r.FellDoing = r.Figure.Acting; r.FellAt = r.Root.localPosition;
             r.Gesture = 2.6f; r.Cool = FallCooldown; Falls++; r.Down = true;
             r.Hard = accel.magnitude / (0.5f + 0.5f * r.Brace) >= HardFallMps2; r.Helped = 0f;
             if (Tumble(r)) { Tumbles++; r.Path.Clear(); r.Stepping = false; }

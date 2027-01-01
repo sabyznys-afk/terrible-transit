@@ -54,6 +54,44 @@ namespace TerribleTransit.Game.PlayModeTests
             }
         }
 
+        /// <summary>Riders thrown while the bus corners at the limit of its tyres, the way the ragdoll demonstration drives it:
+        /// standing places down the aisle and by the rails, thrown to either side and along the bus.</summary>
+        [UnityTest] public IEnumerator Knees_And_Elbows_Stay_Within_Their_Range_While_The_Bus_Corners_Hard()
+        {
+            const float Dt = 0.02f, Speed = 9.5f;
+            var spots = new[] { new Vector2(0f, -1.55f), new Vector2(0f, 0.1f), new Vector2(0.4f, 1.35f), new Vector2(0.78f, 0.75f) };
+            var slips = new[] { new Vector3(3f, 0f, 0f), new Vector3(-3f, 0f, 0f), new Vector3(2f, 0f, 3f), new Vector3(-2f, 0f, -3f) };
+            var report = new System.Text.StringBuilder();
+            float worst = 0f; int escapes = 0;
+            foreach (var turn in new[] { 30f, -30f })           // degrees a second: about 5 m/s2 sideways at this speed
+                for (int s = 0; s < spots.Length; s++)
+                    for (int k = 0; k < slips.Length; k++)
+                    {
+                        float yaw = 0f; var at = Vector3.zero;
+                        _bus.SetPositionAndRotation(at, Quaternion.identity); _shell.Snap(at, Quaternion.identity);
+                        var doll = Doll(spots[s].y);
+                        doll.transform.localPosition = new Vector3(spots[s].x, _layout.floorY, spots[s].y);
+                        yield return null;
+                        void Drive()
+                        {
+                            yaw += turn * Dt; var rotation = Quaternion.Euler(0f, yaw, 0f);
+                            at += rotation * Vector3.forward * (Speed * Dt);
+                            _bus.SetPositionAndRotation(at, rotation);
+                        }
+                        for (int i = 0; i < 3; i++) { Drive(); Steps(1); yield return new WaitForFixedUpdate(); }
+                        var slip = _bus.TransformDirection(slips[k]);
+                        Assert.IsTrue(doll.Knock(_world, p => _shell.PointVelocity(p) + slip, Vector3.zero));
+                        for (int i = 0; i < 200; i++) { Drive(); Steps(1); yield return new WaitForFixedUpdate(); }
+                        report.AppendLine($"turn {turn} spot {spots[s]} slip {slips[k]}: {doll.WorstJointExcess:0.0} deg {doll.WorstJoint} at {doll.WorstJointAt:0.00} s, peak {doll.PeakSpeed:0.0} m/s, escapes {doll.Escapes}");
+                        worst = Mathf.Max(worst, doll.WorstJointExcess); escapes += doll.Escapes;
+                        Object.Destroy(doll.gameObject);
+                        yield return null;
+                    }
+            Debug.Log("ragdoll corner sweep\n" + report);
+            Assert.Less(worst, 35f, "a joint past its range\n" + report);
+            Assert.AreEqual(0, escapes, "left the cabin\n" + report);
+        }
+
         [UnityTest] public IEnumerator A_Loose_Body_Goes_With_The_Bus_When_It_Is_Put_Somewhere_Else()
         {
             var doll = Doll(0f); yield return null;

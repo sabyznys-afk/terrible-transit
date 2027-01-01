@@ -60,6 +60,8 @@ namespace TerribleTransit.Game
         public ShiftHud ShiftHud { get; private set; }
         public NetPlay Net { get; private set; }
         public MenuController Menu { get; private set; }
+        /// <summary>The language this player reads. It comes from the settings when the game starts.</summary>
+        public string UiLanguage { get => _loc.Language; set { _loc.Language = value; UiFonts.Use(value); } }
         /// <summary>The pre-shift depot (G08): where the crew chooses bus and route. Null until Start.</summary>
         public DepotController Depot { get; private set; }
         /// <summary>The depot is on screen: the shift world is hidden and stands still.</summary>
@@ -318,6 +320,7 @@ namespace TerribleTransit.Game
         {
             if (!_legChange) AbandonLevel();             // throwing a running level away is a failed attempt
             _boarding = false;
+            _wjMirror?.Abandon(); _wjMirror = null; _wjHeard = -1;      // another shift or game: the old host's job is not this one's
             FuelBeforeRespawn();
             ConditionBeforeRespawn();
             BodyBeforeRespawn();
@@ -479,10 +482,20 @@ namespace TerribleTransit.Game
         /// <summary>Read the company from <see cref="Storage"/> (once at start when progress is kept).</summary>
         public void LoadCompany() { if (Storage != null) { Company = Storage.Load(); LoadWallet(); } }
 
-        /// <summary>Write the company to <see cref="Storage"/>; false when nothing was written.</summary>
+        /// <summary>
+        /// Write the company to <see cref="Storage"/>; false when nothing was written. A save that falls into a physics step
+        /// is only handed over there: a worker writes it, so the step never waits for the disk.
+        /// </summary>
         public bool SaveCompany()
         {
-            if (!KeepProgress || Storage == null || !Storage.Save(Company, WalletFields())) return false;
+            if (!KeepProgress || Storage == null) return false;
+            if (Time.inFixedTimeStep)
+            {
+                if (!Storage.SaveInBackground(Company, WalletFields())) return false;
+                _cloudSyncDue = true;
+                return true;
+            }
+            if (!Storage.Save(Company, WalletFields())) return false;
             SyncCloud();
             return true;
         }
@@ -497,7 +510,7 @@ namespace TerribleTransit.Game
         }
 
         // the bus world is a root object in whatever scene was active when it was made, so it does not go with the game by itself
-        void OnDestroy() { if (_world != null) Destroy(_world); }
+        void OnDestroy() { Storage?.Flush(); if (_world != null) Destroy(_world); }
 
         /// <summary>Start the route again with whatever input is in use.</summary>
         public void Restart() => SpawnBus(PlayerControls());
@@ -1199,6 +1212,7 @@ namespace TerribleTransit.Game
             UpdateCursor();
             TickPlatform();
             TickCheckpoint(Time.unscaledDeltaTime);
+            SyncCloudWhenWritten();
             UpdateCaptions();
             SyncActionAudio();
             ApplyGearbox();

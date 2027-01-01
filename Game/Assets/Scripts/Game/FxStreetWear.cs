@@ -122,13 +122,13 @@ namespace TerribleTransit.Game
                     double a = along + Range(random, -6f, 2f), r = right + Range(random, -0.7f, 0.7f);
                     float size = Range(random, 0.15f, 0.55f);
                     Piece(_marks, Math.Max(0, a)).Quad(At(ground, a - size, r - size, Y), At(ground, a - size, r + size, Y),
-                        At(ground, a + size, r + size, Y), At(ground, a + size, r - size, Y), new Color(0.04f, 0.035f, 0.03f, Range(random, 0.35f, 0.7f)), 1f);
+                        At(ground, a + size, r + size, Y), At(ground, a + size, r - size, Y), new Color(0.07f, 0.062f, 0.052f, Range(random, 0.12f, 0.3f)), 1f);   // they overlap: each one faint
                 }
                 if (_pictures)
                 {
                     double a = along + Range(random, -4f, 1f);
                     Picture(Piece(_marks, Math.Max(0, a)), At(ground, a, right + Range(random, -0.4f, 0.4f), Y + 0.001f),
-                        Range(random, 0.25f, 0.45f), Range(random, 0f, Mathf.PI * 2f), 0, 0.75f);
+                        Range(random, 0.25f, 0.45f), Range(random, 0f, Mathf.PI * 2f), 0, 0.4f);
                 }
                 float length = Range(random, 6f, 10f);                   // rubber left by braking
                 double start = along - 7 - length, drift = Range(random, -0.25f, 0.25f);

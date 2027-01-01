@@ -63,7 +63,7 @@ Shader "TerribleTransit/FxGround"
                     c.a *= saturate(1.0 - i.uv.x * i.uv.x) * saturate(1.0 - end * end) * (0.4 + 0.9 * Noise(i.positionWS.xz * 11.0));
                 }
                 else if (i.shape.x > 0.5)
-                    c.a *= saturate((1.0 - length(i.uv) + (Noise(i.positionWS.xz * 9.0) - 0.5) * 0.9) * 2.0);
+                    c.a *= saturate((1.0 - length(i.uv) + (Noise(i.positionWS.xz * 9.0) - 0.5) * 0.9) * 1.2);
                 Light sun = GetMainLight();
                 c.rgb *= SampleSH(float3(0, 1, 0)) + sun.color * saturate(sun.direction.y);
                 c.rgb *= 1.0 - 0.35 * _TT_Wetness;

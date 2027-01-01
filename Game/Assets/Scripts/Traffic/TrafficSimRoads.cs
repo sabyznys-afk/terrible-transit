@@ -232,6 +232,7 @@ namespace TerribleTransit.Traffic
             _requests.Clear();
             foreach (var v in _vehicles)
             {
+                if (v.Crashed) v.GrantNode = -1;                            // a wreck keeps no junction to itself
                 if (v.Crashed || v.Arc < 0) continue;
                 var a = Net.Arcs[v.Arc];
                 if (v.GrantNode >= 0)

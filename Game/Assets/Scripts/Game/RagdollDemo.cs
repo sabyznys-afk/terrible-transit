@@ -41,8 +41,9 @@ namespace TerribleTransit.Game
 
         [Serializable] public sealed class Fall
         {
-            public int step, id, frame, getUpFrame = -1, standingFrame = -1, escapes;
-            public string rider, stepName;
+            public int step, id, frame, getUpFrame = -1, standingFrame = -1, escapes, jointCorrections;
+            public string rider, stepName, worstJoint, heldBy, doing;
+            public float worstJointAtSeconds, stoodX, stoodZ;
             public bool ragdoll = true, leftCabin;
             public float peakSpeedMps, secondsDown, secondsGettingUp, worstJointExcessDegrees, travelledM;
         }
@@ -97,6 +98,8 @@ namespace TerribleTransit.Game
             yield return null;
             while (Time.time < until && !Settled()) yield return Drive(0f, 0f, 0f);   // no pedal: a held brake backs up
             if (!Settled()) { Finish(false, "the passengers did not reach their places"); yield break; }
+            yield return Drive(0f, 0f, 0f);
+            if (Crowd.Of(Holder).Support != RiderSupport.Rail) { Finish(false, "the rider who is to hold the rail has no rail in reach"); yield break; }
 
             _filming = true;
             // 1: somebody who holds on, through gentle driving
@@ -124,6 +127,7 @@ namespace TerribleTransit.Game
             // 4: a corner at the limit of the tyres
             Begin(4, "sharp cornering", View.Side);
             yield return Cruise(9.5f, 5f);
+            MakeRoomForTheCorner();
             yield return Turn(9.5f, 1f, 4f);
             yield return Turn(8f, 0f, 1.5f);
             yield return Brake(0.4f, 20f);
@@ -258,6 +262,7 @@ namespace TerribleTransit.Game
                 {
                     if (phase != SkeletonRagdoll.Phase.Ragdoll && !clip) continue;
                     f = new Fall { step = _step.number, stepName = _step.name, id = r.Id, rider = who, frame = _log.frames, ragdoll = !clip };
+                    f.heldBy = r.FellHolding.ToString(); f.doing = r.FellDoing.ToString(); f.stoodX = r.FellAt.x; f.stoodZ = r.FellAt.z;
                     _log.falls.Add(f); _open[r.Id] = f;
                     if (doll != null) _from[r.Id] = Game.BusVisual.InverseTransformPoint(doll.Pelvis.position);
                 }
@@ -265,6 +270,7 @@ namespace TerribleTransit.Game
                 {
                     f.secondsDown = (_log.frames - f.frame) / (float)Rate;
                     f.peakSpeedMps = doll.PeakSpeed; f.escapes = doll.Escapes; f.worstJointExcessDegrees = doll.WorstJointExcess;
+                    f.worstJoint = doll.WorstJoint.ToString(); f.worstJointAtSeconds = doll.WorstJointAt; f.jointCorrections = doll.JointCorrections;
                     var pelvis = Game.BusVisual.InverseTransformPoint(doll.Pelvis.position);
                     if (_from.TryGetValue(r.Id, out var start)) f.travelledM = Mathf.Max(f.travelledM, new Vector2(pelvis.x - start.x, pelvis.z - start.z).magnitude);
                     f.leftCabin |= Crowd.Physics != null && Crowd.Physics.Outside(pelvis);
@@ -347,19 +353,29 @@ namespace TerribleTransit.Game
             for (int i = -6; i <= 80; i++)
             {
                 Post(new Vector3(Far - 7f, 0f, Far + i * 6f));
-                Post(new Vector3(Far + 7f, 0f, Far + i * 6f + 3f));
+                _rightPosts.Add(Post(new Vector3(Far + 7f, 0f, Far + i * 6f + 3f)));
             }
         }
 
-        void Post(Vector3 at) => Block("Post", at + Vector3.up * 1.3f, new Vector3(0.25f, 3.2f, 0.25f), new Color(0.85f, 0.83f, 0.75f), Quaternion.identity);
+        GameObject Post(Vector3 at) => Block("Post", at + Vector3.up * 1.3f, new Vector3(0.25f, 3.2f, 0.25f), new Color(0.85f, 0.83f, 0.75f), Quaternion.identity);
 
-        void Block(string name, Vector3 at, Vector3 size, Color colour, Quaternion turn)
+        readonly List<GameObject> _rightPosts = new List<GameObject>();
+
+        // the corner goes to the right, through the row of posts on that side: the ones it would cross go before it starts
+        void MakeRoomForTheCorner()
+        {
+            float at = Game.BusVisual.position.z;
+            foreach (var post in _rightPosts) if (post.transform.position.z > at - 10f && post.transform.position.z < at + 45f) post.SetActive(false);
+        }
+
+        GameObject Block(string name, Vector3 at, Vector3 size, Color colour, Quaternion turn)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "Demo" + name;
             Destroy(g.GetComponent<Collider>());
             g.transform.SetPositionAndRotation(at, turn); g.transform.localScale = size;
             var r = g.GetComponent<MeshRenderer>(); if (_paint != null) r.sharedMaterial = _paint;
             var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", colour); r.SetPropertyBlock(block);
+            return g;
         }
 
         void Finish(bool completed, string why)
@@ -403,7 +419,7 @@ namespace TerribleTransit.Game
             seats.Standing.Clear();
             foreach (var s in standing) seats.Standing.Add(new Vector3(s.x, floor, s.z));
             var physics = Crowd.Physics;
-            Crowd = new PassengerCrowd(PassengerPrefabs, seats, 0) { Physics = physics, Bodies = Shift.Bodies };
+            Crowd = new PassengerCrowd(PassengerPrefabs, seats, 0) { Physics = physics, Bodies = Shift.Bodies, QueueHoldsPlaces = false };
             ResetRiderMotion();
 
             Shift.Sim.SetLayout(kept, 0, 40);

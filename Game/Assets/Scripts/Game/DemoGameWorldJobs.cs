@@ -90,7 +90,7 @@ namespace TerribleTransit.Game
             }
         }
 
-        bool WorldDoorsShut(JobAct act) => !Replica && act.NeedsDoors && Shift.Door.State != DoorState.Open;
+        bool WorldDoorsShut(JobAct act) => act.NeedsDoors && (Replica ? View.Door : Shift.Door.State) != DoorState.Open;
 
         string WorldJobPrompt(ServicePoint point, JobSpot spot, PlayerId who)
         {
@@ -129,12 +129,16 @@ namespace TerribleTransit.Game
         // every frame of a job done on foot, host and offline
         void WalkJob(float dt, in JobWorld world)
         {
-            if (JobPressed(JobInput.Cancel, 0, 0)) { GiveUpJob(); CloseJobs(); Say("job.world.cancelled"); return; }
+            // pad B is the bag button too: with a case in hand or within reach it means the case (Backspace still gives up)
+            bool padMeansBag = GameKeys.Down(KeyCode.JoystickButton1) && BagHands(Me, out var hands, out _) && Bags.AnyFor(Me.Value, hands);
+            if (!padMeansBag && JobPressed(JobInput.Cancel, 0, 0)) { GiveUpJob(); CloseJobs(); Say("job.world.cancelled"); return; }
             _jbJob.Step(dt, world);
             PlayJobCues();
             if (_jbJob.State == JobState.Active) { SyncWorldJobEffects((WorldJob)_jbJob); return; }
             _jbPanel = JobsPanel.Result;
             ApplyJobOutcome(_jbJob);
+            // the bus drove off: a result panel would take the keys from whoever is driving it
+            if (_jbJob.Interrupted) { CloseJobs(); Say("job.result.failed"); return; }
             DrawJobs(world);
         }
 

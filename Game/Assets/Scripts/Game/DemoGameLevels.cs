@@ -395,7 +395,7 @@ namespace TerribleTransit.Game
 
         // Closing the game is no verdict for the others: they keep the checkpoint and may finish the level, which must still pay them.
         bool _quitting;
-        void OnApplicationQuit() { _quitting = true; AbandonLevel(); SaveFuel(); _platform?.Shutdown(); }
+        void OnApplicationQuit() { _quitting = true; AbandonLevel(); SaveFuel(); Storage?.Flush(); _platform?.Shutdown(); }
 
         void FinishLevel()
         {

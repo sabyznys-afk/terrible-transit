@@ -61,7 +61,7 @@ namespace TerribleTransit.Game
         /// <summary>How many crew the director plans for and whether somebody is alone with everything.</summary>
         public int CrewSize()
         {
-            int n = Roster != null ? Roster.Players().Count : 1;
+            int n = Roster != null ? Roster.PlayerCount : 1;          // asked every physics step
             if (Link != null && Net?.Session != null)
             {
                 int connected = 0;

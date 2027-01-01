@@ -161,6 +161,7 @@ namespace TerribleTransit.Stations.PlayModeTests
 
         [Test] public void Ragdoll_On_A_Decelerating_Platform_Slides_Further_When_Braking_Harder()
         {
+            string around = Surroundings();
             float Slide(float decel, out float maxSpeed)
             {
                 var plat = GameObject.CreatePrimitive(PrimitiveType.Cube); plat.transform.position = new Vector3(0, -0.25f, 0); plat.transform.localScale = new Vector3(6f, 0.5f, 120f);
@@ -170,12 +171,11 @@ namespace TerribleTransit.Stations.PlayModeTests
                 for (int i = 0; i < 400; i++)
                 {
                     v = Mathf.Max(0f, v - decel * Dt); prb.linearVelocity = new Vector3(0, 0, v); Physics.Simulate(Dt); maxSpeed = Mathf.Max(maxSpeed, MaxSpeed(c));
-                    foreach (var b in c.Bones) { Assert.IsTrue(Finite(b.Transform.position)); if (b.Collider.bounds.min.y < -0.08f) Debug.Log($"C02 ragdoll platform diag: decel {decel} step {i} {b.Name} lowest {b.Collider.bounds.min.y:0.000} speed {b.Body.linearVelocity.magnitude:0.0}"); Assert.Greater(b.Collider.bounds.min.y, -0.15f, "no bone through the platform"); }
+                    foreach (var b in c.Bones) { Assert.IsTrue(Finite(b.Transform.position)); if (b.Collider.bounds.min.y < -0.08f) Debug.Log($"C02 ragdoll platform diag: decel {decel} step {i} {b.Name} lowest {b.Collider.bounds.min.y:0.000} speed {b.Body.linearVelocity.magnitude:0.0}"); Assert.Greater(b.Collider.bounds.min.y, -0.15f, $"no bone through the platform: {b.Name}, decel {decel}, step {i}{around}"); }
                 }
                 float slide = (c.Pelvis.Transform.position.z - plat.transform.position.z) - z0;
                 var dead = c.gameObject; _spawned.Remove(dead); Object.DestroyImmediate(dead); Object.DestroyImmediate(plat); return slide;
             }
-            string around = Surroundings();
             float gentle = Slide(2f, out float gs), hard = Slide(12f, out float hs);
             Debug.Log($"C02 ragdoll lurch (MEASURED, platform 10 m/s, mu 0.6 nominal): decel 2 -> pelvis slid {gentle:0.00} m (max bone speed {gs:0.0}); decel 12 -> slid {hard:0.00} m (max bone speed {hs:0.0})");
             Assert.Greater(hard, gentle, "harder braking slides further" + around); Assert.Greater(hard, 0.5f, "hard braking slides the body" + around); Assert.Less(hs, 30f);

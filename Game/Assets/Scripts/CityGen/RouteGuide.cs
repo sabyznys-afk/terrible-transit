@@ -52,7 +52,8 @@ namespace TerribleTransit.CityGen
                 Say(TurnGuide.Next(_route.Turns, progressM, out double metres), metres);
                 return;
             }
-            if (WayBack == null || timeSec >= _againAt && P2.Distance(at, _backFrom) > AgainM)
+            // a search that found no way back is not tried again every frame either
+            if (timeSec >= _againAt && (WayBack == null || P2.Distance(at, _backFrom) > AgainM))
             {
                 var rejoin = _path.At(Math.Max(0, Math.Min(_path.Length, progressM + RejoinAheadM)), out var way);
                 var back = _planner.WayBack(at, heading, _route.Arcs, rejoin, way);
@@ -67,6 +68,7 @@ namespace TerribleTransit.CityGen
 
         void Forget()
         {
+            _againAt = 0;
             if (WayBack == null) return;
             WayBack = null; _back = null; WayBackVersion++;
         }

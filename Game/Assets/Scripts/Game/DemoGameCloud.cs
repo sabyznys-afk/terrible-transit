@@ -25,6 +25,17 @@ namespace TerribleTransit.Game
             if (Storage?.SyncCloud()?.Outcome == SyncOutcome.PulledRemote) ReloadCompany();
         }
 
+        bool _cloudSyncDue;
+
+        // after a save that a worker wrote: the cloud is brought up to date once the file is there
+        void SyncCloudWhenWritten()
+        {
+            if (!_cloudSyncDue || Storage == null || Storage.Writing) return;
+            _cloudSyncDue = false;
+            // a write that failed leaves the file as it was: syncing then could take the cloud's copy over what is in play
+            if (!Storage.BackgroundWriteFailed) SyncCloud();
+        }
+
         /// <summary>The player's choice. False when it could not be carried out: then nothing was lost and the question stands.</summary>
         public bool ResolveCloud(ConflictChoice choice)
         {

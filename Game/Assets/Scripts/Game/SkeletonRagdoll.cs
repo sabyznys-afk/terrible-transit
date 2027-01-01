@@ -74,6 +74,9 @@ namespace TerribleTransit.Game
         public float PeakSpeed { get; private set; }
         public int Escapes { get; private set; }
         public float WorstJointExcess { get; private set; }
+        /// <summary>Which limb that was (its lower bone) and how long after the knock (s).</summary>
+        public HumanBodyBones WorstJoint { get; private set; }
+        public float WorstJointAt { get; private set; }
 
         PassengerFigure _figure; LODGroup _lod;
         Animator _animator; AnimatorCullingMode _cull; Transform _home; float _homeY; readonly List<Part> _parts = new List<Part>();
@@ -109,7 +112,7 @@ namespace TerribleTransit.Game
             _figure = GetComponent<PassengerFigure>(); if (_figure != null) _figure.enabled = false;
             // the root stays behind while the bus drives on: its distance must not choose the level of detail
             _lod = GetComponent<LODGroup>(); if (_lod != null) _lod.ForceLOD(0);
-            PeakSpeed = 0f; Escapes = 0; WorstJointExcess = 0f;
+            PeakSpeed = 0f; Escapes = 0; WorstJointExcess = 0f; WorstJoint = HumanBodyBones.LastBone; WorstJointAt = 0f; JointCorrections = 0;
             var ahead = transform.forward; var down = -transform.up;
             transform.SetParent(world, true);
             _skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); _skinOffscreen = new bool[_skins.Length];
@@ -224,6 +227,12 @@ namespace TerribleTransit.Game
             }
         }
 
+        // A knee or elbow that the solver let go this far past its range is turned back (a pile of people can pinch a limb
+        // and fold it the wrong way). Both are the last body of their limb and turn about their own joint, so nothing else moves.
+        const float BackstopPast = 12f;
+        /// <summary>How often this fall needed <see cref="BackstopPast"/>: the excess is measured before the correction.</summary>
+        public int JointCorrections { get; private set; }
+
         // keeps a loose body believable: inside the cabin, never faster than a fall can be, quiet once it lies
         void FixedUpdate()
         {
@@ -232,8 +241,19 @@ namespace TerribleTransit.Game
             {
                 if (p.Body == null) return;
                 if (p.Kind != RagdollJoint.Knee && p.Kind != RagdollJoint.Elbow) continue;
-                float bend = RagdollLimits.Flexion(p.Parent.Bone.TransformDirection(p.ParentDir), p.Bone.TransformDirection(p.Dir), p.Parent.Bone.TransformDirection(p.Hinge));
-                WorstJointExcess = Mathf.Max(WorstJointExcess, RagdollLimits.Excess(RagdollLimits.Of(p.Kind), bend));
+                var range = RagdollLimits.Of(p.Kind);
+                var q = p.Parent.Body.rotation; var hinge = (q * p.Hinge).normalized;
+                float bend = RagdollLimits.Flexion(q * p.ParentDir, p.Body.rotation * p.Dir, hinge);
+                float seen = RagdollLimits.Flexion(p.Parent.Bone.TransformDirection(p.ParentDir), p.Bone.TransformDirection(p.Dir), p.Parent.Bone.TransformDirection(p.Hinge));
+                float now = RagdollLimits.Excess(range, bend);
+                float past = Mathf.Max(now, RagdollLimits.Excess(range, seen));          // the drawn bones or the bodies, whichever is worse
+                if (past > WorstJointExcess) { WorstJointExcess = past; WorstJoint = p.Id; WorstJointAt = Elapsed; }
+                if (now <= BackstopPast) continue;
+                float turn = Mathf.Clamp(bend, range.Min - BackstopPast, range.Max + BackstopPast) - bend;
+                p.Body.rotation = Quaternion.AngleAxis(turn, hinge) * p.Body.rotation;
+                float rate = Vector3.Dot(p.Body.angularVelocity - p.Parent.Body.angularVelocity, hinge);
+                if (rate * turn < 0f) p.Body.angularVelocity -= hinge * rate;            // stop it going further out
+                JointCorrections++;
             }
             if (Cabin == null) return;
             foreach (var p in _parts)

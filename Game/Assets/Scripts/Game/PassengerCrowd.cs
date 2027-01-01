@@ -46,6 +46,8 @@ namespace TerribleTransit.Game
             internal readonly Queue<Vector3> Path = new Queue<Vector3>();
             public SkeletonRagdoll Tumble { get; internal set; } internal bool SatDown, WasAngry, WaitedForDoor; internal float Gesture, Cool, Brace = 1f, Delay;
             internal readonly RiderBalance Balance = new RiderBalance(); internal bool Holding, Hard; internal float Helped; internal Vector3 Grip;
+            /// <summary>What this rider had hold of when they last fell, what their hands were doing and where they stood (bus-local).</summary>
+            internal RiderSupport FellHolding; internal IdleAction FellDoing; internal Vector3 FellAt;
             /// <summary>What holds this rider up besides their legs, and how far they lean (degrees, x forward, y to the left).</summary>
             public RiderSupport Support { get; internal set; }
             public Vector2 Lean => Balance.Lean;
@@ -69,6 +71,8 @@ namespace TerribleTransit.Game
         readonly Dictionary<int, Rider> _riders = new Dictionary<int, Rider>();
         readonly GameObject[] _models; readonly BusSeats _seats; readonly CrowdPlaces _places;
         public IEnumerable<Rider> Riders => _riders.Values;
+        /// <summary>False for a staged scene: people waiting at the next stop hold no standing place, so the staged riders get theirs.</summary>
+        public bool QueueHoldsPlaces = true;
         public Rider Of(int id) => _riders.TryGetValue(id, out var r) ? r : null;
         /// <summary>Riders on their feet inside the bus, bus-local: what walking crew bump into (seated ones are behind the seat itself).</summary>
         public void InTheWay(List<(float x, float z)> into)
@@ -146,7 +150,7 @@ namespace TerribleTransit.Game
                     r.Figure.Tick(dt); Queue(r, p, world, dt);
                     // the queue for the next stop already holds its places; a queue for a stop that is done (refused, waiting for the ramp) gives them
                     // back, but not while somebody is still on the way through the door: the stop counts as done before they are inside
-                    if (a.Stop == view.NextStop) r.Standing = _places.ReserveStanding(a.Id);
+                    if (QueueHoldsPlaces && a.Stop == view.NextStop) r.Standing = _places.ReserveStanding(a.Id);
                     else if (!view.Boarding) { _places.Release(a.Id); r.Standing = -1; }
                     continue;
                 }

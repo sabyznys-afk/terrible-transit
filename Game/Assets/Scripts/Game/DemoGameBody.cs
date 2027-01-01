@@ -64,12 +64,13 @@ namespace TerribleTransit.Game
             if (!DemoMode) ArmBody(true);
         }
 
-        // a shift taken up again, perhaps after the game was closed: the bus comes back as dented as it was, and the books are kept again
+        // a lost host's shift taken up again: the bus comes back as dented as it was, but it is the host's company's bus
+        // (only a client holds checkpoints), so its dents stay out of this player's books
         void ResumeBody(byte[] body)
         {
+            _bodyFromDepot = false; _bodyBus = null;
             if (body.Length == 0 || !BodyDamage.DecodeWire(body, out _)) return;
-            _bodyFromDepot = true; _bodyHeardYet = false;
-            if (!DemoMode) ArmBody(false);
+            _bodyHeardYet = false;
             Bus.Controller.Bus.Handling = BodyDamage.Handling(null);
         }
 
