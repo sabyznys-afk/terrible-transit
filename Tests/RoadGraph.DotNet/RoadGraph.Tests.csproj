@@ -6,6 +6,8 @@
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- the autopilot drives whole routes: unoptimised, the suite takes about 15 minutes, close to run_all's time limit -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
@@ -14,11 +16,15 @@
     <Compile Include="../../Game/Assets/Scripts/Sim/FreeRoam.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/BusFreeRoam.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/BusRouteFollower.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusHandling.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/HandlingProfiles.cs" />
     <Compile Include="../../Game/Assets/Scripts/Sim/DriveTrain.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/FreeRoamCity.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/CityGround.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/StreetGround.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/RoadScenarioDrive.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Traffic/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/TrafficCity.cs" />
     <Compile Include="*.cs" />
   </ItemGroup>
   <ItemGroup>

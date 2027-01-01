@@ -13,7 +13,7 @@ import gertrude as g
 from gertrude import TAU, X, Y, Z, blend, fan, lerp_table, lock, oval, stroke
 
 # per level of detail: segments of the lofts
-SEG = (dict(torso=16, arm=9, leg=9, hand=(8, 5), head=(18, 10), ear=(7, 4), disc=10, tube=6),
+SEG = (dict(torso=16, arm=10, leg=10, hand=(8, 5), head=(22, 12), ear=(7, 4), disc=10, tube=6),
        dict(torso=10, arm=6, leg=5, hand=(6, 4), head=(11, 7), ear=(5, 3), disc=6, tube=4),
        dict(torso=8, arm=4, leg=4, hand=(5, 3), head=(8, 5), ear=(4, 3), disc=5, tube=3))
 # heights of the torso rings as fractions of the body height, and the rings each level keeps
@@ -47,8 +47,8 @@ class Torso:
         fh, belly, cf, back = (v * u for v in spec["depth"])
         leg = spec["leg"] * u * LEG_FAT
         rows = [(hip * 0.66, min(fh * 0.60, leg * 0.70), min(back * 0.66, leg * 0.74)), (hip * 0.96, min(fh * 0.93, leg * 1.04), min(back * 0.96, leg * 1.06)), (hip, fh, back), (waist, belly, back * 0.92),
-                ((waist + chest) / 2 * 1.01, (belly + cf) / 2, back * 0.96), (chest, cf, back), (shoulder, cf * 0.84, back * 0.92),
-                (shoulder * 0.80, cf * 0.66, back * 0.74), (0.074 * u, 0.068 * u, 0.068 * u)]
+                ((waist + chest) / 2 * 1.01, (belly + cf) / 2, back * 0.96), (chest, cf, back), (shoulder * 1.0, cf * 0.84, back * 0.92),
+                (shoulder * 0.93, cf * 0.66, back * 0.74), (0.074 * u, 0.068 * u, 0.068 * u)]
         stoop = spec["stoop"]
         centre = [(0.45 * h, 0.0), (j["Chest"].z, -stoop * 0.4), (j["Neck"].z, -stoop)]
         self.keep = TORSO_KEEP[lod]
@@ -204,9 +204,9 @@ def arms_and_hands(kit, spec, c, j, lod):
         sx, ex, wx = (abs(j[f"{n}{s}"].x) for n in ("UpperArm", "LowerArm", "Hand"))
         sh, up, low, hand = f"Shoulder{s}", f"UpperArm{s}", f"LowerArm{s}", f"Hand{s}"
         rc = spec.get("cuff", 1.0)
-        path = [(sx - 0.085 * u, r0 * 0.40, {sh: 0.9, up: 0.1}), (sx - 0.045 * u, r0 * 0.76, {sh: 0.7, up: 0.3}), (sx + 0.004, r0 * 0.99, {sh: 0.3, up: 0.7}),
-                (sx + 0.066 * u, r0 * 1.03, up), (ex - 0.048 * u, r0 * 0.85, {up: 0.85, low: 0.15}), (ex, r0 * 0.79, {up: 0.5, low: 0.5}),
-                (ex + 0.048 * u, r0 * 0.92, {up: 0.15, low: 0.85}), (wx - 0.058 * u, r0 * 0.66, low), (wx - 0.055 * u, r0 * 0.92 * rc, low),
+        path = [(sx - 0.085 * u, r0 * 0.40, {sh: 0.9, up: 0.1}), (sx - 0.045 * u, r0 * 0.76, {sh: 0.7, up: 0.3}), (sx + 0.004, r0 * 0.93, {sh: 0.3, up: 0.7}),
+                (sx + 0.066 * u, r0 * 0.98, up), (ex - 0.048 * u, r0 * 0.89, {up: 0.85, low: 0.15}), (ex, r0 * 0.86, {up: 0.5, low: 0.5}),
+                (ex + 0.048 * u, r0 * 0.92, {up: 0.15, low: 0.85}), (wx - 0.058 * u, r0 * 0.74, low), (wx - 0.055 * u, r0 * 0.90 * rc, low),
                 (wx - 0.006, r0 * 0.84 * rc, {low: 0.6, hand: 0.4}), (wx + 0.004, r0 * 0.48, {low: 0.5, hand: 0.5})]
         colours = ["top"] * 7 + ["cuff"] * 3
         if short == "short":
@@ -221,7 +221,7 @@ def arms_and_hands(kit, spec, c, j, lod):
         n = L["arm"]
         outs = [0.0 if x < sx + 0.05 else out_by for x, _, _ in path]
         # "up" in the T-pose is "outwards" when the arm hangs: the first rings sit low, inside the shoulder
-        sunk = [r0 * (0.62 if x < sx - 0.06 * u else 0.52 if x < sx - 0.02 * u else 0.36 if x < sx + 0.02 else 0.14 if x < sx + 0.09 * u else 0.0)
+        sunk = [r0 * (0.66 if x < sx - 0.06 * u else 0.60 if x < sx - 0.02 * u else 0.48 if x < sx + 0.02 else 0.22 if x < sx + 0.09 * u else 0.0)
                 for x, _, _ in path]
         rings = [[Vector((k * x, y + r * math.cos(TAU * i / n), z + o - d + r * math.sin(TAU * i / n))) for i in range(n)]
                  for (x, r, _), o, d in zip(path, outs, sunk)]
@@ -240,8 +240,8 @@ def arms_and_hands(kit, spec, c, j, lod):
 
 # s along the leg (0 hip joint, 1 knee, 2 ankle), radius as a fraction of the thigh, weight key
 LEG_TUCK = {"h7": 1.15, "h2": 0.95, "u": 0.30}     # how much of the hip overhang each upper ring gives up
-LEG = [(-0.12, 0.74, "h7"), (0.14, 1.04, "h2"), (0.55, 0.92, "u"), (0.84, 0.76, "u8"), (1.00, 0.74, "k"), (1.16, 0.73, "l8"),
-       (1.42, 0.79, "l"), (1.80, 0.58, "l"), (1.83, 0.70, "l"), (1.96, 0.66, "a")]
+LEG = [(-0.12, 0.74, "h7"), (0.14, 1.04, "h2"), (0.55, 0.93, "u"), (0.84, 0.82, "u8"), (1.00, 0.81, "k"), (1.16, 0.80, "l8"),
+       (1.42, 0.83, "l"), (1.80, 0.66, "l"), (1.83, 0.71, "l"), (1.96, 0.67, "a")]
 
 
 def legs(kit, spec, c, j, lod):

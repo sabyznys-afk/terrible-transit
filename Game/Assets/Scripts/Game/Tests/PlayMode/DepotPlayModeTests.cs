@@ -17,6 +17,10 @@ namespace TerribleTransit.Game.PlayModeTests
     public class DepotPlayModeTests
     {
         Scene _previous, _isolated;
+        string _language;
+
+        // the tests read English texts: whatever language an earlier or stopped run left in the preferences must not decide them
+        [SetUp] public void UseEnglish() { var s = GameSettings.Load(); _language = s.Language; s.Language = ""; s.Save(); }
 
         static IEnumerator Until(System.Func<bool> done, string what, float seconds = 10f)
         {
@@ -40,10 +44,10 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return null; yield return null;
         }
 
-        /// <summary>The three jobs on the bus, taken as done: what they take to do is tested on its own.</summary>
+        /// <summary>The hall's jobs on the bus, taken as done: what they take to do is tested on its own.</summary>
         internal static void Prepare(DemoGame game)
         {
-            foreach (var job in new[] { DepotTask.Fuel, DepotTask.Supplies, DepotTask.Battery }) Assert.IsTrue(game.Depot.State.Prepare(game.Depot.Me, job), job.ToString());
+            foreach (var job in new[] { DepotTask.Supplies, DepotTask.Battery }) Assert.IsTrue(game.Depot.State.Prepare(game.Depot.Me, job), job.ToString());
         }
 
         static void Choose(DemoGame game, string item)
@@ -118,7 +122,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Choose(game, "solo"); yield return null; yield return null;
 
             var depot = game.Depot;
-            Assert.IsTrue(game.InDepot); Assert.IsFalse(game.Menu.Open, "no menu in the yard"); Assert.AreEqual(1, depot.State.Count); Assert.AreEqual(StartCheck.NotPrepared, depot.State.Check, "alone the ready check is trivial, the empty tank is not");
+            Assert.IsTrue(game.InDepot); Assert.IsFalse(game.Menu.Open, "no menu in the yard"); Assert.AreEqual(1, depot.State.Count); Assert.AreEqual(StartCheck.NotPrepared, depot.State.Check, "alone the ready check is trivial, the jobs on the bus are not");
             Assert.IsFalse(game.BusVisual.gameObject.activeInHierarchy, "the shift world waits behind the depot");
             Assert.IsFalse(game.ShiftHud.Canvas.enabled, "no shift HUD in the yard");
             Assert.AreEqual(3, game.Catalog.Count);
@@ -231,7 +235,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Pick(host, DepotSpotKind.BusBay, 2); host.Depot.Screen.Close();
             yield return Until(() => !host.Depot.State.CanStart && !client.Depot.State.IsReady(cid) && client.Depot.State.Bus == 2, "a new choice must be seen again");
             client.Depot.Link.AskReady(true);
-            Assert.AreEqual(DepotTask.None, host.Depot.State.Prepared, "another bus has its own empty tank");
+            Assert.AreEqual(DepotTask.None, host.Depot.State.Prepared, "another bus has to be prepared afresh");
             Prepare(host);
             yield return Until(() => host.Depot.State.CanStart, "ready again");
 
@@ -279,16 +283,17 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Solo(game);
             var depot = game.Depot;
             Assert.AreEqual(StartCheck.NotPrepared, depot.State.Check);
-            Assert.IsFalse(depot.StartShift(), "an empty tank goes nowhere"); Assert.IsTrue(game.InDepot);
+            Assert.IsFalse(depot.StartShift(), "an unprepared bus goes nowhere"); Assert.IsTrue(game.InDepot);
 
             // walking off drops the job
             depot.StandAt(DepotSpotKind.Fuel); depot.Open(DepotSpotKind.Fuel);
+            Assert.AreEqual(DepotTask.None, depot.Job, "the hall's pump is no job any more: fuel is pumped beside the bus");
+            depot.StandAt(DepotSpotKind.Supplies); depot.Open(DepotSpotKind.Supplies);
             depot.StandAt(DepotSpotKind.Dispatch);
             float away = Time.realtimeSinceStartup + DepotController.JobSeconds + 1f;
             while (Time.realtimeSinceStartup < away) yield return null;
-            Assert.AreEqual(DepotTask.None, depot.State.Prepared, "nobody refuels from across the hall");
+            Assert.AreEqual(DepotTask.None, depot.State.Prepared, "nobody loads supplies from across the hall");
 
-            yield return Work(game, DepotSpotKind.Fuel, depot.State);
             yield return Work(game, DepotSpotKind.Supplies, depot.State);
             Assert.IsFalse(depot.StartShift(), "the battery is still flat");
             yield return Work(game, DepotSpotKind.Charger, depot.State);
@@ -317,13 +322,13 @@ namespace TerribleTransit.Game.PlayModeTests
 
             client.Depot.StandAt(DepotSpotKind.Dispatch);
             yield return Until(() => host.Depot.Link.Others.Count == 1, "the host hears where the client is");
-            client.Depot.Link.AskPrepare(DepotTask.Fuel);
+            client.Depot.Link.AskPrepare(DepotTask.Supplies);
             float wait = Time.realtimeSinceStartup + 1f;
             while (Time.realtimeSinceStartup < wait) yield return null;
             Assert.AreEqual(DepotTask.None, host.Depot.State.Prepared, "asked from across the hall");
 
-            yield return Work(client, DepotSpotKind.Fuel, host.Depot.State);
-            yield return Until(() => (client.Depot.State.Prepared & DepotTask.Fuel) != 0, "the client sees it too");
+            yield return Work(client, DepotSpotKind.Supplies, host.Depot.State);
+            yield return Until(() => (client.Depot.State.Prepared & DepotTask.Supplies) != 0, "the client sees it too");
             client.Net.Leave(); host.Net.Leave();
         }
 
@@ -486,6 +491,8 @@ namespace TerribleTransit.Game.PlayModeTests
             Object.Destroy(tex); rt.Release(); Object.Destroy(rt);
             SceneManager.SetActiveScene(active);
         }
+
+        [TearDown] public void RestoreLanguage() { var s = GameSettings.Load(); s.Language = _language; s.Save(); }
 
         [UnityTearDown] public IEnumerator TearDown()
         {

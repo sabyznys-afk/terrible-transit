@@ -40,6 +40,59 @@ namespace TerribleTransit.Game.EditModeTests
             }
         }
 
+        [Test] public void ABackgroundSave_DoesNotWaitForASlowDisk_AndIsThereAfterFlush()
+        {
+            var store = new CompanySaveStore(_dir);
+            var storage = new CompanyStorage(store, () => "");
+            var company = storage.Load();
+            using var disk = new System.Threading.ManualResetEventSlim(false);
+            store.FaultInjector = step => { if (step == SaveStep.TempWritten) disk.Wait(10000); };
+            company.Record(4, 100);
+            Assert.IsTrue(storage.SaveInBackground(company));          // would hang here for ten seconds if it wrote on this thread
+            Assert.IsTrue(storage.Writing, "the disk has not answered yet");
+            var first = company.Write();
+            company.Record(5, 50);
+            Assert.IsTrue(storage.SaveInBackground(company));          // a second one behind it
+            disk.Set();
+            storage.Flush();
+            Assert.IsFalse(storage.Writing);
+            new CompanySaveStore(_dir).Load(out var now);
+            Assert.AreEqual(company.Write(), now.Get(CompanyStorage.Field), "the later save is the one that stays");
+            Assert.AreNotEqual(first, company.Write());
+        }
+
+        [Test] public void ABackgroundSaveThatFails_SaysSo_AndTheNextOneThatWorksClearsIt()
+        {
+            var store = new CompanySaveStore(_dir);
+            var storage = new CompanyStorage(store, () => "");
+            var company = storage.Load();
+            store.FaultInjector = step => { if (step == SaveStep.TempWritten) throw new IOException("the disk is full"); };
+            company.Record(4, 100);
+            Assert.IsTrue(storage.SaveInBackground(company));
+            storage.Flush();
+            Assert.IsTrue(storage.BackgroundWriteFailed);
+            store.FaultInjector = null;
+            Assert.IsTrue(storage.SaveInBackground(company));
+            storage.Flush();
+            Assert.IsFalse(storage.BackgroundWriteFailed);
+        }
+
+        [Test] public void AnOrdinarySave_WaitsForTheBackgroundOne_SoTheOlderNeverOverwritesIt()
+        {
+            var store = new CompanySaveStore(_dir);
+            var storage = new CompanyStorage(store, () => "");
+            var company = storage.Load();
+            int writes = 0;
+            store.FaultInjector = step => { if (step == SaveStep.TempWritten && System.Threading.Interlocked.Increment(ref writes) == 1) System.Threading.Thread.Sleep(300); };
+            company.Record(4, 100);
+            Assert.IsTrue(storage.SaveInBackground(company));
+            company.Record(5, 50);
+            Assert.IsTrue(storage.Save(company));
+            Assert.IsFalse(storage.Writing);
+            new CompanySaveStore(_dir).Load(out var now);
+            Assert.AreEqual(company.Write(), now.Get(CompanyStorage.Field));
+        }
+
         [Test] public void OldCompany_IsMovedToTheFile_Once()
         {
             var storage = Make(Old);

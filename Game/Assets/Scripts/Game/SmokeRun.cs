@@ -80,10 +80,14 @@ namespace TerribleTransit.Game
         Sim.BusRouteFollower Bus => Game.Bus.Controller.Bus;
         static KeyCode Key(string action) => KeyBindings.Active.Primary(action);
 
+        bool? _storedManual;
+
         IEnumerator Run()
         {
             while (Game.Menu == null || Game.Bus == null) yield return null;
             var menu = Game.Menu;
+            // the run drives by the automatic box whatever this machine has stored: with the manual one a held brake does not reverse
+            _storedManual = Game.Settings.ManualGearbox; Game.Settings.ManualGearbox = false;
             // the run drives by injected keys. A mouse that merely rests over the window would move the menu focus under it.
             var events = EventSystem.current;
             _pointer = events != null ? events.GetComponent<BaseInputModule>() : null;
@@ -109,6 +113,7 @@ namespace TerribleTransit.Game
             _step = "driver seat";
             yield return Tap(KeyCode.Return);
             yield return new WaitForSecondsRealtime(2f);
+            if (Game.InDepot) { yield return ThroughDepot(); if (Done) yield break; }
             if (!Check(!menu.Open && !Game.InDepot && Game.Run != null && Game.Run.Rules.Spec.Number == level, "level " + level + " did not start")) yield break;
             if (!Check(Game.Station == StationId.Driver && Game.Roaming, "not in the driver's seat of a free-driving bus")) yield break;
             yield return Picture("driver_seat");
@@ -120,11 +125,25 @@ namespace TerribleTransit.Game
             if (!Check(Bus.OdometerM - from >= 20f, "the bus did not drive forward")) yield break;
             yield return Picture("driving");
 
+            _step = "brake";
+            var pedal = Key(KeyBindings.Brake);
+            end = Time.time + 20f;
+            while (Bus.SpeedKph < 18f && Time.time < end) { Hold(throttle, true); yield return null; }
+            Hold(throttle, false);
+            float fast = Bus.SpeedKph, began = Time.time;
+            end = Time.time + 15f;
+            // short presses down to half the speed, then held to a stand; let go there, or the bus reverses
+            while (Mathf.Abs(Bus.SpeedKph) > 1f && Time.time < end) { Hold(pedal, Bus.SpeedKph < fast / 2f || (Time.time - began) % 0.5f < 0.2f); yield return null; }
+            ReleaseKeys();
+            if (!Check(fast >= 15f && Mathf.Abs(Bus.SpeedKph) <= 1f, "the brake key did not stop the bus")) yield break;
+            yield return Picture("braked");
+
             _step = "leave the route";
             var brake = Key(KeyBindings.Brake); var left = Key(KeyBindings.SteerLeft); var right = Key(KeyBindings.SteerRight);
             bool offRoad = false, hit = false;
             float heading = Bus.YawDegrees * Mathf.Deg2Rad;
-            foreach (var target in SmokeDriver.Targets(Game.RoamWorld, Bus.Position.X, Bus.Position.Z, heading, 6))
+            var targets = SmokeDriver.Targets(Game.RoamWorld, Bus.Position.X, Bus.Position.Z, heading, 6);
+            foreach (var target in targets.Concat(targets))
             {
                 end = Time.time + 35f;
                 int returns = Bus.Returns;
@@ -135,12 +154,16 @@ namespace TerribleTransit.Game
                     Hold(throttle, Bus.SpeedKph < 22f);
                     if (!offRoad && Bus.OffRoadM > 10f) { offRoad = true; ReleaseKeys(); yield return Picture("off_route"); }
                     hit = offRoad && Bus.EdgeContact;
+                    if (!offRoad && Bus.EdgeContact && Bus.SpeedKph < 0.5f) break;      // caught on a post beside the road
                     yield return null;
                 }
                 if (hit) break;
                 ReleaseKeys();
                 yield return Tap(Key(KeyBindings.BackToRoad));
                 offRoad = false;
+                // a few metres on before turning off again, so the next try passes between other posts
+                float along = Bus.OdometerM; end = Time.time + 8f;
+                while (Bus.OdometerM - along < 5f && Time.time < end) { Hold(throttle, Bus.SpeedKph < 15f); yield return null; }
             }
             ReleaseKeys();
             if (!Check(offRoad, "the bus did not get off the route")) yield break;
@@ -150,6 +173,11 @@ namespace TerribleTransit.Game
             yield return Picture("building");
 
             _step = "reverse";
+            // The blow may leave the bus still rolling. The odometer counts both ways, so the bus has to stand before the reverse is
+            // measured, or what it rolled on counts as distance backed out.
+            end = Time.time + 10f;
+            while (Bus.SpeedKph >= 0.5f && Time.time < end) yield return null;
+            if (!Check(Bus.SpeedKph < 0.5f, "the bus did not come to a stand after hitting the building")) yield break;
             from = Bus.OdometerM; end = Time.time + 20f;
             var spot = Bus.Position;
             while (Bus.OdometerM - from < 3f && Time.time < end) { Hold(brake, true); yield return null; }
@@ -170,6 +198,26 @@ namespace TerribleTransit.Game
             if (!Check(menu.Open && menu.Paused, "Esc did not open the menu")) yield break;
             yield return Picture("pause_menu");
             Finish(null);
+        }
+
+        // A played game starts in the depot: the two jobs the dispatcher insists on, the start, then into the seat and the door shut.
+        // The jobs and the seat are taken by call, not walked to.
+        IEnumerator ThroughDepot()
+        {
+            _step = "depot";
+            yield return Picture("depot");
+            foreach (var job in new[] { DepotTask.Supplies, DepotTask.Battery })
+                if (!Check(Game.Depot.State.Prepare(Game.Depot.Me, job), "the job " + job + " could not be done")) yield break;
+            if (!Check(Game.Depot.StartShift(), "the dispatcher did not let the bus go")) yield break;
+            yield return new WaitForSecondsRealtime(2f);
+            yield return Picture("boarding");
+            Game.TakeStationFor(Game.Me, StationId.Driver);
+            yield return Tap(Key(KeyBindings.Doors));
+            float end = Time.time + 15f;
+            while (Game.CrewBoarding && Time.time < end) yield return null;
+            if (!Check(!Game.CrewBoarding, "the door did not shut behind the crew")) yield break;
+            yield return new WaitForSecondsRealtime(0.5f);
+            _step = "driver seat";
         }
 
         static void Hold(KeyCode key, bool down) { if (down) GameKeys.Hold(key); else GameKeys.Release(key); }
@@ -231,6 +279,7 @@ namespace TerribleTransit.Game
             Done = true; _failure = failure;
             if (_pointer != null) _pointer.enabled = true;
             GameKeys.Reset();
+            if (_storedManual.HasValue) Game.Settings.ManualGearbox = _storedManual.Value;
             Succeeded = _failure == null && _errors.Count == 0;
             Report = "{\"ok\":" + (Succeeded ? "true" : "false") + ",\"failure\":" + (_failure == null ? "null" : Quoted(_failure))
                 + ",\"language\":" + Quoted(Game.Settings.EffectiveLanguage) + ",\"level\":" + Game.ActiveLevel

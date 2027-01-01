@@ -45,6 +45,9 @@ VIEWS = {
     "cutaway": ((9.0, 10.0, 6.0), (0.0, 0.6, -0.6), 48, CUTAWAY, (1600, 900)),
     "interior_look_back": ((0.05, 1.9, 5.15), (0.0, 1.25, -2.0), 72, (), (1600, 900)),
     "interior_look_forward": ((0.05, 1.9, -6.0), (0.0, 1.35, 1.0), 72, (), (1600, 900)),
+    # the game's own first-person camera of the seated driver: eye height from the layout, pitched 8 degrees down, 75 degrees high
+    "game_fp": ((-0.68, 1.60, 5.91), (-0.68, 1.322, 7.89), 75, (), (1600, 900)),
+    "game_fp_left": ((-0.68, 1.60, 5.91), (-2.45, 1.322, 6.81), 75, (), (1600, 900)),
     "cockpit": ((-0.22, 2.05, 5.05), (-0.62, 0.98, 6.75), 62, (), (1600, 900)),
     "driver_eye": ((-0.68, 1.62, 5.93), (-0.45, 0.95, 7.2), 75, (), (1600, 900)),
     # the demo's chase camera (BusComparisonPlayModeTests); which parts the demo hides is read off reference/demo.png

@@ -251,7 +251,7 @@ MonoBehaviour:
     - {fileID: 4900000, guid: 7e59775729354d2fae057bbc1d34a841, type: 3}
   RoadMaterial: {fileID: 2100000, guid: b96ce024d8e0e8f4ca1927558332847e, type: 2}
   GroundMaterial: {fileID: 2100000, guid: e9c1162bd006bb64c9ef9d6a4d513083, type: 2}
-  BusPrefab: {fileID: 9060334334170619614, guid: 9ba26f78ce70de64b82811a6838463d0, type: 3}
+  BusPrefab: {fileID: 2308537355971791749, guid: c62fd0209b4ed974db4dccbb6d0bc0d5, type: 3}
   CrewPrefabs:
   - {fileID: 3602868332772651357, guid: 39e97f45bf991784b87b78aca781c060, type: 3}
   - {fileID: 493461241405752009, guid: 53cec8ea431856040bdc7d4ed5ac4edd, type: 3}

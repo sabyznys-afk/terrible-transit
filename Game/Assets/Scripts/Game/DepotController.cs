@@ -5,6 +5,7 @@ using TerribleTransit.Contracts;
 using TerribleTransit.Levels;
 using TerribleTransit.Localization;
 using TerribleTransit.Net;
+using TerribleTransit.Sim;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -52,6 +53,7 @@ namespace TerribleTransit.Game
         readonly Dictionary<ulong, Figure> _figures = new Dictionary<ulong, Figure>();
         readonly List<ulong> _gone = new List<ulong>();
         int _shownVersion = -1; float _modalRefresh, _infoTimer; DepotSpotKind? _open;
+        bool _repairing;      // the bus bay's second page: body repairs
 
         sealed class Figure { public Transform Root; public PassengerFigure Body; public TextMesh Tag; public Vector3 Target; public float Yaw; public bool Moving; }
 
@@ -92,6 +94,7 @@ namespace TerribleTransit.Game
         {
             if (Active) Exit();
             Me = me;
+            Game.LeaveConditionRun(); Game.LeaveBodyRun(); Game.LeaveFuelRun();       // the tank is written down; the next shift says for itself whether it buys fuel
             State = new DepotState(DepotCatalog.Buses, Game.Lines) { NeedsPreparation = true };
             _job = DepotTask.None;
             BuildScene();
@@ -138,6 +141,7 @@ namespace TerribleTransit.Game
             if (!Active) return false;
             if (!State.CanStart) { Screen.Say(T(WhyKey(State.Check))); return false; }
             if (Game.Net.Session != null) return Game.Net.StartShift();
+            if (!Game.PrepareRoute(State.Bus, State.Route)) { Screen.Say(Game.RouteRefused); return false; }
             Game.ApplySelection(State.Bus, State.Route);
             Exit();
             Game.Restart();
@@ -184,10 +188,10 @@ namespace TerribleTransit.Game
             if (_routeText == null) return;
             var route = State.SelectedRoute; var bus = State.SelectedBus;
             _routeText.text = HostLevel > 0 ? T("depot.board.route") + "\n" + string.Format(T("level.info.title"), HostLevel)
-                : T("depot.board.route") + "\n" + T(route.NameKey) + "\n" + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM));
+                : T("depot.board.route") + "\n" + T(route.NameKey) + "\n" + string.Format(T(route.InfoKey), route.Stops, Mathf.RoundToInt(route.LengthM));
             _busText.text = T(bus.NameKey) + (bus.Placeholder ? "\n" + T("depot.placeholder") : "");
             _crewText.text = T("depot.board.crew") + "\n" + T("depot.board.crew2");
-            _fuelText.text = T("depot.job.fuel") + "\n" + T((State.Prepared & DepotTask.Fuel) != 0 ? "depot.job.ready" : "depot.job.open");
+            _fuelText.text = T("depot.fuel.hall_sign");     // no job here: fuel is pumped by hand beside the bus (DR-0033)
             _suppliesText.text = T("depot.job.supplies") + "\n" + T((State.Prepared & DepotTask.Supplies) != 0 ? "depot.job.ready" : "depot.job.open");
             _chargerText.text = T("depot.job.battery") + "\n" + T((State.Prepared & DepotTask.Battery) != 0 ? "depot.job.ready" : "depot.job.open");
             _dispatchText.text = T("depot.board.dispatch") + "\n" + string.Format(T("depot.crew.ready"), State.ReadyCount, State.Count);
@@ -269,7 +273,7 @@ namespace TerribleTransit.Game
                 T("depot.title"),
                 T("depot.info.bus") + ": " + T(bus.NameKey) + (bus.Placeholder ? " (" + T("depot.placeholder.short") + ")" : ""),
                 HostLevel > 0 ? string.Format(T("level.info.title"), HostLevel)
-                    : T("depot.info.route") + ": " + T(route.NameKey) + " · " + string.Format(T("depot.route.info"), route.Stops, Mathf.RoundToInt(route.LengthM)),
+                    : T("depot.info.route") + ": " + T(route.NameKey) + " · " + string.Format(T(route.InfoKey), route.Stops, Mathf.RoundToInt(route.LengthM)),
             };
             // a contract chosen alone is not driven in a session, so a session's depot does not announce it
             if (HostLevel == 0 && Game.ContractsOpen && Game.SelectedContract != null) lines.Add(T("contract.depot"));
@@ -282,7 +286,7 @@ namespace TerribleTransit.Game
         }
 
         public static DepotTask TaskOf(DepotSpotKind kind) =>
-            kind == DepotSpotKind.Fuel ? DepotTask.Fuel : kind == DepotSpotKind.Supplies ? DepotTask.Supplies : kind == DepotSpotKind.Charger ? DepotTask.Battery : DepotTask.None;
+            kind == DepotSpotKind.Supplies ? DepotTask.Supplies : kind == DepotSpotKind.Charger ? DepotTask.Battery : DepotTask.None;
 
         static DepotSpotKind SpotOfTask(DepotTask job) => job == DepotTask.Fuel ? DepotSpotKind.Fuel : job == DepotTask.Supplies ? DepotSpotKind.Supplies : DepotSpotKind.Charger;
 
@@ -318,7 +322,7 @@ namespace TerribleTransit.Game
         string Checklist()
         {
             var parts = new List<string>();
-            foreach (var job in new[] { DepotTask.Fuel, DepotTask.Supplies, DepotTask.Battery })
+            foreach (var job in new[] { DepotTask.Supplies, DepotTask.Battery })
                 parts.Add(T(JobKey(job)) + ": " + T((State.Prepared & job) != 0 ? "depot.job.ready" : "depot.job.open"));
             return string.Join("\n", parts);
         }
@@ -330,7 +334,7 @@ namespace TerribleTransit.Game
                 case DepotSpotKind.RouteBoard: return "depot.prompt.route";
                 case DepotSpotKind.BusBay: return "depot.prompt.bus";
                 case DepotSpotKind.CrewBoard: return "depot.prompt.crew";
-                case DepotSpotKind.Fuel: return "depot.prompt.fuel";
+                case DepotSpotKind.Fuel: return "depot.prompt.fuel_info";
                 case DepotSpotKind.Supplies: return "depot.prompt.supplies";
                 case DepotSpotKind.Charger: return "depot.prompt.charger";
                 default: return "depot.prompt.dispatch";
@@ -343,6 +347,13 @@ namespace TerribleTransit.Game
         {
             if (!Active) return;
             if (kind == DepotSpotKind.RouteBoard && HostLevel > 0) { Game.Menu.OpenLevelsOverDepot(); return; }      // levels set the road
+            if (kind == DepotSpotKind.Fuel)
+            {
+                var chosen = State.SelectedBus;
+                int percent = Mathf.FloorToInt(Game.Tanks.Get(chosen.Id, TerribleTransit.Stations.FuelTable.StartPercent));
+                Screen.Say(State.IsHost(Me) ? string.Format(T("depot.fuel.info"), percent) : T("depot.fuel.info_guest"), 8f);
+                return;
+            }
             var job = TaskOf(kind);
             if (job != DepotTask.None)
             {
@@ -355,7 +366,7 @@ namespace TerribleTransit.Game
                 if (Game.Net.Session == null) { Screen.Say(T("depot.crew.solo"), 5f); return; }
                 Game.Menu.OpenOverDepot(); return;
             }
-            _open = kind; _modalRefresh = 0.25f; Refresh(true);
+            _open = kind; _repairing = false; _modalRefresh = 0.25f; Refresh(true);
         }
 
         void Refresh(bool fresh = false)
@@ -375,7 +386,7 @@ namespace TerribleTransit.Game
                         items.Add(new DepotScreen.Item
                         {
                             Label = T(r.NameKey) + (State.Route == i ? "   " + T("depot.chosen") : ""),
-                            Detail = T(r.NoteKey) + "\n\n" + string.Format(T("depot.route.info"), r.Stops, Mathf.RoundToInt(r.LengthM)) + (host ? "" : "\n\n" + T("depot.host_only")),
+                            Detail = T(r.NoteKey) + "\n\n" + string.Format(T(r.InfoKey), r.Stops, Mathf.RoundToInt(r.LengthM)) + (host ? "" : "\n\n" + T("depot.host_only")),
                             Chosen = State.Route == i, Do = () => Choose(() => { if (!State.SelectRoute(Me, at)) return false; Game.ClearContract(); return true; })
                         });
                     }
@@ -383,6 +394,7 @@ namespace TerribleTransit.Game
                     if (items.Count == 0) items.Add(new DepotScreen.Item { Label = T("depot.close"), Detail = "", Do = () => true });
                     break;
                 case DepotSpotKind.BusBay:
+                    if (_repairing && host) { heading = T("depot.repair.head"); RepairItems(items); break; }
                     heading = T("depot.head.bus");
                     for (int i = 0; i < State.Buses.Count; i++)
                     {
@@ -402,6 +414,13 @@ namespace TerribleTransit.Game
                             }
                         });
                     }
+                    var bent = host ? Game.BodyOf(State.Bus) : null;
+                    if (bent != null && bent.Any)
+                        items.Add(new DepotScreen.Item
+                        {
+                            Label = string.Format(T("depot.repair.open"), bent.Price), Detail = T(State.Buses[State.Bus].NameKey) + "\n\n" + Game.WalletLine(),
+                            Do = () => { ShowRepairs(true); return false; }
+                        });
                     break;
                 default:
                     heading = T("depot.head.dispatch");
@@ -415,6 +434,42 @@ namespace TerribleTransit.Game
                     break;
             }
             Screen.Open(heading, footer, items);
+        }
+
+        // the workshop: the dearest parts one by one, everything at once, and the way back
+        void RepairItems(List<DepotScreen.Item> items)
+        {
+            const int MostParts = 6;
+            int bus = State.Bus;
+            var body = Game.BodyOf(bus);
+            var parts = new List<BusZone>();
+            for (int i = 0; i < BusBodyDamage.ZoneCount; i++) if (body.Level((BusZone)i) > 0) parts.Add((BusZone)i);
+            parts.Sort((a, b) => BusBodyDamage.PriceOf(b, body.Points(b)).CompareTo(BusBodyDamage.PriceOf(a, body.Points(a))));
+            string about = T(State.Buses[bus].NameKey) + "\n\n" + Game.WalletLine();
+            for (int i = 0; i < parts.Count && i < MostParts; i++)
+            {
+                var zone = parts[i];
+                string name = Capital(T(DemoGame.ZoneKey(zone)));
+                items.Add(new DepotScreen.Item
+                {
+                    Label = string.Format(T("depot.repair.item"), name, T("crash.level." + body.Level(zone)), BusBodyDamage.PriceOf(zone, body.Points(zone))),
+                    Detail = about, Do = () => Mend(bus, zone, name)
+                });
+            }
+            if (parts.Count > 0) items.Add(new DepotScreen.Item { Label = string.Format(T("depot.repair.all"), body.Price), Detail = about, Do = () => Mend(bus, null, T("depot.repair.head")) });
+            items.Add(new DepotScreen.Item { Label = T("depot.repair.back"), Detail = about, Do = () => { ShowRepairs(false); return false; } });
+        }
+
+        static string Capital(string words) => words.Length == 0 ? words : char.ToUpper(words[0]) + words.Substring(1);
+
+        // opened afresh, so that the focus starts at the top
+        void ShowRepairs(bool repairs) { _repairing = repairs; Screen.Close(); Refresh(); }
+
+        bool Mend(int bus, BusZone? zone, string name)
+        {
+            if (Game.RepairBody(bus, zone)) Screen.Say(string.Format(T("crash.fixed"), name));
+            else { Screen.Say(T("crash.no_money")); Game.Audio?.PlayAction("sfx.ui.menu.denied"); }
+            return false;       // the list stays open
         }
 
         bool Choose(Func<bool> select)
@@ -472,6 +527,7 @@ namespace TerribleTransit.Game
             if (model == null) model = prefabs[(int)(id % (ulong)prefabs.Length)];
             var body = RouteScenery.Spawn(model, root.position, root.rotation, root).GetComponent<PassengerFigure>();
             body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity; body.Dress((int)(id % 4)); body.gameObject.AddComponent<FigureRig>();
+            body.Live(TerribleTransit.Passengers.PassengerManner.For((int)(id & 0x7fffffff), null), (int)(id & 0x7fffffff), ofTheCrew: true);      // not in step with each other
             var tag = new GameObject("Name").AddComponent<TextMesh>(); tag.transform.SetParent(root, false); tag.transform.localPosition = new Vector3(0f, 2.1f, 0f);
             tag.anchor = TextAnchor.MiddleCenter; tag.alignment = TextAlignment.Center; tag.fontSize = 48; tag.characterSize = 0.05f; tag.fontStyle = FontStyle.Bold;
             uint c = ShiftHud.RoleColours[(int)(id % (ulong)ShiftHud.RoleColours.Length)];

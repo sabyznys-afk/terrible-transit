@@ -20,7 +20,8 @@
     "TerribleTransit.Passengers",
     "TerribleTransit.Routes",
     "TerribleTransit.Economy",
-    "TerribleTransit.Meta"
+    "TerribleTransit.Meta",
+    "TerribleTransit.CityGen"
   ],
   "includePlatforms": [
     "Editor"

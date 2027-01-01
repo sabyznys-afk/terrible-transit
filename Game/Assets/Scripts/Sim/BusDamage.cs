@@ -49,6 +49,8 @@ namespace TerribleTransit.Sim
         public float Wear(BusSystem s) => _wear[(int)s];
         public bool IsFailed(BusSystem s) => _failed[(int)s];
         public int PullSide => _pullSide;
+        /// <summary>The side a damaged tyre pulls to: below 0 left, otherwise right.</summary>
+        public void PullTo(int side) => _pullSide = side < 0 ? -1 : 1;
         public bool AnyFailed { get { for (int i = 0; i < SystemCount; i++) if (_failed[i]) return true; return false; } }
 
         public BusDamageModifiers Modifiers => new BusDamageModifiers
@@ -109,6 +111,15 @@ namespace TerribleTransit.Sim
             bool was = _failed[i]; _wear[i] = 0f; _failed[i] = false;
             if (was) Repaired?.Invoke(s);
             return true;
+        }
+
+        /// <summary>Takes wear off a system that still works (a top-up, an adjustment); one brought to zero is repaired outright.</summary>
+        public void Mend(BusSystem s, float amount)
+        {
+            if (!(amount > 0f)) return;
+            int i = (int)s;
+            if (amount >= _wear[i]) { Repair(s, 0f); return; }
+            if (!_failed[i]) _wear[i] -= amount;
         }
 
         public int RepairAll(float busSpeedMps)

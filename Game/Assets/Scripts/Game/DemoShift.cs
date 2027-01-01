@@ -75,11 +75,17 @@ namespace TerribleTransit.Game
         public MechanicLogic Mechanic { get; } = new MechanicLogic();
         /// <summary>B06: what is broken on the bus. Its sources live in <see cref="Breakdowns"/>; the Mechanic repairs it.</summary>
         public BusDamage Damage { get; } = new BusDamage();
+        /// <summary>Pieces of litter lying in the cabin (DR-0035): each one wears riders' mood down a little.</summary>
+        public int Litter;
+        public const float LitterMoodPerSec = 0.0006f;       // PROVISIONAL: six pieces come close to a dark cabin
         /// <summary>Unmanned: Clunky Auto repairs one failure after this many seconds standing still (added up). PROVISIONAL.</summary>
         public const float AutoDamageRepairSec = StationDefaults.AutoDamageRepairSec;
         /// <summary>Mood lost per second by everyone aboard while the lights are out. PROVISIONAL.</summary>
         public const float DarkMoodPerSec = 0.004f;
         float _damageTimer; readonly bool _archetypeCards;
+        /// <summary>Unmanned: do failed systems mend themselves while the bus stands? On for automated runs and the simulator; off
+        /// in a played game, where damage stays until somebody repairs it.</summary>
+        public bool AutoRepairsDamage = true;
         public EntertainerLogic Entertainer { get; } = new EntertainerLogic();
         public bool MechanicManned, EntertainerManned;
         /// <summary>Levels: an overheated engine counts as broken down, so Clunky Auto has to cool it like any other fault.</summary>
@@ -324,7 +330,7 @@ namespace TerribleTransit.Game
             if (Damage.AnyFailed && Math.Abs(speedMps) <= BusDamage.RepairMaxSpeedMps) return Mechanic.RepairSystem(Damage, FirstFailed(), speedMps);
             if (Mechanic.Heat > CoolAbove) return Mechanic.Cool(CoolAmount);
             if (Mechanic.TyreHealth < ServiceBelow) return Mechanic.ReplaceTyre(speedMps);
-            if (Mechanic.Fuel < ServiceBelow) return Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+            if (Mechanic.Fuel < ServiceBelow && !Mechanic.MeteredFuel) return Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);      // bought fuel goes in at a pump
             if (Damage.AnyFailed) return Result.Fail(ErrorCode.Denied, "bus moving");
             return Result.Fail(ErrorCode.InvalidState, "nothing to fix");
         }
@@ -368,16 +374,16 @@ namespace TerribleTransit.Game
         void TickMechanic(float dt, float speedMps)
         {
             Mechanic.Update(dt, speedMps, Throttle01, MechanicManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency);
-            if (MechanicManned || !Damage.AnyFailed) _damageTimer = 0f;
+            if (MechanicManned || !AutoRepairsDamage || !Damage.AnyFailed) _damageTimer = 0f;
             else if (speedMps <= BusDamage.RepairMaxSpeedMps && (_damageTimer += dt) >= StationTuning.Active.AutoDamageRepairSec) { _damageTimer = 0f; Damage.Repair(FirstFailed(), speedMps); }
-            bool broken = Mechanic.FuseBlown || Mechanic.OutOfFuel || Mechanic.TyreFlat || (AutoCools && Mechanic.Overheating);
+            bool broken = Mechanic.FuseBlown || (Mechanic.OutOfFuel && !Mechanic.MeteredFuel) || Mechanic.TyreFlat || (AutoCools && Mechanic.Overheating);
             if (MechanicManned || !broken) { _repairTimer = 0f; return; }
             _repairTimer += dt;
             if (_repairTimer < StationTuning.Active.AutoRepairSec) return;      // nobody on board to fix it: Clunky Auto gets there eventually
             _repairTimer = 0f;
             if (Mechanic.FuseBlown) Mechanic.ReplaceFuse();
             if (Mechanic.TyreFlat) Mechanic.ReplaceTyre(speedMps);
-            if (Mechanic.OutOfFuel) Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
+            if (Mechanic.OutOfFuel && !Mechanic.MeteredFuel) Mechanic.Refuel(MechanicLogic.FuelTank, speedMps);
             if (AutoCools && Mechanic.Overheating) Mechanic.Cool(CoolAmount);
         }
 
@@ -471,7 +477,7 @@ namespace TerribleTransit.Game
         /// <summary>The stop to head for from here: the nearest one still open, the last stop (it ends the shift) only when nothing else is. -1 when none is.</summary>
         public int TargetStop(Float3 from)
         {
-            if (StopSpots == null) return NextStop;
+            if (StopSpots == null || InOrder) return NextStop;
             int best = -1; float near = float.MaxValue;
             // at night riders without a stop of their own would pile up, so the terminus counts like any stop while somebody rides
             int choice = Night != null && Aboard > 0 ? _stops.Length : _stops.Length - 1;
@@ -509,7 +515,7 @@ namespace TerribleTransit.Game
             int docked = -1;
             if (speedMps < DockSpeedMps)
             {
-                if (places) docked = StopAt(bus.Position);
+                if (places) docked = InOrder ? StopInOrderAt(bus.Position, busDistanceM) : StopAt(bus.Position);
                 else for (int i = 0; i < _stops.Length; i++) if (Math.Abs(busDistanceM - _stops[i]) <= DockDistanceM) { docked = i; break; }
             }
             if (DockedStop >= 0 && docked != DockedStop)
@@ -534,6 +540,7 @@ namespace TerribleTransit.Game
                 }
             }
             _autoWasAt = AutoAtM;
+            if (places && InOrder) SkipPassed(busDistanceM);
 
             float doorEfficiency = doorManned ? StationRules.ManualEfficiency : StationRules.ClunkyAutoEfficiency;
             bool doorway = DoorwayOccupied != null && DoorwayOccupied();
@@ -576,6 +583,7 @@ namespace TerribleTransit.Game
             _world["bus.door_jammed"] = Door.State == DoorState.Jammed || Door.Stuck ? 1f : 0f;
             Sim.Step(dt, _world, bus);
             if (Damage.IsFailed(BusSystem.Lights)) { var dark = Sim.Agents; for (int i = 0; i < dark.Count; i++) Sim.AdjustMood(dark[i].Id, -DarkMoodPerSec * dt); }
+            if (Litter > 0) { var dirty = Sim.Agents; for (int i = 0; i < dirty.Count; i++) Sim.AdjustMood(dirty[i].Id, -LitterMoodPerSec * Litter * dt); }
             TickRoofAndSupervisor(dt, _world["bus.lurch"]);
         }
 

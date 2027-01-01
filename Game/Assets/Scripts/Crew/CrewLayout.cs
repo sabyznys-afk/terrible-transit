@@ -15,8 +15,17 @@ namespace TerribleTransit.Crew
         public sealed class Work { public float x, z; }
         /// <summary>Optional stairs in every door zone: from the ground at the outer wall face, <see cref="run"/> metres inward up to the floor in <see cref="risers"/> risers. Null = flat (city bus, minibus, party bus).</summary>
         public sealed class StepWell { public float run; public int risers; }
+        /// <summary>An upright grab pole from y0 to y1 (bus-local), radius r.</summary>
+        public sealed class Pole { public float x, z, y0, y1, r; }
+        /// <summary>A grab rail along the bus at height y from z0 to z1, radius r.</summary>
+        public sealed class Rail { public float x, y, z0, z1, r; }
 
         public float halfWidth, halfLength, floorY, roofY, crewRadius, crewHeight, crewEye, zoneRadius, seatWidth, seatLength;
+        /// <summary>Inner ceiling height, door opening height (above the floor) and top of a seat back (above the floor); 0 = the JSON gives none.</summary>
+        public float ceilingY, doorHeight, seatHeight;
+        /// <summary>Things to hold. Empty when the JSON has none.</summary>
+        public Pole[] poles = new Pole[0];
+        public Rail[] rails = new Rail[0];
         public Door[] doors;
         public Hatch hatch;
         public Walk roofWalk;

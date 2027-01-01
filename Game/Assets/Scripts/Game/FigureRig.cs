@@ -24,9 +24,15 @@ namespace TerribleTransit.Game
         public bool HeadHidden;
         /// <summary>World positions the hands hold, or null to leave the arms to the animation.</summary>
         public Vector3? LeftGrip, RightGrip;
+        /// <summary>Metres each ankle is raised above where the clip has it; 0 leaves the legs alone. The driver's own body is sunk
+        /// below the eyes (<see cref="SeatedEyesDrop"/>), which put its feet through the floor.</summary>
+        public float FootLift;
 
         Transform _head, _leftUpper, _leftLower, _leftHand, _rightUpper, _rightLower, _rightHand;
-        bool _found, _kept;
+        bool _found, _kept, _lifted;
+        // thigh, shin and foot of the left leg, then of the right, as the clip wrote them and as the lift left them
+        readonly Transform[] _legs = new Transform[6];
+        readonly Quaternion[] _legWas = new Quaternion[6], _legSet = new Quaternion[6];
         Animator _animator;
         AnimatorCullingMode _culling;         // what the animator did before the arms were held
         Vector3 _leftRest, _rightRest;        // where the hands hang on their forearms before any stretch
@@ -48,6 +54,9 @@ namespace TerribleTransit.Game
             _leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand); _rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
             if (_leftHand != null) _leftRest = _leftHand.localPosition;
             if (_rightHand != null) _rightRest = _rightHand.localPosition;
+            var bones = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot,
+                                HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot };
+            for (int i = 0; i < bones.Length; i++) _legs[i] = animator.GetBoneTransform(bones[i]);
         }
 
         public void Apply()
@@ -61,6 +70,33 @@ namespace TerribleTransit.Game
             if (_rightHand != null) _rightHand.localPosition = _rightRest;
             if (LeftGrip.HasValue) Reach(_leftUpper, _leftLower, _leftHand, LeftGrip.Value);
             if (RightGrip.HasValue) Reach(_rightUpper, _rightLower, _rightHand, RightGrip.Value);
+            LiftFeet();
+        }
+
+        void LiftFeet()
+        {
+            // back to the clip's legs first: a bone the animator skipped this frame still carries the last lift
+            if (_lifted)
+                for (int i = 0; i < _legs.Length; i++)
+                    if (_legs[i] != null && _legs[i].localRotation == _legSet[i]) _legs[i].localRotation = _legWas[i];
+            _lifted = false;
+            if (FootLift <= 0f) return;
+            foreach (var bone in _legs) if (bone == null) return;
+            for (int i = 0; i < _legs.Length; i++) _legWas[i] = _legs[i].localRotation;
+            var up = transform.parent != null ? transform.parent.up : Vector3.up;
+            Raise(_legs[0], _legs[1], _legs[2], up * FootLift);
+            Raise(_legs[3], _legs[4], _legs[5], up * FootLift);
+            for (int i = 0; i < _legs.Length; i++) _legSet[i] = _legs[i].localRotation;
+            _lifted = true;
+        }
+
+        // the knee stays on the side the clip has it, and the sole keeps its angle
+        void Raise(Transform thigh, Transform shin, Transform foot, Vector3 by)
+        {
+            var sole = foot.rotation;
+            var knee = shin.position - thigh.position;
+            Solve(thigh, shin, foot, foot.position + by, knee, Vector3.Cross(foot.position - thigh.position, transform.forward).normalized, 0.05f);
+            foot.rotation = sole;
         }
 
         void LateUpdate() => Apply();
@@ -163,29 +199,40 @@ namespace TerribleTransit.Game
             }
         }
 
-        /// <summary>Two-bone reach: bend the elbow to the right distance, then swing the whole arm onto the target.</summary>
+        /// <summary>The arm: the palm on the grip, the elbow hanging down.</summary>
         static void Reach(Transform upper, Transform lower, Transform hand, Vector3 grip)
         {
             if (upper == null || lower == null || hand == null) return;
-            Vector3 a = upper.position, b = lower.position, c = hand.position;
-            var target = grip - (grip - a).normalized * Palm;
-            float ab = Vector3.Distance(a, b), bc = Vector3.Distance(b, c);
-            if (ab < 1e-4f || bc < 1e-4f) return;
-            float at = Mathf.Clamp(Vector3.Distance(a, target), Mathf.Abs(ab - bc) + 1e-3f, ab + bc - 1e-3f);
-            float want = Mathf.Acos(Mathf.Clamp((ab * ab + bc * bc - at * at) / (2f * ab * bc), -1f, 1f)) * Mathf.Rad2Deg;
-            var axis = Vector3.Cross(a - b, c - b);
-            if (axis.sqrMagnitude < 1e-8f) axis = upper.right;
-            lower.rotation = Quaternion.AngleAxis(want - Vector3.Angle(a - b, c - b), axis.normalized) * lower.rotation;
-            upper.rotation = Quaternion.FromToRotation(hand.position - a, target - a) * upper.rotation;
-            // swing the elbow round the shoulder-hand line until it hangs down
-            var line = (target - a).normalized;
-            var elbow = Vector3.ProjectOnPlane(lower.position - a, line);
-            var down = Vector3.ProjectOnPlane(-Vector3.up, line);
-            if (elbow.sqrMagnitude > 1e-6f && down.sqrMagnitude > 1e-6f)
-                upper.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(elbow, down, line), line) * upper.rotation;
+            var target = grip - (grip - upper.position).normalized * Palm;
+            if (!Solve(upper, lower, hand, target, -Vector3.up, upper.right)) return;
             // toy arms are short: a little short of the rim, the forearm stretches the rest of the way (the animator restores it next frame)
             var rest = target - hand.position;
             if (rest.magnitude < MaxStretch) hand.position = target;
+        }
+
+        /// <summary>
+        /// Two-bone reach, for an arm or a leg: bend the middle joint to the right distance, swing the whole limb onto the target,
+        /// then turn it about the line from root to end until the middle joint points along <paramref name="pole"/> (world).
+        /// <paramref name="flatAxis"/> is the axis to bend about when the limb is straight and has no plane of its own: bent by less
+        /// than <paramref name="minSine"/> (the sine of the angle at the middle joint) it counts as straight.
+        /// </summary>
+        public static bool Solve(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole, Vector3 flatAxis, float minSine = 0f)
+        {
+            Vector3 a = upper.position, b = lower.position, c = end.position;
+            float ab = Vector3.Distance(a, b), bc = Vector3.Distance(b, c);
+            if (ab < 1e-4f || bc < 1e-4f) return false;
+            float at = Mathf.Clamp(Vector3.Distance(a, target), Mathf.Abs(ab - bc) + 1e-3f, ab + bc - 1e-3f);
+            float want = Mathf.Acos(Mathf.Clamp((ab * ab + bc * bc - at * at) / (2f * ab * bc), -1f, 1f)) * Mathf.Rad2Deg;
+            var axis = Vector3.Cross(a - b, c - b);
+            if (axis.sqrMagnitude < Mathf.Max(1e-8f, minSine * minSine * ab * ab * bc * bc)) axis = flatAxis;
+            lower.rotation = Quaternion.AngleAxis(want - Vector3.Angle(a - b, c - b), axis.normalized) * lower.rotation;
+            upper.rotation = Quaternion.FromToRotation(end.position - a, target - a) * upper.rotation;
+            var line = (target - a).normalized;
+            var joint = Vector3.ProjectOnPlane(lower.position - a, line);
+            var toward = Vector3.ProjectOnPlane(pole, line);
+            if (joint.sqrMagnitude > 1e-6f && toward.sqrMagnitude > 1e-6f)
+                upper.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(joint, toward, line), line) * upper.rotation;
+            return true;
         }
     }
 }

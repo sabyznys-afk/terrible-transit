@@ -10,6 +10,8 @@ namespace TerribleTransit.Game
     public struct PassengerSight
     {
         public int Id, Stop; public byte Archetype; public PassengerState State; public bool HoldsSeat; public float Mood;
+        /// <summary>On the floor or getting up, on the host's screen: every client plays the same fall (DR-0036).</summary>
+        public bool Down;
     }
 
     /// <summary>
@@ -201,7 +203,7 @@ namespace TerribleTransit.Game
             {
                 var p = Passengers[i];
                 w.U8((byte)p.Id); w.U8((byte)(p.Id >> 8)); w.U8((byte)(p.Id >> 16)); w.U8((byte)(p.Id >> 24));
-                w.U8(p.Archetype); w.U8((byte)((int)p.State | (p.HoldsSeat ? 128 : 0))); w.U8((byte)(p.Stop + 1)); w.U8((byte)Mathf.RoundToInt(Mathf.Clamp01(p.Mood) * 255f));
+                w.U8(p.Archetype); w.U8((byte)((int)p.State | (p.HoldsSeat ? 128 : 0) | (p.Down ? 64 : 0))); w.U8((byte)(p.Stop + 1)); w.U8((byte)Mathf.RoundToInt(Mathf.Clamp01(p.Mood) * 255f));
             }
             return w.ToArray();
         }
@@ -215,8 +217,8 @@ namespace TerribleTransit.Game
             {
                 int id = r.U8() | (r.U8() << 8) | (r.U8() << 16) | (r.U8() << 24);
                 byte archetype = r.U8(); int state = r.U8(); int stop = r.U8() - 1; float mood = r.U8() / 255f;
-                if ((state & 127) > (int)PassengerState.Alighted) return false;
-                list.Add(new PassengerSight { Id = id, Archetype = archetype, State = (PassengerState)(state & 127), HoldsSeat = (state & 128) != 0, Stop = stop, Mood = mood });
+                if ((state & 63) > (int)PassengerState.Alighted) return false;
+                list.Add(new PassengerSight { Id = id, Archetype = archetype, State = (PassengerState)(state & 63), HoldsSeat = (state & 128) != 0, Down = (state & 64) != 0, Stop = stop, Mood = mood });
             }
             if (!r.Ok || !r.AtEnd) return false;
             Passengers.Clear(); Passengers.AddRange(list);

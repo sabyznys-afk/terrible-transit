@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net;
 using NUnit.Framework;
 using TerribleTransit.Contracts;
+using TerribleTransit.Passengers;
 using TerribleTransit.Meta;
 using TerribleTransit.Stations;
 using TerribleTransit.UI;
@@ -302,6 +303,7 @@ namespace TerribleTransit.Game.PlayModeTests
         {
             yield return Load("NightCoopLost");
             yield return StartNight(47919);
+            _host.BodyDamage.Add(TerribleTransit.Sim.BusZone.SideLeft, 60f);
             yield return Serve();
             yield return new WaitForSecondsRealtime(1f);         // long enough for the checkpoint after the stop
             _host.Net.Leave();
@@ -315,6 +317,28 @@ namespace TerribleTransit.Game.PlayModeTests
             _client.EndNightShift();
             Assert.Greater(_client.ShiftCash, 0);
             Assert.AreEqual(wallet + _client.ShiftCash, _client.Economy.Get(Currency.Cash), 1e-9, "booked once, to whoever finished it");
+            Assert.Greater(_client.BodyDamage.Points(TerribleTransit.Sim.BusZone.SideLeft), 0f, "the bus came back as dented as it was");
+            _client.LeaveBodyRun();
+            Assert.AreEqual(0, _client.BodyOf(_client.ShiftBus).Price, "the host's dents are not in the resumer's books");
+        }
+
+        [UnityTest] public IEnumerator A_Lost_Hosts_Serious_Incident_Goes_On_For_Whoever_Resumes()
+        {
+            yield return Load("NightCoopTrouble");
+            yield return StartNight(47922);
+            yield return Serve();
+            const int rider = 901;
+            Assert.IsTrue(_host.Shift.Sim.Add(new PassengerAgent(rider, "carl", ArchetypeRuleCards.Create("carl"))).IsOk);
+            Assert.IsTrue(_host.StartNightIncident(NightKind.Aggressive, NightScenario.None, rider));
+            yield return new WaitForSecondsRealtime(1f);         // the start of an incident sends a checkpoint
+            _host.Net.Leave();
+            yield return Until(() => _client.Net.Session == null && _client.CanResumeShift, "the host is gone and the night is kept");
+            Assert.IsTrue(_client.ResumeAlone());
+            _client.Restart();
+            yield return Until(() => _client.Shift.Night != null && _client.Shift.Calls == 1, "the night goes on");
+            Assert.IsNotNull(_client.NightIncident, "what was going on still is");
+            Assert.AreEqual(NightKind.Aggressive, _client.NightIncident.Kind);
+            Assert.AreEqual(rider, _client.NightIncident.PassengerId);
         }
 
         [UnityTest] public IEnumerator A_Build_From_Before_This_Protocol_Is_Refused()

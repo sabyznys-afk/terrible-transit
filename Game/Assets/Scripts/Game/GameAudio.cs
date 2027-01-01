@@ -40,6 +40,8 @@ namespace TerribleTransit.Game
         /// <summary>What the loops are asked to do now (for tests and for debugging without an audio device).</summary>
         public float EnginePitch { get; private set; } = 0.8f;
         public float EngineVolume { get; private set; }
+        /// <summary>The engine has stopped (an empty tank, DR-0033): no engine sound.</summary>
+        public bool EngineDead;
         public GameLoop? MusicPlaying { get; private set; }
         /// <summary>Where the music loop is, seconds (it must not fall back to 0 when a menu closes).</summary>
         public float PlaybackTime { get; private set; }
@@ -339,7 +341,7 @@ namespace TerribleTransit.Game
             float speed01 = Mathf.Clamp01(speedMps / 18f);
             EngineResponse(speedMps, EngineLoad, v != null && v.FuseBlown, out float pitch, out float volume);
             EnginePitch = pitch;
-            EngineVolume = on ? volume : 0f;
+            EngineVolume = on && !EngineDead ? volume : 0f;
             Drive(_engine, on, EngineVolume * BusGain(AudioBusId.Sfx), EnginePitch);
             Drive(_ambience, on, (0.7f + 0.3f * speed01) * BusGain(AudioBusId.Ambience), 1f);
 

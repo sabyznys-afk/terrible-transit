@@ -316,7 +316,14 @@ def clips(h):
         walk.append((i * 4, dict(legs_l=(swing, max(0, 45 * math.cos(t))), legs_r=(-swing, max(0, -45 * math.cos(t))),
                                  arms_l=(-swing * 0.8, 0, 20), arms_r=(swing * 0.8, 0, 20), hips=(0, 0, 0.025 * abs(math.cos(t)) - 0.02), spine=4)))
     return {
-        "idle": (True, [(0, dict(spine=0)), (45, dict(spine=3, head=-2, arms_l=(2, 2, 10), arms_r=(2, 2, 10))), (90, dict(spine=0))]),
+        "idle": (True, [(0, dict(arms_l=(1, 1, 12), arms_r=(0, 1, 14))),
+                        (26, dict(spine=3, head=-2, arms_l=(3, 3, 14), arms_r=(2, 3, 16))),                      # a breath in
+                        (52, dict(spine=1, side=2.5, turn=16, head=1, arms_l=(0, 1, 16), arms_r=(3, 2, 11), legs_r=(4, 9))),          # weight on the left, a look aside
+                        (84, dict(spine=3, side=2.5, turn=12, arms_l=(1, 2, 14), arms_r=(4, 3, 13), legs_r=(4, 9))),
+                        (112, dict(spine=0, arms_l=(0, 1, 12), arms_r=(0, 1, 14))),
+                        (138, dict(spine=2, side=-2.0, turn=-19, head=3, arms_l=(4, 3, 18), arms_r=(0, 1, 12), legs_l=(3, 7))),       # and on the right
+                        (162, dict(spine=3, side=-1.5, turn=-6, head=-1, arms_l=(2, 2, 14), arms_r=(1, 1, 13), legs_l=(3, 6))),
+                        (180, dict(arms_l=(1, 1, 12), arms_r=(0, 1, 14)))]),
         "idle_hold_rail": (True, [(0, dict(arms_r=(150, 10, 25), legs_l=(4, 6), legs_r=(-4, 6), hips=(0, 0, -0.012))),
                                   (30, dict(arms_r=(152, 10, 28), legs_l=(5, 9), legs_r=(-3, 4), side=3, hips=(0, 0, -0.016))),
                                   (60, dict(arms_r=(150, 10, 25), legs_l=(4, 6), legs_r=(-4, 6), hips=(0, 0, -0.012)))]),

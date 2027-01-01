@@ -91,6 +91,42 @@ namespace TerribleTransit.Game.EditModeTests
             return Leaves(root).ToDictionary(t => PathIn(root, t), t => t.localRotation);
         }
 
+        DemoBusArt Art(string path)
+        {
+            var template = Spawn(path);
+            foreach (var c in template.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            // the game tells the buses apart by the prefab's name
+            template.name = System.IO.Path.GetFileNameWithoutExtension(path);
+            var art = new DemoBusArt(template, null); _made.Add(art.Root.gameObject);
+            return art;
+        }
+
+        [Test] public void The_Speed_Is_Written_On_The_R2_Screen_Where_The_Screen_Is()
+        {
+            var art = Art(R2Path);
+            Assert.IsNotNull(art.Dash, "the R2 bus leaves its screen blank, so the game writes on it");
+            Assert.IsNull(Art(FirstPath).Dash, "the first city bus has its number modelled on the screen");
+            var readout = art.Dash.Root;
+            var mesh = readout.GetComponent<MeshFilter>().sharedMesh;
+
+            art.Dash.Show(0f); Assert.AreEqual(6 * 4, mesh.vertexCount, "0 is six bars");
+            art.Dash.Show(-36.6f); Assert.AreEqual(37, art.Dash.Shown, "whole km/h, no sign when reversing");
+            Assert.AreEqual((5 + 3) * 4, mesh.vertexCount, "3 is five bars, 7 is three");
+            art.Dash.Show(188f);
+            Assert.Less(mesh.bounds.size.x, 0.14f, "three digits stay inside the 16 cm screen");
+
+            var renderer = art.Root.GetComponent<LODGroup>().GetLODs()[0].renderers.First(r => r.name == "dashboard");
+            var surface = renderer.gameObject.AddComponent<MeshCollider>();
+            surface.sharedMesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+            Physics.SyncTransforms();
+            foreach (var at in new[] { Vector3.zero, new Vector3(0.03f, 0f, 0.015f), new Vector3(-0.03f, 0f, -0.015f) })
+            {
+                var from = readout.TransformPoint(at + Vector3.up * 0.03f);
+                Assert.IsTrue(surface.Raycast(new Ray(from, -readout.up), out var hit, 0.1f), "no dashboard under the digits at " + at);
+                Assert.That(hit.distance, Is.InRange(0.0305f, 0.036f), "the digits sit just in front of the screen at " + at);
+            }
+        }
+
         static Bounds Body(GameObject bus)
         {
             var renderers = bus.GetComponent<LODGroup>().GetLODs()[0].renderers.Where(r => r != null && r.gameObject.activeInHierarchy).ToArray();

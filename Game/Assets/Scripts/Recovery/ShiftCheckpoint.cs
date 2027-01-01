@@ -27,8 +27,9 @@ namespace TerribleTransit.Recovery
     /// </summary>
     public sealed class ShiftCheckpoint
     {
-        public const int FormatVersion = 4;
-        public const int MaxStops = 256, MaxPeople = 1000, MaxLuggage = 64, MaxTypes = 128;
+        public const int FormatVersion = 7, OldestFormatVersion = 6;
+        public const int MaxBody = 256;
+        public const int MaxStops = 256, MaxPeople = 1000, MaxLuggage = 64, MaxTypes = 128, MaxTrouble = 128;
 
         /// <summary>The shift's reward id: kept on resume, so one shift is never paid twice.</summary>
         public string ShiftId = "";
@@ -38,6 +39,13 @@ namespace TerribleTransit.Recovery
         public bool Finished;
         /// <summary>Indices of the depot's bus and line; level 0 is free mode.</summary>
         public int Bus, Route, Level, Leg;
+        /// <summary>The bus's crash damage and broken panes, as the game encodes them; empty when there is none to tell (version 7).</summary>
+        public byte[] Body = Array.Empty<byte>();
+        /// <summary>A generated line (DR-0029): the seed its route was planned from and the route's hash; 0 and empty on other lines.</summary>
+        public int RouteSeed;
+        public string RouteHash = "";
+        /// <summary>The serious night incident of this shift as the game saved it (DR-0034); empty when there was none.</summary>
+        public byte[] Trouble = Array.Empty<byte>();
         public float ChaosBonus;
         // the level clock and the legs already driven
         public float ElapsedSec, LegProgress01;
@@ -95,6 +103,9 @@ namespace TerribleTransit.Recovery
                     w.Write(Calls);
                     for (int i = 0; i < StopDone.Length; i++) { w.Write(EverServed[i]); w.Write(Called[i]); w.Write(ReopenIn[i]); }
                 }
+                w.Write(RouteSeed); w.Write(RouteHash ?? "");
+                w.Write(Trouble.Length); w.Write(Trouble);
+                w.Write(Body.Length); w.Write(Body);
             }
             return SaveEnvelope.Encode(FormatVersion, Sequence, nowUnixMs, stream.ToArray());
         }
@@ -103,7 +114,9 @@ namespace TerribleTransit.Recovery
         {
             checkpoint = null;
             var envelope = SaveEnvelope.Decode(bytes);
-            if (!envelope.IsOk || envelope.Value.header.FormatVersion != FormatVersion) return false;
+            if (!envelope.IsOk) return false;
+            int version = (int)envelope.Value.header.FormatVersion;
+            if (version < OldestFormatVersion || version > FormatVersion) return false;
             try
             {
                 using (var r = new BinaryReader(new MemoryStream(envelope.Value.payload), Encoding.UTF8))
@@ -143,6 +156,14 @@ namespace TerribleTransit.Recovery
                             if (float.IsNaN(c.ReopenIn[i]) || float.IsInfinity(c.ReopenIn[i])) return false;      // that stop would never open
                         }
                         if (c.Calls < 0) return false;
+                    }
+                    c.RouteSeed = r.ReadInt32(); c.RouteHash = r.ReadString();
+                    int trouble = Count(r, MaxTrouble); c.Trouble = r.ReadBytes(trouble);
+                    if (c.Trouble.Length != trouble) return false;
+                    if (version >= 7)
+                    {
+                        int body = Count(r, MaxBody); c.Body = r.ReadBytes(body);
+                        if (c.Body.Length != body) return false;
                     }
                     if (r.BaseStream.Position != r.BaseStream.Length) return false;
                     checkpoint = c;

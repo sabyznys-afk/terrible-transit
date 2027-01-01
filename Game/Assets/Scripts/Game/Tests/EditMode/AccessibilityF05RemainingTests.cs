@@ -122,7 +122,7 @@ namespace TerribleTransit.Game.EditModeTests
             StringAssert.Contains("Settings.SteadyCamera || Settings.ReducedMotion ? want", game);
             // BusSuspension.Scale 0 gives a flat tilt and no idle shudder; the suspension only drives the visual BusVisual rotation (Lurch/physics are not read back from it)
             var sus = Src("Scripts/Game/BusSuspension.cs");
-            StringAssert.Contains("* Scale;", sus); StringAssert.Contains("IdleAmount => Mathf.Clamp01(1f - Speed / 3f) * Scale", sus);
+            StringAssert.Contains("* Scale;", sus); StringAssert.Contains("IdleAmount => Clamp(1f - Speed / 3f, 0f, 1f) * Scale", sus);
             Assert.IsFalse(Regex.IsMatch(game, @"(Bus\.Controller|Lurch\s*=)[^;\n]*Suspension\.(Pitch|Roll|Tilt)"), "physics must not read the suspension angles");
         }
 

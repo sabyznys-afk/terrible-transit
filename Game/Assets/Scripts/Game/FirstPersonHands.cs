@@ -5,7 +5,7 @@ namespace TerribleTransit.Game
     /// <summary>
     /// Two simple hands (a block each, with a forearm block to the elbow) on the 10 and 2 o'clock grips of the driver's steering wheel,
     /// drawn only in first person at the wheel. They follow the wheel turn of <see cref="DemoBusArt"/>. Placeholder art, not final models.
-    /// When the bus art has no part named steering_wheel a flat disc named placeholder_steering_wheel stands in for it.
+    /// When the bus art has no steering wheel part at all a flat disc named placeholder_steering_wheel stands in for it.
     /// </summary>
     public sealed class FirstPersonHands
     {

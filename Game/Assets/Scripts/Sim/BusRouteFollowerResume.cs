@@ -15,6 +15,7 @@ namespace TerribleTransit.Sim
             float distance = float.IsNaN(routeDistanceM) ? 0f : Math.Max(0f, routeDistanceM);
             if (FreeRoaming)
             {
+                if (Sequential) Anchor(distance);
                 if (!PlaceAt(x, z, yawDegrees)) { Place(distance); _first = true; Publish(0f, 0f); }
                 return;
             }

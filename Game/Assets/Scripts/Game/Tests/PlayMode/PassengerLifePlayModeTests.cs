@@ -80,6 +80,17 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreSame(a.Body[0].sharedMaterial, b.Body[0].sharedMaterial);
         }
 
+        [UnityTest] public IEnumerator Two_Who_Only_Stand_Idle_Do_Not_Move_In_Step()
+        {
+            var a = Spawn("carl"); var b = Spawn("carl", 1f);
+            a.Individual(LookWith("carl", l => l.ClipPhase < 0.15f));
+            b.Individual(LookWith("carl", l => l.ClipPhase > 0.5f && l.ClipPhase < 0.65f));
+            yield return null; yield return null;
+            Assert.AreEqual(PassengerPose.idle, a.Pose, "neither was ever told to do anything");
+            float apart = Mathf.Abs(a.Animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f - b.Animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f);
+            Assert.Greater(apart, 0.3f);
+        }
+
         [Test] public void What_The_Look_Says_Is_Put_On_And_Nothing_Else()
         {
             var bare = Spawn("chad"); var laden = Spawn("chad", 1f);

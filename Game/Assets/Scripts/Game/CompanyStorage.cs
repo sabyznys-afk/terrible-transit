@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using TerribleTransit.Save;
 using UnityEngine;
 
@@ -30,6 +31,10 @@ namespace TerribleTransit.Game
         /// <summary>E07: both copies changed; nothing is written to the cloud until <see cref="ResolveCloud"/>.</summary>
         public bool CloudConflict { get; private set; }
         bool _stale;          // the file was replaced by the cloud copy: what this object and the game hold is old until Load
+        // the last write handed to a worker thread; the next one starts after it. One chain for all of the game's storages,
+        // so that a storage made anew for the same folder never reads past a write that is still on its way
+        static Task s_writing = Task.CompletedTask;
+        static volatile bool s_failed;
         public CompanySaveStore.LoadStatus Status { get; private set; }
 
         public CompanyStorage(CompanySaveStore store, Func<string> legacy)
@@ -46,8 +51,18 @@ namespace TerribleTransit.Game
         public static CompanyStorage ForDemo() =>
             new CompanyStorage(new CompanySaveStore(Path.Combine(Application.persistentDataPath, "DemoCompany")), () => "");
 
+        /// <summary>A write handed over by <see cref="SaveInBackground"/> is not on the disk yet.</summary>
+        public bool Writing => !s_writing.IsCompleted;
+
+        /// <summary>Waits until everything handed over is on the disk. Every other use of the files does this first.</summary>
+        public void Flush() => s_writing.Wait();
+
+        /// <summary>The last write a worker did did not reach the disk: the file still holds what it held before.</summary>
+        public bool BackgroundWriteFailed => s_failed;
+
         public Company Load()
         {
+            Flush();
             ReadOnly = false; Migrated = false; _doc = null; _stale = false;
             Status = _store.Load(out var doc);
             bool hasLegacy = Company.TryParse(_legacy(), out var legacy);
@@ -82,21 +97,56 @@ namespace TerribleTransit.Game
         public bool Save(Company company, System.Collections.Generic.IReadOnlyDictionary<string, string> more = null)
         {
             if (ReadOnly || _stale || company == null) return false;
+            Flush();
+            var doc = Compose(company, more);
+            if (!Write(doc, Cloud)) return false;
+            _doc = doc;
+            return true;
+        }
+
+        /// <summary>
+        /// The same save without waiting for the disk, for a save that falls into a physics step (a flush to a slow disk
+        /// held the game up for about two seconds). What is to be written is taken now; a worker writes it the same atomic
+        /// way, after any write before it. True when it was taken; a write that then fails is logged, and the next save
+        /// writes everything again.
+        /// </summary>
+        public bool SaveInBackground(Company company, System.Collections.Generic.IReadOnlyDictionary<string, string> more = null)
+        {
+            if (ReadOnly || _stale || company == null) return false;
+            var doc = Compose(company, more);
+            var copy = new SaveDocument(doc.Version);          // the worker's own: the game goes on changing this one
+            foreach (var field in doc.Fields) copy.Set(field.Key, field.Value);
+            var cloud = Cloud;
+            s_writing = s_writing.ContinueWith(_ => { s_failed = !Write(copy, cloud); }, TaskScheduler.Default);
+            _doc = doc;
+            return true;
+        }
+
+        SaveDocument Compose(Company company, System.Collections.Generic.IReadOnlyDictionary<string, string> more)
+        {
             var doc = _doc ?? new SaveDocument(SaveFormat.CurrentVersion);
             doc.Set(Field, company.Write());
             if (more != null) foreach (var field in more) doc.Set(field.Key, field.Value);
+            return doc;
+        }
+
+        bool Write(SaveDocument doc, SyncCoordinator cloud)
+        {
             try
             {
-                var status = Cloud != null ? Cloud.SaveLocal(doc) : _store.Save(doc);       // the coordinator stamps the save's lineage
-                if (status != CompanySaveStore.SaveStatus.Saved) return false;
+                var status = cloud != null ? cloud.SaveLocal(doc) : _store.Save(doc);       // the coordinator stamps the save's lineage
+                return status == CompanySaveStore.SaveStatus.Saved;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 Debug.LogWarning("[save] the company could not be written: " + e.Message);
                 return false;
             }
-            _doc = doc;
-            return true;
+            catch (Exception e)
+            {
+                Debug.LogException(e);          // on a worker nobody else would hear of it, and it would end the chain of writes
+                return false;
+            }
         }
 
         /// <summary>
@@ -105,21 +155,33 @@ namespace TerribleTransit.Game
         /// </summary>
         public void UseCloud(ICloudBackend cloud)
         {
+            Flush();
             var folder = Path.GetDirectoryName(Path.GetFullPath(_store.PrimaryPath));
             try { Cloud = new SyncCoordinator(_store, folder, cloud ?? new NoCloudBackend(), DeviceIdentity.LoadOrCreate(folder)); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("[save] no cloud: " + e.Message); }
         }
 
         /// <summary>E07: bring the file and the cloud copy together where that is safe. After PulledRemote call <see cref="Load"/>.</summary>
-        public SyncResult SyncCloud() => Cloud == null || ReadOnly ? null : Took(Cloud.Sync());
+        public SyncResult SyncCloud()
+        {
+            if (Cloud == null || ReadOnly) return null;
+            Flush();
+            return Took(Cloud.Sync());
+        }
 
         /// <summary>E07: the player's choice in a conflict. The copy not chosen is kept as a .bak.</summary>
-        public SyncResult ResolveCloud(ConflictChoice choice) => Cloud == null || ReadOnly ? null : Took(Cloud.ResolveConflict(choice));
+        public SyncResult ResolveCloud(ConflictChoice choice)
+        {
+            if (Cloud == null || ReadOnly) return null;
+            Flush();
+            return Took(Cloud.ResolveConflict(choice));
+        }
 
         /// <summary>E07: both copies, to describe them to the player.</summary>
         public bool PeekCloud(out SaveDocument here, out SaveDocument there)
         {
             here = there = null;
+            Flush();
             return Cloud != null && Cloud.Peek(out here, out there);
         }
 

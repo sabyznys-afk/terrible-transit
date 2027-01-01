@@ -176,6 +176,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNotNull(hands, "hands exist");
             Assert.IsTrue(hands.gameObject.activeSelf, "driver in first person");
             Assert.IsNotNull(hands.Find("fp_hand_left")); Assert.IsNotNull(hands.Find("fp_hand_right"));
+            Assert.IsNull(hands.Find("placeholder_steering_wheel"), "the model's own wheel is found, so no stand-in disc is drawn over it");
             _game.TakeStation(StationId.Conductor); yield return Sim(0.3f); yield return null;
             Assert.IsFalse(hands.gameObject.activeSelf, "not at the wheel");
             _game.TakeStation(StationId.Driver); yield return Sim(0.3f); yield return null;

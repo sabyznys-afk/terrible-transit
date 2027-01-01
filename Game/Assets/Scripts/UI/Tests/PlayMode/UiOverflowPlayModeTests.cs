@@ -332,6 +332,12 @@ namespace TerribleTransit.UI.PlayModeTests
             Canvas.ForceUpdateCanvases();                                                       // the canvas takes the picture's scale
             foreach (var text in canvas.GetComponentsInChildren<Text>(false)) text.SetAllDirty();   // and every text its letters at that scale
             Canvas.ForceUpdateCanvases(); cam.Render();
+            // Sometimes the canvas was still where the screen had it, and the page came out pushed into a corner of the picture.
+            // A first render moves it in front of this camera; the second one is the picture.
+            Canvas.ForceUpdateCanvases(); cam.Render();
+            var rect = (RectTransform)canvas.transform;
+            Vector2 middle = cam.WorldToScreenPoint(rect.TransformPoint(rect.rect.center));
+            Assert.Less(Vector2.Distance(middle, new Vector2(Width * 0.5f, Height * 0.5f)), 2f, "the canvas stands in the middle of the picture");
             var old = RenderTexture.active; RenderTexture.active = rt;
             var shot = new Texture2D(Width, Height, TextureFormat.RGB24, false); shot.ReadPixels(new Rect(0, 0, Width, Height), 0, 0); shot.Apply();
             RenderTexture.active = old;
@@ -352,16 +358,23 @@ namespace TerribleTransit.UI.PlayModeTests
             _d.Menu.Flow.ShowFromSession(Screen.SettingsControls); yield return null; yield return null; yield return null;
             yield return new WaitForSecondsRealtime(UiMetrics.MotionFast * 3f);
             var canvas = _d.Menu.Canvas; var scaler = canvas.GetComponent<CanvasScaler>();
-            var first = Render(canvas, out _);
+            var first = Render(canvas, out var firstPng);
 
             var reference = scaler.referenceResolution;
             scaler.referenceResolution = reference * 2f; yield return null;                      // as in a window of another size
             foreach (var t in canvas.GetComponentsInChildren<Text>(false)) t.SetAllDirty();
             yield return null;
             scaler.referenceResolution = reference; yield return null; yield return null;
-            var second = Render(canvas, out _);
+            var second = Render(canvas, out var secondPng);
 
-            Assert.Less(UiDiff.Share(first, second, Width, Height), UiDiff.AllowedShare, "one page, one picture");
+            float share = UiDiff.Share(first, second, Width, Height);
+            if (share >= UiDiff.AllowedShare)      // it has failed only now and then: keep both pictures, or nobody can tell what differed
+            {
+                string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Reports", "ui_picture_mismatch"));
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes(Path.Combine(folder, "first.png"), firstPng); File.WriteAllBytes(Path.Combine(folder, "second.png"), secondPng);
+            }
+            Assert.Less(share, UiDiff.AllowedShare, "one page, one picture");
         }
 
         static string Baseline(string language, string page) =>

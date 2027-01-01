@@ -194,7 +194,7 @@ def main():
         feats[fid] = dict(id=fid, cat=cat, name=name, v2ms="V3", plan="Added in V3 audit", lever="-", tasks=[x.strip() for x in tasklist.split(",")], due="", status="NOT STARTED", new=True)
     out = dict(tasks=tasks, gates=gates, features=feats, critical_chain=chain, errors=errs,
                counts=dict(v2_tasks=len(V2["tasks"]), v3_tasks=len(tasks), v2_features=len(V2["features"]), v3_features=len(feats)))
-    json.dump(out, open(ROOT / "Documentation/Production/data/v3_schedule.json", "w"), indent=1)
+    json.dump(out, open(ROOT / "Documentation/Production/data/v3_schedule.json", "w", newline="\n"), indent=1)
     print("tasks", len(V2["tasks"]), "->", len(tasks), "| features", len(V2["features"]), "->", len(feats))
     moved = [t for t in tasks.values() if not t["new"] and t["done"] != t["orig_done"]]
     print("original tasks whose finish moved:", [(t["id"], t["orig_done"], t["done"]) for t in moved])

@@ -56,6 +56,11 @@ Shader "TerribleTransit/Toybox"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
             TEXTURE2D(_FabricMap); SAMPLER(sampler_FabricMap);
+            // Krea surface detail (DR-0031), set as globals by KreaSurfaces; off while _TTSurfaces is 0. One sampler for all.
+            TEXTURE2D(_TTBrickMap); SAMPLER(sampler_TTBrickMap);
+            TEXTURE2D(_TTRenderMap); TEXTURE2D(_TTAsphaltMap); TEXTURE2D(_TTPavingMap);
+            TEXTURE2D(_TTCobbleMap); TEXTURE2D(_TTTileMap); TEXTURE2D(_TTSlateMap);
+            float _TTSurfaces;
             // pools of light under the street lamps, painted by CityWorld; rect = origin x, z and 1/size (0 = no map)
             TEXTURE2D(_TT_LampMap); SAMPLER(sampler_TT_LampMap);
             float4 _TT_LampRect;
@@ -117,6 +122,13 @@ Shader "TerribleTransit/Toybox"
                 float3 normal;
             };
 
+            // a texture as a change about its own average, so that from far off the surface is as before
+            half3 TT_Detail(TEXTURE2D_PARAM(map, repeatSampler), float2 uv)
+            {
+                half3 average = SAMPLE_TEXTURE2D_LOD(map, repeatSampler, float2(0.5, 0.5), 16).rgb;
+                return min(SAMPLE_TEXTURE2D(map, repeatSampler, uv).rgb / max(average, 0.01), 2.5);
+            }
+
             // family numbers: see surfaces.py
             Surf Surface(int family, half3 colour, float3 positionWS, float3 positionOS, float3 n, float finish)
             {
@@ -163,6 +175,8 @@ Shader "TerribleTransit/Toybox"
                     s.albedo *= 1.0 + (grain2 - 0.5) * depth * 12.0;
                     float height = 0.008 * TT_FilteredNoise3(positionWS * 0.9 + 11.3) + depth * grain2;
                     s.normal = TT_Bump(positionWS, n, height, 1.0);
+                    if (_TTSurfaces > 0.5)
+                        s.albedo *= lerp(half3(1, 1, 1), TT_Detail(TEXTURE2D_ARGS(_TTRenderMap, sampler_TTBrickMap), TT_Planar(positionWS, n) / 2.0), 0.7);
                 }
                 else if (family == 3 && n.y > 0.97 && positionWS.y < 0.3)
                 {
@@ -195,6 +209,13 @@ Shader "TerribleTransit/Toybox"
                             s.porosity = tile ? 0.6 : slate ? 0.35 : 0.15;
                             if (patina) s.metallic = 0.12;
                             s.normal = TT_Bump(positionWS, n, course.x, tile ? 0.014 : 0.007);
+                            if (_TTSurfaces > 0.5 && !patina)
+                            {
+                                half3 roof = tile ? TT_Detail(TEXTURE2D_ARGS(_TTTileMap, sampler_TTBrickMap), uv / 3.0)
+                                                  : TT_Detail(TEXTURE2D_ARGS(_TTSlateMap, sampler_TTBrickMap), uv / 2.7);
+                                s.albedo = colour * roof * (0.9 + 0.2 * weather);
+                                s.normal = TT_Bump(positionWS, n, saturate(roof.g), 0.008);
+                            }
                         }
                     }
                 }
@@ -242,6 +263,12 @@ Shader "TerribleTransit/Toybox"
                     s.smoothness = lerp(0.08, 0.3, stone.x);
                     s.porosity = lerp(0.95, 0.6, stone.x);
                     s.normal = TT_Bump(positionWS, n, stone.x, 0.012);
+                    if (_TTSurfaces > 0.5)
+                    {
+                        half3 sett = TT_Detail(TEXTURE2D_ARGS(_TTCobbleMap, sampler_TTBrickMap), positionWS.xz / 2.8);
+                        s.albedo = colour * sett * (0.92 + 0.16 * blot);
+                        s.normal = TT_Bump(positionWS, n, saturate(sett.g), 0.01);
+                    }
                 }
                 else if (family == 8 || family == 9)
                 {
@@ -253,6 +280,13 @@ Shader "TerribleTransit/Toybox"
                     s.smoothness = brick ? 0.1 : 0.16;
                     s.porosity = lerp(0.95, 0.72, c.x);
                     s.normal = TT_Bump(positionWS, n, c.x, brick ? 0.014 : 0.008);
+                    if (_TTSurfaces > 0.5 && brick)
+                    {
+                        // the picture brings its own courses; its pale mortar sits back
+                        half3 wall = TT_Detail(TEXTURE2D_ARGS(_TTBrickMap, sampler_TTBrickMap), TT_Planar(positionWS, n) / 1.55);
+                        s.albedo = colour * wall * (0.92 + 0.16 * TT_FilteredNoise3(positionWS * 0.3));
+                        s.normal = TT_Bump(positionWS, n, saturate(2.0 - wall.g), 0.006);
+                    }
                 }
                 else if (family == 10)
                 {
@@ -263,6 +297,12 @@ Shader "TerribleTransit/Toybox"
                         float2 slab = TT_Courses(positionWS.xz, float2(0.9, 0.6), 0.006);
                         s.albedo *= lerp(0.72, 0.94 + 0.12 * slab.y, slab.x);
                         s.normal = TT_Bump(positionWS, n, slab.x, 0.005);
+                        if (_TTSurfaces > 0.5)
+                        {
+                            half3 flags = TT_Detail(TEXTURE2D_ARGS(_TTPavingMap, sampler_TTBrickMap), positionWS.xz / 2.5);
+                            s.albedo = colour * flags * (0.96 + 0.08 * TT_FilteredNoise(positionWS.xz * 1.1));
+                            s.normal = TT_Bump(positionWS, n, saturate(flags.g), 0.005);
+                        }
                     }
                 }
                 else if (family == 11)
@@ -276,15 +316,18 @@ Shader "TerribleTransit/Toybox"
                     float patchy = TT_FilteredNoise(p * 0.7);
                     float repair = TT_FilteredNoise(p * 0.13);
                     float chip = smoothstep(0.66, 0.9, stone);
-                    s.albedo *= (0.9 + 0.12 * grit + 0.08 * stone + 0.1 * patchy) * (0.92 + 0.14 * repair);
-                    s.albedo *= 1.0 + 0.3 * chip;
-                    // cracks follow a contour of a slow noise, only in places, and only where a pixel can hold them
+                    s.albedo *= (0.91 + 0.1 * grit + 0.07 * stone + 0.1 * patchy) * (0.92 + 0.14 * repair);
+                    s.albedo *= 1.0 + 0.2 * chip;
+                    // cracks follow a contour of a slow noise, only in places, and only where a pixel can hold them.
+                    // Kept hair-thin and rare: wider or denser they read as worms drawn on the road.
                     float line2 = abs(TT_Noise(p * 0.6 + TT_Noise(p * 2.3) * 0.5) - 0.5);
                     float fine = saturate(1.0 - max(fwidth(p.x), fwidth(p.y)) * 40.0);
-                    float crack = (1.0 - smoothstep(0.0, 0.016, line2)) * smoothstep(0.55, 0.75, TT_Noise(p * 0.21 + 9.0)) * fine;
-                    s.albedo *= 1.0 - 0.35 * crack;
+                    float crack = (1.0 - smoothstep(0.0, 0.009, line2)) * smoothstep(0.62, 0.8, TT_Noise(p * 0.21 + 9.0)) * fine;
+                    s.albedo *= 1.0 - 0.25 * crack;
                     s.smoothness += 0.08 * (repair - 0.5) + 0.1 * chip;
                     if (n.y > 0.9) s.normal = TT_Bump(positionWS, n, 0.004 * stone + 0.0015 * grit - 0.003 * crack, 1.0);
+                    if (_TTSurfaces > 0.5)
+                        s.albedo *= lerp(half3(1, 1, 1), TT_Detail(TEXTURE2D_ARGS(_TTAsphaltMap, sampler_TTBrickMap), p / 1.6), 0.75);
                 }
                 else if (family == 12)
                 {
@@ -316,6 +359,40 @@ Shader "TerribleTransit/Toybox"
                 return s;
             }
 
+            // The windows of a house are not all alike: some have the curtains drawn across, some a slatted blind, some stand
+            // dark. Only upright panes above the shop fronts (so no car or shop window), and never the glowing material (screens).
+            half3 BehindGlass(half3 albedo, float3 anchor, float3 positionWS, float3 n, float finish)
+            {
+                if (abs(n.y) > 0.3 || positionWS.y < 3.0 || _EmissionColor.r > 0.01) return albedo;
+                float3 cell = floor(anchor / 1.5);
+                float pick = TT_Hash(cell.xz + cell.y * 5.77 + finish * 91.0);
+                if (pick < 0.16)                    // curtains, pale and warm
+                    return lerp(albedo, lerp(half3(0.55, 0.47, 0.36), half3(0.5, 0.3, 0.24), frac(pick * 41.0)), 0.55);
+                if (pick < 0.27)                    // a slatted blind; its slats fade to their average far off
+                {
+                    float slats = positionWS.y * 11.0;
+                    float keep = saturate(1.0 - fwidth(slats) * 1.5);
+                    float slat = lerp(0.5, smoothstep(0.35, 0.65, abs(frac(slats) - 0.5) * 2.0), keep);
+                    return lerp(albedo, half3(0.52, 0.53, 0.5), 0.25 + 0.3 * slat);
+                }
+                return albedo * (0.82 + 0.36 * frac(pick * 7.3));
+            }
+
+            // What a pane mirrors: the sky with its clouds above, and below it the roofs of the houses across the way. It
+            // moves with the viewer, which is what makes a flat blue rectangle read as glass.
+            half3 Mirrored(float3 r)
+            {
+                half3 sky = lerp(_TT_AirFar.rgb, _TT_SkyZenith.rgb, saturate(r.y * 1.8));
+                float cloud = smoothstep(0.55, 0.85, TT_FilteredNoise(r.xz / (abs(r.y) + 0.35) * 2.6));
+                sky += cloud * _TT_AirFar.rgb * 0.45;
+                float along = atan2(r.x, r.z) * 9.0;
+                float roof = 0.04 + 0.26 * TT_Hash(float2(floor(along), 3.7));
+                float soft = max(fwidth(r.y), 0.004);
+                float houses = 1.0 - smoothstep(roof - soft, roof + soft, r.y);
+                half3 across = _TT_AirFar.rgb * lerp(half3(0.34, 0.27, 0.22), half3(0.24, 0.27, 0.3), TT_Hash(float2(floor(along), 9.1)));
+                return lerp(sky, across, houses * 0.85);
+            }
+
             // Glass picks up the sky; at night some windows are lit and the lamps burn.
             half3 PaneLight(half3 colour, float3 anchor, float3 n, float3 viewDir)
             {
@@ -327,9 +404,9 @@ Shader "TerribleTransit/Toybox"
                 if (pane && _TT_AirNear.a > 0.0)
                 {
                     float3 r = reflect(-viewDir, n);
-                    half3 sky = lerp(_TT_AirFar.rgb, _TT_SkyZenith.rgb, saturate(r.y * 1.8)) * (r.y < 0.0 ? 0.55 : 1.0);
+                    half3 seen = Mirrored(r) * (r.y < 0.0 ? 0.55 : 1.0);
                     float fresnel = pow(1.0 - saturate(dot(n, viewDir)), 3.0);
-                    glow += sky * (0.1 + 0.55 * fresnel) * (0.7 + 0.6 * h2) * (1.0 - 0.75 * _TT_Night);
+                    glow += seen * (0.17 + 0.55 * fresnel) * (0.75 + 0.5 * h2) * (1.0 - 0.75 * _TT_Night);
                 }
                 if (_TT_Night > 0.0)
                 {
@@ -397,6 +474,7 @@ Shader "TerribleTransit/Toybox"
                 bool horizon = family == 17;
                 Surf s = Surface(family, horizon ? i.land.rgb : base.rgb, i.positionWS, i.positionOS, n, horizon ? i.land.a : i.finish);
                 s.smoothness = saturate(s.smoothness + _Smoothness);
+                if (family == 15 && base.b > base.r + 0.03) s.albedo = BehindGlass(s.albedo, i.anchor, i.positionWS, n, i.finish);
                 float3 viewDir = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float dist = length(_WorldSpaceCameraPos - i.positionWS);
 

@@ -169,6 +169,9 @@ namespace TerribleTransit.Game.PlayModeTests
             }
             yield return null; yield return null;
             var games = Object.FindObjectsByType<DemoGame>(FindObjectsSortMode.None); var host = games[0]; var client = games[1];
+            // each game read the language from the machine's preferences when it loaded, and another editor on this PC can
+            // change those between the two loads: the words are compared below, so both players read the same language
+            client.UiLanguage = host.UiLanguage;
             const int port = 47814;
             Assert.IsTrue(host.Net.Host(IPAddress.Loopback, port, "Anna")); Assert.IsTrue(client.Net.Join("127.0.0.1", port, "Ben"));
             yield return Until(() => host.Net.Session.PlayerCount == 2 && client.Net.Session.State == SessionState.Lobby, "client joins");

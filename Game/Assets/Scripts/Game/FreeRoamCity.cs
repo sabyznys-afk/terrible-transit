@@ -18,11 +18,29 @@ namespace TerribleTransit.Game
         // Sizes of the thin things, metres. Read off the mesh builders and asset recipes, not measured in the engine; never driven by a person.
         const double TrunkM = 0.45, PostM = 0.35, BenchM = 1.8, BenchDeepM = 0.65, RailM = 0.2;
         /// <summary>The stop's shelter as CityWorld.PlaceStops puts it (BM_BusStop recipe): metres along behind the stop, out from the road's middle, length, depth.</summary>
-        const double ShelterBack = 1.2, ShelterOut = 5.9, ShelterLength = 3.9, ShelterDepth = 1.05;
-        const double StopBenchBack = 6.5;
+        internal const double ShelterBack = 1.2, ShelterOut = 5.9, ShelterLength = 3.9, ShelterDepth = 1.05;
+        internal const double StopBenchBack = 6.5;
 
         /// <summary>No city (the plain street): only the strip along the road is drivable.</summary>
         public static RoamWorld Street(IReadOnlyList<(float X, float Z)> roadLine) => new RoamWorld(1f, 0f, 1f, 0f, roadLine);
+
+        /// <summary>The ground the bench behind a stop takes.</summary>
+        public static RoamBox BenchBox(StopSite stop)
+        {
+            double r = stop.Yaw * Math.PI / 180.0;
+            var forward = new P2(Math.Sin(r), Math.Cos(r));
+            var at = stop.At - forward * StopBenchBack + forward.Right * StreetDetail.BenchOffset;
+            return new RoamBox((float)at.X, (float)at.Z, (float)(BenchDeepM * 0.5), (float)(BenchM * 0.5), (float)r);
+        }
+
+        /// <summary>The ground a stop's shelter takes.</summary>
+        public static RoamBox ShelterBox(StopSite stop)
+        {
+            double r = stop.Yaw * Math.PI / 180.0;
+            var forward = new P2(Math.Sin(r), Math.Cos(r));
+            var at = stop.At - forward * ShelterBack + forward.Right * ShelterOut;
+            return new RoamBox((float)at.X, (float)at.Z, (float)(ShelterDepth * 0.5), (float)(ShelterLength * 0.5), (float)r);
+        }
 
         /// <param name="stops">The stops the city draws, so their shelters and benches are solid.</param>
         /// <param name="details">The city's street detail, so its benches, fences, rails and posts are solid.</param>
@@ -49,7 +67,10 @@ namespace TerribleTransit.Game
 
             foreach (var b in city.Buildings) Solid(b.Footprint.Center, b.Footprint.Width, b.Footprint.Depth, b.Footprint.Yaw);
             void Trunk(P2 at, double scale = 1) => Solid(at, TrunkM * scale, TrunkM * scale, 0);
-            foreach (var p in city.Props)
+            var carriage = Carriageway.For(city);
+            foreach (var placed in city.Props)
+            {
+                var p = carriage.Kerbside(placed);          // nothing stands on a rounded junction corner
                 switch (p.Kind)
                 {
                     case PropKind.Car: Solid(p.At, 1.9 * p.Scale, 4.4 * p.Scale, p.Yaw); break;
@@ -57,14 +78,15 @@ namespace TerribleTransit.Game
                     case PropKind.Lamp: Solid(p.At, PostM, PostM, p.Yaw); break;
                     case PropKind.Bench: Solid(p.At, BenchM, BenchDeepM, p.Yaw); break;
                 }
+            }
 
             if (stops != null)
                 foreach (var stop in stops)
                 {
                     double r = stop.Yaw * Math.PI / 180.0;
                     var forward = new P2(Math.Sin(r), Math.Cos(r));
-                    Solid(stop.At - forward * ShelterBack + forward.Right * ShelterOut, ShelterDepth, ShelterLength, stop.Yaw);
-                    Solid(stop.At - forward * StopBenchBack + forward.Right * StreetDetail.BenchOffset, BenchDeepM, BenchM, stop.Yaw);
+                    world.Add(ShelterBox(stop));
+                    world.Add(BenchBox(stop));
                 }
 
             if (details != null)

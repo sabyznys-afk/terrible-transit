@@ -96,6 +96,13 @@ namespace TerribleTransit.Events
             return Result.Ok;
         }
 
+        /// <summary>Somebody joined or left a running shift: what starts from now on is paced for the crew there is.</summary>
+        public void SetCrew(int players, float friendlyForce)
+        {
+            if (!(friendlyForce >= 0f && friendlyForce <= 1f) || players < 1) return;
+            _p.PlayerCount = players; _p.FriendlyForce = friendlyForce;
+        }
+
         public void Tick(float dt)
         {
             if (!ShiftActive || !(dt > 0f) || float.IsInfinity(dt)) return;

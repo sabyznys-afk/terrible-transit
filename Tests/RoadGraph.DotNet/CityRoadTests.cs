@@ -16,6 +16,8 @@ public sealed class City
     public RoamWorld World;
     public RoadGraph Graph;
     public RoadPlanner Planner;
+    /// <summary>The first route's line, which the game's solid world keeps clear.</summary>
+    public List<(float X, float Z)> RoadLine;
 
     static City _shared;
     public static City Shared => _shared ?? (_shared = Make());
@@ -44,10 +46,12 @@ public sealed class City
         var path = new Path2(line);
         var sites = stops.Select(s => { var p = path.At(s, out var f); return new StopSite(p, Math.Atan2(f.X, f.Z) * 180 / Math.PI); }).ToList();
         var details = StreetDetail.Plan(city.Plan, sites, new List<OBB>());
-        city.World = FreeRoamCity.Build(city.Plan, line.Select(p => ((float)p.X, (float)p.Z)).ToList(), stops: sites, details: details);
+        city.RoadLine = line.Select(p => ((float)p.X, (float)p.Z)).ToList();
+        city.World = FreeRoamCity.Build(city.Plan, city.RoadLine, stops: sites, details: details);
         city.Graph = RoadGraph.Build(city.Plan.Roads);
-        city.Planner = new RoadPlanner(city.Graph, new PlannerOptions { PathFree = RoadScenarioDrive.PathFree(city.World) },
-            city.Plan.Landmarks, city.Plan.Masterplan);
+        // the planner the game builds for its city bus: swept body against the carriageway and against what is solid
+        city.Planner = RoadScenarioDrive.Planner(city.Plan, city.Graph, city.World, HandlingProfiles.City,
+            RoadScenarioDrive.HalfLengthM, RoadScenarioDrive.HalfWidthM);
         return city;
     }
 }

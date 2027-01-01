@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TerribleTransit.Game
 {
-    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3, Pa = 4, Genre = 5, Rest = 6, HotSeat = 7, Swap = 8, BackToRoad = 9, Doors = 10, Gear = 11 }
+    public enum CrewCommand : byte { Take = 0, Release = 1, Action = 2, SecondAction = 3, Pa = 4, Genre = 5, Rest = 6, HotSeat = 7, Swap = 8, BackToRoad = 9, Doors = 10, Gear = 11, Service = 12 }
 
     /// <summary>
     /// Carries one shift over a session (host authoritative). Clients send only what they want to do: a station to take or swap,
@@ -144,7 +144,9 @@ namespace TerribleTransit.Game
             byte c = payload.Array[payload.Offset], s = payload.Array[payload.Offset + 1];
             // the second byte is a station, except for the gear selector, where it is the gear (DR-0023)
             int most = c == (byte)CrewCommand.Gear ? ShiftView.GearBoxMax : (byte)StationId.Supervisor;
-            if (c > (byte)CrewCommand.Gear || s > most) return false;
+            // for a service point it is the point's code (DR-0033), whatever it is: an unknown one finds nothing to do
+            if (c == (byte)CrewCommand.Service) most = byte.MaxValue;
+            if (c > (byte)CrewCommand.Service || s > most) return false;
             command = (CrewCommand)c; station = (StationId)s;
             return true;
         }
@@ -167,6 +169,7 @@ namespace TerribleTransit.Game
                 case CrewCommand.BackToRoad: _game.ReturnToRoadFor(from); break;
                 case CrewCommand.Doors: Answer(from, _game.DoorButtonFor(from)); break;
                 case CrewCommand.Gear: Answer(from, _game.SelectGearFor(from, (int)station + DemoGame.GearAuto)); break;
+                case CrewCommand.Service: _game.RequestService(from, (byte)station); break;
             }
             CommandsAccepted++;
         }
@@ -196,12 +199,23 @@ namespace TerribleTransit.Game
         public const float StatusInterval = 0.2f, BoardInterval = 0.5f, LooksInterval = 1f, MyLookInterval = 2f;
         float _statusTimer, _boardTimer, _looksTimer, _myLookTimer = MyLookInterval;
         ushort _statusNumber, _boardNumber, _looksNumber, _noticeNumber, _myLookNumber;
+        ushort _eventsNumber; int _sentNight;
+        const int EmptyNight = 4;       // NightWire with nothing in it: three counts and a flag
+        /// <summary>Client: ask the host to answer the serious incident (DR-0034).</summary>
+        public void SendNightAction(byte serial, byte action) =>
+            _session.Send(PlayerId.None, NetExtras.ClientKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.IncidentAnswer, ++_myLookNumber, new[] { serial, action }));
         readonly SequenceGate _order = new SequenceGate();
         readonly Dictionary<ulong, PlayerLook> _theirLooks = new Dictionary<ulong, PlayerLook>();
         readonly List<PlayerLook> _heardLooks = new List<PlayerLook>();
         byte[] _sentLook;
         public int StatusesReceived { get; private set; }
         public int BoardsReceived { get; private set; }
+        public int FuelStatesReceived { get; private set; }
+        ushort _fuelNumber;
+        ushort _conditionNumber;
+        const float BodyInterval = 5f;
+        float _bodyTimer; ushort _bodyNumber; byte[] _sentBody;
+        ushort _worldJobNumber; byte[] _sentWorldJob;
 
         static byte[] Copy(ArraySegment<byte> payload)
         {
@@ -220,7 +234,13 @@ namespace TerribleTransit.Game
             {
                 case NetExtras.Status: if (_game.View.DecodeStatus(body)) { StatusesReceived++; _game.OnNetStatus(); } break;
                 case NetExtras.Board: if (_game.View.DecodeBoard(body)) BoardsReceived++; break;
+                case NetExtras.Fuel: if (_game.OnNetFuel(body)) FuelStatesReceived++; break;
+                case NetExtras.Condition: _game.OnNetCondition(body); break;
+                case NetExtras.WorldJob: _game.OnNetWorldJob(body); break;
+                case NetExtras.Body: _game.OnNetBody(body); break;
+                case NetExtras.Traffic: _game.OnNetTraffic(body); break;
                 case NetExtras.Hash: if (SyncStamp.TryDecode(body, out var stamp)) CheckSync(stamp); break;
+                case NetExtras.Events: _game.OnNetNight(body); break;
                 case NetExtras.Driver: if (DriverAck.TryDecode(body, out var ack)) _game.OnNetDriverAck(ack); break;
                 case NetExtras.Looks:
                     if (!LookWire.Decode(body, _heardLooks)) break;
@@ -234,6 +254,11 @@ namespace TerribleTransit.Game
         {
             if (!NetExtras.TryUnframe(Copy(payload), out byte tag, out _, out var body)) return;
             if (tag == NetExtras.AskResync) { if (body.Length == 0 && _game.Roster.Has(from) && _resyncs.Allow(from.Value, Time.realtimeSinceStartupAsDouble)) SendEverything(from); return; }
+            if (tag == NetExtras.IncidentAnswer)
+            {
+                if (body.Length == 2 && _game.Roster.Has(from)) _game.NightActFor(from, body[0], body[1]);
+                return;
+            }
             if (tag == NetExtras.Ping)
             {
                 if (NetExtras.TryReadPing(body, out var kind) && _game.Roster.Has(from) && _pings.Allow(from.Value, Time.realtimeSinceStartupAsDouble))
@@ -268,6 +293,7 @@ namespace TerribleTransit.Game
         void CheckSync(in SyncStamp host)
         {
             if (_session.State != SessionState.InShift) return;
+            if (_game.RouteDiffers(host)) return;
             var verdict = _watch.Check(host, _game.NetStamp(), Time.realtimeSinceStartupAsDouble);
             if (verdict == DesyncWatch.Verdict.GiveUp) _game.NoteDesync(true);
             if (verdict != DesyncWatch.Verdict.Ask) return;
@@ -291,7 +317,23 @@ namespace TerribleTransit.Game
             Reliably(NetMessageKind.BagState, _game.Bags.Encode());
             Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Status, ++_statusNumber, _game.View.EncodeStatus()));
             Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Board, ++_boardNumber, _game.View.EncodeBoard()));
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Fuel, ++_fuelNumber, _game.Fuel.Encode()));
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Condition, ++_conditionNumber, _game.Condition.Encode()));
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Body, ++_bodyNumber, _game.EncodeBody()));
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.Events, ++_eventsNumber, _game.EncodeNight()));
+            Reliably(NetExtras.HostKind, NetExtras.Frame(NetExtras.WorldJob, ++_worldJobNumber, _game.EncodeWorldJob()));
             _looksTimer = LooksInterval;
+        }
+
+        const float TrafficInterval = 0.1f;
+        float _trafficTimer; ushort _trafficNumber;
+
+        void SendTraffic(float dt)
+        {
+            if ((_trafficTimer += dt) < TrafficInterval) return;
+            _trafficTimer = 0f;
+            var cars = _game.EncodeTraffic();
+            if (cars != null) _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Traffic, ++_trafficNumber, cars));
         }
 
         void SendStatus(float dt)
@@ -301,6 +343,21 @@ namespace TerribleTransit.Game
             {
                 _statusTimer = 0f; _game.FillNetStatus();
                 _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Status, ++_statusNumber, _game.View.EncodeStatus()));
+                if (_game.Fuel.Metered) _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Fuel, ++_fuelNumber, _game.Fuel.Encode()));
+                if (_game.Condition.Active) _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Condition, ++_conditionNumber, _game.Condition.Encode()));
+                SendWorldJob();
+                // crash damage: at once when it changes, and now and then for whoever missed the start
+                var bent = _game.EncodeBody();
+                if ((_bodyTimer += StatusInterval) >= BodyInterval || !Same(bent, _sentBody))
+                {
+                    _bodyTimer = 0f; _sentBody = bent;
+                    _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.Body, ++_bodyNumber, bent));
+                }
+                // events and the night incident: only when there is something, or it has just gone
+                var night = _game.EncodeNight();
+                if (night.Length > EmptyNight || _sentNight > EmptyNight)
+                    _session.Send(PlayerId.None, NetExtras.HostKind, NetChannel.Unreliable, NetExtras.Frame(NetExtras.Events, ++_eventsNumber, night));
+                _sentNight = night.Length;
             }
             if (_boardTimer >= BoardInterval)
             {
@@ -323,6 +380,16 @@ namespace TerribleTransit.Game
             if (_myLookTimer < MyLookInterval && Same(now, _sentLook)) return;
             _myLookTimer = 0f; _sentLook = now;
             _session.Send(PlayerId.None, NetExtras.ClientKind, NetChannel.ReliableOrdered, NetExtras.Frame(NetExtras.MyLook, ++_myLookNumber, now));
+        }
+
+        // the job done on foot: reliably when it changes, and again while it runs for whoever missed the start
+        void SendWorldJob()
+        {
+            var job = _game.EncodeWorldJob();
+            bool changed = !Same(job, _sentWorldJob);
+            if (_sentWorldJob == null && job[0] == DemoGame.NoWorldJob || !changed && job[0] == DemoGame.NoWorldJob) return;
+            _sentWorldJob = job;
+            _session.Send(PlayerId.None, NetExtras.HostKind, changed ? NetChannel.ReliableOrdered : NetChannel.Unreliable, NetExtras.Frame(NetExtras.WorldJob, ++_worldJobNumber, job));
         }
 
         static bool Same(byte[] a, byte[] b)
@@ -459,6 +526,7 @@ namespace TerribleTransit.Game
                 }
                 if (_passengerTimer >= PassengerInterval) { _passengerTimer = 0f; _session.Send(PlayerId.None, NetMessageKind.PassengerState, NetChannel.Unreliable, _game.View.EncodePassengers()); }
                 SendStatus(dt);
+                SendTraffic(dt);
                 SendHash(dt);
                 _game.TickResults(dt);
                 return;

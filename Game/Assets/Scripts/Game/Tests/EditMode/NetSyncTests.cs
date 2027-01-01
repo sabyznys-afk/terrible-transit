@@ -49,6 +49,21 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.AreNotEqual(plain, Of(null, 3));
         }
 
+        [Test] public void The_Stamp_Tells_Another_Route_From_Another_Seed()
+        {
+            var host = Stamp(1); host.Seed = 77; host.GraphHash = 0x9fa5e827b5708853UL; host.RouteHash = 0xb18e041dc73877feUL;
+            Assert.IsTrue(SyncStamp.TryDecode(host.Encode(), out var got));
+            Assert.AreEqual(77, got.Seed);
+            Assert.AreEqual(host.GraphHash, got.GraphHash);
+            Assert.AreEqual(host.RouteHash, got.RouteHash);
+            Assert.IsFalse(host.OtherRoute(got));
+            var other = got; other.RouteHash++;
+            Assert.IsTrue(host.OtherRoute(other), "the same seed built another route: an error");
+            other = got; other.Seed++; other.RouteHash++;
+            Assert.IsFalse(host.SameRoad(other), "another seed: rebuild");
+            Assert.IsFalse(host.OtherRoute(other));
+        }
+
         static SyncStamp Stamp(uint content, byte leg = 0) => new SyncStamp { Level = 4, Leg = leg, Route = 2, Bus = 1, Content = content };
 
         [Test] public void The_Stamp_Arrives_As_Sent_And_Damage_Is_Refused()

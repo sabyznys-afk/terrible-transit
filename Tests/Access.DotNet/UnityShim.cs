@@ -18,6 +18,7 @@ namespace UnityEngine
         RightArrow,
         LeftShift,
         LeftControl,
+        RightControl,
         KeypadEnter,
         Alpha0,
         Alpha1,

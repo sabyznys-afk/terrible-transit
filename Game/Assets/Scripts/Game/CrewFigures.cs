@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TerribleTransit.Contracts;
 using TerribleTransit.Crew;
+using TerribleTransit.Passengers;
 using UnityEngine;
 
 namespace TerribleTransit.Game
@@ -18,6 +19,9 @@ namespace TerribleTransit.Game
             public Transform Root; public PassengerFigure Figure; public TextMesh Tag; public Transform Ring;
             public FigureRig Rig; public StationId? Station; internal Renderer RingRenderer;
             internal Vector3 Travel; internal float Turn;      // smoothed bus-local velocity of the drawn body, and how far it has turned to face it
+            internal GazeSchedule Eyes;
+            /// <summary>Off the bus, on the street.</summary>
+            public bool Outside { get; internal set; }
         }
 
         static readonly Color Nobody = new Color(0.55f, 0.55f, 0.58f);
@@ -35,6 +39,8 @@ namespace TerribleTransit.Game
 
         /// <summary>The driver's hands: world positions on the wheel, or null. Set before <see cref="Tick"/>.</summary>
         public Vector3? LeftGrip, RightGrip;
+        /// <summary>The city's ground, for crew who are off the bus; null leaves them at the height the bus gives.</summary>
+        public StreetGround Ground;
 
         public Body Of(PlayerId player) => _bodies.TryGetValue(player.Value, out var b) ? b : null;
         public int Count => _bodies.Count;
@@ -48,12 +54,15 @@ namespace TerribleTransit.Game
 
         static string NumberOf(StationId? station) => station.HasValue ? (System.Array.IndexOf(ShiftHud.Order, station.Value) + 1).ToString() : "-";
 
+        readonly BusMotionTracker _motion = new BusMotionTracker();
+
         public void Tick(float dt, ShiftView view, Transform bus, PlayerId me, bool hideMine, Camera camera, float? eyesYaw = null)
         {
+            var motion = _motion.Step(bus.position, bus.rotation, dt);
             foreach (var s in view.Crew)
             {
                 if (!_bodies.TryGetValue(s.Player, out var b) || b.Root == null) _bodies[s.Player] = b = Make(s, bus);
-                Move(b, s, dt);
+                Move(b, s, bus, dt);
                 StationId? station = null;
                 for (int i = 0; i < view.Operators.Length; i++) if (view.Operators[i] == s.Player) station = (StationId)i;
                 if (station != b.Station || b.Tag.text.Length == 0) Wear(b, station);
@@ -71,6 +80,8 @@ namespace TerribleTransit.Game
                 b.Figure.transform.localPosition = !ownEyes ? Vector3.zero : b.Figure.transform.localRotation
                     * (wheel ? new Vector3(0f, -FigureRig.SeatedEyesDrop, -FigureRig.SeatedEyesBack) : new Vector3(0f, 0f, -FigureRig.EyesBack));
                 b.Rig.LeftGrip = wheel ? LeftGrip : null; b.Rig.RightGrip = wheel ? RightGrip : null;
+                b.Rig.FootLift = wheel && ownEyes ? FigureRig.SeatedEyesDrop : 0f;
+                Attend(b, s, motion, dt, ownEyes, wheel);
                 if (camera != null) b.Tag.transform.rotation = camera.transform.rotation;
             }
             _gone.Clear();
@@ -96,20 +107,55 @@ namespace TerribleTransit.Game
             tag.anchor = TextAnchor.MiddleCenter; tag.alignment = TextAlignment.Center; tag.fontSize = 64; tag.characterSize = 0.06f; tag.fontStyle = FontStyle.Bold;
             var font = UiFonts.Current; tag.font = font; tag.GetComponent<MeshRenderer>().sharedMaterial = font.material;
 
-            root.localPosition = new Vector3(s.X, Height(s), s.Z); root.localRotation = Quaternion.Euler(0f, s.Yaw, 0f);
+            bool outside = IsOutside(s);
+            root.localPosition = new Vector3(s.X, Height(s, bus), s.Z); root.localRotation = Quaternion.Euler(0f, s.Yaw, 0f);
             var rig = figure.gameObject.AddComponent<FigureRig>();
-            return new Body { Root = root, Figure = figure, Rig = rig, Tag = tag, Ring = ring.transform, RingRenderer = renderer };
+            // the same person on every screen: from the player's number. One step length for the whole crew
+            int id = (int)(s.Player & 0x7fffffff);
+            var manner = PassengerManner.For(id, null);
+            figure.Live(manner, id, ofTheCrew: true);
+            var body = new Body { Root = root, Figure = figure, Rig = rig, Tag = tag, Ring = ring.transform, RingRenderer = renderer, Outside = outside, Eyes = new GazeSchedule(id, manner) };
+            FootPlanter.On(figure.gameObject, at => body.Outside && Ground != null ? Ground.Height(at.x, at.z) : (float?)null);
+            return body;
         }
 
-        float Height(in CrewSight s) => _world.FeetY(new CrewState { Level = s.Level, X = s.X, Z = s.Z });
-
-        void Move(Body b, in CrewSight s, float dt)
+        // eyes about them (mirrors, at the wheel) and the body against the bus; your own body seen through its eyes is left alone
+        void Attend(Body b, in CrewSight s, in BusMotion motion, float dt, bool ownEyes, bool wheel)
         {
-            var want = new Vector3(s.X, Height(s), s.Z);
+            b.Figure.Posed = !ownEyes;
+            var felt = b.Outside || s.Level != CrewLevel.Cabin ? Vector2.zero : motion.At(s.X, s.Z);
+            var facing = b.Root.localRotation * b.Figure.transform.localRotation;
+            var own = Quaternion.Inverse(facing) * new Vector3(felt.x, 0f, felt.y);
+            b.Figure.Feel(new Vector2(own.x, own.z));
+            var gaze = b.Eyes.Tick(dt, new GazeContext { AtWheel = wheel, Walking = s.Moving, Startled = felt.magnitude >= RiderBalance.StumbleAt });
+            if (gaze == Gaze.Aside) b.Figure.LookToward(b.Eyes.Yaw, b.Eyes.Pitch);
+            else b.Figure.LookToward(0f, gaze == Gaze.Down ? 14f : 0f);
+        }
+
+        bool IsOutside(in CrewSight s) => _world.IsOutside(new CrewState { Level = s.Level, X = s.X, Z = s.Z });
+
+        // Feet in bus-local y. Off the bus the crew world says 0, but the street under that point may be higher (the pavement), and
+        // the foot of the steps must not dip under it either.
+        float Height(in CrewSight s, Transform bus)
+        {
+            float floor = _world.FeetY(new CrewState { Level = s.Level, X = s.X, Z = s.Z });
+            if (Ground == null || s.Level == CrewLevel.Roof) return floor;
+            var at = bus.TransformPoint(new Vector3(s.X, 0f, s.Z));
+            at.y = Ground.Height(at.x, at.z);
+            float street = bus.InverseTransformPoint(at).y;
+            return IsOutside(s) ? street : Mathf.Max(floor, street);
+        }
+
+        void Move(Body b, in CrewSight s, Transform bus, float dt)
+        {
+            b.Outside = IsOutside(s);
+            var want = new Vector3(s.X, Height(s, bus), s.Z);
             var now = b.Root.localPosition;
             // a climb or a recovery is a jump, walking is eased between messages
             bool jump = (want - now).sqrMagnitude > 1f;
-            b.Root.localPosition = jump ? want : Vector3.Lerp(now, want, 1f - Mathf.Exp(-20f * dt));
+            var next = jump ? want : Vector3.Lerp(now, want, 1f - Mathf.Exp(-20f * dt));
+            if (!jump && b.Outside && Ground != null) next.y = StreetGround.Ease(now.y, want.y, dt);     // a kerb takes a moment
+            b.Root.localPosition = next;
             var step = b.Root.localPosition - now; step.y = 0f;
             b.Travel = jump || dt <= 0f ? Vector3.zero : Vector3.Lerp(b.Travel, step / dt, 1f - Mathf.Exp(-10f * dt));
             b.Root.localRotation = Quaternion.Slerp(b.Root.localRotation, Quaternion.Euler(0f, s.Yaw, 0f), 1f - Mathf.Exp(-12f * dt));

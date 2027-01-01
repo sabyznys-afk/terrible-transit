@@ -37,6 +37,7 @@
   "rear_engine_grille": 0.517,
   "headlight_left": 0.057,
   "headlight_right": 0.057,
+  "interior_lining": 0.033,
   "body_upper": 0.028,
   "damage_wrecked": 0.026,
   "body_lower": 0.022
@@ -71,8 +72,8 @@
   "wheel_rr_tyre": 0.0
  },
  "triangles": {
-  "LOD0": 57221,
-  "LOD1": 28671,
+  "LOD0": 58411,
+  "LOD1": 29183,
   "LOD2_all_nodes": 9875,
   "LOD2_as_unity_shows_it": 9875
  },

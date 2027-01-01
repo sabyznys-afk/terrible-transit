@@ -19,8 +19,12 @@ namespace TerribleTransit.Game.PlayModeTests
         static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" };
         Scene _scene; Transform _bus, _world; PassengerCrowd _crowd; GameObject[] _models;
 
+        float _capture;
+
         [SetUp] public void SetUp()
         {
+            // the ragdoll's get-up timers count frame time: let it pass at the same rate as the steps the test takes
+            _capture = Time.captureDeltaTime; Time.captureDeltaTime = Step;
             _scene = SceneManager.CreateScene("CrowdCheck", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             var previous = SceneManager.GetActiveScene(); SceneManager.SetActiveScene(_scene);
             _bus = Object.Instantiate(Load("Assets/Art/WN/Prefabs/TT_CityBus14.prefab")).transform;
@@ -31,7 +35,7 @@ namespace TerribleTransit.Game.PlayModeTests
             SceneManager.SetActiveScene(previous);
         }
 
-        [UnityTearDown] public IEnumerator TearDown() { yield return SceneManager.UnloadSceneAsync(_scene); }
+        [UnityTearDown] public IEnumerator TearDown() { Time.captureDeltaTime = _capture; yield return SceneManager.UnloadSceneAsync(_scene); }
 
         static GameObject Load(string path)
         {
@@ -160,7 +164,8 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.That(one.Figure.Pose, Is.EqualTo(PassengerPose.idle_hold_rail).Or.EqualTo(PassengerPose.angry_idle));
         }
 
-        [UnityTest] public IEnumerator A_Full_Service_Brake_Makes_Them_Stumble_Not_Fall()
+        // DR-0032 replaces DR-0026's "a full service brake drops nobody": careful driving drops nobody, a full-pedal stop can
+        [UnityTest] public IEnumerator Careful_Braking_Drops_Nobody_And_A_Full_Pedal_Stop_Drops_Somebody_Holding_Nothing()
         {
             var s = new DemoShift(Stops);
             for (int i = 0; i < 24; i++) s.Sim.Add(new PassengerAgent(900 + i, "sally", new RuleCardData { CardId = "b" + i, ArchetypeId = "sally" }));
@@ -168,10 +173,14 @@ namespace TerribleTransit.Game.PlayModeTests
             var standing = _crowd.Riders.Where(r => r.Aboard && r.Seat < 0 && !r.Walking).ToList();
             Assert.Greater(standing.Count, 0);
             int falls = _crowd.Falls;
+            Run(s, 200f, 2f, -TerribleTransit.Stations.DrivingController.LiftOffMps2);
+            Assert.AreEqual(falls, _crowd.Falls, "lifting off throws nobody down");
             bool stumbled = false;
-            for (int i = 0; i < 8; i++) { Run(s, 200f, 0.25f, -TerribleTransit.Sim.HandlingProfiles.City.MaxBrakeMps2); stumbled |= standing[0].Figure.Pose == PassengerPose.react_lurch; }
-            Assert.IsTrue(stumbled, "they feel it");
-            Assert.AreEqual(falls, _crowd.Falls, "the brake the bus has every day throws nobody down");
+            for (int i = 0; i < 8; i++) { Run(s, 200f, 0.25f, -3f); stumbled |= standing[0].Figure.Pose == PassengerPose.react_lurch; }
+            Assert.IsTrue(stumbled, "they feel a firm brake");
+            Assert.AreEqual(falls, _crowd.Falls, "and keep their feet");
+            Run(s, 200f, 2f, -TerribleTransit.Sim.HandlingProfiles.City.MaxBrakeMps2);
+            Assert.Greater(_crowd.Falls, falls, "an emergency stop drops somebody (no rails or poles without a layout)");
         }
 
         [UnityTest] public IEnumerator Standing_Passengers_Sway_With_The_Bus_And_Straighten_Again()
@@ -200,6 +209,35 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNotNull(one, "one of the last two stands: " + string.Join(",", _crowd.Riders.Where(r => r.Aboard && r.Seat < 0 && !r.Walking).Select(r => r.Id)));
             Run(s, 200f, 0.6f, -3f); check(one);
         }
+        [UnityTest] public IEnumerator A_Clients_Riders_Fall_Only_When_The_Host_Says_So()
+        {
+            _crowd.FollowFalls = true;
+            var s = new DemoShift(Stops);
+            Run(s, 0f, 1f); Run(s, 100f, 20f); Run(s, 200f, 45f); yield return null;
+            var rider = _crowd.Riders.First(r => r.Aboard && r.Seat < 0 && !r.Walking);
+            int falls = _crowd.Falls;
+            Run(s, 200f, 8f, -7f);
+            Assert.AreEqual(falls, _crowd.Falls, "the brake alone drops nobody on a client");
+            _view.Read(s, 0f); _view.Lurch = 0f;
+            for (int i = 0; i < _view.Passengers.Count; i++)
+                if (_view.Passengers[i].Id == rider.Id) { var p = _view.Passengers[i]; p.Down = true; _view.Passengers[i] = p; }
+            _crowd.Tick(Step, _view, _bus, _world, Spot);
+            Assert.AreEqual(falls + 1, _crowd.Falls);
+            _crowd.Tick(Step, _view, _bus, _world, Spot);
+            Assert.AreEqual(falls + 1, _crowd.Falls, "one fall for one fall of the host");
+        }
+
+        [Test] public void Who_Is_Down_Survives_The_Wire()
+        {
+            var host = new ShiftView(); var client = new ShiftView();
+            host.Passengers.Add(new PassengerSight { Id = 7, Stop = -1, State = PassengerState.Standing, HoldsSeat = true, Down = true, Mood = 1f });
+            host.Passengers.Add(new PassengerSight { Id = 8, Stop = -1, State = PassengerState.Agitated, Mood = 1f });
+            Assert.IsTrue(client.DecodePassengers(host.EncodePassengers()));
+            Assert.IsTrue(client.Passengers[0].Down); Assert.IsTrue(client.Passengers[0].HoldsSeat);
+            Assert.AreEqual(PassengerState.Standing, client.Passengers[0].State);
+            Assert.IsFalse(client.Passengers[1].Down); Assert.AreEqual(PassengerState.Agitated, client.Passengers[1].State);
+        }
+
         [UnityTest] public IEnumerator Thick_Skinned_Carl_Does_Not_Flinch_At_The_Same_Brake() => Brake("carl", r => Assert.AreNotEqual(PassengerPose.react_lurch, r.Figure.Pose));
 
         [UnityTest] public IEnumerator Nobody_Falls_Twice_In_A_Row_Under_A_Brake_That_Never_Lets_Up()

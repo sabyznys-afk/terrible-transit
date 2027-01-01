@@ -74,6 +74,41 @@ namespace TerribleTransit.Game.Tests
             Assert.IsTrue(shift.Finished);
         }
 
+        static DemoShift InOrder()
+        {
+            var shift = Shift(); shift.InOrder = true;
+            return shift;
+        }
+
+        [Test] public void A_Generated_Line_Serves_Its_Stops_Only_In_Order()
+        {
+            var shift = InOrder();
+            Stand(shift, 0f, 300f, progress: 100f);
+            Assert.IsFalse(shift.Served(1), "the second stop before the first");
+            Assert.AreEqual(0, shift.TargetStop(new Float3(0f, 0f, 300f)), "the next stop, however near another is");
+            Stand(shift, 0f, 100f, progress: 100f);
+            Assert.IsTrue(shift.Served(0));
+            Stand(shift, 0f, 300f, progress: 100f);
+            Assert.IsFalse(shift.Served(1), "the bus has not come that far along the route");
+            Stand(shift, 0f, 300f, progress: 300f);
+            Assert.IsTrue(shift.Served(1));
+            Assert.AreEqual(0, shift.Missed);
+        }
+
+        [Test] public void A_Generated_Line_Gives_Up_A_Stop_Driven_Past_But_Never_The_Last()
+        {
+            var shift = InOrder();
+            Stand(shift, 40f, 0f, progress: 100f + DemoShift.MissedPastM - 1f, seconds: 1f);
+            Assert.AreEqual(0, shift.Missed);
+            Stand(shift, 40f, 0f, progress: 100f + DemoShift.MissedPastM + 1f, seconds: 1f);
+            Assert.AreEqual(1, shift.Missed);
+            Assert.AreEqual(1, shift.TargetStop(default));
+            Stand(shift, 40f, 0f, progress: 900f, seconds: 1f);
+            Assert.AreEqual(2, shift.Missed);
+            Assert.AreEqual(2, shift.TargetStop(default), "the route ends at the last stop");
+            Assert.IsFalse(shift.Finished);
+        }
+
         [Test] public void End_Shift_Misses_Everything_Open()
         {
             var shift = Shift();

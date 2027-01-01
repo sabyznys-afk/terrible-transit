@@ -138,10 +138,12 @@ namespace TerribleTransit.Game
         }
         public Bag Carrying(ulong player) { foreach (var b in _bags) if (b.Carrier == player) return b; return null; }
 
-        /// <summary>Pick up the nearest bag within reach. False when the hands are full or nothing is near.</summary>
-        public bool Grab(ulong player, in CrewState at)
+        /// <summary>A case in hand, or one near enough to pick up.</summary>
+        public bool AnyFor(ulong player, in CrewState at) => Carrying(player) != null || Nearest(at) != null;
+
+        Bag Nearest(in CrewState at)
         {
-            if (at.Level != CrewLevel.Cabin || Carrying(player) != null) return false;
+            if (at.Level != CrewLevel.Cabin) return null;
             Bag best = null; float bestD = GrabRadius * GrabRadius;
             foreach (var b in _bags)
             {
@@ -149,6 +151,14 @@ namespace TerribleTransit.Game
                 float dx = b.X - at.X, dz = b.Z - at.Z, d = dx * dx + dz * dz;
                 if (d <= bestD) { bestD = d; best = b; }
             }
+            return best;
+        }
+
+        /// <summary>Pick up the nearest bag within reach. False when the hands are full or nothing is near.</summary>
+        public bool Grab(ulong player, in CrewState at)
+        {
+            if (Carrying(player) != null) return false;
+            var best = Nearest(at);
             if (best == null) return false;
             best.Carrier = player; best.VX = best.VZ = best.VY = 0f; best.Stowed = false; return true;
         }

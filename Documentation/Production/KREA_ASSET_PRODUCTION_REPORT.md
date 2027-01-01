@@ -86,6 +86,8 @@ open, and two in-game views.
 
 ### Assessment
 
-**Not merged into the game.** The game and the build still use `TT_CityBus14`. The variant passes the automated checks and drives
-in a test with the game's own controller, but nobody has played with it. Its damage states have not been looked at, and its frame
-cost has not been measured. The geometry is stylised like the rest of the game, not photorealistic.
+**Update 2026-12-31: the city bus of the game is now drawn by `TT_CityBus14R2`** (`Demo.unity` `BusPrefab` and the build
+script). `TT_CityBus14` stays in the project. At the time of this change the swap had not been compiled or run in Unity.
+
+Before the swap the variant passed the automated checks and drove in a test with the game's own controller; nobody has played
+with it. Its frame cost has not been measured. The geometry is stylised like the rest of the game, not photorealistic.

@@ -30,6 +30,11 @@ namespace TerribleTransit.Game
         public float LengthM;
         /// <summary>Which road the line runs on: 0 is the downtown road, the others are the extra route folders.</summary>
         public int Road;
+        /// <summary>A line generated from the city's road graph (DR-0029): the id of its scenario, else null. Its road is 0, the
+        /// city it is planned over; it has no chunks of its own, and its length is a round figure (every shift's route differs).</summary>
+        public string Scenario;
+        /// <summary>The localisation key of the "stops and metres" line.</summary>
+        public string InfoKey => Scenario == null ? "depot.route.info" : "depot.route.generated.info";
 
         /// <summary>The stops this line serves in a chunk, given the stops that chunk has and how many the line has passed so far.</summary>
         public float[] Serve(float[] stops, ref int passed)
@@ -85,6 +90,10 @@ namespace TerribleTransit.Game
             return new DepotRoute { Id = id, NameKey = "depot.route." + id, NoteKey = "depot.route." + id + ".note", Road = road, ChunkCount = stopsPerChunk.Count, Stops = stops, LengthM = lengthM };
         }
 
+        /// <summary>A line generated over the city's streets; appended after the others, a line's index goes over the wire.</summary>
+        public static DepotRoute Generated(string scenario, int stops, float aboutM) =>
+            new DepotRoute { Id = scenario, NameKey = "depot.route." + scenario, NoteKey = "depot.route." + scenario + ".note", Scenario = scenario, Stops = stops, LengthM = aboutM };
+
         /// <summary>The line id of an extra route folder, or null.</summary>
         public static string IdOf(string folder) => folder == "Stage1/RouteB_HillRoad" ? "hill" : folder == "Stage2/RouteC_Harbour" ? "harbour" : folder == "Stage2/RouteD_Ridge" ? "ridge"
             : folder == "Stage3/RouteE_Quarry" ? "quarry" : folder == "Stage4/RouteF_Intercity" ? "intercity" : null;
@@ -98,7 +107,8 @@ namespace TerribleTransit.Game
 
     public enum StartCheck { Ok, NoHost, NotReady, NoChoice, NotPrepared }
 
-    /// <summary>What has to be done to the bus before it leaves the depot (DR-0025).</summary>
+    /// <summary>What has to be done to the bus before it leaves the depot (DR-0025). Fuel is no longer one of the hall's jobs
+    /// (DR-0033: it is bought at the pump beside the bus); its value stays so that the numbers on the wire do not move.</summary>
     [Flags] public enum DepotTask : byte { None = 0, Fuel = 1, Supplies = 2, Battery = 4, All = 7 }
 
     /// <summary>
@@ -117,6 +127,8 @@ namespace TerribleTransit.Game
         public int Bus { get; private set; }
         /// <summary>A played depot: the dispatcher waits until the three jobs are done.</summary>
         public bool NeedsPreparation;
+        /// <summary>The jobs the departure waits for.</summary>
+        public const DepotTask Required = DepotTask.Supplies | DepotTask.Battery;
         public DepotTask Prepared { get; private set; }
         public int Route { get; private set; }
         /// <summary>Counts every change, so a sender knows when to publish.</summary>
@@ -194,7 +206,7 @@ namespace TerribleTransit.Game
             get
             {
                 if (Host == 0) return StartCheck.NoHost;
-                if (NeedsPreparation && Prepared != DepotTask.All) return StartCheck.NotPrepared;
+                if (NeedsPreparation && (Prepared & Required) != Required) return StartCheck.NotPrepared;
                 foreach (var p in _players) if (!p.Host && !p.Ready) return StartCheck.NotReady;
                 return StartCheck.Ok;
             }

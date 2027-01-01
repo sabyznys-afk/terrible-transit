@@ -73,7 +73,7 @@ namespace TerribleTransit.Game.EditModeTests
             {
                 Sequence = Sequence, HeldSeconds = Held, Power = Car.Power, SteerBias = Car.SteerBias,
                 BrakeFactor = Car.Bus.MaxBrakeMps2 / HandlingProfiles.City.MaxBrakeMps2, Bus = Car.Bus.Capture(),
-                GearBox = (byte)(Car.IsManual ? Car.Gear + 2 : 0)
+                GearBox = (byte)(Car.IsManual ? Car.Gear + 2 : 0), Handling = Car.Bus.Handling
             };
         }
 
@@ -142,6 +142,22 @@ namespace TerribleTransit.Game.EditModeTests
             Assert.Less(whole.LargestJump, 0.6f, "the drawn bus is eased over, not moved at once");
         }
 
+        [Test] public void A_Damaged_Bus_Driven_By_Keys_Is_Predicted_Too()
+        {
+            var throttle = PedalRamp.Throttle(); var brake = PedalRamp.Brake();
+            var damaged = new BusHandling { Power = 0.85f, Brakes = 0.6f, SteerPullDeg = 1.4f, Grip = 0.8f, Damping = 0.5f };
+            // held, tapped, let go and braked, as keys do it; the pedals' dead zone comes off again in the adapter
+            (float, float, float) Keys(int k)
+            {
+                float t = k * Dt, gas = throttle.Update(k < 300 || (k >= 360 && k % 40 < 10) || (k >= 480 && k < 600), t);
+                float stop = brake.Update(k >= 600 && k < 700, t);
+                return (gas > 0f ? 0.15f + 0.85f * gas : 0f, stop > 0f ? 0.15f + 0.85f * stop : 0f, 0f);
+            }
+            var r = Run(delay: 9, steps: 900, pedals: Keys, disturb: (k, h) => h.Car.Bus.Handling = damaged, settleFrom: 120);
+            Assert.Greater(r.WorstUnpredicted, 1f);
+            Assert.Less(r.WorstMetres, 0.3f);
+        }
+
         [Test] public void Nothing_Is_Predicted_Before_The_Host_Was_Heard_And_Old_Words_Are_Refused()
         {
             var client = new DriverPredictor(NewController(), HandlingProfiles.City, Limit);
@@ -181,6 +197,10 @@ namespace TerribleTransit.Game.EditModeTests
             for (int n = 0; n < bytes.Length; n++) { var cut = new byte[n]; Array.Copy(bytes, cut, n); Assert.IsFalse(DriverAck.TryDecode(cut, out _), "cut at " + n); }
             var bad = sent; bad.Power = 3f; Assert.IsFalse(DriverAck.TryDecode(bad.Encode(), out _));
             bad = sent; bad.Bus.Speed = float.PositiveInfinity; Assert.IsFalse(DriverAck.TryDecode(bad.Encode(), out _));
+            var hurt = sent; hurt.Handling = new BusHandling { Power = 0.5f, Brakes = 0.4f, SteerPullDeg = -1.6f, Grip = 0.76f, Damping = 0.3f };
+            Assert.IsTrue(DriverAck.TryDecode(hurt.Encode(), out var back));
+            Assert.AreEqual(hurt.Handling, back.Handling);
+            bad = sent; bad.Handling = new BusHandling { Grip = 2f }; Assert.IsFalse(DriverAck.TryDecode(bad.Encode(), out _));
         }
     }
 }

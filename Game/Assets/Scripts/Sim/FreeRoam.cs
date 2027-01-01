@@ -119,6 +119,21 @@ namespace TerribleTransit.Sim
             return true;
         }
 
+        /// <summary>The first solid added that has this point inside it. Only the point's grid cell is looked at: a city has
+        /// thousands of solids, and callers ask for many points every physics step.</summary>
+        public bool SolidAt(float x, float z, out RoamBox solid)
+        {
+            if (_cells.TryGetValue(Key(Index(x), Index(z)), out var list))
+                foreach (int id in list)
+                {
+                    var s = _solids[id];
+                    float dx = x - s.X, dz = z - s.Z;
+                    if (Math.Abs(dx * s.Cos - dz * s.Sin) < s.HalfWidth && Math.Abs(dx * s.Sin + dz * s.Cos) < s.HalfLength) { solid = s; return true; }
+                }
+            solid = default;
+            return false;
+        }
+
         /// <summary>A point a bus may stand on, solids apart.</summary>
         public bool Ground(float x, float z)
         {

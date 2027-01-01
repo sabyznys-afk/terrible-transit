@@ -5,8 +5,10 @@ No new node names, colliders or colours: every piece goes into a part the game a
 apply to it.  What stays when the roof is taken off goes into the lower body and the lamps; what goes with it into body_upper.
 Nothing reaches past the bumpers or the mirrors, so the outer dimensions are the city bus's.
 """
+import math
+
 from kit import State, rounded_rect
-from layout import HALF_L, HALF_W, V
+from layout import HALF_L, HALF_W, IN_L, IN_W, V
 from model_city import xface, zface
 
 F, R = HALF_L, -HALF_L
@@ -98,6 +100,77 @@ def engine_lid(grille):
     grille.lathe([(0.046, -0.052), (0, -0.040)], at, "ink", axis="z", sides=12)
 
 
+# ------------------------------------------------------------------ cab
+def pillar_trim(part):
+    """What the seated driver has ahead on the left: the front corner pillar, which was one flat slate slab.  Everything stays
+    below the driver's station plate (y 2.03) and flat against the wall."""
+    w = -IN_W                                            # the pillar's inner face; it looks along +x
+    z0, z1 = IN_L - 0.585, IN_L - 0.215                  # the flat of the pillar, between the side window and the corner
+    part.prism(rounded_rect(z0, z1, 1.17, 1.96, 0.055, 2 if State.lod == 0 else 1), w - 0.004, w + 0.012, "slate_dark", plane="zy",
+               chamfer=0.005, caps=(False, True))
+    xface(part, w + 0.0128, z0 + 0.022, z1 - 0.022, 1.192, 1.938, "slate", 1)
+    for i in range(5):                                   # the cab heater's grille
+        y = 1.235 + i * 0.043
+        xface(part, w + 0.0136, z0 + 0.120, z1 - 0.045, y, y + 0.018, "ink", 1)
+    # the grab handle beside the side window
+    z = z0 + 0.052
+    part.tube([(w + 0.010, 1.400, z), (w + 0.072, 1.435, z), (w + 0.072, 1.845, z), (w + 0.010, 1.880, z)], 0.017, "yellow",
+              sides=6, fillet=0.030)
+    for y in (1.400, 1.880):
+        part.cyl(0.030, 0.012, (w + 0.017, y, z), "metal", axis="x", sides=8, bevel=0)
+    # the route card under its clip
+    a, b = z0 + 0.130, z1 - 0.040
+    xface(part, w + 0.0145, a - 0.012, b + 0.012, 1.655, 1.915, "wood_dark", 1)
+    xface(part, w + 0.0158, a, b, 1.670, 1.895, "paper", 1)
+    xface(part, w + 0.0166, a + 0.012, b - 0.012, 1.852, 1.880, "teal", 1)
+    for i in range(6):
+        y = 1.822 - i * 0.026
+        xface(part, w + 0.0166, a + 0.016, a + 0.044, y, y + 0.008, "red" if i == 2 else "ink", 1)
+        xface(part, w + 0.0166, a + 0.054, b - 0.016 - (i % 3) * 0.018, y, y + 0.008, "slate_dark", 1)
+    part.box((0.018, 0.026, 0.052), (w + 0.022, 1.908, (a + b) / 2), "metal", r=0)
+    # the radio handset in its cradle, with the coiled cord down to the socket
+    hz = z0 + 0.215
+    part.box((0.030, 0.060, 0.075), (w + 0.027, 1.560, hz), "slate_dark", r=0)
+    part.box((0.042, 0.135, 0.058), (w + 0.062, 1.560, hz), "rubber", r=0.016)
+    for i in range(3):
+        xface(part, w + 0.0837, hz - 0.018, hz + 0.018, 1.578 + i * 0.013, 1.584 + i * 0.013, "metal", 1)
+    part.box((0.012, 0.040, 0.014), (w + 0.062, 1.552, hz - 0.034), "amber", r=0)
+    if State.lod == 0:
+        turns, steps = 7, 8
+        cord = [(w + 0.050 + 0.011 * math.cos(2 * math.pi * i / steps), 1.492 - 0.190 * i / (turns * steps),
+                 hz + 0.011 * math.sin(2 * math.pi * i / steps)) for i in range(turns * steps + 1)]
+        part.tube([(w + 0.062, 1.494, hz)] + cord + [(w + 0.016, 1.285, hz)], 0.0045, "rubber", sides=4)
+
+
+def cab_side(part):
+    """The wall at the driver's left hand: a switch console with a cup under the side window, the sliding pane's frame in the
+    window and the lowered sun blind over the driver's side of the windscreen."""
+    w = -IN_W
+    z0, z1 = IN_L - 1.50, IN_L - 0.66
+    part.box((0.090, 0.150, z1 - z0), (w + 0.044, 0.935, (z0 + z1) / 2), "slate_dark", r=0.024)
+    part.box((0.076, 0.014, z1 - z0 - 0.050), (w + 0.047, 1.015, (z0 + z1) / 2), "slate", r=0)
+    for i, colour in enumerate(("screen", "lamp_amber", "screen", "lamp", "lamp_amber")):
+        z = z1 - 0.10 - i * 0.072
+        part.box((0.040, 0.016, 0.046), (w + 0.048, 1.028, z), "rubber", r=0)
+        part.box((0.012, 0.004, 0.022), (w + 0.048, 1.038, z), colour, r=0, kind="glow")
+    cz = z0 + 0.135                                      # the cup in its ring
+    part.torus(0.042, 0.008, (w + 0.050, 1.040, cz), "metal", sides=12, section=4)
+    part.cyl(0.033, 0.090, (w + 0.050, 1.055, cz), "off_white", sides=10, bevel=0)
+    part.cyl(0.035, 0.018, (w + 0.050, 1.105, cz), "red", sides=10, bevel=0)
+    # the side window's sliding pane: a rail across and one upright with its catch
+    za, zb = IN_L - 2.21, IN_L - 0.61
+    x = w - 0.030
+    part.box((0.022, 0.030, zb - za), (x, 1.965, (za + zb) / 2), "rubber", r=0)
+    part.box((0.022, 0.715, 0.034), (x, 1.607, za + 0.80), "rubber", r=0)
+    part.box((0.026, 0.095, 0.022), (x + 0.014, 1.600, za + 0.845), "metal", r=0)
+    # the sun blind, pulled a short way down
+    x0, x1, zs = -1.015, -0.300, IN_L - 0.085
+    part.box((x1 - x0, 0.165, 0.008), ((x0 + x1) / 2, 2.385, zs), "slate_dark", r=0)
+    part.box((x1 - x0 + 0.02, 0.020, 0.022), ((x0 + x1) / 2, 2.296, zs), "metal_dark", r=0)
+    part.tube([(x1 - 0.05, 2.290, zs - 0.012), (x1 - 0.05, 2.235, zs - 0.012)], 0.004, "metal", sides=4)
+    part.cyl(0.012, 0.022, (x1 - 0.05, 2.224, zs - 0.012), "amber", sides=6, bevel=0)
+
+
 # ------------------------------------------------------------------ flanks
 def _side_frame(part, sx, z0, z1, y0, y1, width, depth, colour):
     part.ring(rounded_rect(z0, z1, y0, y1, 0.035, 1), rounded_rect(z0 + width, z1 - width, y0 + width, y1 - width, 0.025, 1),
@@ -141,3 +214,5 @@ def build(parts):
     engine_lid(parts["rear_engine_grille"])
     if State.lod < 2:
         flanks(parts["body_lower"])
+        pillar_trim(parts["interior_lining"])
+        cab_side(parts["interior_lining"])

@@ -18,6 +18,9 @@ namespace TerribleTransit.Stations
         public static readonly Vector2 Reference = new Vector2(1280f, 800f);
         /// <summary>The instrument's plate, in reference units from the bottom left corner.</summary>
         public static readonly Rect InstrumentRect = new Rect(16f, 16f, 320f, 152f);
+        /// <summary>The small instrument a player gets: speed and limit only, wider while a warning stands beside them.</summary>
+        public const float SmallWidth = 184f, SmallWarnWidth = 264f, SmallHeight = 108f;
+        const float SmallColumnX = 116f, SmallColumnW = 156f, SmallDial = 92f, SmallSign = 48f, SmallDialX = 64f, SmallDialY = 70f;
         /// <summary>Height one warning box and its gap take beside the dial.</summary>
         public const float CompactWarningStep = 68f;
         public sealed class Element { public Text Text; public Func<DriverHudModel, HudLine> Source; public HudLine Current; }
@@ -26,6 +29,24 @@ namespace TerribleTransit.Stations
         static readonly int[] Warnings = { Over, Near, Degraded, GearAlert };
         const float DialX = 92f, DialY = 92f, DialSize = 132f, ColumnX = 168f, ColumnW = 160f, SignSize = 60f;
         const float ArcSpan = 0.75f;          // 270 degrees, open at the bottom
+        bool _small; int _warnings;
+        RectTransform _dial, _unitRect;
+
+        /// <summary>Set for a played game: the instrument takes about half the room, the numbers stay large.</summary>
+        public bool Small
+        {
+            get => _small;
+            set { if (_small == value) return; _small = value; Arrange(); }
+        }
+        /// <summary>False keeps "doors closed" off the screen where the doors are of no interest; any other door state is always shown.</summary>
+        public bool ClosedDoorShown = true;
+        /// <summary>The plate the instrument needs now, in reference units from the bottom left corner.</summary>
+        public Rect PlateRect => !_small ? InstrumentRect
+            : new Rect(InstrumentRect.x, InstrumentRect.y, _warnings > 0 ? SmallWarnWidth : SmallWidth, SmallHeight);
+        float DialCentreX => _small ? SmallDialX : DialX;
+        float DialCentreY => _small ? SmallDialY : DialY;
+        float Diameter => _small ? SmallDial : DialSize;
+        float SignDiameter => _small ? SmallSign : SignSize;
 
         ILocalization _loc; readonly List<Element> _elements = new List<Element>();
         readonly string[] _templates = new string[10]; readonly object[][] _args = new object[10][];
@@ -77,7 +98,7 @@ namespace TerribleTransit.Stations
             int[] f = UiTokens.FontSizes; int[] sp = UiTokens.Spacing;
             // the instrument: plate (standalone only), dial track and value arc, the limit mark and the limit sign
             _card = UiKit.Box(root, "Instrument", UiKit.BottomLeft, InstrumentRect.position, InstrumentRect.size, UiKit.Alpha(UiPalette.Ink, HudKit.Alpha), UiMetrics.RadiusLarge).GetComponent<Image>();
-            var dial = UiKit.Node(root, "Dial", UiKit.BottomLeft, new Vector2(DialX - DialSize / 2f, DialY - DialSize / 2f), new Vector2(DialSize, DialSize));
+            var dial = _dial = UiKit.Node(root, "Dial", UiKit.BottomLeft, new Vector2(DialX - DialSize / 2f, DialY - DialSize / 2f), new Vector2(DialSize, DialSize));
             Arc(dial, "Track", UiPalette.Line).fillAmount = ArcSpan;
             _arc = Arc(dial, "Value", UiPalette.Cream); _arc.fillAmount = 0f;
             _tick = UiKit.Box(dial, "LimitMark", UiKit.Centre, Vector2.zero, new Vector2(4f, 18f), UiPalette.Attention, 0);
@@ -85,6 +106,7 @@ namespace TerribleTransit.Stations
             UiKit.Disc(_sign, UiKit.Centre, Vector2.zero, SignSize, UiTokens.Danger, "rim");
             UiKit.Disc(_sign, UiKit.Centre, Vector2.zero, SignSize - 14f, UiPalette.Cream, "face");
             _unit = UiKit.Text(root, UiKit.BottomLeft, new Vector2(DialX - 32f, 50f), new Vector2(64f, 20f), UiFace.Bold, 14, UiPalette.Muted, TextAnchor.MiddleCenter, true, "unit");
+            _unitRect = _unit.rectTransform;
 
             // bottom-left: speed (big) and limit
             Add(root, UiKit.BottomLeft, new Vector2(DialX - 50f, 70f), new Vector2(100, 66), UiFace.SignHeavy, 50, UiTokens.Text, TextAnchor.MiddleCenter, m => m.SpeedLine);
@@ -106,6 +128,25 @@ namespace TerribleTransit.Stations
             _elements[Doors].Text.verticalOverflow = VerticalWrapMode.Overflow;
             _elements[Doors].Text.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.85f);
             PlaceSign(true); Scale(0, 0);
+        }
+
+        // the two sizes of the instrument: only places and sizes differ
+        void Arrange()
+        {
+            _dial.sizeDelta = new Vector2(Diameter, Diameter);
+            _dial.anchoredPosition = new Vector2(DialCentreX - Diameter / 2f, DialCentreY - Diameter / 2f);
+            _unitRect.anchoredPosition = new Vector2(DialCentreX - 32f, _small ? 40f : 50f);
+            var speed = _elements[Speed].Text;
+            speed.rectTransform.anchoredPosition = _small ? new Vector2(SmallDialX - 36f, 56f) : new Vector2(DialX - 50f, 70f);
+            speed.rectTransform.sizeDelta = _small ? new Vector2(72f, 44f) : new Vector2(100f, 66f);
+            speed.fontSize = _small ? 36 : 50;
+            _elements[Limit].Text.fontSize = _small ? 24 : 28;
+            _sign.sizeDelta = new Vector2(SignDiameter, SignDiameter);
+            foreach (RectTransform part in _sign) part.sizeDelta = Vector2.one * (part.name == "rim" ? SignDiameter : SignDiameter - (_small ? 12f : 14f));
+            foreach (int i in new[] { Gear, GearAlert })
+                if (!_compact || i == Gear) _elements[i].Text.rectTransform.anchoredPosition = new Vector2(DialCentreX - 46f, _small ? 19f : 24f);
+            _elements[Doors].Text.rectTransform.anchoredPosition = new Vector2((_small ? InstrumentRect.x + SmallWarnWidth : InstrumentRect.xMax) + 10f, 6f);
+            _speed = int.MinValue;          // the limit mark sits on the dial's new circle
         }
 
         static Image Arc(RectTransform dial, string name, uint colour)
@@ -152,8 +193,9 @@ namespace TerribleTransit.Stations
 
         void PlaceSign(bool centred)
         {
-            var at = new Vector2(ColumnX + ColumnW / 2f, centred ? DialY : InstrumentRect.yMax - 8f - SignSize / 2f);
-            var sign = at - new Vector2(SignSize, SignSize) / 2f;
+            var plate = PlateRect;
+            var at = new Vector2(_small ? (SmallColumnX + InstrumentRect.x + SmallWidth) / 2f : ColumnX + ColumnW / 2f, centred ? DialCentreY : plate.yMax - 8f - SignDiameter / 2f);
+            var sign = at - new Vector2(SignDiameter, SignDiameter) / 2f;
             if (_sign.anchoredPosition == sign) return;
             _sign.anchoredPosition = sign;
             var t = _elements[Limit].Text.rectTransform; t.anchoredPosition = at - t.sizeDelta / 2f;
@@ -166,7 +208,7 @@ namespace TerribleTransit.Stations
             bool marked = limit > 0;
             if (_tick.gameObject.activeSelf != marked) _tick.gameObject.SetActive(marked);
             if (!marked) return;
-            float compass = (225f + 270f * limit / max) * Mathf.Deg2Rad, r = DialSize / 2f - 6f;
+            float compass = (225f + 270f * limit / max) * Mathf.Deg2Rad, r = Diameter / 2f - (_small ? 4f : 6f);
             _tick.anchoredPosition = new Vector2(Mathf.Sin(compass), Mathf.Cos(compass)) * r;
             _tick.localRotation = Quaternion.Euler(0f, 0f, -compass * Mathf.Rad2Deg);
         }
@@ -180,6 +222,7 @@ namespace TerribleTransit.Stations
                 var e = _elements[i];
                 e.Current = e.Source(m); bool on = !e.Current.IsEmpty;
                 if (_compact && (i == Profile || i == NextStop)) on = false;
+                if (i == Doors && !ClosedDoorShown && e.Current.Key == "hud.door.closed") on = false;
                 if (e.Text.gameObject.activeSelf != on) e.Text.gameObject.SetActive(on);
                 if (!on) continue;
                 Write(i, e.Text, e.Current);
@@ -197,11 +240,13 @@ namespace TerribleTransit.Stations
             }
 
             // one warning stands under the limit sign; two or more take its place
+            _warnings = warnings;
             bool sign = !_compact || warnings < 2;
             if (_sign.gameObject.activeSelf != sign) _sign.gameObject.SetActive(sign);
             if (!sign) _elements[Limit].Text.gameObject.SetActive(false);
             else PlaceSign(!_compact || warnings == 0);
-            float height = warnings <= 1 ? CompactWarningStep - 4f : (InstrumentRect.height - 16f - (warnings - 1) * 4f) / warnings;
+            float height = warnings <= 1 ? (_small ? 40f : CompactWarningStep - 4f) : (PlateRect.height - 16f - (warnings - 1) * 4f) / warnings;
+            float columnX = _small ? SmallColumnX : ColumnX, columnW = _small ? SmallColumnW : ColumnW;
             int n = 0;
             foreach (int i in Warnings)
             {
@@ -209,10 +254,10 @@ namespace TerribleTransit.Stations
                 bool shown = _compact && t.gameObject.activeSelf;
                 if (back.gameObject.activeSelf != shown) back.gameObject.SetActive(shown);
                 if (!shown) continue;
-                var at = new Vector2(ColumnX, InstrumentRect.y + 8f + n++ * (height + 4f));
-                if (back.rectTransform.anchoredPosition == at && back.rectTransform.sizeDelta.y == height) continue;
-                back.rectTransform.anchoredPosition = at; back.rectTransform.sizeDelta = new Vector2(ColumnW, height);
-                t.rectTransform.anchoredPosition = at + new Vector2(30f, 2f); t.rectTransform.sizeDelta = new Vector2(ColumnW - 34f, height - 4f);
+                var at = new Vector2(columnX, InstrumentRect.y + 8f + n++ * (height + 4f));
+                if (back.rectTransform.anchoredPosition == at && back.rectTransform.sizeDelta == new Vector2(columnW, height)) continue;
+                back.rectTransform.anchoredPosition = at; back.rectTransform.sizeDelta = new Vector2(columnW, height);
+                t.rectTransform.anchoredPosition = at + new Vector2(30f, 2f); t.rectTransform.sizeDelta = new Vector2(columnW - 34f, height - 4f);
             }
         }
     }

@@ -74,6 +74,37 @@ namespace TerribleTransit.Game.PlayModeTests
 
         static PlayerId P(int n) => new PlayerId((ulong)n);
 
+        // ------------------------------------------------------------ damage in the books
+        [UnityTest] public IEnumerator Broken_Glass_Stays_Broken_In_The_Save_Until_The_Workshop_Is_Paid()
+        {
+            yield return Load();
+            UseSave();
+            _game.Economy.Award("test-cash", TerribleTransit.Contracts.Currency.Cash, 5000);
+            _game.BoardFromDepot();
+            yield return new WaitForFixedUpdate();
+            int bus = _game.ShiftBus;
+            int side = TerribleTransit.Sim.BusGlazing.FirstRight + 2, screen = TerribleTransit.Sim.BusGlazing.Windscreen;
+            _game.BodyDamage.SetPane(screen, 62f); _game.BodyDamage.SetPane(side, 75f);
+            var wasScreen = _game.BodyDamage.Pane(screen); var wasSide = _game.BodyDamage.Pane(side);
+            _game.LeaveBodyRun();                                             // back in the depot: into the books and the file
+
+            UseSave();                                                        // as after closing the game
+            var body = _game.BodyOf(bus);
+            Assert.AreEqual(wasScreen, body.Pane(screen)); Assert.AreEqual(wasSide, body.Pane(side));
+            int price = body.Price;
+            Assert.Greater(price, 0);
+            double cash = _game.Economy.Get(TerribleTransit.Contracts.Currency.Cash);
+            Assert.IsTrue(_game.RepairBody(bus, null));
+            Assert.AreEqual(cash - price, _game.Economy.Get(TerribleTransit.Contracts.Currency.Cash), 0.5);
+
+            UseSave();
+            body = _game.BodyOf(bus);
+            Assert.AreEqual(TerribleTransit.Sim.PaneStage.Intact, body.Pane(screen));
+            Assert.AreEqual(TerribleTransit.Sim.PaneStage.Intact, body.Pane(side));
+            Assert.AreEqual(0, body.Price);
+            Assert.AreEqual(cash - price, _game.Economy.Get(TerribleTransit.Contracts.Currency.Cash), 0.5, "the money stays spent");
+        }
+
         // ------------------------------------------------------------ planner
         [UnityTest] public IEnumerator Planner_Seats_Two_To_Eight_Players_By_The_Station_Matrix([NUnit.Framework.Range(2, 8)] int crew)
         {

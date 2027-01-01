@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Body damage without Unity: zone choice, handling, save text, and hits against a solid with the real driving model. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusDamage.cs;../../Game/Assets/Scripts/Sim/BusHandling.cs;../../Game/Assets/Scripts/Sim/BusBodyDamage.cs;../../Game/Assets/Scripts/Sim/BusBodyGlass.cs;../../Game/Assets/Scripts/Sim/BusGlazing.cs;../../Game/Assets/Scripts/Sim/BusImpact.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs" />
+    <Compile Include="../../Game/Assets/Routes/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/Tests/EditMode/BusBodyDamageTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/Tests/EditMode/BusBodyGlassTests.cs;GlazingDataTests.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Save/SaveFormat.cs;BodySaveTests.cs;BusMendTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+  </ItemGroup>
+</Project>

@@ -20,8 +20,12 @@ namespace TerribleTransit.Game.PlayModeTests
         static readonly string[] Names = { "carl", "gertrude", "zed", "brad", "stan", "sally", "chad", "karen" };
         Scene _scene; Transform _bus, _world; PassengerCrowd _crowd; BusSeats _seats; bool _cull;
 
+        float _capture;
+
         [SetUp] public void SetUp()
         {
+            // the ragdoll's get-up timers count frame time: let it pass at the same rate as the steps the test takes
+            _capture = Time.captureDeltaTime; Time.captureDeltaTime = Step;
             _cull = PassengerFigure.CullOffscreen;
             _scene = SceneManager.CreateScene("BehaviourCheck", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             var previous = SceneManager.GetActiveScene(); SceneManager.SetActiveScene(_scene);
@@ -33,7 +37,7 @@ namespace TerribleTransit.Game.PlayModeTests
             SceneManager.SetActiveScene(previous);
         }
 
-        [UnityTearDown] public IEnumerator TearDown() { PassengerFigure.CullOffscreen = _cull; yield return SceneManager.UnloadSceneAsync(_scene); }
+        [UnityTearDown] public IEnumerator TearDown() { PassengerFigure.CullOffscreen = _cull; Time.captureDeltaTime = _capture; yield return SceneManager.UnloadSceneAsync(_scene); }
 
         static GameObject Load(string path) { var g = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path); Assert.IsNotNull(g, path); return g; }
         static Pose Spot(int stop, int place) => new Pose(new Vector3(6f, 0.15f, stop * 40f - place), Quaternion.identity);

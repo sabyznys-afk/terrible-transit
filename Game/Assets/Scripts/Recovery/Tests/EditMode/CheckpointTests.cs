@@ -25,6 +25,20 @@ namespace TerribleTransit.Recovery.EditModeTests
             return c;
         }
 
+        [Test]
+        public void Crash_Damage_Survives_A_Checkpoint_And_An_Older_One_Still_Reads()
+        {
+            var checkpoint = new ShiftCheckpoint { ShiftId = "s", Body = new byte[] { 1, 2, 3 } };
+            Assert.IsTrue(ShiftCheckpoint.TryDecode(checkpoint.Encode(0), out var back));
+            CollectionAssert.AreEqual(checkpoint.Body, back.Body);
+            checkpoint.Body = new byte[0];
+            var now = SaveEnvelope.Decode(checkpoint.Encode(0)).Value.payload;
+            var old = new byte[now.Length - sizeof(int)];
+            System.Array.Copy(now, old, old.Length);
+            Assert.IsTrue(ShiftCheckpoint.TryDecode(SaveEnvelope.Encode(ShiftCheckpoint.OldestFormatVersion, 1, 0, old), out back), "a version 6 checkpoint");
+            Assert.AreEqual(0, back.Body.Length);
+        }
+
         [Test] public void Round_trip_keeps_every_field()
         {
             var a = Sample();
@@ -33,6 +47,15 @@ namespace TerribleTransit.Recovery.EditModeTests
             Assert.AreEqual(7, b.Level); Assert.AreEqual(93.5f, b.ElapsedSec); Assert.AreEqual(3, b.Passengers.Count);
             Assert.AreEqual(2, b.Passengers[1].Stop); Assert.IsTrue(b.Passengers[0].OwesFare); Assert.AreEqual(33f, b.Wear[1]);
             CollectionAssert.AreEqual(a.StopDone, b.StopDone);
+        }
+
+        [Test] public void The_seed_and_hash_of_a_generated_route_survive()
+        {
+            var a = Sample(); a.RouteSeed = 123456789; a.RouteHash = "b18e041dc73877fe"; a.Trouble = new byte[] { 3, 1, 4 };
+            Assert.IsTrue(ShiftCheckpoint.TryDecode(a.Encode(1000), out var b));
+            CollectionAssert.AreEqual(a.Trouble, b.Trouble);
+            Assert.AreEqual(123456789, b.RouteSeed);
+            Assert.AreEqual("b18e041dc73877fe", b.RouteHash);
         }
 
         [Test] public void Stowed_cases_of_earlier_legs_and_of_this_one_survive()

@@ -83,7 +83,7 @@ namespace TerribleTransit.Game.EditModeTests
             finally { Object.DestroyImmediate(go); }
         }
 
-        [TestCase("CityBus14")] [TestCase("Minibus")] [TestCase("RegionalCoach")] [TestCase("HighwayCoach")] [TestCase("PartyBus")]
+        [TestCase("CityBus14")] [TestCase("CityBus14R2")] [TestCase("Minibus")] [TestCase("RegionalCoach")] [TestCase("HighwayCoach")] [TestCase("PartyBus")]
         public void Every_Bus_Model_Has_All_Three_States_At_Every_Level(string bus)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/WN/{bus}/TT_{bus}.fbx");
@@ -95,7 +95,7 @@ namespace TerribleTransit.Game.EditModeTests
                     Assert.IsTrue(names.Contains(part + suffix), $"{bus}: {part}{suffix}");
         }
 
-        [TestCase("CityBus14")] [TestCase("Minibus")] [TestCase("RegionalCoach")] [TestCase("HighwayCoach")] [TestCase("PartyBus")]
+        [TestCase("CityBus14")] [TestCase("CityBus14R2")] [TestCase("Minibus")] [TestCase("RegionalCoach")] [TestCase("HighwayCoach")] [TestCase("PartyBus")]
         public void A_Rebuilt_Prefab_Hides_The_Damage(string bus)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(bus == "CityBus14" ? CityBusPrefab : $"Assets/Art/WN/Prefabs/TT_{bus}.prefab");

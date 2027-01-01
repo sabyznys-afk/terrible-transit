@@ -55,6 +55,27 @@ namespace TerribleTransit.Stations
         public const float CoastDecelMps2 = 2.5f;
         /// <summary>A bus nobody is in command of is brought to a stand with this: gentle enough to keep riders on their feet.</summary>
         public const float HoldBrakeMps2 = 2f;
+        /// <summary>Slowdown when the player only lifts off the throttle. The brake pedal asks for its share of the profile's brake, up to
+        /// all of it: an emergency stop is something one does, not something that happens on lifting off (DR-0032).</summary>
+        public const float LiftOffMps2 = 2f;
+        /// <summary>Share of the engine's pull the lightest touch of the throttle gets; it grows with the pedal, and from
+        /// <see cref="FullPullThrottle"/> on it is all of it.</summary>
+        public const float LightThrottleShare = 0.3f, FullPullThrottle = 0.75f;
+        /// <summary>A pedal that went down within this many seconds counts as being pressed.</summary>
+        public const float PressHoldSec = 0.15f;
+
+        /// <summary>Where the throttle was a moment ago: a pedal on its way down never slows the bus. A predicting client hands this
+        /// back before it drives its steps again.</summary>
+        public struct PedalState { public float Throttle, Pressing; }
+        public PedalState Pedal { get; set; }
+
+        bool PressingThrottle(float dt, float throttle)
+        {
+            var was = Pedal;
+            float left = throttle > was.Throttle + 0.001f ? PressHoldSec : throttle < was.Throttle - 0.001f ? 0f : Math.Max(0f, was.Pressing - dt);
+            Pedal = new PedalState { Throttle = throttle, Pressing = left };
+            return left > 0f;
+        }
 
         public DrivingController(BusRouteFollower bus, HandlingProfile profile)
         {
@@ -114,7 +135,11 @@ namespace TerribleTransit.Stations
             Drive.ForceAutomatic = (!PlayerSteering && !KeepGear) || !ManualAllowed;
             var inp = usable ? cmd.Input : default;
             if (PlayerSteering || !KeepGear) Drive.Update(dt, new DriveTrainInput { Throttle01 = Num.Clamp01(inp.Throttle), Brake01 = Num.Clamp01(inp.Brake), WheelSpeedMps = Bus.SpeedKph / 3.6f, ClutchPedal01 = Num.Clamp01(inp.Clutch), ShiftUp = inp.ShiftUp, ShiftDown = inp.ShiftDown });
-            Bus.AccelScale = Drive.TorqueFactor; Bus.ExtraLocalAccelZ = Drive.Jolt;
+            float throttle = Num.Clamp01(inp.Throttle), brake = Num.Clamp01(inp.Brake);
+            // the throttle says how hard the player pulls away as well as how fast they mean to go; Clunky Auto pulls in full
+            Bus.AccelScale = Drive.TorqueFactor * (PlayerSteering ? Math.Min(1f, LightThrottleShare + (1f - LightThrottleShare) * throttle / FullPullThrottle) : 1f);
+            Bus.ExtraLocalAccelZ = Drive.Jolt;
+            bool pressing = PressingThrottle(dt, throttle) && brake <= 0f;
             if (Drive.ShiftCount != _seenShifts) { _seenShifts = Drive.ShiftCount; if (Drive.IsManual) Shifted?.Invoke(Drive.Gear, Drive.LastShiftDir); }
             LastOutput = o; // somebody has the wheel but nothing usable comes from them (still loading, a lost connection): the bus never drives on for them
             // with a gearbox the bus backs up in R on the throttle; an automatic backs up on the held brake
@@ -123,7 +148,13 @@ namespace TerribleTransit.Stations
                 : backing ? (inp.Brake > 0f || !(Power > 0f) ? 0f : Num.Clamp01(inp.Throttle))
                 : box || inp.Throttle > 0f ? 0f : Num.Clamp01(inp.Brake);
             float auto = Degraded ? Math.Max(0f, Bus.SpeedKph / 3.6f - HoldBrakeMps2 * dt) : Math.Min(o.TargetSpeedMps, AutoCapMps);
-            Bus.TargetSpeedMps = (PlayerSteering ? (backing ? 0f : o.TargetSpeedMps) : auto) * Num.Clamp01(Power); Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = reverse; Bus.Step(dt);
+            float target = (PlayerSteering ? (backing ? 0f : o.TargetSpeedMps) : auto) * Num.Clamp01(Power);
+            // lifting off slows gently and the brake pedal adds to that in proportion, up to the profile's whole brake
+            float slowing = pressing ? 0f : LiftOffMps2 + brake * Math.Max(0f, Bus.MaxBrakeMps2 - LiftOffMps2);
+            // only forwards, and not with no drive at all: a broken-down bus stands as before
+            if (PlayerSteering && !backing && Power > 0f && Bus.SignedSpeedMps > 0.01f)
+                target = Math.Max(target, Bus.SignedSpeedMps - slowing * dt);
+            Bus.TargetSpeedMps = target; Bus.AutoSteer = !PlayerSteering; Bus.SteerCommand = SteerBias == 0f ? o.Steer : Num.Clamp(o.Steer + SteerBias, -1f, 1f); Bus.ReverseInput = reverse; Bus.Step(dt);
         }
     }
 }

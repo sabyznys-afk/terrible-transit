@@ -14,9 +14,21 @@ namespace TerribleTransit.Game
         public const NetMessageKind HostKind = NetMessageKind.EventStarted;      // host to client only
         public const NetMessageKind ClientKind = NetMessageKind.EventEnded;      // client to host only
         // host tags
-        public const byte Status = 1, Board = 2, Looks = 3, Notice = 4, Driver = 5, Hash = 6, Resync = 7, Receipt = 8;
+        public const byte Status = 1, Board = 2, Looks = 3, Notice = 4, Driver = 5, Hash = 6, Resync = 7, Receipt = 8, Fuel = 9;
+        /// <summary>DR-0034: host tag for director events and the serious night incident (NightWire).</summary>
+        public const byte Events = 10;
+        /// <summary>Host to client: the bus's condition (litter and inspection, DR-0035).</summary>
+        public const byte Condition = 11;
+        /// <summary>Host to client: the bus's crash damage, BusBodyDamage.WireBytes long.</summary>
+        public const byte Body = 12;
+        /// <summary>Host to client: the vehicles around the bus (TrafficWire), ten times a second.</summary>
+        public const byte Traffic = 13;
+        /// <summary>Host: the job being done on foot.</summary>
+        public const byte WorldJob = 14;
         // client tags
         public const byte MyLook = 1, AskResync = 2, Ping = 3;
+        /// <summary>DR-0034: a client's answer to the serious incident: its serial and the action.</summary>
+        public const byte IncidentAnswer = 4;
         /// <summary>The host's floor between two pings of one player: a little under the wheel's own, so jitter does not eat a ping.</summary>
         public const double PingMinSeconds = 0.8;
 

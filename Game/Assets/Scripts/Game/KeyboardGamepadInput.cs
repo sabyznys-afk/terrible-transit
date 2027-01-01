@@ -1,4 +1,5 @@
 using TerribleTransit.Contracts;
+using TerribleTransit.Sim;
 using TerribleTransit.Stations;
 using UnityEngine;
 
@@ -35,7 +36,7 @@ namespace TerribleTransit.Game
         /// <summary>A stick axis as the player arranged the sticks; 0 in a build that lacks the axes.</summary>
         public static float Stick(string axis)
         {
-            if (_missing) return 0f;
+            if (_missing || GameKeys.Captured) return 0f;
             try { return Input.GetAxisRaw(AxisName(axis, SwapSticks)); } catch (System.ArgumentException) { _missing = true; return 0f; }
         }
 
@@ -103,6 +104,8 @@ namespace TerribleTransit.Game
             new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
         {
             { KeyBindings.ShiftUp, Bumpers }, { KeyBindings.ShiftDown, Bumpers },
+            { KeyBindings.IncidentNext, "every pad button is taken: D-pad up chooses an answer away from the wheel and the doors" },
+            { KeyBindings.IncidentDo, "every pad button is taken: D-pad down gives the chosen answer away from the wheel and the doors" },
             { KeyBindings.Clutch, "lever mode has no clutch pedal (the manual box shifts without grinding); the pad needs none" },
             { KeyBindings.Throttle, Stick }, { KeyBindings.Brake, Stick }, { KeyBindings.SteerLeft, Stick }, { KeyBindings.SteerRight, Stick },
             { KeyBindings.WalkForward, Stick }, { KeyBindings.WalkBack, Stick }, { KeyBindings.WalkLeft, Stick }, { KeyBindings.WalkRight, Stick },
@@ -130,21 +133,33 @@ namespace TerribleTransit.Game
         public System.Func<bool> BumpersShift;
 
         readonly HoldToggle _clutchToggle = new HoldToggle();
+        readonly PedalRamp _throttlePedal = PedalRamp.Throttle(), _brakePedal = PedalRamp.Brake();
+        static readonly float Deadzone = new DriverInputSettings().Deadzone;
         KeyBindings Map => Bindings ?? KeyBindings.Active;
 
         public float Axis(string action, PlayerId player)
         {
-            if (Blocked != null && Blocked()) { _clutchToggle.Reset(); return 0f; }
+            if (Blocked != null && Blocked()) { _clutchToggle.Reset(); _throttlePedal.Reset(); _brakePedal.Reset(); return 0f; }
             var keys = Map;
             bool bumpers = BumpersShift != null && BumpersShift();
             if (action == DriverActions.ShiftUp) return keys.Held(KeyBindings.ShiftUp) || bumpers && GameKeys.Held(PadGearShift.ShiftUpButton) ? 1f : 0f;
             if (action == DriverActions.ShiftDown) return keys.Held(KeyBindings.ShiftDown) || bumpers && GameKeys.Held(PadGearShift.ShiftDownButton) ? 1f : 0f;
             if (action == DriverActions.Clutch) return _clutchToggle.Update(keys.Held(KeyBindings.Clutch), Time.frameCount) ? 1f : 0f;     // F05: a toggle when the hold-or-toggle setting is on
-            var drive = PlayerAxes.Drive(keys);
-            if (action == DriverActions.Steer) return drive.x;
-            if (action == DriverActions.Throttle) return Mathf.Max(0f, drive.y);
-            if (action == DriverActions.Brake) return Mathf.Max(0f, -drive.y);
+            if (action == DriverActions.Steer) return PlayerAxes.Drive(keys).x;
+            if (action == DriverActions.Throttle) return Pedal(keys, false);
+            if (action == DriverActions.Brake) return Pedal(keys, true);
             return 0f;
+        }
+
+        // The stick is read as it is; a key moves a pedal that travels (PedalRamp). With both keys down the brake wins: that is
+        // the foot that has to work in an emergency.
+        float Pedal(KeyBindings keys, bool brake)
+        {
+            bool stop = keys.Held(KeyBindings.Brake), go = keys.Held(KeyBindings.Throttle) && !stop;
+            float level = brake ? _brakePedal.Update(stop, Time.time) : _throttlePedal.Update(go, Time.time);
+            float key = level > 0f ? Deadzone + (1f - Deadzone) * level : 0f;      // the adapter takes the dead zone off again
+            float stick = PlayerAxes.Stick("Stick Y");
+            return Mathf.Clamp01(Mathf.Max(key, brake ? -stick : stick));
         }
 
         public bool Pressed(string action, PlayerId player) => Axis(action, player) > 0.5f;

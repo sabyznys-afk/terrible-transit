@@ -51,13 +51,14 @@ namespace TerribleTransit.Game
         /// Free driving: somebody sits at the wheel of a bus that could go and touches neither pedal. That is looking around, not
         /// being stuck: the watchdog's clock stands, so it neither takes the seat nor tows. A bus that cannot go is not excused.
         /// </summary>
-        public bool StandingByChoice => LeftStanding || Roster != null && Roster.AnyOutside || Roaming && Bus.Controller.StandsByChoice(!Cockpit.Operator.IsNone, BrokenDown || Shift.Damage.AnyFailed, Shift.Door);
+        public bool StandingByChoice => LeftStanding || Roster != null && Roster.AnyOutside || NozzleOut || Roaming && Bus.Controller.StandsByChoice(!Cockpit.Operator.IsNone, BrokenDown || Shift.Damage.AnyFailed, Shift.Door);
 
         void CarryOut(in RecoveryOrder order, float dt)
         {
             LastRecovery = order; RecoveryOrders++;
             if (Director != null && Director.ShiftActive) Director.ForceRecovery(order.Kind, order.Reason.ToString());
             RecoveryActions.Apply(order, Shift.Mechanic, Shift.Damage, Shift.Door, Shift.Entertainer);
+            if (order.Step == RecoveryStep.TowAndFine) { BodyDamage.RepairAll(); SaveCompany(); }      // the garage that towed it straightens it
             bool driverReleased = false;
             foreach (StationId id in ShiftHud.Order)
             {
@@ -69,7 +70,7 @@ namespace TerribleTransit.Game
             if (driverReleased || order.Step == RecoveryStep.WalkOfShame || order.Step == RecoveryStep.TowAndFine) Parked = false;
             if (order.Reason == RecoveryReason.Fatigue) Shift.RestCallAction();
             int fine = (int)Math.Min(Economy.Get(Currency.Cash), order.Fine);
-            if (fine > 0 && Economy.TrySpend(Currency.Cash, fine, "recovery").IsOk) SaveCompany();
+            if (fine > 0 && Economy.TrySpend(Currency.Cash, fine, "recovery").IsOk) { Ledger.Add(TerribleTransit.Economy.LedgerKind.Fine, -fine); SaveCompany(); }
             if (order.Step == RecoveryStep.TowToDepot)
             {
                 Run?.Abandon();         // a tow never passes a level or a contract

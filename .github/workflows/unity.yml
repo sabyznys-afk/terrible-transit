@@ -8,7 +8,10 @@ name: unity
 on:
   push: { branches: [main], paths: ['Game/**', 'Tools/Build/**', 'Tools/Validation/**', '.github/workflows/unity.yml'] }
   schedule: [ { cron: '0 2 * * *' } ]   # nightly 02:00 UTC
-  workflow_dispatch: {}
+  # manual runs may pick any branch. owner-playtest = compile + editmode, then only the owner playtest package.
+  workflow_dispatch:
+    inputs:
+      target: { description: 'What to run after compile and editmode', type: choice, options: [all, owner-playtest], default: all }
 permissions:
   contents: read
 # One group per event and branch: a push never displaces a waiting nightly run. A running Unity is never cancelled.
@@ -32,7 +35,7 @@ jobs:
         with: { name: unity-reports, path: Reports/ }
   playmode-and-build:
     # nightly and manual only: too slow for every push
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.target != 'owner-playtest')
     needs: compile-and-editmode
     runs-on: [self-hosted, windows, unity]
     timeout-minutes: 120
@@ -52,7 +55,7 @@ jobs:
         with: { name: unity-nightly-reports, path: Reports/ }
   demo-build:
     # a job of its own, so a failing perf gate does not hide the demo's result (and the other way round)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.target != 'owner-playtest')
     needs: compile-and-editmode
     runs-on: [self-hosted, windows, unity]
     timeout-minutes: 90
@@ -67,3 +70,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: unity-demo-reports, path: Reports/ }
+  owner-playtest:
+    # manual only, for the branch picked in "Run workflow"
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'owner-playtest'
+    needs: compile-and-editmode
+    runs-on: [self-hosted, windows, unity]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true, persist-credentials: false, clean: false }
+      - run: git clean -ffdx -e /Game/Library/
+      - run: powershell -File Tools/Build/owner_playtest.ps1
+      # the folder, not the zip: upload-artifact packs it itself
+      - uses: actions/upload-artifact@v4
+        with:
+          name: owner-playtest-${{ github.sha }}
+          path: |
+            Game/Build/OwnerPlaytest/
+            !Game/Build/OwnerPlaytest/*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: unity-owner-playtest-reports, path: Reports/ }
