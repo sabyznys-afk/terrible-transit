@@ -62,7 +62,7 @@ namespace TerribleTransit.Fleet
         /// <summary>Radius swept by the outer front corner at full lock.</summary>
         public double OuterTurningRadiusM
         {
-            get { double r = TurningRadiusM + WidthM / 2.0; return Math.Sqrt(r * r + LengthM / 2.0 * (LengthM / 2.0)); }
+            get { double r = TurningRadiusM + WidthM / 2.0, nose = LengthM / 2.0 + Math.Max(0f, Handling.RearAxleM); return Math.Sqrt(r * r + nose * nose); }
         }
 
         /// <summary>Radius of the innermost side at full lock; on an articulated bus the rear section cuts further in.</summary>
@@ -87,7 +87,7 @@ namespace TerribleTransit.Fleet
         public static readonly VehicleSpec Hopper = new VehicleSpec
         {
             Id = "hopper", LayoutName = "hopper_bus", BaseType = BusType.Minibus,
-            Handling = new HandlingProfile { Id = "hopper", Type = BusType.Minibus, MaxAccelMps2 = 2.9f, MaxBrakeMps2 = 5.6f, MaxSpeedMps = 19f, LurchK = 1.5f, SteerRateMps = 1.6f, WheelbaseM = 4.4f, MaxSteerDeg = 49f, HighSpeedSteerDeg = 8f, SteerFadeSpeedMps = 19f, SteerRateDegPerSec = 70f, MaxLatAccelMps2 = 4.4f, Transmission = Box(new[] { 3.6f, 2.1f, 1.4f, 1.0f, 0.82f }, 4.6f, 0.36f, 3000f) },
+            Handling = new HandlingProfile { Id = "hopper", Type = BusType.Minibus, MaxAccelMps2 = 2.9f, MaxBrakeMps2 = 5.6f, MaxSpeedMps = 19f, LurchK = 1.5f, SteerRateMps = 1.6f, RearAxleM = 2.5f, WheelbaseM = 4.4f, MaxSteerDeg = 49f, HighSpeedSteerDeg = 8f, SteerFadeSpeedMps = 19f, SteerRateDegPerSec = 70f, MaxLatAccelMps2 = 4.4f, Transmission = Box(new[] { 3.6f, 2.1f, 1.4f, 1.0f, 0.82f }, 4.6f, 0.36f, 3000f) },
             LengthM = 9.2f, WidthM = 2.32f, HeightM = 3.1f, Seats = 11, Standing = 7, Doors = 2,
             TankLitres = 80f, FuelFactor = 0.72f, EmptyKg = 6200f,
             //                  engine tyres brakes door lights
@@ -101,7 +101,7 @@ namespace TerribleTransit.Fleet
         public static readonly VehicleSpec Heritage = new VehicleSpec
         {
             Id = "heritage", LayoutName = "heritage_bus", BaseType = BusType.CityBus,
-            Handling = new HandlingProfile { Id = "heritage", Type = BusType.CityBus, MaxAccelMps2 = 1.7f, MaxBrakeMps2 = 3.4f, MaxSpeedMps = 20f, LurchK = 2.2f, SteerRateMps = 0.9f, WheelbaseM = 5.5f, MaxSteerDeg = 36f, HighSpeedSteerDeg = 6f, SteerFadeSpeedMps = 20f, SteerRateDegPerSec = 30f, MaxLatAccelMps2 = 3.4f, Transmission = Box(new[] { 4.6f, 2.6f, 1.6f, 1.0f }, 4.5f, 0.50f, 2000f, 0.9f) },
+            Handling = new HandlingProfile { Id = "heritage", Type = BusType.CityBus, MaxAccelMps2 = 1.7f, MaxBrakeMps2 = 3.4f, MaxSpeedMps = 20f, LurchK = 2.2f, SteerRateMps = 0.9f, RearAxleM = 2.8f, WheelbaseM = 5.5f, MaxSteerDeg = 36f, HighSpeedSteerDeg = 6f, SteerFadeSpeedMps = 20f, SteerRateDegPerSec = 30f, MaxLatAccelMps2 = 3.4f, Transmission = Box(new[] { 4.6f, 2.6f, 1.6f, 1.0f }, 4.5f, 0.50f, 2000f, 0.9f) },
             LengthM = 10.6f, WidthM = 2.45f, HeightM = 3.46f, Seats = 18, Standing = 6, Doors = 2,
             TankLitres = 130f, FuelFactor = 1.4f, EmptyKg = 9500f,
             WearScale = new[] { 1.5f, 1.0f, 1.6f, 1.3f, 0.8f },
@@ -114,7 +114,7 @@ namespace TerribleTransit.Fleet
         public static readonly VehicleSpec Articulated = new VehicleSpec
         {
             Id = "articulated", LayoutName = "articulated_bus", BaseType = BusType.CityBus,
-            Handling = new HandlingProfile { Id = "articulated", Type = BusType.CityBus, MaxAccelMps2 = 1.8f, MaxBrakeMps2 = 4.3f, MaxSpeedMps = 21f, LurchK = 1.9f, SteerRateMps = 0.9f, WheelbaseM = 5.9f, MaxSteerDeg = 38f, HighSpeedSteerDeg = 5f, SteerFadeSpeedMps = 21f, SteerRateDegPerSec = 40f, MaxLatAccelMps2 = 3.6f, Transmission = Box(new[] { 5.6f, 3.6f, 2.3f, 1.7f, 1.35f, 1.0f }, 4.7f, 0.48f, 2200f) },
+            Handling = new HandlingProfile { Id = "articulated", Type = BusType.CityBus, MaxAccelMps2 = 1.8f, MaxBrakeMps2 = 4.3f, MaxSpeedMps = 21f, LurchK = 1.9f, SteerRateMps = 0.9f, RearAxleM = 0f, WheelbaseM = 5.9f, MaxSteerDeg = 38f, HighSpeedSteerDeg = 5f, SteerFadeSpeedMps = 21f, SteerRateDegPerSec = 40f, MaxLatAccelMps2 = 3.6f, Transmission = Box(new[] { 5.6f, 3.6f, 2.3f, 1.7f, 1.35f, 1.0f }, 4.7f, 0.48f, 2200f) },
             LengthM = 18f, WidthM = 2.55f, HeightM = 3.1f, Seats = 38, Standing = 18, Doors = 3,
             TankLitres = 250f, FuelFactor = 1.55f, EmptyKg = 17500f,
             WearScale = new[] { 1.15f, 1.35f, 1.25f, 1.3f, 1.0f },

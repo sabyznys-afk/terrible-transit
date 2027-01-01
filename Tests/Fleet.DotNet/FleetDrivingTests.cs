@@ -44,7 +44,8 @@ public sealed class FleetDrivingTests
         double radius = (path.Max(p => p.x) - path.Min(p => p.x)) / 2.0;
         double outer = corners.Max(p => Math.Sqrt((p.x - cx) * (p.x - cx) + (p.z - cz) * (p.z - cz)));
         TestContext.Progress.WriteLine($"{id}: turning radius {radius:0.00} m (spec {s.TurningRadiusM:0.00}), outer corner {outer:0.00} m (spec {s.OuterTurningRadiusM:0.00}), inner side {s.InnerTurningRadiusM:0.00} m");
-        Assert.AreEqual(s.TurningRadiusM, radius, 0.1);
+        double pivot = s.Handling.RearAxleM;      // the spec's circle is the rear axle's; the middle, measured here, runs a little wider
+        Assert.AreEqual(Math.Sqrt(s.TurningRadiusM * s.TurningRadiusM + pivot * pivot), radius, 0.1);
         Assert.AreEqual(s.OuterTurningRadiusM, outer, 0.15);
         Assert.AreEqual(0, bus.AutoReturns);
     }
