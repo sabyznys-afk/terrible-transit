@@ -39,10 +39,10 @@ namespace TerribleTransit.Game
                 company.Add(MenuFlow.I("career.fleet", "menu.head.fleet", Screen.Fleet));
                 company.Add(MenuFlow.I("career.depot", "menu.head.facilities", Screen.Facilities));
 
-                foreach (var item in Garage.Buses)
+                foreach (var item in Garage.AllBuses)
                 {
-                    if (item.Bus == Garage.StarterBus || !_game.Shop.Owns(item.Id)) continue;
-                    var bus = item.Bus.Value;
+                    if (item.Id == Garage.StarterId || !_game.Shop.Owns(item.Id)) continue;
+                    var bus = item.Id;
                     string park = "career.park." + item.Id, sell = "career.sell." + item.Id;
                     fleet.Add(MenuFlow.A(park, item.NameKey, () => CompanyAct(park, () => _game.Career.IsMothballed(bus) ? _game.CareerReactivate(bus) : Retired(bus, _game.CareerMothball(bus)))));
                     fleet.Add(MenuFlow.A(sell, item.NameKey, () => CompanyConfirm(sell, () => Retired(bus, _game.CareerSell(bus)))));
@@ -82,9 +82,9 @@ namespace TerribleTransit.Game
         }
 
         // a parked or sold bus is not left standing ready for the next shift
-        string Retired(BusType bus, string refused)
+        string Retired(string itemId, string refused)
         {
-            if (refused == null && DepotCatalog.Buses[ChosenBus].Type == bus)
+            if (refused == null && DepotCatalog.AllBuses[ChosenBus].ItemId == itemId)
             {
                 int starter = DepotCatalog.BusIndexOf(Garage.StarterBus);
                 Choose(starter, _game.LineForBus(starter, ChosenRoute));
@@ -119,7 +119,7 @@ namespace TerribleTransit.Game
                 var bus = BusOfRow(id);
                 return career.IsMothballed(bus) ? string.Format(T("career.row.unpark"), name, career.ReactivationCost(bus)) : string.Format(T("career.row.park"), name);
             }
-            if (id.StartsWith("career.sell.")) return string.Format(T("career.row.sell"), name, CompanyCareer.ResaleValue(BusOfRow(id), _game.CareerWear(BusOfRow(id))));
+            if (id.StartsWith("career.sell.")) return string.Format(T("career.row.sell"), name, CompanyCareer.ResaleValue(Garage.BusById(BusOfRow(id)), _game.CareerWear(BusOfRow(id))));
             if (id.StartsWith("career.up."))
             {
                 var f = FacilityOfRow(id);
@@ -132,7 +132,7 @@ namespace TerribleTransit.Game
         }
 
         ContractOffer Offer(string row) => _game.CareerBoard().Find(o => "career.offer." + o.Id == row);
-        static BusType BusOfRow(string row) { string item = row.Substring(row.IndexOf(".bus.", StringComparison.Ordinal) + 1); return Garage.Buses.First(i => i.Id == item).Bus.Value; }
+        static string BusOfRow(string row) => row.Substring(row.IndexOf(".bus.", StringComparison.Ordinal) + 1);
         static Facility FacilityOfRow(string row) => (Facility)int.Parse(row.Substring(row.LastIndexOf('.') + 1));
 
         string LockText(ContractOffer offer) => offer.Lock == OfferLock.Reliability
@@ -192,7 +192,7 @@ namespace TerribleTransit.Game
                 var line = TerribleTransit.CityGen.TransitLines.ById(t.Line);
                 lines.Add(string.Format(T("career.need.line"), line == null ? t.Line : line.Number));
             }
-            if (t.Buses != null) lines.Add(string.Format(T("career.need.bus"), string.Join(", ", Garage.Buses.Where(i => t.Allows(i.Bus.Value)).Select(i => T(i.NameKey)))));
+            if (t.Buses != null) lines.Add(string.Format(T("career.need.bus"), string.Join(", ", Garage.AllBuses.Where(i => t.Allows(i.Bus.Value)).Select(i => T(i.NameKey)))));
             if (t.MaxMissed < 99) lines.Add(string.Format(T("career.need.stops"), t.MaxMissed));
             if (t.MinOnTime > 0) lines.Add(string.Format(T("career.need.ontime"), Math.Round(t.MinOnTime * 100)));
             if (t.MaxHarshBrakes >= 0) lines.Add(string.Format(T("career.need.braking"), t.MaxHarshBrakes));
@@ -208,12 +208,12 @@ namespace TerribleTransit.Game
             if (!_game.CareerOpen) return string.Join("\n", lines);
             lines.Add(string.Format(T("career.fleet.bays"), CompanyCareer.OwnedBuses(_game.Shop), _game.Career.BusLimit));
             lines.Add("");
-            foreach (var item in Garage.Buses)
+            foreach (var item in Garage.AllBuses)
             {
                 if (!_game.Shop.Owns(item.Id)) continue;
-                var bus = item.Bus.Value;
+                var bus = item.Id;
                 lines.Add(_game.Career.IsMothballed(bus) ? string.Format(T("career.fleet.parked"), T(item.NameKey))
-                    : string.Format(T("career.fleet.upkeep"), T(item.NameKey), _game.Career.BusUpkeep(bus, _game.CareerWear(bus))));
+                    : string.Format(T("career.fleet.upkeep"), T(item.NameKey), _game.Career.BusUpkeep(item, _game.CareerWear(bus))));
             }
             return string.Join("\n", lines);
         }

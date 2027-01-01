@@ -405,7 +405,7 @@ namespace TerribleTransit.Game
         public void ApplySelection(int bus, int route)
         {
             if (Lines == null) return;
-            ShiftBus = Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1); ShiftRoute = Mathf.Clamp(route, 0, Lines.Count - 1);
+            ShiftBus = Mathf.Clamp(bus, 0, DepotCatalog.AllBuses.Count - 1); ShiftRoute = Mathf.Clamp(route, 0, Lines.Count - 1);
             if (!BusAllowed(ShiftBus)) ShiftBus = DepotCatalog.BusIndexOf(TerribleTransit.Meta.Garage.StarterBus);      // K08: a demo save or depot choice cannot bring another bus
             if (IsScenarioLine(ShiftRoute) && !DemoAllows(TerribleTransit.Levels.DemoFeature.RouteSelect)) ShiftRoute = 0;
             DropScenario();
@@ -429,7 +429,7 @@ namespace TerribleTransit.Game
             }
             _route = new RouteSource("downtown-" + line.Id, chunks);
             FindStops();
-            _profile = HandlingProfiles.For(DepotCatalog.Buses[ShiftBus].Type);
+            _profile = DepotCatalog.AllBuses[ShiftBus].Handling;
         }
 
         /// <summary>Choose bus and line outside the depot: the bus is put at the start of the line at once.</summary>
@@ -487,7 +487,7 @@ namespace TerribleTransit.Game
             _netLevel = p.Stage >= 1 && p.Stage <= LevelTable.Count ? p.Stage : 0; _netLeg = 0;      // the level travels in the stage field
             _netNight = p.Stage == NightStage;
             if (IsScenarioLine(p.RouteIndex)) RouteSeed = p.ShiftSeed;
-            ApplySelection(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex);
+            ApplySelection(DepotCatalog.BusIndexOfWire(p.Bus), p.RouteIndex);
         }
 
         // the bus world is a root object in whatever scene was active when it was made, so it does not go with the game by itself

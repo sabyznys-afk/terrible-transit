@@ -1418,3 +1418,14 @@ career.unmet.ignored = rozhodnutí zůstala bez odpovědi
 career.unmet.passengers = málo cestujících
 career.unmet.stars = málo hvězd
 career.unmet.safety = nedostatečná bezpečnost
+# EX-V new buses (cs not checked by a native speaker; other languages machine translation)
+depot.bus.hopper = Midibus Hopper
+depot.bus.hopper.note = Úzký midibus do starých ulic: malý poloměr otáčení, lehký a úsporný.
+depot.bus.heritage = Historický autobus
+depot.bus.heritage.note = Starší vůz: levný, s těžkým řízením, slabšími brzdami a žíznivým motorem.
+depot.bus.articulated = Kloubový autobus
+depot.bus.articulated.note = Velký kloubový vůz: pomalý rozjezd a smí jen do ulic na východě.
+economy.item.bus.hopper = Midibus Hopper
+economy.item.bus.heritage = Historický autobus
+economy.item.bus.articulated = Kloubový autobus
+garage.route_refused = {0} nemůže na trasu {1}.

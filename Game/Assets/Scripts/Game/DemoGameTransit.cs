@@ -52,11 +52,11 @@ namespace TerribleTransit.Game
 
         TransitBus TransitBusOf(string id)
         {
-            for (int b = 0; b < DepotCatalog.Buses.Count; b++)
+            for (int b = 0; b < DepotCatalog.AllBuses.Count; b++)
             {
-                if (DepotCatalog.Buses[b].Id != id) continue;
+                if (DepotCatalog.AllBuses[b].Id != id) continue;
                 var size = SizeOf(b);
-                return new TransitBus(id, HandlingProfiles.For(DepotCatalog.Buses[b].Type), size.HalfLength, size.HalfWidth);
+                return new TransitBus(id, DepotCatalog.AllBuses[b].Handling, size.HalfLength, size.HalfWidth);
             }
             return default;
         }
@@ -79,7 +79,7 @@ namespace TerribleTransit.Game
         // PlanRun for a fixed line: the seed is ignored
         ScenarioRun PlanTransit(TransitLine line, int bus)
         {
-            if (!line.Allows(DepotCatalog.Buses[bus].Id)) return null;
+            if (!line.Allows(DepotCatalog.AllBuses[bus].Id)) return null;
             var plan = TransitPlanOf(line);
             if (plan == null) return null;
             if (_overlay == null) _overlay = TransitOverlay.Create(this);        // host and client alike plan the line
@@ -91,7 +91,7 @@ namespace TerribleTransit.Game
         }
 
         string AllowedBuses(TransitLine line) =>
-            string.Join(", ", DepotCatalog.Buses.Where(b => line.Allows(b.Id)).Select(b => _loc.T(b.NameKey)));
+            string.Join(", ", DepotCatalog.AllBuses.Where(b => line.Allows(b.Id)).Select(b => _loc.T(b.NameKey)));
 
         /// <summary>The fixed line behind an index of <see cref="Lines"/>, else null.</summary>
         public TransitLine TransitLineAt(int line) => IsScenarioLine(line) ? TransitLines.ById(Lines[line].Scenario) : null;
@@ -100,7 +100,15 @@ namespace TerribleTransit.Game
         bool BusFitsLine(int bus, int line)
         {
             var fixedLine = TransitLineAt(line);
-            if (fixedLine == null || fixedLine.Allows(DepotCatalog.Buses[Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1)].Id)) return true;
+            var chosen = DepotCatalog.AllBuses[Mathf.Clamp(bus, 0, DepotCatalog.AllBuses.Count - 1)];
+            // a later bus serves only the generated streets the company lets it
+            if (fixedLine == null && chosen.Fleet != null && IsScenarioLine(line) && !chosen.Fleet.MayServe(Lines[line].Scenario))
+            {
+                RouteRefused = string.Format(_loc.T("garage.route_refused"), _loc.T(chosen.NameKey), _loc.T(Lines[line].NameKey));
+                Notice = RouteRefused; _noticeFor = RecoveryNoticeSeconds;
+                return false;
+            }
+            if (fixedLine == null || fixedLine.Allows(chosen.Id)) return true;
             RouteRefused = string.Format(_loc.T("transit.bus_not_allowed"), _loc.T(Lines[line].NameKey), AllowedBuses(fixedLine));
             Notice = RouteRefused; _noticeFor = RecoveryNoticeSeconds;
             return false;

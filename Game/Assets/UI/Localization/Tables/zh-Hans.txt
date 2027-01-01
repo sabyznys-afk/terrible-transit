@@ -1412,3 +1412,14 @@ career.unmet.ignored = 忽略了决定
 career.unmet.passengers = 乘客太少
 career.unmet.stars = 星级不足
 career.unmet.safety = 安全分不足
+# EX-V new buses (cs not checked by a native speaker; other languages machine translation)
+depot.bus.hopper = Hopper中型巴士
+depot.bus.hopper.note = 适合老街的窄车身中巴：转弯半径小，轻便省油。
+depot.bus.heritage = 复古巴士
+depot.bus.heritage.note = 老式车辆：价格低，转向沉，刹车弱，油耗高。
+depot.bus.articulated = 铰接巴士
+depot.bus.articulated.note = 大型干线巴士：起步慢，只能在东区街道运营。
+economy.item.bus.hopper = Hopper中型巴士
+economy.item.bus.heritage = 复古巴士
+economy.item.bus.articulated = 铰接巴士
+garage.route_refused = {0}无法行驶{1}。

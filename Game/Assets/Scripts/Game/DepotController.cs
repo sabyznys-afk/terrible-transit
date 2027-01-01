@@ -93,7 +93,7 @@ namespace TerribleTransit.Game
             if (Active) Exit();
             Me = me;
             Game.LeaveConditionRun(); Game.LeaveFuelRun();       // the tank is written down; the next shift says for itself whether it buys fuel
-            State = new DepotState(DepotCatalog.Buses, Game.Lines) { NeedsPreparation = true };
+            State = new DepotState(DepotCatalog.AllBuses, Game.Lines) { NeedsPreparation = true };
             _job = DepotTask.None;
             BuildScene();
             var spawn = World.Spawn(0);
@@ -395,7 +395,7 @@ namespace TerribleTransit.Game
                     heading = T("depot.head.bus");
                     for (int i = 0; i < State.Buses.Count; i++)
                     {
-                        if (!Game.BusAllowed(i)) continue;
+                        if (!Game.BusListed(i)) continue;
                         int at = i; var b = State.Buses[i];
                         string tag = Game.BusTag(i), shop = Game.GarageSummary();
                         items.Add(new DepotScreen.Item

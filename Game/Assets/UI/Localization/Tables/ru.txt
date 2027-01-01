@@ -1412,3 +1412,14 @@ career.unmet.ignored = решения пропущены
 career.unmet.passengers = мало пассажиров
 career.unmet.stars = мало звёзд
 career.unmet.safety = недостаточно безопасно
+# EX-V new buses (cs not checked by a native speaker; other languages machine translation)
+depot.bus.hopper = Мидибус Hopper
+depot.bus.hopper.note = Узкий мидибус для старых улиц: малый радиус, лёгкий и экономичный.
+depot.bus.heritage = Старинный автобус
+depot.bus.heritage.note = Старый автобус: дёшев, тяжёлый руль, слабые тормоза и прожорливый мотор.
+depot.bus.articulated = Сочленённый автобус
+depot.bus.articulated.note = Большой магистральный автобус: медленный разгон, только восточные улицы.
+economy.item.bus.hopper = Мидибус Hopper
+economy.item.bus.heritage = Старинный автобус
+economy.item.bus.articulated = Сочленённый автобус
+garage.route_refused = {0} не может ехать по маршруту {1}.

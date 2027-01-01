@@ -34,8 +34,11 @@ namespace TerribleTransit.Game
         }
         /// <summary>K08: whether this edition has the feature (a full game has all of them).</summary>
         public bool DemoAllows(DemoFeature feature) => DemoEdition.Allows(DemoMode, feature);
-        /// <summary>K08: whether this bus (index into DepotCatalog.Buses) may be taken in this edition.</summary>
-        public bool BusAllowed(int bus) => DemoEdition.BusAllowed(DemoMode, DepotCatalog.Buses[bus].Type);
+        /// <summary>K08: whether this bus (index into DepotCatalog.AllBuses) may be taken in this edition.</summary>
+        public bool BusAllowed(int bus) => DepotCatalog.AllBuses[bus].Fleet == null
+            ? DemoEdition.BusAllowed(DemoMode, DepotCatalog.AllBuses[bus].Type) : DemoAllows(DemoFeature.GarageOtherBuses);
+        /// <summary>Whether the garage and the bus bay list it: a later bus only where it can be bought.</summary>
+        public bool BusListed(int bus) => BusAllowed(bus) && (ShopOpen || DepotCatalog.AllBuses[bus].Fleet == null);
         /// <summary>Levels on offer.</summary>
         public int LevelCount => DemoMode ? DemoPlan.Shifts : LevelTable.Count;
         /// <summary>The routes of this level, in driving order.</summary>
@@ -51,9 +54,9 @@ namespace TerribleTransit.Game
         {
             get
             {
-                if (DepotCatalog.Buses == null || ShiftBus < 0 || ShiftBus >= DepotCatalog.Buses.Count) return BusLoad.City;
-                var type = DepotCatalog.Buses[ShiftBus].Type;
-                return BodyOf(type) != null ? BusLoad.For(type) : BusLoad.City;
+                if (DepotCatalog.AllBuses == null || ShiftBus < 0 || ShiftBus >= DepotCatalog.AllBuses.Count) return BusLoad.City;
+                var type = DepotCatalog.AllBuses[ShiftBus].Type;
+                return BodyOfBus(ShiftBus) != null ? BusLoad.For(type) : BusLoad.City;
             }
         }
 

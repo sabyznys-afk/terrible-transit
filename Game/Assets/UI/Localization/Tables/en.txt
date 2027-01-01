@@ -1418,3 +1418,14 @@ career.unmet.ignored = decisions were ignored
 career.unmet.passengers = too few passengers
 career.unmet.stars = too few stars
 career.unmet.safety = not safe enough
+# EX-V new buses (cs not checked by a native speaker; other languages machine translation)
+depot.bus.hopper = Hopper midibus
+depot.bus.hopper.note = Narrow midibus for old streets: a tight circle, light and thirsty for little fuel.
+depot.bus.heritage = Heritage bus
+depot.bus.heritage.note = An older bus: cheap to buy, heavy steering, weak brakes and a thirsty engine.
+depot.bus.articulated = Articulated bus
+depot.bus.articulated.note = A big trunk-line bus: slower to pull away, and only the east side streets take it.
+economy.item.bus.hopper = Hopper midibus
+economy.item.bus.heritage = Heritage bus
+economy.item.bus.articulated = Articulated bus
+garage.route_refused = {0} cannot drive {1}.

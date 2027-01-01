@@ -49,7 +49,14 @@ namespace TerribleTransit.Game
         public Vector3 FuelPumpWorld(int point) => _pumpWorld[Mathf.Clamp(point, 1, 2) - 1];
         int PumpShown => Fuel.Point == 2 ? 2 : 1;
 
-        BusType FuelBusType => DepotCatalog.Buses[ShiftBus].Type;
+        FuelSpec FuelSpecNow
+        {
+            get
+            {
+                var bus = DepotCatalog.AllBuses[ShiftBus];
+                return bus.Fleet != null ? new FuelSpec(bus.Fleet.TankLitres, bus.Fleet.FuelFactor, bus.Fleet.EmptyKg) : FuelTable.Of(bus.Type);
+            }
+        }
         float UpgradeFuelFactor => Shift != null ? Shift.Mechanic.FuelFactor : 1f;
 
         // ------------------------------------------------------------ the shift's life
@@ -81,7 +88,7 @@ namespace TerribleTransit.Game
 
         void ArmFuel()
         {
-            _fuelBus = DepotCatalog.Buses[ShiftBus].Id;
+            _fuelBus = DepotCatalog.AllBuses[ShiftBus].Id;
             var mechanic = Shift.Mechanic;
             mechanic.MeteredFuel = true; mechanic.LowFuelAt = FuelTable.StarvePercent;
             mechanic.SetFuel(Tanks.Get(_fuelBus, FuelTable.StartPercent));
@@ -195,7 +202,7 @@ namespace TerribleTransit.Game
         {
             if (!Fuel.Pumping) return;
             Fuel.Pumping = false;
-            var spec = FuelTable.Of(FuelBusType);
+            var spec = FuelSpecNow;
             float room = (100f - Shift.Mechanic.Fuel) / 100f * spec.TankLitres;
             Shift.Mechanic.SetFuel(Shift.Mechanic.Fuel + _till.Drain(room) / spec.TankLitres * 100f);
             SaveFuel();
@@ -204,7 +211,7 @@ namespace TerribleTransit.Game
         /// <summary>Host: pay for and pour what the pump gives in dt seconds.</summary>
         void Pour(float dt)
         {
-            var spec = FuelTable.Of(FuelBusType);
+            var spec = FuelSpecNow;
             var mechanic = Shift.Mechanic;
             float room = (100f - mechanic.Fuel) / 100f * spec.TankLitres;
             var halt = _till.Flow(FuelTable.PumpLitresPerSec * dt, room, Economy, FuelPrice, out float poured, out int charged);
@@ -260,7 +267,7 @@ namespace TerribleTransit.Game
             TickServices(dt);              // held work at any service point, bought fuel or not
             if (!Fuel.Metered || Shift == null) return;
             var mechanic = Shift.Mechanic;
-            var spec = FuelTable.Of(FuelBusType);
+            var spec = FuelSpecNow;
             bool standing = Mathf.Abs(speed) < 0.3f, open = Shift.Door.State == DoorState.Open;
 
             // the engine is off while somebody is at the pump, and after the route
@@ -312,7 +319,7 @@ namespace TerribleTransit.Game
 
         void FillFuelState(float dt)
         {
-            var spec = FuelTable.Of(FuelBusType);
+            var spec = FuelSpecNow;
             Fuel.Percent = Shift.Mechanic.Fuel; Fuel.TankLitres = spec.TankLitres;
             Fuel.Litres = _till.Litres; Fuel.Cost = _till.Cost;
             Fuel.Money = (int)Math.Min(int.MaxValue, Math.Floor(Economy.Get(Currency.Cash)));

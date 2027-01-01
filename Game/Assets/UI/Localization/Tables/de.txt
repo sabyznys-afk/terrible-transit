@@ -1412,3 +1412,14 @@ career.unmet.ignored = Entscheidungen ignoriert
 career.unmet.passengers = zu wenige Fahrgäste
 career.unmet.stars = zu wenige Sterne
 career.unmet.safety = nicht sicher genug
+# EX-V new buses (cs not checked by a native speaker; other languages machine translation)
+depot.bus.hopper = Midibus Hopper
+depot.bus.hopper.note = Schmaler Midibus für alte Gassen: enger Wendekreis, leicht und sparsam.
+depot.bus.heritage = Oldtimer-Bus
+depot.bus.heritage.note = Ein alter Bus: billig, schwer zu lenken, schwache Bremsen, durstiger Motor.
+depot.bus.articulated = Gelenkbus
+depot.bus.articulated.note = Großer Linienbus: träge beim Anfahren, fährt nur auf den Straßen im Osten.
+economy.item.bus.hopper = Midibus Hopper
+economy.item.bus.heritage = Oldtimer-Bus
+economy.item.bus.articulated = Gelenkbus
+garage.route_refused = {0} kann {1} nicht befahren.

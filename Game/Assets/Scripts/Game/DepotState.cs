@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TerribleTransit.Contracts;
+using TerribleTransit.Fleet;
+using TerribleTransit.Sim;
 
 namespace TerribleTransit.Game
 {
@@ -14,6 +17,17 @@ namespace TerribleTransit.Game
         public bool Placeholder;
         /// <summary>Length of the bus's footprint in the bay, relative to DepotHall.BusLength; a placeholder's model is scaled by it.</summary>
         public float BodyScaleZ = 1f;
+        /// <summary>The garage's item (Meta/Garage.cs): what is bought, sold and saved.</summary>
+        public string ItemId;
+        /// <summary>Set for the later buses: their own handling, tank, wear and lines. Null for the five first ones.</summary>
+        public VehicleSpec Fleet;
+
+        /// <summary>
+        /// This bus in <see cref="ShiftStartParams.Bus"/>: its shop code. For the five first buses that is their type; a later bus
+        /// has no enum value of its own (the contracts are frozen), so its number travels in the same field.
+        /// </summary>
+        public BusType Wire => TerribleTransit.Meta.Garage.BusById(ItemId) is TerribleTransit.Meta.ShopItem item ? (BusType)item.Code : Type;
+        public HandlingProfile Handling => Fleet != null ? Fleet.Handling : HandlingProfiles.For(Type);
     }
 
     /// <summary>
@@ -52,13 +66,33 @@ namespace TerribleTransit.Game
 
         public static IReadOnlyList<DepotBus> Buses { get; } = new[]
         {
-            new DepotBus { Id = "city", NameKey = "depot.bus.city", NoteKey = "depot.bus.city.note", Type = BusType.CityBus },
-            new DepotBus { Id = "mini", NameKey = "depot.bus.mini", NoteKey = "depot.bus.mini.note", Type = BusType.Minibus, BodyScaleZ = 8.2f / 12.4f },
-            new DepotBus { Id = "party", NameKey = "depot.bus.party", NoteKey = "depot.bus.party.note", Type = BusType.PartyBus, BodyScaleZ = 11.5f / 12.4f },
+            new DepotBus { Id = "city", ItemId = "bus.city", NameKey = "depot.bus.city", NoteKey = "depot.bus.city.note", Type = BusType.CityBus },
+            new DepotBus { Id = "mini", ItemId = "bus.minibus", NameKey = "depot.bus.mini", NoteKey = "depot.bus.mini.note", Type = BusType.Minibus, BodyScaleZ = 8.2f / 12.4f },
+            new DepotBus { Id = "party", ItemId = "bus.party", NameKey = "depot.bus.party", NoteKey = "depot.bus.party.note", Type = BusType.PartyBus, BodyScaleZ = 11.5f / 12.4f },
             // appended: a bus's index goes over the wire and must not move
-            new DepotBus { Id = "regional", NameKey = "depot.bus.regional", NoteKey = "depot.bus.regional.note", Type = BusType.RegionalCoach, BodyScaleZ = 11f / 12.4f },
-            new DepotBus { Id = "highway", NameKey = "depot.bus.highway", NoteKey = "depot.bus.highway.note", Type = BusType.HighwayCoach, BodyScaleZ = 13f / 12.4f },
+            new DepotBus { Id = "regional", ItemId = "bus.regional", NameKey = "depot.bus.regional", NoteKey = "depot.bus.regional.note", Type = BusType.RegionalCoach, BodyScaleZ = 11f / 12.4f },
+            new DepotBus { Id = "highway", ItemId = "bus.highway", NameKey = "depot.bus.highway", NoteKey = "depot.bus.highway.note", Type = BusType.HighwayCoach, BodyScaleZ = 13f / 12.4f },
         };
+
+        /// <summary>
+        /// The later buses (Documentation/Production/phase2/FLEET.md). They have no art yet: they drive with their own handling,
+        /// tank and wear but look and seat like the city bus.
+        /// </summary>
+        public static IReadOnlyList<DepotBus> FleetBuses { get; } = FleetCatalog.All.Select(s => new DepotBus
+        {
+            Id = s.Id, ItemId = s.ItemId, Fleet = s, NameKey = "depot.bus." + s.Id, NoteKey = "depot.bus." + s.Id + ".note",
+            Type = s.BaseType, Placeholder = true, BodyScaleZ = s.LengthM / 12.4f,
+        }).ToArray();
+
+        /// <summary>Every bus: <see cref="Buses"/> and then the fleet's. A bus's index here is the one the depot and the checkpoint carry.</summary>
+        public static IReadOnlyList<DepotBus> AllBuses { get; } = Buses.Concat(FleetBuses).ToArray();
+
+        /// <summary>The bus a <see cref="ShiftStartParams.Bus"/> names (<see cref="DepotBus.Wire"/>); the city bus when unknown.</summary>
+        public static int BusIndexOfWire(BusType wire)
+        {
+            for (int i = 0; i < AllBuses.Count; i++) if (AllBuses[i].Wire == wire) return i;
+            return 0;
+        }
 
         /// <summary>The three lines over a route of <paramref name="stopsPerChunk"/>.Length chunks. Counts and lengths come from the chunks.</summary>
         public static IReadOnlyList<DepotRoute> Routes(IReadOnlyList<int> stopsPerChunk)
@@ -215,7 +249,7 @@ namespace TerribleTransit.Game
         public bool CanStart => Check == StartCheck.Ok;
 
         /// <summary>What goes to the shift (and over the wire in StartShift): the bus type and the route index.</summary>
-        public ShiftStartParams ToShift(int seed = 1) => new ShiftStartParams { ShiftSeed = seed, Bus = SelectedBus.Type, RouteIndex = Route };
+        public ShiftStartParams ToShift(int seed = 1) => new ShiftStartParams { ShiftSeed = seed, Bus = SelectedBus.Wire, RouteIndex = Route };
 
         // ------------------------------------------------------------ wire (host to clients, reliable). Never 64 bytes long: the lobby's station table is.
         public byte[] Encode()

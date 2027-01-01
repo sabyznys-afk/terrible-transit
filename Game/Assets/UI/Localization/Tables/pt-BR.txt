@@ -1412,3 +1412,14 @@ career.unmet.ignored = decisões ignoradas
 career.unmet.passengers = poucos passageiros
 career.unmet.stars = poucas estrelas
 career.unmet.safety = pouca segurança
+# EX-V new buses (cs not checked by a native speaker; other languages machine translation)
+depot.bus.hopper = Micro-ônibus Hopper
+depot.bus.hopper.note = Micro-ônibus estreito para ruas antigas: manobra curta, leve e econômico.
+depot.bus.heritage = Ônibus clássico
+depot.bus.heritage.note = Um ônibus antigo: barato, direção pesada, freios fracos e motor beberrão.
+depot.bus.articulated = Ônibus articulado
+depot.bus.articulated.note = Grande ônibus troncal: arranca devagar e só roda nas ruas do lado leste.
+economy.item.bus.hopper = Micro-ônibus Hopper
+economy.item.bus.heritage = Ônibus clássico
+economy.item.bus.articulated = Ônibus articulado
+garage.route_refused = {0} não pode fazer {1}.

@@ -73,7 +73,7 @@ namespace TerribleTransit.Game
             {
                 string.Format(T("transit.info.destination"), info.Number, T(line.DestinationKey)),
                 every,
-                string.Format(T("transit.info.buses"), string.Join(", ", DepotCatalog.Buses.Where(b => line.Allows(b.Id)).Select(b => T(b.NameKey)))),
+                string.Format(T("transit.info.buses"), string.Join(", ", DepotCatalog.AllBuses.Where(b => line.Allows(b.Id)).Select(b => T(b.NameKey)))),
                 string.Format(T("transit.info.journey"), Mathf.RoundToInt((float)info.JourneySec / 60f), (info.LengthM / 1000).ToString("0.0")),
                 T("transit.info.goals")
             };

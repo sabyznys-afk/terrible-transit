@@ -154,7 +154,7 @@ namespace TerribleTransit.Game
         void ShapeGarage()
         {
             var buses = new List<MenuFlow.Item>();
-            for (int i = 0; i < DepotCatalog.Buses.Count; i++) { if (!_game.BusAllowed(i)) continue; int at = i; buses.Add(MenuFlow.A("bus." + i, DepotCatalog.Buses[i].NameKey, () => ChooseBus(at))); }
+            for (int i = 0; i < DepotCatalog.AllBuses.Count; i++) { if (!_game.BusListed(i)) continue; int at = i; buses.Add(MenuFlow.A("bus." + i, DepotCatalog.AllBuses[i].NameKey, () => ChooseBus(at))); }
             bool upgradable = _game.DemoAllows(DemoFeature.Upgrades);
             if (_game.ShopOpen && upgradable) buses.Add(MenuFlow.I("upgrades", "menu.garage.upgrades", Screen.Upgrades));
             if (_game.CareerOpen) buses.Add(new MenuFlow.Item { Id = "company", LabelKey = "menu.garage.company", Goto = Screen.Company, Do = ShapeCompany });
@@ -1178,7 +1178,7 @@ namespace TerribleTransit.Game
 
         string GarageBody()
         {
-            var bus = DepotCatalog.Buses[FocusedIndex("bus.", ChosenBus)];
+            var bus = DepotCatalog.AllBuses[FocusedIndex("bus.", ChosenBus)];
             string shop = _game.GarageSummary();
             return T(bus.NoteKey) + (bus.Placeholder ? "\n\n" + T("depot.placeholder.long") : "") + (shop.Length > 0 ? "\n\n" + shop : "") + (_shopSays.Length > 0 ? "\n" + _shopSays : "");
         }

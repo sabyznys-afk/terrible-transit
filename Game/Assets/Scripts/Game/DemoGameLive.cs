@@ -215,9 +215,7 @@ namespace TerribleTransit.Game
 
         static ShopItem ShopItemFor(int bus)
         {
-            var type = DepotCatalog.Buses[Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1)].Type;
-            foreach (var item in Garage.Buses) if (item.Bus == type) return item;
-            return null;
+            return Garage.BusById(DepotCatalog.AllBuses[Mathf.Clamp(bus, 0, DepotCatalog.AllBuses.Count - 1)].ItemId);
         }
 
         /// <summary>What to add to a bus's name in the garage and the bus bay: its price or what unlocks it; empty when owned.</summary>
@@ -247,6 +245,8 @@ namespace TerribleTransit.Game
             if (!BusAllowed(bus)) return "";      // K08: not in this edition; nothing is bought or chosen
             var item = ShopItemFor(bus);
             // a garage or wallet this build cannot read is never written, so nothing is bought: it would be paid for and lost, or kept unpaid
+            // except a later bus: it is never had without being bought
+            if (ShopOpen && (_garageUnreadable || _economyUnreadable) && DepotCatalog.AllBuses[bus].Fleet != null && !Shop.Owns(item.Id)) return _loc.T("garage.insufficient");
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || item == null) return null;
             if (!Shop.Owns(item.Id))
             {
@@ -255,8 +255,8 @@ namespace TerribleTransit.Game
                 if (!bought.IsOk) return bought.Detail == "locked" ? BusTag(bus) : CareerRefusal(bought.Detail);
                 NoteCash(TerribleTransit.Economy.LedgerKind.Shop, cash);
             }
-            if (CareerOpen && !Career.CanDrive(Shop, item.Bus.Value)) return _loc.T("career.parked");
-            Shop.Select(item.Bus.Value);
+            if (CareerOpen && !Career.CanDrive(Shop, item.Id)) return _loc.T("career.parked");
+            Shop.Select(item.Id);
             SaveCompany();
             return null;
         }

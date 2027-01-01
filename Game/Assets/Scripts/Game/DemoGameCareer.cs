@@ -59,15 +59,17 @@ namespace TerribleTransit.Game
         public List<ContractOffer> CareerBoard() => Career.Board(_companySeed, Shop, EffectiveStage, Economy.Rank, CareerLines());
 
         /// <summary>The worst wear of any system of this bus, 0..100.</summary>
-        public float CareerWear(BusType bus)
+        public float CareerWear(string itemId)
         {
-            var books = Conditions.Of(DepotCatalog.Buses[DepotCatalog.BusIndexOf(bus)].Id);
+            var known = DepotCatalog.AllBuses.FirstOrDefault(b => b.ItemId == itemId);
+            if (known == null) return 0f;
+            var books = Conditions.Of(known.Id);
             float worst = 0f;
             for (int i = 0; i < BusCondition.Systems; i++) worst = Mathf.Max(worst, books.Wear(i));
             return worst;
         }
 
-        public int CareerDailyCost() => Career.DailyCost(Shop, CareerWear);
+        public int CareerDailyCost() => Career.DailyCostByBus(Shop, CareerWear);
 
         // ------------------------------------------------------------ what the screens do: null when done, else why not
 
@@ -85,22 +87,22 @@ namespace TerribleTransit.Game
             return null;
         }
 
-        public string CareerMothball(BusType bus) => !CareerOpen ? "" : CareerDone(Career.Mothball(Shop, bus));
+        public string CareerMothball(string itemId) => !CareerOpen ? "" : CareerDone(Career.Mothball(Shop, itemId));
 
-        public string CareerReactivate(BusType bus)
+        public string CareerReactivate(string itemId)
         {
             if (!CareerOpen) return "";
             double cash = Economy.Get(Currency.Cash);
-            var done = Career.Reactivate(Economy, bus);
+            var done = Career.Reactivate(Economy, itemId);
             if (done.IsOk) NoteCash(LedgerKind.Maintenance, cash);
             return CareerDone(done);
         }
 
-        public string CareerSell(BusType bus)
+        public string CareerSell(string itemId)
         {
             if (!CareerOpen) return "";
             double cash = Economy.Get(Currency.Cash);
-            var sold = Career.Sell(Economy, Shop, bus, CareerWear(bus));
+            var sold = Career.Sell(Economy, Shop, itemId, CareerWear(itemId));
             if (!sold.IsOk) return CareerRefusal(sold.Detail);
             NoteCash(LedgerKind.Shop, cash);
             SaveCompany();
@@ -148,6 +150,13 @@ namespace TerribleTransit.Game
         /// <summary>A repair price as the company's workshop charges it.</summary>
         int WorkshopPrice(int price) => price <= 0 || !CareerOpen ? price : Mathf.Max(1, Mathf.RoundToInt(price * Career.WorkshopFactor));
 
+        /// <summary>A later bus takes the road's wear by its own scale.</summary>
+        float FleetWear(BusSystem system, float before, float now)
+        {
+            var spec = DepotCatalog.AllBuses.FirstOrDefault(b => b.Id == _conditionBus)?.Fleet;
+            return spec == null || now <= before ? now : before + spec.Wear(system, now - before);
+        }
+
         /// <summary>Wear at the end of a shift: the workshop takes the edge off what was newly taken.</summary>
         float WorkshopWear(float before, float now) => now <= before || !CareerOpen ? now : before + (now - before) * Career.WorkshopFactor;
 
@@ -163,7 +172,7 @@ namespace TerribleTransit.Game
             _careerDueKind = kind;
             _careerDue = new RunReport
             {
-                RunId = _shiftId, Bus = DepotCatalog.Buses[ShiftBus].Type, Completed = completed,
+                RunId = _shiftId, Bus = DepotCatalog.AllBuses[ShiftBus].Type, Completed = completed,
                 Missed = stats.Missed, Passengers = stats.Delivered, Stars = completed ? ShiftStars : 0,
             };
         }
@@ -196,7 +205,7 @@ namespace TerribleTransit.Game
             var template = held?.Template;
 
             double cash = Economy.Get(Currency.Cash);
-            var settled = Career.FinishRun(run, Economy, Shop, CareerWear);
+            var settled = Career.FinishRunByBus(run, Economy, Shop, CareerWear);
             if (settled.Duplicate) return;
             Economy.Rank = Ranks.For(Economy.Get(Currency.Reputation));
             NoteCash(_careerDueKind, cash);

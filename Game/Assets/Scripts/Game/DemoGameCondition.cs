@@ -37,7 +37,7 @@ namespace TerribleTransit.Game
         {
             if (_conditionBus == null || Shift == null || Replica) { _conditionBus = null; return; }
             var bus = Conditions.Of(_conditionBus);
-            for (int i = 0; i < BusCondition.Systems; i++) bus.SetWear(i, WorkshopWear(bus.Wear(i), Shift.Damage.Wear((BusSystem)i)));
+            for (int i = 0; i < BusCondition.Systems; i++) bus.SetWear(i, WorkshopWear(bus.Wear(i), FleetWear((BusSystem)i, bus.Wear(i), Shift.Damage.Wear((BusSystem)i))));
             if (!_legChange) bus.LeaveLitter(Shift.Delivered + Shift.LeftAngry + Shift.Aboard);      // a further leg is the same shift
             _conditionBus = null;
             SaveCompany();
@@ -70,7 +70,7 @@ namespace TerribleTransit.Game
         void ArmCondition()
         {
             if (_conditionBus != null || Shift == null) return;
-            _conditionBus = DepotCatalog.Buses[ShiftBus].Id;
+            _conditionBus = DepotCatalog.AllBuses[ShiftBus].Id;
             var bus = Conditions.Of(_conditionBus);
             Condition.Active = true; Condition.Litter = bus.Litter; Condition.Checked = 0;
             for (int i = 0; i < BusCondition.Systems; i++)
