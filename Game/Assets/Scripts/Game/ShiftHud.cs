@@ -515,7 +515,7 @@ namespace TerribleTransit.Game
 
         static void Put(RectTransform rt, float x, float y, float w, float h) { rt.anchoredPosition = new Vector2(x, -y); rt.sizeDelta = new Vector2(w, h); }
 
-        static void Size(Text t, int size) { t.fontSize = size; t.resizeTextMaxSize = size; }
+        static void Size(Text t, int size) { t.fontSize = size; t.resizeTextMaxSize = size; t.resizeTextMinSize = Mathf.Max(12, size - 6); }
 
         static void Show(Graphic g, bool on) { if (g.enabled != on) g.enabled = on; }
 
