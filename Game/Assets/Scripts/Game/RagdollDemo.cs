@@ -189,26 +189,27 @@ namespace TerribleTransit.Game
         internal sealed class Pilot : IInputService, IAxisInputSource
         {
             public float Throttle, Brake, Steer;
-            public float Axis(string action, PlayerId p) => action == DriverActions.Throttle ? Throttle : action == DriverActions.Brake ? Brake : action == DriverActions.Steer ? Steer : 0f;
+            public float Axis(string action, PlayerId p) => action == DriverActions.Throttle ? PastDeadzone(Throttle) : action == DriverActions.Brake ? PastDeadzone(Brake) : action == DriverActions.Steer ? Steer : 0f;
+            // the pedals are read with a deadzone, as a player's are: send the raw travel that reads as the share meant here
+            static readonly float Deadzone = new DriverInputSettings().Deadzone;
+            static float PastDeadzone(float v) => v > 0f ? Deadzone + (1f - Deadzone) * v : 0f;
             public bool Pressed(string action, PlayerId p) => Axis(action, p) > 0.5f;
             public string GlyphFor(string action) => action;
         }
         readonly Pilot _pilot = new Pilot();
 
-        /// <summary>Get to a speed as a calm driver does (1.5 m/s2) and hold it.</summary>
+        /// <summary>Get to a speed and hold it.</summary>
         IEnumerator Cruise(float mps, float seconds)
         {
-            float ask = Mathf.Abs(Bus.SignedSpeedMps);
-            for (float until = Time.time + seconds; Time.time < until;)
-            {
-                ask = Mathf.MoveTowards(ask, mps, 1.5f * Time.deltaTime);
-                yield return Drive(ask / DriverLogicTop, 0f, 0f);
-            }
+            for (float until = Time.time + seconds; Time.time < until;) yield return Drive(PedalFor(mps), 0f, 0f);
         }
+
+        // a light pedal pulls away gently: press well down until nearly there, then rest it where it asks for that speed
+        float PedalFor(float mps) => Mathf.Abs(Bus.SignedSpeedMps) < mps - 1f ? DrivingController.FullPullThrottle : mps / DriverLogicTop;
 
         IEnumerator Turn(float mps, float steer, float seconds)
         {
-            for (float until = Time.time + seconds; Time.time < until;) yield return Drive(mps / DriverLogicTop, 0f, steer);
+            for (float until = Time.time + seconds; Time.time < until;) yield return Drive(PedalFor(mps), 0f, steer);
         }
 
         /// <summary>Brake until nearly standing (never held longer: a held brake backs the bus up).</summary>
@@ -343,7 +344,7 @@ namespace TerribleTransit.Game
         {
             _paint = Game.RoadMaterial;
             Block("Ground", new Vector3(Far, -0.07f, Far), new Vector3(1200f, 0.1f, 1200f), new Color(0.33f, 0.45f, 0.27f), Quaternion.identity);
-            for (int i = -6; i <= 40; i++)
+            for (int i = -6; i <= 80; i++)
             {
                 Post(new Vector3(Far - 7f, 0f, Far + i * 6f));
                 Post(new Vector3(Far + 7f, 0f, Far + i * 6f + 3f));
