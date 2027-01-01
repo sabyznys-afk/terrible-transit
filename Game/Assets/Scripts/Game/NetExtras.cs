@@ -23,6 +23,8 @@ namespace TerribleTransit.Game
         public const byte Body = 12;
         /// <summary>Host to client: the vehicles around the bus (TrafficWire), ten times a second.</summary>
         public const byte Traffic = 13;
+        /// <summary>Host: the job being done on foot.</summary>
+        public const byte WorldJob = 14;
         // client tags
         public const byte MyLook = 1, AskResync = 2, Ping = 3;
         /// <summary>DR-0034: a client's answer to the serious incident: its serial and the action.</summary>

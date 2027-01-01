@@ -60,7 +60,6 @@ namespace TerribleTransit.Jobs.World
         protected BusReport Report;
         protected float Elapsed;
         public int Mistakes { get; private set; }
-        public int Seed { get; private set; }
         public int Stage { get; private set; }
         /// <summary>Bit n: act n of the present stage is done.</summary>
         public int DoneMask { get; private set; }
@@ -80,13 +79,6 @@ namespace TerribleTransit.Jobs.World
             Elapsed = 0f; Mistakes = 0; Stage = 0; DoneMask = 0;
             _stages = Plan();
             InstructionKey = _stages[0].Acts[0].Prompt;
-        }
-
-        public new bool Start(in JobWorld world, int seed)
-        {
-            if (!base.Start(world, seed)) return false;
-            Seed = seed;
-            return true;
         }
 
         protected override void On(JobInput input, in JobWorld world) { }

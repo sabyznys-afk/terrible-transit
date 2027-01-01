@@ -24,19 +24,22 @@ namespace TerribleTransit.Game
         /// <summary>Metres from the start of the line that count as the depot yard.</summary>
         const float DepotYardM = 30f, DirtPerPassenger = 0.004f;
 
-        enum JobsPanel { Closed, Menu, Playing, Result }
+        enum JobsPanel { Closed, Menu, Playing, Result, Walking }
 
         public bool JobsOn { get => _jobsOn ?? !Unattended; set => _jobsOn = value; }
         bool? _jobsOn;
 
-        /// <summary>The job menu or a job is up (also in the frame it closes): keys, walking and driving are the panel's.</summary>
-        public bool JobsOwnKeys => _jbPanel != JobsPanel.Closed || _jbClosedFrame == Time.frameCount;
+        /// <summary>
+        /// The job menu or a panel job is up (also in the frame it closes): keys, walking and driving are the panel's. A job done
+        /// on foot leaves them to the player.
+        /// </summary>
+        public bool JobsOwnKeys => _jbPanel != JobsPanel.Closed && _jbPanel != JobsPanel.Walking || _jbClosedFrame == Time.frameCount;
         /// <summary>
         /// The panel holds the bus only while nobody else has the wheel: in co-op a crew mate who drives off simply fails the
         /// job, instead of finding the bus stuck for no visible reason.
         /// </summary>
-        public bool JobsHoldBus => JobsOwnKeys && (Cockpit == null || Cockpit.Operator.IsNone || Cockpit.Operator.Equals(Me));
-        public Job ActiveJob => _jbPanel == JobsPanel.Playing ? _jbJob : null;
+        public bool JobsHoldBus => (JobsOwnKeys || _wjRamp) && (Cockpit == null || Cockpit.Operator.IsNone || Cockpit.Operator.Equals(Me));
+        public Job ActiveJob => _jbPanel == JobsPanel.Playing || _jbPanel == JobsPanel.Walking ? _jbJob : null;
         public JobsHud JobsView => _jbHud;
 
         JobsPanel _jbPanel;
@@ -56,7 +59,7 @@ namespace TerribleTransit.Game
         int _jbAt, _jbClosedFrame = -1, _jbStarted, _jbCarried;
         float _jbMoodOwed, _jbRedraw, _jbGrimeIn;
         int _jbPadX, _jbStickX, _jbStickY;
-        bool _jbPadXMissing, _jbShiftDone;
+        bool _jbPadXMissing, _jbShiftDone, _jbUnpaid;
 
         // ------------------------------------------------------------ books (LoadWallet / WalletFields)
 
@@ -70,6 +73,7 @@ namespace TerribleTransit.Game
             if (!JobsOn || Bus == null || Shift == null || InDepot) { HideJobs(); return; }
             if (_jbBus != Bus) NewJobsShift();
             if (!Replica) { TickGrime(dt); TickJobLimits(); }
+            TickWorldJobView(dt);
 
             // the stick and D-pad axes are sampled every frame so that only a fresh push counts
             int padX = PadAxisX(), stickX = JbWay(PlayerAxes.Stick("Stick X")), stickY = JbWay(PlayerAxes.Stick("Stick Y"));
@@ -98,9 +102,12 @@ namespace TerribleTransit.Game
                         if (JobPressed(input, pushedX, pushedY)) { _jbJob.Press(input, world); acted = true; }
                     _jbJob.Step(dt, world);
                     PlayJobCues();
-                    if (_jbJob.State == JobState.Abandoned) { _jbPanel = JobsPanel.Menu; acted = true; }
+                    if (_jbJob.State == JobState.Abandoned) { GiveUpJob(); _jbPanel = JobsPanel.Menu; acted = true; }
                     else if (_jbJob.State != JobState.Active) { _jbPanel = JobsPanel.Result; ApplyJobOutcome(_jbJob); acted = true; }
                     break;
+                case JobsPanel.Walking:
+                    WalkJob(dt, world);
+                    return;
                 case JobsPanel.Result:
                     if (JobPressed(JobInput.Use, 0, 0) || JobPressed(JobInput.Cancel, 0, 0)) { _jbPanel = JobsPanel.Menu; acted = true; }
                     break;
@@ -114,7 +121,7 @@ namespace TerribleTransit.Game
 
         void HideJobs()
         {
-            if (_jbPanel != JobsPanel.Closed) { _jbJob?.Abandon(); CloseJobs(); }
+            if (_jbPanel != JobsPanel.Closed) { GiveUpJob(); CloseJobs(); }
             _jbHud?.Hide();
         }
 
@@ -122,6 +129,20 @@ namespace TerribleTransit.Game
         {
             _jbPanel = JobsPanel.Closed; _jbClosedFrame = Time.frameCount;
             _jbHud?.Hide();
+        }
+
+        // giving a job up after a mistake uses it up, so it cannot be drawn afresh
+        void GiveUpJob()
+        {
+            if (_jbJob == null) return;
+            bool was = _jbJob.State == JobState.Active;
+            _jbJob.Abandon();
+            if (!Replica && (was || _jbPanel == JobsPanel.Playing) && _jbJob.State == JobState.Abandoned && JobLimits.UsesUp(_jbJob))
+            {
+                _jbBooks.MarkDone(_jbKey);
+                SaveCompany();
+            }
+            SyncWorldJobEffects(null);
         }
 
         void NewJobsShift()
@@ -142,7 +163,7 @@ namespace TerribleTransit.Game
             SaveCompany();
         }
 
-        string JobKey(Job job) => JobLimits.KeyOf(job.Id, ShiftRoute, Shift.DockedStop, Shift.DoneCount);
+        string JobKey(Job job) => JobLimits.KeyOf(job.Id, ShiftRoute, Shift.DockedStop, Shift.DoneCount, Run?.Leg ?? 0);
 
         /// <summary>Already paid here or on this shift: the string-table key saying so, else null.</summary>
         string JobSpent(Job job) => _jbBooks.Done(JobKey(job)) ? JobLimits.ReasonOf(job.Id) : null;
@@ -221,11 +242,7 @@ namespace TerribleTransit.Game
         {
             string no = Replica ? "job.no.client" : world.SpeedMps > 0.3f ? "job.no.moving" : null;
             if (no != null) { Notice = _loc.T(no); _noticeFor = NoticeSeconds; return; }
-            if (_jbAll == null)
-            {
-                _jbAll = new List<Job>(DepotJobs.All());
-                _jbAll.AddRange(RoadJobs.All());
-            }
+            if (_jbAll == null) _jbAll = Activities.All();
             if (_jbHud == null) _jbHud = JobsHud.Create(transform);
             _jbPanel = JobsPanel.Menu; _jbRedraw = 0f;
             FillJobGroup();
@@ -266,7 +283,8 @@ namespace TerribleTransit.Game
             if (!job.Start(world, seed)) { JobSound(JobCue.Bad); return false; }
             // the place it was started at is what gets used up, wherever it ends
             _jbKey = JobKey(job);
-            _jbJob = job; _jbPanel = JobsPanel.Playing;
+            _jbJob = job; _jbPanel = JobsPanel.Playing; _jbUnpaid = false;
+            if (job is Jobs.World.WorldJob) BeginWalking();
             JobSound(JobCue.Select);
             return true;
         }
@@ -276,8 +294,8 @@ namespace TerribleTransit.Game
         void ApplyJobOutcome(Job job)
         {
             if (Replica) return;
-            var o = job.Outcome;
             double before = Economy.Get(Currency.Cash);
+            var o = JobCosts.Settle(job.Id, job.Outcome, Math.Floor(before), out _jbUnpaid);
             if (o.Cash > 0) Economy.Award("job-" + Guid.NewGuid().ToString("N"), Currency.Cash, o.Cash);
             else if (o.Cash < 0)
             {
@@ -290,7 +308,8 @@ namespace TerribleTransit.Game
             _jbBooks.Change(_jbBusId, o.Cleanliness);
             if (job.Id == "interior" && o.Cleanliness > 0f) ClearLitter();
             ApplyJobCondition(job, o.Condition);
-            if (JobLimits.UsesUp(job.State == JobState.Succeeded, o)) _jbBooks.MarkDone(_jbKey);
+            SyncWorldJobEffects(null);
+            if (!_jbUnpaid && JobLimits.UsesUp(job)) _jbBooks.MarkDone(_jbKey);
             if (o.FuelLitres > 0f)
             {
                 Shift.Mechanic.SetFuel(Shift.Mechanic.Fuel + o.FuelLitres / FuelTable.Of(FuelBusType).TankLitres * 100f);
@@ -305,7 +324,7 @@ namespace TerribleTransit.Game
         void ApplyJobCondition(Job job, float change)
         {
             var damage = Shift.Damage;
-            int mask = job.State == JobState.Succeeded && job is IRepairsBus repairs ? repairs.RepairMask : 0;
+            int mask = !_jbUnpaid && job.State == JobState.Succeeded && job is IRepairsBus repairs ? repairs.RepairMask : 0;
             for (int i = 0; i < BusDamage.SystemCount; i++)
             {
                 if ((mask & (1 << i)) == 0) continue;
@@ -398,7 +417,8 @@ namespace TerribleTransit.Game
                 _jbHud.Show(_loc.T(_jbJob.NameKey), _jbJob.Progress, _jbText.ToString());
                 return;
             }
-            var o = _jbJob.Outcome;
+            var o = JobCosts.Settle(_jbJob.Id, _jbJob.Outcome, _jbUnpaid ? 0 : double.MaxValue, out _);
+            if (_jbUnpaid) JobRow("job.result.unpaid");
             JobRow(_jbJob.State == JobState.Succeeded ? "job.result.done" : "job.result.failed");
             _jbText.Append('\n');
             JbChange("job.result.cash", o.Cash);

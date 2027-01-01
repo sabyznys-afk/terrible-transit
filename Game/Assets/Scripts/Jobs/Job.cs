@@ -72,6 +72,8 @@ namespace TerribleTransit.Jobs
         /// <summary>The attempt ended without its own reckoning: given up, or the bus moved off.</summary>
         public bool Interrupted { get; private set; }
         protected void Spoil() => Spoiled = true;
+        /// <summary>The seed of the present or last attempt.</summary>
+        public int Seed { get; private set; }
 
         /// <summary>Moving off ends the job as failed. Off for jobs done on the move.</summary>
         protected virtual bool NeedsStandingBus => true;
@@ -91,7 +93,7 @@ namespace TerribleTransit.Jobs
             if (!CanStart(world, out _)) return false;
             State = JobState.Active; Spoiled = Interrupted = false; Progress = 0f; Outcome = default; _cues.Clear();
             InstructionKey = "job." + Id + ".do";
-            Random = new Random(seed);
+            Random = new Random(seed); Seed = seed;
             Begin(world);
             return true;
         }
