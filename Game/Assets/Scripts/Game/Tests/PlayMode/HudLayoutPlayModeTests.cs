@@ -82,6 +82,7 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Start(true);
             var hud = _game.ShiftHud; var view = _game.View;
             hud.DeclutterDriver = true;
+            hud.Compact = false;          // this is about the moving bus; the tidy HUD also puts the plate away once it has been read
             var plate = hud.Canvas.transform.Find("Station").GetComponent<RectTransform>();
             float Shown(float kph, DoorState door = DoorState.Closed, StationId station = StationId.Driver)
             {

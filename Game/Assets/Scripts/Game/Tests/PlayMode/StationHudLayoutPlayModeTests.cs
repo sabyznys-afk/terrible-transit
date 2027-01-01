@@ -129,7 +129,8 @@ namespace TerribleTransit.Game.PlayModeTests
             foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if (!canvas.isRootCanvas || !canvas.isActiveAndEnabled || canvas.GetComponent<CanvasScaler>() == null) continue;
-                var parts = canvas.transform.Cast<Transform>().Where(t => t.gameObject.activeInHierarchy && !t.name.EndsWith("Shadow") && t.GetComponentInChildren<Graphic>(false) != null)
+                var parts = canvas.transform.Cast<Transform>().Where(t => t.gameObject.activeInHierarchy && !t.name.EndsWith("Shadow") && t.GetComponentInChildren<Graphic>(false) != null
+                        && (!t.TryGetComponent<CanvasGroup>(out var faded) || faded.alpha > 0f))      // put away = faded out
                     .Select(t => (RectTransform)t).ToList();
                 if (parts.Count == 0) continue;
                 Texts(canvas, problems);
