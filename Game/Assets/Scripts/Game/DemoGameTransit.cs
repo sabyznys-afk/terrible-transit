@@ -123,6 +123,7 @@ namespace TerribleTransit.Game
             {
                 RenderSettings.fogStartDistance = (float)line.VisibilityM * 0.2f;
                 RenderSettings.fogEndDistance = (float)line.VisibilityM;
+                Weather.SightM = (float)line.VisibilityM;
             }
             return true;
         }
@@ -146,6 +147,8 @@ namespace TerribleTransit.Game
             _servicePartial = Shift.DoneCount > 0;           // picked up from a checkpoint: what went before was not timed
             _boardingSeq = Shift.Boardings.Seq; _deliveredBefore = Shift.Delivered; _departedAt = 0;
             _lineIncidents = TransitShift.Incidents(plan, ShiftSeed);
+            // a resumed shift has already had whatever lies behind the bus
+            for (int i = _lineIncidents.Count - 1; i >= 0; i--) if (_lineIncidents[i].AtM <= BusDistance) _lineIncidents.RemoveAt(i);
         }
 
         // FixedUpdate of the host, after the shift's own step

@@ -90,6 +90,8 @@ namespace TerribleTransit.WN
     {
         public WeatherPreset[] Presets = WeatherPreset.Defaults();
         public int Current;
+        /// <summary>How far the eye reaches in metres (a fog-bound line); 0 keeps the preset's own air. Applying a preset clears it.</summary>
+        public float SightM;
         public Light Sun;
         public Material Sky, RainMaterial, SplashMaterial;
         public ReflectionProbe Probe;
@@ -141,7 +143,7 @@ namespace TerribleTransit.WN
         public void Apply(int index)
         {
             Current = Mathf.Clamp(index, 0, Presets.Length - 1);
-            DayLengthSeconds = 0f; _live = null;
+            DayLengthSeconds = 0f; _live = null; SightM = 0f;
             ApplyCurrent(true);
         }
 
@@ -271,9 +273,13 @@ namespace TerribleTransit.WN
             Shader.SetGlobalFloat(IdRain, p.Rain);
             Shader.SetGlobalFloat(IdNight, p.Night);
             var toSun = Quaternion.Euler(p.SunAngle.x, p.SunAngle.y, 0f) * Vector3.back;
-            Shader.SetGlobalVector(IdAirNear, Packed(p.Fog, p.AirDensity));
-            Shader.SetGlobalVector(IdAirFar, Packed(p.FarHaze, p.AirMax));
-            Shader.SetGlobalVector(IdAirParams, new Vector4(p.AirFalloff, p.AirStart, p.SunScatter, p.AirHighRelief));
+            // the Toybox shaders haze by these and ignore Unity's fog, so a short sight distance has to be written here:
+            // clear to a fifth of it, 95 % hidden at it
+            bool near = SightM > 0f;
+            float start = near ? SightM * 0.2f : p.AirStart;
+            Shader.SetGlobalVector(IdAirNear, Packed(p.Fog, near ? 3.5f / (SightM - start) : p.AirDensity));
+            Shader.SetGlobalVector(IdAirFar, Packed(near ? p.Fog : p.FarHaze, near ? 0.98f : p.AirMax));
+            Shader.SetGlobalVector(IdAirParams, new Vector4(near ? 0f : p.AirFalloff, start, p.SunScatter, near ? 0f : p.AirHighRelief));
             Shader.SetGlobalVector(IdSunDir, toSun);
             Shader.SetGlobalVector(IdSunGlow, Packed(p.SunColour, 0f));
             Shader.SetGlobalVector(IdSkyZenith, Packed(p.Zenith, 0f));

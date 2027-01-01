@@ -156,6 +156,7 @@ namespace TerribleTransit.Game
             Bus.Controller.Bus.ResumeAt(c.RouteDistanceM, c.X, c.Z, c.YawDegrees);
             _progress = c.RouteDistanceM;
             Events.SkipTo(c.RouteDistanceM); Wear.SkipTo(c.RouteDistanceM);
+            _serviceShift = null;                             // a line's service starts again from where the bus now is
             Bus.SyncPose(); SnapBusVisuals();
             FillView(); PlaceCamera(true);
             Announce("hud.resumed"); _noticeFor = RecoveryNoticeSeconds;

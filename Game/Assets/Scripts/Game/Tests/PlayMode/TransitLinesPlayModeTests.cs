@@ -110,6 +110,8 @@ namespace TerribleTransit.Game.PlayModeTests
             yield return Drive("n7");
             Assert.AreEqual("night", _game.Weather.CurrentName);
             Assert.AreEqual(90f, RenderSettings.fogEndDistance, 0.5f);
+            Assert.AreEqual(90f, _game.Weather.SightM, 0.5f);
+            Assert.Greater(Shader.GetGlobalVector("_TT_AirNear").w, 0.02f, "the city's own shaders haze at that distance too");
             Assert.IsNull(_game.Shift.Night, "the night line is a line, not the endless night shift");
             Assert.AreEqual(TransitLines.IndustrialNight.NightIncidents, _game.LineIncidentsLeft.Count);
             _game.Select(0, 0);
