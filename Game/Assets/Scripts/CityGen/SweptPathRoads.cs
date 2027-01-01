@@ -46,7 +46,7 @@ namespace TerribleTransit.CityGen
         public static Func<P2, double> Kerbs(RoadGraph graph)
         {
             var streets = new List<(IReadOnlyList<P2>, double)>();
-            foreach (var edge in graph.Edges) streets.Add((edge.Points, edge.Width));
+            foreach (var edge in graph.Edges) streets.Add((edge.Street, edge.Width));
             return Kerbs(streets);
         }
 

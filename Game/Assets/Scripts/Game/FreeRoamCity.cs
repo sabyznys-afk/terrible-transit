@@ -67,7 +67,10 @@ namespace TerribleTransit.Game
 
             foreach (var b in city.Buildings) Solid(b.Footprint.Center, b.Footprint.Width, b.Footprint.Depth, b.Footprint.Yaw);
             void Trunk(P2 at, double scale = 1) => Solid(at, TrunkM * scale, TrunkM * scale, 0);
-            foreach (var p in city.Props)
+            var carriage = Carriageway.For(city);
+            foreach (var placed in city.Props)
+            {
+                var p = carriage.Kerbside(placed);          // nothing stands on a rounded junction corner
                 switch (p.Kind)
                 {
                     case PropKind.Car: Solid(p.At, 1.9 * p.Scale, 4.4 * p.Scale, p.Yaw); break;
@@ -75,6 +78,7 @@ namespace TerribleTransit.Game
                     case PropKind.Lamp: Solid(p.At, PostM, PostM, p.Yaw); break;
                     case PropKind.Bench: Solid(p.At, BenchM, BenchDeepM, p.Yaw); break;
                 }
+            }
 
             if (stops != null)
                 foreach (var stop in stops)

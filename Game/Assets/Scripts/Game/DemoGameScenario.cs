@@ -98,7 +98,8 @@ namespace TerribleTransit.Game
             var run = planned == null ? null : new ScenarioRun
             {
                 Planned = planned, Planner = planner, GraphHash = _graph.Hash,
-                Stops = RoadScenarioDrive.Stops(_graph, planned, _fitWorld, size.HalfLength, size.HalfWidth)
+                Stops = RoadScenarioDrive.Stops(_graph, planned, _fitWorld, size.HalfLength, size.HalfWidth,
+                    HandlingProfiles.For(DepotCatalog.Buses[bus].Type).RearAxleM)
             };
             _runs[(bus, line, seed)] = run;
             return run;

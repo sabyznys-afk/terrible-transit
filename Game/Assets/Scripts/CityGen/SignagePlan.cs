@@ -135,6 +135,8 @@ namespace TerribleTransit.CityGen
                 for (int i = 0; i < 4; i++)
                     if (Edge(c[i]) < KerbClearance || Edge((c[i] + c[(i + 1) % 4]) * 0.5) < KerbClearance) return false;
                 if (Edge(box.Center) < KerbClearance) return false;
+                var carriage = Carriageway.For(_city);
+                foreach (var p in c) if (carriage.InCorner(p)) return false;
                 var at = box.Center;
                 if (Math.Abs(at.Z - _city.Masterplan.RailZ) < 6) return false;
                 // Bridges carry nothing but the route's own furniture.
@@ -159,6 +161,9 @@ namespace TerribleTransit.CityGen
             /// <summary>Adds street furniture if its spot is free.</summary>
             bool Try(SignSpec s, int priority)
             {
+                // a post on a square junction corner steps back with the rounded kerb
+                var post = PostOf(s);
+                s.At += Carriageway.For(_city).Kerbside(post, 0.4) - post;
                 var box = s.Footprint;
                 if (InWalkway(PostOf(s)) || !OnOpenGround(box) || _buildings.Overlaps(box.Grow(0.1)) || _taken.Overlaps(box.Grow(0.15)) || PropNear(box)) return false;
                 Add(s, priority);
@@ -539,6 +544,7 @@ namespace TerribleTransit.CityGen
                         var post = j.At + da * (outB * sa) + db * (outA * sb);
                         var plate = Blade(post, da, da * sa, _names[j.A], true);
                         if (InWalkway(post) || !Try(plate, 1)) continue;
+                        post = PostOf(plate);           // it may have stepped back from a rounded corner
                         var second = Blade(post, db, db * sb, _names[j.B], false);
                         second.Bottom += second.Height + 0.04f;
                         var box = second.Footprint;

@@ -43,7 +43,7 @@ public sealed class ScenarioBusTests
     /// The routes of seed 1 with the city bus. A change of the city, the graph, the planner or the bus's numbers changes these;
     /// host and client must then run the same build (DR-0029).
     /// </summary>
-    static readonly Dictionary<string, string> Golden = new Dictionary<string, string> { { "old_town", "b18e041dc73877fe" }, { "north_run", "95491aa9b33b53b5" }, { "east_side", "5bc116bdc6a11404" } };
+    static readonly Dictionary<string, string> Golden = new Dictionary<string, string> { { "old_town", "8df59113a2941316" }, { "north_run", "87d6a4972698394c" }, { "east_side", "bfa30d91a89ce7bd" } };
 
     static IEnumerable<TestCaseData> Lines() =>
         from bus in Depot.Ids from scenario in RoadScenarios.All select new TestCaseData(bus, scenario.Id);
@@ -78,7 +78,8 @@ public sealed class ScenarioBusTests
         var city = City.Shared;
         var bus = Depot.Of(busId); var planner = Depot.Planner(busId);
         var scenario = Scenario(scenarioId);
-        var free = RoadScenarioDrive.PathFree(city.World, bus.HalfLength + RoadScenarioDrive.LengthSlackM, bus.HalfWidth + RoadScenarioDrive.SideRoomM);
+        var free = RoadScenarioDrive.PathFree(city.World, bus.HalfLength + RoadScenarioDrive.LengthSlackM, bus.HalfWidth + RoadScenarioDrive.SideRoomM,
+            bus.Profile.RearAxleM);
         // the shortest and the longest body are driven on three seeds, the others on one
         int seeds = busId == "city" || busId == "highway" ? 3 : 1;
         for (int seed = 1; seed <= seeds; seed++)

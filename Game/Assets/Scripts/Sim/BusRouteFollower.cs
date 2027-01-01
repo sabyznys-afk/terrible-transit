@@ -156,7 +156,8 @@ namespace TerribleTransit.Sim
         {
             if (p == null) throw new ArgumentNullException(nameof(p));
             MaxAccelMps2 = p.MaxAccelMps2; MaxBrakeMps2 = p.MaxBrakeMps2; TopSpeedMps = p.MaxSpeedMps;
-            WheelbaseM = p.WheelbaseM; MaxSteerDeg = p.MaxSteerDeg; HighSpeedSteerDeg = p.HighSpeedSteerDeg; SteerFadeSpeedMps = p.SteerFadeSpeedMps; SteerRateDegPerSec = p.SteerRateDegPerSec; MaxLatAccelMps2 = p.MaxLatAccelMps2;
+            WheelbaseM = p.WheelbaseM; RearAxleM = p.RearAxleM; MaxSteerDeg = p.MaxSteerDeg; HighSpeedSteerDeg = p.HighSpeedSteerDeg; SteerFadeSpeedMps = p.SteerFadeSpeedMps; SteerRateDegPerSec = p.SteerRateDegPerSec; MaxLatAccelMps2 = p.MaxLatAccelMps2;
+            if (Roam != null) SampleLine();
         }
         public static BusRouteFollower ForProfile(IRouteSource route, HandlingProfile p) { var b = new BusRouteFollower(route, p.Type, p.Id); b.ApplyProfile(p); return b; }
 
@@ -231,9 +232,7 @@ namespace TerribleTransit.Sim
             float v = _speed, look = Math.Max(4f, v * 0.6f);
             float thetaAhead = TangentHeadingAhead(look), kappa = BicycleModel.Wrap(thetaAhead - thetaRoad) / look;
             _kappa = kappa; float ff = (float)Math.Atan(WheelbaseM * kappa);
-            // driving free, the middle of the bus travels a little to the inside of where it points (it pivots about the rear axle)
-            float slip = (float)Math.Atan(PivotBehindCentreM * Math.Tan(_steer) / Math.Max(1f, WheelbaseM));
-            float err = BicycleModel.Wrap(_heading + slip - thetaRoad);
+            float err = BicycleModel.Wrap(_heading - thetaRoad);
             float t = ff - err - (float)Math.Atan(0.5f * _e / (v + 1f));
             return Math.Min(limit, Math.Max(-limit, t));
         }
