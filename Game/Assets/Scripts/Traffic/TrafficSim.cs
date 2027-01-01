@@ -137,6 +137,7 @@ namespace TerribleTransit.Traffic
             }
             foreach (var v in _vehicles)
             {
+                var was = new Held(v);
                 if (v.Crashed) { v.Speed = 0f; v.CrashedSeconds += dt; }
                 else
                 {
@@ -149,7 +150,11 @@ namespace TerribleTransit.Traffic
                     v.X += Math.Max(-side, Math.Min(side, want - v.X));
                     v.WaitedSeconds = speed < 0.3f ? v.WaitedSeconds + dt : 0f;
                 }
-                if (Net != null) Advance(v);
+                if (Net == null) continue;
+                Advance(v);
+                // Permission to cross is given junction by junction, and a crossroads can be several junctions a few metres
+                // apart. So nobody moves into another vehicle: it stays where it was and tries again.
+                if (!v.Crashed && MovedInto(v, was)) { was.PutBack(v); v.Speed = 0f; v.WaitedSeconds += dt; }
             }
             Contacts(bus);
         }
@@ -458,6 +463,41 @@ namespace TerribleTransit.Traffic
             foreach (var block in Blocks)
                 if (block.Direction == direction && s > block.From - 30f && s < block.To + 30f) return;
             Add(kind, direction, s, speed);
+        }
+
+        // where a vehicle was before this tick
+        readonly struct Held
+        {
+            readonly float _s, _x, _posX, _posZ, _heading; readonly int _arc, _next, _turn; readonly bool _overtaking;
+            public Held(Vehicle v)
+            {
+                _s = v.S; _x = v.X; _posX = v.PosX; _posZ = v.PosZ; _heading = v.Heading;
+                _arc = v.Arc; _next = v.Next; _turn = v.Turn; _overtaking = v.Overtaking;
+            }
+            public void PutBack(Vehicle v)
+            {
+                v.S = _s; v.X = _x; v.PosX = _posX; v.PosZ = _posZ; v.Heading = _heading;
+                v.Arc = _arc; v.Next = _next; v.Turn = _turn; v.Overtaking = _overtaking;
+            }
+            public bool Overlaps(Vehicle v, Vehicle other)
+            {
+                float x = v.PosX, z = v.PosZ, heading = v.Heading;
+                v.PosX = _posX; v.PosZ = _posZ; v.Heading = _heading;
+                bool did = TrafficSim.Overlapping(v, other, 0f);
+                v.PosX = x; v.PosZ = z; v.Heading = heading;
+                return did;
+            }
+        }
+
+        // into somebody it was not already in (two that are must be free to draw apart)
+        bool MovedInto(Vehicle v, in Held was)
+        {
+            foreach (var o in _vehicles)
+            {
+                if (o == v || TrafficNet.Distance(v.PosX, v.PosZ, o.PosX, o.PosZ) > (v.Spec.Length + o.Spec.Length) * 0.5f + 2f) continue;
+                if (Overlapping(v, o, 0f) && !was.Overlaps(v, o)) return true;
+            }
+            return false;
         }
     }
 }
