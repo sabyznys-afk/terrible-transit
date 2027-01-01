@@ -75,6 +75,7 @@ namespace TerribleTransit.Game
             Runner.Activated += SpawnActive;
             Runner.Activated += e => Audio?.PlayAction(AudioActionIds.EventActive(e.Spec.Id));
             Runner.Ended += OnEventEnded;
+            StartCalls();
             _nextPeeve = 0f;
             if (ArchetypeCards) shift.Sim.Escalated += OnEscalated;
             shift.Sim.Escalated += OnEscalatedSound;
@@ -139,6 +140,7 @@ namespace TerribleTransit.Game
             _eventWorld.SpeedMps = speed; _eventWorld.BusDistanceM = DrivenMetres;
             _eventWorld.LurchMps2 = Mathf.Sqrt(acc.X * acc.X + acc.Z * acc.Z);
             Runner.Tick(dt);
+            TickCalls(dt);
         }
 
         /// <summary>End of the shift, or a network session took over: whatever is running is undone.</summary>
@@ -147,6 +149,7 @@ namespace TerribleTransit.Game
             if (_directorDone || Runner == null) return;
             _directorDone = true;
             Runner.AbortAll(); Director.EndShift();
+            Happenings?.End();
             ShiftHud.EventLines.Clear();
         }
 

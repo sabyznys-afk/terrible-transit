@@ -194,11 +194,8 @@ namespace TerribleTransit.Game
                     run.Completed &= Service.Completed;
                 }
             }
-            if (Happenings != null)
-            {
-                var ledger = Happenings.Ledger;
-                run.Safety = ledger.Safety; run.EventMoney = ledger.Money; run.EventReputation = ledger.Reputation;
-            }
+            // the events' account of the whole shift; only Career.FinishRun books it
+            run.Safety = _eventSafety; run.EventMoney = _eventMoney; run.EventReputation = _eventReputation; run.IgnoredDecisions = _ignoredCalls;
             // a line shift picked up from a checkpoint was not timed: it neither counts nor misses
             run.ContractId = untimed ? null : ContractFor(run);
             var held = run.ContractId == null ? null : Career.Held(run.ContractId);

@@ -240,6 +240,7 @@ namespace TerribleTransit.Game
                 && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetSceneAt(0);
             // the same rule for the live systems: automated runs switch on what they test
             BreakdownsOn = DirectorEvents = ArchetypeCards = ShopOpen = RecoveryOn = KeepProgress;
+            DecisionsOn = KeepProgress;                   // the shift asks the crew what to do
             FreeRoam = KeepProgress;                      // a played game drives anywhere; automated runs ask for it
             DriverlessStops = KeepProgress;               // a bus nobody drives waits at the next stop
             RiderSegmentsOn = KeepProgress;               // free driving's crowd is made of rider segments
@@ -1221,7 +1222,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.StationSecond)) StationSecondAction();
                 if (PadGearShift.Down(keys, KeyBindings.NextStation, BumpersShiftGears)) GoToStation(NextStation(Station));
                 if (keys.Down(KeyBindings.StationAction)) StationAction();
-                bool padAnswers = PadAnswers;       // the D-pad is then the incident's, not the doors' or the way back to the road
+                bool padAnswers = PadAnswers || CallPadAnswers;       // the D-pad is then the incident's, not the doors' or the way back to the road
                 if (keys.Down(KeyBindings.Doors) && !(padAnswers && GameKeys.Down(GameKeys.PadUp))) DoorButton();
                 if (keys.Down(KeyBindings.Gears)) ToggleGearSelector();
                 if (keys.Down(KeyBindings.Grab)) GrabOrDropBag();
@@ -1231,6 +1232,7 @@ namespace TerribleTransit.Game
                 if (keys.Down(KeyBindings.Genre)) StationExtraAction(ExtraButton.Genre);
                 if (keys.Down(KeyBindings.Rest)) StationExtraAction(ExtraButton.Rest);
                 TickNightKeys(keys, padAnswers);
+                TickCallKeys(keys, padAnswers);
                 if (keys.Down(KeyBindings.Help)) ShiftHud.ToggleHelp();
                 if (keys.Down(KeyBindings.Emote)) PlayEmote();
                 if (keys.Down(KeyBindings.BackToRoad) && !(padAnswers && GameKeys.Down(GameKeys.PadDown))) ReturnToRoad();

@@ -5,8 +5,8 @@ using TerribleTransit.Levels;
 namespace TerribleTransit.Game
 {
     /// <summary>
-    /// Game side of the shift's decisions and event context. Nothing calls it yet: see Documentation/Production/phase2/EVENTS.md for
-    /// the three calls that switch it on.
+    /// Game side of the shift's decisions and event context (Documentation/Production/phase2/EVENTS.md). DemoGameCalls.cs makes
+    /// the calls and draws the prompt.
     /// </summary>
     public sealed partial class DemoGame
     {
