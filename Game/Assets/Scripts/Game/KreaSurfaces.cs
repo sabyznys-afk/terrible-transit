@@ -19,7 +19,7 @@ namespace TerribleTransit.Game
         static void Apply()
         {
             Shader.SetGlobalFloat("_TTSurfaces", 0f);
-            if (DemoGame.Unattended) return;
+            if (DemoGame.Unattended && System.Array.IndexOf(DemoGame.Args, ShowcaseRun.Switch) < 0) return;
             for (int i = 0; i < Maps.GetLength(0); i++)
             {
                 var map = Resources.Load<Texture2D>("Krea/" + Maps[i, 1]);

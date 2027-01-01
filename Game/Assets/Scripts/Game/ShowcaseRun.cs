@@ -30,6 +30,8 @@ namespace TerribleTransit.Game
             var folder = ShowcaseRun.RequestedFolder();
             if (folder == null) return;
             var run = gameObject.AddComponent<ShowcaseRun>(); run.Game = this; run.Folder = folder;
+            // the pictures show the game a player sees: what other automated runs leave out is switched on here
+            TrafficOn = GlassOn = CityLifeOn = true;
         }
     }
 

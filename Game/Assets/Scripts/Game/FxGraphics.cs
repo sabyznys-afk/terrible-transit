@@ -19,7 +19,7 @@ namespace TerribleTransit.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            if (DemoGame.Unattended) return;
+            if (DemoGame.Unattended && System.Array.IndexOf(DemoGame.Args, ShowcaseRun.Switch) < 0) return;
             var go = new GameObject("FxGraphics");
             DontDestroyOnLoad(go);
             go.AddComponent<FxGraphics>();
