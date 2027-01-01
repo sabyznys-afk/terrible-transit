@@ -36,8 +36,9 @@ namespace TerribleTransit.Traffic
     }
 
     /// <summary>
-    /// One vehicle. The frame is the route's: <see cref="S"/> metres along it to the vehicle's middle, <see cref="X"/> metres
-    /// right of the middle of the street. <see cref="Direction"/> is +1 the way the bus goes and -1 the other way.
+    /// One vehicle. On a single street the frame is the route's: <see cref="S"/> metres along it to the vehicle's middle,
+    /// <see cref="X"/> metres right of the middle of the street, and <see cref="Direction"/> is +1 the way the bus goes and -1
+    /// the other way. On a <see cref="TrafficNet"/> the frame is its arc's, in the order of travel, and Direction is always +1.
     /// </summary>
     public sealed class Vehicle
     {
@@ -55,6 +56,17 @@ namespace TerribleTransit.Traffic
         public float CrashedSeconds, WaitedSeconds;
         public bool Braking => !Crashed && (Accel < -0.8f || Speed < 0.2f);
 
+        /// <summary>On a network: the arc it is on (-1 for a client's copy) and the one it takes after the junction. S beyond
+        /// the arc's length is in the junction.</summary>
+        public int Arc = -1, Next = -1;
+        /// <summary>The junction it has been let into, and the movement it was let in for.</summary>
+        public int GrantNode = -1, GrantIn, GrantOut;
+        public float ArrivedAt = -1f;
+        /// <summary>On a network: the place on the ground and the heading, radians from +z towards +x.</summary>
+        public float PosX, PosZ, Heading;
+        /// <summary>The way it turns at the junction ahead: -1 left, 0 straight on, +1 right.</summary>
+        public int Turn;
+
         public float Front => S + Direction * Spec.Length * 0.5f;
         public float Rear => S - Direction * Spec.Length * 0.5f;
     }
@@ -66,6 +78,8 @@ namespace TerribleTransit.Traffic
         public float S, X, Speed, Length, Width;
         /// <summary>Heading against the route's, radians, positive turned to the right. A free-driving bus can stand any way.</summary>
         public float Yaw;
+        /// <summary>On a network: where it is and which way it faces (radians from +z towards +x); Speed is along that.</summary>
+        public float PosX, PosZ, Heading;
         /// <summary>The room it takes along the route and across it.</summary>
         public float Along => Math.Abs((float)Math.Cos(Yaw)) * Length + Math.Abs((float)Math.Sin(Yaw)) * Width;
         public float Across => Math.Abs((float)Math.Sin(Yaw)) * Length + Math.Abs((float)Math.Cos(Yaw)) * Width;
@@ -87,6 +101,8 @@ namespace TerribleTransit.Traffic
     {
         public float From, To;
         public int Direction;
+        /// <summary>On a network: the arc it closes part of, From and To metres along it.</summary>
+        public int Arc;
     }
 
     public enum BusZone { Front, Rear, Left, Right }
@@ -106,6 +122,16 @@ namespace TerribleTransit.Traffic
         public const float GreenSeconds = 24f, AmberSeconds = 3f, AllRedSeconds = 2f, CrossSeconds = 16f;
         public const float CycleSeconds = GreenSeconds + AmberSeconds + AllRedSeconds + CrossSeconds + AllRedSeconds;
         const float OffsetSeconds = 17f;
+
+        /// <summary>The cross street's lamps: green while the main street has its long red.</summary>
+        public static SignalColour Cross(int junction, float seconds)
+        {
+            float t = (seconds + junction * OffsetSeconds) % CycleSeconds;
+            if (t < 0f) t += CycleSeconds;
+            t -= GreenSeconds + AmberSeconds + AllRedSeconds;
+            if (t < 0f || t >= CrossSeconds) return SignalColour.Red;
+            return t < CrossSeconds - AmberSeconds ? SignalColour.Green : SignalColour.Amber;
+        }
 
         public static SignalColour At(int junction, float seconds)
         {
