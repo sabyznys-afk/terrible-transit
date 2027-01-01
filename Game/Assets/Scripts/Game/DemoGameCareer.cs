@@ -20,13 +20,13 @@ namespace TerribleTransit.Game
     public sealed partial class DemoGame
     {
         public CompanyCareer Career { get; private set; } = new CompanyCareer();
-        bool _careerUnreadable;
+        bool _companyUnreadable;
 
         /// <summary>
         /// The career is part of the full game with a shop, for whoever holds the company. A save this build cannot read is
         /// never written, so nothing may be bought or signed against it.
         /// </summary>
-        public bool CareerOpen => ShopOpen && DemoAllows(DemoFeature.Upgrades) && !_careerUnreadable && !_economyUnreadable && !_garageUnreadable
+        public bool CareerOpen => ShopOpen && DemoAllows(DemoFeature.Upgrades) && !_companyUnreadable && !_economyUnreadable && !_garageUnreadable
             && (Net == null || Net.Session == null || Net.Session.IsHost);
 
         /// <summary>The held contract the player chose to drive for; a shift it does not fit counts for the first one that does.</summary>
@@ -40,14 +40,14 @@ namespace TerribleTransit.Game
 
         void LoadCareer()
         {
-            _careerUnreadable = !CompanyCareer.TryParse(Storage.Get(CompanyCareer.SaveKey), out var career);
+            _companyUnreadable = !CompanyCareer.TryParse(Storage.Get(CompanyCareer.SaveKey), out var career);
             Career = career ?? new CompanyCareer();
             CareerContract = null; _careerDue = null;
         }
 
         void AddCareerFields(Dictionary<string, string> fields)
         {
-            if (!_careerUnreadable) fields[CompanyCareer.SaveKey] = Career.Write();
+            if (!_companyUnreadable) fields[CompanyCareer.SaveKey] = Career.Write();
         }
 
         // ------------------------------------------------------------ what the screens ask
