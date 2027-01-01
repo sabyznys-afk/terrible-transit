@@ -48,6 +48,8 @@ namespace TerribleTransit.CityGen
         public BusFootprint? Body;
         /// <summary>Room asked for between the body and the kerb, because nobody holds the line exactly.</summary>
         public double KerbRoomM = 0.1;
+        /// <summary>Room asked for between the body and the opposing lane: the autopilot strays a little from its line.</summary>
+        public double LaneRoomM = 0.15;
     }
 
     /// <summary>How one corner is driven: the radius of the bend and how far the bus moves off its lane before and after it.</summary>
@@ -102,7 +104,8 @@ namespace TerribleTransit.CityGen
     /// </summary>
     public sealed class RoadPlanner
     {
-        const int Attempts = 24;
+        // many: where a bus has few corners it may take, most random choices of stops lead nowhere
+        const int Attempts = 300;
         const double StopMarginM = 35, StopSpacingM = 150, PastLastStopM = 10, NameReachM = 120;
         // a lane connector is judged over this much line each side of its junction; a shift is taken up over ShiftM and held HoldM
         const double CornerReachM = 52, ShiftM = 22, HoldM = 5, ConnectorBelowDeg = 12;
@@ -260,8 +263,7 @@ namespace TerribleTransit.CityGen
 
         bool InItsLane(IReadOnlyList<P2> line, IReadOnlyList<int> arcs, IReadOnlyList<double> junctionsM) =>
             _lanes == null || line.Count < 2
-            // with the same room to the middle line as to the kerb: nobody holds the line exactly
-            || _lanes.Along(line, arcs, junctionsM, Options.Body.Value.Grown(Options.KerbRoomM, 0), out _, LaneRule.ToleranceM) <= LaneRule.ToleranceM;
+            || _lanes.Along(line, arcs, junctionsM, Options.Body.Value.Grown(Options.LaneRoomM, 0), out _, LaneRule.ToleranceM) <= LaneRule.ToleranceM;
 
         bool InLine(int inArc, int outArc)
         {
