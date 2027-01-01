@@ -92,7 +92,7 @@ namespace TerribleTransit.Game
             Vehicle struck = null;
             foreach (var v in Traffic.Sim.Vehicles) if (v.Id == hit.VehicleId) { struck = v; break; }
             if (struck == null) return;
-            var place = RouteScenery.Point(_route, struck.S, struck.X, 0f, out _);
+            var place = Traffic.Pose(struck, out _);
             Transform car = null;
             float best = 1f;
             foreach (Transform child in Traffic.transform)

@@ -23,6 +23,8 @@
     <Compile Include="../../Game/Assets/Scripts/Game/CityGround.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/StreetGround.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/RoadScenarioDrive.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Traffic/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/TrafficCity.cs" />
     <Compile Include="*.cs" />
   </ItemGroup>
   <ItemGroup>

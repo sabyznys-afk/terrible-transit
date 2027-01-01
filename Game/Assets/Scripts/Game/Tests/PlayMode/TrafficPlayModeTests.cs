@@ -54,7 +54,7 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.IsNotNull(traffic, "traffic is there");
             Assert.Greater(traffic.Sim.Vehicles.Count, 4);
             Assert.Greater(traffic.Shown, 0);
-            Debug.Log($"TRAFFIC vehicles={traffic.Sim.Vehicles.Count} shown={traffic.Shown} stopLines={traffic.Sim.StopLines.Count}");
+            Debug.Log($"TRAFFIC vehicles={traffic.Sim.Vehicles.Count} shown={traffic.Shown} junctions={traffic.Sim.Net.Nodes.Count}");
             Assert.AreEqual(0, _game.Life.CarsShown, "the old scenery cars make way");
 
             yield return Run(traffic, 3f);
@@ -93,9 +93,8 @@ namespace TerribleTransit.Game.PlayModeTests
                 var all = traffic.Sim.Vehicles;
                 for (int i = 0; i < all.Count; i++)
                     for (int j = i + 1; j < all.Count; j++)
-                        Assert.IsFalse(Mathf.Abs(all[i].X - all[j].X) < (all[i].Spec.Width + all[j].Spec.Width) * 0.5f - 0.05f
-                                       && Mathf.Abs(all[i].S - all[j].S) < (all[i].Spec.Length + all[j].Spec.Length) * 0.5f - 0.05f,
-                                       $"{all[i].Kind} and {all[j].Kind} overlap at {all[i].S:0.0}");
+                        Assert.IsFalse(TrafficSim.Overlapping(all[i], all[j]),
+                                       $"{all[i].Kind} and {all[j].Kind} overlap at ({all[i].PosX:0.0}, {all[i].PosZ:0.0})");
                 yield return null;
             }
             Time.timeScale = 1f;

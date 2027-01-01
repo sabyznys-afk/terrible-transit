@@ -91,14 +91,14 @@ namespace TerribleTransit.Game
                 }
             }
             var traffic = _game.Traffic;
-            if (traffic == null || traffic.Sim == null || _game.Route == null) return;
+            if (traffic == null || traffic.Sim == null) return;
             var eye = _game.Camera.transform.position;
             foreach (var v in traffic.Sim.Vehicles)
             {
                 if (v.Speed <= 4f) continue;
-                var at = RouteScenery.Point(_game.Route, v.S, v.X, 0f, out var facing);
+                var at = traffic.Pose(v, out var facing);
                 if ((at - eye).sqrMagnitude > SprayReachM * SprayReachM) continue;
-                var forward = facing * Vector3.forward * (v.Direction < 0 ? -1f : 1f);
+                var forward = facing * Vector3.forward;
                 at -= forward * (v.Spec.Length * 0.5f + 0.1f);
                 at.y = GroundY(at, at.y) + 0.22f;
                 Emit(at, forward * v.Speed * 0.3f, v.Speed, drops);
@@ -172,12 +172,12 @@ namespace TerribleTransit.Game
                     Streak(bus.TransformPoint(new Vector3(side * (layout.halfWidth - 0.3f), 0f, -layout.halfLength - 0.2f)), bus.position.y, eye, _tail);
                 }
             var traffic = _game.Traffic;
-            if (traffic == null || traffic.Sim == null || _game.Route == null) return;
+            if (traffic == null || traffic.Sim == null) return;
             foreach (var v in traffic.Sim.Vehicles)
             {
-                var at = RouteScenery.Point(_game.Route, v.S, v.X, 0f, out var facing);
+                var at = traffic.Pose(v, out var facing);
                 if ((at - eye).sqrMagnitude > StreakReachM * StreakReachM) continue;
-                var ahead = facing * Vector3.forward * (v.Direction < 0 ? -1f : 1f);
+                var ahead = facing * Vector3.forward;
                 var half = ahead * (v.Spec.Length * 0.5f + 0.25f);
                 Streak(at + half, at.y, eye, _head);
                 Streak(at - half, at.y, eye, _tail);
