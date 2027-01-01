@@ -64,6 +64,15 @@ namespace TerribleTransit.Game
             if (!DemoMode) ArmBody(true);
         }
 
+        // a shift taken up again, perhaps after the game was closed: the bus comes back as dented as it was, and the books are kept again
+        void ResumeBody(byte[] body)
+        {
+            if (body.Length == 0 || !BodyDamage.DecodeWire(body, out _)) return;
+            _bodyFromDepot = true; _bodyHeardYet = false;
+            if (!DemoMode) ArmBody(false);
+            Bus.Controller.Bus.Handling = BodyDamage.Handling(null);
+        }
+
         /// <summary>Back in the depot.</summary>
         public void LeaveBodyRun()
         {
