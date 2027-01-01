@@ -39,7 +39,8 @@ namespace TerribleTransit.Game.PlayModeTests
                 float speed = Game.Bus.Controller.Bus.SpeedKph / 3.6f;
                 // the driver input ignores the first part of an axis (dead zone), so ask for that much more
                 float dead = new DriverInputSettings().Deadzone;
-                if (a == DriverActions.Throttle) return target > 0f ? dead + (1f - dead) * target / DriverLogic.MaxSpeedMps : 0f;
+                // pedals are progressive (a light foot also pulls away gently): like a driver, press right down until nearly there
+                if (a == DriverActions.Throttle) return target <= 0f ? 0f : speed < target - 1.5f ? 1f : dead + (1f - dead) * target / DriverLogic.MaxSpeedMps;
                 if (a == DriverActions.Brake) return speed > target + 1f || target <= 0f ? 1f : 0f;
                 return 0f;
             }
