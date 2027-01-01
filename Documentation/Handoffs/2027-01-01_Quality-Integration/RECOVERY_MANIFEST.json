@@ -1,0 +1,32 @@
+{
+ "status": "verified",
+ "verified_at": "2027-01-01T10:19",
+ "snapshots": [
+  {
+   "folder": "D:/TerribleTransitCo/recovery/2027-01-01_1035",
+   "holds": "every worktree of the main repository",
+   "trees": 40,
+   "files": 2070,
+   "megabytes": 2250,
+   "bad_files": 0,
+   "lfs_copied": 86,
+   "lfs_missing": 0,
+   "manifest_sha256": "0ff1d616427bc1fd8c5512bcd21e4c2b53cf232fff84f53046e1d54631179588"
+  },
+  {
+   "folder": "D:/TerribleTransitCo/recovery/2027-01-01_1035-extras",
+   "holds": "the older clone and its worktrees, Krea images, swarm reports, session notes",
+   "trees": 13,
+   "files": 366,
+   "megabytes": 282,
+   "bad_files": 0,
+   "lfs_copied": 156,
+   "lfs_missing": 0,
+   "manifest_sha256": "4ee3824258baaa5e75efd14eb5b7996c99528d3db2d5247329ea03ffe8c7f1db"
+  }
+ ],
+ "not_included": [
+  "C:/tt-cap (left untouched by request)",
+  "work done after the snapshot read a folder"
+ ]
+}
