@@ -77,3 +77,14 @@ keeps them all, but buys no more; it does start paying upkeep once integrated.
 
 Game and UI integration, localisation, balance (no simulation of income against upkeep), client display, decision
 "botched" as a demand, a sale or mothball for individual upgrades.
+
+## Integrated on agent/expansion/EX-gameloop
+
+This section replaces the statements above that say it is not integrated. Evidence: see the branch's report for what was
+compiled and tested.
+
+- Calls: `Game/Assets/Scripts/Game/DemoGameCareer.cs` (host only; off in the demo, for network clients and when a save is unreadable).
+- Pages: garage, "Company": contracts, fleet (park, bring back, sell), depot facilities (`MenuControllerCareer.cs`).
+- Contracts progress from real shifts: `CareerRunEnded` after the shift is booked, `SettleCareer` once a fixed line has its service report.
+- The shift events' money, reputation, safety and ignored decisions reach the account through `RunReport` only.
+- Not done: balance of income against upkeep, client display.
