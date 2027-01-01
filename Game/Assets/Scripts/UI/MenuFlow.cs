@@ -42,7 +42,7 @@ namespace TerribleTransit.UI
             Def(Screen.Join, A("connect", "menu.join.connect", () => Command?.Invoke("join")), Bk("back", "menu.common.back"));
             Def(Screen.Garage, I("upgrades", "menu.garage.upgrades", Screen.Upgrades), I("company", "menu.garage.company", Screen.Company), Bk("back", "menu.common.back"));
             Def(Screen.Upgrades, Bk("back", "menu.common.back"));
-            Def(Screen.Company, Bk("back", "menu.common.back")); Def(Screen.Fleet, Bk("back", "menu.common.back")); Def(Screen.Facilities, Bk("back", "menu.common.back"));
+            Def(Screen.Company, I("company-fleet", "menu.head.fleet", Screen.Fleet), I("company-depot", "menu.head.facilities", Screen.Facilities), Bk("back", "menu.common.back")); Def(Screen.Fleet, Bk("back", "menu.common.back")); Def(Screen.Facilities, Bk("back", "menu.common.back"));
             Def(Screen.Lobby, A("ready", "menu.lobby.ready", () => { ReadyToggles++; Command?.Invoke("ready"); }), I("route", "menu.lobby.route", Screen.RouteSelect), I("results", "menu.lobby.finish", Screen.Results), A("start", "menu.lobby.start", () => Command?.Invoke("start")), Bk("leave", "menu.lobby.leave"));
             Def(Screen.RouteSelect, A("route.a", "menu.route.a", () => { SelectedRoute = "route.a"; }, true), A("route.b", "menu.route.b", () => { SelectedRoute = "route.b"; }, true), Bk("back", "menu.common.back"));
             Def(Screen.Results, new Item { Id = "again", LabelKey = "menu.results.again", Goto = Screen.Lobby, Do = () => Command?.Invoke("again") }, I("title", "menu.results.title", Screen.Title));
