@@ -97,7 +97,7 @@ public sealed class HighwayFitTests
     }
 
     /// <summary>The paved carriageways as their centrelines and half widths: how far a point lies outside every one of them.</summary>
-    sealed class CarriagewayMap
+    internal sealed class CarriagewayMap
     {
         const double Cell = 32;
         readonly Dictionary<(int, int), List<(P2 A, P2 B, double Half)>> _cells = new Dictionary<(int, int), List<(P2, P2, double)>>();

@@ -99,9 +99,7 @@ namespace TerribleTransit.Game
                 _table.name = "Turntable"; _table.layer = Layer;
                 Destroy(_table.GetComponent<Collider>());
                 _table.transform.SetParent(_stage, false);
-                var block = new MaterialPropertyBlock();
-                block.SetColor("_BaseColor", table); block.SetFloat("_Smoothness", 0.15f);
-                _table.GetComponent<Renderer>().SetPropertyBlock(block);
+                _table.GetComponent<Renderer>().sharedMaterial = TerribleTransit.Glass.LitMaterial.New(table);      // a primitive's own material exists only in the editor
             }
             float across = Mathf.Max(_bounds.size.x, _bounds.size.z) * TableShare;
             _table.transform.position = new Vector3(_bounds.center.x, _bounds.min.y - 0.11f, _bounds.center.z);

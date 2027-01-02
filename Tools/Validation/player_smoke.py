@@ -13,8 +13,8 @@ import subprocess
 import sys
 import tempfile
 
-# SmokeRun gives itself 240 s; the rest is the player's own start-up
-LIMIT_SECONDS = 420
+# SmokeRun gives itself 240 s and 140 s more for the garage and company part; the rest is the player's own start-up
+LIMIT_SECONDS = 560
 
 
 def smoke(player, out, limit=LIMIT_SECONDS):

@@ -28,6 +28,8 @@ namespace TerribleTransit.Game
             public List<RoadScenarioDrive.ScenarioStop> Stops;
             public RoadPlanner Planner;
             public string GraphHash;
+            /// <summary>A fixed line's plan; null on a generated scenario.</summary>
+            public TransitPlan Transit;
         }
 
         /// <summary>The generated route being driven, or null on every other line.</summary>
@@ -60,6 +62,7 @@ namespace TerribleTransit.Game
                 var scenario = RoadScenarios.All[i];
                 lines.Add(DepotCatalog.Generated(scenario.Id, scenario.Calls.Count, ScenarioAboutM[i % ScenarioAboutM.Length]));
             }
+            AddTransitLines(lines);
         }
 
         // after a street is built
@@ -75,7 +78,7 @@ namespace TerribleTransit.Game
         // the bus's cabin, and the half width it drives with: the same numbers EnableFreeRoam gets for it
         (float HalfLength, float HalfWidth) SizeOf(int bus)
         {
-            var body = BodyOf(DepotCatalog.Buses[bus].Type);
+            var body = BodyOfBus(bus);
             var layout = CrewLayoutJson.Parse((body != null ? body.Layout : BusLayoutData).text);
             return (layout.halfLength, body != null ? RoadScenarioDrive.BodyHalfWidth(layout.halfWidth) : BusHalfWidthM);
         }
@@ -84,22 +87,24 @@ namespace TerribleTransit.Game
         public ScenarioRun PlanRun(int bus, int line, int seed)
         {
             if (!IsScenarioLine(line) || _basePlan == null) return null;
-            bus = Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1);
+            bus = Mathf.Clamp(bus, 0, DepotCatalog.AllBuses.Count - 1);
             if (_runs.TryGetValue((bus, line, seed), out var known)) return known;
             if (_graph == null)
             {
                 _graph = RoadGraph.Build(_basePlan.Roads);
                 _fitWorld = FreeRoamCity.Build(_basePlan, BaseRoadLine(), stops: _baseSites, details: _baseDetails);
             }
+            var fixedLine = TransitLines.ById(Lines[line].Scenario);
+            if (fixedLine != null) return _runs[(bus, line, seed)] = PlanTransit(fixedLine, bus);
             var size = SizeOf(bus);
             if (!_planners.TryGetValue(bus, out var planner))
-                _planners[bus] = planner = RoadScenarioDrive.Planner(_basePlan, _graph, _fitWorld, HandlingProfiles.For(DepotCatalog.Buses[bus].Type), size.HalfLength, size.HalfWidth);
+                _planners[bus] = planner = RoadScenarioDrive.Planner(_basePlan, _graph, _fitWorld, DepotCatalog.AllBuses[bus].Handling, size.HalfLength, size.HalfWidth);
             var planned = RoadScenarioDrive.PlanFitting(planner, RoadScenarios.All.First(s => s.Id == Lines[line].Scenario), seed);
             var run = planned == null ? null : new ScenarioRun
             {
                 Planned = planned, Planner = planner, GraphHash = _graph.Hash,
                 Stops = RoadScenarioDrive.Stops(_graph, planned, _fitWorld, size.HalfLength, size.HalfWidth,
-                    HandlingProfiles.For(DepotCatalog.Buses[bus].Type).RearAxleM)
+                    DepotCatalog.AllBuses[bus].Handling.RearAxleM)
             };
             _runs[(bus, line, seed)] = run;
             return run;
@@ -114,6 +119,7 @@ namespace TerribleTransit.Game
         {
             RouteRefused = "";
             if (!IsScenarioLine(line)) return true;
+            if (!BusFitsLine(bus, line)) return false;
             int seed = NewRouteSeed();
             if (PlanRun(bus, line, seed) != null) { RouteSeed = seed; return true; }
             RouteRefused = NoFit(line);
@@ -127,7 +133,7 @@ namespace TerribleTransit.Game
             if (!IsScenarioLine(p.RouteIndex) || p.Stage >= 1 && p.Stage <= LevelTable.Count) return true;
             if (p.Stage == NightStage) p.Stage = 0;
             if (_resume != null) return true;                    // the checkpoint's seed, already in p
-            if (!PrepareRoute(DepotCatalog.BusIndexOf(p.Bus), p.RouteIndex)) return false;
+            if (!PrepareRoute(DepotCatalog.BusIndexOfWire(p.Bus), p.RouteIndex)) return false;
             p.ShiftSeed = RouteSeed;
             return true;
         }
@@ -138,7 +144,7 @@ namespace TerribleTransit.Game
             var run = PlanRun(ShiftBus, line, RouteSeed);
             if (run == null)
             {
-                Debug.LogWarning("No route of " + Lines[line].Id + " fits bus " + DepotCatalog.Buses[ShiftBus].Id + " from seed " + RouteSeed);
+                Debug.LogWarning("No route of " + Lines[line].Id + " fits bus " + DepotCatalog.AllBuses[ShiftBus].Id + " from seed " + RouteSeed);
                 RouteRefused = NoFit(line);
                 // a client that cannot plan what the host planned has a different game
                 if (Net != null && Net.Session != null && !Net.Session.IsHost) Net.Fail(_loc.T("nav.mismatch"));
@@ -147,7 +153,7 @@ namespace TerribleTransit.Game
             Scenario = run;
             _route = RoadScenarioDrive.Source(run.Planned);
             FindStops();
-            _profile = HandlingProfiles.For(DepotCatalog.Buses[ShiftBus].Type);
+            _profile = DepotCatalog.AllBuses[ShiftBus].Handling;
             return true;
         }
 

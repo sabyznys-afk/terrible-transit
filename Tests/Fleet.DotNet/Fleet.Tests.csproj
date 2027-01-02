@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The fleet expansion buses (hopper, heritage, articulated), without Unity: layouts walked, circles and routes driven. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <Optimize>true</Optimize>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Game/Packages/com.terribletransit.contracts/Runtime/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Fleet/*.cs" />
+    <Compile Include="../../Game/Assets/Routes/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/CityGen/**/*.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Sim/FreeRoam.cs;../../Game/Assets/Scripts/Sim/BusFreeRoam.cs;../../Game/Assets/Scripts/Sim/BusRouteFollower.cs;../../Game/Assets/Scripts/Sim/BusHandling.cs;../../Game/Assets/Scripts/Sim/HandlingProfiles.cs;../../Game/Assets/Scripts/Sim/DriveTrain.cs;../../Game/Assets/Scripts/Sim/BusDamage.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/FreeRoamCity.cs;../../Game/Assets/Scripts/Game/CityGround.cs;../../Game/Assets/Scripts/Game/RoadScenarioDrive.cs;../../Game/Assets/Scripts/Game/LooseBags.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/FuelModel.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Net/SessionService.cs;../../Game/Assets/Scripts/Net/VoteKickTracker.cs;../../Game/Assets/Scripts/Net/ClientCommandRules.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Crew/*.cs;../../Game/Assets/Scripts/TestSupport/*.cs" />
+    <!-- the walking checks every own-bodied bus has to pass, the same ones Unity runs for the game's five -->
+    <Compile Include="../../Game/Assets/Scripts/Crew/Tests/EditMode/CrewTestBase.cs;../../Game/Assets/Scripts/Crew/Tests/EditMode/OwnBodyCrewTests.cs" />
+    <Compile Include="*.cs" />
+    <None Include="../../Game/Assets/Layout/*.json" LinkBase="Assets/Layout" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+  </ItemGroup>
+</Project>

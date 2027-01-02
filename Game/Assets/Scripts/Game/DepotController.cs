@@ -95,7 +95,7 @@ namespace TerribleTransit.Game
             if (Active) Exit();
             Me = me;
             Game.LeaveConditionRun(); Game.LeaveBodyRun(); Game.LeaveFuelRun();       // the tank is written down; the next shift says for itself whether it buys fuel
-            State = new DepotState(DepotCatalog.Buses, Game.Lines) { NeedsPreparation = true };
+            State = new DepotState(DepotCatalog.AllBuses, Game.Lines) { NeedsPreparation = true };
             _job = DepotTask.None;
             BuildScene();
             var spawn = World.Spawn(0);
@@ -142,6 +142,7 @@ namespace TerribleTransit.Game
             if (!State.CanStart) { Screen.Say(T(WhyKey(State.Check))); return false; }
             if (Game.Net.Session != null) return Game.Net.StartShift();
             if (!Game.PrepareRoute(State.Bus, State.Route)) { Screen.Say(Game.RouteRefused); return false; }
+            Game.AbandonLevel();            // booked while its own bus and line are still set
             Game.ApplySelection(State.Bus, State.Route);
             Exit();
             Game.Restart();
@@ -259,7 +260,7 @@ namespace TerribleTransit.Game
             if (Mathf.Abs(v) > 0.6f) { if (_axisHeld == 0f) { if (v > 0) up = true; else down = true; } _axisHeld = v; } else _axisHeld = 0f;
             if (up) Screen.Move(-1);
             if (down) Screen.Move(1);
-            if (Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.JoystickButton0) || keys.Down(KeyBindings.MenuConfirm) || keys.Down(KeyBindings.Seat)) { Screen.Confirm(); Refresh(); }
+            if (Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.JoystickButton0) || keys.Down(KeyBindings.MenuConfirm) || keys.Down(KeyBindings.Seat)) { Screen.Confirm(); if (Screen.Modal) Refresh(); else _open = null; }
             else if (Pressed(KeyCode.Escape, KeyCode.JoystickButton1) || keys.Down(KeyBindings.MenuBack) || keys.Down(KeyBindings.MenuOpen)) { Screen.Close(); _open = null; }
             _modalRefresh -= dt;
             if (_open.HasValue && _modalRefresh <= 0f) { _modalRefresh = 0.25f; Refresh(); }
@@ -390,7 +391,7 @@ namespace TerribleTransit.Game
                             Chosen = State.Route == i, Do = () => Choose(() => { if (!State.SelectRoute(Me, at)) return false; Game.ClearContract(); return true; })
                         });
                     }
-                    if (host && Game.LevelsOn) items.Add(new DepotScreen.Item { Label = T("menu.title.levels"), Detail = T("level.free.note"), Do = () => { Game.Menu.OpenLevelsOverDepot(); return true; } });
+                    if (host && Game.LevelsOn) items.Add(new DepotScreen.Item { Label = T("menu.title.levels"), Detail = Game.AllLevelsOpen ? string.Format(T("level.info.progress"), Game.Progress.PassedCount, Game.LevelCount, Game.Progress.Cash) : T("level.free.note"), Do = () => { Game.Menu.OpenLevelsOverDepot(); return true; } });
                     if (items.Count == 0) items.Add(new DepotScreen.Item { Label = T("depot.close"), Detail = "", Do = () => true });
                     break;
                 case DepotSpotKind.BusBay:
@@ -398,7 +399,7 @@ namespace TerribleTransit.Game
                     heading = T("depot.head.bus");
                     for (int i = 0; i < State.Buses.Count; i++)
                     {
-                        if (!Game.BusAllowed(i)) continue;
+                        if (!Game.BusListed(i)) continue;
                         int at = i; var b = State.Buses[i];
                         string tag = Game.BusTag(i), shop = Game.GarageSummary();
                         items.Add(new DepotScreen.Item

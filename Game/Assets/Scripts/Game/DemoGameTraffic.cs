@@ -36,20 +36,23 @@ namespace TerribleTransit.Game
                 _trafficReplica = Replica;
                 Traffic.Sim.Spawning = !_trafficReplica;
             }
-            if (Replica) { Traffic.TickReplica(Time.deltaTime, BusVisual.position, NightShift); return; }
+            if (Replica) { Traffic.TickReplica(Time.deltaTime, BusVisual.position, NightRoads); return; }
             Traffic.Sim.Density = TrafficWanted ?? DensityNow();
             var layout = CrewWorld.Layout;
             // anybody at the wheel, this player or a crew mate, can steer round what is ahead
             Traffic.Tick(Time.deltaTime, BusVisual.position, BusVisual.forward, Bus.Controller.Bus.SignedSpeedMps,
-                         layout.halfLength * 2f, layout.halfWidth * 2f, !Cockpit.Operator.IsNone, NightShift);
+                         layout.halfLength * 2f, layout.halfWidth * 2f, !Cockpit.Operator.IsNone, NightRoads);
             _hits.Clear();
             Traffic.Sim.TakeCollisions(_hits);
             foreach (var hit in _hits) OnTrafficHit(hit);
         }
 
+        // the night line has a night shift's traffic
+        bool NightRoads => NightShift || FixedLine != null && FixedLine.Night;
+
         TrafficDensity DensityNow()
         {
-            if (NightShift) return TrafficDensity.Night;
+            if (NightRoads) return TrafficDensity.Night;
             int level = ActiveLevel;
             if (level <= 0) return TrafficDensity.Normal;
             float clock = Timetable.StartSecFor(LevelTable.Get(level).Sky) + (Run != null ? Run.ElapsedSec : 0f);

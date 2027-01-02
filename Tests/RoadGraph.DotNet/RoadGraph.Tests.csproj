@@ -23,6 +23,13 @@
     <Compile Include="../../Game/Assets/Scripts/Game/CityGround.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/StreetGround.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/RoadScenarioDrive.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/TransitNetwork.cs" />
+    <!-- the fixed lines' shift glue: the shift and what it is made of -->
+    <Compile Include="../../Game/Assets/Scripts/Game/TransitShift.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Game/DemoShift.cs;../../Game/Assets/Scripts/Game/DemoShiftRiders.cs;../../Game/Assets/Scripts/Game/DemoShiftScenario.cs;../../Game/Assets/Scripts/Game/NightShiftRules.cs;../../Game/Assets/Scripts/Game/Progression.cs;../../Game/Assets/Scripts/Game/DemoShiftCheckpoint.cs;../../Game/Assets/Scripts/Game/Breakdowns.cs;../../Game/Assets/Scripts/Game/ShiftEvents.cs;../../Game/Assets/Scripts/Game/DoorRefusal.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Recovery/ShiftCheckpoint.cs;../../Game/Assets/Scripts/Passengers/*.cs;../../Game/Assets/Scripts/Sim/BusDamage.cs;../../Game/Assets/Scripts/Sim/CheckedBodyBudget.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Levels/LevelTable.cs;../../Game/Assets/Scripts/Levels/LevelRules.cs;../../Game/Assets/Scripts/Levels/BusLoad.cs;../../Game/Assets/Scripts/Levels/LevelRun.cs" />
+    <Compile Include="../../Game/Assets/Scripts/Stations/StationLogic.cs;../../Game/Assets/Scripts/Stations/NavigatorMap.cs;../../Game/Assets/Scripts/Stations/MechanicLogicBusDamage.cs;../../Game/Assets/Scripts/Stations/DrivingController.cs" />
     <Compile Include="../../Game/Assets/Scripts/Traffic/**/*.cs" />
     <Compile Include="../../Game/Assets/Scripts/Game/TrafficCity.cs" />
     <Compile Include="*.cs" />

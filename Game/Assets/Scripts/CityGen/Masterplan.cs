@@ -34,7 +34,7 @@ namespace TerribleTransit.CityGen
     /// </summary>
     public sealed class Masterplan
     {
-        public const string Version = "A-3";
+        public const string Version = "A-4";
 
         public double MinX = -700, MaxX = 1000, MinZ = -350, MaxZ = 2100;
         /// <summary>The rail line runs east-west on an embankment; nothing is built inside this band.</summary>

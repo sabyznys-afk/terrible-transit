@@ -55,7 +55,7 @@ namespace TerribleTransit.Game
         void NewShiftSystems()
         {
             if (!_legChange) { _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); }        // a further leg is the same shift
-            _directorDone = false; _seenBroken = 0;
+            _directorDone = false; _seenBroken = 0; _announcedStop = -1;
             if (!_legChange) { _startPending = true; _crewRoll.NewShift(); _receipt = null; }
             NewAchievementShift();
             Audio?.NewShift();
@@ -75,6 +75,7 @@ namespace TerribleTransit.Game
             Runner.Activated += SpawnActive;
             Runner.Activated += e => Audio?.PlayAction(AudioActionIds.EventActive(e.Spec.Id));
             Runner.Ended += OnEventEnded;
+            StartCalls();
             _nextPeeve = 0f;
             if (ArchetypeCards) shift.Sim.Escalated += OnEscalated;
             shift.Sim.Escalated += OnEscalatedSound;
@@ -133,7 +134,7 @@ namespace TerribleTransit.Game
                 if (Run != null && Run.Rules.Spec.HazardIntensity <= 0f) { _directorDone = true; return; }      // a level without hazards
                 var begun = Director.BeginShift(new ShiftParams
                 {
-                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = Run != null ? Run.Rules.Spec.HazardIntensity : ChaosDial, FriendlyForce = CrewScaling.FriendlyForce(crew),
+                    ShiftSeed = unchecked((int)ShiftSeed), ChaosDial = Run != null ? Run.Rules.Spec.HazardIntensity : TransitHazard(ChaosDial), FriendlyForce = CrewScaling.FriendlyForce(crew),
                     PlayerCount = CrewScaling.Players(crew), Stage = EffectiveStage + 1, PassengerCount = Shift.Aboard,
                     ShiftSeconds = _stopDistances[_stopDistances.Count - 1] / 8f
                 });
@@ -143,6 +144,7 @@ namespace TerribleTransit.Game
             _eventWorld.SpeedMps = speed; _eventWorld.BusDistanceM = DrivenMetres;
             _eventWorld.LurchMps2 = Mathf.Sqrt(acc.X * acc.X + acc.Z * acc.Z);
             Runner.Tick(dt);
+            TickCalls(dt);
         }
 
         /// <summary>End of the shift, or a network session took over: whatever is running is undone.</summary>
@@ -151,6 +153,7 @@ namespace TerribleTransit.Game
             if (_directorDone || Runner == null) return;
             _directorDone = true;
             Runner.AbortAll(); Director.EndShift();
+            Happenings?.End();
             ShiftHud.EventLines.Clear();
         }
 
@@ -219,9 +222,7 @@ namespace TerribleTransit.Game
 
         static ShopItem ShopItemFor(int bus)
         {
-            var type = DepotCatalog.Buses[Mathf.Clamp(bus, 0, DepotCatalog.Buses.Count - 1)].Type;
-            foreach (var item in Garage.Buses) if (item.Bus == type) return item;
-            return null;
+            return Garage.BusById(DepotCatalog.AllBuses[Mathf.Clamp(bus, 0, DepotCatalog.AllBuses.Count - 1)].ItemId);
         }
 
         /// <summary>What to add to a bus's name in the garage and the bus bay: its price or what unlocks it; empty when owned.</summary>
@@ -251,15 +252,18 @@ namespace TerribleTransit.Game
             if (!BusAllowed(bus)) return "";      // K08: not in this edition; nothing is bought or chosen
             var item = ShopItemFor(bus);
             // a garage or wallet this build cannot read is never written, so nothing is bought: it would be paid for and lost, or kept unpaid
+            // except a later bus: it is never had without being bought
+            if (ShopOpen && (_garageUnreadable || _economyUnreadable) && DepotCatalog.AllBuses[bus].Fleet != null && !Shop.Owns(item.Id)) return _loc.T("garage.insufficient");
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || item == null) return null;
             if (!Shop.Owns(item.Id))
             {
                 double cash = Economy.Get(Currency.Cash);
-                var bought = Shop.Buy(item.Id, Economy, EffectiveStage, Economy.Rank);
-                if (!bought.IsOk) return bought.Detail == "locked" ? BusTag(bus) : _loc.T("garage.insufficient");
+                var bought = CareerOpen ? Career.Buy(item.Id, Economy, Shop, EffectiveStage, Economy.Rank) : Shop.Buy(item.Id, Economy, EffectiveStage, Economy.Rank);
+                if (!bought.IsOk) return bought.Detail == "locked" ? BusTag(bus) : CareerRefusal(bought.Detail);
                 NoteCash(TerribleTransit.Economy.LedgerKind.Shop, cash);
             }
-            Shop.Select(item.Bus.Value);
+            if (CareerOpen && !Career.CanDrive(Shop, item.Id)) return _loc.T("career.parked");
+            Shop.Select(item.Id);
             SaveCompany();
             return null;
         }
@@ -281,13 +285,29 @@ namespace TerribleTransit.Game
             var next = BusUpgrades.Next(Shop, kind);
             if (!ShopOpen || _garageUnreadable || _economyUnreadable || next == null) return null;
             double cash = Economy.Get(Currency.Cash);
-            var bought = Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
-            if (!bought.IsOk) return bought.Detail == "locked" ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : _loc.T("garage.insufficient");
+            var bought = CareerOpen ? Career.Buy(next.Id, Economy, Shop, EffectiveStage, Economy.Rank) : Shop.Buy(next.Id, Economy, EffectiveStage, Economy.Rank);
+            if (!bought.IsOk) return bought.Detail == "locked" ? string.Format(_loc.T("garage.locked_rank"), next.MinRank) : CareerRefusal(bought.Detail);
             NoteCash(TerribleTransit.Economy.LedgerKind.Shop, cash);
             ReportPurchaseFacts();
             SaveCompany();
             Shift?.Equip(Shop);
             return null;
+        }
+
+        /// <summary>The bus chosen in the garage, which the company keeps; the starter bus when it may not be driven now.</summary>
+        int CompanyBus()
+        {
+            for (int i = 0; i < DepotCatalog.AllBuses.Count; i++)
+                if (DepotCatalog.AllBuses[i].ItemId == Shop.SelectedId && BusAllowed(i) && BusTag(i).Length == 0) return i;
+            return DepotCatalog.BusIndexOf(Garage.StarterBus);
+        }
+
+        /// <summary>Back to one's own company: its chosen bus, not the one another host's shift was driven with.</summary>
+        public void UseCompanyBus()
+        {
+            if (!ShopOpen || _garageUnreadable) return;
+            AbandonLevel();
+            ApplySelection(CompanyBus(), IsScenarioLine(ShiftRoute) ? 0 : ShiftRoute);
         }
 
         void LoadWallet()
@@ -305,6 +325,7 @@ namespace TerribleTransit.Game
             LoadAchievements();
             LoadProfile();
             LoadJobBooks();
+            LoadCareer();
         }
 
         // a field this build cannot read is left as it is in the file
@@ -321,6 +342,7 @@ namespace TerribleTransit.Game
             AddBodyFields(more);
             AddAchievementFields(more);
             AddProfileFields(more);
+            AddCareerFields(more);
             more[ContractsField] = _companySeed.ToString(CultureInfo.InvariantCulture) + " " + _contractIndex.ToString(CultureInfo.InvariantCulture);
             return more;
         }

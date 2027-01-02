@@ -141,6 +141,7 @@ namespace TerribleTransit.Game.PlayModeTests
         [UnityTest] public IEnumerator A_Passenger_Skeleton_Tumbles_In_The_Moving_Bus_Stays_Inside_And_Gets_Up()
         {
             yield return Load();
+            Time.timeScale = 1f;       // at the real pace, as in the game: the bus is drawn at most a step or two away from where the physics has it
             var shell = _game.Crowd.Physics; Assert.IsNotNull(shell, "the bus shell exists");
             var ps = _game.BusVisual.gameObject.scene.GetPhysicsScene();       // the test loads the game in its own physics scene, which Unity does not step by itself
             _drive.Throttle = 1f; for (float end = Time.time + 5f; Time.time < end;) { yield return new WaitForFixedUpdate(); ps.Simulate(Time.fixedDeltaTime); }          // up to speed first, the shell following
@@ -154,11 +155,17 @@ namespace TerribleTransit.Game.PlayModeTests
             Assert.AreEqual(12, rd.BodyCount); Assert.IsFalse(rd.GetComponent<Animator>().enabled, "the animation yields to physics");
             Assert.IsNull(g.GetComponentInParent<DemoGame>(), "the tumbling figure left the moving bus hierarchy"); Assert.AreSame(world, g.transform.parent);
             _drive.Throttle = 0f; _drive.Brake = 1f;                                                               // and the bus brakes hard while they lie there
-            float lowest = standing; string outside = null;
+            float lowest = standing; string outside = null; int seen = -1;
             for (float end = Time.time + 6f; Time.time < end && !rd.IsReadyToRecover(shell.Velocity);)
             {
-                yield return new WaitForFixedUpdate(); ps.Simulate(Time.fixedDeltaTime); yield return null; var p = bus.InverseTransformPoint(rd.Pelvis.position); lowest = Mathf.Min(lowest, Height());
+                yield return new WaitForFixedUpdate();
+                // one step of the body for every step of the bus, however long a frame takes, and one look per frame, before its first step:
+                // the bus is drawn once per frame, so later in the frame the body is ahead of the picture
+                bool look = Time.frameCount != seen; seen = Time.frameCount;
+                if (!look) { ps.Simulate(Time.fixedDeltaTime); continue; }
+                var p = bus.InverseTransformPoint(rd.Pelvis.position); lowest = Mathf.Min(lowest, Height());
                 if (outside == null && (Mathf.Abs(p.x) > layout.halfWidth + 0.05f || Mathf.Abs(p.z) > layout.halfLength + 0.05f || p.y < layout.floorY - 0.3f)) outside = $"t={Elapsed(rd):F2}s ray {Ray(ps, bus)} follows {shell.Follows} target {shell.LastTarget} v {shell.Velocity} shellRb {shell.Root.GetComponent<Rigidbody>().position} shell {shell.Root.position} bus {bus.position} floorBounds {shell.Root.Find("floor").GetComponent<Collider>().bounds} bodyKinematic {rd.Pelvis.GetComponent<Rigidbody>().isKinematic} layerPelvis {rd.Pelvis.gameObject.layer} shellLayer {shell.Root.Find("floor").gameObject.layer} local pelvis {p} floorY {layout.floorY} half {layout.halfWidth}x{layout.halfLength} speed {_game.View.SpeedKph:F1}";
+                ps.Simulate(Time.fixedDeltaTime);
             }
             Assert.IsTrue(rd.IsReadyToRecover(shell.Velocity), "settled or timed out"); Assert.Less(lowest, 0.4f, "the body ended up on the floor, not standing"); Assert.IsNull(outside, "never left the cabin or fell through the floor");
             rd.Recover(bus, layout.halfWidth, layout.halfLength, a => a.CrossFadeInFixedTime("get_up", 0.1f));

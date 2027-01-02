@@ -8,7 +8,7 @@ namespace TerribleTransit.CityGen
         CentralPark, RiversidePark, BotanicalGarden, SportsPark, NeighbourhoodPark,
         HeavyIndustry, Workshops, Logistics, RailFreight, Utility,
         LandmarkPlaza,
-        RetailPark, BusinessPark, BusStation, BusDepot, Woodland
+        RetailPark, BusinessPark, BusStation, BusDepot, Woodland, Farmland
     }
 
     /// <summary>
@@ -23,7 +23,7 @@ namespace TerribleTransit.CityGen
 
         public bool IsPark => Kind <= ZoneKind.NeighbourhoodPark;
         public bool IsIndustry => Kind >= ZoneKind.HeavyIndustry && Kind <= ZoneKind.Utility;
-        /// <summary>Commerce, bus transport and woods: planned by <see cref="Hubs"/>.</summary>
+        /// <summary>Commerce, bus transport, woods and farms: planned by <see cref="Hubs"/>.</summary>
         public bool IsHub => Kind >= ZoneKind.RetailPark;
         /// <summary>Inside the outline, or within <paramref name="slack"/> metres of it (negative: that far inside).</summary>
         public bool Contains(P2 p, double slack = 0) => Poly.Contains(Outline, p, slack);

@@ -411,6 +411,7 @@ namespace TerribleTransit.Game
             string s = k.ToString();
             if (s.StartsWith("JoystickButton", StringComparison.Ordinal)) return "Pad " + s.Substring(14);
             if (s.StartsWith("Alpha", StringComparison.Ordinal)) return s.Substring(5);
+            if (s.EndsWith("Arrow", StringComparison.Ordinal)) return s.Substring(0, s.Length - 5);          // "Down", as the menus call it
             return s;
         }
     }

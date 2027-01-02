@@ -54,7 +54,8 @@ namespace TerribleTransit.CityGen
 
                 if (b.Landmark || b.Prefab != null) continue;
                 var rule = DistrictRule.For(b.District);
-                bool allowed = Array.IndexOf(rule.Families, b.Family) >= 0 || (b.District == DistrictType.Business && b.Family == Family.OfficeTower);
+                bool allowed = Array.IndexOf(rule.Families, b.Family) >= 0 || (b.District == DistrictType.Business && b.Family == Family.OfficeTower)
+                               || DistrictIdentity.AllowsExtra(plan, b.Footprint.Center, b.Family);
                 if (!allowed) r.WrongFamily++;
                 rule.Floors(b.Family, out int min, out int max);
                 if (b.Family != Family.OfficeTower && b.Family != Family.PostWarSlab && (b.Floors < min || b.Floors > max)) r.WrongHeight++;

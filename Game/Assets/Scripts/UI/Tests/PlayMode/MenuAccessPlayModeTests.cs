@@ -43,7 +43,7 @@ namespace TerribleTransit.UI.PlayModeTests
             Assert.AreEqual(Screen.Title, flow.Current, "choosing goes back");
             Assert.AreEqual(1, game.ShiftBus);
 
-            Assert.AreEqual(11, game.Lines.Count, "three downtown lines, five more roads and three planned routes");
+            Assert.AreEqual(14, game.Lines.Count, "three downtown lines, five more roads, three planned routes and three fixed lines");
             for (int i = 0; i < game.Lines.Count; i++)
             {
                 yield return _d.Pick("routes", MenuDrive.PadSubmit);

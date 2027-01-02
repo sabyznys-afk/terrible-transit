@@ -107,7 +107,7 @@ namespace TerribleTransit.Passengers
                 {
                     case PassengerState.Boarding:
                         if (b.GetBoardingIntent(env).NeedsRamp && !env.RampDeployed) { a.WaitingForRamp = true; a.StateTime = 0f; a.Mood = Math.Max(0f, a.Mood - RampWaitMoodFallPerSec * dt); }
-                        else { a.WaitingForRamp = false; if (a.StateTime >= BoardingSeconds) Settle(a, env); }
+                        else { a.WaitingForRamp = false; if (a.StateTime >= BoardingSeconds * (b is IBoardingPace p ? p.BoardingPace : 1f)) Settle(a, env); }
                         break;
                     case PassengerState.Seated: case PassengerState.Standing: if (a.Mood < AgitatedBelow) Enter(a, PassengerState.Agitated); break;
                     case PassengerState.Agitated: if (a.Mood > CalmAbove) { a.Escalation = EscalationAction.None; a.BlockingDoor = false; Enter(a, a.HoldsSeat ? PassengerState.Seated : PassengerState.Standing); } break;

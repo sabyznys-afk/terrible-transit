@@ -14,6 +14,9 @@ namespace TerribleTransit.CityGen
 
         public static DistrictRule For(DistrictType type) => Rules[(int)type];
 
+        /// <summary>A copy a named district may change (<see cref="DistrictIdentity"/>); replace its arrays, never edit them.</summary>
+        public DistrictRule Copy() => (DistrictRule)MemberwiseClone();
+
         public Family PickFamily(ref CityRandom random)
         {
             double total = 0; foreach (var w in Weights) total += w;

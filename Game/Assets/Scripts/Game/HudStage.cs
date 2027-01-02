@@ -14,7 +14,7 @@ namespace TerribleTransit.Game
     sealed class HudStage : MonoBehaviour
     {
         public ShiftHud Hud;
-        DemoGame _game; float _look;
+        DemoGame _game; float _look; int _line = int.MinValue;
         Canvas _hint; RectTransform _card; Text _hintText, _band; ILocalization _loc; string _bandWords;
 
         public static void Attach(ShiftHud hud, ILocalization loc)
@@ -31,7 +31,8 @@ namespace TerribleTransit.Game
                 _game = FindAnyObjectByType<DemoGame>();
                 if (_game == null || _game.ShiftHud != Hud) { _game = null; return; }
             }
-            Hud.LineNumber = _game.InDepot ? 0 : _game.ShiftRoute + 1;
+            int line = _game.InDepot ? -1 : _game.ShiftRoute;
+            if (line != _line) { _line = line; Hud.LineNumber = line < 0 ? "" : _game.LineNumberOf(line); }
             var run = _game.Run;
             Hud.ResultMood = run == null ? 0 : run.Status == LevelStatus.Passed ? 1 : run.Status == LevelStatus.Failed ? -1 : 0;
             Dress();

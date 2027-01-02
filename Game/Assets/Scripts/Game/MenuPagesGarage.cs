@@ -131,17 +131,21 @@ namespace TerribleTransit.Game
                 bool low = Short;
                 float list = Mathf.Round(Mathf.Clamp(area.width * 0.31f, 280f, 380f));
                 float bus = low ? 50f : 66f, gap = low ? 6f : 8f, other = low ? 34f : 44f, y = area.y;
+                // with the later buses listed the rows are shorter, so that all of them fit
+                int buses = items.Count(i => i.Id.StartsWith("bus."));
+                if (buses > 0) bus = Mathf.Min(bus, Mathf.Floor((area.height - (items.Count - buses) * (other + gap)) / buses) - gap);
+                bool tight = bus < (low ? 50f : 60f);
 
                 foreach (var item in items)
                 {
                     if (item.Id.StartsWith("bus."))
                     {
-                        var row = M.AddRow(item, area.x, y, list, bus, low ? UiTypeScale.Body : UiTypeScale.Title);
-                        Place(row.Label, 54f, low ? 3f : 7f, list - 62f, low ? 24f : 30f);
+                        var row = M.AddRow(item, area.x, y, list, bus, tight ? UiTypeScale.Label : low ? UiTypeScale.Body : UiTypeScale.Title);
+                        Place(row.Label, 54f, tight ? 1f : low ? 3f : 7f, list - 62f, tight ? 22f : low ? 24f : 30f);
                         var entry = new BusRow { Row = row, Bus = int.Parse(item.Id.Substring(4)) };
                         entry.Ride = Mark(row.Rect, 14f, (bus - 28f) / 2f, 28f, UiIcon.Bus, UiPalette.Cream);
-                        entry.Mark = Mark(row.Rect, 54f, bus - (low ? 20f : 26f), 14f, UiIcon.Check, UiPalette.Muted);
-                        entry.State = Words(row.Rect, 74f, bus - (low ? 23f : 29f), list - 82f, 20f, UiFace.Regular, UiTypeScale.Caption, UiPalette.Muted, TextAnchor.MiddleLeft, "State");
+                        entry.Mark = Mark(row.Rect, 54f, bus - (tight ? 16f : low ? 20f : 26f), 14f, UiIcon.Check, UiPalette.Muted);
+                        entry.State = Words(row.Rect, 74f, bus - (tight ? 19f : low ? 23f : 29f), list - 82f, tight ? 18f : 20f, UiFace.Regular, UiTypeScale.Caption, UiPalette.Muted, TextAnchor.MiddleLeft, "State");
                         row.Paint = focused =>
                         {
                             Tint(entry.Ride, focused ? UiPalette.Ink : UiPalette.Cream);
@@ -160,7 +164,7 @@ namespace TerribleTransit.Game
                     }
                 }
 
-                for (int i = 0; i < DepotCatalog.Buses.Count; i++)
+                for (int i = 0; i < DepotCatalog.AllBuses.Count; i++)
                 {
                     var sheet = SheetOf(i);
                     _most.Seats = Mathf.Max(_most.Seats, sheet.Seats); _most.Riders = Mathf.Max(_most.Riders, sheet.Riders); _most.Stations = Mathf.Max(_most.Stations, sheet.Stations);
@@ -172,11 +176,10 @@ namespace TerribleTransit.Game
             Sheet SheetOf(int index)
             {
                 if (_sheets.TryGetValue(index, out var sheet)) return sheet;
-                var type = DepotCatalog.Buses[index].Type;
-                var body = Game.BodyOf(type);
+                var body = Game.BodyOfBus(index);
                 var data = body != null ? body.Layout : Game.BusLayoutData;
                 var layout = data != null ? BusLayout.Parse(data.text) : null;
-                var handling = HandlingProfiles.For(type);
+                var handling = DepotCatalog.AllBuses[index].Handling;
                 sheet = new Sheet
                 {
                     Seats = body != null ? layout.seats.Length : DemoShift.Seats,
@@ -255,8 +258,7 @@ namespace TerribleTransit.Game
                 string tag = Game.BusTag(bus);
                 if (tag.Length > 0)
                 {
-                    var type = DepotCatalog.Buses[bus].Type;
-                    var sale = Garage.Buses.FirstOrDefault(i => i.Bus == type);
+                    var sale = Garage.BusById(DepotCatalog.AllBuses[bus].ItemId);
                     icon = sale != null && tag != string.Format(T("garage.buy"), Math.Round(sale.Price)) ? UiIcon.Lock : UiIcon.Coin;
                     return tag;
                 }
@@ -276,7 +278,7 @@ namespace TerribleTransit.Game
                 }
 
                 int bus = M.FocusedIndex("bus.", M.ChosenBus);
-                var chosen = DepotCatalog.Buses[bus];
+                var chosen = DepotCatalog.AllBuses[bus];
                 string now = StateOf(bus, out var mark);
                 Set(_state, now); Shown(_stateMark, now.Length > 0); Glyph(_stateMark, mark);
                 if (bus != _shown)
@@ -306,9 +308,8 @@ namespace TerribleTransit.Game
             // the picture is drawn when the bus, the angle or the size changed, and once more shortly after (shaders compiled late)
             void Draw(int bus)
             {
-                var type = DepotCatalog.Buses[bus].Type;
-                var body = Game.BodyOf(type);
-                bool own = body != null || type == BusType.CityBus;
+                var body = Game.BodyOfBus(bus);
+                bool own = body != null || DepotCatalog.AllBuses[bus].Type == BusType.CityBus && DepotCatalog.AllBuses[bus].Fleet == null;
                 Shown(_noModel, !own);
                 var prefab = body != null ? body.Prefab : Game.BusPrefab;
                 if (!GaragePreview.Possible || prefab == null) return;
@@ -449,11 +450,13 @@ namespace TerribleTransit.Game
             readonly List<Image> _points = new List<Image>(), _cores = new List<Image>();
             readonly List<Text> _numbers = new List<Text>();
             Action _scroll;
+            TransitBoard _transit;
             Text _bullet, _name, _note, _info, _state;
             Image _disc, _stateMark;
             RectTransform _track;
             float _mapWidth, _mapTop, _longest;
             int _shown;
+            string _said;
 
             static uint ColourOf(int line) => ShiftHud.RoleColours[line % ShiftHud.RoleColours.Length];
 
@@ -482,7 +485,7 @@ namespace TerribleTransit.Game
                     float w = row.Rect.sizeDelta.x, h = row.Rect.sizeDelta.y;
                     var line = new Line { Row = row, Index = index };
                     float disc = Mathf.Min(34f, h - 6f);
-                    UiKit.Bullet(row.Rect, UiKit.Left, new Vector2(10f, 0f), disc, (index + 1).ToString(), ColourOf(index));
+                    UiKit.Bullet(row.Rect, UiKit.Left, new Vector2(10f, 0f), disc, Game.LineNumberOf(index), ColourOf(index));
                     float left = disc + 22f, name = Mathf.Round((w - left) * 0.66f);
                     Place(row.Label, left, 1f, name, h - 14f);
                     line.Mark = Mark(row.Rect, w - 24f, h / 2f - 16f, 16f, UiIcon.Check, UiPalette.Cream);
@@ -538,6 +541,7 @@ namespace TerribleTransit.Game
                     var number = Words(card, 0f, _mapTop + 16f, 28f, 20f, UiFace.Bold, UiTypeScale.Caption, UiPalette.Muted, TextAnchor.UpperCenter, "StopNumber");
                     _points.Add(point); _cores.Add(core); _numbers.Add(number);
                 }
+                _transit = new TransitBoard(M, card, top + 28f, h);
             }
 
             public override void Refresh()
@@ -552,12 +556,12 @@ namespace TerribleTransit.Game
                 }
                 int at = M.FocusedIndex("line.", M.ChosenRoute);
                 Shown(_state, at == M.ChosenRoute); Shown(_stateMark, at == M.ChosenRoute);
-                if (at == _shown) return;
-                _shown = at;
+                if (at == _shown && _said == Game.RouteRefused) return;
+                _shown = at; _said = Game.RouteRefused;
                 var route = Game.Lines[at];
                 uint colour = ColourOf(at);
                 Tint(_disc, colour); Tint(_track.GetComponent<Image>(), colour);
-                _bullet.text = (at + 1).ToString();
+                _bullet.text = Game.LineNumberOf(at);
                 _name.text = T(route.NameKey);
                 _note.text = T(route.NoteKey) + (Game.RouteRefused.Length > 0 ? "\n" + Game.RouteRefused : "");
                 _info.text = string.Format(T(route.InfoKey), route.Stops, Mathf.RoundToInt(route.LengthM));
@@ -582,6 +586,9 @@ namespace TerribleTransit.Game
                     _numbers[k].rectTransform.anchoredPosition = new Vector2(24f + k * step - 14f, -(_mapTop + 18f));
                     _numbers[k].text = served.ToString();
                 }
+                bool fixedLine = _transit.Show(at);
+                Shown(_track, !fixedLine);
+                if (fixedLine) foreach (var number in _numbers) Shown(number, false);
             }
         }
 

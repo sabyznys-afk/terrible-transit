@@ -41,7 +41,7 @@ namespace TerribleTransit.Game
         UdpTransport _transport;
 
         /// <summary>Raise when a message changes shape, so older builds are refused instead of misreading it (3: suitcase hits; 5: state epoch and DR-0015 network parity together; 6: new notices, ping and back-to-road; 7: the shift receipt for the crew; 8: served stops in the shift view and the night in the checkpoint, DR-0019; 9: incidents in the status message; 11: fuel (tag 9, the service command, DR-0033) and director events and night incidents (tag 10, DR-0034); 12: the bus's condition (tag 11, DR-0035) and who is down in the passenger state byte (DR-0036); 13: traffic (tag 13)).</summary>
-        const int WireFormat = 13;
+        const int WireFormat = 14;
         static string Build => "tt-demo-" + Application.version + "-w" + WireFormat;
         static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -182,7 +182,7 @@ namespace TerribleTransit.Game
             var depot = Game.Depot; bool inDepot = depot != null && depot.Active;
             if (inDepot && !depot.State.CanStart) { _message = Game.Text(DepotController.WhyKey(depot.State.Check)); depot.Screen.Say(_message); return false; }
             Session.SetReady(true);
-            var start = Game.WithLevel(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.Buses[Game.ShiftBus].Type, RouteIndex = Game.ShiftRoute });
+            var start = Game.WithLevel(inDepot ? depot.State.ToShift() : new ShiftStartParams { ShiftSeed = 1, Bus = DepotCatalog.AllBuses[Game.ShiftBus].Wire, RouteIndex = Game.ShiftRoute });
             if (!Game.SealRoute(ref start)) { _message = Game.RouteRefused; if (inDepot) depot.Screen.Say(_message); return false; }
             var r = Session.StartShift(start);
             if (!r.IsOk) _message = r.Detail;
@@ -209,12 +209,12 @@ namespace TerribleTransit.Game
             if (Session == null && _transport == null) return;
             var s = Session; Session = null;
             Left?.Invoke(dropped);
-            bool wasPlaying = Link != null;
+            bool wasPlaying = Link != null, guest = s != null && !s.IsHost;
             Link?.Dispose(); Link = null;
             Lobby?.Dispose(); Lobby = null;
             s?.Leave(LeaveReason.Local);
             _transport?.Shutdown(); _transport = null;
-            if (wasPlaying) Game.Restart();
+            if (wasPlaying) { if (guest) Game.UseCompanyBus(); Game.Restart(); }
         }
 
         void Update()

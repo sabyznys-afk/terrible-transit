@@ -17,7 +17,8 @@ namespace TerribleTransit.Game
     /// <summary>
     /// -ttSmoke &lt;folder&gt; in the built game (muted, like every -tt run): goes through the real menu to level 15 (the demo: its last
     /// level), drives, leaves the
-    /// route, runs into a building, backs out, returns to the road and pauses, pressing the same keys a player presses
+    /// route, runs into a building, backs out, returns to the road and pauses, then (with the shop, so not in the demo) goes through the garage and company
+    /// pages, drives a bought bus and a fixed line, and reads the company back from its file, pressing the same keys a player presses
     /// (<see cref="GameKeys"/>). Writes numbered pictures with the UI and smoke.json into the folder and quits with 0 only if every
     /// step worked and nothing logged an error. Its company is kept inside the folder; the player's save is not touched.
     /// Start it in a window (not -batchmode), or there are no pictures.
@@ -28,6 +29,8 @@ namespace TerribleTransit.Game
         public const int Level = 15;
         /// <summary>The whole run, in real seconds, before it is given up.</summary>
         public const float LimitSeconds = 240f;
+        /// <summary>What the garage and company part may take on top, where there is a shop (see <see cref="Tour"/>).</summary>
+        public const float TourSeconds = 140f;
 
         public DemoGame Game; public string Folder;
         /// <summary>Quit the program when done; a test keeps it running.</summary>
@@ -73,7 +76,7 @@ namespace TerribleTransit.Game
         void Update()
         {
             // a step that threw or never ends must not leave the game running
-            if (!Done && _began > 0f && Time.realtimeSinceStartup - _began > LimitSeconds) Finish("timed out in step " + _step);
+            if (!Done && _began > 0f && Time.realtimeSinceStartup - _began > LimitSeconds + (HasTour ? TourSeconds : 0f)) Finish("timed out in step " + _step);
         }
 
         BaseInputModule _pointer;
@@ -197,7 +200,157 @@ namespace TerribleTransit.Game
             yield return Tap(KeyCode.Escape);
             if (!Check(menu.Open && menu.Paused, "Esc did not open the menu")) yield break;
             yield return Picture("pause_menu");
+            if (HasTour) { yield return Tour(); if (Done) yield break; }
             Finish(null);
+        }
+
+        // The company side of the full game, through the same pages: buy a later bus, sign a contract, drive that bus, then drive a
+        // fixed line with the city bus, and read the company back from its file. The money is put into this run's own save.
+        bool HasTour => Game.ShopOpen && !Game.DemoMode;
+
+        IEnumerator Tour()
+        {
+            var menu = Game.Menu;
+            yield return Leave(); if (Done) yield break;
+
+            _step = "garage";
+            Game.Economy.Award("smoke.tour", Currency.Cash, 5000);
+            Game.Economy.Rank = Math.Max(Game.Economy.Rank, 3);
+            yield return Go("garage", Screen.Garage); if (Done) yield break;
+            yield return Picture("garage");
+            int heritage = BusIndex("bus.heritage"), city = BusIndex("bus.city");
+            yield return Focus("bus." + heritage); if (Done) yield break;
+            yield return Tap(KeyCode.Return);
+            if (!Check(Game.Shop.Owns("bus.heritage") && Game.Shop.SelectedId == "bus.heritage" && Game.ShiftBus == heritage, "the heritage bus was not bought and chosen")) yield break;
+
+            _step = "company";
+            yield return Title(); if (Done) yield break;
+            yield return Go("garage", Screen.Garage); if (Done) yield break;
+            yield return Go("company", Screen.Company); if (Done) yield break;
+            string offer = null;
+            for (int i = 0; i < 40 && offer == null; i++)
+            {
+                if (menu.Flow.Navigator.FocusedId.StartsWith("career.offer.", StringComparison.Ordinal)) offer = menu.Flow.Navigator.FocusedId;
+                else yield return Tap(KeyCode.DownArrow);
+            }
+            if (!Check(offer != null, "the company page offers no contract")) yield break;
+            yield return Tap(KeyCode.Return);
+            if (!Check(Game.Career.Contracts.Count == 1, "the contract was not signed")) yield break;
+            yield return Picture("company");
+            yield return Go("company-fleet", Screen.Fleet); if (Done) yield break;
+            yield return Picture("fleet");
+            yield return Tap(KeyCode.Escape);
+            yield return Go("company-depot", Screen.Facilities); if (Done) yield break;
+            yield return Picture("facilities");
+
+            yield return FreeDrive("heritage_drive"); if (Done) yield break;
+            if (!Check(Game.ShiftBus == heritage && Bus.HandlingProfileId == "heritage", "the bus driven is not the one chosen")) yield break;
+            yield return Doors("heritage_doors"); if (Done) yield break;
+            yield return Leave(); if (Done) yield break;
+
+            _step = "fixed line";
+            yield return Go("garage", Screen.Garage); if (Done) yield break;
+            yield return Focus("bus." + city); if (Done) yield break;
+            yield return Tap(KeyCode.Return);
+            yield return Title(); if (Done) yield break;
+            yield return Go("routes", Screen.RouteSelect); if (Done) yield break;
+            int line = -1;
+            for (int i = 0; i < Game.Lines.Count; i++) if (Game.Lines[i].Scenario == "s24") line = i;
+            yield return Focus("line." + line); if (Done) yield break;
+            yield return Tap(KeyCode.Return);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Picture("route_select");
+            if (!Check(Game.ShiftRoute == line && Game.ShiftBus == city, "line 24 was not chosen with the city bus")) yield break;
+            yield return FreeDrive("line_24_drive"); if (Done) yield break;
+            if (!Check(Game.ShiftRoute == line && Game.TransitLineAt(Game.ShiftRoute) != null, "the line driven is not the one chosen")) yield break;
+            yield return Doors("line_24_doors"); if (Done) yield break;
+
+            _step = "save and load";
+            int shifts = Game.Company.Shifts; double cash = Game.Economy.Get(Currency.Cash);
+            if (!Check(Game.SaveCompany(), "the company was not saved")) yield break;
+            Game.LoadCompany();
+            if (!Check(Game.Shop.Owns("bus.heritage") && Game.Career.Contracts.Count == 1 && Game.Company.Shifts == shifts
+                && Math.Abs(Game.Economy.Get(Currency.Cash) - cash) < 0.5, "the company read back is not the one saved")) yield break;
+            yield return Leave(); if (Done) yield break;
+            yield return Picture("title_again");
+        }
+
+        static int BusIndex(string item)
+        {
+            for (int i = 0; i < DepotCatalog.AllBuses.Count; i++) if (DepotCatalog.AllBuses[i].ItemId == item) return i;
+            return -1;
+        }
+
+        // moves down the open page to a row
+        IEnumerator Focus(string id)
+        {
+            var at = Game.Menu.Flow.Navigator;
+            for (int i = 0; i < 60 && at.FocusedId != id; i++) yield return Tap(KeyCode.DownArrow);
+            Check(at.FocusedId == id, "the row " + id + " cannot be reached on " + Game.Menu.Flow.Current);
+        }
+
+        IEnumerator Go(string id, Screen page)
+        {
+            yield return Focus(id); if (Done) yield break;
+            yield return Tap(KeyCode.Return);
+            Check(Game.Menu.Flow.Current == page, "the row " + id + " did not open " + page);
+        }
+
+        IEnumerator Title()
+        {
+            for (int i = 0; i < 6 && Game.Menu.Flow.Current != Screen.Title; i++) yield return Tap(KeyCode.Escape);
+            Check(Game.Menu.Flow.Current == Screen.Title, "the title cannot be reached");
+        }
+
+        // out of a shift to the title, by the pause menu
+        IEnumerator Leave()
+        {
+            _step = "leave the shift";
+            if (!Game.Menu.Open) yield return Tap(KeyCode.Escape);
+            yield return Focus("leave"); if (Done) yield break;
+            yield return Tap(KeyCode.Return);
+            yield return new WaitForSecondsRealtime(1f);
+            Check(Game.Menu.Open && Game.Menu.Flow.Current == Screen.Title, "leaving the shift did not lead to the title");
+        }
+
+        // Free drive from the level page with the bus and line chosen before, 20 m down the road and to a stand
+        IEnumerator FreeDrive(string picture)
+        {
+            _step = picture;
+            yield return Title(); if (Done) yield break;
+            yield return Go("levels", Screen.Levels); if (Done) yield break;
+            yield return Focus("level.free"); if (Done) yield break;
+            yield return Tap(KeyCode.Return);
+            yield return new WaitForSecondsRealtime(2f);
+            if (Game.InDepot) { yield return ThroughDepot(); if (Done) yield break; _step = picture; }
+            if (!Check(!Game.Menu.Open && Game.Run == null && Game.Station == StationId.Driver, "free driving did not start in the driver's seat")) yield break;
+            var throttle = Key(KeyBindings.Throttle); var brake = Key(KeyBindings.Brake);
+            float from = Bus.OdometerM, end = Time.time + 60f;
+            while (Bus.OdometerM - from < 20f && Time.time < end) { Hold(throttle, true); yield return null; }
+            Hold(throttle, false);
+            if (!Check(Bus.OdometerM - from >= 20f, "the bus did not drive forward")) yield break;
+            yield return Picture(picture);
+            end = Time.time + 15f;
+            while (Mathf.Abs(Bus.SpeedKph) > 0.5f && Time.time < end) { Hold(brake, true); yield return null; }
+            ReleaseKeys();
+            Check(Mathf.Abs(Bus.SpeedKph) <= 1f, "the brake key did not stop the bus");
+        }
+
+        // the door key opens the doors of a standing bus and shuts them again
+        IEnumerator Doors(string picture)
+        {
+            _step = picture;
+            var door = Game.Shift.Door; var key = Key(KeyBindings.Doors);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Tap(key);
+            float end = Time.time + 10f;
+            while (door.State != DoorState.Open && Time.time < end) yield return null;
+            if (!Check(door.State == DoorState.Open, "the doors did not open")) yield break;
+            yield return Picture(picture);
+            yield return Tap(key);
+            end = Time.time + 15f;
+            while (door.State != DoorState.Closed && Time.time < end) yield return null;
+            Check(door.State == DoorState.Closed, "the doors did not shut");
         }
 
         // A played game starts in the depot: the two jobs the dispatcher insists on, the start, then into the seat and the door shut.
