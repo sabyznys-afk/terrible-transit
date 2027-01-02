@@ -27,7 +27,12 @@ namespace TerribleTransit.Game
             if (face != FaceWear.None) Put(figure, "extra_face", (int)face, colour, m => Facial(m, face, HairOf(figure.Archetype), colour % 2 == 0 ? Ink.Black : Ink.Brown), added);
             if (neck != NeckWear.None) Put(figure, "extra_neck", (int)neck, colour, m => Neckwear(m, neck, cloth), added);
             if (carry != CarryWear.None) Put(figure, "extra_carry", (int)carry, colour, m => Luggage(m, carry, cloth), added);
-            if (carry == CarryWear.Tote) figure.HandsFull = true;
+            if (carry == CarryWear.Tote)
+            {
+                figure.HandsFull = true;
+                var worn = figure.GetComponent<PassengerCostume>();
+                if (worn != null) foreach (var r in added) if (r.name == "extra_carry_lHand") worn.AtSide(r, -1);
+            }
             return added;
         }
 

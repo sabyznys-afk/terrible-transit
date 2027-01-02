@@ -48,7 +48,7 @@ namespace TerribleTransit.Game
         }
 
         // round figures for the list; the route page shows the planned length
-        static float AboutM(TransitLine line) => line.Id == "x1" ? 3800f : line.Id == "s24" ? 3500f : 3000f;
+        static float AboutM(TransitLine line) => line.Id == "x1" ? 4500f : line.Id == "s24" ? 3300f : 2300f;
 
         TransitBus TransitBusOf(string id)
         {
@@ -93,6 +93,9 @@ namespace TerribleTransit.Game
         string AllowedBuses(TransitLine line) =>
             string.Join(", ", DepotCatalog.AllBuses.Where(b => line.Allows(b.Id)).Select(b => _loc.T(b.NameKey)));
 
+        /// <summary>The number a line goes by: a fixed line's own (X1, 24, N7), else its place in the list, as in its name.</summary>
+        public string LineNumberOf(int line) => TransitLineAt(line)?.Number ?? (line + 1).ToString();
+
         /// <summary>The fixed line behind an index of <see cref="Lines"/>, else null.</summary>
         public TransitLine TransitLineAt(int line) => IsScenarioLine(line) ? TransitLines.ById(Lines[line].Scenario) : null;
 
@@ -117,6 +120,7 @@ namespace TerribleTransit.Game
         /// <summary>The line to stay on when the bus is changed: a fixed line the new bus may not drive gives way to the first line.</summary>
         public int LineForBus(int bus, int line)
         {
+            RouteRefused = "";
             if (BusFitsLine(bus, line)) return line;
             return 0;
         }

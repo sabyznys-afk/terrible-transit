@@ -30,7 +30,7 @@ namespace TerribleTransit.Stations
         const float DialX = 92f, DialY = 92f, DialSize = 132f, ColumnX = 168f, ColumnW = 160f, SignSize = 60f;
         const float ArcSpan = 0.75f;          // 270 degrees, open at the bottom
         bool _small; int _warnings;
-        RectTransform _dial, _unitRect;
+        RectTransform _dial, _unitRect, _doorPlate; string _doorWords;
 
         /// <summary>Set for a played game: the instrument takes about half the room, the numbers stay large.</summary>
         public bool Small
@@ -123,6 +123,8 @@ namespace TerribleTransit.Stations
             // the gear of a manual box in the dial's gap (calm), or the stall / redline alert with the warnings
             Add(root, UiKit.BottomLeft, new Vector2(DialX - 46f, 24f), new Vector2(92, 24), UiFace.Bold, f[2], UiTokens.Accent, TextAnchor.MiddleCenter, m => m.GearLine);
             Add(root, UiKit.BottomLeft, new Vector2(DialX - 46f, 24f), new Vector2(92, 24), UiFace.Bold, f[2], UiTokens.Danger, TextAnchor.MiddleCenter, m => m.GearAlertLine, UiTokens.Danger);
+            _doorPlate = UiKit.Box(root, "DoorPlate", UiKit.BottomLeft, Vector2.zero, new Vector2(0f, 28f), UiKit.Alpha(UiPalette.Ink, HudKit.Alpha), UiMetrics.RadiusSmall);
+            _doorPlate.gameObject.SetActive(false);
             // the doors, along the bottom edge beside the instrument (the minimap stands above it), outlined so that it reads over the road
             Add(root, UiKit.BottomLeft, new Vector2(InstrumentRect.xMax + 10f, 6f), new Vector2(420f, 26f), UiFace.Bold, f[2], UiTokens.Accent, TextAnchor.LowerLeft, m => m.DoorLine);
             _elements[Doors].Text.verticalOverflow = VerticalWrapMode.Overflow;
@@ -228,6 +230,16 @@ namespace TerribleTransit.Stations
                 Write(i, e.Text, e.Current);
                 if (i == Over || i == Near || i == Degraded || i == GearAlert) warnings++;
             }
+            // the door line's plate is as wide as its words
+            var door = _elements[Doors].Text;
+            HudKit.Active(_doorPlate, door.gameObject.activeSelf);
+            if (door.gameObject.activeSelf)
+            {
+                if (_doorWords != door.text) { _doorWords = door.text; _doorPlate.sizeDelta = new Vector2(Mathf.Min(door.rectTransform.sizeDelta.x, UiKit.Width(door)) + 16f, 28f); }
+                var under = door.rectTransform.anchoredPosition + new Vector2(-8f, -3f);
+                if (_doorPlate.anchoredPosition != under) _doorPlate.anchoredPosition = under;
+            }
+
             string unit = _loc.T("hud.speed.unit");
             if (!ReferenceEquals(unit, _unitTemplate)) { _unitTemplate = unit; _unit.text = unit; }
 

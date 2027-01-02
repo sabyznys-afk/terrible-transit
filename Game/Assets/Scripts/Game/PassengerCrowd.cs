@@ -40,6 +40,7 @@ namespace TerribleTransit.Game
             public int Id; public PassengerFigure Figure; public Transform Root;
             /// <summary>The simulation's archetype id (replicated as PassengerSight.Archetype).</summary>
             public string Archetype;
+            internal PassengerCostume Costume;
             /// <summary>How this kind of passenger carries themselves.</summary>
             public PassengerGait Gait = PassengerGait.For(null);
             public bool Aboard, Leaving; public int Seat = -1, Standing = -1; public float Seated;
@@ -118,7 +119,7 @@ namespace TerribleTransit.Game
             // the type's way of moving, and a little of this person's own
             var person = PassengerLook.For(a.Id, arch); var kind = PassengerGait.For(arch);
             r.Gait = r.Figure.Gait = new PassengerGait(kind.Pace * person.Pace, kind.Lean + person.Lean, kind.HeadTilt + person.HeadTilt, kind.ArmsOut + person.ArmsOut);
-            PassengerCostume.Wear(r.Figure, arch);
+            r.Costume = PassengerCostume.Wear(r.Figure, arch);
             r.Figure.Individual(person);
             PassengerCostume.Extras(r.Figure, person);
             PassengerCostume.Props(r.Figure);

@@ -17,7 +17,7 @@ namespace TerribleTransit.Game
     /// <summary>
     /// -ttSmoke &lt;folder&gt; in the built game (muted, like every -tt run): goes through the real menu to level 15 (the demo: its last
     /// level), drives, leaves the
-    /// route, runs into a building, backs out, returns to the road and pauses, then (not in the demo) goes through the garage and company
+    /// route, runs into a building, backs out, returns to the road and pauses, then (with the shop, so not in the demo) goes through the garage and company
     /// pages, drives a bought bus and a fixed line, and reads the company back from its file, pressing the same keys a player presses
     /// (<see cref="GameKeys"/>). Writes numbered pictures with the UI and smoke.json into the folder and quits with 0 only if every
     /// step worked and nothing logged an error. Its company is kept inside the folder; the player's save is not touched.
@@ -28,7 +28,9 @@ namespace TerribleTransit.Game
         public const string Switch = "-ttSmoke";
         public const int Level = 15;
         /// <summary>The whole run, in real seconds, before it is given up.</summary>
-        public const float LimitSeconds = 380f;
+        public const float LimitSeconds = 240f;
+        /// <summary>What the garage and company part may take on top, where there is a shop (see <see cref="Tour"/>).</summary>
+        public const float TourSeconds = 140f;
 
         public DemoGame Game; public string Folder;
         /// <summary>Quit the program when done; a test keeps it running.</summary>
@@ -74,7 +76,7 @@ namespace TerribleTransit.Game
         void Update()
         {
             // a step that threw or never ends must not leave the game running
-            if (!Done && _began > 0f && Time.realtimeSinceStartup - _began > LimitSeconds) Finish("timed out in step " + _step);
+            if (!Done && _began > 0f && Time.realtimeSinceStartup - _began > LimitSeconds + (HasTour ? TourSeconds : 0f)) Finish("timed out in step " + _step);
         }
 
         BaseInputModule _pointer;
@@ -198,12 +200,14 @@ namespace TerribleTransit.Game
             yield return Tap(KeyCode.Escape);
             if (!Check(menu.Open && menu.Paused, "Esc did not open the menu")) yield break;
             yield return Picture("pause_menu");
-            if (!Game.DemoMode) { yield return Tour(); if (Done) yield break; }
+            if (HasTour) { yield return Tour(); if (Done) yield break; }
             Finish(null);
         }
 
         // The company side of the full game, through the same pages: buy a later bus, sign a contract, drive that bus, then drive a
         // fixed line with the city bus, and read the company back from its file. The money is put into this run's own save.
+        bool HasTour => Game.ShopOpen && !Game.DemoMode;
+
         IEnumerator Tour()
         {
             var menu = Game.Menu;

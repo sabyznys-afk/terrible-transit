@@ -83,6 +83,8 @@ namespace TerribleTransit.Game
                 go.AddComponent<MeshFilter>().sharedMesh = piece.Mesh;
                 var renderer = go.AddComponent<MeshRenderer>(); renderer.sharedMaterial = material;
                 Renderers.Add(renderer);
+                float beside = piece.Mesh.bounds.center.x;
+                if (piece.Bucket == "root" && Mathf.Abs(beside) > 0.2f) AtSide(renderer, beside < 0f ? -1 : 1);        // briefcase, cane, racket, flask; not the pram
             }
             // culled together with the body
             CullWithBody(figure, Renderers.ConvertAll(r => (Renderer)r));
@@ -133,6 +135,23 @@ namespace TerribleTransit.Game
             }
         }
 
+        struct SideThing { public Renderer Renderer; public int Side; }
+        readonly List<SideThing> _atSide = new List<SideThing>(); int _wall;
+        /// <summary>From this far off the middle of the bus a seat is beside the wall (m).</summary>
+        const float WindowSeat = 0.65f;
+
+        void AtSide(Renderer renderer, int side) => _atSide.Add(new SideThing { Renderer = renderer, Side = side });
+
+        /// <summary>Said every frame by the crowd: somebody in a window seat puts away what hangs at their wall side, or it would stick out of the bus.</summary>
+        public void InSeat(bool seated)
+        {
+            float x = transform.localPosition.x;
+            int wall = !seated || Mathf.Abs(x) < WindowSeat ? 0 : x < 0f ? -1 : 1;
+            if (wall == _wall) return;
+            _wall = wall;
+            foreach (var t in _atSide) if (t.Renderer != null) t.Renderer.enabled = t.Side != wall;
+        }
+
         /// <summary>The wheelchair and the second half of the pair are not on the skeleton: they follow the hips, upright.</summary>
         void LateUpdate()
         {
@@ -146,13 +165,20 @@ namespace TerribleTransit.Game
             }
             if (_companion != null)
             {
-                _companion.localPosition = new Vector3(hips.x, hips.y - CompanionHips, hips.z);
+                // built at the right-hand side; where that is the wall of the bus they go to the aisle side
+                _companionSide = Mathf.MoveTowards(_companionSide, _wallOnRight ? -1f : 1f, Time.deltaTime * 4f);
+                _companion.localPosition = new Vector3(hips.x + (_companionSide - 1f) * CompanionBeside, hips.y - CompanionHips, hips.z);
                 bool sat = hips.y < _standingHips - 0.15f;
                 if (_legsUp != null && _legsUp.gameObject.activeSelf == sat) _legsUp.gameObject.SetActive(!sat);
                 if (_legsSat != null && _legsSat.gameObject.activeSelf != sat) _legsSat.gameObject.SetActive(sat);
                 Step(sat);
             }
         }
+
+        bool _wallOnRight; float _companionSide = 1f;
+
+        /// <summary>Said every frame by the crowd: whether this figure is inside the bus (its parent). The second half of the pair keeps off the wall.</summary>
+        public void Aboard(bool inside) => _wallOnRight = inside && transform.localPosition.x * (transform.localRotation * Vector3.right).x > 0.2f;
 
         /// <summary>Her legs are not skinned: they swing about the hip in time with his walk cycle, so she does not glide.</summary>
         void Step(bool sat)
@@ -166,7 +192,7 @@ namespace TerribleTransit.Game
             _legRight.localRotation = back; _legRight.localPosition = hip - back * hip;
         }
 
-        const float ChairSeat = 0.48f, ChairSeatDrop = 0.11f, CompanionHips = 0.8f, LegSwing = 24f;
+        const float ChairSeat = 0.48f, ChairSeatDrop = 0.11f, CompanionHips = 0.8f, CompanionBeside = 0.66f, LegSwing = 24f;
 
         // ------------------------------------------------------------ colours, one shared material
         enum Ink { Black, Charcoal, Grey, Silver, White, Cream, Red, Pink, Orange, Yellow, Green, Teal, Blue, Navy, Purple, Lilac, Brown, Tan, Skin, Blonde, Ginger }
@@ -442,7 +468,7 @@ namespace TerribleTransit.Game
                     break;
                 case "ron_and_rhonda":  // the inseparable pair in matching knitwear: Ron's jumper and bobble hat are in his model
                     m.On("chest", "matching_scarf").Scarf(Ink.Red);
-                    Rhonda(m, w + 0.36f);          // clear of his arms, which hang out round the belly
+                    Rhonda(m, CompanionBeside);          // clear of his arms, which hang out round the belly
                     break;
                 case "tina":            // the tourist: sun hat and rucksack are in her model
                     m.On("chest", "camera").Box(new Vector3(0f, m.Y(0.64f), m.Front + 0.05f), new Vector3(0.16f, 0.11f, 0.07f), Ink.Black);

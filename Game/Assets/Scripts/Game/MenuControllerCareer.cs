@@ -187,12 +187,12 @@ namespace TerribleTransit.Game
 
         void Demands(ContractTemplate t, List<string> lines)
         {
+            var line = t.Line.Length > 0 ? TerribleTransit.CityGen.TransitLines.ById(t.Line) : null;
             if (t.Line.Length > 0)
             {
-                var line = TerribleTransit.CityGen.TransitLines.ById(t.Line);
                 lines.Add(string.Format(T("career.need.line"), line == null ? t.Line : line.Number));
             }
-            if (t.Buses != null) lines.Add(string.Format(T("career.need.bus"), string.Join(", ", Garage.AllBuses.Where(i => t.Allows(i.Bus.Value)).Select(i => T(i.NameKey)))));
+            if (t.Buses != null) lines.Add(string.Format(T("career.need.bus"), string.Join(", ", Garage.AllBuses.Where(i => t.Allows(i.Bus.Value) && (line == null || DepotCatalog.AllBuses.Any(b => b.ItemId == i.Id && line.Allows(b.Id)))).Select(i => T(i.NameKey)))));
             if (t.MaxMissed < 99) lines.Add(string.Format(T("career.need.stops"), t.MaxMissed));
             if (t.MinOnTime > 0) lines.Add(string.Format(T("career.need.ontime"), Math.Round(t.MinOnTime * 100)));
             if (t.MaxHarshBrakes >= 0) lines.Add(string.Format(T("career.need.braking"), t.MaxHarshBrakes));

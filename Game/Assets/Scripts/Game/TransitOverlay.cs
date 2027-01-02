@@ -15,7 +15,7 @@ namespace TerribleTransit.Game
         const float Width = 560f, StripTop = 150f, StripHeight = 56f, RefreshSeconds = 0.2f;
 
         DemoGame _game;
-        RectTransform _root, _strip;
+        RectTransform _root, _strip, _plate;
         Text _stripText;
         float _timer;
 
@@ -35,10 +35,24 @@ namespace TerribleTransit.Game
         {
             _game = game; _root = root;
             _strip = UiKit.Node(root, "Line", UiKit.Top, new Vector2(0f, -StripTop), new Vector2(Width, StripHeight));
-            UiKit.Box(_strip, "plate", UiKit.Top, Vector2.zero, new Vector2(Width, StripHeight), UiPalette.InkSunken, UiMetrics.RadiusMedium);
+            _plate = UiKit.Box(_strip, "plate", UiKit.Top, Vector2.zero, new Vector2(Width, StripHeight), UiPalette.InkSunken, UiMetrics.RadiusMedium);
             _stripText = UiKit.Text(_strip, UiKit.Top, new Vector2(0f, -4f), new Vector2(Width - 20f, StripHeight - 8f), UiFace.Bold, 17, UiPalette.Cream, TextAnchor.MiddleCenter, true, "LineText");
             _strip.gameObject.SetActive(false);
             BuildCall(root);
+        }
+
+        // between the route card and the tutorial, the hint or the crew, never over either of them; the HUD's canvas may have another scale
+        void Place()
+        {
+            var hud = _game.ShiftHud; float canvas = _root.rect.width, hudWidth = ((RectTransform)hud.Canvas.transform).rect.width;
+            if (canvas < 1f || hudWidth < 1f) return;
+            var room = hud.TopRoom * (canvas / hudWidth);
+            float width = Mathf.Clamp(room.y - room.x, 300f, Width);
+            var size = new Vector2(width, StripHeight);
+            var at = new Vector2(Mathf.Clamp(canvas * 0.5f, room.x + width * 0.5f, Mathf.Max(room.x, room.y - width) + width * 0.5f) - canvas * 0.5f, -StripTop);
+            if (_strip.sizeDelta == size && _strip.anchoredPosition == at) return;
+            _strip.sizeDelta = _plate.sizeDelta = size; _strip.anchoredPosition = at;
+            _stripText.rectTransform.sizeDelta = new Vector2(width - 20f, StripHeight - 8f);
         }
 
         partial void BuildCall(RectTransform root);
@@ -61,6 +75,7 @@ namespace TerribleTransit.Game
                 && _game.ShiftHud != null && _game.ShiftHud.Canvas.enabled && _game.ShiftHud.SummaryText.Length == 0;
             string line = shown ? _game.TransitStrip() : "";
             if (_strip.gameObject.activeSelf != line.Length > 0) _strip.gameObject.SetActive(line.Length > 0);
+            if (line.Length > 0) Place();
             if (line.Length > 0 && _stripText.text != line) _stripText.text = line;
             RefreshCall(shown);
         }

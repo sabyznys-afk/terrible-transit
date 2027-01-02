@@ -87,6 +87,8 @@ namespace TerribleTransit.Game
 
             bool walking = r.Walking;
             bool sat = r.SatDown && !walking;        // the flag stays set on somebody who got up to leave
+            if (r.Costume != null) r.Costume.Aboard(inside);
+            if (r.Costume != null) r.Costume.InSeat(inside && sat);
             var beside = Near(r, NoticeReach);
             float room = 0f;
             if (inside && !sat && beside != null && !(beside.SatDown && !beside.Walking) && (walking || beside.Walking)

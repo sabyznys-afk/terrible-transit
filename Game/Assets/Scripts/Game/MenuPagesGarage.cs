@@ -456,6 +456,7 @@ namespace TerribleTransit.Game
             RectTransform _track;
             float _mapWidth, _mapTop, _longest;
             int _shown;
+            string _said;
 
             static uint ColourOf(int line) => ShiftHud.RoleColours[line % ShiftHud.RoleColours.Length];
 
@@ -484,7 +485,7 @@ namespace TerribleTransit.Game
                     float w = row.Rect.sizeDelta.x, h = row.Rect.sizeDelta.y;
                     var line = new Line { Row = row, Index = index };
                     float disc = Mathf.Min(34f, h - 6f);
-                    UiKit.Bullet(row.Rect, UiKit.Left, new Vector2(10f, 0f), disc, (index + 1).ToString(), ColourOf(index));
+                    UiKit.Bullet(row.Rect, UiKit.Left, new Vector2(10f, 0f), disc, Game.LineNumberOf(index), ColourOf(index));
                     float left = disc + 22f, name = Mathf.Round((w - left) * 0.66f);
                     Place(row.Label, left, 1f, name, h - 14f);
                     line.Mark = Mark(row.Rect, w - 24f, h / 2f - 16f, 16f, UiIcon.Check, UiPalette.Cream);
@@ -555,12 +556,12 @@ namespace TerribleTransit.Game
                 }
                 int at = M.FocusedIndex("line.", M.ChosenRoute);
                 Shown(_state, at == M.ChosenRoute); Shown(_stateMark, at == M.ChosenRoute);
-                if (at == _shown) return;
-                _shown = at;
+                if (at == _shown && _said == Game.RouteRefused) return;
+                _shown = at; _said = Game.RouteRefused;
                 var route = Game.Lines[at];
                 uint colour = ColourOf(at);
                 Tint(_disc, colour); Tint(_track.GetComponent<Image>(), colour);
-                _bullet.text = (at + 1).ToString();
+                _bullet.text = Game.LineNumberOf(at);
                 _name.text = T(route.NameKey);
                 _note.text = T(route.NoteKey) + (Game.RouteRefused.Length > 0 ? "\n" + Game.RouteRefused : "");
                 _info.text = string.Format(T(route.InfoKey), route.Stops, Mathf.RoundToInt(route.LengthM));

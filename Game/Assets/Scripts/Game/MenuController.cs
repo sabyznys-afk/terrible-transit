@@ -140,7 +140,7 @@ namespace TerribleTransit.Game
             ShapeGarage();
             var lines = new List<MenuFlow.Item>();
             // choosing a line by hand is free mode
-            for (int i = 0; i < _game.Lines.Count; i++) { int at = i; lines.Add(MenuFlow.A("line." + i, _game.Lines[i].NameKey, () => ChooseLine(at), true)); }
+            for (int i = 0; i < _game.Lines.Count; i++) { int at = i; lines.Add(MenuFlow.A("line." + i, _game.Lines[i].NameKey, () => ChooseLine(at))); }
             lines.Add(MenuFlow.Bk("back", "menu.common.back"));
             Flow.Define(Screen.RouteSelect, lines.ToArray());
             ShapeJoin(false);
@@ -295,6 +295,7 @@ namespace TerribleTransit.Game
         {
             _dirty = true;
             if (!_game.SelectNightShift()) return;
+            if (_game.IsScenarioLine(ChosenRoute)) Choose(ChosenBus, 0);      // the generated and fixed lines have no night shift
             var session = _game.Net.Session;
             if (session != null)          // the host's choice for the lobby; the shift starts with the crew, as for a level
             {
@@ -306,13 +307,19 @@ namespace TerribleTransit.Game
             StartChosen();
         }
 
-        // a line chosen by hand is free mode; in a lobby the host's night shift stays chosen on the new line
+        // a line chosen by hand is free mode; in a lobby the host's night shift stays chosen on the new line, unless it is one without
+        // night shifts. A line the bus may not drive stays on the page, which says why
         void ChooseLine(int line)
         {
-            bool night = _game.Net.Session != null && _game.NightChosen;
+            _dirty = true;
+            var session = _game.Net.Session;
+            if (_game.LineForBus(ChosenBus, line) != line) { UiSound("sfx.ui.menu.denied"); return; }
+            bool night = session != null && _game.NightChosen && !_game.IsScenarioLine(line);
             if (_game.LevelsOn) _game.SelectLevel(0);
             if (night) _game.SelectNightShift();
             Choose(ChosenBus, line);
+            if (session != null) ShapeLobby(session.IsHost);
+            if (_game.RouteRefused.Length == 0 && Flow.Current == Screen.RouteSelect) Flow.GoBack();
         }
 
         // alone: what was picked starts at once (or is what the depot's boards show)
@@ -460,7 +467,10 @@ namespace TerribleTransit.Game
             string refused = _game.TryTakeBus(bus);
             _shopSays = refused ?? "";
             if (refused != null) UiSound("sfx.ui.menu.denied");
-            if (refused == null) { Choose(bus, _game.LineForBus(bus, ChosenRoute)); Flow.GoBack(); } else _dirty = true;
+            if (refused != null) { _dirty = true; return; }
+            int line = _game.LineForBus(bus, ChosenRoute); string why = _game.RouteRefused;
+            Choose(bus, line);
+            if (why.Length > 0) _shopSays = why; else Flow.GoBack();       // the line was changed for this bus: said before going on
         }
 
         // DR-0017: the next level of one upgrade; the page stays, a refusal stays on it
@@ -853,7 +863,7 @@ namespace TerribleTransit.Game
             if (from == Screen.Join && to != Screen.Join && (_keypad || _naming)) { _naming = false; ShapeJoin(false); }
             if (from == Screen.Settings && to != Screen.Settings && _naming) ShapeSettings(false);
             if (from == Screen.Levels && to != Screen.Levels && _contracts) ShapeLevels();
-            if (to == Screen.Levels) Flow.Navigator.SetFocus("level." + Mathf.Max(1, _game.SelectedLevel));
+            if (to == Screen.Levels) Flow.Navigator.SetFocus(_game.SelectedLevel == 0 && _game.AllLevelsOpen ? "level.free" : "level." + Mathf.Max(1, _game.SelectedLevel));
             if (to != Screen.Title || from == Screen.Title) return;
             Paused = false; _depotMenu = false; _game.Depot?.Exit();
             if (_game.Net.Session != null) _game.Net.Leave();
@@ -1031,7 +1041,8 @@ namespace TerribleTransit.Game
         /// <summary>Where the camera hangs behind the title: a slow swing round the bus, the bus held right of centre so the card has room.</summary>
         public static void TitleCameraPose(float seconds, Vector3 bus, Quaternion busRot, out Vector3 position, out Quaternion rotation)
         {
-            float a = -0.4f + 0.5f * Mathf.Sin(seconds * 0.11f), lift = 4.4f + 0.9f * Mathf.Sin(seconds * 0.07f + 1f);
+            // never more than 8 m to the left of the bus: the houses begin there, and from inside one its walls are not drawn
+            float a = -0.1f + 0.1f * Mathf.Sin(seconds * 0.11f), lift = 4.4f + 0.9f * Mathf.Sin(seconds * 0.07f + 1f);
             position = bus + busRot * new Vector3(Mathf.Sin(a) * 17f, lift, -Mathf.Cos(a) * 17f);
             rotation = Quaternion.LookRotation(bus + busRot * new Vector3(0f, 1.8f, 1.5f) - position, Vector3.up);
             position -= rotation * Vector3.right * 4.5f;

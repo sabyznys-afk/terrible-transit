@@ -55,7 +55,7 @@ namespace TerribleTransit.Game
         void NewShiftSystems()
         {
             if (!_legChange) { _shiftId = Guid.NewGuid().ToString("N"); _bonus.NewShift(); }        // a further leg is the same shift
-            _directorDone = false; _seenBroken = 0;
+            _directorDone = false; _seenBroken = 0; _announcedStop = -1;
             if (!_legChange) { _startPending = true; _crewRoll.NewShift(); _receipt = null; }
             NewAchievementShift();
             Audio?.NewShift();
@@ -292,6 +292,22 @@ namespace TerribleTransit.Game
             SaveCompany();
             Shift?.Equip(Shop);
             return null;
+        }
+
+        /// <summary>The bus chosen in the garage, which the company keeps; the starter bus when it may not be driven now.</summary>
+        int CompanyBus()
+        {
+            for (int i = 0; i < DepotCatalog.AllBuses.Count; i++)
+                if (DepotCatalog.AllBuses[i].ItemId == Shop.SelectedId && BusAllowed(i) && BusTag(i).Length == 0) return i;
+            return DepotCatalog.BusIndexOf(Garage.StarterBus);
+        }
+
+        /// <summary>Back to one's own company: its chosen bus, not the one another host's shift was driven with.</summary>
+        public void UseCompanyBus()
+        {
+            if (!ShopOpen || _garageUnreadable) return;
+            AbandonLevel();
+            ApplySelection(CompanyBus(), IsScenarioLine(ShiftRoute) ? 0 : ShiftRoute);
         }
 
         void LoadWallet()

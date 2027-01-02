@@ -78,7 +78,7 @@ namespace TerribleTransit.Game
         // help, side board, ticket
         RectTransform _helpRect; GameObject _helpPanel; Text _help, _helpTitle; string _helpWords; float _helpCanvas;
         HudBoard _board; string _boardString = "";
-        HudTicket _ticket; string _summaryTitle = "", _summary = ""; float _summaryCanvas; int _mood, _moodShown = int.MinValue, _line; bool _covered;
+        HudTicket _ticket; string _summaryTitle = "", _summary = ""; float _summaryCanvas; int _mood, _moodShown = int.MinValue; string _line; bool _covered;
         // the plate behind the driver HUD's speed instrument (that view lives in the Stations assembly)
         DriverHudView _driverHud; RectTransform _speedCard;
         // fuel (DR-0033): the dash gauge above the speed card and a warning among the alerts, set by the game
@@ -96,15 +96,15 @@ namespace TerribleTransit.Game
         public bool SummaryShown => _ticket != null && _ticket.Root.gameObject.activeSelf;
         /// <summary>For the ticket's mark: 1 the level was passed, -1 failed, 0 neither.</summary>
         public int ResultMood { set => _mood = value; }
-        /// <summary>The number on the route card's line bullet; 0 shows the bus instead.</summary>
-        public int LineNumber
+        /// <summary>The number on the route card's line bullet; empty shows the bus instead.</summary>
+        public string LineNumber
         {
             set
             {
                 if (value == _line) return;
                 _line = value;
-                HudKit.Set(_lineNumber, value > 0 ? value.ToString() : "");
-                _lineIcon.enabled = value <= 0;
+                HudKit.Set(_lineNumber, value ?? "");
+                _lineIcon.enabled = string.IsNullOrEmpty(value);
             }
         }
         /// <summary>A network shift: R does not restart it.</summary>
@@ -147,6 +147,9 @@ namespace TerribleTransit.Game
         public void DockBoard(bool underPlate) { if (_boardDocked == underPlate) return; _boardDocked = underPlate; PlaceBoard(); }
 
         float CanvasWidth => ((RectTransform)Canvas.transform).rect.width;
+        /// <summary>The free stretch along the top, from x to y in canvas units: between the route card and whatever is top right.</summary>
+        public Vector2 TopRoom => new Vector2(Margin + (Full ? RouteWidth : CompactRouteWidth) + PanelGap, CanvasWidth - Margin - PanelGap
+            - Mathf.Max(CrewShown ? CrewWidth : 0f, HudKit.TutorialWidth, HudKit.HintWidth, DetailsChipShown ? _chip.sizeDelta.x : 0f, IncidentHud.ShownRight));
         float CanvasHeight => ((RectTransform)Canvas.transform).rect.height;
 
         void PlaceBoard()

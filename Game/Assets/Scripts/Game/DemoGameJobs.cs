@@ -28,6 +28,8 @@ namespace TerribleTransit.Game
 
         public bool JobsOn { get => _jobsOn ?? !Unattended; set => _jobsOn = value; }
         bool? _jobsOn;
+        /// <summary>The key that opens the job menu: I, or F4 once the player has given I to something else.</summary>
+        static KeyCode JobsKey => KeyBindings.Active.UsedBy(KeyCode.I, null) == null ? KeyCode.I : KeyCode.F4;
 
         /// <summary>
         /// The job menu or a panel job is up (also in the frame it closes): keys, walking and driving are the panel's. A job done
@@ -85,7 +87,7 @@ namespace TerribleTransit.Game
             if (HandsOff || Menu != null && Menu.Open) { _jbHud?.Hide(); _jbRedraw = 0f; return; }     // the job waits
 
             var world = ReadJobWorld();
-            var openKey = KeyBindings.Active.UsedBy(KeyCode.I, null) == null ? KeyCode.I : KeyCode.F4;
+            var openKey = JobsKey;
             bool toggle = GameKeys.Down(openKey);
             bool acted = false;
             switch (_jbPanel)

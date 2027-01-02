@@ -267,6 +267,7 @@ namespace TerribleTransit.Game
             _loc.Language = Settings.EffectiveLanguage;
             UiFonts.Use(Settings.EffectiveLanguage);
 
+            if (KeepProgress && !_garageUnreadable) { ShiftBus = CompanyBus(); _profile = DepotCatalog.AllBuses[ShiftBus].Handling; }
             UseBusBody();
             FindStops();
             // the painted words of the city follow the language: English, except for a player who chose Czech
@@ -444,7 +445,7 @@ namespace TerribleTransit.Game
         }
 
         /// <summary>Choose bus and line outside the depot: the bus is put at the start of the line at once.</summary>
-        public void Select(int bus, int route) { if (!PrepareRoute(bus, route)) return; ApplySelection(bus, route); Restart(); }
+        public void Select(int bus, int route) { if (!PrepareRoute(bus, route)) return; AbandonLevel(); ApplySelection(bus, route); Restart(); }
 
         void BuildLines()
         {
@@ -650,7 +651,7 @@ namespace TerribleTransit.Game
             bool counts = Shift.Night == null || NightRules.CountsAsShift(Shift.Calls, Shift.StopCount);
             if (counts) _promoted = Company.Record(ShiftStars, ShiftCash);
             BookEconomy(counts);
-            CareerRunEnded(counts, stats, TerribleTransit.Economy.LedgerKind.Fare);
+            CareerRunEnded(counts, stats, TerribleTransit.Economy.LedgerKind.Fare, counts);
             if (VipTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? VipLine(Vips) + "\n" + ShiftHud.Extra : VipLine(Vips);
             if (StowTip > 0) ShiftHud.Extra = ShiftHud.Extra.Length > 0 ? StowLine() + "\n" + ShiftHud.Extra : StowLine();
             TellStowed();
@@ -1066,10 +1067,13 @@ namespace TerribleTransit.Game
             TutorialNotify(TerribleTransit.Tutorial.TutorialEvent.Acknowledged);
             if (Replica) { Link.Send(CrewCommand.Action); Audio?.PlayAction("sfx.station.crew.interact"); return; }
             var r = StationActionFor(Me);
-            if (r.HasValue && r.Value.IsOk) NotifyAction(ActionStationOf(Me));
+            if (r.HasValue && (r.Value.IsOk || NothingToDo(r.Value))) NotifyAction(ActionStationOf(Me));
             if (r.HasValue) Audio?.PlayAction(r.Value.IsOk ? "sfx.station.crew.interact" : "sfx.station.crew.denied");
             if (r.HasValue) SayFailed(r.Value);
         }
+
+        // a calm shift: the right button was pressed and there was nothing to do, which is enough for the tutorial's step
+        static bool NothingToDo(Result r) => r.Detail == "nothing to fix" || r.Detail == "nothing loose" || r.Detail == "no complaint" || r.Detail == "nobody to serve";
 
         bool DoorwayBusy() => Crowd != null && Crowd.DoorwayOccupied;
 
@@ -1136,6 +1140,7 @@ namespace TerribleTransit.Game
             if (station == StationId.DoorOperator) return Shift.DoorAction(Bus.Controller.Bus.SpeedKph / 3.6f);
             if (station == StationId.Conductor) return Shift.ConductorAction();
             if (station == StationId.Mechanic) return MechanicButton();
+            if (station == StationId.Navigator) return Result.Ok;      // the map is on the board: reading it is the job, and the tutorial hears of it
             if (station == StationId.Entertainer) return Shift.EntertainerAction();
             if (station == StationId.RoofOperator) return Roster.TryGet(player, out var s) && CrewWorld.CanUseRoofWork(s) ? Shift.StrapLuggage() : Result.Fail(ErrorCode.InvalidState, "not at the rack");
             if (station == StationId.Supervisor)
@@ -1208,6 +1213,7 @@ namespace TerribleTransit.Game
             lines.Add(_loc.T("game.help.stations"));
             lines.Add(_loc.T("game.help.walk"));
             lines.Add(_loc.T("hud.help.details"));
+            if (JobsOn && !Replica) lines.Add(KeyBindings.KeyName(JobsKey) + ": " + _loc.T("job.menu.title"));
             lines.Add(_loc.T("net.help"));
             lines.Add(_loc.T("game.help.restart"));
             return string.Join("\n", lines);
@@ -1410,7 +1416,7 @@ namespace TerribleTransit.Game
             bool eyes = FirstPerson && !OnTitle;          // the title screen shows the bus from outside
             Figures.Ground = Ground;
             Figures.LeftGrip = BusVisual.TransformPoint(_hands.Grip(0)); Figures.RightGrip = BusVisual.TransformPoint(_hands.Grip(1));
-            Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera, _lookYaw);
+            Figures.Tick(Time.deltaTime, View, BusVisual, Me, eyes, Camera, _lookYaw, !OnTitle);
             ApplyWornCosmetics();
             TickEmote(Time.deltaTime);
             TickNetLooks(Time.deltaTime);

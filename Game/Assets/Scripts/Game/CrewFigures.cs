@@ -56,7 +56,8 @@ namespace TerribleTransit.Game
 
         readonly BusMotionTracker _motion = new BusMotionTracker();
 
-        public void Tick(float dt, ShiftView view, Transform bus, PlayerId me, bool hideMine, Camera camera, float? eyesYaw = null)
+        /// <param name="numbers">Off on the title: the numbers are drawn over everything, also over a house in front of the bus.</param>
+        public void Tick(float dt, ShiftView view, Transform bus, PlayerId me, bool hideMine, Camera camera, float? eyesYaw = null, bool numbers = true)
         {
             var motion = _motion.Step(bus.position, bus.rotation, dt);
             foreach (var s in view.Crew)
@@ -71,7 +72,8 @@ namespace TerribleTransit.Game
                 bool mine = s.Player == me.Value;
                 b.Ring.localScale = mine ? new Vector3(0.62f, 0.012f, 0.62f) : new Vector3(0.44f, 0.01f, 0.44f);
                 bool ownEyes = mine && hideMine;
-                if (b.Tag.gameObject.activeSelf == ownEyes) b.Tag.gameObject.SetActive(!ownEyes);
+                bool numbered = numbers && !ownEyes;
+                if (b.Tag.gameObject.activeSelf != numbered) b.Tag.gameObject.SetActive(numbered);
                 b.Rig.HeadHidden = ownEyes;
                 bool wheel = station == StationId.Driver && !s.Moving;
                 if (s.Moving) b.Figure.Stride(Mathf.Clamp(b.Travel.magnitude, _world.Tuning.WalkSpeed * 0.35f, _world.Tuning.SprintSpeed));

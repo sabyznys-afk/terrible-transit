@@ -53,10 +53,13 @@ namespace TerribleTransit.Game
             if (_overlay == null) _overlay = TransitOverlay.Create(this);
         }
 
+        // a serious night incident has the keys: no decision is offered and an open one waits with its time; work already chosen goes on
+        bool CallWaits => _nightShown != null && (OpenCall == null || OpenCall.Phase == DecisionPhase.Offered);
+
         // TickDirector, after the station runner
         void TickCalls(float dt)
         {
-            if (CallsAllowed) TickHappenings(dt);
+            if (CallsAllowed) { if (!CallWaits && !JobsOwnKeys) TickHappenings(dt); }      // an open job panel has the keys too: a question waits for it
             else Happenings?.End();              // somebody joined: what was open is dropped without consequences
         }
 
@@ -102,6 +105,7 @@ namespace TerribleTransit.Game
         {
             var call = OpenCall;
             if (call == null) return Time.unscaledTime < _callResultUntil ? _callResult : "";
+            if (call.Phase == DecisionPhase.Offered && _nightShown != null) return "";      // it comes back when the incident is over
             var text = new StringBuilder();
             text.Append(string.Format(_loc.T("calls.header"), Mathf.CeilToInt(call.SecondsLeft))).Append('\n');
             text.Append(_loc.T(call.Spec.TitleKey));

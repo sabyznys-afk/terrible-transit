@@ -35,6 +35,7 @@ namespace TerribleTransit.Game
 
         RunReport _careerDue;
         LedgerKind _careerDueKind;
+        bool _careerJudged;      // false: too short to count for or against a contract
 
         // ------------------------------------------------------------ save
 
@@ -166,10 +167,10 @@ namespace TerribleTransit.Game
         // ------------------------------------------------------------ the finished shift
 
         // after the shift's awards; booked by SettleCareer once a fixed line has its service report
-        void CareerRunEnded(bool completed, in ShiftStats stats, LedgerKind kind)
+        void CareerRunEnded(bool completed, in ShiftStats stats, LedgerKind kind, bool judged = true)
         {
             if (!CareerOpen || Replica) return;
-            _careerDueKind = kind;
+            _careerDueKind = kind; _careerJudged = judged;
             _careerDue = new RunReport
             {
                 RunId = _shiftId, Bus = DepotCatalog.AllBuses[ShiftBus].Type, Completed = completed,
@@ -197,7 +198,7 @@ namespace TerribleTransit.Game
             // the events' account of the whole shift; only Career.FinishRun books it
             run.Safety = _eventSafety; run.EventMoney = _eventMoney; run.EventReputation = _eventReputation; run.IgnoredDecisions = _ignoredCalls;
             // a line shift picked up from a checkpoint was not timed: it neither counts nor misses
-            run.ContractId = untimed ? null : ContractFor(run);
+            run.ContractId = untimed || !_careerJudged ? null : ContractFor(run);
             var held = run.ContractId == null ? null : Career.Held(run.ContractId);
             var template = held?.Template;
 

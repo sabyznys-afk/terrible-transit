@@ -40,7 +40,7 @@ namespace TerribleTransit.Game
         public bool ResolveCloud(ConflictChoice choice)
         {
             if (Storage?.ResolveCloud(choice) == null || Storage.CloudConflict) return false;
-            if (Storage.LastSync.Outcome == SyncOutcome.PulledRemote) { ReloadCompany(); Restart(); }
+            if (Storage.LastSync.Outcome == SyncOutcome.PulledRemote) { ReloadCompany(); UseCompanyBus(); Restart(); }
             return true;
         }
 
