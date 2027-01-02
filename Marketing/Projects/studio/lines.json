@@ -1,0 +1,174 @@
+{
+"n1": [
+"driver",
+"Empty bus. Easy night."
+],
+"n2": [
+"driver",
+"Nobody got on."
+],
+"n3": [
+"driver",
+"Hello?"
+],
+"n4": [
+"driver",
+"Okay. Long shift. That's all it is."
+],
+"n5": [
+"gert",
+"You missed my stop."
+],
+"n6": [
+"driver",
+"When?"
+],
+"n7": [
+"gert",
+"Tuesday."
+],
+"n8": [
+"karen",
+"Mine was Monday."
+],
+"i1": [
+"hr",
+"Any experience driving a bus?"
+],
+"i2": [
+"driver",
+"Loads."
+],
+"i3": [
+"hr",
+"Any accidents?"
+],
+"i4": [
+"driver",
+"Define, accident."
+],
+"i5": [
+"hr",
+"And the passengers?"
+],
+"i6": [
+"driver",
+"Never heard a single complaint."
+],
+"i7": [
+"hr",
+"So why did you leave your last job?"
+],
+"i8": [
+"driver",
+"I haven't. I'm on my break."
+],
+"i9": [
+"hr",
+"Where's the bus?"
+],
+"i10": [
+"hr",
+"You're hired."
+],
+"d1": [
+"doc",
+"The commuter. In its natural habitat."
+],
+"d2": [
+"doc",
+"It has been waiting for forty seven minutes."
+],
+"d3": [
+"doc",
+"But then... movement."
+],
+"d4": [
+"doc",
+"It raises both limbs. The ancient signal."
+],
+"d5": [
+"doc",
+"The driver has seen it."
+],
+"d6": [
+"doc",
+"The driver does not care."
+],
+"d7": [
+"doc",
+"Magnificent."
+],
+"d8": [
+"doc",
+"A second bus arrives almost immediately."
+],
+"d9": [
+"doc",
+"The commuter is listening to a podcast."
+],
+"r0": [
+"host",
+"We let our N P Cs leave reviews."
+],
+"r1": [
+"karen",
+"I asked the driver to slow down. He took it personally."
+],
+"r2": [
+"tina",
+"My suitcase got off before I did."
+],
+"r3": [
+"chad",
+"No seats left. So I upgraded myself."
+],
+"r4": [
+"frank",
+"Very smooth ride. Until the building."
+],
+"r5": [
+"sally",
+"Best nap of my life."
+],
+"r6": [
+"gert",
+"Faster."
+],
+"r7": [
+"host",
+"Thank you for your feedback. Nothing will change."
+],
+"i11": [
+"driver",
+"There it goes."
+],
+"b0": [
+"host",
+"Trying to brake so gently that nobody falls over."
+],
+"b1": [
+"host",
+"Forty."
+],
+"b2": [
+"host",
+"Okay, twenty."
+],
+"b3": [
+"host",
+"Ten."
+],
+"b4": [
+"host",
+"Five. This is walking speed."
+],
+"b5": [
+"host",
+"Fine. Parked. Engine off."
+],
+"b6": [
+"host",
+"How?"
+]
+}

@@ -1,0 +1,60 @@
+category,asset,source,licence,attribution,downloaded
+music,Carefree.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Fluffing_a_Duck.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fluffing%20a%20Duck.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Ghost_Processional.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ghost%20Processional.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Gymnopedie_No_1.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Hall_of_the_Mountain_King.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hall%20of%20the%20Mountain%20King.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Investigations.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Local_Forecast_-_Elevator.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Local%20Forecast%20-%20Elevator.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Monkeys_Spinning_Monkeys.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Morning.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Morning.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Run_Amok.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Run%20Amok.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Scheming_Weasel_faster.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Scheming%20Weasel%20faster.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+music,Sneaky_Snitch.mp3,https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3,CC BY 4.0,"Kevin MacLeod (incompetech.com)",2027-01-02
+sound effect,air_brake_hiss.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,boing.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,boom.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,bus_horn.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,cash_ding.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,crash.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,crickets.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,drone.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,engine_loop.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,freeze_frame_shutter.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,hard_cut_hit.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,heart.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,luggage_thump.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,pop.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,record_scratch.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,riser.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,sad_trombone.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,scream.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,sting.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,thud.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,tick.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+sound effect,tire_screech.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,whoosh.wav,copied from earlier project-made sounds in this repository's Marketing folder,own work,none needed,2027-01-02
+sound effect,zap.wav,made by us with code (Projects/_studio/sfx.py),own work,none needed,2027-01-02
+game sound,amb_oldtown.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,chime_n7.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,door_close_air.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,door_open_air.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,engine_city.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,pax_murmur.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,pax_phone.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,rain_roof.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,road_asphalt.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,road_wet.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_game_bag_whoosh.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_game_brake_hiss.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_game_bump.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_game_stamp.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_game_stop_chime.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_game_thud.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_level_fail_bus_destroyed.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_level_stars_1.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_level_stars_2.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_passenger_knocked.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+game sound,sfx_passenger_sit.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
+voice,assets/voice/*.wav,Kokoro-82M run locally (https://huggingface.co/hexgrad/Kokoro-82M),Apache-2.0,none needed for the audio,2027-01-02
+font,TTRubik-*.ttf and TTSign-*.ttf,the game's own font folder,see the game's font licence notes,see there,2027-01-02

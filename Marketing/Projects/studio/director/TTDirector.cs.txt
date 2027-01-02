@@ -1,0 +1,1087 @@
+// Capture-only footage recorder (marketing). Lives in the filming copy C:\tt-studio; a reference copy is kept in Marketing/Studio/tools.
+// Player arguments: -ttCapture <outDir> -ttShots <shots.json> -ttFfmpeg <ffmpeg.exe> [-ttOnly a,b] [-ttStills]
+// Every clip is the real game, driven through its own public API, rendered frame by frame at a fixed 60 fps.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using TerribleTransit.CityGen;
+using TerribleTransit.Contracts;
+using TerribleTransit.Crew;
+using TerribleTransit.Passengers;
+using TerribleTransit.Stations;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using Screen = TerribleTransit.UI.Screen;
+using Debug = UnityEngine.Debug;
+using Random = UnityEngine.Random;
+
+namespace TerribleTransit.Game
+{
+
+    [Serializable] public class Cue { public float t; public string action, arg; public int who; public float value; public float x, y, z; }
+
+    [Serializable] public class Actor { public string who, on, pose, face, look; public Vector3 pos; public float yaw; public int id; }
+
+    [Serializable] public class Clip
+    {
+        public string name, kind, weather, drive, walk, bus, at, target, scene, station, depot;
+        public float seconds, fov, speed, lag, orbit, offset, value, preroll, scale;
+        public Vector3 from, to, from2, to2;
+        public int crew, fill, pick, route, uiEvery;
+        public bool events, hideTags, hud, roles, breakdowns, boardCrew, empty, traffic, noLife, batter, allStand, noDriver; public float settle; public float fov2, hand; public int riders; public string only; public Actor[] cast;
+        public Cue[] cues;
+    }
+
+    [Serializable] public class Shots { public Clip[] clips; }
+
+    [DefaultExecutionOrder(32000)]
+    public sealed class TTDirector : MonoBehaviour
+    {
+        const int Fps = 60, Wide = 1080, Tall = 1920;
+        const float Super = 1.5f;
+
+        static string Arg(string name)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, name);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+        }
+
+        // the videos are for an English audience: the painted words of the city are drawn in English
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Language() { if (Arg("-ttCapture") != null) CityText.English = true; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (Arg("-ttCapture") == null) return;
+            var go = new GameObject("TTDirector"); DontDestroyOnLoad(go);
+            go.AddComponent<TTDirector>();
+        }
+
+        sealed class Drive : IInputService, IAxisInputSource
+        {
+            public float Throttle, Steer, Brake;
+            public bool Pressed(string a, PlayerId p) => false; public string GlyphFor(string a) => a;
+            public float Axis(string a, PlayerId p) => a == DriverActions.Throttle ? Throttle : a == DriverActions.Steer ? Steer : a == DriverActions.Brake ? Brake : 0f;
+        }
+
+        static readonly string[] RoleOrder = { "Driver", "DoorOperator", "Conductor", "Mechanic", "Entertainer", "Navigator", "RoofOperator", "Supervisor" };
+
+        readonly Drive _drive = new Drive();
+        CrewInput _walk;
+        DemoGame _game; Camera _cam, _uiCam; RenderTexture _rt, _uiRt; Texture2D _tex, _uiTex; CityWorld _city;
+        string _out; bool _stills, _rolling, _hideTags, _rammed; float _stoodAt = -1f; int _frame;
+        Process _ffmpeg; StreamWriter _events;
+        Action<Transform, float> _shot; float _time, _seconds, _fov;
+        Vector3 _eye, _lookAt; bool _haveEye;
+        Clip _clip;
+        readonly List<Canvas> _taken = new List<Canvas>();
+
+        void Log(string s)
+        {
+            File.AppendAllText(Path.Combine(_out, "log.txt"), DateTime.Now.ToString("HH:mm:ss ", CultureInfo.InvariantCulture) + s + "\n");
+        }
+
+        IEnumerator Start()
+        {
+            _out = Arg("-ttCapture"); Directory.CreateDirectory(_out);
+            _stills = Environment.GetCommandLineArgs().Contains("-ttStills");
+            Application.runInBackground = true;
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+            AudioListener.volume = 0f;                    // the owner's speakers stay quiet
+            Time.captureFramerate = Fps;
+            Log("start");
+            yield return null; yield return null;
+            _game = FindFirstObjectByType<DemoGame>();
+            if (_game == null) { Log("no game"); Application.Quit(1); yield break; }
+            for (int i = 0; i < 60; i++) yield return null;
+
+            var shots = JsonUtility.FromJson<Shots>(File.ReadAllText(Arg("-ttShots")));
+            var only = Arg("-ttOnly")?.Split(',');
+            _rt = new RenderTexture(Mathf.RoundToInt(Wide * Super), Mathf.RoundToInt(Tall * Super), 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            _tex = new Texture2D(_rt.width, _rt.height, TextureFormat.RGB24, false);
+            var g = new GameObject("TTCaptureCamera"); DontDestroyOnLoad(g);
+            _cam = g.AddComponent<Camera>(); _cam.CopyFrom(_game.Camera); _cam.enabled = false; _cam.targetTexture = null;
+            var from = _game.Camera.GetUniversalAdditionalCameraData(); var to = _cam.GetUniversalAdditionalCameraData();
+            to.renderPostProcessing = from.renderPostProcessing; to.antialiasing = from.antialiasing; to.volumeLayerMask = from.volumeLayerMask;
+            to.renderShadows = from.renderShadows;
+
+            // the game's own screens are photographed by a second camera far below the world, on nothing
+            _uiRt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
+            _uiTex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            var u = new GameObject("TTUiCamera"); DontDestroyOnLoad(u); u.transform.position = new Vector3(0f, -5000f, 0f);
+            _uiCam = u.AddComponent<Camera>(); _uiCam.enabled = false; _uiCam.orthographic = true; _uiCam.orthographicSize = 540f;
+            _uiCam.nearClipPlane = 0.1f; _uiCam.farClipPlane = 20f; _uiCam.clearFlags = CameraClearFlags.SolidColor; _uiCam.backgroundColor = Color.black;
+            _uiCam.allowHDR = false; _uiCam.allowMSAA = false; _uiCam.targetTexture = _uiRt;
+            _uiCam.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            _uiCam.GetUniversalAdditionalCameraData().renderShadows = false;
+
+            foreach (var c in shots.clips)
+            {
+                if (only != null && !only.Contains(c.name)) continue;
+                Log("clip " + c.name);
+                var run = Nest(Record(c));
+                while (true)
+                {
+                    object step;
+                    try { if (!run.MoveNext()) break; step = run.Current; }
+                    catch (Exception e) { Log("clip " + c.name + " failed: " + e); break; }
+                    yield return step;
+                }
+                Close();
+                Log("done " + c.name + " frames " + _frame);
+            }
+            Log("all done");
+            Application.Quit(0);
+        }
+
+        static IEnumerator Nest(IEnumerator e)
+        {
+            while (e.MoveNext())
+            {
+                if (e.Current is IEnumerator inner) { var n = Nest(inner); while (n.MoveNext()) yield return n.Current; }
+                else yield return e.Current;
+            }
+        }
+
+        void Close()
+        {
+            _rolling = false;
+            _events?.Dispose(); _events = null;
+            ReleaseUi();
+            if (_ffmpeg != null)
+            {
+                try { _ffmpeg.StandardInput.Close(); _ffmpeg.WaitForExit(120000); Log("encoder exit " + _ffmpeg.ExitCode); }
+                catch (Exception e) { Log("encoder: " + e.Message); }
+                _ffmpeg = null;
+            }
+        }
+
+        // ------------------------------------------------------------ the game's screens
+
+        void TakeUi()
+        {
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (!c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = _uiCam; c.planeDistance = 5f; _taken.Add(c);
+            }
+        }
+
+        void ReleaseUi()
+        {
+            foreach (var c in _taken) if (c != null) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.worldCamera = null; }
+            _taken.Clear();
+        }
+
+        Color32[] UiPass(Color back)
+        {
+            _uiCam.backgroundColor = back;
+            var request = new UniversalRenderPipeline.SingleCameraRequest { destination = _uiRt };
+            RenderPipeline.SubmitRenderRequest(_uiCam, request);
+            var was = RenderTexture.active; RenderTexture.active = _uiRt;
+            _uiTex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); _uiTex.Apply(false);
+            RenderTexture.active = was;
+            return _uiTex.GetPixels32();
+        }
+
+        // photographed on black and on white, the difference is how see-through each pixel is
+        void SaveUi(string path)
+        {
+            var b = UiPass(Color.black); var w = UiPass(Color.white);
+            var px = new Color32[b.Length];
+            for (int i = 0; i < px.Length; i++)
+            {
+                int a = 255 - Mathf.Max(0, ((w[i].r - b[i].r) + (w[i].g - b[i].g) + (w[i].b - b[i].b)) / 3);
+                a = Mathf.Clamp(a, 0, 255);
+                if (a < 3) continue;
+                px[i] = new Color32((byte)Mathf.Min(255, b[i].r * 255 / a), (byte)Mathf.Min(255, b[i].g * 255 / a), (byte)Mathf.Min(255, b[i].b * 255 / a), (byte)a);
+            }
+            var t = new Texture2D(1920, 1080, TextureFormat.RGBA32, false);
+            t.SetPixels32(px); t.Apply(false);
+            File.WriteAllBytes(path, t.EncodeToPNG());
+            Destroy(t);
+        }
+
+        // ------------------------------------------------------------ recording
+
+        void LateUpdate()
+        {
+            AudioListener.volume = 0f;
+            if (_game != null && _game.Figures != null) DirectDriver();
+            if (!_rolling || _game == null || _game.Bus == null) return;
+            var c = _cam.transform;
+            _cam.fieldOfView = _clip.fov2 > 0f ? Mathf.Lerp(_fov, _clip.fov2, Ease(Mathf.Clamp01(_time / _seconds))) : _fov;
+            _shot(c, Mathf.Clamp01(_time / _seconds));
+            if (_clip.hand > 0f)
+            {
+                float h = _clip.hand;
+                c.rotation *= Quaternion.Euler((Mathf.PerlinNoise(_time * 1.1f, 3f) - 0.5f) * h, (Mathf.PerlinNoise(_time * 0.9f, 9f) - 0.5f) * h, (Mathf.PerlinNoise(_time * 0.7f, 17f) - 0.5f) * h * 0.6f);
+            }
+            if (_clip.noDriver) { var me = _game.Figures.Of(DemoGame.LocalPlayer); if (me != null && me.Root != null) me.Root.gameObject.SetActive(false); }
+            if (_crowdFace.Length > 0) foreach (var q in _game.Crowd.Riders) if (q.Aboard && q.Root != null) q.Figure.SetFace(Parse(_crowdFace, PassengerFace.Calm));
+            _time += 1f / Fps;
+            if (_hideTags)
+                foreach (var t in FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
+                    if (t.TryGetComponent<MeshRenderer>(out var r) && t.GetComponentInParent<CityWorld>() == null && !UnderDepot(t.transform)) r.enabled = false;
+            if (_game.Weather != null) _game.Weather.Target = _cam;
+            // the floating cubes over the next stops are a guide for the player, not part of the scene
+            var markers = GameObject.Find("StopMarkers");
+            if (markers != null) foreach (var m in markers.GetComponentsInChildren<Renderer>(true)) m.enabled = false;
+
+            bool keep = !_stills || _frame % 60 == 30;
+            if (keep)
+            {
+                var request = new UniversalRenderPipeline.SingleCameraRequest { destination = _rt };
+                RenderPipeline.SubmitRenderRequest(_cam, request);
+                var was = RenderTexture.active; RenderTexture.active = _rt;
+                _tex.ReadPixels(new Rect(0, 0, _rt.width, _rt.height), 0, 0); _tex.Apply(false);
+                RenderTexture.active = was;
+                if (_stills) File.WriteAllBytes(Path.Combine(_out, _clip.name + "_" + _frame.ToString("0000") + ".jpg"), _tex.EncodeToJPG(85));
+                else
+                {
+                    var raw = _tex.GetRawTextureData();
+                    _ffmpeg.StandardInput.BaseStream.Write(raw, 0, raw.Length);
+                }
+            }
+            if (_clip.hud && _frame % (_clip.uiEvery > 0 ? _clip.uiEvery : 30) == 0)
+                SaveUi(Path.Combine(_out, _clip.name + "_ui_" + _frame.ToString("0000") + ".png"));
+            var bus = _game.Bus.Controller.Bus;
+            var crowd = _game.Crowd;
+            _events.WriteLine(string.Join(",", _frame.ToString(), F(bus.SpeedKph), F(_game.Lurch), crowd.Falls.ToString(), crowd.Tumbles.ToString(), crowd.TumblingNow.ToString(),
+                _game.View.BagKnocks.ToString(), _game.View.BagThrows.ToString(), bus.EdgeContact ? "1" : "0", _game.Shift.Aboard.ToString(), _game.Shift.Door.State.ToString(),
+                Angry().ToString(), F(_game.Shift.Entertainer.NoiseLevel)));
+            _frame++;
+        }
+
+        static bool UnderDepot(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name == "DepotYard") return true;
+            return false;
+        }
+
+        int Angry() { int n = 0; foreach (var a in _game.Shift.Sim.Agents) if (a.State == PassengerState.Agitated) n++; return n; }
+
+        static string F(float v) => v.ToString("0.00", CultureInfo.InvariantCulture);
+
+        void Open(Clip c)
+        {
+            _frame = 0; _time = 0f;
+            _events = new StreamWriter(Path.Combine(_out, c.name + ".csv"));
+            _events.WriteLine("frame,speed,lurch,falls,tumbles,tumbling,knocks,throws,contact,aboard,door,angry,noise");
+            if (_stills) return;
+            var args = string.Format(CultureInfo.InvariantCulture,
+                "-hide_banner -loglevel error -y -f rawvideo -pix_fmt rgb24 -s {0}x{1} -r {2} -i - -vf vflip,scale={3}:{4}:flags=lanczos " +
+                "-c:v h264_nvenc -preset p6 -rc vbr -cq 18 -b:v 30M -maxrate 55M -bufsize 60M -pix_fmt yuv420p \"{5}\"",
+                _rt.width, _rt.height, Fps, Wide, Tall, Path.Combine(_out, c.name + ".mp4"));
+            _ffmpeg = Process.Start(new ProcessStartInfo(Arg("-ttFfmpeg"), args) { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true });
+        }
+
+        // ------------------------------------------------------------ setting up a real shift
+
+        IEnumerator Wait(float seconds, Action<float> act = null)
+        {
+            int n = Mathf.RoundToInt(seconds * Fps);
+            for (int i = 0; i < n; i++) { act?.Invoke(i / (float)Fps); yield return null; }
+        }
+
+        static PlayerId P(int id) => new PlayerId((ulong)id);
+        static StationId Sid(string name) => (StationId)Enum.Parse(typeof(StationId), name);
+
+        void SeatCrew(Clip c)
+        {
+            for (int p = 2; p <= c.crew; p++) _game.AddCrew(P(p));
+            if (c.roles)
+                for (int p = 1; p <= c.crew && p <= RoleOrder.Length; p++) _game.TakeStationFor(P(p), Sid(RoleOrder[p - 1]));
+            else
+            {
+                if (!string.IsNullOrEmpty(c.station)) _game.TakeStationFor(DemoGame.LocalPlayer, Sid(c.station));
+                for (int p = 2; p <= c.crew; p++) _game.TakeStationFor(P(p), null);
+            }
+        }
+
+        IEnumerator Fresh(Clip c)
+        {
+            _walk = default; _drive.Throttle = _drive.Steer = 0f; _drive.Brake = 1f;
+            Random.InitState(1234);
+            if (_game.Menu != null && _game.Menu.Open) _game.Menu.Flow.ShowFromSession(Screen.InShift);
+            if (_game.Depot != null) { if (_game.Depot.Active) _game.Depot.Exit(); _game.Depot.Enabled = false; }
+            _sent.Clear(); _game.KeepProgress = false; _game.DriverlessStops = false; _game.FreeRoam = true; _game.RoadEvents = c.events;
+            _game.BreakdownsOn = c.breakdowns;
+            _game.CityLifeOn = !c.noLife; _game.TrafficOn = c.traffic; _game.GlassOn = true;
+            _game.StationHuds = c.hud;
+            _game.TidyHud = true;
+            _game.SetFirstPerson(false);
+            var id = string.IsNullOrEmpty(c.bus) ? "city" : c.bus;
+            int index = DepotCatalog.Buses.ToList().FindIndex(b => b.Id == id);
+            _game.ApplySelection(Mathf.Max(0, index), c.route);
+            _game.SpawnBus(_drive); _game.WalkControls = () => _walk;
+            SeatCrew(c);
+            ClearStage();
+            if (c.empty) EmptyStops();
+            if (c.riders > 0) AddRiders(c);
+            yield return Wait(c.settle > 0f ? c.settle : c.riders > 0 ? 12f : 1.0f);
+        }
+
+        float RouteLength()
+        {
+            float total = 0f; var route = _game.Route;
+            for (int i = 0; i < route.ChunkCount; i++) total += route.GetChunk(i).Value.LengthMeters;
+            return total;
+        }
+
+        (float X, float Z, float Yaw) At(float distance)
+        {
+            var route = _game.Route;
+            for (int c = 0; c < route.ChunkCount; c++)
+            {
+                float length = route.GetChunk(c).Value.LengthMeters;
+                if (distance <= length || c == route.ChunkCount - 1)
+                {
+                    var p = route.Sample(c, Mathf.Clamp01(distance / length));
+                    return (p.Position.X, p.Position.Z, Mathf.Atan2(p.Tangent.X, p.Tangent.Z) * Mathf.Rad2Deg);
+                }
+                distance -= length;
+            }
+            return default;
+        }
+
+        // a jump of the bus is not a movement: tell the game so, or everyone aboard is thrown by it
+        bool Stand(float distance)
+        {
+            var at = At(distance);
+            if (!_game.Bus.Controller.Bus.PlaceAt(at.X, at.Z, at.Yaw)) { Log("cannot stand at " + F(distance)); return false; }
+            _game.Bus.SyncPose();
+            typeof(DemoGame).GetMethod("SnapBusVisuals", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_game, null);
+            _haveEye = false;
+            return true;
+        }
+
+        float Straight(float length = 110f)
+        {
+            float total = RouteLength(), best = 20f, bent = float.MaxValue;
+            for (float d = 20f; d < total - length; d += 8f)
+            {
+                float yaw = At(d).Yaw, turn = 0f;
+                for (float o = 10f; o <= length; o += 10f) turn = Mathf.Max(turn, Mathf.Abs(Mathf.DeltaAngle(yaw, At(d + o).Yaw)));
+                if (turn < bent) { bent = turn; best = d; }
+            }
+            return best;
+        }
+
+        // the sharpest turn of the road, a little before it begins
+        float Corner()
+        {
+            float total = RouteLength(), best = 60f, bent = 0f;
+            for (float d = 60f; d < total - 80f; d += 6f)
+            {
+                float turn = Mathf.Abs(Mathf.DeltaAngle(At(d).Yaw, At(d + 40f).Yaw));
+                if (turn > bent) { bent = turn; best = d; }
+            }
+            Log("corner at " + F(best) + " turns " + F(bent));
+            return best - 25f;
+        }
+
+        float Where(Clip c)
+        {
+            var at = c.at;
+            if (string.IsNullOrEmpty(at)) return -1f;
+            if (at == "wall") return -1f;
+            if (at == "straight") return Straight() + c.offset;
+            if (at == "corner") return Corner() + c.offset;
+            if (at.StartsWith("stop")) return _game.Shift.StopDistance(int.Parse(at.Substring(4))) + c.offset;
+            if (at == "pothole" || at == "lowbridge")
+            {
+                var kind = at == "pothole" ? ShiftEventKind.Pothole : ShiftEventKind.LowBridge;
+                var e = _game.Events.All.FirstOrDefault(x => x.Kind == kind);
+                if (e == null) { Log("no " + at + " on this road"); return Straight(); }
+                Log(at + " at " + F(e.At));
+                return e.At + c.offset;
+            }
+            return float.Parse(at, CultureInfo.InvariantCulture) + c.offset;
+        }
+
+        float Wheel(float wiggle) => Mathf.Clamp(wiggle - 1.6f * _game.Bus.Controller.Bus.HeadingErrorRad, -1f, 1f);
+
+        // the bus stands at each of the first stops until the game has boarded whoever waits there
+        IEnumerator Fill(int stops)
+        {
+            var shift = _game.Shift;
+            for (int s = 0; s < stops && s < shift.StopCount - 1; s++)
+            {
+                _drive.Throttle = 0f; _drive.Brake = 1f;
+                if (!Stand(shift.StopDistance(s))) continue;
+                yield return Wait(0.5f);
+                // a played game's doors move on a press: open, let them board, close again
+                if (shift.Door.State == DoorState.Closed) Log("door open " + shift.DoorAction(0f).IsOk);
+                for (int i = 0; i < 20 * Fps; i++)
+                {
+                    yield return null;
+                    if (i > 3 * Fps && !shift.Boarding && !_game.Crowd.DoorwayOccupied && shift.Served(s)) break;
+                }
+                for (int i = 0; i < 6 * Fps && shift.Door.State != DoorState.Closed; i++)
+                {
+                    if (i % 60 == 0 && (shift.Door.State == DoorState.Open || shift.Door.State == DoorState.Jammed)) shift.DoorAction(0f);
+                    yield return null;
+                }
+                Log("stop " + s + " aboard " + shift.Aboard + " served " + shift.Served(s));
+            }
+            yield return Wait(2f);
+        }
+
+        readonly System.Collections.Generic.HashSet<int> _sent = new System.Collections.Generic.HashSet<int>();
+        CrewState Mate(ulong id) => _game.Roster.TryGet(new PlayerId(id), out var s) ? s : default;
+
+        bool WalkTo(ulong id, float x, float z)
+        {
+            var s = Mate(id); float dx = x - s.X, dz = z - s.Z, d = Mathf.Sqrt(dx * dx + dz * dz);
+            _game.WalkWishFor(new PlayerId(id), d < 0.15f ? default : new CrewInput { MoveX = dx / d, MoveZ = dz / d });
+            return d < 0.15f;
+        }
+
+        IEnumerator FetchBag(ulong id, int bag)
+        {
+            var b = _game.Bags.All[bag % _game.Bags.All.Count];
+            for (int i = 0; i < 5 * Fps && _game.Bags.Carrying(id) == null; i++)
+            {
+                WalkTo(id, b.X, b.Z); if (i % 12 == 0) _game.GrabOrDropBagFor(new PlayerId(id)); yield return null;
+            }
+            _game.WalkWishFor(new PlayerId(id), default);
+            Log("mate " + id + " carries " + (_game.Bags.Carrying(id) != null));
+        }
+
+        // walk to a spot in the aisle and take the last step the way the case is to fly
+        IEnumerator TakeAim(ulong id, float z, float way)
+        {
+            for (int i = 0; i < 6 * Fps && Mathf.Abs(Mate(id).Z - (z - way * 0.4f)) > 0.25f; i++) { WalkTo(id, 0f, z - way * 0.4f); yield return null; }
+            for (int i = 0; i < Fps / 3; i++) { _game.WalkWishFor(new PlayerId(id), new CrewInput { MoveZ = way }); yield return null; }
+            _game.WalkWishFor(new PlayerId(id), default);
+            Log("aim z " + F(Mate(id).Z) + " carries " + (_game.Bags.Carrying(id) != null));
+        }
+
+        IEnumerator ToRoof(ulong id)
+        {
+            var hatch = _game.CrewWorld.Layout.hatch;
+            for (int i = 0; i < 25 * Fps && Mate(id).Level != CrewLevel.Roof; i++)
+            {
+                var m = Mate(id); float d = Mathf.Sqrt((m.X - hatch.x) * (m.X - hatch.x) + (m.Z - hatch.z) * (m.Z - hatch.z));
+                if (d > 0.3f) WalkTo(id, hatch.x, hatch.z); else _game.WalkWishFor(new PlayerId(id), new CrewInput { Climb = (i / 12) % 2 == 0 });
+                yield return null;
+            }
+            _game.WalkWishFor(new PlayerId(id), default);
+            Log("on roof " + (Mate(id).Level == CrewLevel.Roof));
+            var work = _game.CrewWorld.Layout.roofWork;
+            for (int i = 0; i < 6 * Fps && !WalkTo(id, work.x, work.z); i++) yield return null;
+            _game.WalkWishFor(new PlayerId(id), default);
+            Log("at the rack " + _game.CrewWorld.CanUseRoofWork(Mate(id)));
+        }
+
+        // ------------------------------------------------------------ cameras
+
+        Transform Bus => _game.BusVisual;
+        float Half => _game.CrewWorld.Layout.halfLength;
+        float Floor => _game.CrewWorld.Layout.floorY;
+        float Roof => _game.CrewWorld.Layout.roofY;
+        static float Ease(float u) => Mathf.SmoothStep(0f, 1f, u);
+        static float Glide(float u) => Mathf.Lerp(u, Ease(u), 0.5f);      // moving all the time, softer at both ends
+        static void Aim(Transform c, Vector3 eye, Vector3 look) { c.position = eye; c.rotation = Quaternion.LookRotation(look - eye, Vector3.up); }
+
+        Vector3 Road(float distance, float side, float height) => RouteScenery.Point(_game.Route, distance, side, height, out _);
+
+        PassengerCrowd.Rider PickRider(Clip c)
+        {
+            var list = _game.Shift.Sim.Agents
+                .Select(a => (a, r: _game.Crowd.Of(a.Id)))
+                .Where(x => x.r != null && x.r.Root != null && x.r.Aboard && !x.r.Leaving && x.r.Root.gameObject.activeInHierarchy && x.a.State != PassengerState.Alighted)
+                .OrderByDescending(x => c.target == "angry" && x.a.State == PassengerState.Agitated ? 1 : 0)
+                .ThenBy(x => x.a.Id).ToList();
+            if (list.Count == 0) { Log("no rider to look at"); return null; }
+            var picked = list[c.pick % list.Count];
+            Log("rider " + picked.a.Id + " " + picked.a.State + " at " + picked.r.Root.localPosition.ToString("0.00"));
+            return picked.r;
+        }
+
+        Action<Transform, float> Camera_(Clip c)
+        {
+            var from2 = c.from2 == Vector3.zero ? c.from : c.from2;
+            var to2 = c.to2 == Vector3.zero ? c.to : c.to2;
+            switch (c.kind)
+            {
+                case "free":
+                    return (t, u) => Aim(t, Vector3.Lerp(c.from, from2, Glide(u)), Vector3.Lerp(c.to, to2, Glide(u)));
+                case "landmark":
+                {
+                    var family = (Family)Enum.Parse(typeof(Family), c.target);
+                    var b = _city.Plan.Buildings.First(x => x.Landmark && x.Family == family);
+                    var centre = new Vector3((float)b.Footprint.Center.X, 0f, (float)b.Footprint.Center.Z);
+                    var front = -new Vector3((float)b.Footprint.AxisZ.X, 0f, (float)b.Footprint.AxisZ.Z);
+                    float height = (float)b.Height, distance = Mathf.Max((float)b.Footprint.Width, height * 1.2f) * c.from.x;
+                    var look = centre + Vector3.up * height * c.from.z;
+                    return (t, u) =>
+                    {
+                        var dir = Quaternion.Euler(0f, c.offset + (Glide(u) - 0.5f) * c.orbit, 0f) * front;
+                        Aim(t, centre + dir * (distance * Mathf.Lerp(1f, c.value > 0f ? c.value : 1f, Glide(u))) + Vector3.up * c.from.y, look);
+                    };
+                }
+                case "route":
+                    // from.x -> from2.x = distance along the route; from.y = height; from.z = side; to.x = look ahead, to.y = look height
+                    return (t, u) =>
+                    {
+                        float d = Mathf.Lerp(c.from.x, from2.x, Glide(u));
+                        Aim(t, Road(d, c.from.z, Mathf.Lerp(c.from.y, from2.y, Glide(u))), Road(d + c.to.x, 0f, c.to.y));
+                    };
+                case "chase":
+                    return (t, u) =>
+                    {
+                        var flat = Quaternion.Euler(0f, Bus.eulerAngles.y, 0f);
+                        var want = Bus.position + flat * Vector3.Lerp(c.from, from2, Glide(u));
+                        var see = Bus.position + flat * Vector3.Lerp(c.to, to2, Glide(u));
+                        float lag = c.lag > 0f ? c.lag : 0.08f;
+                        _eye = _haveEye ? Vector3.Lerp(_eye, want, lag) : want;
+                        _lookAt = _haveEye ? Vector3.Lerp(_lookAt, see, Mathf.Min(1f, lag * 2.5f)) : see; _haveEye = true;
+                        Aim(t, _eye, _lookAt);
+                    };
+                case "mounted":
+                    // bus-local: x metres, y metres above the floor, z as a fraction of the half length
+                    return (t, u) =>
+                    {
+                        var a = Vector3.Lerp(c.from, from2, Glide(u)); var b = Vector3.Lerp(c.to, to2, Glide(u));
+                        Aim(t, Bus.TransformPoint(new Vector3(a.x, Floor + a.y, a.z * Half)), Bus.TransformPoint(new Vector3(b.x, Floor + b.y, b.z * Half)));
+                    };
+                case "mate":
+                    // beside one of the crew, in metres of the bus: x, y above their floor, z
+                    return (t, u) =>
+                    {
+                        var m = Mate((ulong)Mathf.Max(1, c.pick));
+                        var stand = new Vector3(m.X, m.Level == CrewLevel.Roof ? Roof : Floor, m.Z);
+                        var a = Vector3.Lerp(c.from, from2, Glide(u)); var b = Vector3.Lerp(c.to, to2, Glide(u));
+                        Aim(t, Bus.TransformPoint(stand + a), Bus.TransformPoint(stand + b));
+                    };
+                case "rider":
+                {
+                    // in front of one passenger, in their own frame: x to their side, y up, z the way they face
+                    var rider = PickRider(c);
+                    Vector3 spot = Vector3.zero; bool set = false;
+                    return (t, u) =>
+                    {
+                        if (rider == null || rider.Root == null) return;
+                        var now = rider.Root.position;
+                        spot = set ? Vector3.Lerp(spot, now, 0.15f) : now; set = true;
+                        var face = Vector3.ProjectOnPlane(rider.Root.forward, Vector3.up).normalized;
+                        var turn = Quaternion.LookRotation(face, Vector3.up);
+                        var local = Bus.InverseTransformPoint(spot);
+                        var aisle = local.x > 0f ? -Bus.right : Bus.right;
+                        var a = Vector3.Lerp(c.from, from2, Glide(u)); var b = Vector3.Lerp(c.to, to2, Glide(u));
+                        a.x = Vector3.Dot(turn * Vector3.right, aisle) >= 0f ? Mathf.Abs(a.x) : -Mathf.Abs(a.x);
+                        Aim(t, spot + turn * a, spot + turn * b);
+                    };
+                }
+                case "actor":
+                {
+                    // in the actor's own frame: x to their right, y up from their feet, z the way they face
+                    return (t, u) =>
+                    {
+                        if (_stage.Count == 0) return;
+                        var root = _stage[Mathf.Clamp(c.pick, 0, _stage.Count - 1)].Root;
+                        var a = Vector3.Lerp(c.from, from2, Glide(u)); var b = Vector3.Lerp(c.to, to2, Glide(u));
+                        Aim(t, root.position + root.rotation * a, root.position + root.rotation * b);
+                    };
+                }
+                case "road":
+                {
+                    // metres from the clip's place along the road: x side (right is the pavement), y up, z ahead
+                    float where = Mathf.Max(0f, Where(c) - c.offset);
+                    return (t, u) =>
+                    {
+                        var a = Vector3.Lerp(c.from, from2, Glide(u)); var b = Vector3.Lerp(c.to, to2, Glide(u));
+                        Aim(t, Road(where + a.z, a.x, a.y), Road(where + b.z, b.x, b.y));
+                    };
+                }
+                case "planted":
+                {
+                    bool set = false; Vector3 spot = default;
+                    return (t, u) =>
+                    {
+                        if (!set) { spot = Bus.position + Quaternion.Euler(0f, Bus.eulerAngles.y, 0f) * c.from; set = true; }
+                        Aim(t, spot, Bus.position + Vector3.up * c.to.y);
+                    };
+                }
+                default:    // "game": what the player's own camera sees
+                    return (t, u) => { t.position = _game.Camera.transform.position; t.rotation = _game.Camera.transform.rotation; };
+            }
+        }
+
+        // ------------------------------------------------------------ one clip
+
+        void SetWeather(string name)
+        {
+            var w = _game.Weather; if (w == null) return;
+            if (name != null && name.StartsWith("day:"))
+            {
+                w.StartDay(1e7f, float.Parse(name.Substring(4), CultureInfo.InvariantCulture)); w.ClockStopped = true;
+            }
+            else w.Apply(string.IsNullOrEmpty(name) ? "sunny" : name);
+        }
+
+        // what the capture camera shares with the player's: sky or wall colour and how far it sees
+        void Match()
+        {
+            var g = _game.Camera;
+            _cam.clearFlags = g.clearFlags; _cam.backgroundColor = g.backgroundColor;
+            _cam.farClipPlane = g.farClipPlane; _cam.nearClipPlane = 0.08f; _cam.cullingMask = g.cullingMask;
+        }
+
+        void Do(Cue q)
+        {
+            var shift = _game.Shift;
+            switch (q.action)
+            {
+                case "throw": _game.ThrowBagFor(P(q.who)); break;
+                case "knock":
+                {
+                    int n = 0, seen = 0;
+                    foreach (var a in shift.Sim.Agents)
+                    {
+                        if (n >= q.who) break;
+                        if (q.x > 0.5f && seen++ != (int)q.x) continue;
+                        var side = Bus.right * ((a.Id % 2 == 0) ? 1f : -1f);
+                        if (_game.Crowd.Knock(a.Id, side * q.value + Vector3.up * q.value * 0.4f)) n++;
+                    }
+                    Log("knocked " + n);
+                    break;
+                }
+                case "door": Log("door " + _game.DoorButtonFor(P(q.who))?.Code); break;
+                case "act": { var r = _game.StationActionFor(P(q.who)); Log("act " + q.who + " " + (r.HasValue ? r.Value.IsOk + " " + r.Value.Detail : "none")); break; }
+                case "act2": { var r = _game.StationSecondActionFor(P(q.who)); Log("act2 " + q.who + " " + (r.HasValue ? r.Value.IsOk.ToString() : "none")); break; }
+                case "pa": Log("pa " + _game.StationExtraActionFor(P(q.who), DemoGame.ExtraButton.Pa)?.IsOk); break;
+                case "genre": Log("genre " + _game.StationExtraActionFor(P(q.who), DemoGame.ExtraButton.Genre)?.IsOk); break;
+                case "rest": Log("rest " + _game.StationExtraActionFor(P(q.who), DemoGame.ExtraButton.Rest)?.IsOk); break;
+                case "fault": shift.Mechanic.Fault((MechanicFault)(int)q.value); Log("fault " + (MechanicFault)(int)q.value); break;
+                case "strain": shift.Damage.Strain((TerribleTransit.Sim.BusSystem)q.who, q.value); Log("strain " + q.who); break;
+                case "collision": shift.Damage.Collision(q.value, q.who); Log("collision " + F(q.value)); break;
+                case "load":
+                    for (int i = 0; i < q.who; i++) shift.Roof.Load(new Luggage { Id = 900 + i, MassKg = 14f + 3f * i, HeightM = 0.35f + 0.1f * (i % 3) });
+                    Log("rack " + shift.Roof.Items.Count()); break;
+                case "fare":
+                    for (int i = 0; i < q.who; i++) shift.Conductor.Enqueue(new FareTicket { PassengerId = shift.Sim.Agents.Count > i ? shift.Sim.Agents[i].Id : i, Fare = 2, Disputes = i == 1 });
+                    Log("fares " + q.who); break;
+                case "endshift": shift.EndShift(); Log("shift ended"); break;
+                case "incident":
+                {
+                    var board = _game.IncidentBoard;
+                    if (board == null) { Log("no incident board"); break; }
+                    var rider = shift.Sim.Agents.Count > q.who ? shift.Sim.Agents[q.who].Id : -1;
+                    board.Start((IncidentKind)(int)q.value, rider); Log("incident " + (IncidentKind)(int)q.value + " " + rider); break;
+                }
+                case "stationwalk": _game.GoToStationFor(P(q.who), (StationId)(int)q.value); break;
+                case "depot_open": _game.Depot.Open((DepotSpotKind)(int)q.value); break;
+                case "depot_move": _game.Depot.Screen.Move((int)q.value); break;
+                case "depot_confirm": _game.Depot.Screen.Confirm(); break;
+                case "depot_close": _game.Depot.Screen.Close(); break;
+                case "bus": _game.Depot.State.SelectBus(_game.Depot.Me, (int)q.value); break;
+                case "route": _game.Depot.State.SelectRoute(_game.Depot.Me, (int)q.value); break;
+                case "prepare": _game.Depot.State.Prepare(_game.Depot.Me, (DepotTask)(int)q.value); Log("prepared " + (DepotTask)(int)q.value); break;
+                case "open": Log("stop " + shift.DockedStop + " door " + shift.DoorAction(0f).IsOk + " noise " + F(shift.Entertainer.NoiseLevel) + " aboard " + shift.Aboard); break;
+                case "wish": break;
+                case "batter": _game.Batter(); break;
+                default: Act(q); break;
+            }
+        }
+
+        IEnumerator Record(Clip c)
+        {
+            _clip = c;
+            _hideTags = c.hideTags;
+            yield return Fresh(c);
+            SetWeather(c.weather);
+            if (c.scene == "depot") { yield return Depot(c); yield break; }
+            if (c.target == "sally") SeatSally(c);
+            if (c.fill > 0) yield return Fill(c.fill);
+            if (c.drive == "creep") _game.Bags.Clear();      // a floor bag pokes through the bus wall beside her seat
+            if (c.boardCrew) { _game.DriverlessStops = true; _game.BoardFromDepot(); Log("crew outside, door open"); }
+            if (c.walk == "roof") { _game.TakeStationFor(DemoGame.LocalPlayer, null); }
+            float where = Where(c);
+            if (where >= 0f) Stand(where);
+            if (c.target == "sally") _drive.Brake = 0f;      // brake held at a standstill is reverse
+            if (c.roles) for (int p = 2; p <= c.crew; p++) _game.TakeStationFor(P(p), Sid(RoleOrder[p - 1]));
+            if (c.at == "wall") Log("wall " + LineUpWithAWall(c.value > 0f ? c.value : 24f));
+            if (c.batter) _game.Batter();
+            SetStage(c);
+            yield return Wait(1f);
+            if (c.walk == "roof") yield return ToRoof(2);
+            if (c.walk == "roofrole") yield return ToRoof(7);
+            if (c.walk == "bags") { yield return FetchBag(2, 0); yield return FetchBag(3, 1); }
+            if (c.walk == "throw") { yield return FetchBag(2, 0); yield return TakeAim(2, c.value * Half, c.orbit >= 0f ? 1f : -1f); }
+            if (c.kind == "game") _game.SetFirstPerson(true);
+
+            var bus = _game.Bus.Controller.Bus;
+            float target = c.speed;
+            if (target > 0f && c.drive != "idle" && c.drive != "pull" && c.drive != "ram")
+            {
+                for (float t = 0f; bus.SpeedKph < target && t < 14f; t += 1f / Fps) { _drive.Throttle = 1f; _drive.Brake = 0f; _drive.Steer = Wheel(0f); yield return null; }
+                Log("speed " + F(bus.SpeedKph));
+            }
+            // rough driving before the take, so the passengers have had it when the camera finds them
+            if (c.preroll > 0f)
+            {
+                yield return Wait(c.preroll, t => { Steer(c, t); });
+                Log("after preroll aboard " + _game.Shift.Aboard + " angry " + Angry());
+                if (where >= 0f && c.kind != "rider") { Stand(where); for (float t = 0f; bus.SpeedKph < target && t < 14f; t += 1f / Fps) { _drive.Throttle = 1f; _drive.Brake = 0f; _drive.Steer = Wheel(0f); yield return null; } }
+            }
+
+            _city = FindFirstObjectByType<CityWorld>();
+            _city.enabled = false;                                  // levels of detail stay fixed for the whole take
+            Match();
+            var shot = Camera_(c);
+            _shot = shot; _seconds = c.seconds > 0f ? c.seconds : 4f; _fov = c.fov > 0f ? c.fov : 55f; _haveEye = false; _time = 0f;
+            shot(_cam.transform, 0.5f);
+            _haveEye = false;
+            var anchor = c.kind == "free" || c.kind == "landmark" || c.kind == "route" ? _cam.transform.position : Bus.position + Bus.forward * 25f;
+            _city.Refresh(anchor, true);
+            yield return Wait(0.6f, s => Steer(c, 0f));
+            _city.Refresh(anchor, true);
+            if (c.hud) TakeUi();
+            yield return null; yield return null;
+
+            var cues = c.cues ?? new Cue[0];
+            var fired = new bool[cues.Length];
+            float brakeUntil = -1f, swerveUntil = -1f, swerve = 0f;
+            var roam = _game.RoamWorld;
+            (float X, float Z)? goal = null; bool hit = false;
+            if (c.drive == "crash")
+            {
+                var targets = SmokeDriver.Targets(roam, bus.Position.X, bus.Position.Z, bus.YawDegrees * Mathf.Deg2Rad, 6);
+                Log("targets " + targets.Count);
+                if (targets.Count > 0) goal = (targets[0].X, targets[0].Z);
+            }
+            Log("rolls at " + F(_game.BusDistance) + " m, " + F(bus.SpeedKph) + " km/h, place " + F(where)); Open(c); _rammed = false;
+            _rolling = true;
+            int frames = Mathf.RoundToInt(_seconds * Fps);
+            for (int i = 0; i < frames; i++)
+            {
+                float t = i / (float)Fps;
+                for (int k = 0; k < cues.Length; k++)
+                {
+                    if (fired[k] || t < cues[k].t) continue;
+                    fired[k] = true;
+                    var q = cues[k];
+                    if (q.action == "brake") brakeUntil = t + q.value;
+                    else if (q.action == "swerve") { swerveUntil = t + 1.2f; swerve = q.value; }
+                    else Do(q);
+                }
+                Steer(c, t);
+                if (t < brakeUntil) { _drive.Throttle = 0f; _drive.Brake = 1f; }
+                if (t < swerveUntil) _drive.Steer = Wheel((swerveUntil - t) > 0.6f ? swerve : -swerve);
+                if (goal != null)
+                {
+                    if (bus.EdgeContact) hit = true;
+                    _drive.Steer = hit ? 0f : SmokeDriver.Steer(bus.Position.X, bus.Position.Z, bus.YawDegrees * Mathf.Deg2Rad, goal.Value.X, goal.Value.Z);
+                    _drive.Throttle = hit ? 0f : 1f; _drive.Brake = 0f;
+                }
+                Walk(c, t);
+                foreach (var q in cues) if (q.action == "wish" && t >= q.t) WalkTo((ulong)q.who, q.x, q.z);
+                yield return null;
+            }
+            _rolling = false;
+            _city.enabled = true;
+            _game.SetFirstPerson(false);
+            for (ulong id = 1; id <= 8; id++) if (_game.Roster.Has(new PlayerId(id))) _game.WalkWishFor(new PlayerId(id), default);
+        }
+
+        // Transit Files: the only person waiting anywhere is one passenger of type "sally", who then boards in the ordinary way.
+        // Player 2 takes the radio post; value > 0 leaves the radio on, 0 switches it off.
+        void SeatSally(Clip c)
+        {
+            var shift = _game.Shift;
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var waiting = (System.Collections.Generic.List<PassengerAgent>[])typeof(DemoShift).GetField("_waiting", hidden).GetValue(shift);
+            foreach (var list in waiting)
+            {
+                foreach (var a in list) { var r = _game.Crowd.Of(a.Id); if (r != null && r.Root != null) r.Root.gameObject.SetActive(false); }
+                list.Clear();                  // their figures would otherwise stay standing at the stops
+            }
+            _game.DriverlessStops = true; shift.AutoDoors = false;     // doors move only when pressed, as in a played game
+            _game.CityLifeOn = false;          // street walkers reuse passenger models: one of them can look like her
+            var card = (RuleCardData)typeof(DemoShift).GetMethod("Card", hidden).Invoke(shift, new object[] { "sally", 900 });
+            waiting[0].Add(new PassengerAgent(900, "sally", card));
+            _game.TakeStationFor(P(2), StationId.Entertainer);
+            Log("radio " + shift.Entertainer.SetMode(c.value > 0f ? EntertainerMode.Radio : EntertainerMode.Off).IsOk);
+        }
+
+        // the yard before the shift: parked buses, the boards and the dispatcher, filmed with our own camera
+        IEnumerator Depot(Clip c)
+        {
+            var depot = _game.Depot;
+            depot.Enabled = true; depot.EnterSolo();
+            yield return Wait(1.5f);
+            SetWeather(c.weather);
+            if (!string.IsNullOrEmpty(c.depot)) depot.StandAt((DepotSpotKind)Enum.Parse(typeof(DepotSpotKind), c.depot));
+            yield return Wait(0.5f);
+            Match();
+            _cam.farClipPlane = 400f;
+            if (c.kind == "game") _game.SetFirstPerson(true);
+            var shot = Camera_(c);
+            _shot = shot; _seconds = c.seconds > 0f ? c.seconds : 3f; _fov = c.fov > 0f ? c.fov : 55f; _haveEye = false; _time = 0f;
+            if (c.hud) TakeUi();
+            yield return null; yield return null;
+            var cues = c.cues ?? new Cue[0];
+            var fired = new bool[cues.Length];
+            Open(c);
+            _rolling = true;
+            int frames = Mathf.RoundToInt(_seconds * Fps);
+            for (int i = 0; i < frames; i++)
+            {
+                float t = i / (float)Fps;
+                for (int k = 0; k < cues.Length; k++)
+                    if (!fired[k] && t >= cues[k].t) { fired[k] = true; Do(cues[k]); }
+                Match(); _cam.farClipPlane = 400f;
+                yield return null;
+            }
+            _rolling = false;
+            depot.Screen.Close(); depot.Exit(); depot.Enabled = false;
+            _game.SetFirstPerson(false);
+        }
+
+        void Steer(Clip c, float t)
+        {
+            float speed = _game.Bus.Controller.Bus.SpeedKph;
+            switch (c.drive)
+            {
+                case "cruise":
+                    _drive.Throttle = speed < c.speed ? 0.9f : 0.15f; _drive.Brake = 0f; _drive.Steer = Wheel(0f); break;
+                case "pull":
+                    _drive.Throttle = t > 0.4f ? 0.7f : 0f; _drive.Brake = t > 0.4f ? 0f : 1f; _drive.Steer = Wheel(0f); break;
+                case "creep":   // a stick eased in gently: the doors are shut by 8.6 s, then about 1.2 m/s2, under the 2.5 that wakes a sleeper
+                    _drive.Throttle = t > 8.8f ? Mathf.Min(0.3f, (t - 8.8f) * 0.04f) : 0f; _drive.Brake = 0f; _drive.Steer = Wheel(0f); break;
+                case "swerve":
+                    _drive.Throttle = speed < c.speed ? 0.8f : 0.3f; _drive.Brake = 0f;
+                    _drive.Steer = Wheel(Mathf.Sin(t * 3.6f) > 0f ? c.value : -c.value); break;
+                case "stopgo":
+                    _drive.Throttle = 0.9f; _drive.Brake = (t % 1.7f) > 1.2f ? 1f : 0f; _drive.Steer = Wheel(c.value * Mathf.Sin(t * 2.8f)); break;
+                case "crash":
+                    break;
+                case "ram": _drive.Throttle = _rammed ? 0f : 1f; _drive.Brake = 0f; _drive.Steer = 0f; if (_rolling && _game.Bus.Controller.Bus.EdgeContact) _rammed = true; break;
+                case "visit":
+                {
+                    // comes up to the clip's place along the road, stands there for `value` seconds and leaves again
+                    float left = Where(c) - c.offset - _game.BusDistance;
+                    if (!_rolling) _stoodAt = -1f;
+                    if (_stoodAt < 0f && left < 0.6f && speed < 2f) _stoodAt = t;
+                    bool go = _stoodAt >= 0f && t > _stoodAt + c.value;
+                    float want = go ? c.speed : _stoodAt >= 0f ? 0f : Mathf.Min(c.speed, 3.6f * Mathf.Sqrt(2f * 1.3f * Mathf.Max(0.02f, left)));
+                    _drive.Throttle = speed < want - 1f ? 0.8f : 0f; _drive.Brake = speed > want + 1.5f && speed > 1f ? 0.5f : 0f; _drive.Steer = Wheel(0f); break;
+                }
+                case "roll": _drive.Throttle = 0f; _drive.Brake = 0f; _drive.Steer = 0f; break;
+                default:
+                    _drive.Throttle = 0f; _drive.Brake = c.target == "sally" ? 0f : 1f; _drive.Steer = 0f; break;
+            }
+        }
+
+        // ------------------------------------------------------------ the stage: the game's own passengers, placed and directed for a scene
+
+        sealed class Player_
+        {
+            public Transform Root; public PassengerFigure Figure; public PassengerPose Pose; public string Look = "none"; public Vector3 Point;
+            public Vector3 From, To; public float MoveAt = -1f, MoveFor; public float YawFrom, YawTo, TurnAt = -1f, TurnFor; public PassengerPose After;
+            public IdleAction Idle; public float IdleAt, IdleFor;
+        }
+        readonly List<Player_> _stage = new List<Player_>(); float _clock; string _crowdLook = "", _crowdFace = "";
+        float _driverYaw, _driverPitch, _driverYawGoal, _driverPitchGoal;
+
+        void ClearStage()
+        {
+            foreach (var a in _stage) if (a.Root != null) Destroy(a.Root.gameObject);
+            _stage.Clear(); _clock = 0f; _crowdLook = _crowdFace = ""; _driverYaw = _driverPitch = _driverYawGoal = _driverPitchGoal = 0f;
+        }
+
+        void EmptyStops()
+        {
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            foreach (var list in (List<PassengerAgent>[])typeof(DemoShift).GetField("_waiting", hidden).GetValue(_game.Shift))
+            {
+                foreach (var a in list) { var r = _game.Crowd.Of(a.Id); if (r != null && r.Root != null) r.Root.gameObject.SetActive(false); }
+                list.Clear();
+            }
+        }
+
+        int _riderId = 7000;
+        // real riders of the simulation, already inside: they find their own places and fall by the game's own rules
+        void AddRiders(Clip c)
+        {
+            _game.Crowd.QueueHoldsPlaces = false;
+            if (c.allStand) Log("no seats " + _game.Shift.Sim.SetLayout(0, 0, 40).IsOk);
+            var names = string.IsNullOrEmpty(c.only) ? new[] { "karen", "chad", "gertrude", "carl", "brad", "tina", "zed", "sid", "stan", "ian", "cathy", "frank" } : c.only.Split(',');
+            for (int i = 0; i < c.riders; i++)
+            {
+                var name = names[i % names.Length];
+                Log("rider " + name + " " + _game.Shift.Sim.Add(new PassengerAgent(_riderId++, name, new RuleCardData { CardId = "film" + i, ArchetypeId = name })).IsOk);
+            }
+        }
+
+        static T Parse<T>(string s, T otherwise) where T : struct => Enum.TryParse<T>(s, true, out var v) ? v : otherwise;
+
+        void SetStage(Clip c)
+        {
+            if (c.cast == null) return;
+            var seats = BusSeats.Read(Bus).Seats.ToList(); int n = 0;
+            float where = Mathf.Max(0f, Where(c) - c.offset);
+            foreach (var a in c.cast)
+            {
+                int id = a.id > 0 ? a.id : 8000 + n * 4; n++;
+                var names = _game.PassengerPrefabs.Select(p => p.GetComponent<PassengerFigure>().Archetype).ToList();
+                bool crew = a.who.StartsWith("crew");
+                var prefab = crew ? _game.CrewPrefabs[int.Parse(a.who.Substring(4)) % _game.CrewPrefabs.Length] : _game.PassengerPrefabs[names.IndexOf(PassengerCrowd.ModelFor(a.who, names))];
+                bool inBus = a.on != "road";
+                var g = RouteScenery.Spawn(prefab, Vector3.zero, Quaternion.identity, inBus ? Bus : null); g.name = "Film_" + a.who;
+                var f = g.GetComponent<PassengerFigure>(); f.Dress(id);
+                var person = PassengerLook.For(id, a.who); var kind = PassengerGait.For(a.who);
+                f.Gait = new PassengerGait(kind.Pace, kind.Lean, kind.HeadTilt, kind.ArmsOut);
+                if (!crew) { PassengerCostume.Wear(f, a.who); f.Individual(person); PassengerCostume.Extras(f, person); }
+                PassengerCostume.Props(f);
+                if (crew) Log("crew faces " + (f.FaceAngry != null) + (f.FaceScared != null) + (f.FaceDelighted != null));
+                f.Live(PassengerManner.For(id, a.who), id);
+                var p2 = new Player_ { Root = g.transform, Figure = f, Pose = Parse(a.pose, PassengerPose.idle), Look = string.IsNullOrEmpty(a.look) ? "none" : a.look };
+                if (a.on == "seat")
+                {
+                    var want = new Vector3(a.pos.x, 0f, a.pos.z * Half);
+                    var seat = seats.OrderBy(s => (s.x - want.x) * (s.x - want.x) + (s.z - want.z) * (s.z - want.z)).First(); seats.Remove(seat);
+                    g.transform.localPosition = seat; g.transform.localRotation = Quaternion.Euler(0f, a.yaw, 0f);
+                    if (string.IsNullOrEmpty(a.pose)) p2.Pose = PassengerPose.sit_idle;
+                    Log(a.who + " seat " + seat.ToString("0.00"));
+                }
+                else if (inBus) { g.transform.localPosition = new Vector3(a.pos.x, (a.on == "roof" ? Roof : Floor) + a.pos.y, a.pos.z * Half); g.transform.localRotation = Quaternion.Euler(0f, a.yaw, 0f); }
+                else
+                {
+                    var at = RouteScenery.Point(_game.Route, where + a.pos.z, a.pos.x, a.pos.y, out var way);
+                    g.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, way.eulerAngles.y + a.yaw, 0f));
+                }
+                f.SetFace(Parse(a.face, PassengerFace.Calm));
+                p2.After = p2.Pose; _stage.Add(p2);
+            }
+        }
+
+        void Update()
+        {
+            if (_game == null || _game.Bus == null) return;
+            float dt = Time.deltaTime; _clock += dt;
+            foreach (var a in _stage)
+            {
+                if (a.Root == null || !a.Root.gameObject.activeSelf) continue;
+                a.Figure.Tick(dt);
+                if (a.MoveAt >= 0f)
+                {
+                    float u = Mathf.Clamp01((_clock - a.MoveAt) / a.MoveFor);
+                    a.Root.localPosition = Vector3.Lerp(a.From, a.To, u);
+                    a.Figure.Set(PassengerPose.walk); a.Figure.Stride(Vector3.Distance(a.From, a.To) / a.MoveFor);
+                    if (u >= 1f) { a.MoveAt = -1f; a.Pose = a.After; }
+                }
+                else a.Figure.Set(a.Pose);
+                if (a.TurnAt >= 0f)
+                {
+                    float u = Mathf.Clamp01((_clock - a.TurnAt) / a.TurnFor); var e = a.Root.localEulerAngles;
+                    a.Root.localEulerAngles = new Vector3(e.x, Mathf.LerpAngle(a.YawFrom, a.YawTo, Ease(u)), e.z); if (u >= 1f) a.TurnAt = -1f;
+                }
+                if (a.Idle != IdleAction.None) { float e = _clock - a.IdleAt; a.Figure.Act(e < a.IdleFor ? a.Idle : IdleAction.None, e, a.IdleFor, 1f); }
+                LookOf(a.Figure, a.Look, a.Point);
+            }
+        }
+
+        void LookOf(PassengerFigure f, string look, Vector3 point)
+        {
+            if (look == "cam") f.LookAt(_cam.transform.position);
+            else if (look == "driver") f.LookAt(Bus.TransformPoint(new Vector3(-0.6f, Floor + 1.3f, Half * 0.9f)));
+            else if (look == "bus") f.LookAt(Bus.position + Vector3.up * 1.6f);
+            else if (look == "down") f.LookToward(0f, 24f);
+            else if (look == "point") f.LookToward(point.x, point.y);
+            else if (look.StartsWith("actor")) { int k = int.Parse(look.Substring(5)); if (k < _stage.Count) f.LookAt(_stage[k].Root.position + Vector3.up * 1.35f); }
+            else f.LookToward(0f, 0f);
+        }
+
+        void Act(Cue q)
+        {
+            if (q.action == "crowdlook") { _crowdLook = q.arg; return; }
+            if (q.action == "crowdface") { _crowdFace = q.arg; return; }
+            if (q.action == "driverlook") { _driverYawGoal = q.x; _driverPitchGoal = q.y; return; }
+            if (q.action == "driverface") { _game.Figures.Of(DemoGame.LocalPlayer)?.Figure.SetFace(Parse(q.arg, PassengerFace.Calm)); return; }
+            if (q.who < 0 || q.who >= _stage.Count) { Log("no actor " + q.who + " for " + q.action); return; }
+            var a = _stage[q.who];
+            switch (q.action)
+            {
+                case "face": a.Figure.SetFace(Parse(q.arg, PassengerFace.Calm)); break;
+                case "pose": a.Pose = a.After = Parse(q.arg, PassengerPose.idle); break;
+                case "play": a.Figure.Play(Parse(q.arg, PassengerPose.react_complain), q.value > 0f ? q.value : 1.6f); break;
+                case "look": a.Look = q.arg; a.Point = new Vector3(q.x, q.y, 0f); break;
+                case "flourish": a.Figure.Perform(Parse(q.arg, Flourish.Nod), 0f, q.value > 0f ? q.value : 1.5f); break;
+                case "idle": a.Idle = Parse(q.arg, IdleAction.Phone); a.IdleAt = _clock; a.IdleFor = q.value > 0f ? q.value : 30f; break;
+                case "move":
+                {
+                    // bus-local metres added to where they stand now, in `value` seconds
+                    a.From = a.Root.localPosition; a.To = a.From + (a.Root.parent == Bus ? new Vector3(q.x, q.y, q.z) : a.Root.rotation * new Vector3(q.x, q.y, q.z)); a.MoveAt = _clock; a.MoveFor = Mathf.Max(0.1f, q.value); break;
+                }
+                case "turn": a.YawFrom = a.Root.localEulerAngles.y; a.YawTo = a.YawFrom + q.x; a.TurnAt = _clock; a.TurnFor = Mathf.Max(0.05f, q.value); break;
+                case "hide": a.Root.gameObject.SetActive(false); break;
+                case "show": a.Root.gameObject.SetActive(true); break;
+                default: Log("unknown action " + q.action); break;
+            }
+        }
+
+        // after the game has posed everybody
+        void DirectDriver()
+        {
+            if (_driverYawGoal == 0f && _driverPitchGoal == 0f && Mathf.Abs(_driverYaw) < 0.1f && Mathf.Abs(_driverPitch) < 0.1f) return;
+            _driverYaw = Mathf.Lerp(_driverYaw, _driverYawGoal, 0.14f); _driverPitch = Mathf.Lerp(_driverPitch, _driverPitchGoal, 0.14f);
+            var f = _game.Figures.Of(DemoGame.LocalPlayer)?.Figure; var head = f != null && f.Animator != null ? f.Animator.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (head != null) head.rotation = Quaternion.AngleAxis(_driverYaw, f.transform.up) * Quaternion.AngleAxis(_driverPitch, f.transform.right) * head.rotation;
+        }
+
+        /// <summary>The bus 20 to 30 m in front of a building, facing it, with a clear run (as ShowcaseRun does it).</summary>
+        bool LineUpWithAWall(float run)
+        {
+            var world = _game.RoamWorld; var bus = _game.Bus.Controller.Bus;
+            float x0 = bus.Position.X, z0 = bus.Position.Z, halfL = Half, halfW = _game.CrewWorld.Layout.halfWidth + 0.095f;
+            foreach (var s in world.Solids.Where(s => s.HalfWidth >= 3f && s.HalfLength >= 3f).OrderBy(s => (s.X - x0) * (s.X - x0) + (s.Z - z0) * (s.Z - z0)).Take(80))
+                for (int k = 0; k < 4; k++)
+                {
+                    float yaw = s.Yaw + k * Mathf.PI * 0.5f, sin = Mathf.Sin(yaw), cos = Mathf.Cos(yaw);
+                    float depth = k % 2 == 0 ? s.HalfLength : s.HalfWidth, back = depth + halfL + run, x = s.X - sin * back, z = s.Z - cos * back;
+                    bool clear = true;
+                    for (float d = 0f; d <= run - 4f && clear; d += 1f) clear = world.Free(new TerribleTransit.Sim.RoamBox(x + sin * d, z + cos * d, halfW + 0.3f, halfL, yaw));
+                    if (!clear || !bus.PlaceAt(x, z, yaw * Mathf.Rad2Deg)) continue;
+                    _game.Bus.SyncPose(); _haveEye = false;
+                    typeof(DemoGame).GetMethod("SnapBusVisuals", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_game, null);
+                    return true;
+                }
+            return false;
+        }
+
+        void Walk(Clip c, float t)
+        {
+            if (c.walk == "chaos")
+                for (ulong id = 2; id <= (ulong)c.crew; id++)
+                    WalkTo(id, Mathf.Sin(t * 3.1f + id * 2f) * 0.6f, Mathf.Sin(t * 1.7f + id) * Half * 0.6f);
+            else if (c.walk == "bags")
+            {
+                if (_game.Bags.Carrying(2) != null) WalkTo(2, 0f, Half * 0.6f);
+                if (_game.Bags.Carrying(3) != null) WalkTo(3, 0f, -Half * 0.5f);
+            }
+            else if (c.walk == "roof")
+                WalkTo(2, Mathf.Sin(t * 1.3f) * 0.5f, Mathf.Sin(t * 0.9f) * Half * 0.4f);
+            else if (c.walk == "board")
+            {
+                // the game's own walk to a station: through the front door and along the aisle, one after another
+                var seats = new[] { StationId.Driver, StationId.DoorOperator, StationId.Conductor, StationId.Entertainer, StationId.Supervisor };
+                for (int id = 1; id <= c.crew && id <= seats.Length; id++)
+                    if (t >= 0.3f + (id - 1) * 0.55f && _sent.Add(id)) { _game.GoToStationFor(new PlayerId((ulong)id), seats[id - 1]); Log("walk " + id + " to " + seats[id - 1]); }
+                if (Time.frameCount % 90 == 0)
+                    Log("crew " + string.Join(" ", Enumerable.Range(1, c.crew).Select(k => { var q = Mate((ulong)k); return k + "(" + q.X.ToString("0.00") + "," + q.Z.ToString("0.00") + ")"; })));
+            }
+        }
+    }
+}
