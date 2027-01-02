@@ -5,7 +5,7 @@ Type: **G** = gameplay, **M** = meme/gameplay hybrid. Aim for about 1 G to 2 M.
 
 ## Series A: Planet Transit (nature documentary voice)
 1. **M The Seat Saver.** "This female has placed a bag on the seat. The herd understands." One by one, passengers stand next to the empty seat. Payoff: the bag is thrown out on a corner, and the documentary whispers "The seat... is free." Nobody sits. Film: full bus, one bag, swerve.
-2. **M The Sleeper.** Sally sleeps through braking, a crash and a fire. "Her pulse: unchanged." Payoff: she wakes calmly exactly one stop late.
+2. ~~**M The Sleeper.**~~ (made: video 07) Sally sleeps through braking, a crash and a fire. "Her pulse: unchanged." Payoff: she wakes calmly exactly one stop late.
 3. **M The Standing Male.** Chad refuses to hold the rail. "He believes physics is for others." Hold for three seconds. Brake.
 4. **M Migration.** One passenger stands up early; the whole bus stands up too, still 800 m from the stop. "The migration has begun. It is far too soon."
 5. **M The Driver, a Solitary Animal.** Documentary watches the driver avoid eye contact with forty people. Payoff: the driver slowly looks into the lens.
@@ -20,7 +20,7 @@ Type: **G** = gameplay, **M** = meme/gameplay hybrid. Aim for about 1 G to 2 M.
 10. **M The performance review.** Boss reads the numbers: "You were on time once." "That was a mistake, it won't happen again."
 11. **M Exit interview.** Same room idea from the other side: the bus interviews its driver.
 12. **M First day vs fifth day.** Driver greets every passenger by name; day five greets the speed bump by name.
-13. **M Insurance call.** "Please describe the incident." "Which one?" Each answer cuts to a different crash. Payoff: the insurer is a passenger on this bus.
+13. ~~**M Insurance call.**~~ (made: video 06) "Please describe the incident." "Which one?" Each answer cuts to a different crash. Payoff: the insurer is a passenger on this bus.
 14. **M Lost property.** "I lost a suitcase." "Colour?" "Brown." Cut: eleven brown suitcases flying at the camera.
 
 ## Series D: Gertrude
@@ -54,3 +54,6 @@ Type: **G** = gameplay, **M** = meme/gameplay hybrid. Aim for about 1 G to 2 M.
 38. **M Detective and the missing wheel.** Film-noir voice, rain, everybody in the bus is a suspect, the wheel rolls past behind him.
 39. **M Two passengers agree it is a lovely quiet bus.** Dialogue stays polite while everything behind them goes wrong. One-take joke.
 40. **M The bus hears you.** Passenger whispers "this bus is rubbish". Engine stops. Everyone slowly turns to look at the passenger.
+
+## Tried and set aside
+- **Rating how our passengers fall** (judge scores). Test stills on 2027-01-02: with a full bus no single fall is readable. Needs one visible rider per take.

@@ -170,5 +170,101 @@
 "b6": [
 "host",
 "How?"
+],
+"c1": [
+"tina",
+"Insurance. Please describe the accident."
+],
+"c2": [
+"driver",
+"Which one?"
+],
+"c3": [
+"tina",
+"Today's."
+],
+"c4": [
+"driver",
+"Which one?"
+],
+"c5": [
+"tina",
+"Was anybody hurt?"
+],
+"c6": [
+"driver",
+"They're just lying down."
+],
+"c7": [
+"tina",
+"And where are you now, sir?"
+],
+"c8": [
+"driver",
+"On the bus."
+],
+"c9": [
+"tina",
+"So... who is driving?"
+],
+"c10": [
+"driver",
+"I'll call you back."
+],
+"s1": [
+"doc",
+"The sleeper. A master of survival."
+],
+"s2": [
+"doc",
+"Sudden braking does not wake her."
+],
+"s3": [
+"doc",
+"Neither does a building."
+],
+"s4": [
+"doc",
+"Scientists believe nothing can."
+],
+"s5": [
+"doc",
+"And yet... she senses something."
+],
+"s6": [
+"sally",
+"Was that my stop?"
+],
+"s7": [
+"doc",
+"It was. Yesterday."
+],
+"f1": [
+"host",
+"Rating how our passengers fall over."
+],
+"f2": [
+"host",
+"Good height. Seven."
+],
+"f3": [
+"host",
+"Took the whole row with him. Nine."
+],
+"f4": [
+"host",
+"No effort. Two."
+],
+"f5": [
+"host",
+"And finally, Gertrude."
+],
+"f6": [
+"host",
+"She didn't fall."
+],
+"f7": [
+"host",
+"Disqualified."
 ]
 }

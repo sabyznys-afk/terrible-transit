@@ -54,3 +54,24 @@ The cut itself (shots, in points, sounds, captions) is in `Projects/studio/proje
 - **host**: Five. This is walking speed.
 - **host**: Fine. Parked. Engine off.
 - **host**: How?
+
+## The insurance call
+- **tina**: Insurance. Please describe the accident.
+- **driver**: Which one?
+- **tina**: Today's.
+- **driver**: Which one?
+- **tina**: Was anybody hurt?
+- **driver**: They're just lying down.
+- **tina**: And where are you now, sir?
+- **driver**: On the bus.
+- **tina**: So... who is driving?
+- **driver**: I'll call you back.
+
+## The sleeper
+- **doc**: The sleeper. A master of survival.
+- **doc**: Sudden braking does not wake her.
+- **doc**: Neither does a building.
+- **doc**: Scientists believe nothing can.
+- **doc**: And yet... she senses something.
+- **sally**: Was that my stop?
+- **doc**: It was. Yesterday.
