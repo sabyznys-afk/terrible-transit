@@ -863,7 +863,7 @@ namespace TerribleTransit.Game
             if (from == Screen.Join && to != Screen.Join && (_keypad || _naming)) { _naming = false; ShapeJoin(false); }
             if (from == Screen.Settings && to != Screen.Settings && _naming) ShapeSettings(false);
             if (from == Screen.Levels && to != Screen.Levels && _contracts) ShapeLevels();
-            if (to == Screen.Levels) Flow.Navigator.SetFocus(_game.SelectedLevel == 0 && _game.AllLevelsOpen ? "level.free" : "level." + Mathf.Max(1, _game.SelectedLevel));
+            if (to == Screen.Levels && !_contracts) Flow.Navigator.SetFocus(_game.SelectedLevel == 0 && _game.AllLevelsOpen ? "level.free" : "level." + Mathf.Max(1, _game.SelectedLevel));
             if (to != Screen.Title || from == Screen.Title) return;
             Paused = false; _depotMenu = false; _game.Depot?.Exit();
             if (_game.Net.Session != null) _game.Net.Leave();
