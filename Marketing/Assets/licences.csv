@@ -58,3 +58,6 @@ game sound,sfx_passenger_knocked.wav,the game itself (its asset manifest says or
 game sound,sfx_passenger_sit.wav,the game itself (its asset manifest says original synthesis; owner approval still open there),own work,none needed,2027-01-02
 voice,assets/voice/*.wav,Kokoro-82M run locally (https://huggingface.co/hexgrad/Kokoro-82M),Apache-2.0,none needed for the audio,2027-01-02
 font,TTRubik-*.ttf and TTSign-*.ttf,the game's own font folder,see the game's font licence notes,see there,2027-01-02
+voice,ElevenLabs/voice/*.wav,https://elevenlabs.io (Text to Speech Eleven v4),ElevenLabs Starter plan (commercial use); raw files not in git,none needed on a paid plan,2027-01-02
+sound effect,ElevenLabs/*.wav,https://elevenlabs.io (Sound Effects v3),ElevenLabs Starter plan (commercial use); raw files not in git,none needed on a paid plan,2027-01-02
+music,ElevenLabs/music_*.wav,https://elevenlabs.io (Music v2.5),ElevenLabs Starter plan (commercial use); raw files not in git,none needed on a paid plan,2027-01-02

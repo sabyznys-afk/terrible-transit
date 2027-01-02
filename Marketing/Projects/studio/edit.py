@@ -15,7 +15,7 @@ DEV='cuda' if torch.cuda.is_available() else 'cpu'
 
 R = os.path.dirname(os.path.abspath(__file__)); W, H, FPS, SR = 1080, 1920, 30, 48000
 M = os.path.dirname(os.path.dirname(R))                      # the Marketing folder
-FOOT = os.path.join(M, "Recordings", "first_five"); SND = os.path.join(M, "Assets", "SoundEffects"); MUS = os.path.join(M, "Assets", "Music")
+FOOT = os.path.join(M, "Recordings", "first_five"); SND = os.path.join(M, "Assets", "SoundEffects"); MUS = os.path.join(M, "Assets", "Music"); ELA = os.path.join(M, "Assets", "ElevenLabs")
 FD = os.path.join(M, "Assets", "Graphics", "fonts"); BLACK = os.path.join(FD, "TTRubik-Black.ttf"); BOLD = os.path.join(FD, "TTRubik-Bold.ttf"); SIGN = os.path.join(FD, "TTSign-Black.ttf")
 _f = {}
 def font(p, s):
@@ -204,18 +204,18 @@ def audio(P, total, out, D):
         m = min(len(x), n - a)
         if m > 0: B[a:a+m] += x[:m] * g
     def find(s):
-        for d in ("sfx", "game", "voice"):
+        for d in ((ELA,) if getattr(P, "EL", False) else ("sfx", "game", "voice")):   # EL: ElevenLabs audio only
             p = os.path.join(SND, d, s + ".wav")
             if os.path.exists(p): return p
         raise SystemExit("no sound " + s)
-    for v in P.VOICE: put(V, decode(os.path.join(SND, "voice", v[0] + ".wav")), v[1], db(v[5] if len(v) > 5 else 0))
+    for v in P.VOICE: put(V, decode(os.path.join(ELA if getattr(P, "EL", False) else SND, "voice", v[0] + ".wav")), v[1], db(v[5] if len(v) > 5 else 0))
     for s in P.SFX:
         x = decode(find(s[0])); pk = np.abs(x).max(); x = x / max(pk, 1e-4)
         if len(s) > 3:                                           # a loop cut to length, soft ends
             m = int(s[3] * SR); x = np.tile(x, m // len(x) + 1)[:m]; r = min(m // 3, int(.12 * SR)); x[:r] *= np.linspace(0, 1, r); x[-r:] *= np.linspace(1, 0, r)
         put(X, x, s[1], db(s[2]))
     for f, t, a, d, g, fi, fo in P.MUSIC:
-        x = decode(os.path.join(MUS, f + ".mp3"))[int(a * SR):int((a + d) * SR)]; x = x / max(np.sqrt((x ** 2).mean()), 1e-4) * .1
+        x = decode(os.path.join(ELA, "music_" + f + ".wav") if getattr(P, "EL", False) else os.path.join(MUS, f + ".mp3"))[int(a * SR):int((a + d) * SR)]; x = x / max(np.sqrt((x ** 2).mean()), 1e-4) * .1
         i, o = int(fi * SR) + 1, int(fo * SR) + 1; x[:i] *= np.linspace(0, 1, i); x[-o:] *= np.linspace(1, 0, o); put(M, x, t, db(g))
     env = np.convolve(np.abs(V)[::48], np.ones(120) / 120, "same"); duck = np.interp(np.arange(n), np.arange(len(env)) * 48, 1 - .62 * np.clip(env * 14, 0, 1)).astype(np.float32)
     mix = V * 1.0 + X * .55 * (0.45 + .55 * duck) + M * duck

@@ -7,3 +7,5 @@
 
 `film.py`, `voice.py`, `sfx.py` and `build.ps1` use paths in `C:\tt-studio`. `edit.py` works from this folder.
 The takes (`Recordings/first_five/*.mp4`, about 0.9 GB) stay on this PC and are not in git. The `.csv` beside each take is the game's own log of speed and falls.
+
+Videos 08 to 12 (batch three): takes in `shots3.py`, all audio from ElevenLabs. `el/sfx_in.py` and `el/voices.py` turn the downloads into files, `el/check.py` looks for overlapping lines and missing sounds; they use paths in `C:\tt-studio`. The cuts have `EL=True` and read `Marketing/Assets/ElevenLabs`, which is on the owner's PC only.

@@ -1,0 +1,2650 @@
+{
+ "clips": [
+  {
+   "name": "q_ext",
+   "kind": "chase",
+   "seconds": 5,
+   "weather": "golden_hour",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 48,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 28,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": -7,
+    "y": 2.0,
+    "z": 13
+   },
+   "to": {
+    "x": 0,
+    "y": 1.6,
+    "z": 0
+   },
+   "from2": {
+    "x": -6,
+    "y": 1.9,
+    "z": 11
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 10,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "q_in1",
+   "kind": "mounted",
+   "seconds": 6,
+   "weather": "golden_hour",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 70,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 38,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": -0.25,
+    "y": 1.9,
+    "z": 0.98
+   },
+   "to": {
+    "x": 0.05,
+    "y": 1.0,
+    "z": 0.1
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 14,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 2.6,
+     "action": "brake",
+     "who": 0,
+     "arg": "",
+     "value": 6,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": []
+  },
+  {
+   "name": "q_in2",
+   "kind": "mounted",
+   "seconds": 6,
+   "weather": "golden_hour",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 56,
+   "fov2": 0,
+   "hand": 1,
+   "speed": 28,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.0,
+    "y": 1.75,
+    "z": 0.62
+   },
+   "to": {
+    "x": 0,
+    "y": 1.25,
+    "z": -0.2
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 14,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "q_sw",
+   "kind": "mounted",
+   "seconds": 5,
+   "weather": "golden_hour",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 64,
+   "fov2": 0,
+   "hand": 3,
+   "speed": 48,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 1.0,
+   "from": {
+    "x": 0.0,
+    "y": 1.75,
+    "z": 0.62
+   },
+   "to": {
+    "x": 0,
+    "y": 1.1,
+    "z": -0.2
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 14,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "q_ram",
+   "kind": "chase",
+   "seconds": 9,
+   "weather": "golden_hour",
+   "drive": "ram",
+   "walk": "none",
+   "bus": "city",
+   "at": "wall",
+   "target": "",
+   "only": "",
+   "fov": 62,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 0,
+   "lag": 0.1,
+   "orbit": 0,
+   "offset": 0,
+   "value": 60,
+   "from": {
+    "x": -10.5,
+    "y": 2.3,
+    "z": 7.3
+   },
+   "to": {
+    "x": 0,
+    "y": 1.9,
+    "z": 7.3
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 10,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "q_ramin",
+   "kind": "mounted",
+   "seconds": 11,
+   "weather": "golden_hour",
+   "drive": "ram",
+   "walk": "none",
+   "bus": "city",
+   "at": "wall",
+   "target": "",
+   "only": "",
+   "fov": 70,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 60,
+   "from": {
+    "x": 0.15,
+    "y": 1.95,
+    "z": 0.98
+   },
+   "to": {
+    "x": 0,
+    "y": 1.05,
+    "z": 0.1
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 14,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "q_pile",
+   "kind": "mounted",
+   "seconds": 7,
+   "weather": "golden_hour",
+   "drive": "roll",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 74,
+   "fov2": 0,
+   "hand": 0.6,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.1,
+    "y": 2.05,
+    "z": 0.9
+   },
+   "to": {
+    "x": 0,
+    "y": 0.2,
+    "z": 0.0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 16,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": true,
+   "allStand": true,
+   "noDriver": true,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0.1,
+     "action": "knock",
+     "who": 16,
+     "arg": "",
+     "value": 3.0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": []
+  },
+  {
+   "name": "t_drv",
+   "kind": "mounted",
+   "seconds": 6,
+   "weather": "sunny",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 54,
+   "fov2": 0,
+   "hand": 2,
+   "speed": 62,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0.6,
+   "from": {
+    "x": 0.35,
+    "y": 1.5,
+    "z": 1.0
+   },
+   "to": {
+    "x": -0.6,
+    "y": 1.28,
+    "z": 0.8
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 8,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "t_go",
+   "kind": "chase",
+   "seconds": 6,
+   "weather": "sunny",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 60,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 62,
+   "lag": 0.3,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0.5,
+   "from": {
+    "x": -3.5,
+    "y": 1.0,
+    "z": 13
+   },
+   "to": {
+    "x": 0,
+    "y": 1.7,
+    "z": 2
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 8,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": true,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "t_idle",
+   "kind": "chase",
+   "seconds": 4,
+   "weather": "sunny",
+   "drive": "roll",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 50,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": -6,
+    "y": 1.6,
+    "z": 11
+   },
+   "to": {
+    "x": 0,
+    "y": 1.7,
+    "z": 3
+   },
+   "from2": {
+    "x": -5,
+    "y": 1.6,
+    "z": 9.5
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 6,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "t_stop",
+   "kind": "road",
+   "seconds": 7,
+   "weather": "sunny",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "stop1",
+   "target": "",
+   "only": "",
+   "fov": 54,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 46,
+   "lag": 0,
+   "orbit": 0,
+   "offset": -62,
+   "value": 0,
+   "from": {
+    "x": 4.7,
+    "y": 1.6,
+    "z": 4.0
+   },
+   "to": {
+    "x": 2.4,
+    "y": 1.6,
+    "z": -8
+   },
+   "from2": {
+    "x": 4.6,
+    "y": 1.6,
+    "z": 3.5
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 6,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0.3,
+     "action": "play",
+     "who": 0,
+     "arg": "react_cheer",
+     "value": 2.4,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 2.8,
+     "action": "play",
+     "who": 0,
+     "arg": "react_cheer",
+     "value": 1.6,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 4.6,
+     "action": "face",
+     "who": 0,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 4.6,
+     "action": "look",
+     "who": 0,
+     "arg": "point",
+     "value": 0,
+     "x": 60,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "stan",
+     "on": "road",
+     "pos": {
+      "x": 3.9,
+      "y": 0.15,
+      "z": 0
+     },
+     "yaw": -150,
+     "pose": "idle",
+     "face": "Delighted",
+     "look": "bus",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "t_sad",
+   "kind": "actor",
+   "seconds": 5,
+   "weather": "sunny",
+   "drive": "idle",
+   "walk": "none",
+   "bus": "city",
+   "at": "stop1",
+   "target": "",
+   "only": "",
+   "fov": 44,
+   "fov2": 38,
+   "hand": 0,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": -120,
+   "value": 0,
+   "from": {
+    "x": 0.3,
+    "y": 1.55,
+    "z": 1.8
+   },
+   "to": {
+    "x": 0,
+    "y": 1.42,
+    "z": 0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 1.2,
+     "action": "face",
+     "who": 0,
+     "arg": "Calm",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 1.6,
+     "action": "look",
+     "who": 0,
+     "arg": "down",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "stan",
+     "on": "road",
+     "pos": {
+      "x": 3.9,
+      "y": 0.15,
+      "z": 0
+     },
+     "yaw": -90,
+     "pose": "idle",
+     "face": "Scared",
+     "look": "none",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "t_brake",
+   "kind": "mounted",
+   "seconds": 5,
+   "weather": "sunny",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 74,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 46,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.1,
+    "y": 2.0,
+    "z": 0.98
+   },
+   "to": {
+    "x": 0,
+    "y": 0.8,
+    "z": 0.15
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 16,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 1.0,
+     "action": "brake",
+     "who": 0,
+     "arg": "",
+     "value": 7,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": []
+  },
+  {
+   "name": "t_ram",
+   "kind": "chase",
+   "seconds": 9,
+   "weather": "sunny",
+   "drive": "ram",
+   "walk": "none",
+   "bus": "city",
+   "at": "wall",
+   "target": "",
+   "only": "",
+   "fov": 62,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 0,
+   "lag": 0.1,
+   "orbit": 0,
+   "offset": 0,
+   "value": 60,
+   "from": {
+    "x": 4,
+    "y": 7,
+    "z": -16
+   },
+   "to": {
+    "x": 0,
+    "y": 2,
+    "z": 10
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 10,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "t_end",
+   "kind": "actor",
+   "seconds": 7,
+   "weather": "sunny",
+   "drive": "roll",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "chad,carl,brad,tina,zed,sid,stan,ian,cathy,frank",
+   "fov": 62,
+   "fov2": 54,
+   "hand": 0,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.1,
+    "y": 1.75,
+    "z": 2.1
+   },
+   "to": {
+    "x": 0,
+    "y": 1.05,
+    "z": -0.3
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 14,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": true,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0.1,
+     "action": "knock",
+     "who": 14,
+     "arg": "",
+     "value": 3.0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 1.3,
+     "action": "face",
+     "who": 0,
+     "arg": "Angry",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "karen",
+     "on": "bus",
+     "pos": {
+      "x": 0.1,
+      "y": 0,
+      "z": 0.42
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "cam",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "a_drv",
+   "kind": "actor",
+   "seconds": 9,
+   "weather": "day:0.35",
+   "drive": "roll",
+   "walk": "none",
+   "bus": "city",
+   "at": "300",
+   "target": "",
+   "only": "",
+   "fov": 44,
+   "fov2": 0,
+   "hand": 0.8,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": -150,
+   "value": 0,
+   "from": {
+    "x": -0.15,
+    "y": 1.5,
+    "z": 1.9
+   },
+   "to": {
+    "x": -0.15,
+    "y": 1.33,
+    "z": 0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 2.5,
+     "action": "flourish",
+     "who": 0,
+     "arg": "Nod",
+     "value": 1.0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "crew0",
+     "on": "road",
+     "pos": {
+      "x": 4.7,
+      "y": 0.15,
+      "z": 12
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "cam",
+     "id": 1
+    }
+   ]
+  },
+  {
+   "name": "a_pass",
+   "kind": "actor",
+   "seconds": 9,
+   "weather": "day:0.35",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "300",
+   "target": "",
+   "only": "",
+   "fov": 54,
+   "fov2": 0,
+   "hand": 0.8,
+   "speed": 42,
+   "lag": 0,
+   "orbit": 0,
+   "offset": -75,
+   "value": 0.25,
+   "from": {
+    "x": -0.2,
+    "y": 1.5,
+    "z": 2.5
+   },
+   "to": {
+    "x": -0.38,
+    "y": 1.5,
+    "z": 0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 10,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": true,
+   "allStand": false,
+   "noDriver": true,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0.5,
+     "action": "play",
+     "who": 1,
+     "arg": "react_cheer",
+     "value": 2.4,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 3.0,
+     "action": "play",
+     "who": 1,
+     "arg": "react_cheer",
+     "value": 2.4,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "crew0",
+     "on": "road",
+     "pos": {
+      "x": 4.7,
+      "y": 0.15,
+      "z": 12
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "cam",
+     "id": 1
+    },
+    {
+     "who": "chad",
+     "on": "roof",
+     "pos": {
+      "x": 0,
+      "y": 0,
+      "z": 0.35
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Delighted",
+     "look": "cam",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "a_cu",
+   "kind": "actor",
+   "seconds": 6,
+   "weather": "day:0.35",
+   "drive": "roll",
+   "walk": "none",
+   "bus": "city",
+   "at": "300",
+   "target": "",
+   "only": "",
+   "fov": 42,
+   "fov2": 36,
+   "hand": 0,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": -150,
+   "value": 0,
+   "from": {
+    "x": 0.0,
+    "y": 1.45,
+    "z": 1.15
+   },
+   "to": {
+    "x": 0,
+    "y": 1.42,
+    "z": 0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": [
+    {
+     "who": "crew0",
+     "on": "road",
+     "pos": {
+      "x": 4.7,
+      "y": 0.15,
+      "z": 12
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "cam",
+     "id": 1
+    }
+   ]
+  },
+  {
+   "name": "a_seat",
+   "kind": "mounted",
+   "seconds": 5,
+   "weather": "day:0.35",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 72,
+   "fov2": 0,
+   "hand": 2,
+   "speed": 42,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0.8,
+   "from": {
+    "x": 0.1,
+    "y": 1.95,
+    "z": 0.7
+   },
+   "to": {
+    "x": 0,
+    "y": 0.5,
+    "z": -0.1
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 16,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "a_roof",
+   "kind": "chase",
+   "seconds": 6,
+   "weather": "day:0.35",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 52,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 46,
+   "lag": 0.35,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0.3,
+   "from": {
+    "x": 3.0,
+    "y": 5.2,
+    "z": 11
+   },
+   "to": {
+    "x": 0,
+    "y": 3.9,
+    "z": 3
+   },
+   "from2": {
+    "x": 2.5,
+    "y": 5.0,
+    "z": 9.5
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 10,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": [
+    {
+     "who": "frank",
+     "on": "roof",
+     "pos": {
+      "x": -0.5,
+      "y": 0,
+      "z": 0.1
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Scared",
+     "look": "cam",
+     "id": 0
+    },
+    {
+     "who": "tina",
+     "on": "roof",
+     "pos": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.3
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Scared",
+     "look": "cam",
+     "id": 0
+    },
+    {
+     "who": "sally",
+     "on": "roof",
+     "pos": {
+      "x": 0,
+      "y": 0,
+      "z": 0.55
+     },
+     "yaw": 0,
+     "pose": "sleep",
+     "face": "Asleep",
+     "look": "none",
+     "id": 0
+    },
+    {
+     "who": "gertrude",
+     "on": "roof",
+     "pos": {
+      "x": 0.1,
+      "y": 0,
+      "z": 0.8
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Delighted",
+     "look": "cam",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "a_two",
+   "kind": "actor",
+   "seconds": 8,
+   "weather": "day:0.35",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "300",
+   "target": "",
+   "only": "",
+   "fov": 54,
+   "fov2": 0,
+   "hand": 0.8,
+   "speed": 42,
+   "lag": 0,
+   "orbit": 0,
+   "offset": -70,
+   "value": 0.25,
+   "from": {
+    "x": 0.15,
+    "y": 1.5,
+    "z": 2.7
+   },
+   "to": {
+    "x": 0.3,
+    "y": 1.33,
+    "z": 0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 10,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": true,
+   "allStand": false,
+   "noDriver": true,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 1.2,
+     "action": "look",
+     "who": 0,
+     "arg": "actor1",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 4.0,
+     "action": "look",
+     "who": 0,
+     "arg": "bus",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 4.3,
+     "action": "face",
+     "who": 0,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "crew0",
+     "on": "road",
+     "pos": {
+      "x": 4.7,
+      "y": 0.15,
+      "z": 12
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "cam",
+     "id": 1
+    },
+    {
+     "who": "karen",
+     "on": "road",
+     "pos": {
+      "x": 5.45,
+      "y": 0.15,
+      "z": 12.1
+     },
+     "yaw": -35,
+     "pose": "idle",
+     "face": "Angry",
+     "look": "actor0",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "m_ext",
+   "kind": "chase",
+   "seconds": 6,
+   "weather": "night",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 50,
+   "fov2": 0,
+   "hand": 1.2,
+   "speed": 30,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 5,
+    "y": 1.3,
+    "z": -15
+   },
+   "to": {
+    "x": 0,
+    "y": 1.8,
+    "z": 0
+   },
+   "from2": {
+    "x": 4,
+    "y": 1.4,
+    "z": -12
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "m_drv1",
+   "kind": "mounted",
+   "seconds": 9,
+   "weather": "night",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 46,
+   "fov2": 0,
+   "hand": 1.0,
+   "speed": 24,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.35,
+    "y": 1.5,
+    "z": 1.0
+   },
+   "to": {
+    "x": -0.66,
+    "y": 1.28,
+    "z": 0.8
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0,
+     "action": "driverface",
+     "who": 0,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 3.2,
+     "action": "driverlook",
+     "who": 0,
+     "arg": "",
+     "value": 0,
+     "x": 38,
+     "y": -10,
+     "z": 0
+    },
+    {
+     "t": 4.9,
+     "action": "driverlook",
+     "who": 0,
+     "arg": "",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": []
+  },
+  {
+   "name": "m_drv2",
+   "kind": "mounted",
+   "seconds": 9,
+   "weather": "night",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 42,
+   "fov2": 0,
+   "hand": 1.0,
+   "speed": 24,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.35,
+    "y": 1.5,
+    "z": 1.0
+   },
+   "to": {
+    "x": -0.66,
+    "y": 1.28,
+    "z": 0.8
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0.4,
+     "action": "driverlook",
+     "who": 0,
+     "arg": "",
+     "value": 0,
+     "x": 38,
+     "y": -10,
+     "z": 0
+    },
+    {
+     "t": 1.8,
+     "action": "driverlook",
+     "who": 0,
+     "arg": "",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 4.0,
+     "action": "driverface",
+     "who": 0,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": []
+  },
+  {
+   "name": "m_mir1",
+   "kind": "mounted",
+   "seconds": 4,
+   "weather": "night",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 52,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 24,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.1,
+    "y": 1.95,
+    "z": 0.66
+   },
+   "to": {
+    "x": 0,
+    "y": 1.0,
+    "z": -0.5
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0,
+     "action": "idle",
+     "who": 0,
+     "arg": "Phone",
+     "value": 20,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "gertrude",
+     "on": "bus",
+     "pos": {
+      "x": 0.1,
+      "y": 0,
+      "z": -0.5
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "cam",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "m_mir0",
+   "kind": "mounted",
+   "seconds": 4,
+   "weather": "night",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 52,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 24,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.1,
+    "y": 1.95,
+    "z": 0.66
+   },
+   "to": {
+    "x": 0,
+    "y": 1.0,
+    "z": -0.5
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "m_rev",
+   "kind": "mounted",
+   "seconds": 9,
+   "weather": "night",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 66,
+   "fov2": 0,
+   "hand": 1.0,
+   "speed": 18,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.22,
+    "y": 1.5,
+    "z": 1.02
+   },
+   "to": {
+    "x": -0.5,
+    "y": 1.2,
+    "z": 0.7
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0,
+     "action": "idle",
+     "who": 0,
+     "arg": "Phone",
+     "value": 20,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 0,
+     "action": "driverface",
+     "who": 0,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 2.5,
+     "action": "driverlook",
+     "who": 0,
+     "arg": "",
+     "value": 0,
+     "x": 72,
+     "y": 4,
+     "z": 0
+    },
+    {
+     "t": 4.5,
+     "action": "look",
+     "who": 0,
+     "arg": "cam",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "gertrude",
+     "on": "bus",
+     "pos": {
+      "x": -0.06,
+      "y": 0,
+      "z": 0.69
+     },
+     "yaw": -20,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "driver",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "m_gert",
+   "kind": "actor",
+   "seconds": 5,
+   "weather": "night",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 44,
+   "fov2": 34,
+   "hand": 0,
+   "speed": 18,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.1,
+    "y": 1.3,
+    "z": 1.35
+   },
+   "to": {
+    "x": 0,
+    "y": 1.2,
+    "z": 0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 0,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0,
+     "action": "idle",
+     "who": 0,
+     "arg": "Phone",
+     "value": 20,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "gertrude",
+     "on": "bus",
+     "pos": {
+      "x": 0.05,
+      "y": 0,
+      "z": 0.4
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "cam",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "p_ext",
+   "kind": "chase",
+   "seconds": 5,
+   "weather": "sunny",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 54,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 50,
+   "lag": 0.3,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0.8,
+   "from": {
+    "x": -1.2,
+    "y": 2.0,
+    "z": 15
+   },
+   "to": {
+    "x": 0,
+    "y": 1.6,
+    "z": 4
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 10,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": []
+  },
+  {
+   "name": "p_brad",
+   "kind": "road",
+   "seconds": 7,
+   "weather": "sunny",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "stop1",
+   "target": "",
+   "only": "",
+   "fov": 32,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 50,
+   "lag": 0,
+   "orbit": 0,
+   "offset": -80,
+   "value": 0,
+   "from": {
+    "x": -7.5,
+    "y": 2.0,
+    "z": 3
+   },
+   "to": {
+    "x": 3.9,
+    "y": 1.35,
+    "z": 0
+   },
+   "from2": {
+    "x": -7.0,
+    "y": 2.0,
+    "z": 2.5
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 6,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": true,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 4.0,
+     "action": "look",
+     "who": 0,
+     "arg": "cam",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 4.0,
+     "action": "face",
+     "who": 1,
+     "arg": "Angry",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 4.0,
+     "action": "face",
+     "who": 2,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "brad",
+     "on": "road",
+     "pos": {
+      "x": 3.9,
+      "y": 0.15,
+      "z": 0
+     },
+     "yaw": -90,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "bus",
+     "id": 0
+    },
+    {
+     "who": "cathy",
+     "on": "road",
+     "pos": {
+      "x": 4.2,
+      "y": 0.15,
+      "z": 1.3
+     },
+     "yaw": -90,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "bus",
+     "id": 0
+    },
+    {
+     "who": "ian",
+     "on": "road",
+     "pos": {
+      "x": 4.1,
+      "y": 0.15,
+      "z": -1.2
+     },
+     "yaw": -90,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "bus",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "p_tina",
+   "kind": "mounted",
+   "seconds": 5,
+   "weather": "sunny",
+   "drive": "swerve",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "chad,carl,brad,zed,sid,stan,ian,cathy,frank,karen",
+   "fov": 70,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 44,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0.8,
+   "from": {
+    "x": 0.1,
+    "y": 1.95,
+    "z": 0.7
+   },
+   "to": {
+    "x": 0,
+    "y": 0.75,
+    "z": 0.0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 16,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": [
+    {
+     "who": "tina",
+     "on": "bus",
+     "pos": {
+      "x": 0.05,
+      "y": 0,
+      "z": 0.27
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Scared",
+     "look": "cam",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "p_hold",
+   "kind": "mounted",
+   "seconds": 9,
+   "weather": "sunny",
+   "drive": "ram",
+   "walk": "none",
+   "bus": "city",
+   "at": "wall",
+   "target": "",
+   "only": "",
+   "fov": 46,
+   "fov2": 0,
+   "hand": 1.0,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 60,
+   "from": {
+    "x": 0.35,
+    "y": 1.5,
+    "z": 1.0
+   },
+   "to": {
+    "x": -0.66,
+    "y": 1.28,
+    "z": 0.8
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 10,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0,
+     "action": "driverface",
+     "who": 0,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 5.0,
+     "action": "driverlook",
+     "who": 0,
+     "arg": "",
+     "value": 0,
+     "x": 50,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": []
+  },
+  {
+   "name": "p_frank",
+   "kind": "mounted",
+   "seconds": 9,
+   "weather": "sunny",
+   "drive": "ram",
+   "walk": "none",
+   "bus": "city",
+   "at": "wall",
+   "target": "",
+   "only": "",
+   "fov": 62,
+   "fov2": 0,
+   "hand": 0,
+   "speed": 0,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 60,
+   "from": {
+    "x": -0.1,
+    "y": 1.75,
+    "z": 0.62
+   },
+   "to": {
+    "x": 0,
+    "y": 1.2,
+    "z": -0.1
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 12,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": true,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 5.8,
+     "action": "face",
+     "who": 0,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": [
+    {
+     "who": "frank",
+     "on": "bus",
+     "pos": {
+      "x": 0.0,
+      "y": 0,
+      "z": 0.36
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Calm",
+     "look": "cam",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "p_gert",
+   "kind": "actor",
+   "seconds": 5,
+   "weather": "golden_hour",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 46,
+   "fov2": 36,
+   "hand": 0,
+   "speed": 28,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.1,
+    "y": 1.35,
+    "z": 1.5
+   },
+   "to": {
+    "x": 0,
+    "y": 1.2,
+    "z": 0
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 5,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [],
+   "cast": [
+    {
+     "who": "gertrude",
+     "on": "bus",
+     "pos": {
+      "x": 0.05,
+      "y": 0,
+      "z": 0.4
+     },
+     "yaw": 0,
+     "pose": "idle",
+     "face": "Delighted",
+     "look": "cam",
+     "id": 0
+    }
+   ]
+  },
+  {
+   "name": "p_drv",
+   "kind": "mounted",
+   "seconds": 7,
+   "weather": "golden_hour",
+   "drive": "cruise",
+   "walk": "none",
+   "bus": "city",
+   "at": "straight",
+   "target": "",
+   "only": "",
+   "fov": 46,
+   "fov2": 0,
+   "hand": 1.0,
+   "speed": 28,
+   "lag": 0,
+   "orbit": 0,
+   "offset": 0,
+   "value": 0,
+   "from": {
+    "x": 0.35,
+    "y": 1.5,
+    "z": 1.0
+   },
+   "to": {
+    "x": -0.66,
+    "y": 1.28,
+    "z": 0.8
+   },
+   "from2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "to2": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "crew": 1,
+   "fill": 0,
+   "riders": 5,
+   "pick": 0,
+   "events": false,
+   "hideTags": true,
+   "empty": true,
+   "traffic": false,
+   "noLife": false,
+   "batter": false,
+   "allStand": false,
+   "noDriver": false,
+   "settle": 0,
+   "cues": [
+    {
+     "t": 0.6,
+     "action": "driverlook",
+     "who": 0,
+     "arg": "",
+     "value": 0,
+     "x": 38,
+     "y": -10,
+     "z": 0
+    },
+    {
+     "t": 1.6,
+     "action": "driverface",
+     "who": 0,
+     "arg": "Scared",
+     "value": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "t": 4.0,
+     "action": "driverlook",
+     "who": 0,
+     "arg": "",
+     "value": 0,
+     "x": -20,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   "cast": []
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 # Ready to publish
 
-01 to 05 are the first five; 06 and 07 are batch two.
+01 to 05 are the first five; 06 and 07 are batch two; 08 to 12 are batch three.
 
 All footage is filmed in the real game (studio build of commit 5ee37185). Actors are the game's own passengers, placed for the joke; riders who fall do so by the game's own rules.
-Voices are synthetic (Kokoro, Apache-2.0). **On TikTok, decide whether to switch on the "AI-generated content" label**: the picture is not AI-generated, the voices are. None of this has been posted.
+Voices are synthetic (01 to 07: Kokoro, Apache-2.0; 08 to 12: ElevenLabs, which also made their effects and music). **On TikTok, decide whether to switch on the "AI-generated content" label**: the picture is not AI-generated, the voices are. None of this has been posted.
 
-Put the matching music credit at the end of every description:
+For 01 to 07, put the matching music credit at the end of the description:
 `Music: "<titles>" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/`
 
 ## 01_the_last_bus: The last bus
@@ -70,3 +70,48 @@ Put the matching music credit at the end of every description:
 - Hashtags: #naturedocumentary #sleepy #publictransport #indiegame #gaming
 - Music to credit: Morning
 - Project: `Projects/studio/projects/v7_sleeper.py`
+
+## 08_ten_quiet_seconds: Ten quiet seconds
+- File: `08_ten_quiet_seconds.mp4`, 26.1 s, 1080x1920, 30 fps
+- Type: gameplay challenge
+- Concept: Can this bus manage ten quiet seconds? Attempt one ends with a brake, attempt two with a corner, attempt three at 9.9 with a building. Afterwards it is very quiet. The timer is an edit gag: attempt three skips ahead and the last count is sped up. The pile at the end was triggered by us.
+- TikTok caption: 9.9 seconds. we were SO close 😭
+- Hashtags: #indiegame #challenge #gaming #coopgame #ragdoll
+- Music: made in ElevenLabs, no credit line needed
+- Project: `Projects/studio/projects/v8_quiet.py`
+
+## 09_the_driving_tutorial: Tutorial voice meets real player
+- File: `09_the_driving_tutorial.mp4`, 27.1 s, 1080x1920, 30 fps
+- Type: meme hybrid
+- Concept: A very supportive tutorial voice ticks off every step, whatever the player does to the passengers, the brake and the only building.
+- TikTok caption: tutorial complete ✅ no further questions
+- Hashtags: #tutorial #gamingmemes #indiegame #gaming #coopgame
+- Music: made in ElevenLabs, no credit line needed
+- Project: `Projects/studio/projects/v9_tutorial.py`
+
+## 10_the_apology: A message to our passengers
+- File: `10_the_apology.mp4`, 26.4 s, 1080x1920, 30 fps
+- Type: meme hybrid (corporate apology parody, no real company meant)
+- Concept: The driver makes a serious statement. "Nobody was driving too fast. Nobody was driving." Every sentence cuts to the evidence.
+- TikTok caption: we take this very seriously. starting monday 🙏
+- Hashtags: #apologyvideo #corporatehumor #indiegame #gaming #coopgame
+- Music: made in ElevenLabs, no credit line needed
+- Project: `Projects/studio/projects/v10_apology.py`
+
+## 11_the_last_bus_part_2: The last bus, part 2
+- File: `11_the_last_bus_part_2.mp4`, 24.7 s, 1080x1920, 30 fps
+- Type: meme hybrid (horror comedy), follows video 01
+- Concept: The driver calls control about the old lady. Control is very helpful, until he remembers that control closes at ten.
+- TikTok caption: who was he talking to 💀 (part 1 on our page)
+- Hashtags: #horrorcomedy #part2 #indiegame #gaming #nightshift
+- Music: made in ElevenLabs, no credit line needed
+- Project: `Projects/studio/projects/v11_last_bus_2.py`
+
+## 12_the_driver_replies: The driver replies to your reviews
+- File: `12_the_driver_replies.mp4`, 25.9 s, 1080x1920, 30 fps
+- Type: gameplay, NPC reviews episode 2
+- Concept: The driver answers complaints with what he did about them. Then Gertrude compliments his house. All reviews are jokes by game characters, not real customer reviews.
+- TikTok caption: leave a review and the driver will get back to you
+- Hashtags: #npc #reviews #indiegame #gaming #coopgame
+- Music: made in ElevenLabs, no credit line needed
+- Project: `Projects/studio/projects/v12_driver_replies.py`

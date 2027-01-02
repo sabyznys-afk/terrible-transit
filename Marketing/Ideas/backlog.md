@@ -12,7 +12,7 @@ Type: **G** = gameplay, **M** = meme/gameplay hybrid. Aim for about 1 G to 2 M.
 
 ## Series B: NPC reviews
 6. **G Reviews, part 2: the one-star special.** Only complaints that are technically praise.
-7. **G The driver replies to reviews.** "Hi Karen, sorry to hear that. Which window?" Cut to the window.
+7. ~~**G The driver replies to reviews.**~~ (made: video 12) "Hi Karen, sorry to hear that. Which window?" Cut to the window.
 8. **G Five stars, but read the whole review.** The card scrolls; the gameplay behind it gets steadily worse.
 9. **M Gertrude reviews other passengers.** "The man in row two screams too early."
 
@@ -26,7 +26,7 @@ Type: **G** = gameplay, **M** = meme/gameplay hybrid. Aim for about 1 G to 2 M.
 ## Series D: Gertrude
 15. **M Gertrude's origin story.** Everyone explains what they think she did before retirement. Real gameplay shows her standing through a full brake.
 16. **M Never offer Gertrude your seat.** Three passengers try. Each ends on the floor, none of it clearly her fault.
-17. **M The last bus, part 2.** Driver calls control: "She's back." Control: "Driver... you've been parked for an hour."
+17. ~~**M The last bus, part 2.**~~ (made: video 11) Driver calls control: "She's back." Control: "Driver... you've been parked for an hour."
 18. **G Gertrude vs 16 passengers.** Who is still standing after each corner? Real count, no staging.
 
 ## Gameplay, traditional
@@ -39,16 +39,16 @@ Type: **G** = gameplay, **M** = meme/gameplay hybrid. Aim for about 1 G to 2 M.
 25. **G The tightest corner on the map.** Same corner at four speeds, split screen, real counts.
 26. **G Doors open. Bus moving.** What the crew member at the door does all day.
 27. **G Rate the parking.** Five stops, five distances to the kerb, measured by the game.
-28. **G Ten seconds of silence, then one brake.** Slow peaceful ride, lo-fi music, one single brake.
+28. ~~**G Ten seconds of silence, then one brake.**~~ (made: video 08, as Ten quiet seconds) Slow peaceful ride, lo-fi music, one single brake.
 
 ## Hybrids
 29. **M Main character syndrome.** Brad's headphones music plays, whole bus moves in slow motion, until he notices nobody else hears it. Brake.
 30. **M "Just one more stop."** Passenger asks for the next stop; every stop is skipped for a better excuse.
 31. **M The group project.** Crew chat captions: who did what. Driver: "I did the crash."
 32. **M Silent argument over the window.** Open. Closed. Open. Payoff: the bus has no window left.
-33. **M Corporate apology video.** Very serious driver, slow piano: "This is not who we are." Behind him it is clearly who they are.
+33. ~~**M Corporate apology video.**~~ (made: video 10) Very serious driver, slow piano: "This is not who we are." Behind him it is clearly who they are.
 34. **M "My dad is a better driver than yours."** Two kids' voices narrate; gameplay escalates.
-35. **M Tutorial voice meets real player.** "Gently press the brake." Every friendly instruction followed slightly wrong.
+35. ~~**M Tutorial voice meets real player.**~~ (made: video 09) "Gently press the brake." Every friendly instruction followed slightly wrong.
 36. **M Therapy.** Passenger: "I feel like I'm always being thrown around." Therapist: "By life?" Cut.
 37. **M Airline announcements on a bus.** "In the event of a landing on water..." Cut to the harbour.
 38. **M Detective and the missing wheel.** Film-noir voice, rain, everybody in the bus is a suspect, the wheel rolls past behind him.

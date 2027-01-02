@@ -266,5 +266,169 @@
 "f7": [
 "host",
 "Disqualified."
+],
+"q0": [
+"host",
+"All we want is ten quiet seconds."
+],
+"q1": [
+"host",
+"Okay. Nobody touch anything."
+],
+"q2": [
+"host",
+"Seven. Eight. Nine."
+],
+"q3": [
+"host",
+"Ten. We did it."
+],
+"q4": [
+"host",
+"They've never been so quiet."
+],
+"t1": [
+"tut",
+"Welcome, driver! Gently press the accelerator."
+],
+"t2": [
+"tut",
+"Gently."
+],
+"t3": [
+"tut",
+"Great! Now stop for the waiting passenger."
+],
+"t4": [
+"tut",
+"That's okay! He can walk."
+],
+"t5": [
+"tut",
+"Now, softly, press the brake."
+],
+"t6": [
+"tut",
+"Softly was the important word."
+],
+"t7": [
+"tut",
+"And avoid the building."
+],
+"t8": [
+"tut",
+"There was only one building."
+],
+"t9": [
+"tut",
+"Tutorial complete! Next time, we use real passengers."
+],
+"t10": [
+"karen",
+"Next time?"
+],
+"a1": [
+"driver",
+"You may have seen some videos of our buses."
+],
+"a2": [
+"driver",
+"This is not who we are."
+],
+"a3": [
+"driver",
+"Let me be clear. Nobody was driving too fast."
+],
+"a4": [
+"driver",
+"Nobody was driving."
+],
+"a5": [
+"driver",
+"Every passenger gets a seat."
+],
+"a6": [
+"driver",
+"Or a roof."
+],
+"a7": [
+"driver",
+"We promise to do better. Starting Monday."
+],
+"a8": [
+"karen",
+"It is Monday."
+],
+"m1": [
+"driver",
+"Control? The old lady is back."
+],
+"m2": [
+"ctrl",
+"Which old lady?"
+],
+"m3": [
+"driver",
+"The Tuesday one."
+],
+"m4": [
+"ctrl",
+"Don't look at her. Just drive."
+],
+"m5": [
+"driver",
+"Okay. She's gone."
+],
+"m6": [
+"ctrl",
+"Good. That's good."
+],
+"m7": [
+"driver",
+"Wait. Control closes at ten."
+],
+"m8": [
+"gertr",
+"I know."
+],
+"m9": [
+"gert",
+"Next stop, please."
+],
+"p0": [
+"host",
+"Our driver replies to your reviews."
+],
+"p1": [
+"brad",
+"Too many stops."
+],
+"p2": [
+"driver",
+"Hi Brad. Fixed."
+],
+"p3": [
+"tina",
+"There was nowhere to sit."
+],
+"p4": [
+"driver",
+"Hi Tina. We have a floor."
+],
+"p5": [
+"frank",
+"The driver never talks to us."
+],
+"p6": [
+"driver",
+"Hi Frank. I did say, hold on."
+],
+"p7": [
+"gert",
+"Lovely driver. Nice house."
+],
+"p8": [
+"driver",
+"Hi Gertrude. How do you know my house?"
 ]
 }
